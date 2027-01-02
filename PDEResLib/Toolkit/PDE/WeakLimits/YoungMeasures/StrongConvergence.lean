@@ -36,38 +36,26 @@ theorem GeneratesYoungMeasure.tendstoInMeasure [IsFiniteMeasure μ] {ν : Kernel
     [IsMarkovKernel ν] (h : GeneratesYoungMeasure f ν μ) (hf : ∀ n, Measurable (f n))
     (hg : Measurable g) (hν : ∀ᵐ x ∂μ, ν x = Measure.dirac (g x)) :
     TendstoInMeasure μ f atTop g := by
+  have hb (x : α) (y : F) : |min 1 (dist y (g x))| ≤ 1 := by
+    rw [abs_of_nonneg (le_min zero_le_one dist_nonneg)]
+    exact min_le_left _ _
   have h1 := h.tendsto_integral_of_bound hf (Ψ := fun x y ↦ min 1 (dist y (g x)))
     (fun y ↦ measurable_const.min (measurable_const.dist hg))
-    (fun x ↦ continuous_const.min (continuous_id.dist continuous_const)) (M := 1)
-    fun x y ↦ by
-      rw [abs_of_nonneg (le_min zero_le_one dist_nonneg)]
-      exact min_le_left _ _
+    (fun x ↦ continuous_const.min (continuous_id.dist continuous_const)) hb
   have h2 : ∫ x, ∫ y, min 1 (dist y (g x)) ∂(ν x) ∂μ = 0 := by
-    rw [← integral_zero α ℝ (μ := μ)]
-    refine integral_congr_ae ?_
-    filter_upwards [hν] with x hx
-    rw [hx, integral_dirac]
-    simp
+    exact integral_eq_zero_of_ae (hν.mono fun x hx ↦ by simp [hx])
   rw [h2] at h1
-  rw [tendstoInMeasure_iff_dist]
-  intro ε hε
+  refine tendstoInMeasure_iff_dist.2 fun ε hε ↦ ?_
   have hδ : 0 < min 1 ε := lt_min one_pos hε
   rw [← ENNReal.tendsto_toReal_iff (fun _ ↦ measure_ne_top _ _) ENNReal.zero_ne_top,
     ENNReal.toReal_zero]
-  have h3 : Tendsto (fun n ↦ (min 1 ε)⁻¹ * ∫ x, min 1 (dist (f n x) (g x)) ∂μ) atTop (𝓝 0) := by
-    simpa using h1.const_mul (min 1 ε)⁻¹
-  refine squeeze_zero (fun _ ↦ ENNReal.toReal_nonneg) (fun n ↦ ?_) h3
-  have hi : Integrable (fun x ↦ min 1 (dist (f n x) (g x))) μ :=
-    .of_bound (measurable_const.min ((hf n).dist hg)).aestronglyMeasurable 1
-      (.of_forall fun x ↦ by
-        rw [Real.norm_of_nonneg (le_min zero_le_one dist_nonneg)]
-        exact min_le_left _ _)
-  have h4 := mul_meas_ge_le_integral_of_nonneg
-    (.of_forall fun x ↦ le_min zero_le_one dist_nonneg) hi (min 1 ε)
+  refine squeeze_zero (fun _ ↦ ENNReal.toReal_nonneg) (fun n ↦ ?_)
+    (by simpa using h1.const_mul (min 1 ε)⁻¹)
   rw [inv_mul_eq_div, le_div_iff₀' hδ]
-  refine le_trans ?_ h4
-  gcongr
-  refine measureReal_mono (fun x hx ↦ ?_)
+  refine le_trans (mul_le_mul_of_nonneg_left (measureReal_mono fun x hx ↦ ?_) hδ.le)
+    (mul_meas_ge_le_integral_of_nonneg (.of_forall fun x ↦ le_min zero_le_one dist_nonneg)
+      (.of_bound (measurable_const.min ((hf n).dist hg)).aestronglyMeasurable 1
+        (.of_forall fun x ↦ hb x _)) (min 1 ε))
   exact min_le_min_left 1 (show ε ≤ dist (f n x) (g x) from hx)
 
 omit [CompleteSpace F] in
@@ -106,16 +94,12 @@ theorem ofReal_map_integral_le_lintegral [CompleteSpace F] {m : Measure F}
   have hc1 : Continuous fun y ↦ max (φ y) 0 := hc.max continuous_const
   have e (y : F) : ENNReal.ofReal (max (φ y) 0) = ENNReal.ofReal (φ y) := by
     rw [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left zero_le]
-  have hi : Integrable (fun y ↦ max (φ y) 0) m := by
-    refine ⟨hc1.measurable.aestronglyMeasurable, ?_⟩
-    refine (hasFiniteIntegral_iff_ofReal (f := fun y ↦ max (φ y) 0)
-      (.of_forall fun y ↦ le_max_right _ _)).2 ?_
-    simpa only [e] using ht.lt_top
-  have h2 := h1.map_integral_le (μ := m) (f := fun y ↦ y) hc1.continuousOn isClosed_univ
-    (.of_forall fun _ ↦ mem_univ _) hm hi
-  have h3 := ENNReal.ofReal_le_ofReal h2
-  rw [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun y ↦ le_max_right _ _)] at h3
-  simpa only [e] using h3
+  have hi : Integrable (fun y ↦ max (φ y) 0) m := ⟨hc1.measurable.aestronglyMeasurable,
+    (hasFiniteIntegral_iff_ofReal (f := fun y ↦ max (φ y) 0)
+      (.of_forall fun y ↦ le_max_right _ _)).2 (by simpa only [e] using ht.lt_top)⟩
+  have h3 := ENNReal.ofReal_le_ofReal (h1.map_integral_le (μ := m) (f := fun y ↦ y)
+    hc1.continuousOn isClosed_univ (.of_forall fun _ ↦ mem_univ _) hm hi)
+  simpa [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun y ↦ le_max_right _ _)] using h3
 
 omit [MeasurableSpace F] [BorelSpace F] in
 /-- The limit in the sense of integrals over sets is unique almost everywhere. -/
@@ -153,6 +137,37 @@ theorem uniformIntegrable_restrict {f : ℕ → α → F} {p : ℝ≥0∞} (h : 
   ⟨h.unifIntegrable.restrict s, (iSup_mono fun _ ↦
     eLpNorm_mono_measure _ Measure.restrict_le_self).trans_lt h.iSup_eLpNorm_lt⟩
 
+/-- If `fₙ` is uniformly integrable, converges weakly to `f₀` and generates `ν`, then almost all
+`ν_x` have a finite first moment and the barycenter `f₀(x)`. -/
+theorem GeneratesYoungMeasure.ae_integrable_and_integral_eq [CompleteSpace F]
+    [SecondCountableTopology F] [IsFiniteMeasure μ] {f : ℕ → α → F} {f₀ : α → F} {ν : Kernel α F}
+    [IsMarkovKernel ν] (h : GeneratesYoungMeasure f ν μ) (hf : ∀ n, Measurable (f n))
+    (hu : UniformIntegrable f 1 μ) (hw : TendstoSetIntegral f f₀ μ) :
+    ∀ᵐ x ∂μ, Integrable (fun y ↦ y) (ν x) ∧ ∫ y, y ∂(ν x) = f₀ x := by
+  have hI := h.integrable_id hf hu
+  exact ((Measure.integrable_compProd_iff hI.aestronglyMeasurable).1 hI).1.and
+    ((h.tendstoSetIntegral hf fun s _ _ ↦ uniformIntegrable_restrict hu s).ae_eq hw)
+
+/-- **Equality in Jensen's inequality**: if `φ ≥ 0` is continuous and strictly convex and
+`∫ φ dm ≤ φ(∫ y dm)`, then `m` is a Dirac measure. -/
+theorem eq_dirac_of_lintegral_le_ofReal_map_integral [CompleteSpace F] {m : Measure F}
+    [IsProbabilityMeasure m] (hm : Integrable (fun y ↦ y) m) {φ : F → ℝ}
+    (hφ : StrictConvexOn ℝ univ φ) (hc : Continuous φ) (h0 : ∀ y, 0 ≤ φ y)
+    (h : ∫⁻ y, ENNReal.ofReal (φ y) ∂m ≤ ENNReal.ofReal (φ (∫ y, y ∂m))) :
+    m = Measure.dirac (∫ y, y ∂m) := by
+  have hφi : Integrable φ m := by
+    refine ⟨hc.measurable.aestronglyMeasurable, ?_⟩
+    simpa [hasFiniteIntegral_iff_ofReal (.of_forall h0)] using h.trans_lt ENNReal.ofReal_lt_top
+  rcases hφ.ae_eq_const_or_map_average_lt hc.continuousOn isClosed_univ
+    (.of_forall fun _ ↦ mem_univ _) hm hφi with h1 | h1 <;>
+    simp only [average_eq_integral] at h1
+  · calc m = m.map (fun y ↦ y) := Measure.map_id.symm
+      _ = m.map (fun _ ↦ ∫ y, y ∂m) := Measure.map_congr h1
+      _ = Measure.dirac (∫ y, y ∂m) := by simp [Measure.map_const]
+  · rw [← ofReal_integral_eq_lintegral_ofReal hφi (.of_forall h0),
+      ENNReal.ofReal_le_ofReal_iff (h0 _)] at h
+    exact absurd h1 (not_lt.2 h)
+
 /-- **Strict convexity gives strong convergence**: let `fₙ` be uniformly integrable and converge
 weakly to `f₀`, and let `φ ≥ 0` be continuous and strictly convex. If
 `limsup ∫ φ(fₙ) ≤ ∫ φ(f₀) < ∞`, then `fₙ → f₀` in measure. -/
@@ -163,61 +178,31 @@ theorem tendstoInMeasure_of_strictConvexOn [FiniteDimensional ℝ F] [IsFiniteMe
     (hfin : ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ ≠ ⊤)
     (hlim : limsup (fun n ↦ ∫⁻ x, ENNReal.ofReal (φ (f n x)) ∂μ) atTop ≤
       ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ) : TendstoInMeasure μ f atTop f₀ := by
-  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
-  have : ProperSpace F := FiniteDimensional.proper ℝ F
-  intro ε hε
-  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
-  set f' : ℕ → α → F := fun n ↦ f (ns n)
-  have hf' (n : ℕ) : Measurable (f' n) := hf _
-  have hu' : UniformIntegrable f' 1 μ := uniformIntegrable_comp hu ns
-  have ht : IsTightSequence f' μ := isTightSequence_of_lintegral_le hf' fun s hs hμs ↦
-    ⟨_, hu'.iSup_eLpNorm_lt.ne, fun n ↦ (setLIntegral_le_lintegral _ _).trans (by
-      rw [← eLpNorm_one_eq_lintegral_eNorm (hf' n).aestronglyMeasurable]
-      exact le_iSup (fun n ↦ eLpNorm (f' n) 1 μ) n)⟩
-  obtain ⟨k, ν, hk, hν, hY⟩ := exists_subseq_generatesYoungMeasure hf' ht
+  refine fun ε hε ↦ tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  obtain ⟨k, ν, hk, hν, hY⟩ := exists_subseq_generatesYoungMeasure (fun n ↦ hf (ns n))
+    ((isTightSequence_of_uniformIntegrable hf fun s _ _ ↦ uniformIntegrable_restrict hu s).comp ns)
+  have hnk : Tendsto (fun n ↦ ns (k n)) atTop atTop := hns.comp hk.tendsto_atTop
   refine ⟨k, ?_⟩
   suffices hdir : ∀ᵐ x ∂μ, ν x = Measure.dirac (f₀ x) from
-    hY.tendstoInMeasure (fun n ↦ hf' _) hf₀ hdir ε hε
-  have huk : UniformIntegrable (fun n ↦ f' (k n)) 1 μ := uniformIntegrable_comp hu' k
-  -- the barycenter is `f₀`
-  have hI := hY.integrable_id (fun n ↦ hf' _) huk
-  have hbar : (fun x ↦ ∫ y, y ∂(ν x)) =ᵐ[μ] f₀ := by
-    refine TendstoSetIntegral.ae_eq (hY.tendstoSetIntegral (fun n ↦ hf' _) fun s hs _ ↦ ?_)
-      (hw.comp_tendsto (hns.comp hk.tendsto_atTop))
-    exact uniformIntegrable_restrict huk s
-  have hy : ∀ᵐ x ∂μ, Integrable (fun y ↦ y) (ν x) :=
-    ((Measure.integrable_compProd_iff hI.aestronglyMeasurable).1 hI).1
+    hY.tendstoInMeasure (fun n ↦ hf _) hf₀ hdir ε hε
+  have hbar := hY.ae_integrable_and_integral_eq (fun n ↦ hf _)
+    (uniformIntegrable_comp hu fun n ↦ ns (k n)) (hw.comp_tendsto hnk)
   -- equality in Jensen's inequality
   have hle : ∀ᵐ x ∂μ, ENNReal.ofReal (φ (f₀ x)) ≤ ∫⁻ y, ENNReal.ofReal (φ y) ∂(ν x) := by
-    filter_upwards [hbar, hy] with x hx hxi
-    rw [← hx]
-    exact ofReal_map_integral_le_lintegral hxi hφ.convexOn hc
-  have hup : ∫⁻ x, ∫⁻ y, ENNReal.ofReal (φ y) ∂(ν x) ∂μ ≤ ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ := by
-    refine (hY.lintegral_le_liminf (fun n ↦ hf' _) (Ψ := fun _ y ↦ ENNReal.ofReal (φ y))
+    filter_upwards [hbar] with x hx
+    rw [← hx.2]
+    exact ofReal_map_integral_le_lintegral hx.1 hφ.convexOn hc
+  have hup : ∫⁻ x, ∫⁻ y, ENNReal.ofReal (φ y) ∂(ν x) ∂μ ≤ ∫⁻ x, ENNReal.ofReal (φ (f₀ x)) ∂μ :=
+    (hY.lintegral_le_liminf (fun n ↦ hf _) (Ψ := fun _ y ↦ ENNReal.ofReal (φ y))
       (isNormalIntegrand_of_continuous (fun _ ↦ measurable_const)
-        fun _ ↦ ENNReal.continuous_ofReal.comp hc)).trans (le_trans ?_ hlim)
-    exact le_trans liminf_le_limsup
-      ((hns.comp hk.tendsto_atTop).limsup_comp_le_limsup
-        (u := fun n ↦ ∫⁻ x, ENNReal.ofReal (φ (f n x)) ∂μ))
-  have hφm : Measurable fun x ↦ ∫⁻ y, ENNReal.ofReal (φ y) ∂(ν x) :=
-    (hc.measurable.ennreal_ofReal).lintegral_kernel
-  have heq := ae_eq_of_ae_le_of_lintegral_le hle hfin hφm.aemeasurable hup
-  filter_upwards [hbar, hy, heq] with x hx hxi hxe
-  have hφi : Integrable φ (ν x) := by
-    refine ⟨hc.measurable.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (.of_forall fun y ↦ h0 y), ← hxe]
-    exact ENNReal.ofReal_lt_top
-  rcases hφ.ae_eq_const_or_map_average_lt hc.continuousOn isClosed_univ
-    (.of_forall fun _ ↦ mem_univ _) hxi hφi with h1 | h1
-  · rw [average_eq_integral, hx] at h1
-    calc ν x = (ν x).map (fun y ↦ y) := Measure.map_id.symm
-      _ = (ν x).map (fun _ ↦ f₀ x) := Measure.map_congr h1
-      _ = Measure.dirac (f₀ x) := by simp [Measure.map_const]
-  · exfalso
-    rw [average_eq_integral, average_eq_integral, hx] at h1
-    rw [← ofReal_integral_eq_lintegral_ofReal hφi (.of_forall fun y ↦ h0 y)] at hxe
-    have h2 := (ENNReal.ofReal_eq_ofReal_iff (h0 _) (integral_nonneg fun y ↦ h0 y)).1 hxe
-    exact h1.ne h2
+        fun _ ↦ ENNReal.continuous_ofReal.comp hc)).trans (le_trans liminf_le_limsup
+          ((hnk.limsup_comp_le_limsup (u := fun n ↦ ∫⁻ x, ENNReal.ofReal (φ (f n x)) ∂μ)).trans
+            hlim))
+  have heq := ae_eq_of_ae_le_of_lintegral_le hle hfin
+    hc.measurable.ennreal_ofReal.lintegral_kernel.aemeasurable hup
+  filter_upwards [hbar, heq] with x hx hxe
+  rw [← hx.2] at hxe ⊢
+  exact eq_dirac_of_lintegral_le_ofReal_map_integral hx.1 hφ hc h0 hxe.ge
 
 end Convex
 

@@ -90,10 +90,7 @@ theorem norm_multiplier_le_of_ae_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 
       ((integrable_norm_sq_mul_norm_sq_fourier s₂ g).const_mul _) ?_
     filter_upwards [h] with ξ hξ
     have h2 := pow_le_pow_left₀ (by positivity) hξ 2
-    calc ‖s₁.m ξ‖ ^ 2 * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2
-        = (‖s₁.m ξ‖ * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖) ^ 2 := by ring
-      _ ≤ (K * (‖s₂.m ξ‖ * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖)) ^ 2 := h2
-      _ = K ^ 2 * (‖s₂.m ξ‖ ^ 2 * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2) := by ring
+    linarith
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h1
 
 /-- **Comparison of multipliers (pointwise form)**: `|m₁| ≤ K |m₂|` implies
@@ -104,14 +101,6 @@ theorem norm_multiplier_le_of_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (vo
   refine norm_multiplier_le_of_ae_le s₁ s₂ g hK (Filter.Eventually.of_forall fun ξ ↦ ?_)
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right (h ξ) (norm_nonneg _)
-
-/-- `‖T_m g‖ ≤ (sup |m|) ‖g‖`. -/
-theorem norm_multiplier_le_symbolBound (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
-    ‖multiplier s g‖ ≤ s.bound * ‖g‖ := by
-  have hb : 0 ≤ s.bound := (norm_nonneg _).trans (s.norm_le 0)
-  have h := norm_multiplier_le_of_le s BoundedSymbol.one g hb fun ξ ↦ by
-    rw [BoundedSymbol.one_m, norm_one, mul_one]; exact s.norm_le ξ
-  rwa [multiplier_one] at h
 
 /-- `𝓕(T_m g) = m · 𝓕g` a.e. -/
 theorem fourier_multiplier_ae_eq (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :

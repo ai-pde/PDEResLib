@@ -34,8 +34,6 @@ On every compact subset of `Ω` the weight is bounded above and below by positiv
 * `ContinuousWeight.memLp_div_of_hasCompactSupport`: `ψ / w ∈ Lᵖ(w μ)` for continuous `ψ` with
   compact support in `Ω`; `ContinuousWeight.memLp_of_hasCompactSupport`: continuous functions with
   compact support in `Ω` are in `Lᵖ(w μ)`.
-* `PDEResLib.tendsto_integral_smul_of_tendsto_Lp`: pairings against a fixed function of
-  `L^{p'}(ν)` are continuous on `Lᵖ(ν)`.
 * `ContinuousWeight.measure_one`: the trivial weight gives `μ.restrict Ω`.
 -/
 
@@ -165,19 +163,16 @@ theorem exists_le {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
 theorem restrict_le_smul_measure_restrict {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
     ∃ c : ℝ≥0∞, c ≠ ∞ ∧ μ.restrict K ≤ c • (w.measure μ).restrict K := by
   obtain ⟨m, hm, hmK⟩ := w.exists_pos_le hK hKΩ
-  refine ⟨(ENNReal.ofReal m)⁻¹, ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hm).ne', ?_⟩
+  have hm0 := (ENNReal.ofReal_pos.2 hm).ne'
+  refine ⟨(ENNReal.ofReal m)⁻¹, ENNReal.inv_ne_top.2 hm0, ?_⟩
   rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ]
-  refine Measure.le_iff.2 fun s hs ↦ ?_
-  rw [smul_apply, withDensity_apply _ hs, smul_eq_mul]
-  have h1 : ENNReal.ofReal m * (μ.restrict K) s ≤
-      ∫⁻ x in s, ENNReal.ofReal (w x) ∂μ.restrict K := by
-    rw [← setLIntegral_const]
-    refine lintegral_mono_ae ?_
-    filter_upwards [ae_restrict_of_ae (s := s) (ae_restrict_mem hK.measurableSet)] with x hx
-    exact ENNReal.ofReal_le_ofReal (hmK x hx)
-  calc (μ.restrict K) s = (ENNReal.ofReal m)⁻¹ * (ENNReal.ofReal m * (μ.restrict K) s) := by
-        rw [← mul_assoc, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hm).ne' ENNReal.ofReal_ne_top,
-          one_mul]
+  have h : ENNReal.ofReal m • μ.restrict K ≤
+      (μ.restrict K).withDensity fun x ↦ ENNReal.ofReal (w x) := by
+    rw [← withDensity_const]
+    exact withDensity_mono ((ae_restrict_mem hK.measurableSet).mono fun x hx ↦
+      ENNReal.ofReal_le_ofReal (hmK x hx))
+  calc μ.restrict K = (ENNReal.ofReal m)⁻¹ • ENNReal.ofReal m • μ.restrict K := by
+        rw [smul_smul, ENNReal.inv_mul_cancel hm0 ENNReal.ofReal_ne_top, one_smul]
     _ ≤ _ := by gcongr
 
 /-- On a compact `K ⊆ Ω`, `w μ ≤ c μ` for some finite `c`. -/
@@ -185,12 +180,9 @@ theorem measure_restrict_le_smul_restrict {K : Set E} (hK : IsCompact K) (hKΩ :
     ∃ c : ℝ≥0∞, c ≠ ∞ ∧ (w.measure μ).restrict K ≤ c • μ.restrict K := by
   obtain ⟨M, -, hMK⟩ := w.exists_le hK hKΩ
   refine ⟨ENNReal.ofReal M, ENNReal.ofReal_ne_top, ?_⟩
-  rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ]
-  refine Measure.le_iff.2 fun s hs ↦ ?_
-  rw [smul_apply, withDensity_apply _ hs, smul_eq_mul, ← setLIntegral_const]
-  refine lintegral_mono_ae ?_
-  filter_upwards [ae_restrict_of_ae (s := s) (ae_restrict_mem hK.measurableSet)] with x hx
-  exact ENNReal.ofReal_le_ofReal (hMK x hx)
+  rw [w.measure_restrict_of_subset μ hK.measurableSet hKΩ, ← withDensity_const]
+  exact withDensity_mono ((ae_restrict_mem hK.measurableSet).mono fun x hx ↦
+    ENNReal.ofReal_le_ofReal (hMK x hx))
 
 /-- A function in `Lᵖ(w μ)` with `1 ≤ p` is locally integrable on `Ω` with respect to `μ`, for a
 measure `μ` finite on compact sets in a locally compact space. -/
@@ -208,9 +200,7 @@ theorem measure_lt_top_of_isCompact [IsFiniteMeasureOnCompacts μ] {K : Set E} (
     (hKΩ : K ⊆ Ω) : w.measure μ K < ∞ := by
   obtain ⟨c, hc, hle⟩ := w.measure_restrict_le_smul_restrict μ hK hKΩ
   have h := hle K
-  rw [Measure.restrict_apply_self, smul_apply, Measure.restrict_apply_self,
-    smul_eq_mul] at h
-  exact h.trans_lt (ENNReal.mul_lt_top hc.lt_top hK.measure_lt_top)
+  simpa using h.trans_lt (ENNReal.mul_lt_top hc.lt_top hK.measure_lt_top)
 
 end Compact
 
@@ -286,36 +276,11 @@ theorem memLp_div_of_hasCompactSupport {ψ : E → ℝ} (hψ : Continuous ψ) (h
       rw [image_eq_zero_of_notMem_tsupport hx, zero_div]) (C := C / m)
     (fun x hx ↦ ?_) p
   have hwx : 0 < w x := w.pos x (hψΩ hx)
-  change ‖ψ x / w x‖ ≤ C / m
-  rw [norm_div, Real.norm_of_nonneg hwx.le]
-  exact div_le_div₀ ((norm_nonneg _).trans (hC x)) (hC x) hm (hmK x hx)
+  simpa [norm_div, Real.norm_of_nonneg hwx.le] using
+    div_le_div₀ ((norm_nonneg _).trans (hC x)) (hC x) hm (hmK x hx)
 
 end Integral
 
 end ContinuousWeight
-
-/-- **Continuity of pairings**: if `h i → h₀` in `Lᵖ(ν)`, `1 ≤ p`, and `ψ ∈ L^{p'}(ν)` for the
-conjugate exponent `p'`, then `∫ ψ • h i dν → ∫ ψ • h₀ dν` (Hölder's inequality). -/
-theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {ν : Measure α}
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {ψ : α → ℝ}
-    (hψq : MemLp ψ p.conjExponent ν) {ι : Type*} {l : Filter ι} {h : ι → Lp G p ν}
-    {h₀ : Lp G p ν} (hh : Tendsto h l (𝓝 h₀)) :
-    Tendsto (fun i ↦ ∫ x, ψ x • h i x ∂ν) l (𝓝 (∫ x, ψ x • h₀ x ∂ν)) := by
-  have hint : ∀ g : Lp G p ν, Integrable (fun x ↦ ψ x • g x) ν :=
-    fun g ↦ memLp_one_iff_integrable.1 (hψq.smul (Lp.memLp g))
-  refine tendsto_integral_of_L1 _ (hint h₀).1 (Eventually.of_forall fun i ↦ hint (h i)) ?_
-  have hlim := ENNReal.Tendsto.const_mul ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh)
-    (Or.inr hψq.eLpNorm_ne_top)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun i ↦ ?_
-  calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂ν
-      = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 ν := by
-        rw [eLpNorm_one_eq_lintegral_eNorm
-          (hψq.aestronglyMeasurable.smul
-          ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
-        simp [smul_sub]
-    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
-        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
 
 end PDEResLib

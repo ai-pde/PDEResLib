@@ -37,12 +37,10 @@ theorem _root_.MeasureTheory.MemLp.mul_prod {p : ℝ≥0∞} (hp : p ≠ ∞) {f
     set T := toMeasurable ν (Function.support g) with hT
     have iS : Integrable (S.indicator fun _ ↦ (1 : ℝ)) μ :=
       (integrable_indicator_iff (measurableSet_toMeasurable _ _)).2 (integrableOn_const (by
-        rw [measure_toMeasurable]
-        exact ((memLp_exponent_zero hf.aestronglyMeasurable).1 hf).ne))
+        simpa using ((memLp_exponent_zero hf.aestronglyMeasurable).1 hf).ne))
     have iT : Integrable (T.indicator fun _ ↦ (1 : ℝ)) ν :=
       (integrable_indicator_iff (measurableSet_toMeasurable _ _)).2 (integrableOn_const (by
-        rw [measure_toMeasurable]
-        exact ((memLp_exponent_zero hg.aestronglyMeasurable).1 hg).ne))
+        simpa using ((memLp_exponent_zero hg.aestronglyMeasurable).1 hg).ne))
     refine (measure_mono fun z hz ↦ ?_).trans_lt
       ((iS.mul_prod iT).measure_norm_ge_lt_top one_pos)
     have h1 : z.1 ∈ S := subset_toMeasurable _ _ (hsub hz).1

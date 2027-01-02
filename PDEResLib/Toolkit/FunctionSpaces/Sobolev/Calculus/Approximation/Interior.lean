@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 
 /-!
 # Interior approximation by smooth functions
@@ -74,13 +74,9 @@ theorem MemWkp.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_subset
       ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x - weakIteratedFDeriv μ Ω' j f x) p
         (μ.restrict Ω')) l (𝓝 0) := by
   have hle : Ω' ≤ Ω := fun x hx ↦ hKΩ (hΩ'K hx)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (h.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp hp' hK hKΩ hφ hj)
-    (fun _ ↦ bot_le) fun i ↦ ?_
-  refine le_of_eq_of_le (eLpNorm_congr_ae ?_)
-    (eLpNorm_mono_measure _ (Measure.restrict_mono hΩ'K le_rfl))
-  filter_upwards [h.weakIteratedFDeriv_mono_set_ae_eq hle hj] with x hx
-  rw [hx]
+  exact tendsto_nhds_bot_mono' (h.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub hp
+    hp' hK hKΩ hφ hj) fun i ↦ (eLpNorm_congr_ae ((h.weakIteratedFDeriv_mono_set_ae_eq hle hj).mono
+      fun x hx ↦ by rw [hx])).trans_le (eLpNorm_mono_measure _ (Measure.restrict_mono hΩ'K le_rfl))
 
 /-- **Interior approximation by test functions**: for `f ∈ W^{k,p}(Ω)`, `1 ≤ p < ∞`, and an open
 `Ω'` contained in a compact subset `K` of `Ω`, there are test functions `φ n ∈ 𝓓(E, F)` with
@@ -91,44 +87,16 @@ theorem MemWkp.exists_testFunction_tendsto_of_subset (h : MemWkp μ Ω p k f) (h
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω' j f x) p (μ.restrict Ω')) atTop (𝓝 0) := by
-  obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open Ω.isOpen hKΩ
-  set L := cthickening δ K
-  have hLc : IsCompact L := hK.cthickening
-  set g : E → F := L.indicator f
-  have hg : MemLp g p μ :=
-    (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
-    (h.memLp.mono_measure (Measure.restrict_mono hsub le_rfl))
-  have hgc : HasCompactSupport g :=
-    HasCompactSupport.intro hLc fun x hx ↦ indicator_of_notMem hx f
-  set b : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hb : Tendsto (fun n ↦ (b n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  set ρ : ℕ → E → ℝ := fun n ↦ (b n).normed μ
-  have hsm : ∀ n, ContDiff ℝ ∞ (ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) := fun n ↦
-    ((b n).hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _
-      (b n).contDiff_normed (hg.locallyIntegrable hp)
-  have hcs : ∀ n, HasCompactSupport (ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) := fun n ↦
-    ((b n).hasCompactSupport_normed (μ := μ)).convolution _ hgc
-  let φ : ℕ → 𝓓((⊤ : Opens E), F) := fun n ↦
-    ⟨ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g, hsm n, hcs n, subset_univ _⟩
-  refine ⟨φ, fun j hj ↦ ?_⟩
-  refine (h.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_subset hp hp' hK hΩ'K hKΩ
-    hb hj).congr' ?_
-  -- for small radii, `ρ n ⋆ g = ρ n ⋆ f` near `K`
-  filter_upwards [hb.eventually (gt_mem_nhds (half_pos hδ))] with n hn
-  refine eLpNorm_congr_ae (ae_restrict_of_forall_mem Ω'.isOpen.measurableSet fun x hx ↦ ?_)
-  have heq : ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f =ᶠ[𝓝 x]
-      ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g := by
-    filter_upwards [ball_mem_nhds x (half_pos hδ)] with y hy
-    refine convolution_eq_of_eqOn _ (support_normed_subset_closedBall _) fun z hz ↦ ?_
-    refine (indicator_of_mem ?_ f).symm
-    refine mem_cthickening_of_dist_le z x δ K (hΩ'K hx) ?_
-    rw [mem_ball] at hy
-    rw [mem_closedBall] at hz
-    linarith [dist_triangle z y x]
-  change _ = iteratedFDeriv ℝ j (ρ n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x - _
-  rw [← (heq.iteratedFDeriv ℝ j).eq_of_nhds]
+  obtain ⟨χ, hχ, hχc, hχΩ, hχ1⟩ := exists_contDiff_eqOn_one_tsupport_subset hK Ω.isOpen hKΩ
+  have hg := h.memWkp_indicator_contDiffOn_smul (hχ.of_le (by exact_mod_cast le_top)).contDiffOn
+    hχc hχΩ ⊤
+  have hfg : (Ω : Set E).indicator (fun x ↦ χ x • f x) =ᵐ[μ.restrict Ω'] f :=
+    ae_restrict_of_forall_mem Ω'.isOpen.measurableSet fun x hx ↦ by
+      rw [indicator_of_mem (hKΩ (hΩ'K hx)), hχ1 (hΩ'K hx), Pi.one_apply, one_smul]
+  obtain ⟨φ, hφ, -⟩ := hg.exists_testFunction_tendsto_of_ae_eq_zero (Ω := ⊤) hp hp' hχc.isCompact
+    (subset_univ _) (ae_of_all _ fun x hx ↦ by simp [image_eq_zero_of_notMem_tsupport hx])
+  exact ⟨φ, fun j hj ↦ tendsto_nhds_bot_mono' (hφ j hj) fun n ↦ by
+    simpa using hg.eLpNorm_sub_weakIteratedFDeriv_mono_set_le le_top hj hfg
+      (iteratedFDeriv ℝ j (φ n))⟩
 
 end PDEResLib

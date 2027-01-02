@@ -54,6 +54,14 @@ theorem memLp_dirichletSubmodule (hs : s ∈ Ioo (0 : ℝ) 1) (v : dirichletSubm
     MemLp ((v : GlobalEnergySpace d s) : E → ℝ) 2 (volume.restrict Ω) :=
   (hasGlobalEnergy_coe hs _).memLp.restrict _
 
+/-- The norm in `L²(Ω)` is at most the norm of the energy space. -/
+private theorem norm_toLp_dirichletSubmodule_le (hs : s ∈ Ioo (0 : ℝ) 1)
+    (v : dirichletSubmodule s Ω) : ‖(memLp_dirichletSubmodule hs v).toLp _‖ ≤ ‖v‖ := by
+  refine le_of_sq_le_sq ?_ (norm_nonneg _)
+  rw [Lp.norm_toLp, toReal_eLpNorm_sq_eq_integral (memLp_dirichletSubmodule hs v)]
+  exact (setIntegral_le_integral (hasGlobalEnergy_coe hs _).memLp.integrable_sq
+    (.of_forall fun x ↦ sq_nonneg _)).trans (integral_sq_le_norm_sq hs _)
+
 /-- The embedding of the energy space of the Dirichlet problem in `L²(Ω)`. -/
 def dirichletToL2 (hs : s ∈ Ioo (0 : ℝ) 1) (Ω : Set E) :
     dirichletSubmodule s Ω →L[ℝ] Lp ℝ 2 (volume.restrict Ω) :=
@@ -65,14 +73,7 @@ def dirichletToL2 (hs : s ∈ Ioo (0 : ℝ) 1) (Ω : Set E) :
       map_smul' := fun c v ↦ by
         rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
         exact MemLp.toLp_congr _ _ (ae_restrict_of_ae (coeFn_smul_globalEnergySpace c _)) }
-    1 fun v ↦ by
-      rw [one_mul]
-      refine le_of_sq_le_sq ?_ (norm_nonneg _)
-      change ‖(memLp_dirichletSubmodule hs v).toLp _‖ ^ 2 ≤ _
-      rw [Lp.norm_toLp, toReal_eLpNorm_sq_eq_integral (memLp_dirichletSubmodule hs v)]
-      refine (setIntegral_le_integral (hasGlobalEnergy_coe hs _).memLp.integrable_sq
-        (.of_forall fun x ↦ sq_nonneg _)).trans ?_
-      exact integral_sq_le_norm_sq hs _
+    1 fun v ↦ (norm_toLp_dirichletSubmodule_le hs v).trans_eq (one_mul _).symm
 
 /-- The embedding in `L²(Ω)` is the restriction. -/
 theorem coeFn_dirichletToL2 (hs : s ∈ Ioo (0 : ℝ) 1) (v : dirichletSubmodule s Ω) :
@@ -138,13 +139,10 @@ theorem denseRange_dirichletToL2 (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : IsOpen Ω) 
       image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφΩ h)
     obtain ⟨v, hv⟩ := ((hφ.of_le (by simp)).isDirichletTest hs hΩ hφc hφΩ).exists_coe_ae_eq hs
       hΩ.measurableSet
-    have h1 := (Submodule.mem_orthogonal _ _).1 hF _ (LinearMap.mem_range_self _ v)
-    rw [real_inner_comm] at h1
     simp only [smul_eq_mul, mul_comm (φ _)]
-    rw [← inner_dirichletToL2 hs (F := F) EventuallyEq.rfl hφ0 hv]
-    exact h1
-  have h2 := (Submodule.dense_iff_topologicalClosure_eq_top).2 h
-  rwa [LinearMap.coe_range] at h2
+    rw [← inner_dirichletToL2 hs (F := F) EventuallyEq.rfl hφ0 hv, real_inner_comm]
+    exact (Submodule.mem_orthogonal _ _).1 hF _ (LinearMap.mem_range_self _ v)
+  exact (Submodule.dense_iff_topologicalClosure_eq_top).2 h
 
 /-- **The Gelfand triple** of the Dirichlet problem: `{v ∈ H^s(ℝᵈ) | v = 0 outside Ω} ⊂ L²(Ω)`. -/
 def dirichletTriple (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : IsOpen Ω) :
@@ -159,22 +157,15 @@ theorem IsParabolicNonlocalKernel.exists_forall (hK : IsParabolicNonlocalKernel 
       (∀ t, IsNonlocalKernel s lam Lam A (K' t)) ∧ ∀ᵐ t, K' t = K t := by
   classical
   obtain ⟨t₀, ht₀⟩ := hK.kernel.exists
-  set Z := toMeasurable volume {t | ¬ IsNonlocalKernel s lam Lam A (K t)} with hZ
-  have hZ0 : volume Z = 0 := by rw [hZ, measure_toMeasurable]; exact hK.kernel
-  refine ⟨fun t ↦ if t ∈ Z then K t₀ else K t, ?_, fun t ↦ ?_, ?_⟩
-  · have h1 : Measurable fun p : ℝ × E × E ↦ if p.1 ∈ Z then K t₀ p.2.1 p.2.2 else
-        K p.1 p.2.1 p.2.2 :=
-      Measurable.ite (measurable_fst (measurableSet_toMeasurable _ _))
-        (hK.measurable.comp (measurable_const.prodMk measurable_snd)) hK.measurable
-    convert h1 using 2 with p
-    split_ifs with h <;> simp only [h, ite_true, ite_false]
+  obtain ⟨S, hS, hSm, h⟩ := hK.kernel.exists_measurable_mem
+  refine ⟨fun t ↦ if t ∈ S then K t else K t₀, ?_, fun t ↦ ?_,
+    mem_of_superset hS fun t ht ↦ ite_eq_left ht⟩
+  · simp only [ite_apply]
+    exact Measurable.ite (measurable_fst hSm) hK.measurable
+      (hK.measurable.comp (measurable_const.prodMk measurable_snd))
   · dsimp only
     split_ifs with ht
-    · exact ht₀
-    · by_contra h
-      exact ht (subset_toMeasurable _ _ h)
-  · filter_upwards [measure_eq_zero_iff_ae_notMem.1 hZ0] with t ht
-    exact ite_eq_right ht
+    exacts [h t ht, ht₀]
 
 /-- The square of the norm in `L²` as an integral. -/
 theorem norm_sq_eq_integral_sq {X : Type*} [MeasurableSpace X] {μ : Measure X} (F : Lp ℝ 2 μ) :
@@ -188,6 +179,53 @@ theorem gagliardoSq_congr_ae {φ ψ : E → ℝ} (h : φ =ᵐ[volume] ψ) :
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae h, Measure.quasiMeasurePreserving_snd.ae h]
     with z h1 h2
   rw [h1, h2]
+
+/-- The square integral of a representative of an element of the energy space. -/
+private theorem integral_sq_le_of_ae_eq (hs : s ∈ Ioo (0 : ℝ) 1) {v : GlobalEnergySpace d s}
+    {φ : E → ℝ} (h : (v : E → ℝ) =ᵐ[volume] φ) : ∫ x, φ x ^ 2 ≤ ‖v‖ ^ 2 := by
+  rw [← integral_congr_ae (h.mono fun x hx ↦ congrArg (· ^ 2) hx)]
+  exact integral_sq_le_norm_sq hs v
+
+/-- A measurable function which is a path in `L²(0, T; H^s)` at almost every time has integrable
+Gagliardo energy in space and time. -/
+private theorem integrable_sq_sub_mul_of_path (hs : s ∈ Ioo (0 : ℝ) 1) {I : Set ℝ}
+    {u : ℝ → dirichletSubmodule s Ω} (hu : MemLp u 2 (volume.restrict I)) {w : ℝ → E → ℝ}
+    (hwm : Measurable (Function.uncurry w))
+    (hwu : ∀ᵐ t ∂volume.restrict I, ((u t : GlobalEnergySpace d s) : E → ℝ) =ᵐ[volume] w t) :
+    Integrable (fun p : ℝ × E × E ↦
+      (w p.1 p.2.1 - w p.1 p.2.2) ^ 2 * ‖p.2.1 - p.2.2‖ ^ (-((d : ℝ) + 2 * s)))
+      ((volume.restrict I).prod (volume.prod volume)) := by
+  refine integrable_prod_of_forall_integral_le (by fun_prop) (fun p ↦ by positivity)
+    hu.norm.integrable_sq (hwu.mono fun t ht ↦ ?_)
+  exact ⟨((hasGlobalEnergy_coe hs _).congr_ae ht).integrable_sq_sub,
+    (gagliardoSq_congr_ae ht).symm.trans_le (gagliardoSq_le_norm_sq hs _)⟩
+
+/-- A measurable function which is a path in `L²(0, T; H^s)` at almost every time is integrable
+against `(1 + |y|)^{−d−2s}` in space and time. -/
+private theorem integrable_mul_weight_of_path (hs : s ∈ Ioo (0 : ℝ) 1) {I : Set ℝ}
+    (hI : volume I ≠ ⊤) {u : ℝ → dirichletSubmodule s Ω} (hu : MemLp u 2 (volume.restrict I))
+    {w : ℝ → E → ℝ} (hwm : Measurable (Function.uncurry w))
+    (hwu : ∀ᵐ t ∂volume.restrict I, ((u t : GlobalEnergySpace d s) : E → ℝ) =ᵐ[volume] w t) :
+    Integrable (fun p : ℝ × E ↦ w p.1 p.2 * (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)))
+      ((volume.restrict I).prod volume) := by
+  have hs0 := hs.1
+  have : IsFiniteMeasure (volume.restrict I) := isFiniteMeasure_restrict.2 hI
+  have h1 : Integrable (fun p : ℝ × E ↦ w p.1 p.2 ^ 2) ((volume.restrict I).prod volume) :=
+    integrable_prod_of_forall_integral_le (by fun_prop) (fun p ↦ sq_nonneg _)
+      hu.norm.integrable_sq (hwu.mono fun t ht ↦
+        ⟨((hasGlobalEnergy_coe hs _).congr_ae ht).memLp.integrable_sq,
+          integral_sq_le_of_ae_eq hs ht⟩)
+  have h2 : Integrable (fun p : ℝ × E ↦ (1 : ℝ) * (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)))
+      ((volume.restrict I).prod volume) :=
+    Integrable.mul_prod (f := fun _ : ℝ ↦ (1 : ℝ)) (integrable_const 1) (integrable_weight hs0)
+  refine (h1.add h2).mono' ((hwm.mul (by fun_prop)).aestronglyMeasurable) (.of_forall fun p ↦ ?_)
+  have h3 : (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (by linarith [norm_nonneg p.2])
+      (neg_nonpos.2 (by positivity))
+  have h4 : 0 ≤ (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)) := by positivity
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg h4, Pi.add_apply, one_mul, ← sq_abs]
+  nlinarith [sq_nonneg (|w p.1 p.2| - (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s))),
+    sq_nonneg (|w p.1 p.2|)]
 
 /-- **Paths in the energy space are functions of parabolic energy**: a path in
 `L²(0, T; H^s)` with zero exterior values, which is continuous in `L²(Ω)`, has a representative of
@@ -205,19 +243,12 @@ theorem exists_hasParabolicEnergy_of_path (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Is
   obtain ⟨W, hW, hWt⟩ := TimeDependent.exists_stronglyMeasurable_forall_ae_eq hc'.stronglyMeasurable
   set w : ℝ → E → ℝ := fun t ↦ Ω.indicator fun x ↦ W (t, x) with hw
   have hw0 : ∀ t, ∀ x ∉ Ω, w t x = 0 := fun t x hx ↦ indicator_of_notMem hx _
-  have hwm : Measurable (Function.uncurry w) := by
-    have : Function.uncurry w = (Prod.snd ⁻¹' Ω).indicator W := by
-      funext p
-      rfl
-    rw [this]
-    exact hW.measurable.indicator (measurable_snd hΩm)
+  have hwm : Measurable (Function.uncurry w) := hW.measurable.indicator (measurable_snd hΩm)
   have hwc : ∀ t ∈ Icc 0 T, uc t =ᵐ[volume.restrict Ω] w t := by
     intro t ht
-    have h1 := hWt t
-    rw [projIcc_of_mem hT.le ht] at h1
-    filter_upwards [h1, ae_restrict_mem hΩm] with x hx hxΩ
-    rw [hx]
-    exact (indicator_of_mem hxΩ fun x ↦ W (t, x)).symm
+    filter_upwards [hWt t, ae_restrict_mem hΩm] with x hx hxΩ
+    rw [projIcc_of_mem hT.le ht] at hx
+    exact hx.trans (indicator_of_mem hxΩ fun x ↦ W (t, x)).symm
   have hwu : ∀ᵐ t ∂volume.restrict (Icc 0 T),
       ((u t : GlobalEnergySpace d s) : E → ℝ) =ᵐ[volume] w t := by
     filter_upwards [hae, ae_restrict_mem measurableSet_Icc] with t h1 ht
@@ -228,14 +259,10 @@ theorem exists_hasParabolicEnergy_of_path (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Is
     by_cases hx : x ∈ Ω
     · exact h4 hx
     · rw [h3 hx, hw0 t x hx]
-  have hwL : ∀ t ∈ Icc 0 T, MemLp (w t) 2 volume := by
-    intro t ht
-    have h1 := (memLp_indicator_iff_restrict hΩm.nullMeasurableSet).2 ((Lp.memLp (uc t)).ae_eq (hwc
-      t ht))
-    refine h1.ae_eq (.of_forall fun x ↦ ?_)
-    by_cases hx : x ∈ Ω
-    · rw [indicator_of_mem hx]
-    · rw [indicator_of_notMem hx, hw0 t x hx]
+  have hwL : ∀ t ∈ Icc 0 T, MemLp (w t) 2 volume := fun t ht ↦ by
+    have h1 := (Lp.memLp (uc t)).ae_eq (hwc t ht)
+    rwa [← memLp_indicator_iff_restrict hΩm.nullMeasurableSet, indicator_indicator,
+      inter_self] at h1
   have hdist : ∀ t ∈ Icc 0 T, ∀ τ ∈ Icc 0 T,
       ∫ x, (w τ x - w t x) ^ 2 = ‖uc τ - uc t‖ ^ 2 := by
     intro t ht τ hτ
@@ -244,74 +271,22 @@ theorem exists_hasParabolicEnergy_of_path (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Is
     refine integral_congr_ae ?_
     filter_upwards [hwc t ht, hwc τ hτ, Lp.coeFn_sub (uc τ) (uc t)] with x h1 h2 h3
     rw [h3, Pi.sub_apply, h1, h2]
-  have hn : Integrable (fun t ↦ ‖u t‖ ^ 2) (volume.restrict (Icc 0 T)) := hu.norm.integrable_sq
+  -- the estimates on subintervals and subsets
   have hsub {a b : ℝ} (hab : Icc a b ⊆ Icc 0 T) :
       volume.restrict (Icc a b) ≤ volume.restrict (Icc 0 T) := Measure.restrict_mono hab le_rfl
   refine ⟨w, ⟨hwm, fun C _ _ t ht ↦ (hwL t ht).restrict C, fun C _ _ t ht ↦ ?_,
     fun C _ _ a b hab ↦ ?_, fun a b hab ↦ ?_⟩, hw0, hwc, hwu⟩
   · have h1 : Tendsto (fun τ ↦ ‖uc τ - uc t‖ ^ 2) (𝓝[Icc 0 T] t) (𝓝 0) := by
-      have := ((hc t ht).sub_const (uc t)).norm.pow 2
-      simpa using this
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1
-      (.of_forall fun τ ↦ integral_nonneg fun x ↦ sq_nonneg _) ?_
+      simpa using ((hc t ht).sub_const (uc t)).norm.pow 2
+    refine squeeze_zero' (.of_forall fun τ ↦ integral_nonneg fun x ↦ sq_nonneg _) ?_ h1
     filter_upwards [self_mem_nhdsWithin] with τ hτ
     rw [← hdist t ht τ hτ]
     exact setIntegral_le_integral ((hwL τ hτ).sub (hwL t ht)).integrable_sq
       (.of_forall fun x ↦ sq_nonneg _)
-  · set G : ℝ × E × E → ℝ := fun p ↦
-      (w p.1 p.2.1 - w p.1 p.2.2) ^ 2 * ‖p.2.1 - p.2.2‖ ^ (-((d : ℝ) + 2 * s)) with hG
-    have hGm : Measurable G := by
-      have h1 : Measurable fun p : ℝ × E × E ↦ w p.1 p.2.1 :=
-        hwm.comp (measurable_fst.prodMk measurable_snd.fst)
-      have h2 : Measurable fun p : ℝ × E × E ↦ w p.1 p.2.2 :=
-        hwm.comp (measurable_fst.prodMk measurable_snd.snd)
-      exact ((h1.sub h2).pow_const 2).mul (by fun_prop)
-    have hGi : Integrable G ((volume.restrict (Icc 0 T)).prod (volume.prod volume)) := by
-      refine (integrable_prod_iff hGm.aestronglyMeasurable).2 ⟨?_, hn.mono'
-        hGm.aestronglyMeasurable.norm.integral_prod_right' ?_⟩
-      · filter_upwards [hwu] with t ht
-        exact ((hasGlobalEnergy_coe hs _).congr_ae ht).integrable_sq_sub
-      · filter_upwards [hwu] with t ht
-        rw [Real.norm_of_nonneg (integral_nonneg fun z ↦ norm_nonneg _)]
-        have h1 : ∫ z, ‖G (t, z)‖ ∂(volume.prod volume) = gagliardoSq s (w t) := by
-          refine integral_congr_ae (.of_forall fun z ↦ ?_)
-          exact Real.norm_of_nonneg (by positivity)
-        rw [h1, ← gagliardoSq_congr_ae ht]
-        exact gagliardoSq_le_norm_sq hs _
-    refine hGi.mono_measure (Measure.prod_mono (hsub hab) ?_)
-    exact Measure.prod_mono Measure.restrict_le_self Measure.restrict_le_self
-  · have hs0 := hs.1
-    have hwt : Integrable (fun y : E ↦ (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s))) := by
-      simpa only [one_mul] using (integrableWeighted_const (d := d)
-        (show 0 < 2 * s by positivity) 1).integrable
-    have h1 : Integrable (fun p : ℝ × E ↦ w p.1 p.2 ^ 2)
-        ((volume.restrict (Icc 0 T)).prod volume) := by
-      have hm : Measurable fun p : ℝ × E ↦ w p.1 p.2 ^ 2 := hwm.pow_const 2
-      refine (integrable_prod_iff hm.aestronglyMeasurable).2 ⟨?_, hn.mono'
-        hm.aestronglyMeasurable.norm.integral_prod_right' ?_⟩
-      · filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
-        exact (hwL t ht).integrable_sq
-      · filter_upwards [hwu] with t ht
-        rw [Real.norm_of_nonneg (integral_nonneg fun z ↦ norm_nonneg _)]
-        have h1 : ∫ x, ‖w t x ^ 2‖ =
-            ∫ x, ((u t : GlobalEnergySpace d s) : E → ℝ) x ^ 2 := by
-          refine integral_congr_ae ?_
-          filter_upwards [ht] with x hx
-          rw [hx, Real.norm_of_nonneg (sq_nonneg _)]
-        rw [h1]
-        exact integral_sq_le_norm_sq hs _
-    have h2 : Integrable (fun p : ℝ × E ↦ (1 : ℝ) * (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)))
-        ((volume.restrict (Icc 0 T)).prod volume) :=
-      Integrable.mul_prod (f := fun _ : ℝ ↦ (1 : ℝ)) (integrable_const 1) hwt
-    refine Integrable.mono_measure ?_ (Measure.prod_mono (hsub hab) le_rfl)
-    refine (h1.add h2).mono' ((hwm.mul (by fun_prop)).aestronglyMeasurable) (.of_forall fun p ↦ ?_)
-    have h3 : (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)) ≤ 1 :=
-      Real.rpow_le_one_of_one_le_of_nonpos (by linarith [norm_nonneg p.2])
-        (by linarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)])
-    have h4 : 0 ≤ (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s)) := by positivity
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg h4, Pi.add_apply, one_mul, ← sq_abs]
-    nlinarith [sq_nonneg (|w p.1 p.2| - (1 + ‖p.2‖) ^ (-((d : ℝ) + 2 * s))),
-      sq_nonneg (|w p.1 p.2|)]
+  · exact (integrable_sq_sub_mul_of_path hs hu hwm hwu).mono_measure (Measure.prod_mono (hsub hab)
+      (Measure.prod_mono Measure.restrict_le_self Measure.restrict_le_self))
+  · exact (integrable_mul_weight_of_path hs isCompact_Icc.measure_lt_top.ne hu hwm
+      hwu).mono_measure (Measure.prod_mono (hsub hab) le_rfl)
 
 /-- The restriction of a bounded bilinear form to a subspace. -/
 def _root_.Submodule.restrictForm {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -336,15 +311,12 @@ theorem parabolicForm_nonlocalFormCLM (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : IsOpen
     have h1 := norm_sq_le_nonlocalFormCLM hs (hK t) v
     have h2 : ‖dirichletToLp s Ω v‖ ^ 2 = ‖dirichletToL2 hs Ω v‖ ^ 2 := by
       rw [norm_dirichletToLp_sq hs, norm_sq_eq_integral_sq]
-      have h3 := (mem_dirichletSubmodule_iff hΩ.measurableSet).1 v.2
-      rw [← setIntegral_eq_integral_of_ae_compl_eq_zero (s := Ω)]
-      · refine integral_congr_ae ?_
-        filter_upwards [coeFn_dirichletToL2 hs v] with x hx
-        rw [hx]
-      · filter_upwards [h3] with x hx hxΩ
-        rw [hx hxΩ, zero_pow two_ne_zero]
-    rw [h2] at h1
-    exact sub_le_iff_le_add.2 h1
+      rw [← setIntegral_eq_integral_of_ae_compl_eq_zero (s := Ω)
+        (((mem_dirichletSubmodule_iff hΩ.measurableSet).1 v.2).mono fun x hx hxΩ ↦ by
+          rw [hx hxΩ, zero_pow two_ne_zero])]
+      exact integral_congr_ae ((coeFn_dirichletToL2 hs v).mono fun x hx ↦
+        congrArg (· ^ 2) hx.symm)
+    exact sub_le_iff_le_add.2 (h2 ▸ h1)
   θ_pos := by have := (hK 0).lam_pos; positivity
 
 /-- **Solutions in the energy space** of the Cauchy–Dirichlet problem, for a source with values in
@@ -415,11 +387,7 @@ theorem exists_abs_nonlocalForm_le_mul (hs : 0 < s) (Lam A : ℝ) {C C' : Set E}
     refine (mul_le_mul_of_nonneg_left (add_le_add h1 h2) (inv_nonneg.2 hδ.le)).trans (le_of_eq ?_)
     field_simp
     ring
-  have h5 : √(∫ x, φ x ^ 2) ≤ N := by
-    rw [← Real.sqrt_sq hN.le]
-    exact Real.sqrt_le_sqrt h2
-  have h6 := mul_le_mul_of_nonneg_left h5 hW
-  linarith
+  linarith [mul_le_mul_of_nonneg_left (Real.sqrt_le_iff.2 ⟨hN.le, h2⟩) hW]
 
 /-- **The uniform bound of the data** of the Dirichlet problem on the energy space. -/
 theorem exists_abs_dirichletData_le_mul (hs : s ∈ Ioo (0 : ℝ) 1) (hΩb : Bornology.IsBounded Ω)
@@ -438,10 +406,8 @@ theorem exists_abs_dirichletData_le_mul (hs : s ∈ Ioo (0 : ℝ) 1) (hΩb : Bor
   obtain ⟨hvφ, hφ⟩ := isDirichletTest_indicator hs hΩm v
   set φ := Ω.indicator ((v : GlobalEnergySpace d s) : E → ℝ) with hφdef
   have hφφ' : φ' =ᵐ[volume] φ := hv'.symm.trans hvφ
-  have e1 : ∫ x in Ω, h x * φ' x = ∫ x in Ω, h x * φ x := by
-    refine integral_congr_ae ?_
-    filter_upwards [ae_restrict_of_ae hφφ'] with x hx
-    rw [hx]
+  have e1 : ∫ x in Ω, h x * φ' x = ∫ x in Ω, h x * φ x :=
+    integral_congr_ae ((ae_restrict_of_ae hφφ').mono fun x hx ↦ congrArg (h x * ·) hx)
   rw [e1, nonlocalForm_congr_ae_right hφφ', norm_dirichletSubmodule]
   rcases eq_or_ne v 0 with rfl | hv
   · have h0 : φ =ᵐ[volume] 0 := hvφ.symm.trans (Lp.coeFn_zero _ _ _ |> ae_restrict_coe_top.1)
@@ -450,25 +416,18 @@ theorem exists_abs_dirichletData_le_mul (hs : s ∈ Ioo (0 : ℝ) 1) (hΩb : Bor
       rw [hx, Pi.zero_apply, mul_zero])]
     simp [nonlocalForm, nonlocalIntegrand]
   have hN : 0 < ‖(v : GlobalEnergySpace d s)‖ := norm_pos_iff.2 fun h ↦ hv (Subtype.ext h)
-  have h1 : gagliardoSq s φ ≤ ‖(v : GlobalEnergySpace d s)‖ ^ 2 := by
-    rw [← gagliardoSq_congr_ae hvφ]
-    exact gagliardoSq_le_norm_sq hs _
-  have h2 : ∫ x, φ x ^ 2 ≤ ‖(v : GlobalEnergySpace d s)‖ ^ 2 := by
-    refine le_trans (le_of_eq (integral_congr_ae ?_)) (integral_sq_le_norm_sq hs _)
-    filter_upwards [hvφ] with x hx
-    rw [hx]
   have h3 := hbd lam Ω' K g φ hK hΩ' hDΩ hg
     (hφ.isNonlocalTest hΩb ((hΩD.trans interior_subset).trans hDΩ))
-    (fun x hx ↦ hφ.zero x fun h ↦ hx (subset_closure h)) _ hN h1 h2
+    (fun x hx ↦ hφ.zero x fun h ↦ hx (subset_closure h)) _ hN
+    ((gagliardoSq_congr_ae hvφ).symm.trans_le (gagliardoSq_le_norm_sq hs _))
+    (integral_sq_le_of_ae_eq hs hvφ)
   have h4 : |∫ x in Ω, h x * φ x| ≤ (eLpNorm h 2 (volume.restrict Ω)).toReal *
       ‖(v : GlobalEnergySpace d s)‖ := by
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-      rw [hφ.zero x hx, mul_zero]]
-    refine abs_integral_mul_le_of_support hh hφ.memLp.aestronglyMeasurable hφ.zero hN.le ?_
-    rw [← ENNReal.ofReal_toReal hφ.memLp.eLpNorm_ne_top]
-    refine ENNReal.ofReal_le_ofReal (le_of_sq_le_sq ?_ hN.le)
-    rw [toReal_eLpNorm_sq_eq_integral hφ.memLp]
-    exact h2
+      rw [hφ.zero x hx, mul_zero], ← inner_dirichletToL2 hs hh.coeFn_toLp hφ.zero hvφ,
+      ← Lp.norm_toLp h hh]
+    exact (abs_real_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_left (norm_toLp_dirichletSubmodule_le hs v) (norm_nonneg _))
   rw [add_mul]
   exact (abs_sub _ _).trans (add_le_add h4 h3)
 
@@ -516,32 +475,15 @@ theorem exists_parabolicDirichletFunctional (hs : s ∈ Ioo (0 : ℝ) 1) (hΩb :
   obtain ⟨D', hD', hDD', hD'Ω⟩ := exists_compact_between hD hΩ' hDΩ
   have hcl' : closure Ω ⊆ interior D' := (hΩD.trans interior_subset).trans hDD'
   obtain ⟨B, hB, hbd⟩ := exists_abs_dirichletData_le_mul (d := d) hs hΩb hΩm Lam A hD hΩD
-  set P : ℝ → Prop := fun t ↦ IsNonlocalKernel s lam Lam A (K t) ∧
-    HasLocalEnergy s (interior D') (g t) ∧ MemLp (h t) 2 (volume.restrict Ω) with hP
-  have hPae : ∀ᵐ t ∂volume.restrict (Icc 0 T), P t := by
-    filter_upwards [ae_restrict_of_ae hK.kernel, hg.ae_hasLocalEnergy hD'Ω hD' subset_rfl,
-      TimeDependent.ae_memLp_prodMk_left ENNReal.ofNat_ne_top hh] with t h1 h2 h3
-    exact ⟨h1, h2, h3⟩
-  set Z := toMeasurable (volume.restrict (Icc 0 T)) {t | ¬ P t} with hZ
-  have hZ0 : ∀ᵐ t ∂volume.restrict (Icc 0 T), t ∉ Z := by
-    refine measure_eq_zero_iff_ae_notMem.1 ?_
-    rw [hZ, measure_toMeasurable]
-    exact hPae
-  have hZP : ∀ t ∉ Z, P t := fun t ht ↦ by
-    by_contra h
-    exact ht (subset_toMeasurable _ _ h)
-  have hex (t : ℝ) (ht : t ∉ Z) := exists_dirichletFunctional hs hΩb hΩm isOpen_interior hcl'
-    (hZP t ht).1 (hZP t ht).2.1 (hZP t ht).2.2
-  set F : ℝ → dirichletSubmodule s Ω →L[ℝ] ℝ := fun t ↦
-    if ht : t ∉ Z then (hex t ht).choose else 0 with hF
-  have hFs (t : ℝ) (ht : t ∉ Z) (v : dirichletSubmodule s Ω) (φ : E → ℝ)
-      (hv : ((v : GlobalEnergySpace d s) : E → ℝ) =ᵐ[volume] φ) :
-      F t v = (∫ x in Ω, h t x * φ x) - nonlocalForm (K t) (g t) φ := by
-    have h1 : F t = (hex t ht).choose := dite_eq_left ht
-    rw [h1]
-    exact (hex t ht).choose_spec v φ hv
-  refine ⟨F, fun t ↦ (eLpNorm (h t) 2 (volume.restrict Ω)).toReal +
-    B * (3 * √(localEnergySq s D (g t)) + 2 + weightedIntegral s (g t)), fun v ↦ ?_, ?_, ?_, ?_⟩
+  -- a measurable set of times at which the data are admissible
+  obtain ⟨S, hS, hSm, hP⟩ := (((ae_restrict_of_ae hK.kernel).and
+    (hg.ae_hasLocalEnergy hD'Ω hD' subset_rfl)).and
+      (TimeDependent.ae_memLp_prodMk_left ENNReal.ofNat_ne_top hh)).exists_measurable_mem
+  choose! G hG using fun t ht ↦ exists_dirichletFunctional hs hΩb hΩm isOpen_interior hcl'
+    (hP t ht).1.1 (hP t ht).1.2 (hP t ht).2
+  refine ⟨S.indicator G, fun t ↦ (eLpNorm (h t) 2 (volume.restrict Ω)).toReal +
+    B * (3 * √(localEnergySq s D (g t)) + 2 + weightedIntegral s (g t)), fun v ↦ ?_,
+    hg.memLp_dataBound hgw hh hD hDΩ B, ?_, ?_⟩
   · have hvm : Measurable ((v : GlobalEnergySpace d s) : E → ℝ) :=
       (Lp.stronglyMeasurable _).measurable
     have h1 : Measurable fun t ↦ (∫ x in Ω, h t x * (v : GlobalEnergySpace d s) x) -
@@ -552,25 +494,19 @@ theorem exists_parabolicDirichletFunctional (hs : s ∈ Ioo (0 : ℝ) 1) (hΩb :
       · exact (stronglyMeasurable_nonlocalForm hK.measurable hg.measurable
           (φ := fun _ ↦ ((v : GlobalEnergySpace d s) : E → ℝ))
           (hvm.comp measurable_snd)).measurable
-    have h2 : (fun t ↦ F t v) = Zᶜ.indicator fun t ↦
-        (∫ x in Ω, h t x * (v : GlobalEnergySpace d s) x) -
-          nonlocalForm (K t) (g t) (v : GlobalEnergySpace d s) := by
-      funext t
-      by_cases ht : t ∈ Z
-      · have h3 : F t = 0 := dite_eq_right (not_not.2 ht)
-        rw [indicator_of_notMem (not_not.2 ht), h3]
-        rfl
-      · rw [indicator_of_mem ht, hFs t ht v _ EventuallyEq.rfl]
-    rw [h2]
-    exact h1.indicator (measurableSet_toMeasurable _ _).compl
-  · exact hg.memLp_dataBound hgw hh hD hDΩ B
-  · filter_upwards [hZ0] with t ht v
-    obtain ⟨hKt, hgt, hht⟩ := hZP t ht
-    rw [hFs t ht v _ EventuallyEq.rfl]
-    exact hbd lam (interior D') (K t) (h t) (g t) hKt isOpen_interior hDD' hgt hht v _
-      EventuallyEq.rfl
-  · filter_upwards [hZ0] with t ht v φ hv
-    exact hFs t ht v φ hv
+    convert h1.indicator hSm using 2 with t
+    by_cases ht : t ∈ S
+    · rw [indicator_of_mem ht, indicator_of_mem ht, hG t ht v _ .rfl]
+      rfl
+    · rw [indicator_of_notMem ht, indicator_of_notMem ht]
+      rfl
+  · filter_upwards [hS] with t ht v
+    rw [indicator_of_mem ht, hG t ht v _ .rfl]
+    exact hbd lam (interior D') (K t) (h t) (g t) (hP t ht).1.1 isOpen_interior hDD' (hP t ht).1.2
+      (hP t ht).2 v _ .rfl
+  · filter_upwards [hS] with t ht
+    rw [indicator_of_mem ht]
+    exact hG t ht
 
 /-- **Weak solutions of the Cauchy–Dirichlet problem** `∂ₜu + L_{K(t)} u = f` in `(0, T) × Ω`,
 `u = g` outside `Ω`, `u(0) = u₀` in `Ω`: the difference `u − g` is a path in the energy space, and
@@ -620,6 +556,34 @@ theorem integrableOn_integral_mul_test
   · refine h1.integral_prod_left.congr (.of_forall fun t ↦ ?_)
     exact setIntegral_eq_integral_of_forall_compl_eq_zero (h0 t)
 
+/-- The pairing with a test function is additive. -/
+private theorem HasParabolicEnergy.integral_add_mul {w : ℝ → E → ℝ}
+    (hw : HasParabolicEnergy s (Icc 0 T) Ω' w) (hg : HasParabolicEnergy s (Icc 0 T) Ω' g)
+    {φ : E → ℝ} (hφ : IsNonlocalTest s Ω' φ) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    ∫ x, (w t x + g t x) * φ x = (∫ x, w t x * φ x) + ∫ x, g t x * φ x := by
+  simp only [add_mul]
+  exact integral_add (hw.integrable_mul hφ ht) (hg.integrable_mul hφ ht)
+
+/-- The integral in time of the form is additive. -/
+private theorem HasParabolicEnergy.integral_nonlocalForm_add (hs : 0 < s)
+    (hK : IsParabolicNonlocalKernel s lam Lam A K) (hΩ : Bornology.IsBounded Ω) (hΩ' : IsOpen Ω')
+    (hcl : closure Ω ⊆ Ω') {w : ℝ → E → ℝ} (hw : HasParabolicEnergy s (Icc 0 T) Ω' w)
+    (hg : HasParabolicEnergy s (Icc 0 T) Ω' g) {φ : E → ℝ} (hφ : IsDirichletTest s Ω φ) {a b : ℝ}
+    (hab : a ≤ b) (hI : Icc a b ⊆ Icc 0 T) :
+    (∫ t in a..b, nonlocalForm (K t) (fun x ↦ w t x + g t x) φ) =
+      (∫ t in a..b, nonlocalForm (K t) (w t) φ) + ∫ t in a..b, nonlocalForm (K t) (g t) φ := by
+  have hform {w : ℝ → E → ℝ} (hw : HasParabolicEnergy s (Icc 0 T) Ω' w) :
+      IntervalIntegrable (fun t ↦ nonlocalForm (K t) (w t) φ) volume a b :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2
+      (hw.integrableOn_nonlocalForm hs hK hΩ' (hφ.isNonlocalTest hΩ hcl) hI)
+  obtain ⟨D, hD, hΩD, hDΩ⟩ := exists_compact_between hΩ.isCompact_closure hΩ' hcl
+  rw [← intervalIntegral.integral_add (hform hw) (hform hg)]
+  refine intervalIntegral.integral_congr_ae_restrict ?_
+  rw [uIoc_of_le hab, restrict_Ioc_eq_restrict_Icc]
+  filter_upwards [ae_restrict_of_ae hK.kernel, hw.ae_hasLocalEnergy hDΩ hD hI,
+    hg.ae_hasLocalEnergy hDΩ hD hI] with t hKt h3 h4
+  exact h3.nonlocalForm_add_left hs hKt h4 isOpen_interior (hφ.isNonlocalTest hΩ hΩD)
+
 /-- **Comparison for the Cauchy–Dirichlet problem**: `f₁ ≤ f₂` in `(0, T) × Ω`, `g₁ ≤ g₂` outside
 `Ω`, and `u₁(0) ≤ u₂(0)` in `Ω` imply `u₁ ≤ u₂`. -/
 theorem IsParabolicNonlocalDirichletSol.ae_le (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1)
@@ -638,43 +602,26 @@ theorem IsParabolicNonlocalDirichletSol.ae_le (hd : 0 < d) (hs : s ∈ Ioo (0 : 
   have hu₂ := h₂.hasParabolicEnergy hg₂
   have hw : HasParabolicEnergy s (Icc 0 T) Ω' fun t x ↦ u₁ t x - u₂ t x := by
     simpa only [sub_eq_add_neg] using hu₁.add hu₂.neg
-  obtain ⟨D, hD, hΩD, hDΩ⟩ := exists_compact_between hΩ.isCompact_closure hΩ' hcl
-  have hmain := hw.ae_nonpos hd hs.1 hs.2 hK hΩ hΩ' hcl (fun t ht x hx ↦ by
+  have hext : ∀ t ∈ Icc 0 T, ∀ x ∉ Ω, u₁ t x - u₂ t x ≤ 0 := fun t ht x hx ↦ by
     rw [h₁.exterior t x hx, h₂.exterior t x hx]
-    exact sub_nonpos.2 (hg t ht x hx)) (by
+    exact sub_nonpos.2 (hg t ht x hx)
+  have hini : ∀ᵐ x : E, u₁ 0 x - u₂ 0 x ≤ 0 := by
     filter_upwards [(ae_restrict_iff' hΩm).1 h₁.initial, (ae_restrict_iff' hΩm).1 h₂.initial,
       (ae_restrict_iff' hΩm).1 hv] with x h3 h4 h5
     by_cases hx : x ∈ Ω
     · rw [h3 hx, h4 hx]
       exact sub_nonpos.2 (h5 hx)
-    · rw [h₁.exterior 0 x hx, h₂.exterior 0 x hx]
-      exact sub_nonpos.2 (hg 0 (left_mem_Icc.2 hT) x hx)) ?_
+    · exact hext 0 (left_mem_Icc.2 hT) x hx
+  have hmain := hw.ae_nonpos hd hs.1 hs.2 hK hΩ hΩ' hcl hext hini ?_
   · exact fun t ht ↦ (hmain t ht).mono fun x hx ↦ sub_nonpos.1 hx
   intro a b hab hI φ hφ hφ0
   have hφ' := hφ.isNonlocalTest hΩ hcl
   have hle : volume.restrict (Icc a b) ≤ volume.restrict (Icc 0 T) :=
     Measure.restrict_mono hI le_rfl
-  have hsplit {t : ℝ} (ht : t ∈ Icc 0 T) : ∫ x, (u₁ t x - u₂ t x) * φ x =
-      (∫ x, u₁ t x * φ x) - ∫ x, u₂ t x * φ x := by
-    simp only [sub_mul]
-    exact integral_sub (hu₁.integrable_mul hφ' ht) (hu₂.integrable_mul hφ' ht)
-  have hform {w : ℝ → E → ℝ} (hw : HasParabolicEnergy s (Icc 0 T) Ω' w) :
-      IntervalIntegrable (fun t ↦ nonlocalForm (K t) (w t) φ) volume a b :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2
-      (hw.integrableOn_nonlocalForm hs.1 hK hΩ' hφ' hI)
-  have hadd : (∫ t in a..b, nonlocalForm (K t) (fun x ↦ u₁ t x - u₂ t x) φ) =
-      (∫ t in a..b, nonlocalForm (K t) (u₁ t) φ) - ∫ t in a..b, nonlocalForm (K t) (u₂ t) φ := by
-    rw [← intervalIntegral.integral_sub (hform hu₁) (hform hu₂)]
-    refine intervalIntegral.integral_congr_ae_restrict ?_
-    rw [uIoc_of_le hab, restrict_Ioc_eq_restrict_Icc]
-    filter_upwards [ae_restrict_of_ae hK.kernel, hw.ae_hasLocalEnergy hDΩ hD hI,
-      hu₂.ae_hasLocalEnergy hDΩ hD hI] with t hKt h3 h4
-    have h5 := h3.nonlocalForm_add_left hs.1 hKt h4 isOpen_interior (hφ.isNonlocalTest hΩ hΩD)
-    have h6 : (fun x ↦ u₁ t x - u₂ t x) + u₂ t = u₁ t := by
-      funext x
-      simp only [Pi.add_apply, sub_add_cancel]
-    rw [h6] at h5
-    linarith
+  have ha := hw.integral_add_mul hu₂ hφ' (hI (left_mem_Icc.2 hab))
+  have hb := hw.integral_add_mul hu₂ hφ' (hI (right_mem_Icc.2 hab))
+  have hadd := hw.integral_nonlocalForm_add hs.1 hK hΩ hΩ' hcl hu₂ hφ hab hI
+  simp only [sub_add_cancel] at ha hb hadd
   obtain ⟨i1, j1⟩ := integrableOn_integral_mul_test hf₁ hφ
   obtain ⟨i2, j2⟩ := integrableOn_integral_mul_test hf₂ hφ
   have hrhs : (∫ t in a..b, ∫ x, f₁ t x * φ x) ≤ ∫ t in a..b, ∫ x, f₂ t x * φ x := by
@@ -688,10 +635,7 @@ theorem IsParabolicNonlocalDirichletSol.ae_le (hd : 0 < d) (hs : s ∈ Ioo (0 : 
     by_cases hxΩ : x ∈ Ω
     · exact mul_le_mul_of_nonneg_right (hx hxΩ) (hφ0 x)
     · simp only [hφ.zero x hxΩ, mul_zero, le_refl]
-  have e1 := h₁.equation a b hab hI φ hφ
-  have e2 := h₂.equation a b hab hI φ hφ
-  rw [hsplit (hI (left_mem_Icc.2 hab)), hsplit (hI (right_mem_Icc.2 hab)), hadd]
-  linarith
+  linarith [h₁.equation a b hab hI φ hφ, h₂.equation a b hab hI φ hφ]
 
 /-- **Uniqueness for the Cauchy–Dirichlet problem**. -/
 theorem IsParabolicNonlocalDirichletSol.ae_eq (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1)
@@ -739,20 +683,15 @@ theorem exists_isParabolicNonlocalDirichletSol (hd : 0 < d) (hs : s ∈ Ioo (0 :
       simp only [h0, nonlocalForm_zero_right, mul_zero, integral_zero,
         intervalIntegral.integral_zero, sub_zero, add_zero]
   have hdiff := hf.sub hg'2
-  set h₀ : ℝ × E → ℝ := hdiff.aestronglyMeasurable.mk _ with hh₀
-  have hae : Function.uncurry f - Function.uncurry g' =ᵐ[(volume.restrict (Icc 0 T)).prod
-    (volume.restrict Ω)] h₀ := hdiff.aestronglyMeasurable.ae_eq_mk
-  have hh₀m : Measurable (Function.uncurry fun t x ↦ h₀ (t, x)) :=
-    hdiff.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  obtain ⟨h₀, hh₀m, hae⟩ := hdiff.aestronglyMeasurable
   obtain ⟨F, m, hFm, hm, hFb, hF⟩ := exists_parabolicDirichletFunctional (h := fun t x ↦ h₀ (t, x))
-    hs hΩb hΩ hΩ' hcl hK hg hgw hh₀m (hdiff.ae_eq hae)
+    hs hΩb hΩ hΩ' hcl hK hg hgw hh₀m.measurable (hdiff.ae_eq hae)
   have hg0 : MemLp (g 0) 2 (volume.restrict Ω) :=
     (hg.memLp _ hcl hΩb.isCompact_closure 0 (left_mem_Icc.2 hT.le)).mono_measure
       (Measure.restrict_mono subset_closure le_rfl)
   obtain ⟨w, hw, hw0, hwi, heq⟩ := exists_hasParabolicEnergy_of_source hd hs hΩ hne hT hK hFm hm hFb
     ((hu₀.sub hg0).toLp _)
   have hw' := hw.mono (Ω' := Ω') subset_rfl (subset_univ _)
-  obtain ⟨D, hD, hΩD, hDΩ⟩ := exists_compact_between hΩb.isCompact_closure hΩ' hcl
   refine ⟨fun t x ↦ w t x + g t x, by simpa only [add_sub_cancel_right] using hw,
     fun t x hx ↦ by rw [hw0 t x hx, zero_add], ?_, fun a b hab hI φ hφ ↦ ?_⟩
   · filter_upwards [hwi, (hu₀.sub hg0).coeFn_toLp] with x h1 h2
@@ -762,21 +701,9 @@ theorem exists_isParabolicNonlocalDirichletSol (hd : 0 < d) (hs : s ∈ Ioo (0 :
   obtain ⟨h1, h2, h3⟩ := heq a b hab hI φ v hφ.zero hv
   have hle : volume.restrict (Icc a b) ≤ volume.restrict (Icc 0 T) :=
     Measure.restrict_mono hI le_rfl
-  have hsplit {t : ℝ} (ht : t ∈ Icc 0 T) : ∫ x, (w t x + g t x) * φ x =
-      (∫ x, w t x * φ x) + ∫ x, g t x * φ x := by
-    simp only [add_mul]
-    exact integral_add (hw'.integrable_mul hφ' ht) (hg.integrable_mul hφ' ht)
   have hgi : IntervalIntegrable (fun t ↦ nonlocalForm (K t) (g t) φ) volume a b :=
     (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2
       (hg.integrableOn_nonlocalForm hs.1 hK hΩ' hφ' hI)
-  have hadd : (∫ t in a..b, nonlocalForm (K t) (fun x ↦ w t x + g t x) φ) =
-      (∫ t in a..b, nonlocalForm (K t) (w t) φ) + ∫ t in a..b, nonlocalForm (K t) (g t) φ := by
-    rw [← intervalIntegral.integral_add h2 hgi]
-    refine intervalIntegral.integral_congr_ae_restrict ?_
-    rw [uIoc_of_le hab, restrict_Ioc_eq_restrict_Icc]
-    filter_upwards [ae_restrict_of_ae hK.kernel, hw'.ae_hasLocalEnergy hDΩ hD hI,
-      hg.ae_hasLocalEnergy hDΩ hD hI] with t hKt h3 h4
-    exact h3.nonlocalForm_add_left hs.1 hKt h4 isOpen_interior (hφ.isNonlocalTest hΩb hΩD)
   obtain ⟨i1, j1⟩ := integrableOn_integral_mul_test hf hφ
   obtain ⟨i2, j2⟩ := integrableOn_integral_mul_test hg'2 hφ
   have k1 := (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 (j1.mono_set hI)
@@ -790,14 +717,13 @@ theorem exists_isParabolicNonlocalDirichletSol (hd : 0 < d) (hs : s ∈ Ioo (0 :
       ae_mono hle (Measure.ae_ae_of_ae_prod hae)] with t h4 h5 h6 h7
     rw [h4 v φ hv, ← integral_sub h5 h6]
     congr 1
-    rw [setIntegral_congr_ae₀ hΩ.measurableSet.nullMeasurableSet
-      ((ae_restrict_iff' hΩ.measurableSet).1 (h7.mono fun x hx ↦
-        show h₀ (t, x) * φ x = f t x * φ x - g' t x * φ x by
-          rw [← hx, ← sub_mul]; rfl))]
-    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
-    rw [hφ.zero x hx, mul_zero, mul_zero, sub_zero]
-  have h4 := hg' a b hab hI φ hφ
-  rw [hsplit (hI (left_mem_Icc.2 hab)), hsplit (hI (right_mem_Icc.2 hab)), hadd]
-  linarith
+    refine Eq.trans ?_ (setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ω) fun x hx ↦ by
+      rw [hφ.zero x hx, mul_zero, mul_zero, sub_zero])
+    exact integral_congr_ae (h7.mono fun x hx ↦
+      (congrArg (· * φ x) hx.symm).trans (sub_mul _ _ _))
+  rw [hw'.integral_add_mul hg hφ' (hI (left_mem_Icc.2 hab)),
+    hw'.integral_add_mul hg hφ' (hI (right_mem_Icc.2 hab)),
+    hw'.integral_nonlocalForm_add hs.1 hK hΩb hΩ' hcl hg hφ hab hI]
+  linarith [hg' a b hab hI φ hφ]
 
 end EllipticRegularity

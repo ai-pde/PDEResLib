@@ -53,6 +53,21 @@ theorem IsTightSequence.prodMk [TopologicalSpace U] [TopologicalSpace V] {u : �
   · exact .inr ⟨hxs, fun hxL ↦ hx ⟨hxK, hxL⟩⟩
   · exact .inl ⟨hxs, hxK⟩
 
+/-- A measurable function with values in a finite dimensional space lies in a compact set up to a
+small portion of a given set of finite measure. -/
+theorem exists_isCompact_measure_inter_preimage_compl_le [NormedAddCommGroup U] [ProperSpace U]
+    [MeasurableSpace U] [OpensMeasurableSpace U] {w : α → U} (hw : Measurable w) {s : Set α}
+    (hs : MeasurableSet s) (hμs : μ s < ⊤) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ K : Set U, IsCompact K ∧ μ (s ∩ w ⁻¹' Kᶜ) ≤ ε := by
+  have : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.2 hμs.ne
+  obtain ⟨R, hR⟩ := ((tendsto_measure_compl_of_monotone (μ.restrict s)
+    (fun R : ℕ ↦ hw (Metric.isClosed_closedBall (x := 0) (ε := R)).measurableSet)
+    (fun i j hij ↦ preimage_mono (Metric.closedBall_subset_closedBall (Nat.cast_le.2 hij)))
+    (by rw [← preimage_iUnion, Metric.iUnion_closedBall_nat, preimage_univ])).eventually
+      (gt_mem_nhds hε)).exists
+  rw [Measure.restrict_apply' hs, inter_comm] at hR
+  exact ⟨_, isCompact_closedBall _ _, hR.le⟩
+
 /-- A sequence with values in a finite dimensional space which converges in measure is tight. -/
 theorem isTightSequence_of_tendstoInMeasure [NormedAddCommGroup U] [ProperSpace U]
     [MeasurableSpace U] [OpensMeasurableSpace U] {u : ℕ → α → U} {u₀ : α → U}
@@ -60,47 +75,21 @@ theorem isTightSequence_of_tendstoInMeasure [NormedAddCommGroup U] [ProperSpace 
     IsTightSequence u μ := by
   intro s hs hμs ε hε
   have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
-  -- one function is bounded on most of `s`
-  have hone (w : α → U) (hw : Measurable w) {δ : ℝ≥0∞} (hδ : 0 < δ) :
-      ∃ R : ℕ, μ (s ∩ {x | (R : ℝ) < ‖w x‖}) < δ := by
-    have h1 := tendsto_measure_iInter_atTop (μ := μ) (s := fun R : ℕ ↦ s ∩ {x | (R : ℝ) < ‖w x‖})
-      (fun R ↦ (hs.inter (measurableSet_lt measurable_const hw.norm)).nullMeasurableSet)
-      (fun i j hij x hx ↦ ⟨hx.1, show (i : ℝ) < ‖w x‖ from
-        lt_of_le_of_lt (Nat.cast_le.2 hij) (show (j : ℝ) < ‖w x‖ from hx.2)⟩)
-      ⟨0, ((measure_mono inter_subset_left).trans_lt hμs).ne⟩
-    have h2 : ⋂ R : ℕ, s ∩ {x | (R : ℝ) < ‖w x‖} = ∅ := by
-      refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-      obtain ⟨R, hR⟩ := exists_nat_ge ‖w x‖
-      exact (not_lt.2 hR) (mem_iInter.1 hx R).2
-    rw [h2, measure_empty] at h1
-    exact ((tendsto_order.1 h1).2 δ hδ).exists
-  obtain ⟨R₀, hR₀⟩ := hone u₀ hu₀ hε2
+  obtain ⟨K₀, hK₀, h₀⟩ := exists_isCompact_measure_inter_preimage_compl_le hu₀ hs hμs hε2
   obtain ⟨N, hN⟩ := eventually_atTop.1
-    ((tendsto_order.1 ((tendstoInMeasure_iff_norm.1 h) 1 one_pos)).2 _ hε2)
-  choose R hR using fun n ↦ hone (u n) (hu n) hε
-  set Q : ℕ := (R₀ + 1) + ∑ n ∈ Finset.range N, R n
-  refine ⟨Metric.closedBall 0 Q, isCompact_closedBall _ _, fun n ↦ ?_⟩
-  have hmem {x : α} (hx : x ∈ s ∩ u n ⁻¹' (Metric.closedBall 0 Q)ᶜ) : (Q : ℝ) < ‖u n x‖ := by
-    simpa using hx.2
+    ((tendsto_order.1 (tendstoInMeasure_iff_dist.1 h 1 one_pos)).2 _ hε2)
+  choose K hK h1 using fun n ↦ exists_isCompact_measure_inter_preimage_compl_le (hu n) hs hμs hε
+  refine ⟨Metric.cthickening 1 K₀ ∪ ⋃ n ∈ Finset.range N, K n,
+    hK₀.cthickening.union ((Finset.range N).isCompact_biUnion fun n _ ↦ hK n), fun n ↦ ?_⟩
   rcases lt_or_ge n N with hn | hn
-  · refine (measure_mono (t := s ∩ {x | (R n : ℝ) < ‖u n x‖}) ?_).trans (hR n).le
-    intro x hx
-    refine ⟨hx.1, show (R n : ℝ) < ‖u n x‖ from lt_of_le_of_lt ?_ (hmem hx)⟩
-    exact_mod_cast (Finset.single_le_sum (f := R) (fun _ _ ↦ Nat.zero_le _)
-      (Finset.mem_range.2 hn)).trans (Nat.le_add_left _ _)
-  · refine (measure_mono (t := s ∩ {x | (R₀ : ℝ) < ‖u₀ x‖} ∪ {x | 1 ≤ ‖u n x - u₀ x‖}) ?_).trans
-      ((measure_union_le _ _).trans ((add_le_add hR₀.le (hN n hn).le).trans
-        (ENNReal.add_halves ε).le))
-    intro x hx
-    by_cases h1 : (R₀ : ℝ) < ‖u₀ x‖
-    · exact .inl ⟨hx.1, h1⟩
-    · refine .inr ?_
-      have h2 := hmem hx
-      have h3 : ((R₀ : ℝ) + 1) ≤ Q := by
-        exact_mod_cast Nat.le_add_right (R₀ + 1) (∑ n ∈ Finset.range N, R n)
-      have h4 := norm_sub_norm_le (u n x) (u₀ x)
-      change 1 ≤ ‖u n x - u₀ x‖
-      linarith [not_lt.1 h1]
+  · refine (measure_mono ?_).trans (h1 n)
+    exact inter_subset_inter_right _ (preimage_mono (compl_subset_compl.2
+      ((subset_biUnion_of_mem (u := K) (Finset.mem_range.2 hn)).trans subset_union_right)))
+  · refine (measure_mono (t := s ∩ u₀ ⁻¹' K₀ᶜ ∪ {x | 1 ≤ dist (u n x) (u₀ x)})
+      fun x hx ↦ ?_).trans ((measure_union_le _ _).trans
+        ((add_le_add h₀ (hN n hn).le).trans (ENNReal.add_halves ε).le))
+    refine or_iff_not_imp_right.2 fun hd ↦ ⟨hx.1, fun hx₀ ↦ hx.2 (.inl ?_)⟩
+    exact Metric.mem_cthickening_of_dist_le _ _ _ _ hx₀ (not_le.1 hd).le
 
 /-- **Lower semicontinuity of `∫ G(x, u, v)`** (Tonelli, Serrin, Ioffe): let `uₙ → u` in measure
 and let `vₙ` be uniformly integrable with weak limit `v`. If `G` is measurable in `x`, continuous
@@ -115,70 +104,42 @@ theorem lintegral_le_liminf_of_convex [NormedAddCommGroup U] [NormedSpace ℝ U]
     (hc : ∀ x, Continuous fun q : U × V ↦ G x q.1 q.2) (hG : ∀ x a, ConvexOn ℝ univ (G x a)) :
     ∫⁻ x, ENNReal.ofReal (G x (u₀ x) (v₀ x)) ∂μ ≤
       liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (G x (u n x) (v n x)) ∂μ) atTop := by
-  have : CompleteSpace U := FiniteDimensional.completeSpace ℝ U
-  have : ProperSpace U := FiniteDimensional.proper ℝ U
-  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
-  have : ProperSpace V := FiniteDimensional.proper ℝ V
-  by_contra hcon
-  obtain ⟨c, hc1, hc2⟩ := exists_between (not_le.1 hcon)
-  obtain ⟨ns, hns, hnc⟩ := extraction_of_frequently_atTop (frequently_lt_of_liminf_lt (by
-    isBoundedDefault) hc1)
-  -- a subsequence of the pairs generates a Young measure
-  have htu : IsTightSequence u μ := isTightSequence_of_tendstoInMeasure hu hu₀ hlim
-  have htv : IsTightSequence v μ := isTightSequence_of_lintegral_le hv fun s hs hμs ↦
-    ⟨_, hvu.iSup_eLpNorm_lt.ne, fun n ↦ (setLIntegral_le_lintegral _ _).trans (by
-      rw [← eLpNorm_one_eq_lintegral_eNorm (hv n).aestronglyMeasurable]
-      exact le_iSup (fun n ↦ eLpNorm (v n) 1 μ) n)⟩
+  -- a subsequence along which the integrals converge and the pairs generate a Young measure
+  obtain ⟨ns, hL, hns⟩ := exists_seq_tendsto_liminf (f := atTop)
+    (u := fun n ↦ ∫⁻ x, ENNReal.ofReal (G x (u n x) (v n x)) ∂μ)
   obtain ⟨k, κ, hk, hκ, hY⟩ := exists_subseq_generatesYoungMeasure
-    (fun n ↦ (hu (ns n)).prodMk (hv (ns n))) ((htu.prodMk htv).comp ns)
-  have hnk : Tendsto (fun n ↦ ns (k n)) atTop atTop := hns.tendsto_atTop.comp hk.tendsto_atTop
+    (fun n ↦ (hu (ns n)).prodMk (hv (ns n)))
+    (((isTightSequence_of_tendstoInMeasure hu hu₀ hlim).prodMk (isTightSequence_of_uniformIntegrable
+      hv fun s _ _ ↦ uniformIntegrable_restrict hvu s)).comp ns)
+  have hnk : Tendsto (fun n ↦ ns (k n)) atTop atTop := hns.comp hk.tendsto_atTop
+  rw [← (hL.comp hk.tendsto_atTop).liminf_eq]
+  refine le_trans (lintegral_mono_ae ?_) (hY.lintegral_le_liminf
+    (fun n ↦ (hu _).prodMk (hv _)) (Ψ := fun x q ↦ ENNReal.ofReal (G x q.1 q.2))
+    (isNormalIntegrand_of_continuous (fun q ↦ (hm _ _).ennreal_ofReal)
+      fun x ↦ ENNReal.continuous_ofReal.comp (hc x)))
   -- its marginals
   have hmap1 : IsMarkovKernel (κ.map Prod.fst) := Kernel.IsMarkovKernel.map _ measurable_fst
   have hmap2 : IsMarkovKernel (κ.map Prod.snd) := Kernel.IsMarkovKernel.map _ measurable_snd
   have h1 : κ.map Prod.fst =ᵐ[μ] Kernel.deterministic u₀ hu₀ :=
     GeneratesYoungMeasure.ae_eq (hY.map continuous_fst)
       (generatesYoungMeasure_dirac (fun n ↦ hu _) hu₀ fun ε hε ↦ (hlim ε hε).comp hnk)
-  have hY2 : GeneratesYoungMeasure (fun n ↦ v (ns (k n))) (κ.map Prod.snd) μ :=
-    hY.map continuous_snd
-  have hvk : UniformIntegrable (fun n ↦ v (ns (k n))) 1 μ :=
-    uniformIntegrable_comp hvu fun n ↦ ns (k n)
-  have hI := hY2.integrable_id (fun n ↦ hv _) hvk
-  have hbar : (fun x ↦ ∫ y, y ∂(κ.map Prod.snd x)) =ᵐ[μ] v₀ :=
-    TendstoSetIntegral.ae_eq (hY2.tendstoSetIntegral (fun n ↦ hv _) fun s _ _ ↦
-      uniformIntegrable_restrict hvk s) (hw.comp_tendsto hnk)
-  have hy : ∀ᵐ x ∂μ, Integrable (fun y ↦ y) (κ.map Prod.snd x) :=
-    ((Measure.integrable_compProd_iff hI.aestronglyMeasurable).1 hI).1
-  have h2 := hY.lintegral_le_liminf (fun n ↦ (hu _).prodMk (hv _))
-    (Ψ := fun x q ↦ ENNReal.ofReal (G x q.1 q.2))
-    (isNormalIntegrand_of_continuous (fun q ↦ (hm _ _).ennreal_ofReal)
-      fun x ↦ ENNReal.continuous_ofReal.comp (hc x))
-  have h3 : ∫⁻ x, ENNReal.ofReal (G x (u₀ x) (v₀ x)) ∂μ ≤
-      ∫⁻ x, ∫⁻ q, ENNReal.ofReal (G x q.1 q.2) ∂(κ x) ∂μ := by
-    refine lintegral_mono_ae ?_
-    filter_upwards [h1, hbar, hy] with x hx1 hx2 hx3
-    have hcx : Continuous (G x (u₀ x)) :=
-      (hc x).comp (continuous_const.prodMk continuous_id : Continuous fun y : V ↦ (u₀ x, y))
-    have hfst : ∀ᵐ q ∂(κ x), q.1 = u₀ x := by
-      have h4 : ∀ᵐ a ∂(κ.map Prod.fst x), a = u₀ x := by
-        rw [hx1, Kernel.deterministic_apply]
-        exact (ae_dirac_iff (measurableSet_singleton (u₀ x))).2 rfl
-      rw [Kernel.map_apply _ measurable_fst] at h4
-      exact ae_of_ae_map measurable_fst.aemeasurable h4
-    calc ENNReal.ofReal (G x (u₀ x) (v₀ x))
-        = ENNReal.ofReal (G x (u₀ x) (∫ y, y ∂(κ.map Prod.snd x))) := by rw [hx2]
-      _ ≤ ∫⁻ y, ENNReal.ofReal (G x (u₀ x) y) ∂(κ.map Prod.snd x) :=
-          ofReal_map_integral_le_lintegral hx3 (hG x _) hcx
-      _ = ∫⁻ q, ENNReal.ofReal (G x (u₀ x) q.2) ∂(κ x) := by
-          rw [Kernel.map_apply _ measurable_snd,
-            lintegral_map hcx.measurable.ennreal_ofReal measurable_snd]
-      _ = ∫⁻ q, ENNReal.ofReal (G x q.1 q.2) ∂(κ x) := by
-          refine lintegral_congr_ae ?_
-          filter_upwards [hfst] with q hq
-          rw [hq]
-  have h4 : liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (G x (u (ns (k n)) x) (v (ns (k n)) x)) ∂μ)
-      atTop ≤ c := by
-    refine (liminf_le_liminf (.of_forall fun n ↦ (hnc (k n)).le)).trans ?_
-    simp
-  exact absurd ((h3.trans h2).trans h4) (not_le.2 hc2)
+  have h2 := GeneratesYoungMeasure.ae_integrable_and_integral_eq (hY.map continuous_snd)
+    (fun n ↦ hv _) (uniformIntegrable_comp hvu fun n ↦ ns (k n)) (hw.comp_tendsto hnk)
+  filter_upwards [h1, h2] with x hx1 hx2
+  have hcx : Continuous (G x (u₀ x)) :=
+    (hc x).comp (continuous_const.prodMk continuous_id : Continuous fun y : V ↦ (u₀ x, y))
+  have hfst : ∀ᵐ q ∂(κ x), q.1 = u₀ x := by
+    refine ae_of_ae_map measurable_fst.aemeasurable (p := (· = u₀ x)) ?_
+    rw [← Kernel.map_apply _ measurable_fst, hx1, Kernel.deterministic_apply]
+    exact (ae_dirac_iff (measurableSet_singleton (u₀ x))).2 rfl
+  calc ENNReal.ofReal (G x (u₀ x) (v₀ x))
+      ≤ ∫⁻ y, ENNReal.ofReal (G x (u₀ x) y) ∂(κ.map Prod.snd x) := by
+        rw [← hx2.2]
+        exact ofReal_map_integral_le_lintegral hx2.1 (hG x _) hcx
+    _ = ∫⁻ q, ENNReal.ofReal (G x (u₀ x) q.2) ∂(κ x) := by
+        rw [Kernel.map_apply _ measurable_snd,
+          lintegral_map hcx.measurable.ennreal_ofReal measurable_snd]
+    _ = ∫⁻ q, ENNReal.ofReal (G x q.1 q.2) ∂(κ x) :=
+        lintegral_congr_ae (hfst.mono fun q hq ↦ by dsimp only; rw [hq])
 
 end PDEResLib

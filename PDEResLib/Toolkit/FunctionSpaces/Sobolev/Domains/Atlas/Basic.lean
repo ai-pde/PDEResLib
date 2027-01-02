@@ -175,7 +175,6 @@ theorem GraphChart.isBounded_cylinder (c : GraphChart R Ω) (ρ η : ℝ) :
   refine (isBounded_closedBall (x := c.center)
     (r := ρ + (η + B + |c.ℓ c.center|) * ‖c.v‖)).subset fun x hx ↦ ?_
   have hxB : |c.g (π x)| ≤ B := by
-    rw [← Real.norm_eq_abs]
     refine hB _ ?_
     rw [mem_closedBall, dist_eq_norm, ← map_sub]
     exact hx.1.le
@@ -215,16 +214,16 @@ theorem exists_pos_forall_le {ι : Type*} [Finite ι] (f : ι → ℝ) (hf : ∀
   obtain ⟨ρ, h1, h2⟩ := (this.and self_mem_nhdsWithin).exists
   exact ⟨ρ, h2, fun i ↦ (h1 i).le⟩
 
-/-- Reindex a finite union over a `Finset` of a type by `Fin`. -/
-private theorem biUnion_eq_iUnion_fin {α β : Type*} (t : Finset α) (s : α → Set β) :
-    ⋃ y ∈ t, s y = ⋃ j : Fin t.card, s (t.equivFin.symm j) := by
-  ext x
-  simp only [mem_iUnion]
-  constructor
-  · rintro ⟨y, hy, hx⟩
-    exact ⟨t.equivFin ⟨y, hy⟩, by simpa using hx⟩
-  · rintro ⟨j, hx⟩
-    exact ⟨_, (t.equivFin.symm j).property, hx⟩
+omit [NormedSpace ℝ E] in
+/-- An open cover of a compact frontier by neighbourhoods of its points has a subcover indexed by
+some `Fin n`. -/
+private theorem exists_fin_subcover_frontier (hfc : IsCompact (frontier Ω))
+    (V : frontier Ω → Set E) (hV : ∀ y, IsOpen (V y)) (hmem : ∀ y, (y : E) ∈ V y) :
+    ∃ (n : ℕ) (f : Fin n → frontier Ω), frontier Ω ⊆ ⋃ j, V (f j) := by
+  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover V hV fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
+  refine ⟨t.card, fun j ↦ t.equivFin.symm j, fun x hx ↦ ?_⟩
+  obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 (ht hx)
+  exact mem_iUnion.2 ⟨t.equivFin ⟨y, hy⟩, by simpa using hxy⟩
 
 /-- **Finite chart cover.** If `frontier Ω` is compact, finitely many charts of class `R` cover it,
 already by the cylinders of half radius. -/
@@ -233,13 +232,10 @@ theorem HasGraphBoundary.exists_finite_chart_cover (h : HasGraphBoundary R Ω)
     ∃ (n : ℕ) (c : Fin n → GraphChart R Ω),
       frontier Ω ⊆ ⋃ i, (c i).cylinder ((c i).r / 2) (c i).h := by
   choose c hc _ using fun y : frontier Ω ↦ h.exists_chart y.property univ_mem
-  have hmem : ∀ y : frontier Ω, (y : E) ∈ (c y).cylinder ((c y).r / 2) (c y).h := fun y ↦ by
-    simpa [hc y] using (c y).center_mem_cylinder (half_pos (c y).r_pos) (c y).h_pos
-  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y ↦ (c y).cylinder ((c y).r / 2) (c y).h)
-    (fun y ↦ (c y).isOpen_cylinder _ _) fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
-  refine ⟨t.card, fun j ↦ c (t.equivFin.symm j), ?_⟩
-  rw [← biUnion_eq_iUnion_fin t (fun y ↦ (c y).cylinder ((c y).r / 2) (c y).h)]
-  exact ht
+  obtain ⟨n, f, hf⟩ := exists_fin_subcover_frontier hfc
+    (fun y ↦ (c y).cylinder ((c y).r / 2) (c y).h) (fun y ↦ (c y).isOpen_cylinder _ _) fun y ↦ by
+      simpa [hc y] using (c y).center_mem_cylinder (half_pos (c y).r_pos) (c y).h_pos
+  exact ⟨n, fun j ↦ c (f j), hf⟩
 
 /-- **Uniformisation.** If `closure Ω` is compact and the half-radius cylinders of finitely many
 charts of class `R` cover `frontier Ω`, then `Ω` has an atlas of class `R`. Each chart of the atlas
@@ -252,46 +248,33 @@ theorem GraphAtlas.nonempty_of_finite_cover {ι : Type*} [Finite ι] (c : ι →
   obtain ⟨ρ, hρ, hρle⟩ :=
     exists_pos_forall_le (fun i ↦ (c i).r / 2) fun i ↦ half_pos (c i).r_pos
   obtain ⟨η, hη, hηle⟩ := exists_pos_forall_le (fun i ↦ (c i).h) fun i ↦ (c i).h_pos
-  have hfc : IsCompact (frontier Ω) :=
-    hc.of_isClosed_subset isClosed_frontier frontier_subset_closure
   -- a chart of the given family at every frontier point
   choose i hi using fun y : frontier Ω ↦ mem_iUnion.1 (hcov y.property)
-  have hgraph : ∀ y : frontier Ω,
-      (c (i y)).g (kerProjAlong (c (i y)).ℓ (c (i y)).hv y) = (c (i y)).ℓ y := fun y ↦
-    (c (i y)).apply_eq_of_mem_frontier y.property
-      ((c (i y)).cylinder_mono (half_le_self (c (i y)).r_pos.le) le_rfl (hi y))
-  have hρr : ∀ y : frontier Ω,
-      ρ + ‖kerProjAlong (c (i y)).ℓ (c (i y)).hv (y - (c (i y)).center)‖ ≤ (c (i y)).r :=
-    fun y ↦ by linarith [hρle (i y), (hi y).1]
   -- recentre it at the frontier point, with the common radius and height
-  let d : frontier Ω → GraphChart R Ω := fun y ↦
-    (c (i y)).recenter y (hgraph y) ρ η hρ hη (hρr y) (hηle (i y))
-  have hmem : ∀ y : frontier Ω, (y : E) ∈ (d y).cylinder (ρ / 2) (η / 2) := fun y ↦
-    (d y).center_mem_cylinder (half_pos hρ) (half_pos hη)
-  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y ↦ (d y).cylinder (ρ / 2) (η / 2))
-    (fun y ↦ (d y).isOpen_cylinder _ _) fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
-  rw [biUnion_eq_iUnion_fin] at ht
-  set S := ⋃ j : Fin t.card, (d (t.equivFin.symm j)).cylinder (ρ / 2) (η / 2)
-  have hSo : IsOpen S := isOpen_iUnion fun j ↦ (d _).isOpen_cylinder _ _
+  let d : frontier Ω → GraphChart R Ω := fun y ↦ (c (i y)).recenter y
+    ((c (i y)).apply_eq_of_mem_frontier y.property
+      ((c (i y)).cylinder_mono (half_le_self (c (i y)).r_pos.le) le_rfl (hi y)))
+    ρ η hρ hη (by linarith [hρle (i y), (hi y).1]) (hηle (i y))
+  obtain ⟨n, f, hf⟩ := exists_fin_subcover_frontier
+    (hc.of_isClosed_subset isClosed_frontier frontier_subset_closure)
+    (fun y ↦ (d y).cylinder (ρ / 2) (η / 2)) (fun y ↦ (d y).isOpen_cylinder _ _)
+    fun y ↦ (d y).center_mem_cylinder (half_pos hρ) (half_pos hη)
   exact ⟨{
-    ι := Fin t.card
-    chart := fun j ↦ d (t.equivFin.symm j)
+    ι := Fin n
+    chart := fun j ↦ d (f j)
     r := ρ
     h := η
     r_pos := hρ
     h_pos := hη
     chart_r := fun _ ↦ rfl
     chart_h := fun _ ↦ rfl
-    frontier_subset := ht
-    interiorPiece := closure Ω \ S
-    isCompact_interiorPiece := hc.diff hSo
-    interiorPiece_subset := fun x hx ↦ by
+    frontier_subset := hf
+    interiorPiece := closure Ω \ ⋃ j, (d (f j)).cylinder (ρ / 2) (η / 2)
+    isCompact_interiorPiece := hc.diff (isOpen_iUnion fun j ↦ (d _).isOpen_cylinder _ _)
+    interiorPiece_subset := by
       rw [← closure_sdiff_frontier]
-      exact ⟨hx.1, fun hxf ↦ hx.2 (ht hxf)⟩
-    closure_subset := fun x hx ↦ by
-      by_cases hxS : x ∈ S
-      · exact Or.inr hxS
-      · exact Or.inl ⟨hx, hxS⟩ }⟩
+      exact sdiff_subset_sdiff_right hf
+    closure_subset := by rw [sdiff_union_self]; exact subset_union_left }⟩
 
 /-- **Existence of an atlas.** A set with compact closure and a graph boundary of class `R` has an
 atlas of class `R`. -/

@@ -1,61 +1,33 @@
-import PDEResLib.EllipticRegularity.Elliptic.Boundary.HalfSpace
+import PDEResLib.EllipticRegularity.Elliptic.Boundary.BoundaryValues
 import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderTwoBound
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
 
 /-!
 # Domains with a boundary of class `C^{2,α}`
 
-A domain has a boundary of class `C^{k,α}` if it is locally the region above the graph of a function
-in `C^{k,α}_loc`. For `k = 2` a neighborhood of each boundary point is mapped to a ball by a
-diffeomorphism in `C^{2,α}_loc` which maps the domain to a half-space.
+If a domain has a boundary of class `C^{2,α}` (`PDEResLib.HasHolderBoundary`), a neighborhood of
+each boundary point is mapped to a ball by a diffeomorphism in `C^{2,α}_loc` which maps the domain
+to a half-space.
 
 ## Main definitions
 
-* `HasHolderBoundary k α Ω`: boundaries of class `C^{k,α}`.
 * `BoundaryChart α Ω x₀`: a diffeomorphism which flattens the boundary near `x₀`.
 
 ## Main results
 
-* `contDiffHolderOn_two_comp`: compositions of maps in `C^{2,α}_loc`.
 * `HasHolderBoundary.nonempty_boundaryChart`: existence of charts.
 * `BoundaryChart.exists_bounds`: the bounds of the maps of a chart.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Section 6.2.
 -/
 
 open Metric Set Filter Bornology TopologicalSpace
 open scoped Topology
 
 noncomputable section
-
-namespace PDEResLib
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The set `Ω` has a boundary of class `C^{k,α}`: locally it is the region above the graph of a
-function in `C^{k,α}_loc`. -/
-def HasHolderBoundary (k : ℕ) (α : ℝ) (Ω : Set E) : Prop :=
-  HasGraphBoundary (fun _ g ↦ ContDiffHolderOn k α g univ) Ω
-
-/-- Compositions of maps in `C^{2,α}_loc`. -/
-theorem contDiffHolderOn_two_comp {E' F : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [ProperSpace E] [ProperSpace E'] {α : ℝ} (hα : 0 < α)
-    (hα1 : α ≤ 1) {f : E' → F} {Φ : E → E'} (hf : ContDiffHolderOn 2 α f univ)
-    (hΦ : ContDiffHolderOn 2 α Φ univ) : ContDiffHolderOn 2 α (f ∘ Φ) univ := by
-  have hf1 : ContDiff ℝ 2 f := contDiffOn_univ.1 hf.1
-  have hΦ1 : ContDiff ℝ 2 Φ := contDiffOn_univ.1 hΦ.1
-  refine (contDiffHolderOn_two_iff isOpen_univ hα).2 ⟨(hf1.comp hΦ1).contDiffOn, fun x _ ↦ ?_⟩
-  have hb : IsBounded (Φ '' ball x 1) :=
-    ((isCompact_closedBall x 1).image hΦ1.continuous).isBounded.subset
-      (image_mono ball_subset_closedBall)
-  obtain ⟨r, hr⟩ := hb.subset_ball 0
-  obtain ⟨M, hM⟩ := hΦ.exists_holderTwoBound hα hα1 (isBounded_ball (x := x) (r := 1))
-  obtain ⟨N, hN⟩ := hf.exists_holderTwoBound hα hα1 (isBounded_ball (x := (0 : E')) (r := r))
-  obtain ⟨L, hL, hΦL⟩ := exists_lipschitz_of_isBounded (hΦ1.of_le one_le_two)
-    (isBounded_ball (x := x) (r := 1))
-  obtain ⟨C, -, hC⟩ := exists_holderTwoBound_comp (F := F) hα.le isOpen_ball isOpen_ball
-    (mapsTo_iff_image_subset.2 hr) hΦ1.contDiffOn hM hL hΦL
-  exact (hC f N hf1.contDiffOn hN).two.locHolderOn isOpen_ball x (mem_ball_self one_pos)
-
-end PDEResLib
 
 namespace EllipticRegularity
 
@@ -132,22 +104,22 @@ theorem mapsTo_toFun {r : ℝ} (hr : r ≤ Φ.radius) :
     MapsTo Φ.toFun (Φ.nbhd r ∩ Ω) (Φ.flatBall r ∩ Φ.halfSpace) := fun x hx ↦
   ⟨hx.1, (Φ.invFun_mem_iff _ (ball_subset_ball hr hx.1)).1 (by rw [Φ.left_inv]; exact hx.2)⟩
 
+/-- The differentials of the two maps of a chart are inverse to each other. -/
+theorem fderiv_comp_fderiv_invFun (y : E) :
+    (fderiv ℝ Φ.toFun (Φ.invFun y)).comp (fderiv ℝ Φ.invFun y) = ContinuousLinearMap.id ℝ E := by
+  have h := fderiv_comp y (Φ.contDiff_toFun.differentiable two_ne_zero (Φ.invFun y))
+    (Φ.contDiff_invFun.differentiable two_ne_zero y)
+  rw [show Φ.toFun ∘ Φ.invFun = id from funext Φ.right_inv, fderiv_id] at h
+  exact h.symm
+
 /-- Points of the hyperplane are mapped to boundary points of the domain. -/
 theorem invFun_mem_frontier (hΩ : IsOpen Ω) {y : E} (hy : y ∈ Φ.flatBall Φ.radius)
     (hyc : Φ.form y = Φ.form (Φ.toFun x₀)) : Φ.invFun y ∈ frontier Ω := by
-  obtain ⟨v, hv⟩ : ∃ v, Φ.form v = 1 := by
-    obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 Φ.form_ne_zero
-    exact ⟨(Φ.form x)⁻¹ • x, by rw [map_smul, smul_eq_mul]; exact inv_mul_cancel₀ hx⟩
   rw [hΩ.frontier_eq]
   refine ⟨?_, fun h ↦ ((Φ.invFun_mem_iff y hy).1 h).ne' hyc⟩
-  have h1 : Tendsto (fun t : ℝ ↦ y + t • v) (𝓝[>] 0) (𝓝 y) := by
-    have h2 : Continuous fun t : ℝ ↦ y + t • v := by fun_prop
-    simpa using (h2.tendsto 0).mono_left nhdsWithin_le_nhds
-  refine mem_closure_of_tendsto ((Φ.contDiff_invFun.continuous.tendsto y).comp h1) ?_
-  filter_upwards [h1.eventually (isOpen_ball.mem_nhds hy), self_mem_nhdsWithin] with t ht ht0
-  refine (Φ.invFun_mem_iff _ ht).2 ?_
-  rw [map_add, map_smul, hv, hyc, smul_eq_mul, mul_one]
-  exact lt_add_of_pos_right _ ht0
+  exact map_mem_closure Φ.contDiff_invFun.continuous
+    (isOpen_ball.inter_closure ⟨hy, mem_closure_halfSpace Φ.form_ne_zero hyc⟩)
+    fun z hz ↦ (Φ.mapsTo_invFun le_rfl hz).2
 
 variable [FiniteDimensional ℝ E]
 
@@ -196,22 +168,16 @@ theorem _root_.PDEResLib.HasHolderBoundary.nonempty_boundaryChart [FiniteDimensi
     {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) {Ω : Set E} (h : HasHolderBoundary 2 α Ω) (hΩ : IsOpen Ω)
     {x₀ : E} (hx₀ : x₀ ∈ frontier Ω) : Nonempty (BoundaryChart α Ω x₀) := by
   obtain ⟨ℓ, v, hv, g, U, hgc, hg, hU, hxU, h1, h2⟩ := h x₀ hx₀
-  have hπv : ∀ (x : E) (t : ℝ), kerProjAlong ℓ hv (x - t • v) = kerProjAlong ℓ hv x := fun x t ↦ by
-    have h3 : kerProjAlong ℓ hv v = 0 := by
-      ext
-      simp [kerProjAlong, hv]
-    rw [map_sub, map_smul, h3, smul_zero, sub_zero]
   -- the domain is the strict supergraph near the point
   have hiff : ∀ x ∈ U, x ∈ Ω ↔ g (kerProjAlong ℓ hv x) < ℓ x := by
     refine fun x hx ↦ ⟨fun hxΩ ↦ (h2 ⟨hxΩ, hx⟩).lt_of_ne fun heq ↦ ?_, fun h ↦ h1 ⟨hx, h⟩⟩
-    have h3 : Tendsto (fun t : ℝ ↦ x - t • v) (𝓝[>] 0) (𝓝 x) := by
-      have h4 : Continuous fun t : ℝ ↦ x - t • v := by fun_prop
-      simpa using (h4.tendsto 0).mono_left nhdsWithin_le_nhds
-    obtain ⟨t, ht, ht0⟩ := ((h3.eventually ((hΩ.inter hU).mem_nhds ⟨hxΩ, hx⟩)).and
+    have h3 : Tendsto (fun t : ℝ ↦ x - t • v) (𝓝[>] 0) (𝓝 x) :=
+      ((by fun_prop : Continuous fun t : ℝ ↦ x - t • v).tendsto' 0 x (by simp)).mono_left
+        nhdsWithin_le_nhds
+    obtain ⟨t, ht, ht0 : 0 < t⟩ := ((h3.eventually ((hΩ.inter hU).mem_nhds ⟨hxΩ, hx⟩)).and
       self_mem_nhdsWithin).exists
     have h5 : g (kerProjAlong ℓ hv (x - t • v)) ≤ ℓ (x - t • v) := h2 ht
-    rw [hπv, map_sub, map_smul, hv, smul_eq_mul, mul_one] at h5
-    have h6 : 0 < t := ht0
+    rw [kerProjAlong_sub_smul, map_sub, map_smul, hv, smul_eq_mul, mul_one] at h5
     linarith
   have hx₀0 : ℓ x₀ = g (kerProjAlong ℓ hv x₀) := by
     refine le_antisymm (not_lt.1 fun h3 ↦ ?_) (not_lt.1 fun h3 ↦ ?_)

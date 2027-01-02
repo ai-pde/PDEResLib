@@ -49,7 +49,6 @@ theorem coeFn_lpInner (c : E) (w : Lp E 2 ν) : lpInner ν c w =ᵐ[ν] fun x �
 basis. -/
 theorem inner_eq_sum_lpInner {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (u w : Lp E 2 ν) : ⟪u, w⟫ = ∑ i, ⟪lpInner ν (b i) u, lpInner ν (b i) w⟫ := by
-  simp_rw [L2.inner_def]
   let U (i : ι) : Lp ℝ 2 ν := lpInner ν (b i) u
   let W (i : ι) : Lp ℝ 2 ν := lpInner ν (b i) w
   change (∫ x, ⟪u x, w x⟫ ∂ν) = ∑ i, ∫ x, ⟪U i x, W i x⟫ ∂ν
@@ -93,10 +92,7 @@ theorem curl_eq_sub (a c : E) (u : Lp E 2 (μ.restrict Ω)) :
 theorem lineDeriv_lpInner_apply (a c : E) (w : Lp E 2 (μ.restrict Ω)) (v : H1Zero μ Ω ℝ) :
     lineDeriv μ Ω ℝ a (lpInner (μ.restrict Ω) c w) v =
       -∫ x in Ω, ⟪c, w x⟫ * weakFDeriv μ Ω (v : WkpSpace μ Ω 2 1 ℝ) x a ∂μ := by
-  rw [lineDeriv_apply]
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [coeFn_lpInner c w] with x hx
+  rw [lineDeriv_apply, integral_congr_ae ((coeFn_lpInner c w).mono fun x hx ↦ ?_)]
   rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
 
 /-- `x ↦ ⟪c, w x⟫ Dv(x) a` is integrable for `w ∈ L²(Ω; E)` and `v ∈ H¹₀(Ω)`. -/
@@ -116,8 +112,7 @@ private theorem sum_lineDeriv_lpInner_apply {ι : Type*} [Fintype ι] (b : Ortho
   simp_rw [lineDeriv_lpInner_apply]
   rw [Finset.sum_neg_distrib, ← integral_finsetSum _
     fun i _ ↦ integrable_inner_mul_weakFDeriv _ _ w v]
-  congr 1
-  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  refine congrArg Neg.neg (integral_congr_ae (ae_of_all _ fun x ↦ ?_))
   dsimp only
   conv_rhs => rw [← b.sum_repr (w x)]
   simp only [map_sum, map_smul, smul_eq_mul, OrthonormalBasis.repr_apply_apply]

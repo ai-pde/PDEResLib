@@ -59,7 +59,7 @@ theorem unique {x y y' : X} (h : T.HasGenAt x y) (h' : T.HasGenAt x y') : y = y'
 omit [IsScalarTower ℝ 𝕜 X] in
 /-- The infinitesimal generator takes `0` to `0`. -/
 theorem zero : T.HasGenAt 0 0 := by
-  have : (fun h : ℝ ↦ h⁻¹ • (T h 0 - 0)) = fun _ ↦ 0 := by funext h; simp
+  have : (fun h : ℝ ↦ h⁻¹ • (T h 0 - 0)) = fun _ ↦ 0 := by simp
   unfold HasGenAt; rw [this]; exact tendsto_const_nhds
 
 omit [IsScalarTower ℝ 𝕜 X] in
@@ -74,8 +74,7 @@ theorem add {x y x' y' : X} (h : T.HasGenAt x y) (h' : T.HasGenAt x' y') :
 /-- If the infinitesimal generator takes `x` to `y`, then the infinitesimal generator takes `c •
 x` to `c • y`. -/
 theorem smul {x y : X} (c : 𝕜) (h : T.HasGenAt x y) : T.HasGenAt (c • x) (c • y) := by
-  refine (h.const_smul c).congr fun r ↦ ?_
-  simp only [_root_.map_smul, smul_sub, smul_comm r⁻¹ c]
+  exact (h.const_smul c).congr fun r ↦ by simp only [_root_.map_smul, smul_sub, smul_comm r⁻¹ c]
 
 end HasGenAt
 
@@ -127,9 +126,8 @@ theorem generator_eq_of_hasGenAt {x y : X} (hx : x ∈ T.generator.domain) (h : 
 /-- `HasGenAt` is preserved by `T t`. -/
 theorem HasGenAt.apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht : 0 ≤ t) :
     T.HasGenAt (T t x) (T t y) := by
-  have hc : Tendsto (fun r : ℝ ↦ T t (r⁻¹ • (T r x - x))) (𝓝[>] 0) (𝓝 (T t y)) :=
-    ((T t).continuous.tendsto y).comp h
-  refine hc.congr' (eventually_nhdsWithin_of_forall fun r hr ↦ ?_)
+  refine (((T t).continuous.tendsto y).comp h).congr' (eventually_nhdsWithin_of_forall fun r hr ↦
+    ?_)
   have hr' : 0 ≤ r := le_of_lt hr
   change T t (r⁻¹ • (T r x - x)) = r⁻¹ • (T r (T t x) - T t x)
   rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← map_add_apply T ht hr',
@@ -151,16 +149,11 @@ theorem hasDerivWithinAt_Ioi_apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht 
     HasDerivWithinAt (fun s ↦ T s x) (T t y) (Ioi t) t := by
   rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi]
   have hsub : Tendsto (fun s : ℝ ↦ s - t) (𝓝[>] t) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-      (eventually_nhdsWithin_of_forall fun s hs ↦ mem_Ioi.2 (sub_pos.2 hs))
-    exact ((continuous_id.sub continuous_const).tendsto' t 0 (sub_self t)).mono_left
-      nhdsWithin_le_nhds
+    simpa using (by fun_prop : Continuous fun s ↦ s - t).continuousWithinAt.tendsto_nhdsWithin
+      (s := Ioi t) (t := Ioi 0) (x := t) fun s hs ↦ sub_pos.2 hs
   refine ((h.apply T ht).comp hsub).congr' (eventually_nhdsWithin_of_forall fun s hs ↦ ?_)
   simp only [Function.comp, slope_def_module]
-  congr 2
-  have h1 := T.map_add_apply (sub_nonneg.2 (le_of_lt hs)) ht x
-  rw [sub_add_cancel] at h1
-  exact h1.symm
+  rw [← T.map_add_apply (sub_nonneg.2 (le_of_lt hs)) ht, sub_add_cancel]
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- If `0 ≤ a` and `0 ≤ b`, then the map `fun s ↦ T s x` is integrable between `a` and `b` with
@@ -178,10 +171,8 @@ private theorem hasDerivWithinAt_Iio_apply {x y : X} (h : T.HasGenAt x y) {t : �
   rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Iio]
   have hq : Tendsto (fun s : ℝ ↦ (t - s)⁻¹ • (T (t - s) x - x)) (𝓝[<] t) (𝓝 y) := by
     have hsub : Tendsto (fun s : ℝ ↦ t - s) (𝓝[<] t) (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-        (eventually_nhdsWithin_of_forall fun s hs ↦ mem_Ioi.2 (sub_pos.2 hs))
-      exact ((continuous_const.sub continuous_id).tendsto' t 0 (sub_self t)).mono_left
-        nhdsWithin_le_nhds
+      simpa using (by fun_prop : Continuous fun s ↦ t - s).continuousWithinAt.tendsto_nhdsWithin
+        (s := Iio t) (t := Ioi 0) (x := t) fun s hs ↦ sub_pos.2 hs
     exact h.comp hsub
   have hpair : Tendsto (fun s : ℝ ↦ (s, (t - s)⁻¹ • (T (t - s) x - x))) (𝓝[<] t)
       (𝓝[Ici 0 ×ˢ univ] (t, y)) := by
@@ -193,29 +184,22 @@ private theorem hasDerivWithinAt_Iio_apply {x y : X} (h : T.HasGenAt x y) {t : �
   refine hcont.congr' ?_
   filter_upwards [Ioo_mem_nhdsLT ht] with s hs
   simp only [Function.comp, slope_def_module]
-  have h1 := T.map_add_apply (le_of_lt hs.1) (sub_nonneg.2 hs.2.le) x
-  rw [add_sub_cancel] at h1
-  rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← h1,
-    show s - t = -(t - s) by ring, inv_neg, neg_smul, smul_sub, smul_sub]
-  abel
+  rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← T.map_add_apply (le_of_lt hs.1)
+    (sub_nonneg.2 hs.2.le), add_sub_cancel, ← neg_sub t s, inv_neg, neg_smul, ← smul_neg, neg_sub]
 
 /-- If `0 < t`, then the derivative of `fun s ↦ T s x` at `t` is `T t (T.generator x)`. -/
 theorem hasDerivAt_apply (x : T.generator.domain) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s ↦ T s x) (T t (T.generator x)) t := by
-  have hr := T.hasDerivWithinAt_Ioi_apply (T.hasGenAt_generator x) ht.le
   have hl := T.hasDerivWithinAt_Iio_apply (T.hasGenAt_generator x) ht
-  rw [hasDerivWithinAt_Ioi_iff_Ici] at hr
   rw [hasDerivWithinAt_Iio_iff_Iic] at hl
-  have := hl.union hr
-  rwa [Iic_union_Ici, hasDerivWithinAt_univ] at this
+  simpa using hl.union (T.hasDerivWithinAt_Ioi_apply (T.hasGenAt_generator x) ht.le)
 
 /-- `d/dt T t x = T t A x` on `[0, ∞)` (one-sided at `t = 0`). -/
 theorem hasDerivWithinAt_apply (x : T.generator.domain) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (fun s ↦ T s x) (T t (T.generator x)) (Ici 0) t := by
   rcases ht.eq_or_lt with h0 | hpos
   · subst h0
-    have := T.hasDerivWithinAt_Ioi_apply (T.hasGenAt_generator x) le_rfl
-    rwa [hasDerivWithinAt_Ioi_iff_Ici] at this
+    simpa using T.hasDerivWithinAt_Ioi_apply (T.hasGenAt_generator x) le_rfl
   · exact (T.hasDerivAt_apply x hpos).hasDerivWithinAt
 
 /-- If `0 ≤ t`, then `T t x - x` is the integral `∫ s in (0 : ℝ)..t, T s (T.generator x)`. -/
@@ -242,10 +226,8 @@ private theorem tendsto_avg (x : X) {t : ℝ} (ht : 0 ≤ t) :
   have hd' := hd.mono Ioi_subset_Ici_self
   rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi] at hd'
   have hadd : Tendsto (fun h : ℝ ↦ t + h) (𝓝[>] 0) (𝓝[>] t) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-      (eventually_nhdsWithin_of_forall fun h hh ↦ mem_Ioi.2 (lt_add_of_pos_right t hh))
-    exact ((continuous_const.add continuous_id).tendsto' 0 t (add_zero t)).mono_left
-      nhdsWithin_le_nhds
+    simpa using (by fun_prop : Continuous fun h ↦ t + h).continuousWithinAt.tendsto_nhdsWithin
+      (s := Ioi 0) (t := Ioi t) (x := 0) fun h hh ↦ lt_add_of_pos_right t hh
   refine (hd'.comp hadd).congr' (eventually_nhdsWithin_of_forall fun h _ ↦ ?_)
   simp [slope_def_module, intervalIntegral.integral_same]
 
@@ -254,35 +236,23 @@ omit [IsScalarTower ℝ 𝕜 X] in
 x`. -/
 private theorem hasGenAt_integral (x : X) {t : ℝ} (ht : 0 ≤ t) :
     T.HasGenAt (∫ s in (0 : ℝ)..t, T s x) (T t x - x) := by
-  have h1 := T.tendsto_avg x ht
   have h0 := T.tendsto_avg x le_rfl
   rw [T.map_zero_apply] at h0
-  refine (h1.sub h0).congr' (eventually_nhdsWithin_of_forall fun h hh ↦ ?_)
+  refine ((T.tendsto_avg x ht).sub h0).congr' (eventually_nhdsWithin_of_forall fun h hh ↦ ?_)
   have hh0 : 0 ≤ h := le_of_lt hh
+  have hI {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :=
+    T.intervalIntegrable_apply (a := u) (b := v) hu hv x
   have hcomm : T h (∫ s in (0 : ℝ)..t, T s x) = ∫ s in h..t + h, T s x := by
-    rw [← (T h).intervalIntegral_comp_comm (T.intervalIntegrable_apply le_rfl ht x)]
-    have : ∫ s in (0 : ℝ)..t, T h (T s x) = ∫ s in (0 : ℝ)..t, T (s + h) x := by
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [uIcc_of_le ht] at hs
-      rw [add_comm, T.map_add_apply hh0 hs.1]
-    rw [this, intervalIntegral.integral_comp_add_right (fun s ↦ T s x), zero_add]
-  have hadj1 := intervalIntegral.integral_add_adjacent_intervals
-    (T.intervalIntegrable_apply le_rfl hh0 x)
-    (T.intervalIntegrable_apply (a := h) (b := t + h) hh0 (by linarith) x)
-  have hadj2 := intervalIntegral.integral_add_adjacent_intervals
-    (T.intervalIntegrable_apply le_rfl ht x)
-    (T.intervalIntegrable_apply (a := t) (b := t + h) ht (by linarith) x)
+    have e := intervalIntegral.integral_comp_add_right (a := 0) (b := t) (fun s ↦ T s x) h
+    rw [zero_add] at e
+    rw [← (T h).intervalIntegral_comp_comm (hI le_rfl ht), ← e]
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [uIcc_of_le ht] at hs
+    rw [add_comm, T.map_add_apply hh0 hs.1]
   change h⁻¹ • (∫ s in t..t + h, T s x) - h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) =
     h⁻¹ • (T h (∫ s in (0 : ℝ)..t, T s x) - ∫ s in (0 : ℝ)..t, T s x)
-  rw [hcomm, zero_add, ← smul_sub]
-  congr 1
-  have e1 : ∫ s in h..t + h, T s x =
-      (∫ s in (0 : ℝ)..t + h, T s x) - ∫ s in (0 : ℝ)..h, T s x := by
-    rw [← hadj1]; abel
-  have e2 : ∫ s in t..t + h, T s x =
-      (∫ s in (0 : ℝ)..t + h, T s x) - ∫ s in (0 : ℝ)..t, T s x := by
-    rw [← hadj2]; abel
-  rw [e1, e2]; abel
+  rw [hcomm, zero_add, ← smul_sub, intervalIntegral.integral_interval_sub_interval_comm'
+    (hI ht (by positivity)) (hI le_rfl hh0) (hI ht le_rfl)]
 
 /-- If `0 ≤ t`, then `(∫ s in (0 : ℝ)..t, T s x)` belongs to `T.generator.domain`. -/
 theorem integral_mem_domain (x : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -301,20 +271,16 @@ theorem dense_domain : Dense (T.generator.domain : Set X) := by
   have h0 := T.tendsto_avg x le_rfl
   rw [T.map_zero_apply] at h0
   refine mem_closure_of_tendsto h0 (eventually_nhdsWithin_of_forall fun h hh ↦ ?_)
-  change h⁻¹ • (∫ s in (0 : ℝ)..0 + h, T s x) ∈ T.generator.domain
-  rw [zero_add, RCLike.real_smul_eq_coe_smul (K := 𝕜)]
-  exact T.generator.domain.smul_mem _ (T.integral_mem_domain x (le_of_lt hh))
+  simpa [zero_add, RCLike.real_smul_eq_coe_smul (K := 𝕜)] using
+    T.generator.domain.smul_mem _ (T.integral_mem_domain x (le_of_lt hh))
 
 /-- The generator is a closed operator. -/
 theorem isClosed_generator : T.generator.IsClosed := by
   have hint : ∀ t, 0 ≤ t → Continuous fun y : X ↦ ∫ s in (0 : ℝ)..t, T s y := by
     intro t ht
-    have hc : Continuous fun q : X × ℝ ↦ T (max q.2 0) q.1 :=
-      T.continuousOn_uncurry.comp_continuous
-        ((continuous_snd.max continuous_const).prodMk continuous_fst)
-        fun q ↦ ⟨mem_Ici.2 (le_max_right q.2 0), trivial⟩
     have := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (μ := volume) (f := fun y s ↦ T (max s 0) y) hc 0 t
+      (μ := volume) (f := fun y s ↦ T (max s 0) y) (T.continuous_uncurry_max.comp continuous_swap)
+      0 t
     refine this.congr fun y ↦ intervalIntegral.integral_congr fun s hs ↦ ?_
     rw [uIcc_of_le ht] at hs
     simp only [max_eq_left hs.1]

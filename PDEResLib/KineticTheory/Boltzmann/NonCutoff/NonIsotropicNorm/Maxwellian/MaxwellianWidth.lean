@@ -158,7 +158,7 @@ theorem cutoff_collisionDifferenceEnergyWith_eq_lintegral_fourier_of_mass_one
   let F := 𝓕 (fun v ↦ (g v : ℂ))
   let H := 𝓕 (fun v ↦ (M v : ℂ))
   have hH (z : Vel d) : ‖H z‖ ≤ 1 := by
-    refine (FourierL2.norm_fourier_le (fun v ↦ (M v : ℂ)) z).trans_eq ?_
+    refine (Real.norm_fourier_le_integral_norm (fun v ↦ (M v : ℂ)) z).trans_eq ?_
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hM₀ _)] using hmass
   have hpt (x : Vel d × sphere (0 : Vel d) 1) :
       0 ≤ ‖F x.1‖ ^ 2 + ‖F (postVel x.1 0 x.2)‖ ^ 2 -

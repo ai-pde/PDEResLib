@@ -1,5 +1,7 @@
+import PDEResLib.Toolkit.Calculus.Integration.ParametricSetIntegral
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Sphere
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # The mean value property for harmonic and subharmonic functions
@@ -21,8 +23,10 @@ and `σ = μHE[n - 1]` the surface measure on spheres. For `u` of class `C²` on
   `PDEResLib.Laplace.subharmonic_le_sphere_average`,
   `PDEResLib.Laplace.subharmonic_le_ball_average`: the **sub-mean-value inequalities** for
   `0 ≤ Δu`.
-* `PDEResLib.Laplace.laplacian_eq_zero_of_mean_value`: the converse, a `C²` function with the
-  spherical mean value property on small spheres is harmonic.
+* `PDEResLib.Laplace.laplacian_nonpos_of_sphere_average_le`,
+  `PDEResLib.Laplace.laplacian_eq_zero_of_mean_value`: the converse, `Δu(x) ≤ 0` if the means of
+  `u` over small spheres around `x` are at most `u x`, and a `C²` function with the spherical mean
+  value property on small spheres is harmonic.
 
 ## Implementation notes
 
@@ -82,45 +86,18 @@ theorem hasDerivAt_sphericalMean {O : Set E} (hO : IsOpen O) {c : E} {R : ℝ}
     (hO' : closedBall c R ⊆ O) {u : E → ℝ} (hu : ContDiffOn ℝ 1 u O) {r : ℝ} (hr : |r| < R) :
     HasDerivAt (sphericalMean u c)
       (∫ ω in sphere (0 : E) 1, fderiv ℝ u (c + r • ω) ω ∂μHE[finrank ℝ E - 1]) r := by
-  have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
-  obtain ⟨hr1, hr2⟩ := abs_lt.mp hr
-  have hS : MeasurableSet (sphere (0 : E) 1) := isClosed_sphere.measurableSet
-  have hmem : ∀ t ∈ Ioo (-R) R, ∀ ω ∈ sphere (0 : E) 1, c + t • ω ∈ O :=
-    fun t ht ω hω ↦ hO' (add_smul_mem_closedBall c hω (abs_lt.mpr ht).le)
-  have hfd : ContinuousOn (fderiv ℝ u) O := hu.continuousOn_fderiv_of_isOpen hO le_rfl
-  have hφ : ∀ t : ℝ, Continuous (fun ω : E ↦ c + t • ω) := fun t ↦ by fun_prop
-  obtain ⟨C, hC⟩ := (isCompact_closedBall c R).exists_bound_of_continuousOn (hfd.mono hO')
-  have hs : Ioo (-R) R ∈ 𝓝 r := Ioo_mem_nhds hr1 hr2
-  have hF_meas : ∀ᶠ t in 𝓝 r, AEStronglyMeasurable (fun ω : E ↦ u (c + t • ω))
-      ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)) := by
-    filter_upwards [hs] with t ht
-    exact (hu.continuousOn.comp (hφ t).continuousOn fun ω hω ↦ hmem t ht ω hω
-      ).aestronglyMeasurable hS
-  have hF_int : Integrable (fun ω : E ↦ u (c + r • ω))
-      ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)) :=
-    integrableOn_sphere_of_continuousOn 0 one_pos
-      (hu.continuousOn.comp (hφ r).continuousOn fun ω hω ↦ hmem r ⟨hr1, hr2⟩ ω hω)
-  have hF'_meas : AEStronglyMeasurable (fun ω : E ↦ fderiv ℝ u (c + r • ω) ω)
-      ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)) :=
-    ((hfd.comp (hφ r).continuousOn fun ω hω ↦ hmem r ⟨hr1, hr2⟩ ω hω).clm_apply
-      continuousOn_id).aestronglyMeasurable hS
-  have h_bound : ∀ᵐ ω ∂((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)),
-      ∀ t ∈ Ioo (-R) R, ‖fderiv ℝ u (c + t • ω) ω‖ ≤ C := by
-    refine ae_restrict_of_forall_mem hS fun ω hω t ht ↦ ?_
-    calc ‖fderiv ℝ u (c + t • ω) ω‖ ≤ ‖fderiv ℝ u (c + t • ω)‖ * ‖ω‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ = ‖fderiv ℝ u (c + t • ω)‖ := by rw [mem_sphere_zero_iff_norm.mp hω, mul_one]
-      _ ≤ C := hC _ (add_smul_mem_closedBall c hω (abs_lt.mpr ht).le)
-  have h_diff : ∀ᵐ ω ∂((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)),
-      ∀ t ∈ Ioo (-R) R,
-        HasDerivAt (fun t' : ℝ ↦ u (c + t' • ω)) (fderiv ℝ u (c + t • ω) ω) t := by
-    refine ae_restrict_of_forall_mem hS fun ω hω t ht ↦ ?_
-    have hlin : HasDerivAt (fun t' : ℝ ↦ c + t' • ω) ω t := by
-      simpa using ((hasDerivAt_id t).smul_const ω).const_add c
-    exact ((hu.contDiffAt (hO.mem_nhds (hmem t ht ω hω))).differentiableAt
-      (by norm_num)).hasFDerivAt.comp_hasDerivAt t hlin
-  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs hF_meas hF_int hF'_meas h_bound
-    (integrable_const C) h_diff).2
+  have hmem : MapsTo (fun p : E × ℝ ↦ c + p.2 • p.1) (sphere 0 1 ×ˢ Ioo (-R) R) O :=
+    fun p hp ↦ hO' (add_smul_mem_closedBall c hp.1 (abs_lt.mpr hp.2).le)
+  have hφ : Continuous fun p : E × ℝ ↦ c + p.2 • p.1 := by fun_prop
+  refine ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn_of_isOpen
+    (f := fun ω t ↦ u (c + t • ω)) (f' := fun ω t ↦ fderiv ℝ u (c + t • ω) ω)
+    (isCompact_sphere 0 1) subset_rfl isClosed_sphere.measurableSet
+    (euclideanHausdorffMeasure_sphere_lt_top 0 one_pos).ne isOpen_Ioo
+    (hu.continuousOn.comp hφ.continuousOn hmem)
+    (((hu.continuousOn_fderiv_of_isOpen hO le_rfl).comp hφ.continuousOn hmem).clm_apply
+      continuousOn_fst) (fun ω hω t ht ↦ ?_) (abs_lt.mp hr)
+  exact ((hu.contDiffAt (hO.mem_nhds (hmem (x := (ω, t)) ⟨hω, ht⟩))).differentiableAt
+    one_ne_zero).hasFDerivAt.comp_add_smul
 
 /-- **The derivative of the spherical mean is the mean of the Laplacian** (Gauss's theorem on
 `ball c r`): `∫_{S(0,1)} Du(c + r ω) ω dσ(ω) = r^{1-n} ∫_{B(c,r)} Δu` for `0 < r`. -/
@@ -175,8 +152,7 @@ theorem sphericalMean_mono_of_subharmonic {O : Set E} (hO : IsOpen O) {c : E} {R
     mul_nonneg (inv_nonneg.mpr (pow_nonneg (h₁.trans ht.1.le) _))
       (setIntegral_nonneg isOpen_ball.measurableSet fun x hx ↦ hsub x
         (hO' (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith [ht.2])) hx)))
-  rw [hslope, le_div_iff₀ (sub_pos.mpr hlt), zero_mul] at hpos
-  linarith
+  simpa [hslope, le_div_iff₀ (sub_pos.mpr hlt), zero_mul] using hpos
 
 /-- The spherical mean of a harmonic function is constant: `ψ(r) = u(c) σ(S(0,1))`. -/
 theorem sphericalMean_eq_of_harmonic {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ}
@@ -217,8 +193,7 @@ theorem subharmonic_le_sphere_average [Nontrivial E] {O : Set E} (hO : IsOpen O)
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have hmono := sphericalMean_mono_of_subharmonic hO hB hu hsub le_rfl hr.le le_rfl
   rw [sphericalMean_zero] at hmono
-  rw [setAverage_sphere_eq_sphericalMean u c hr, le_inv_mul_iff₀ hσ, mul_comm]
-  exact hmono
+  simpa [setAverage_sphere_eq_sphericalMean u c hr, le_inv_mul_iff₀ hσ, mul_comm] using hmono
 
 /-- `∫_{B(c,r)} (u - u c) = ∫_{(0,r)} ∫_{S(c,ρ)} (u - u c) dσ dρ`, with each inner integral equal to
 `σ(S(c,ρ)) (⨍_{S(c,ρ)} u - u c)`. -/
@@ -285,6 +260,39 @@ theorem subharmonic_le_ball_average {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ
 
 /-! ### The converse: the mean value property forces harmonicity -/
 
+/-- **Super-mean-value inequalities force `Δu ≤ 0`**: if `u` is `C²` on the open set `O ∋ x` and
+`⨍_{S(x,r)} u dσ ≤ u x` for all small `r > 0`, then `Δu(x) ≤ 0`. Otherwise `Δu > 0` on a ball
+around `x`, and the spherical means of `u` are strictly increasing there. -/
+theorem laplacian_nonpos_of_sphere_average_le [Nontrivial E] {O : Set E} (hO : IsOpen O)
+    {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) {x : E} (hx : x ∈ O) {ε : ℝ} (hε : 0 < ε)
+    (h : ∀ r, 0 < r → r < ε → ⨍ y in sphere x r, u y ∂μHE[finrank ℝ E - 1] ≤ u x) :
+    Δ u x ≤ 0 := by
+  by_contra! hpos
+  have hlap := hu.continuousOn_laplacian hO
+  obtain ⟨R, hR, hRO⟩ := nhds_basis_closedBall.mem_iff.1 ((hO.eventually_mem hx).and
+    ((hlap.continuousAt (hO.mem_nhds hx)).eventually_const_lt hpos))
+  have hB : closedBall x R ⊆ O := fun y hy ↦ (hRO hy).1
+  obtain ⟨r, hr, hrR⟩ := exists_between (lt_min hR hε)
+  obtain ⟨t, ht, hslope⟩ := exists_hasDerivAt_eq_slope (sphericalMean u x) _ hr
+    (continuousOn_sphericalMean hO hB (hu.of_le (by norm_num)) le_rfl (lt_min_iff.1 hrR).1)
+    fun t ht ↦ hasDerivAt_sphericalMean_laplacian hO hB hu ht.1
+      (ht.2.trans (lt_min_iff.1 hrR).1)
+  have hsub : ball x t ⊆ closedBall x R := ball_subset_closedBall.trans
+    (closedBall_subset_closedBall (ht.2.trans (lt_min_iff.1 hrR).1).le)
+  have hint : 0 < ∫ y in ball x t, Δ u y := by
+    refine (setIntegral_pos_iff_support_of_nonneg_ae (ae_restrict_of_forall_mem measurableSet_ball
+      fun y hy ↦ (hRO (hsub hy)).2.le) (((hlap.mono hB).integrableOn_compact
+        (isCompact_closedBall x R)).mono_set hsub)).2 ?_
+    rw [inter_eq_right.2 fun y hy ↦ (hRO (hsub hy)).2.ne']
+    exact measure_ball_pos volume x ht.1
+  have hmean := h r hr (lt_min_iff.1 hrR).2
+  rw [setAverage_sphere_eq_sphericalMean u x hr,
+    inv_mul_le_iff₀ (measureReal_sphere_pos (0 : E) one_pos), mul_comm, ← sphericalMean_zero]
+    at hmean
+  have hle : (sphericalMean u x r - sphericalMean u x 0) / (r - 0) ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hmean) (by linarith)
+  exact (mul_pos (inv_pos.2 (pow_pos ht.1 _)) hint).not_ge (hslope.trans_le hle)
+
 /-- **Converse of the mean value property**: a `C²` function on an open set `O` with the spherical
 mean value property on all small spheres around every point of `O` is harmonic on `O`. -/
 theorem laplacian_eq_zero_of_mean_value [Nontrivial E] {O : Set E} (hO : IsOpen O) {u : E → ℝ}
@@ -293,63 +301,11 @@ theorem laplacian_eq_zero_of_mean_value [Nontrivial E] {O : Set E} (hO : IsOpen 
       u x = ⨍ y in sphere x r, u y ∂μHE[finrank ℝ E - 1]) :
     ∀ x ∈ O, Δ u x = 0 := by
   intro x hx
-  by_contra hne
   obtain ⟨ε, hε, hmvx⟩ := hmv x hx
-  have hlap : ContinuousOn (Δ u) O := hu.continuousOn_laplacian hO
-  -- the Laplacian keeps a definite sign near `x`
-  obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff.mp
-    ((Metric.tendsto_nhds.mp (hlap.continuousAt (hO.mem_nhds hx))) _
-      (by positivity : 0 < |Δ u x| / 2))
-  obtain ⟨ε₁, hε₁, hε₁'⟩ := Metric.isOpen_iff.mp hO x hx
-  set R : ℝ := min (min δ ε₁) ε / 2 with hR_def
-  have hR : 0 < R := by positivity
-  have hRδ : R < δ := by
-    have : min (min δ ε₁) ε ≤ δ := (min_le_left _ _).trans (min_le_left _ _)
-    linarith
-  have hRε₁ : R < ε₁ := by
-    have : min (min δ ε₁) ε ≤ ε₁ := (min_le_left _ _).trans (min_le_right _ _)
-    linarith
-  have hRε : R < ε := by
-    have : min (min δ ε₁) ε ≤ ε := min_le_right _ _
-    linarith
-  have hO' : closedBall x R ⊆ O := (closedBall_subset_ball hRε₁).trans hε₁'
-  obtain ⟨R', hRR', hO''⟩ := exists_closedBall_subset hO hR.le hO'
-  -- the mean value theorem gives a radius where the derivative vanishes
-  obtain ⟨t, ht, hslope⟩ := exists_hasDerivAt_eq_slope (sphericalMean u x) _ hR
-    (continuousOn_sphericalMean hO hO'' (hu.of_le (by norm_num)) le_rfl hRR')
-    fun t ht ↦ hasDerivAt_sphericalMean_laplacian hO hO'' hu ht.1 (by linarith [ht.2])
-  have hψ : sphericalMean u x R = sphericalMean u x 0 := by
-    have h := hmvx R hR hRε
-    rw [setAverage_sphere_eq_sphericalMean u x hR, eq_inv_mul_iff_mul_eq₀
-      (measureReal_sphere_pos (0 : E) one_pos).ne'] at h
-    rw [sphericalMean_zero, ← h, mul_comm]
-  rw [hψ, sub_self, zero_div] at hslope
-  have hint0 : ∫ y in ball x t, Δ u y = 0 :=
-    (mul_eq_zero.mp hslope).resolve_left (inv_ne_zero (pow_ne_zero _ ht.1.ne'))
-  -- but the Laplacian has a definite sign on `ball x t`
-  have hint : IntegrableOn (Δ u) (ball x t) :=
-    ((hlap.mono ((closedBall_subset_closedBall ht.2.le).trans hO')).integrableOn_compact
-      (isCompact_closedBall x t)).mono_set ball_subset_closedBall
-  have hvol : 0 < (volume : Measure E).real (ball x t) :=
-    ENNReal.toReal_pos (measure_ball_pos volume x ht.1).ne' measure_ball_lt_top.ne
-  have hsign : ∀ y ∈ ball x t, |Δ u y - Δ u x| < |Δ u x| / 2 := fun y hy ↦
-    by simpa [Real.dist_eq] using hδ' (lt_trans (mem_ball.mp hy) (ht.2.trans hRδ))
-  rcases lt_or_gt_of_ne hne with hneg | hpos
-  · have hle : ∀ y ∈ ball x t, Δ u y ≤ Δ u x / 2 := fun y hy ↦ by
-      have h := (abs_lt.mp (hsign y hy)).2
-      rw [abs_of_neg hneg] at h
-      linarith
-    have := setIntegral_mono_on hint (integrableOn_const measure_ball_lt_top.ne)
-      isOpen_ball.measurableSet hle
-    rw [hint0, setIntegral_const, smul_eq_mul] at this
-    nlinarith
-  · have hle : ∀ y ∈ ball x t, Δ u x / 2 ≤ Δ u y := fun y hy ↦ by
-      have h := (abs_lt.mp (hsign y hy)).1
-      rw [abs_of_pos hpos] at h
-      linarith
-    have := setIntegral_mono_on (integrableOn_const measure_ball_lt_top.ne) hint
-      isOpen_ball.measurableSet hle
-    rw [hint0, setIntegral_const, smul_eq_mul] at this
-    nlinarith
+  refine le_antisymm (laplacian_nonpos_of_sphere_average_le hO hu hx hε fun r hr hrε ↦
+    (hmvx r hr hrε).ge) ?_
+  have h := laplacian_nonpos_of_sphere_average_le (u := -u) hO hu.neg hx hε fun r hr hrε ↦
+    ((average_neg _ u).trans (congrArg _ (hmvx r hr hrε).symm)).le
+  rwa [laplacian_neg, Pi.neg_apply, neg_nonpos] at h
 
 end PDEResLib.Laplace

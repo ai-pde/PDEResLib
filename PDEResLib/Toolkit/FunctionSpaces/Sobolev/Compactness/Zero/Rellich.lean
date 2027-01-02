@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.TotallyBounded
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Zero
 
 /-!
@@ -13,6 +14,10 @@ is a compact operator. No regularity of `∂Ω` is needed.
 
 * `PDEResLib.totallyBounded_setOf_memWkpZero`: the `Lᵖ(Ω)`-classes of the `f ∈ W₀^{1,p}(Ω; F)` with
   `‖f‖_{Lᵖ(Ω)} ≤ M` and `‖Df‖_{Lᵖ(Ω)} ≤ M` form a totally bounded subset of `Lᵖ(Ω; F)`.
+* **Without boundary conditions**: `PDEResLib.totallyBounded_of_memWkp_of_tight` (sets bounded in
+  `W^{1,p}(Ω; F)` whose `Lᵖ` mass does not concentrate at `∂Ω`) and
+  `PDEResLib.totallyBounded_setOf_memWkp_of_eLpNorm_le` (sets bounded in `W^{1,p}(Ω; F)` and in
+  `L^q(Ω; F)`, `q > p`).
 * `PDEResLib.exists_subseq_tendsto_eLpNorm_of_totallyBounded`: a sequence of functions whose
   `Lᵖ` classes lie in a totally bounded set has a subsequence converging in `Lᵖ`.
 * **Sequence form**: `PDEResLib.MemWkpZero.exists_subseq_tendsto_eLpNorm`: a sequence bounded in
@@ -110,75 +115,131 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       u =ᵐ[μ.restrict Ω] f} := by
   have hp1 : 1 ≤ p := Fact.out
-  set M' : ℝ := |M| + 1
-  have hMM' : ENNReal.ofReal 1 + ENNReal.ofReal M ≤ ENNReal.ofReal M' :=
-    calc ENNReal.ofReal 1 + ENNReal.ofReal M ≤ ENNReal.ofReal 1 + ENNReal.ofReal |M| := by
-          gcongr; exact le_abs_self M
-      _ = ENNReal.ofReal M' := by rw [← ENNReal.ofReal_add zero_le_one (abs_nonneg M), add_comm]
-  have hT := totallyBounded_setOf_contDiffOn (μ := μ) (F := F) hp hΩ Ω.isOpen.measurableSet
-    isOpen_univ one_pos (subset_univ _) M'
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ⟨_, hT, ?_⟩
+  have hM : ENNReal.ofReal (1 + ENNReal.ofReal M).toReal = 1 + ENNReal.ofReal M :=
+    ENNReal.ofReal_toReal (by finiteness)
+  refine totallyBounded_of_forall_exists_toLp_mem fun ε hε ↦
+    ⟨_, totallyBounded_setOf_contDiffOn (μ := μ) (F := F) hp hΩ Ω.isOpen.measurableSet isOpen_univ
+      one_pos (subset_univ _) (1 + ENNReal.ofReal M).toReal, ?_⟩
   rintro u ⟨f, ⟨hW, φ, hφ⟩, hfM, hDfM, hu⟩
-  -- convergence of the values and of the differentials of the approximating test functions
-  have h0 : Tendsto (fun n ↦ eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul 1
-      (fun n ↦ (φ n).contDiff.continuous.aestronglyMeasurable.sub hW.aestronglyMeasurable)
-      (fun n ↦ Eventually.of_forall fun x ↦ by
-        rw [norm_iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, one_mul])
-      (hφ 0 (Nat.zero_le 1))
+  -- a test function close to `f` in `W^{1,p}(Ω)`
+  have h0 := hφ 0 (Nat.zero_le 1)
   have h1 := hφ 1 le_rfl
-  obtain ⟨n, hn0, hn1⟩ := ((ENNReal.tendsto_nhds_zero.1 h0 (ENNReal.ofReal (min (ε / 2) 1))
-    (by simpa using lt_min (half_pos hε) one_pos)).and
-    (ENNReal.tendsto_nhds_zero.1 h1 (ENNReal.ofReal 1)
-    (by simp))).exists
-  have hφc : Continuous (φ n) := (φ n).continuous
-  have hsupp : Function.support (φ n) ⊆ Ω := (subset_tsupport _).trans (φ n).tsupport_subset
-  have hsupp' : Function.support (fderiv ℝ (φ n)) ⊆ Ω :=
-    (support_fderiv_subset ℝ).trans (φ n).tsupport_subset
-  have hsK : (Ω : Set E) ⊆ cthickening 1 Ω := self_subset_cthickening _
+  simp only [eLpNorm_iteratedFDeriv_zero_sub] at h0
+  simp only [eLpNorm_iteratedFDeriv_one_sub] at h1
+  obtain ⟨n, hnε, hn0, hn1⟩ :=
+    ((ENNReal.tendsto_nhds_zero.1 h0 _ (ENNReal.ofReal_pos.2 hε)).and
+      ((ENNReal.tendsto_nhds_zero.1 h0 1 one_pos).and
+        (ENNReal.tendsto_nhds_zero.1 h1 1 one_pos))).exists
+  have hΩK : (Ω : Set E) ⊆ cthickening 1 Ω := self_subset_cthickening _
+  have hφΩ := (φ n).tsupport_subset
   have hmem : MemLp (φ n) p (μ.restrict Ω) :=
-    hφc.memLp_of_hasCompactSupport (φ n).hasCompactSupport
-  refine ⟨hmem.toLp _, ⟨φ n, ((φ n).contDiff.of_le (by simp)).contDiffOn, ?_, ?_,
+    (φ n).continuous.memLp_of_hasCompactSupport (φ n).hasCompactSupport
+  refine ⟨φ n, hmem, ⟨φ n, ((φ n).contDiff.of_le (by simp)).contDiffOn, ?_, ?_,
     hmem.coeFn_toLp⟩, ?_⟩
-  · -- the `Lᵖ` bound of `φ n`
-    have hm := (φ n).contDiff.continuous.aestronglyMeasurable (μ := μ)
-    rw [eLpNorm_restrict_eq_of_support_subset hm (hsupp.trans hsK),
-      ← eLpNorm_restrict_eq_of_support_subset hm hsupp]
-    calc eLpNorm (φ n) p (μ.restrict Ω)
-        = eLpNorm ((fun x ↦ φ n x - f x) + f) p (μ.restrict Ω) := by
-          congr 1; funext x; simp
-      _ ≤ eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω) + eLpNorm f p (μ.restrict Ω) :=
-          eLpNorm_add_le hp1
-      _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal M := by
-          gcongr
-          exact hn0.trans (ENNReal.ofReal_le_ofReal (min_le_right _ _))
-      _ ≤ _ := hMM'
-  · -- the `Lᵖ` bound of `D (φ n)`
-    have hm := ((φ n).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable (μ := μ)
-    rw [eLpNorm_restrict_eq_of_support_subset hm (hsupp'.trans hsK),
-      ← eLpNorm_restrict_eq_of_support_subset hm hsupp']
-    have hD := (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-    have hDφ : AEStronglyMeasurable (iteratedFDeriv ℝ 1 (φ n)) (μ.restrict Ω) :=
-      ((φ n).contDiff.continuous_iteratedFDeriv (by simp)).aestronglyMeasurable
-    calc eLpNorm (fderiv ℝ (φ n)) p (μ.restrict Ω)
-        = eLpNorm (iteratedFDeriv ℝ 1 (φ n)) p (μ.restrict Ω) :=
-          eLpNorm_congr_norm_ae (hm.mono_measure Measure.restrict_le_self) hDφ
-            (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
-      _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (φ n) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) +
-            eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
-          eLpNorm_le_eLpNorm_sub_add hp1
-      _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal M := add_le_add hn1 hDfM
-      _ ≤ _ := hMM'
-  · -- the distance
-    have hae : ⇑u - ⇑(hmem.toLp (φ n)) =ᵐ[μ.restrict Ω] -fun x ↦ φ n x - f x := by
-      filter_upwards [hu, hmem.coeFn_toLp] with x h1 h2
-      rw [Pi.sub_apply, h1, h2, Pi.neg_apply, neg_sub]
-    rw [Lp.dist_def, eLpNorm_congr_ae hae, eLpNorm_neg]
-    calc (eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω)).toReal
-        ≤ (ENNReal.ofReal (min (ε / 2) 1)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hn0
-      _ < ε := by
-          rw [ENNReal.toReal_ofReal (le_min (half_pos hε).le zero_le_one)]
-          linarith [min_le_left (ε / 2) 1]
+  · have hm := (φ n).continuous.aestronglyMeasurable (μ := μ)
+    rw [hM, eLpNorm_restrict_eq_of_support_subset hm ((subset_tsupport _).trans (hφΩ.trans hΩK)),
+      ← eLpNorm_restrict_eq_of_support_subset hm ((subset_tsupport _).trans hφΩ)]
+    exact (eLpNorm_le_eLpNorm_sub_add hp1).trans (add_le_add hn0 hfM)
+  · refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans ?_
+    rw [hM, ← eLpNorm_fderiv_restrict_eq_of_tsupport_subset hφΩ]
+    exact (eLpNorm_le_eLpNorm_sub_add hp1).trans
+      (add_le_add hn1 ((eLpNorm_weakFDeriv f p _).trans_le hDfM))
+  · rwa [eLpNorm_congr_ae (hu.sub .rfl), eLpNorm_sub_comm]
+
+/-- **Rellich–Kondrachov from tightness at the boundary**: let `Ω` be bounded and open,
+`1 ≤ p < ∞` and `F` finite-dimensional. A set `S ⊆ Lᵖ(Ω; F)` of classes of functions bounded in
+`W^{1,p}(Ω; F)` is totally bounded if, for every `ε > 0`, there is a compact `K ⊆ Ω` with
+`‖u‖_{Lᵖ(Ω \ K)} ≤ ε` for all `u ∈ S`. No regularity of `∂Ω` is needed. -/
+theorem totallyBounded_of_memWkp_of_tight (hp : p ≠ ∞) (hΩ : Bornology.IsBounded (Ω : Set E))
+    (M : ℝ) {S : Set (Lp F p (μ.restrict Ω))}
+    (hS : ∀ u ∈ S, ∃ f : E → F, MemWkp μ Ω p 1 f ∧
+      eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      u =ᵐ[μ.restrict Ω] f)
+    (htight : ∀ ε > 0, ∃ K ⊆ (Ω : Set E), IsCompact K ∧
+      ∀ u ∈ S, eLpNorm u p (μ.restrict (Ω \ K)) ≤ ENNReal.ofReal ε) :
+    TotallyBounded S := by
+  have hp1 : 1 ≤ p := Fact.out
+  have hΩm := Ω.isOpen.measurableSet
+  refine totallyBounded_of_forall_exists_toLp_mem fun ε hε ↦ ?_
+  obtain ⟨K, hKΩ, hK, hKε⟩ := htight ε hε
+  -- cut off outside `K`; the products `χ • f` are bounded in `W₀^{1,p}(Ω)`
+  obtain ⟨χ, hχ, hχc, hχΩ, hχK, hχI⟩ :=
+    exists_contDiff_eqOn_one_tsupport_subset_mem_Icc hK Ω.isOpen hKΩ
+  have hχ1 : ContDiffOn ℝ (1 : ℕ) χ Ω := (hχ.of_le (by simp)).contDiffOn
+  obtain ⟨A, -, hA⟩ := hχc.exists_bound_iteratedFDeriv hχ 1
+  set M' := ENNReal.ofReal M + ENNReal.ofReal A * ∑ _s : Finset (Fin 1), ENNReal.ofReal M
+  have hM' : ENNReal.ofReal M'.toReal = M' := ENNReal.ofReal_toReal <| ENNReal.add_ne_top.2
+    ⟨ENNReal.ofReal_ne_top, ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+      (ENNReal.sum_ne_top.2 fun _ _ ↦ ENNReal.ofReal_ne_top)⟩
+  refine ⟨_, totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ M'.toReal, fun u hu ↦ ?_⟩
+  obtain ⟨f, hf, hfM, hDfM, huf⟩ := hS u hu
+  have hχf := hf.memWkpZero_contDiffOn_smul hp1 hp hχ1 hχc hχΩ
+  refine ⟨_, hχf.memLp, ⟨_, hχf, ?_, ?_, hχf.memLp.coeFn_toLp⟩, ?_⟩
+  · refine (eLpNorm_mono hχf.memLp.aestronglyMeasurable fun x ↦ ?_).trans
+      (hfM.trans (le_self_add.trans hM'.ge))
+    rw [norm_smul, Real.norm_of_nonneg (hχI x).1]
+    exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
+  · refine (hf.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp1 hχ1
+      (fun i hi x _ ↦ hA i hi x) le_rfl).trans
+      (le_trans ?_ (le_add_self.trans hM'.ge))
+    gcongr with s
+    have hj := card_finset_fin_le sᶜ
+    interval_cases (sᶜ).card
+    · rwa [eLpNorm_weakIteratedFDeriv_zero]
+    · exact hDfM
+  · calc eLpNorm (⇑u - fun x ↦ χ x • f x) p (μ.restrict Ω)
+        ≤ eLpNorm (((Ω : Set E) \ K).indicator u) p (μ.restrict Ω) := by
+          refine eLpNorm_mono_ae ((Lp.aestronglyMeasurable u).sub
+            hχf.memLp.aestronglyMeasurable) ?_
+          filter_upwards [huf, ae_restrict_mem hΩm] with x hx hxΩ
+          rw [Pi.sub_apply, hx]
+          by_cases hxK : x ∈ K
+          · simp [hxK, hχK hxK]
+          · have hsm : f x - χ x • f x = (1 - χ x) • f x := by rw [sub_smul, one_smul]
+            rw [indicator_of_mem (⟨hxΩ, hxK⟩ : x ∈ (Ω : Set E) \ K), hx, hsm, norm_smul,
+              Real.norm_of_nonneg (sub_nonneg.2 (hχI x).2)]
+            exact mul_le_of_le_one_left (norm_nonneg _) (sub_le_self _ (hχI x).1)
+      _ = eLpNorm u p (μ.restrict (Ω \ K)) := by
+          have hm := hΩm.diff hK.measurableSet
+          rw [eLpNorm_indicator_eq_eLpNorm_restrict hm.nullMeasurableSet,
+            Measure.restrict_restrict_of_subset sdiff_subset]
+      _ ≤ ENNReal.ofReal ε := hKε u hu
+
+/-- **Rellich–Kondrachov from higher integrability**: for `Ω` bounded and open, `1 ≤ p < ∞`, `F`
+finite-dimensional, `q > p` and `C < ∞`, the `Lᵖ(Ω)`-classes of the functions bounded by `M` in
+`W^{1,p}(Ω; F)` and by `C` in `L^q(Ω; F)` form a totally bounded subset of `Lᵖ(Ω; F)`. No
+regularity of `∂Ω` is needed. -/
+theorem totallyBounded_setOf_memWkp_of_eLpNorm_le (hp : p ≠ ∞)
+    (hΩ : Bornology.IsBounded (Ω : Set E)) (M : ℝ) {q : ℝ≥0∞} (hpq : p < q) {C : ℝ≥0∞}
+    (hC : C ≠ ∞) :
+    TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ f : E → F, MemWkp μ Ω p 1 f ∧
+      eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      eLpNorm f q (μ.restrict Ω) ≤ C ∧ u =ᵐ[μ.restrict Ω] f} := by
+  refine totallyBounded_of_memWkp_of_tight hp hΩ M
+    (fun u ⟨f, hf, h1, h2, _, hu⟩ ↦ ⟨f, hf, h1, h2, hu⟩) fun ε hε ↦ ?_
+  have hp0 : 0 < p.toReal := ENNReal.toReal_pos (one_pos.trans_le Fact.out).ne' hp
+  set a := 1 / p.toReal - 1 / q.toReal
+  have ha : 0 < a := by
+    rcases eq_or_ne q ∞ with rfl | hq
+    · simpa [a] using hp0
+    · exact sub_pos.2 (one_div_lt_one_div_of_lt hp0 ((ENNReal.toReal_lt_toReal hp hq).2 hpq))
+  -- by Hölder, the `Lᵖ` norm on `Ω \ K` is at most `C μ(Ω \ K)^a`
+  have hlim : Tendsto (fun t : ℝ≥0∞ ↦ C * t ^ a) (𝓝 0) (𝓝 0) := by
+    simpa [Function.comp_def, ENNReal.zero_rpow_of_pos ha] using
+      ((ENNReal.continuous_const_mul hC).comp (ENNReal.continuous_rpow_const (y := a))).tendsto 0
+  obtain ⟨δ, hδ, hδε⟩ := ENNReal.nhds_zero_basis.eventually_iff.1
+    (hlim.eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hε)))
+  obtain ⟨K, hKΩ, hK, hKδ⟩ := Ω.isOpen.measurableSet.exists_isCompact_sdiff_lt (μ := μ)
+    hΩ.measure_lt_top.ne hδ.ne'
+  refine ⟨K, hKΩ, hK, fun u ⟨f, hf, _, _, hq, hu⟩ ↦ ?_⟩
+  have hsub : μ.restrict (Ω \ K) ≤ μ.restrict Ω := Measure.restrict_mono sdiff_subset le_rfl
+  have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq.le
+    (hf.memLp.aestronglyMeasurable.mono_measure hsub)
+  rw [Measure.restrict_apply_univ] at h
+  rw [eLpNorm_congr_ae (hu.filter_mono (ae_mono hsub))]
+  exact h.trans ((mul_le_mul_left ((eLpNorm_mono_measure f hsub).trans hq) _).trans (hδε hKδ).le)
 
 /-- **Rellich–Kondrachov on `W₀^{1,p}`, sequence form**: for `Ω` bounded open, `1 ≤ p < ∞` and `F`
 finite-dimensional, a sequence `fₙ ∈ W₀^{1,p}(Ω; F)` with `‖fₙ‖_{Lᵖ(Ω)} ≤ M` and
@@ -234,17 +295,9 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
       v =ᵐ[μ.restrict Ω] f} := by
   set w : WkpSpace μ Ω p 1 F := u.val
   have hw : ‖w‖ ≤ R := hu
-  refine ⟨w, mem_WkpZero_iff.1 u.property, ?_, ?_, EventuallyEq.rfl⟩
-  · rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_toLp_le w).trans hw)
-  · calc eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)
-        ≤ ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
-          rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-            fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
-      _ ≤ ENNReal.ofReal R := by
-          rw [← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl w).trans hw)
+  exact ⟨w, mem_WkpZero_iff.1 u.property, w.eLpNorm_le_enorm.trans
+    ((ofReal_norm w).symm.trans_le (ENNReal.ofReal_le_ofReal hw)),
+    WkpSpace.eLpNorm_weakIteratedFDeriv_le_ofReal hw le_rfl, .rfl⟩
 
 /-- **Rellich–Kondrachov on `W₀^{1,p}`, operator form**: for `Ω` bounded open, `1 ≤ p < ∞` and `F`
 finite-dimensional, the inclusion `W₀^{1,p}(Ω; F) → Lᵖ(Ω; F)` is a compact operator. -/

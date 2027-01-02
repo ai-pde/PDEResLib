@@ -84,25 +84,14 @@ theorem exists_isWeakSolution_of_data [Nontrivial E] (hΩ : (Ω : Set E).Nonempt
     ∃ (u : ℝ × E → ℝ) (Du : ℝ × E → E →L[ℝ] ℝ), IsWeakSolution T₀ T₁ Ω A b f F u Du ∧
       (∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), MemWkpZero volume Ω 2 1 fun x ↦ u (t, x)) ∧
       HasInitialValue T₀ T₁ Ω u u₀ := by
-  obtain ⟨A', b', h1, h2, h3, h4, h5, h6, h7⟩ := hA.exists_stronglyMeasurable
-  have hmS : Measurable (timeShift T₀ : ℝ × E → ℝ × E) :=
-    (measurable_fst.add_const T₀).prodMk measurable_snd
-  have hT' : 0 < T₁ - T₀ := sub_pos.2 hT
   have hq := measurePreserving_timeShift T₀ T₀ T₁ Ω
   rw [sub_self] at hq
   have hf' := hf.comp_measurePreserving hq
   have hF' := hF.comp_measurePreserving hq
   obtain ⟨g, hg, hgf⟩ := exists_sourcePath hf' hF'
-  obtain ⟨a, M, θ, γ, ha, hform⟩ := exists_parabolicForm hA.lam_pos (h1.comp_measurable hmS)
-    (h2.comp_measurable hmS) (fun z ↦ h3 _) (fun z ↦ h4 _) (fun z ↦ h5 _) Ω
-  obtain ⟨u, u', uc, hu, heq, hc, hae, h0⟩ := exists_path_of_source hΩ hT' ha hg (hu₀.toLp u₀)
-  obtain ⟨U, DU, hU, hU0, hcU⟩ := exists_isWeakSolution_of_path_of_source hT'
-    (IsEllipticCoeff.of_forall hA.lam_pos (h1.comp_measurable hmS) (h2.comp_measurable hmS)
-      (fun z ↦ h3 _) (fun z ↦ h4 _) fun z ↦ h5 _) hf' hF' hform hgf hu heq hae
-  obtain ⟨k1, k2, k3, k4⟩ := isWeakSolution_translate_path hU hU0 hc hcU
-  refine ⟨_, _, k1.congr_coeff h6 h7, k2,
-    hasInitialValue_of_continuousOn k3 k4 (left_mem_Ico.2 hT) ?_⟩
-  rw [add_neg_cancel, h0]
-  exact hu₀.coeFn_toLp
+  obtain ⟨u, Du, hu, hu0, uc, hc, hc0, hae⟩ :=
+    exists_isWeakSolution_continuousOn_of_source hΩ hT hA hf' hF' hg hgf (hu₀.toLp u₀)
+  exact ⟨u, Du, hu, hu0, hasInitialValue_of_continuousOn hc hae (left_mem_Ico.2 hT)
+    (hc0 ▸ hu₀.coeFn_toLp)⟩
 
 end EllipticRegularity.Parabolic

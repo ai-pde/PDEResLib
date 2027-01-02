@@ -66,21 +66,8 @@ theorem MemWkpZero.comp_of_tendsto (hp : 1 ≤ p) (h : MemWkpZero μ' V p k u)
         atTop (𝓝 0)) →
       ∀ j ≤ k, Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ U j (g n ∘ Φ)) p (μ.restrict U))
         atTop (𝓝 0)) :
-    MemWkpZero μ U p k (u ∘ Φ) := by
-  obtain ⟨hu, φ, hφ⟩ := h
-  have hg : ∀ n, MemWkp μ' V p k ((φ n : E' → F) - u) := fun n ↦
-    (memWkp_testFunction (φ n)).sub hu
-  have hgi : ∀ i ≤ k, Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ' V i ((φ n : E' → F) - u))
-      p (μ'.restrict V)) atTop (𝓝 0) := fun i hi ↦ by
-    refine (hφ i hi).congr fun n ↦ eLpNorm_congr_ae ?_
-    filter_upwards [(memWkp_testFunction (μ := μ') (p := p) (k := k) (φ n)).weakIteratedFDeriv_sub
-      hu hi, weakIteratedFDeriv_testFunction_ae_eq (μ := μ') (φ n) i] with x h1 h2
-    rw [h1, Pi.sub_apply, h2]
-  refine memWkpZero_of_forall_tendsto hp (fun n ↦ htest (φ n)) (hmem u hu) fun j hj ↦ ?_
-  refine (hcont _ hg hgi j hj).congr fun n ↦ eLpNorm_congr_ae ?_
-  have hφn := hmem _ (memWkp_testFunction (μ := μ') (p := p) (k := k) (φ n))
-  filter_upwards [hφn.weakIteratedFDeriv_sub (hmem u hu) hj] with x hx
-  exact hx
+    MemWkpZero μ U p k (u ∘ Φ) :=
+  h.map_of_tendsto hp (· ∘ Φ) (fun _ _ ↦ rfl) hmem htest hcont
 
 /-! ### `C^k` maps -/
 
@@ -98,19 +85,13 @@ private theorem tendsto_comp_contDiffOn (hp : 1 ≤ p) (hΦ : ContDiffOn ℝ k �
       atTop (𝓝 0)) (j : ℕ) (hj : j ≤ k) :
     Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ U j (g n ∘ Φ)) p (μ.restrict U))
       atTop (𝓝 0) := by
-  have hsum : Tendsto (fun n ↦ ENNReal.ofReal (max M 1 ^ j) * (C ^ (1 / p).toReal *
-      ∑ c : OrderedFinpartition j, eLpNorm (weakIteratedFDeriv μ' V c.length (g n)) p
-        (μ'.restrict V))) atTop (𝓝 0) := by
-    have h0 : Tendsto (fun n ↦ ∑ c : OrderedFinpartition j,
-        eLpNorm (weakIteratedFDeriv μ' V c.length (g n)) p (μ'.restrict V)) atTop (𝓝 0) := by
-      simpa using tendsto_finsetSum Finset.univ fun (c : OrderedFinpartition j) _ ↦
-        hgi c.length (c.length_le.trans hj)
-    have h1 := ENNReal.Tendsto.const_mul h0
-      (Or.inr (ENNReal.rpow_ne_top_of_nonneg (y := (1 / p).toReal) ENNReal.toReal_nonneg hC))
-    have h2 := ENNReal.Tendsto.const_mul h1 (Or.inr (ENNReal.ofReal_ne_top (r := max M 1 ^ j)))
-    simpa using h2
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ bot_le)
-    fun n ↦ (hg n).eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps hC hdom hM hp hj
+  have h0 := tendsto_finsetSum Finset.univ fun (c : OrderedFinpartition j) _ ↦
+    hgi c.length (c.length_le.trans hj)
+  rw [Finset.sum_const_zero] at h0
+  exact tendsto_zero_of_le_const_mul (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC)) h0 (.of_forall fun n ↦
+      ((hg n).eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps hC hdom hM hp hj).trans_eq
+        (mul_assoc _ _ _).symm)
 
 /-- **`W₀^{k,p}` under proper `C^k` maps** (`1 ≤ p < ∞`): let `Φ` be of class `C^k` on `U` with
 `Φ(U) ⊆ V`, `(μ.restrict U).map Φ ≤ C • μ'` (`C < ∞`), `‖D^m Φ‖ ≤ M` on `U` (`1 ≤ m ≤ k`), and
@@ -153,10 +134,10 @@ theorem MemWkpZero.comp_contDiffOn_of_leftInvOn {Φ : E → E} {V : Opens E} {u 
     (hM : ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ U, ‖iteratedFDeriv ℝ m Φ x‖ ≤ M) :
     MemWkpZero μ U p k (u ∘ Φ) := by
   have hdom : (μ.restrict U).map Φ ≤ ENNReal.ofReal (max M' 1 ^ Module.finrank ℝ E) • μ :=
-    (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen (fun x hx ↦
+    map_restrict_le_smul_of_leftInvOn U.isOpen (fun x hx ↦
       (hΦ.differentiableOn (by exact_mod_cast (by omega : k ≠ 0))).differentiableAt
         (U.isOpen.mem_nhds hx)) hmaps (fun y hy ↦ hΨ.differentiableAt (V.isOpen.mem_nhds hy))
-      hleft hM').trans (by gcongr; exact Measure.restrict_le_self)
+      hleft hM'
   exact h.comp_contDiffOn hp hp' hΦ hmaps ENNReal.ofReal_ne_top hdom hM
     (exists_isCompact_of_leftInvOn hΨ.continuousOn hΨmaps hleft)
 
@@ -206,23 +187,17 @@ theorem MemWkpZero.comp_continuousAffineEquiv {V : Opens E} {u : E → F} (hp : 
   have hleft : ∀ x ∈ U, B (A x) = x := fun x _ ↦ A.symm_apply_apply x
   have hdom : (μ.restrict U).map A ≤
       ENNReal.ofReal (max ‖B.contLinear‖ 1 ^ Module.finrank ℝ E) • μ :=
-    (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen
+    map_restrict_le_smul_of_leftInvOn U.isOpen
       (fun x _ ↦ A.toContinuousAffineMap.differentiableAt) hmaps
-      (fun y _ ↦ B.differentiableAt) hleft fun y _ ↦ by rw [B.fderiv]).trans
-      (by gcongr; exact Measure.restrict_le_self)
+      (fun y _ ↦ B.differentiableAt) hleft fun y _ ↦ by rw [B.fderiv]
   have hA : ((A.toContinuousAffineMap : E →ᴬ[ℝ] E) : E → E) = A := A.coe_toContinuousAffineMap
   have hsmooth : ContDiff ℝ ∞ (A : E → E) := hA ▸ A.toContinuousAffineMap.contDiff
   have hM : ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ U,
       ‖iteratedFDeriv ℝ m (A : E → E) x‖ ≤ ‖A.toContinuousAffineMap.contLinear‖ :=
     fun m hm _ x _ ↦ hA ▸ norm_iteratedFDeriv_continuousAffineMap_le _ hm x
-  refine h.comp_contDiff_of_isCompact_preimage (Φ := (A : E → E)) hp hsmooth hmaps
-    ENNReal.ofReal_ne_top hdom hM
-    fun K hK hKV ↦ ?_
-  have himg : A ⁻¹' K = B '' K := by
-    ext x
-    exact ⟨fun hx ↦ ⟨A x, hx, A.symm_apply_apply x⟩, fun ⟨y, hy, hyx⟩ ↦ by
-      rw [← hyx]; simpa [B] using hy⟩
-  exact ⟨himg ▸ hK.image B.continuous, (preimage_mono hKV).trans hpre⟩
+  exact h.comp_contDiff_of_isCompact_preimage (Φ := (A : E → E)) hp hsmooth hmaps
+    ENNReal.ofReal_ne_top hdom hM fun K hK hKV ↦
+      ⟨A.toHomeomorph.isCompact_preimage.2 hK, (preimage_mono hKV).trans hpre⟩
 
 end ContDiff
 
@@ -231,14 +206,6 @@ end ContDiff
 section Lipschitz
 
 variable {C : ℝ≥0∞} {L : ℝ≥0}
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ E']
-  [BorelSpace E'] [μ'.IsAddHaarMeasure] in
-/-- The zeroth weak derivative has the same `L^p` norm as the function. -/
-private theorem eLpNorm_weakIteratedFDeriv_zero' {Ω : Opens E} (f : E → F) (ν : Measure E) :
-    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
-  rw [weakIteratedFDeriv_zero]
-  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
 
 /-- **`W₀^{1,p}` under proper Lipschitz maps** (`1 ≤ p < ∞`): let `Φ` be `L`-Lipschitz on `U`
 with `Φ(U) ⊆ V`, `(μ.restrict U).map Φ ≤ C • μ'` (`C < ∞`), and proper as a map `U → V`. Then
@@ -261,18 +228,12 @@ theorem MemWkpZero.comp_lipschitzOnWith (hp : 1 ≤ p) (hp' : p ≠ ⊤) (h : Me
     exact image_eq_zero_of_notMem_tsupport (f := φ) fun hx ↦ hxK (hK' x hxU hx)
   have hCp : C ^ (1 / p).toReal ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
-  · have h0 := ENNReal.Tendsto.const_mul (hgi 0 zero_le_one) (Or.inr hCp)
-    rw [mul_zero] at h0
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le)
-      fun n ↦ ?_
-    rw [eLpNorm_weakIteratedFDeriv_zero', eLpNorm_weakIteratedFDeriv_zero']
+  · refine tendsto_zero_of_le_const_mul hCp (hgi 0 zero_le_one) (.of_forall fun n ↦ ?_)
+    rw [eLpNorm_weakIteratedFDeriv_zero, eLpNorm_weakIteratedFDeriv_zero]
     exact eLpNorm_comp_le_of_map_le (hg n).memLp.aestronglyMeasurable hΦm hdomV p
-  · have h1 := ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul (hgi 1 le_rfl) (Or.inr hCp))
-      (Or.inr (ENNReal.coe_ne_top (r := L)))
-    rw [mul_zero, mul_zero] at h1
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ bot_le)
-      fun n ↦ ?_
-    rw [← eLpNorm_weakFDeriv, ← eLpNorm_weakFDeriv]
+  · refine tendsto_zero_of_le_const_mul (ENNReal.mul_ne_top (ENNReal.coe_ne_top (r := L)) hCp)
+      (hgi 1 le_rfl) (.of_forall fun n ↦ ?_)
+    rw [← eLpNorm_weakFDeriv, ← eLpNorm_weakFDeriv, mul_assoc]
     exact (hg n).eLpNorm_weakFDeriv_comp_lipschitzOnWith_le hΦ hmaps hC hdom
 
 /-- **`W₀^{1,p}` is invariant under bi-Lipschitz homeomorphisms** (`1 ≤ p < ∞`): if `T` is

@@ -23,13 +23,19 @@ On `ℝᵈ = EuclideanSpace ℝ (Fin d)` (the engine's `euclidean d` geometry), 
 
 * `isPucciSuper_neg_iff` — `u ∈ S̄(λ, Λ, f) ↔ −u ∈ S̲(λ, Λ, −f)`;
 * `IsPucciSub.affine` — `a u + b ∈ S̲(λ, Λ, a f)` for `a ≥ 0` (and likewise for `S̄`);
-* `IsPucciSub.rescale` — **scaling**: `u ∈ S̲(λ, Λ, f)` in `B_r(z)` gives
-  `u(z + r ·) ∈ S̲(λ, Λ, r² f(z + r ·))` in `B_1` (and likewise for `S̄`);
+* `isViscositySuper_iff_neg` — supersolutions and subsolutions of the dual equation;
+* `IsViscositySub.eventually_exists_nonneg` — the key step of the stability of subsolutions of
+  general equations `G_k(D²u_k, x) ≥ 0` under locally uniform convergence of `u_k`;
 * `IsPucciSub.of_tendstoUniformlyOn` — **stability**: uniform limits of subsolutions with uniformly
   converging right-hand sides are subsolutions.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 2.
 -/
 
 open Metric Filter Topology
+open scoped RealInnerProductSpace
 
 noncomputable section
 
@@ -66,6 +72,13 @@ def IsPucciSuper (lam Lam : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
   IsViscositySuper (fun M x ↦ pucciMinus lam Lam M - f x) Ω u
 
 /-! ### Calculus helpers: second-order Taylor expansion and the second-order necessary condition -/
+
+/-- If `a ≤ b + C ε` for all `ε > 0`, then `a ≤ b`. -/
+theorem le_of_forall_pos_le_add_const_mul {a b C : ℝ} (h : ∀ ε : ℝ, 0 < ε → a ≤ b + C * ε) :
+    a ≤ b := by
+  refine ge_of_tendsto (x := 𝓝[>] (0 : ℝ)) (f := fun ε ↦ b + C * ε)
+    (tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))) ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε using h ε hε
 
 section Taylor
 
@@ -120,26 +133,31 @@ theorem isLittleO_taylor_two {φ : E → ℝ} {x₀ : E} (hφ : ContDiffAt ℝ 2
 `x₀`, `D²φ(x₀)(v, v) ≥ 0`. -/
 theorem fderiv_fderiv_self_nonneg_of_isLocalMin {φ : E → ℝ} {x₀ : E} (hφ : ContDiffAt ℝ 2 φ x₀)
     (hmin : IsLocalMin φ x₀) (v : E) : 0 ≤ fderiv ℝ (fderiv ℝ φ) x₀ v v := by
-  set q := fderiv ℝ (fderiv ℝ φ) x₀ v v
-  by_contra hq
-  push Not at hq
-  set c := -q / (4 * (‖v‖ ^ 2 + 1))
-  have hc : 0 < c := div_pos (by linarith) (by positivity)
-  have hcv : c * ‖v‖ ^ 2 ≤ -q / 4 := by
-    rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith [sq_nonneg ‖v‖]
-  have hT := Asymptotics.isLittleO_iff.mp (isLittleO_taylor_two hφ) hc
-  have hlim : Tendsto (fun t : ℝ ↦ x₀ + t • v) (𝓝[≠] 0) (𝓝 x₀) := by
-    have hcont : Continuous fun t : ℝ ↦ x₀ + t • v := by fun_prop
-    exact tendsto_nhdsWithin_of_tendsto_nhds (hcont.tendsto' 0 x₀ (by simp))
+  refine le_of_forall_pos_le_add_const_mul (C := 2 * ‖v‖ ^ 2) fun c hc ↦ ?_
+  have hlim : Tendsto (fun t : ℝ ↦ x₀ + t • v) (𝓝[≠] 0) (𝓝 x₀) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) 0 x₀ (by simp))
   -- test along `x₀ + t v` for a small `t ≠ 0`
-  obtain ⟨t, ⟨h1, h2⟩, ht⟩ := ((hlim.eventually (hT.and hmin)).and self_mem_nhdsWithin).exists
-  have ht2 : 0 < t ^ 2 := pow_two_pos_of_ne_zero (by simpa using ht)
-  simp only [add_sub_cancel_left, hmin.fderiv_eq_zero, map_smul, zero_apply,
-    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
-    abs_of_nonneg (by positivity : (0 : ℝ) ≤ t ^ 2 * ‖v‖ ^ 2)] at h1
-  have := (le_abs_self _).trans h1
-  nlinarith [mul_le_mul_of_nonneg_left hcv ht2.le, mul_pos ht2 (neg_pos.mpr hq)]
+  obtain ⟨t, ⟨h1, h2⟩, ht⟩ := ((hlim.eventually ((Asymptotics.isLittleO_iff.1
+    (isLittleO_taylor_two hφ) hc).and hmin)).and self_mem_nhdsWithin).exists
+  have ht2 : 0 < t ^ 2 := pow_two_pos_of_ne_zero ht
+  simp only [add_sub_cancel_left, hmin.fderiv_eq_zero, map_smul, zero_apply, FunLike.coe_smul,
+    Pi.smul_apply, smul_eq_mul, norm_smul, norm_pow, norm_mul, Real.norm_eq_abs,
+    mul_pow, sq_abs] at h1
+  refine nonneg_of_mul_nonneg_right ?_ ht2
+  linarith [(le_abs_self _).trans h1]
+
+/-- **A quadratic majorant.** If `φ` is `C²` at `x₀` and `η > 0`, then near `x₀`
+`φ(x) + η ‖x - x₀‖² ≤ φ(x₀) + Dφ(x₀)(x - x₀) + ½ (D²φ(x₀) + 4η ⟪·, ·⟫)(x - x₀, x - x₀)`. -/
+theorem eventually_add_sq_le_quadratic {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {φ : E → ℝ} {x₀ : E} (hφ : ContDiffAt ℝ 2 φ x₀) {J : E →L[ℝ] E →L[ℝ] ℝ}
+    (hJ : ∀ a b, J a b = ⟪a, b⟫) {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ x in 𝓝 x₀, φ x + η * ‖x - x₀‖ ^ 2 ≤ φ x₀ + fderiv ℝ φ x₀ (x - x₀) +
+      1 / 2 * (fderiv ℝ (fderiv ℝ φ) x₀ + (4 * η) • J) (x - x₀) (x - x₀) := by
+  filter_upwards [Asymptotics.isLittleO_iff.1 (isLittleO_taylor_two hφ) hη] with x hx
+  rw [norm_pow, norm_norm, Real.norm_eq_abs] at hx
+  simp only [add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
+    real_inner_self_eq_norm_sq]
+  linarith [(le_abs_self _).trans hx]
 
 end Taylor
 
@@ -221,23 +239,19 @@ theorem hessian_quadratic (c : ℝ) (L : EuclideanSpace ℝ (Fin d) →L[ℝ] �
     hessian (fun x ↦ c + L (x - x₀) + Q (x - x₀) (x - x₀)) y i j =
       Q (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) +
         Q (EuclideanSpace.single j 1) (EuclideanSpace.single i 1) := by
-  set e := EuclideanSpace.single j (1 : ℝ)
+  have h1 (z) := (hasFDerivAt_id (𝕜 := ℝ) z).sub_const x₀
   have hD : ∀ z, HasFDerivAt (fun x ↦ c + L (x - x₀) + Q (x - x₀) (x - x₀))
-      (L + (Q (z - x₀) + Q.flip (z - x₀))) z := by
-    intro z
-    have := ((L.hasFDerivAt.comp z ((hasFDerivAt_id (𝕜 := ℝ) z).sub_const x₀)).const_add c).add
-      (hasFDerivAt_bilin_sub Q x₀ z)
-    exact this.congr_fderiv (by ext; simp)
-  have hD2 : HasFDerivAt (fun z ↦ (L + (Q (z - x₀) + Q.flip (z - x₀))) e)
-      (Q.flip e + Q e) y := by
-    have h1 := (Q.flip e).hasFDerivAt.comp y ((hasFDerivAt_id (𝕜 := ℝ) y).sub_const x₀)
-    have h2 := (Q e).hasFDerivAt.comp y ((hasFDerivAt_id (𝕜 := ℝ) y).sub_const x₀)
-    refine (((h1.add h2).const_add (L e)).congr_fderiv (by ext; simp)).congr_of_eventuallyEq
-      (Eventually.of_forall fun z ↦ ?_)
-    simp
+      (L + (Q (z - x₀) + Q.flip (z - x₀))) z := fun z ↦
+    (((L.hasFDerivAt.comp z (h1 z)).const_add c).add (hasFDerivAt_bilin_sub Q x₀ z)).congr_fderiv
+      (by ext; simp)
+  have hD2 : HasFDerivAt (fun z ↦ (L + (Q (z - x₀) + Q.flip (z - x₀))) (EuclideanSpace.single j 1))
+      (Q.flip (EuclideanSpace.single j 1) + Q (EuclideanSpace.single j 1)) y :=
+    ((((Q.flip (EuclideanSpace.single j 1)).hasFDerivAt.comp y (h1 y)).add
+      ((Q (EuclideanSpace.single j 1)).hasFDerivAt.comp y (h1 y))).const_add
+        (L (EuclideanSpace.single j 1))).congr_fderiv (by ext; simp)
   simp only [hessian, funext fun z ↦ (hD z).fderiv]
   rw [hD2.fderiv]
-  simp [e, add_comm]
+  simp [add_comm]
 
 end Hessian
 
@@ -256,47 +270,65 @@ theorem pucciPlus_hessian_nonneg_of_isLocalMin (hl : 0 ≤ lam) (hlL : lam ≤ L
   rw [Matrix.diag_apply, hessian_apply_of_differentiableAt hB]
   exact fderiv_fderiv_self_nonneg_of_isLocalMin hφ hmin _
 
+/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
+equation. -/
+theorem isViscositySuper_iff_neg
+    {G : Matrix (Fin d) (Fin d) ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin d))} {u : EuclideanSpace ℝ (Fin d) → ℝ} :
+    IsViscositySuper G Ω u ↔ IsViscositySub (fun M x ↦ -G (-M) x) Ω fun x ↦ -u x := by
+  constructor
+  · refine fun hu ↦ ⟨hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
+    have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simp [← he]) (hle.mono fun y hy ↦ by linarith)
+    dsimp only at h ⊢
+    rw [hessian_neg] at h
+    linarith
+  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
+    have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
+    dsimp only at h
+    rw [hessian_neg, neg_neg] at h
+    linarith
+
 /-- `u ∈ S̄(λ, Λ, f) ↔ −u ∈ S̲(λ, Λ, −f)`. -/
 theorem isPucciSuper_neg_iff :
     IsPucciSuper lam Lam f Ω u ↔ IsPucciSub lam Lam (fun x ↦ -f x) Ω (fun x ↦ -u x) := by
-  unfold IsPucciSuper IsPucciSub IsViscositySuper IsViscositySub
-  constructor
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg, fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-    have := hu x₀ hx₀ (fun x ↦ -φ x) hφ.neg (by simp [← he])
-      (hle.mono fun x hx ↦ by linarith)
-    dsimp only at this ⊢
-    rw [hessian_neg, pucciMinus_eq_neg_pucciPlus, neg_neg] at this
-    linarith
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg.congr fun x _ ↦ by simp, fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-    have := hu x₀ hx₀ (fun x ↦ -φ x) hφ.neg (by simp [he]) (hle.mono fun x hx ↦ by simpa using hx)
-    dsimp only at this ⊢
-    rw [hessian_neg] at this
-    rw [pucciMinus_eq_neg_pucciPlus]
-    linarith
+  unfold IsPucciSuper IsPucciSub
+  rw [isViscositySuper_iff_neg]
+  simp only [pucciMinus_eq_neg_pucciPlus, neg_neg, neg_sub, sub_neg_eq_add, add_comm]
+
+/-- **Affine changes of variables** in a viscosity subsolution, with a multiple and a constant. -/
+theorem IsViscositySub.comp_affine_add
+    {G : Matrix (Fin d) (Fin d) ℝ → EuclideanSpace ℝ (Fin d) → ℝ} (hu : IsViscositySub G Ω u)
+    (z : EuclideanSpace ℝ (Fin d)) {c r : ℝ} (hc : 0 < c) (hr : 0 < r) (b : ℝ) :
+    IsViscositySub (fun M x ↦ c * r ^ 2 * G ((c * r ^ 2)⁻¹ • M) (z + r • x))
+      ((fun x ↦ z + r • x) ⁻¹' Ω) fun x ↦ c * u (z + r • x) + b := by
+  refine ⟨(continuousOn_const.mul (hu.1.comp (f := fun x ↦ z + r • x) (by fun_prop)
+    fun _ hx ↦ hx)).add continuousOn_const, fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
+  have hA0 : r⁻¹ • (z + r • x₀) + -(r⁻¹ • z) = x₀ := by simp [smul_smul, hr.ne']
+  have h := hu.2 _ hx₀ (fun y ↦ c⁻¹ * φ (r⁻¹ • y + -(r⁻¹ • z)) + -(c⁻¹ * b))
+    ((contDiffAt_const.mul (ContDiffAt.comp (f := fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) _ (by rwa [hA0])
+      (by fun_prop))).add contDiffAt_const) (by
+      rw [hA0, ← he, mul_add, inv_mul_cancel_left₀ hc.ne', add_neg_cancel_right])
+    ((((by fun_prop : Continuous fun y ↦ r⁻¹ • y + -(r⁻¹ • z)).tendsto' _ _ hA0).eventually
+      hle).mono fun y hy ↦ by
+      have hA : z + r • (r⁻¹ • y + -(r⁻¹ • z)) = y := by simp [smul_smul, hr.ne']
+      simp only [hA] at hy
+      rw [← mul_neg, ← mul_add, le_inv_mul_iff₀ hc]
+      linarith)
+  rw [hessian_const_mul_add (fun y ↦ φ (r⁻¹ • y + -(r⁻¹ • z))), hessian_comp_smul_add, hA0,
+    smul_smul, inv_pow, ← mul_inv] at h
+  exact mul_nonneg (by positivity) h
 
 /-- A nonnegative affine change of a Pucci subsolution scales the forcing by its slope. -/
 theorem IsPucciSub.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSub lam Lam f Ω u)
     {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
     IsPucciSub lam Lam (fun x ↦ a * f x) Ω (fun x ↦ a * u x + b) := by
-  unfold IsPucciSub IsViscositySub at *
-  refine ⟨(continuousOn_const.mul hu.1).add continuousOn_const, fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
   rcases ha.eq_or_lt with rfl | ha
   · -- `a = 0`: `φ ≥ b = φ(x₀)` near `x₀`, so `x₀` is a local minimum of `φ`
-    simp only [zero_mul, zero_add, sub_zero] at he hle ⊢
-    exact pucciPlus_hessian_nonneg_of_isLocalMin hl.le hlL hφ (hle.mono fun x hx ↦ he ▸ hx)
-  · -- `a > 0`: `ψ = (φ - b) / a` touches `u` from above at `x₀`
-    have h := hu.2 x₀ hx₀ (fun x ↦ a⁻¹ * φ x + -(a⁻¹ * b))
-      ((contDiffAt_const.mul hφ).add contDiffAt_const) (by rw [← he]; field_simp; ring)
-      (hle.mono fun x hx ↦ by
-        have := mul_le_mul_of_nonneg_left hx (inv_nonneg.mpr ha.le)
-        rw [mul_add, ← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul] at this
-        linarith)
-    dsimp only at h ⊢
-    rw [hessian_const_mul_add, pucciPlus_smul (inv_nonneg.mpr ha.le)] at h
-    have := mul_nonneg ha.le h
-    rwa [mul_sub, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul] at this
+    simp only [IsPucciSub, zero_mul, zero_add, sub_zero]
+    exact ⟨continuousOn_const, fun x₀ _ φ hφ he hle ↦
+      pucciPlus_hessian_nonneg_of_isLocalMin hl.le hlL hφ (hle.mono fun x hx ↦ he ▸ hx)⟩
+  · simpa [IsPucciSub, mul_sub, pucciPlus_smul (inv_nonneg.2 ha.le), mul_inv_cancel_left₀ ha.ne']
+      using IsViscositySub.comp_affine_add hu 0 ha one_pos b
 
 /-- A nonnegative affine change of a Pucci supersolution scales the forcing by its slope. -/
 theorem IsPucciSuper.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSuper lam Lam f Ω u)
@@ -305,42 +337,69 @@ theorem IsPucciSuper.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSupe
   rw [isPucciSuper_neg_iff] at hu ⊢
   convert hu.affine hl hlL ha (-b) using 2 <;> ring
 
-/-- **Scaling** of the class `S̲`. -/
-theorem IsPucciSub.rescale {z : EuclideanSpace ℝ (Fin d)}
-    {r : ℝ} (hr : 0 < r) (hu : IsPucciSub lam Lam f (ball z r) u) :
-    IsPucciSub lam Lam (fun x ↦ r ^ 2 * f (z + r • x)) (ball 0 1) (fun x ↦ u (z + r • x)) := by
-  unfold IsPucciSub IsViscositySub at *
-  have hmaps : Set.MapsTo (fun x ↦ z + r • x) (ball 0 1) (ball z r) := by
-    intro x hx
-    rw [mem_ball_zero_iff] at hx
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    nlinarith
-  refine ⟨hu.1.comp (by fun_prop : Continuous fun x ↦ z + r • x).continuousOn hmaps,
-    fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-  -- `ψ(y) = φ((y - z) / r)` touches `u` from above at `z + r x₀`
-  have hA : ∀ y, z + r • (r⁻¹ • y + -(r⁻¹ • z)) = y := fun y ↦ by
-    simp [smul_add, smul_smul, hr.ne']
-  have hA0 : r⁻¹ • (z + r • x₀) + -(r⁻¹ • z) = x₀ := by
-    simp [smul_add, smul_smul, hr.ne']
-  have hAc : Continuous fun y ↦ r⁻¹ • y + -(r⁻¹ • z) := by fun_prop
-  have hφ' : ContDiffAt ℝ 2 φ (r⁻¹ • (z + r • x₀) + -(r⁻¹ • z)) := by rwa [hA0]
-  have hψ : ContDiffAt ℝ 2 (fun y ↦ φ (r⁻¹ • y + -(r⁻¹ • z))) (z + r • x₀) :=
-    ContDiffAt.comp (f := fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) _ hφ' (by fun_prop)
-  have hlim : Tendsto (fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) (𝓝 (z + r • x₀)) (𝓝 x₀) :=
-    hAc.tendsto' _ _ hA0
-  have h := hu.2 _ (hmaps hx₀) _ hψ (by simp only [hA0]; exact he)
-    ((hlim.eventually hle).mono fun y hy ↦ by simpa only [hA] using hy)
-  dsimp only at h ⊢
-  rw [hessian_comp_smul_add, hA0, pucciPlus_smul (by positivity)] at h
-  have := mul_nonneg (by positivity : (0 : ℝ) ≤ r ^ 2) h
-  rwa [mul_sub, ← mul_assoc, inv_pow, mul_inv_cancel₀ (by positivity), one_mul] at this
+/-- **Almost maximum points.** Let `u ≤ P - q` on a compact set `K`, with `u(x₀) ≥ P(x₀)` at a point
+`x₀ ∈ K`. If `|u - v| < m / 2` on `K`, then `v - P` has its maximum over `K` at a point at which
+`q < m`. -/
+theorem exists_forall_sub_le_and_lt {X : Type*} [TopologicalSpace X] {K : Set X}
+    (hK : IsCompact K) {x₀ : X} (hx₀ : x₀ ∈ K) {u v P q : X → ℝ} {m : ℝ}
+    (hc : ContinuousOn (fun x ↦ v x - P x) K) (hle : ∀ x ∈ K, u x ≤ P x - q x)
+    (h₀ : P x₀ ≤ u x₀) (h : ∀ x ∈ K, |u x - v x| < m / 2) :
+    ∃ y ∈ K, q y < m ∧ ∀ x ∈ K, v x - P x ≤ v y - P y := by
+  obtain ⟨y, hy, hmax⟩ := hK.exists_isMaxOn ⟨x₀, hx₀⟩ hc
+  have h1 : v x₀ - P x₀ ≤ v y - P y := hmax hx₀
+  exact ⟨y, hy, by linarith [(abs_lt.1 (h x₀ hx₀)).2, (abs_lt.1 (h y hy)).1, hle y hy],
+    fun x hx ↦ hmax hx⟩
 
-/-- **Scaling** of the class `S̄`. -/
-theorem IsPucciSuper.rescale {z : EuclideanSpace ℝ (Fin d)}
-    {r : ℝ} (hr : 0 < r) (hu : IsPucciSuper lam Lam f (ball z r) u) :
-    IsPucciSuper lam Lam (fun x ↦ r ^ 2 * f (z + r • x)) (ball 0 1) (fun x ↦ u (z + r • x)) := by
-  rw [isPucciSuper_neg_iff] at hu ⊢
-  convert hu.rescale hr using 2
+/-- **The key step of stability.** Let `G_k(D²u_k, x) ≥ 0` in the viscosity sense, where `u_k → u`
+locally uniformly, and let `φ`, which is `C²` at `x₀`, touch `u` from above at `x₀`. Then, for every
+`ε > 0` and for all large `k`, the inequality `0 ≤ G_k(D²φ(x₀) + 4ε I, x)` holds at a point `x` of a
+given neighbourhood of `x₀`. The proof replaces `φ` by a quadratic polynomial which touches `u`
+strictly from above at `x₀`. -/
+theorem IsViscositySub.eventually_exists_nonneg (hΩ : IsOpen Ω) {ι : Type*} {l : Filter ι}
+    {Gs : ι → Matrix (Fin d) (Fin d) ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+    {us : ι → EuclideanSpace ℝ (Fin d) → ℝ} (hus : ∀ k, IsViscositySub (Gs k) Ω (us k))
+    (hu : TendstoLocallyUniformlyOn us u l Ω) {x₀ : EuclideanSpace ℝ (Fin d)} (hx₀ : x₀ ∈ Ω)
+    {φ : EuclideanSpace ℝ (Fin d) → ℝ} (hφ : ContDiffAt ℝ 2 φ x₀) (he : u x₀ = φ x₀)
+    (hle : ∀ᶠ x in 𝓝 x₀, u x ≤ φ x) {ε : ℝ} (hε : 0 < ε) {V : Set (EuclideanSpace ℝ (Fin d))}
+    (hV : V ∈ 𝓝 x₀) :
+    ∀ᶠ k in l, ∃ x ∈ V ∩ Ω, 0 ≤ Gs k (hessian φ x₀ + (4 * ε) • 1) x := by
+  obtain ⟨J, hJ⟩ : ∃ J : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ,
+    ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
+  obtain ⟨R, hR, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
+    (((eventually_add_sq_le_quadratic hφ hJ hε).and hle).and (inter_mem hV (hΩ.mem_nhds hx₀)))
+  have hKΩ : closedBall x₀ R ⊆ Ω := fun z hz ↦ (hball hz).2.2
+  have hK := isCompact_closedBall x₀ R
+  have hη : 0 < ε * R ^ 2 / 2 := by positivity
+  filter_upwards [Metric.tendstoUniformlyOn_iff.1
+    ((tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ).1 hu _ hKΩ hK) _ hη] with k hk
+  obtain ⟨L, hL⟩ : ∃ L, L = fderiv ℝ φ x₀ := ⟨_, rfl⟩
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = fderiv ℝ (fderiv ℝ φ) x₀ + (4 * ε) • J := ⟨_, rfl⟩
+  rw [← hL, ← hQ] at hball
+  obtain ⟨x, hxK, hx, hmax⟩ := exists_forall_sub_le_and_lt (u := u) (v := us k)
+    (P := fun z ↦ φ x₀ + L (z - x₀) + 1 / 2 * Q (z - x₀) (z - x₀))
+    (q := fun z ↦ ε * ‖z - x₀‖ ^ 2) hK (mem_closedBall_self hR.le)
+    (((hus k).1.mono hKΩ).sub (by fun_prop)) (fun z hz ↦ by linarith [(hball hz).1.1,
+      (hball hz).1.2]) (by simp [he]) hk
+  have hxR : x ∈ ball x₀ R := by
+    rw [mem_ball, dist_eq_norm]
+    exact lt_of_pow_lt_pow_left₀ 2 hR.le (lt_of_mul_lt_mul_left hx hε.le)
+  refine ⟨x, (hball hxK).2, ?_⟩
+  -- the polynomial, with a constant added, touches `uₖ` from above at `x`
+  obtain ⟨c, hc⟩ : ∃ c, c = us k x - L (x - x₀) - 1 / 2 * Q (x - x₀) (x - x₀) := ⟨_, rfl⟩
+  have key := (hus k).2 x (hKΩ hxK) (fun z ↦ c + L (z - x₀) + ((1 / 2 : ℝ) • Q) (z - x₀) (z - x₀))
+    (by fun_prop) (by simp only [hc, smul_apply, smul_eq_mul]; ring) (by
+      filter_upwards [isOpen_ball.mem_nhds hxR] with z hz
+      have := hmax z (ball_subset_closedBall hz)
+      simp only [smul_apply, smul_eq_mul]
+      linarith)
+  convert key using 2
+  ext i j
+  rw [hessian_quadratic, hQ]
+  simp only [Matrix.add_apply, hessian_apply_of_differentiableAt
+    ((hφ.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero), add_apply, smul_apply,
+    smul_eq_mul, hJ, Matrix.smul_apply, Matrix.one_apply, EuclideanSpace.inner_single_left,
+    PiLp.single_apply, map_one, one_mul, @eq_comm _ j i,
+    (hφ.isSymmSndFDerivAt (by simp)) (EuclideanSpace.single j 1) (EuclideanSpace.single i 1)]
   ring
 
 /-- Key step of **stability**: if `uₙ ∈ S̲(λ, Λ, fₙ)` converge uniformly to `u` and `fₙ → f`
@@ -355,84 +414,12 @@ theorem le_pucciPlus_of_tendstoUniformlyOn (hΩ : IsOpen Ω)
     {φ : EuclideanSpace ℝ (Fin d) → ℝ} (hφ : ContDiffAt ℝ 2 φ x₀) (he : u x₀ = φ x₀)
     (hle : ∀ᶠ x in 𝓝 x₀, u x ≤ φ x) {η θ : ℝ} (hη : 0 < η) (hθ : 0 < θ) :
     f x₀ ≤ pucciPlus lam Lam (hessian φ x₀ + (4 * η) • 1) + θ := by
-  set L := fderiv ℝ φ x₀
-  set B := fderiv ℝ (fderiv ℝ φ) x₀
-  have hB : DifferentiableAt ℝ (fderiv ℝ φ) x₀ :=
-    (hφ.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  have hsymm : ∀ v w, B v w = B w v := hφ.isSymmSndFDerivAt (by simp)
-  -- the quadratic test function `P = c + L (x - x₀) + Q (x - x₀) (x - x₀)`
-  set Q : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ :=
-    (1 / 2 : ℝ) • B + (2 * η) •
-      @id (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (innerSL ℝ)
-  have hQ : ∀ v, Q v v = (1 / 2) * B v v + 2 * η * ‖v‖ ^ 2 := fun v ↦ by
-    simp only [Q, add_apply, smul_apply, smul_eq_mul, id, ← real_inner_self_eq_norm_sq]
-    rfl
-  have hHP : ∀ c y, hessian (fun x ↦ c + L (x - x₀) + Q (x - x₀) (x - x₀)) y =
-      hessian φ x₀ + (4 * η) • 1 := by
-    intro c y
-    ext i j
-    rw [hessian_quadratic]
-    simp only [Matrix.add_apply, hessian_apply_of_differentiableAt hB]
-    simp only [Q, add_apply, smul_apply, smul_eq_mul, id]
-    rw [hsymm (EuclideanSpace.single j 1)]
-    erw [innerSL_apply_apply, innerSL_apply_apply]
-    simp only [EuclideanSpace.inner_single_left, PiLp.single_apply, Matrix.one_apply,
-      Matrix.smul_apply, smul_eq_mul]
-    simp only [map_one, one_mul, @eq_comm _ j i]
-    ring
-  -- localization: on `ball x₀ δ`, `u ≤ P - η |x - x₀|²`, `x ∈ Ω` and `|f x - f x₀| < θ / 2`
-  let P := fun x ↦ φ x₀ + L (x - x₀) + Q (x - x₀) (x - x₀)
-  have hPc : Continuous P := by fun_prop
-  have hfx : ∀ᶠ x in 𝓝 x₀, dist (f x) (f x₀) < θ / 2 :=
-    Metric.tendsto_nhds.mp (hfc.continuousAt (hΩ.mem_nhds hx₀)) _ (half_pos hθ)
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp
-    ((Asymptotics.isLittleO_iff.mp (isLittleO_taylor_two hφ) hη).and
-      (hle.and ((hΩ.eventually_mem hx₀).and hfx)))
-  have hup : ∀ x ∈ ball x₀ δ, u x ≤ P x - η * ‖x - x₀‖ ^ 2 := by
-    intro x hx
-    obtain ⟨h1, h2, -, -⟩ := hball x hx
-    rw [Real.norm_eq_abs, Real.norm_eq_abs,
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ ‖x - x₀‖ ^ 2)] at h1
-    have := (le_abs_self _).trans h1
-    simp only [P, hQ]
-    linarith
-  set ρ := δ / 2
-  have hρ : 0 < ρ := half_pos hδ
-  have hK : closedBall x₀ ρ ⊆ ball x₀ δ := closedBall_subset_ball (half_lt_self hδ)
-  have hKΩ : closedBall x₀ ρ ⊆ Ω := fun x hx ↦ (hball x (hK hx)).2.2.1
-  -- choose `n` with `|uₙ - u| < ηρ²/4` and `|fₙ - f| < θ / 2` on `Ω`
-  obtain ⟨n, hn1, hn2⟩ := ((Metric.tendstoUniformlyOn_iff.mp hu _
-    (by positivity : 0 < η * ρ ^ 2 / 4)).and (Metric.tendstoUniformlyOn_iff.mp hf _
-      (half_pos hθ))).exists
-  -- `uₙ - P` attains its maximum over `closedBall x₀ ρ` at some `xₙ`, which is interior
-  obtain ⟨xn, hxnK, hmax⟩ := (isCompact_closedBall x₀ ρ).exists_isMaxOn
-    (nonempty_closedBall.mpr hρ.le) (((hus n).1.mono hKΩ).sub hPc.continuousOn)
-  have hxn : xn ∈ ball x₀ ρ := by
-    have h1 : us n x₀ - P x₀ ≤ us n xn - P xn := hmax (mem_closedBall_self hρ.le)
-    have h2 := hn1 x₀ hx₀
-    have h3 := hn1 xn (hKΩ hxnK)
-    have h4 := hup xn (hK hxnK)
-    have hP0 : P x₀ = φ x₀ := by simp [P]
-    rw [Real.dist_eq, abs_lt] at h2 h3
-    rw [mem_ball, dist_eq_norm]
-    by_contra hcon
-    push Not at hcon
-    nlinarith [mul_le_mul_of_nonneg_left (mul_self_le_mul_self hρ.le hcon) hη.le]
-  have hxnΩ := hKΩ (ball_subset_closedBall hxn)
-  -- `P + (uₙ(xₙ) - P(xₙ))` touches `uₙ` from above at `xₙ`
-  have key := (hus n).2 xn hxnΩ
-    (fun x ↦ (φ x₀ + (us n xn - P xn)) + L (x - x₀) + Q (x - x₀) (x - x₀)) (by fun_prop)
-    (by simp only [P]; ring)
-    (by
-      filter_upwards [isOpen_ball.mem_nhds hxn] with x hx
-      have : us n x - P x ≤ us n xn - P xn := hmax (ball_subset_closedBall hx)
-      simp only [P] at this ⊢
-      linarith)
-  dsimp only at key
-  rw [hHP] at key
-  have h5 := hn2 xn hxnΩ
-  have h6 := (hball xn (hK (ball_subset_closedBall hxn))).2.2.2
-  rw [Real.dist_eq, abs_lt] at h5 h6
+  obtain ⟨n, hn, x, hx, h⟩ := ((Metric.tendstoUniformlyOn_iff.1 hf _ (half_pos hθ)).and
+    (IsViscositySub.eventually_exists_nonneg hΩ hus hu.tendstoLocallyUniformlyOn hx₀ hφ he hle hη
+      (Metric.tendsto_nhds.1 (hfc.continuousAt (hΩ.mem_nhds hx₀)) _ (half_pos hθ)))).exists
+  have h1 : dist (f x) (f x₀) < θ / 2 := hx.1
+  have h2 := hn x hx.2
+  rw [Real.dist_eq, abs_lt] at h1 h2
   linarith
 
 /-- **Stability** under uniform convergence. -/
@@ -442,22 +429,12 @@ theorem IsPucciSub.of_tendstoUniformlyOn (hl : 0 < lam) (hlL : lam ≤ Lam) (hΩ
     (hfc : ContinuousOn f Ω) :
     IsPucciSub lam Lam f Ω u := by
   refine ⟨hu.continuousOn (Frequently.of_forall fun n ↦ (hus n).1),
-    fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-  dsimp only
-  rw [sub_nonneg]
-  -- let `η, θ → 0` in `f(x₀) ≤ 𝓜⁺(D²φ(x₀) + 4η I) + θ ≤ 𝓜⁺(D²φ(x₀)) + 4η 𝓜⁺(I) + θ`
-  refine le_of_forall_sub_le fun ε hε ↦ ?_
-  set C := |pucciPlus lam Lam (1 : Matrix (Fin d) (Fin d) ℝ)| + 1
-  have hC : 0 < C := by positivity
-  have hη : 0 < ε / (8 * C) := by positivity
-  have h1 := le_pucciPlus_of_tendstoUniformlyOn hΩ hus hu hf hfc hx₀ hφ he hle hη (half_pos hε)
-  have h2 := (pucciPlus_add_le hl.le hlL (M := hessian φ x₀)
-    (N := (4 * (ε / (8 * C))) • (1 : Matrix (Fin d) (Fin d) ℝ)))
+    fun x₀ hx₀ φ hφ he hle ↦ sub_nonneg.2 (le_of_forall_pos_le_add_const_mul
+      (C := 4 * pucciPlus lam Lam (1 : Matrix (Fin d) (Fin d) ℝ) + 1) fun ε hε ↦ ?_)⟩
+  have h1 := le_pucciPlus_of_tendstoUniformlyOn hΩ hus hu hf hfc hx₀ hφ he hle hε hε
+  have h2 := pucciPlus_add_le hl.le hlL (M := hessian φ x₀)
+    (N := (4 * ε) • (1 : Matrix (Fin d) (Fin d) ℝ))
   rw [pucciPlus_smul (by positivity)] at h2
-  have h3 : 4 * (ε / (8 * C)) * pucciPlus lam Lam (1 : Matrix (Fin d) (Fin d) ℝ) ≤ ε / 2 := by
-    calc _ ≤ 4 * (ε / (8 * C)) * C :=
-          mul_le_mul_of_nonneg_left ((le_abs_self _).trans (by linarith)) (by positivity)
-      _ = ε / 2 := by field_simp; ring
   linarith
 
 end EllipticRegularity

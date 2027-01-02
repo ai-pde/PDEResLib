@@ -42,13 +42,11 @@ private theorem toReal_average_sq_le {d : ℕ+} {u : EuclideanSpace ℝ (Fin d) 
     (h : ∀ᵐ y ∂volume.restrict (ball x R), |u y| ≤ M) :
     ((⨍⁻ y in ball x R, ENNReal.ofReal (|u y| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal ≤ M := by
   refine ENNReal.toReal_le_of_le_ofReal hM ?_
-  have h1 : ⨍⁻ y in ball x R, ENNReal.ofReal (|u y| ^ (2 : ℝ)) ∂volume ≤
-      ENNReal.ofReal (M ^ (2 : ℝ)) := by
-    rw [setLAverage_eq]
-    refine ENNReal.div_le_of_le_mul ((lintegral_mono_ae (h.mono fun y hy ↦
-      ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (abs_nonneg _) hy (by norm_num)))).trans ?_)
-    rw [setLIntegral_const]
-  calc _ ≤ ENNReal.ofReal (M ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) := by gcongr
+  calc _ ≤ ENNReal.ofReal (M ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) := by
+        gcongr
+        rw [setLAverage_eq]
+        refine ENNReal.div_le_of_le_mul ((lintegral_mono_ae (h.mono fun y hy ↦
+          ENNReal.ofReal_le_ofReal (by gcongr))).trans_eq (setLIntegral_const _ _))
     _ = _ := by
       rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.rpow_mul hM]
       norm_num
@@ -138,13 +136,8 @@ theorem exists_ae_eq_const_of_ae_ge {d : ℕ+} {lam Lam m : ℝ}
   obtain ⟨y, hy, hym⟩ := (hall.and hm).exists
   -- so `u` is bounded
   have hbd : ∀ᵐ y', u y' - m ≤ C * (u y - m) := by
-    have h1 : ∀ᵐ y', ∀ n : ℕ, y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2 * ((n : ℝ) + 1)) →
-        y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2 * ((n : ℝ) + 1)) →
-          u y' - m ≤ C * (u y - m) := by
-      refine ae_all_iff.2 fun n ↦ ?_
-      by_cases hyn : y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2 * ((n : ℝ) + 1))
-      · exact ((ae_restrict_iff' measurableSet_ball).1 (hy n hyn)).mono fun y' hy' _ ↦ hy'
-      · exact ae_of_all _ fun y' hy' ↦ absurd hy' hyn
+    have h1 := ae_all_iff.2 fun n ↦ eventually_imp_distrib_left.2 fun hyn ↦
+      (ae_restrict_iff' measurableSet_ball).1 (hy n hyn)
     refine h1.mono fun y' hy' ↦ ?_
     obtain ⟨n, hn⟩ := exists_nat_ge (2 * (‖y‖ + ‖y'‖))
     exact hy' n (mem_ball_zero_iff.2 (by linarith [norm_nonneg y']))

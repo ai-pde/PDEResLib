@@ -21,6 +21,11 @@ quotient.
   divergence of the flux.
 * `IsQuasilinearSolution.isWeakSolution`: the linear equation for the solution.
 * `IsQuasilinearSolution.isWeakSolution_diffQuot`: the linear equation for the difference quotients.
+
+## References
+
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory TopologicalSpace Set
@@ -74,9 +79,6 @@ theorem isWeakSolution_of_isWeakNegDiv_weakGrad (hu : MemWkp volume Ω 2 1 u)
   refine ⟨hu, fun φ ↦ ?_⟩
   have hφ1 : ContDiff ℝ 1 φ := φ.contDiff.of_le (by simp)
   have hφc := φ.hasCompactSupport
-  have h0 : ∀ x ∉ (Ω : Set E), φ x = 0 ∧ fderiv ℝ φ x = 0 := fun x hx ↦
-    have h3 : x ∉ tsupport φ := fun h ↦ hx (φ.tsupport_subset h)
-    ⟨image_eq_zero_of_notMem_tsupport h3, fderiv_eq_zero_of_notMem_tsupport h3⟩
   have i1 := integrable_fderiv_apply_of_integrableOn_tsupport hφ1 hφc
     (hA.integrableOn_compact_subset φ.tsupport_subset hφc)
   have i2 := integrable_fderiv_apply_of_integrableOn_tsupport hφ1 hφc
@@ -87,7 +89,8 @@ theorem isWeakSolution_of_isWeakNegDiv_weakGrad (hu : MemWkp volume Ω 2 1 u)
   simp only [map_sub] at h1
   rw [integral_sub i1 i2] at h1
   rw [weakForm, dataForm, setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-    simp [h0 x hx], setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [h0 x hx],
+      simp [testFunction_eq_zero φ hx],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [testFunction_eq_zero φ hx],
     integral_add i3 i2]
   simp only [Pi.zero_apply, map_zero, zero_mul, add_zero]
   linarith

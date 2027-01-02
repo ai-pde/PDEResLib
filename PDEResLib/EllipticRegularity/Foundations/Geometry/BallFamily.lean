@@ -1,5 +1,4 @@
-import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
 
 /-!
 # Ball families and Hölder continuity without dilations
@@ -82,8 +81,7 @@ def MeasureToPointwiseRegion (I : X → ℝ → Set X) (S : X → ℝ → Set (X
 /-- A bound `|u| ≤ M` a.e. on a ball of positive radius forces `M ≥ 0`. -/
 theorem nonneg_of_ae_abs_le_ball {x : X} {R : ℝ} (hR : 0 < R) {u : X → ℝ} {M : ℝ}
     (hM : ∀ᵐ y ∂μ.restrict (B.ball x R), |u y| ≤ M) : 0 ≤ M := by
-  have : (ae (μ.restrict (B.ball x R))).NeBot :=
-    ae_neBot.mpr (Measure.restrict_eq_zero.not.mpr (B.measure_ball_pos x R hR).ne')
+  have := ae_restrict_neBot.2 (B.measure_ball_pos x R hR).ne'
   obtain ⟨y, hy⟩ := hM.exists
   exact (abs_nonneg _).trans hy
 
@@ -97,23 +95,9 @@ theorem region_dichotomy {S : X → ℝ → Set (X → ℝ)}
     (h1 : ∀ᵐ y ∂μ.restrict (B.ball z r), w y ≤ 1 ∧ -w y ≤ 1) :
     (∀ᵐ y ∂μ.restrict (B.ball z (r / 4)), w y ≤ 1 - θ) ∨
       ∀ᵐ y ∂μ.restrict (B.ball z (r / 4)), -w y ≤ 1 - θ := by
-  set Q := I z r
-  by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
+  rcases le_measure_nonpos_or_le_measure_neg_nonpos μ hμ₀' (I z r) w with hA | hB
   · exact .inl (hMP z r hr w hw (h1.mono fun _ h ↦ h.1) hA)
-  by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
   · exact .inr (hMP z r hr _ (hS _ _ w hw) (h1.mono fun _ h ↦ h.2) hB)
-  exfalso
-  have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy ↦ by
-      rcases le_total (w y) 0 with h | h
-      exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
-  have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
-    calc ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ ENNReal.ofReal (1 / 2) + ENNReal.ofReal (1 / 2) :=
-          add_le_add (ENNReal.ofReal_le_ofReal hμ₀') (ENNReal.ofReal_le_ofReal hμ₀')
-      _ = 1 := by rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
-  have := hcov.trans_lt (ENNReal.add_lt_add (not_le.mp hA) (not_le.mp hB))
-  rw [← add_mul] at this
-  exact (this.trans_le (mul_le_of_le_one_left' h2)).false
 
 /-- **One step of oscillation decay**: if `a ≤ u ≤ b` on `B(z, r)` and the normalized function
 `(2u − (a + b))/(b − a)` is in the class, then on `B(z, r/4)` the function `u` lies between
@@ -126,25 +110,10 @@ theorem decay_step_region {S : X → ℝ → Set (X → ℝ)}
     (h : ∀ᵐ y ∂μ.restrict (B.ball z r), a ≤ u y ∧ u y ≤ b) :
     ∃ a' b', a' ≤ b' ∧ b' - a' ≤ (1 - θ / 2) * (b - a) ∧
       ∀ᵐ y ∂μ.restrict (B.ball z (r / 4)), a' ≤ u y ∧ u y ≤ b' := by
-  have h' := ae_restrict_of_ae_restrict_of_subset (B.ball_mono z (by linarith : r / 4 ≤ r)) h
-  have hs : 0 < b - a := sub_pos.mpr hab
-  -- the normalized function `v` satisfies `|v| ≤ 1` on `B(z, r)`
-  set v : X → ℝ := fun y ↦ 2 / (b - a) * u y + -(a + b) / (b - a)
-  have hvs : ∀ y, v y * (b - a) = 2 * u y - (a + b) := fun y ↦ by
-    simp only [v]; field_simp; ring
-  have hv1 : ∀ᵐ y ∂μ.restrict (B.ball z r), v y ≤ 1 ∧ -v y ≤ 1 := by
-    filter_upwards [h] with y hy
-    have := hvs y
-    constructor <;> nlinarith
-  rcases region_dichotomy B hS hμ₀' hMP hr hv hv1 with hw | hw
-  · refine ⟨a, b - θ / 2 * (b - a), by nlinarith, by linarith, ?_⟩
-    filter_upwards [h', hw] with y hy hwy
-    have := hvs y
-    exact ⟨hy.1, by nlinarith⟩
-  · refine ⟨a + θ / 2 * (b - a), b, by nlinarith, by linarith, ?_⟩
-    filter_upwards [h', hw] with y hy hwy
-    have := hvs y
-    exact ⟨by nlinarith, hy.2⟩
+  have hs : 0 < b - a := sub_pos.2 hab
+  rcases ae_mem_subinterval_of_dichotomy (B.ball_mono z (by linarith : r / 4 ≤ r)) hab
+    (fun y ↦ by field_simp; ring) h (region_dichotomy B hS hμ₀' hMP hr hv) with hw | hw
+  exacts [⟨a, _, by nlinarith, by linarith, hw⟩, ⟨_, b, by nlinarith, by linarith, hw⟩]
 
 /-! ### Classes with a source term -/
 
@@ -177,48 +146,24 @@ theorem decay_iterate_region {S : ℝ → X → ℝ → Set (X → ℝ)} (hS : I
     (hM : ∀ᵐ y ∂μ.restrict (B.ball x R), |u y| ≤ M) {z : X} (hz : z ∈ B.ball x (R / 2)) (k : ℕ) :
     ∃ a b, a ≤ b ∧ b - a ≤ lam ^ k * (2 * M + 2 / (h₀ * lam) * (K * R ^ β)) ∧
       ∀ᵐ y ∂μ.restrict (B.ball z (R / 2 / 4 ^ k)), a ≤ u y ∧ u y ≤ b := by
-  have hzR : B.ball z (R / 2) ⊆ B.ball x R := B.ball_subset_ball x z R (R / 2) hz le_rfl
-  have hsub : ∀ k : ℕ, B.ball z (R / 2 / 4 ^ k) ⊆ B.ball x R := fun k ↦
-    (B.ball_mono z (div_le_self (by positivity) (one_le_pow₀ (by norm_num)))).trans hzR
+  have hsub (k : ℕ) : B.ball z (R / 2 / 4 ^ k) ⊆ B.ball x R := B.ball_subset_ball x z R _ hz
+    (div_le_self (by positivity) (one_le_pow₀ (by norm_num)))
   have hM0 := nonneg_of_ae_abs_le_ball B hR hM
-  have hKR : 0 ≤ K * R ^ β := by positivity
+  have hKR : 0 ≤ 2 / (h₀ * lam) * (K * R ^ β) := by positivity
   set W := 2 * M + 2 / (h₀ * lam) * (K * R ^ β)
-  have hW : 0 ≤ W := by positivity
   induction k with
   | zero =>
-    refine ⟨-M, M, by linarith, ?_, ?_⟩
-    · rw [pow_zero, one_mul]
-      have : 0 ≤ 2 / (h₀ * lam) * (K * R ^ β) := by positivity
-      linarith
-    · exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy ↦ abs_le.mp hy)
+    exact ⟨-M, M, by linarith, by rw [pow_zero, one_mul]; linarith,
+      ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy ↦ abs_le.mp hy)⟩
   | succ k ih =>
     obtain ⟨a, b, hab, hba, h⟩ := ih
     set r := R / 2 / 4 ^ k with hr_def
     have hr : 0 < r := by positivity
     rw [pow_succ (4 : ℝ), ← div_div, ← hr_def]
-    by_cases hc : a < b ∧ 2 / (b - a) * K * r ^ β ≤ h₀
-    · have hs : 0 < b - a := sub_pos.2 hc.1
-      obtain ⟨a', b', hab', hba', h'⟩ := decay_step_region B
-        (S := smallSourceClass S β h₀)
-        (fun z r u hu ↦ hu.imp fun K h ↦ ⟨h.1, h.2.1, hS.neg K z r u h.2.2⟩) hμ₀' hθ' hMP hr hc.1
-        ⟨2 / (b - a) * K, by positivity, hc.2,
-          hS.affine K z r hK u (hS.restrict _ _ _ _ _ hr (hsub k) hu) _ _ (by positivity)⟩ h
-      refine ⟨a', b', hab', hba'.trans ?_, h'⟩
-      calc (1 - θ / 2) * (b - a) ≤ lam * (lam ^ k * W) :=
-            mul_le_mul hlamθ hba hs.le hlam.le
-        _ = lam ^ (k + 1) * W := by ring
-    · refine ⟨a, b, hab, ?_, ae_restrict_of_ae_restrict_of_subset
+    rcases le_or_gt (b - a) (2 / h₀ * (K * r ^ β)) with hc | hc
+    · -- the length is bounded by the source term
+      refine ⟨a, b, hab, ?_, ae_restrict_of_ae_restrict_of_subset
         (B.ball_mono z (by linarith : r / 4 ≤ r)) h⟩
-      -- the length is bounded by the source term
-      have h1 : b - a ≤ 2 / h₀ * (K * r ^ β) := by
-        rcases hab.eq_or_lt with rfl | hab
-        · rw [sub_self]
-          positivity
-        · have hs : 0 < b - a := sub_pos.2 hab
-          have h2 : h₀ < 2 / (b - a) * K * r ^ β := lt_of_not_ge fun h ↦ hc ⟨hab, h⟩
-          rw [div_mul_eq_mul_div, le_div_iff₀ hh₀]
-          rw [div_mul_eq_mul_div, div_mul_eq_mul_div, lt_div_iff₀ hs] at h2
-          linarith
       have h2 : r ^ β ≤ R ^ β * lam ^ k := by
         calc r ^ β ≤ (R * (1 / 4) ^ k) ^ β := by
               refine Real.rpow_le_rpow hr.le ?_ hβ
@@ -228,13 +173,25 @@ theorem decay_iterate_region {S : ℝ → X → ℝ → Set (X → ℝ)} (hS : I
           _ = R ^ β * ((1 / 4 : ℝ) ^ β) ^ k := by
               rw [Real.mul_rpow hR.le (by positivity), Real.rpow_pow_comm (by norm_num)]
           _ ≤ R ^ β * lam ^ k := by gcongr
-      calc b - a ≤ 2 / h₀ * (K * (R ^ β * lam ^ k)) := h1.trans (by gcongr)
+      calc b - a ≤ 2 / h₀ * (K * (R ^ β * lam ^ k)) := hc.trans (by gcongr)
         _ = lam ^ (k + 1) * (2 / (h₀ * lam) * (K * R ^ β)) := by
             rw [pow_succ]
             field_simp
         _ ≤ lam ^ (k + 1) * W := by
             gcongr
             linarith
+    · have hs : 0 < b - a := hc.trans_le' (by positivity)
+      have hsmall : 2 / (b - a) * K * r ^ β ≤ h₀ := by
+        rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_le_iff₀ hs]
+        rw [div_mul_eq_mul_div, div_lt_iff₀ hh₀] at hc
+        linarith
+      obtain ⟨a', b', hab', hba', h'⟩ := decay_step_region B (S := smallSourceClass S β h₀)
+        (fun z r u hu ↦ hu.imp fun K h ↦ ⟨h.1, h.2.1, hS.neg K z r u h.2.2⟩) hμ₀' hθ' hMP hr
+        (sub_pos.1 hs) ⟨2 / (b - a) * K, by positivity, hsmall,
+          hS.affine K z r hK u (hS.restrict _ _ _ _ _ hr (hsub k) hu) _ _ (by positivity)⟩ h
+      refine ⟨a', b', hab', hba'.trans ?_, h'⟩
+      calc (1 - θ / 2) * (b - a) ≤ lam * (lam ^ k * W) := mul_le_mul hlamθ hba hs.le hlam.le
+        _ = lam ^ (k + 1) * W := by ring
 
 /-- **Hölder continuity with a source term** from the measure-to-pointwise estimate with an
 information region, assumed only where the source term is small (`K r^β ≤ h₀`). -/
@@ -246,47 +203,26 @@ theorem exists_holder_region_source {S : ℝ → X → ℝ → Set (X → ℝ)} 
       (∀ᵐ y ∂μ.restrict (B.ball x R), |u y| ≤ M) →
       ∀ z ∈ B.ball x (R / 2), ∀ r, 0 < r → r ≤ R / 2 →
         ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (B.ball z r), |u y - c| ≤ C * (r / R) ^ α * (M + K * R ^ β) := by
-  set η := max (1 - θ / 2) ((1 / 4 : ℝ) ^ β) with hη
+  set η := max (1 - θ / 2) ((1 / 4 : ℝ) ^ β)
   have hη0 : 0 < η := lt_max_of_lt_left (by linarith)
   have hη1 : η < 1 := max_lt (by linarith) (Real.rpow_lt_one (by norm_num) (by norm_num) hβ)
-  have hα : 0 < Real.logb (1 / 4) η :=
-    Real.logb_pos_of_base_lt_one (by norm_num) (by norm_num) hη0 hη1
-  refine ⟨Real.logb (1 / 4) η, 8 ^ Real.logb (1 / 4) η * (1 + 2 / (h₀ * η)), hα, by positivity, ?_⟩
+  obtain ⟨α, C, hα, hC, h⟩ := exists_ae_abs_sub_le_of_geometric (X := X) (τ := 1 / 4)
+    (by norm_num) (by norm_num) hη0 hη1
+  refine ⟨α, C * 2 ^ α * (2 + 2 / (h₀ * η)), hα, by positivity, ?_⟩
   intro K hK x R hR u hu M hM z hz r hr hr2
-  set α := Real.logb (1 / 4) η
   have hM0 := nonneg_of_ae_abs_le_ball B hR hM
-  -- choose `k` with `4ᵏ ≤ R/(2r) < 4^{k+1}`
-  obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near (x := R / (2 * r)) (y := (4 : ℝ))
-    (by rw [le_div_iff₀ (by positivity)]; linarith) (by norm_num)
-  rw [le_div_iff₀ (by positivity)] at hk1
-  rw [div_lt_iff₀ (by positivity)] at hk2
-  have h4k : (0 : ℝ) < 4 ^ k := by positivity
-  have hrk : r ≤ R / 2 / 4 ^ k := by
-    rw [le_div_iff₀ h4k]; linarith
-  have hkr : (1 / 4 : ℝ) ^ k ≤ 8 * (r / R) := by
-    rw [one_div_pow, div_le_iff₀ h4k, mul_div_assoc', div_mul_eq_mul_div, le_div_iff₀ hR]
-    rw [pow_succ] at hk2
-    linarith
-  obtain ⟨a, b, -, hba, h⟩ := decay_iterate_region B hS hμ₀' hθ' hβ.le hh₀ hη0 (le_max_left _ _)
-    (le_max_right _ _) hMP hK hR hu hM hz k
-  -- `ηᵏ = (4^{−k})^α ≤ (8 r/R)^α`
-  have hηk : η ^ k ≤ 8 ^ α * (r / R) ^ α := by
-    rw [← Real.rpow_logb (b := 1 / 4) (by norm_num) (by norm_num) hη0,
-      Real.rpow_pow_comm (by norm_num), ← Real.mul_rpow (by norm_num) (by positivity)]
-    exact Real.rpow_le_rpow (by positivity) hkr hα.le
-  refine ⟨(a + b) / 2, ?_⟩
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset (B.ball_mono z hrk) h] with y hy
-  have hKR : 0 ≤ K * R ^ β := by positivity
-  have hq : 0 ≤ 2 / (h₀ * η) := by positivity
-  have hrα : 0 ≤ 8 ^ α * (r / R) ^ α := by positivity
-  have : (b - a) / 2 ≤ 8 ^ α * (1 + 2 / (h₀ * η)) * (r / R) ^ α * (M + K * R ^ β) := by
-    have h1 : b - a ≤ 8 ^ α * (r / R) ^ α * (2 * M + 2 / (h₀ * η) * (K * R ^ β)) :=
-      hba.trans (mul_le_mul_of_nonneg_right hηk (by positivity))
-    have h2 : 2 * M + 2 / (h₀ * η) * (K * R ^ β) ≤
-        2 * ((1 + 2 / (h₀ * η)) * (M + K * R ^ β)) := by
-      nlinarith [mul_nonneg hq hM0, mul_nonneg hq hKR]
-    nlinarith [mul_le_mul_of_nonneg_left h2 hrα]
-  exact abs_le.mpr ⟨by linarith [hy.1], by linarith [hy.2]⟩
+  obtain ⟨c, hc⟩ := h u (B.ball z) (R / 2) (2 * M + 2 / (h₀ * η) * (K * R ^ β)) (by positivity)
+    (by positivity) (B.ball_mono z) (fun k ↦ by
+      obtain ⟨a, b, -, hba, h⟩ := decay_iterate_region B hS hμ₀' hθ' hβ.le hh₀ hη0
+        (le_max_left _ _) (le_max_right _ _) hMP hK hR hu hM hz k
+      exact ⟨a, b, by rwa [mul_comm], by rwa [one_div_pow, one_div_mul_eq_div]⟩) r hr hr2
+  refine ⟨c, hc.mono fun y hy ↦ hy.trans ?_⟩
+  rw [show r / (R / 2) = 2 * (r / R) by field_simp, Real.mul_rpow zero_le_two (by positivity),
+    ← mul_assoc C, mul_right_comm _ (2 + _) (_ ^ α), mul_assoc _ (2 + _)]
+  gcongr
+  have h1 : 0 ≤ 2 / (h₀ * η) * M := by positivity
+  have h2 : 0 ≤ K * R ^ β := by positivity
+  linarith
 
 /-- **Hölder continuity from the measure-to-pointwise estimate with an information region.** No
 condition on the region is needed: the dichotomy only uses subadditivity and `μ₀ ≤ 1/2`. -/

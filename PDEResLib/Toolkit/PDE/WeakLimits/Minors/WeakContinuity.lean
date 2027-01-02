@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.IntegralLimits
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.MeyersSerrin
 import PDEResLib.Toolkit.PDE.WeakLimits.Minors.Identity
 import PDEResLib.Toolkit.PDE.WeakLimits.Minors.ProductConvergence
@@ -72,53 +73,40 @@ private theorem tendsto_integral_strong_mul_weak {s r : ℝ≥0∞} [hsr : ENNRe
   obtain ⟨C', hC'⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
   obtain ⟨C, hC⟩ : ∃ C : ℝ≥0, ∀ x, ‖ψ x‖ ≤ C :=
     ⟨C'.toNNReal, fun x ↦ (hC' x).trans (Real.le_coe_toNNReal C')⟩
-  obtain ⟨B₀, hB₀⟩ : ∃ B₀ : ℝ≥0, eLpNorm M₀ r (μ.restrict Ω) ≤ B₀ :=
-    ⟨_, (ENNReal.coe_toNNReal hM₀.eLpNorm_lt_top.ne).ge⟩
+  obtain ⟨D, hBD, hD⟩ : ∃ D : ℝ≥0, B ≤ D ∧ eLpNorm M₀ r (μ.restrict Ω) ≤ D :=
+    ⟨B + (eLpNorm M₀ r (μ.restrict Ω)).toNNReal, le_self_add, by simp [hM₀.eLpNorm_ne_top]⟩
+  have hMD (k : ℕ) := (hMB k).trans (ENNReal.coe_le_coe.2 hBD)
   have hint {f M : E → ℝ} (hf : MemLp f s (μ.restrict Ω)) (hM : MemLp M r (μ.restrict Ω)) :
       Integrable (fun x ↦ ψ x * (f x * M x)) (μ.restrict Ω) :=
     (memLp_one_iff_integrable.1 (hf.smul hM)).bdd_mul ψ.continuous.aestronglyMeasurable
       (ae_of_all _ hC)
-  -- replacing `f` by `f'` changes the integral by at most `C ‖f - f'‖ ‖M‖`
+  -- replacing `f` by `f'` changes the integral by at most `C ‖M‖ ‖f - f'‖`
   have hdiff {f f' M : E → ℝ} (hf : MemLp f s (μ.restrict Ω)) (hf' : MemLp f' s (μ.restrict Ω))
-      (hM : MemLp M r (μ.restrict Ω)) {D : ℝ≥0} (hD : eLpNorm M r (μ.restrict Ω) ≤ D) :
+      (hM : MemLp M r (μ.restrict Ω)) (hD : eLpNorm M r (μ.restrict Ω) ≤ D) :
       edist (∫ x in Ω, ψ x * (f x * M x) ∂μ) (∫ x in Ω, ψ x * (f' x * M x) ∂μ) ≤
         C * D * eLpNorm (fun x ↦ f x - f' x) s (μ.restrict Ω) := by
     rw [eDist_eq_eNorm_sub, ← integral_sub (hint hf hM) (hint hf' hM)]
-    have e : (fun x ↦ ψ x * (f x * M x) - ψ x * (f' x * M x)) =
-        fun x ↦ ψ x * ((f x - f' x) * M x) := by
-      funext x
-      ring
-    rw [e]
+    simp only [← mul_sub, ← sub_mul]
     refine (enorm_integral_mul_le (s := s) (r := r) hC (hf.sub hf').aestronglyMeasurable
       hM.aestronglyMeasurable).trans ?_
     rw [mul_assoc, mul_comm (D : ℝ≥0∞)]
     exact mul_le_mul_right (mul_le_mul_right hD _) _
-  have hz (D : ℝ≥0) {b : ℕ → ℝ≥0∞} (hb : Tendsto b atTop (𝓝 0)) {ε : ℝ≥0∞} (hε : 0 < ε) :
-      ∀ᶠ n in atTop, C * D * b n ≤ ε := by
-    have h1 := ENNReal.Tendsto.const_mul (a := (C : ℝ≥0∞) * D) hb
-      (Or.inr (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top))
-    rw [mul_zero] at h1
-    exact ENNReal.tendsto_nhds_zero.1 h1 ε hε
-  rw [tendsto_iff_edist_tendsto_0, ENNReal.tendsto_nhds_zero]
-  intro ε hε
-  have hε4 : 0 < ε / 4 := ENNReal.div_pos hε.ne' (by simp)
-  obtain ⟨n, hn1, hn2⟩ := ((hz B hhc hε4).and (hz B₀ hhc hε4)).exists
-  have h3 : Tendsto (fun k ↦ ∫ x in Ω, ψ x * (h n x * M k x) ∂μ) atTop
-      (𝓝 (∫ x in Ω, ψ x * (h n x * M₀ x) ∂μ)) := by
+  have hz {b : ℕ → ℝ≥0∞} (hb : Tendsto b atTop (𝓝 0)) :
+      Tendsto (fun n ↦ C * D * b n) atTop (𝓝 0) := by
+    simpa using ENNReal.Tendsto.const_mul (a := (C : ℝ≥0∞) * D) hb (.inr (by finiteness))
+  -- by density the convergence holds for the constant sequence `g₀`
+  have h1 : Tendsto (fun k ↦ ∫ x in Ω, ψ x * (g₀ x * M k x) ∂μ) atTop
+      (𝓝 (∫ x in Ω, ψ x * (g₀ x * M₀ x) ∂μ)) := by
+    refine tendsto_of_forall_exists_dist_le fun ε hε ↦ ?_
+    obtain ⟨n, hn⟩ := (ENNReal.tendsto_nhds_zero.1 (hz hhc) _ (ENNReal.ofReal_pos.2 hε)).exists
+    have h2 {M : E → ℝ} (hM : MemLp M r (μ.restrict Ω)) (hD : eLpNorm M r (μ.restrict Ω) ≤ D) :=
+      (edist_le_ofReal hε.le).1 ((edist_comm _ _).trans_le ((hdiff (hhm n) hg₀ hM hD).trans hn))
+    refine ⟨_, _, .of_forall fun k ↦ h2 (hM k) (hMD k), h2 hM₀ hD, ?_⟩
     simpa only [testFunctionMul_apply, mul_assoc] using hMc (testFunctionMul ψ (hh n))
-  rw [tendsto_iff_edist_tendsto_0, ENNReal.tendsto_nhds_zero] at h3
-  filter_upwards [hz B hgc hε4, h3 _ hε4] with k hk1 hk2
-  have e : ε = ε / 4 + ε / 4 + (ε / 4 + ε / 4) := by
-    rw [show ε / 4 + ε / 4 + (ε / 4 + ε / 4) = ε / 4 * 4 by ring]
-    exact (ENNReal.div_mul_cancel (by simp) (by simp)).symm
-  rw [e]
-  refine (edist_triangle _ (∫ x in Ω, ψ x * (h n x * M k x) ∂μ) _).trans (add_le_add
-    ((edist_triangle _ (∫ x in Ω, ψ x * (g₀ x * M k x) ∂μ) _).trans (add_le_add ?_ ?_))
-    ((edist_triangle _ (∫ x in Ω, ψ x * (h n x * M₀ x) ∂μ) _).trans (add_le_add hk2 ?_)))
-  · exact (hdiff (hg k) hg₀ (hM k) (hMB k)).trans hk1
-  · rw [edist_comm]
-    exact (hdiff (hhm n) hg₀ (hM k) (hMB k)).trans hn1
-  · exact (hdiff (hhm n) hg₀ hM₀ hB₀).trans hn2
+  refine h1.congr_dist ?_
+  simp only [dist_edist, edist_comm (∫ x in Ω, ψ x * (g₀ x * M _ x) ∂μ)]
+  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
+    (tendsto_nhds_bot_mono' (hz hgc) fun k ↦ hdiff (hg k) hg₀ (hM k) (hMD k))
 
 /-! ### The integration by parts for minors of weak gradients -/
 
@@ -130,8 +118,7 @@ private theorem eLpNorm_eq_of_ae_eq_isometry {ν : Measure E} {G H : Type*} [Nor
     {z : E → H} (hw : AEStronglyMeasurable w ν) (hz : ∀ᵐ x ∂ν, z x = A (w x)) {p : ℝ≥0∞} :
     eLpNorm z p ν = eLpNorm w p ν := by
   have h1 : AEStronglyMeasurable (fun x ↦ A (w x)) ν := A.continuous.comp_aestronglyMeasurable hw
-  rw [eLpNorm_congr_ae hz]
-  exact eLpNorm_congr_norm_ae h1 hw (ae_of_all _ fun x ↦ A.norm_map _)
+  simpa [eLpNorm_congr_ae hz] using eLpNorm_congr_norm_ae h1 hw (ae_of_all _ fun x ↦ A.norm_map _)
 
 /-- Smooth approximation of a function with weak gradient in `Lᵖ(Ω)`. -/
 private theorem exists_smooth_approx {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p ≠ ⊤) {u : E → ℝ}
@@ -142,8 +129,7 @@ private theorem exists_smooth_approx {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
       Tendsto (fun n ↦ eLpNorm (fun x ↦ g n x - u x) p (μ.restrict Ω)) atTop (𝓝 0) ∧
       Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (g n) x - Du x) p (μ.restrict Ω)) atTop
         (𝓝 0) := by
-  have hm : MemWkp μ Ω p 1 u := memWkp_one_iff.2 ⟨hu, Du, h, hDu⟩
-  obtain ⟨g, hg, hc⟩ := hm.exists_contDiffOn_tendsto hp1 hpt
+  obtain ⟨g, hg, hc⟩ := (memWkp_one_iff.2 ⟨hu, Du, h, hDu⟩).exists_contDiffOn_tendsto hp1 hpt
   have e (n) : weakFDeriv μ Ω (g n) =ᵐ[μ.restrict Ω] fderiv ℝ (g n) :=
     weakFDeriv_ae_eq_fderiv ((hg n).1.of_le (by simp))
   refine ⟨g, fun n ↦ (hg n).1, fun n ↦ (hg n).2.memLp,
@@ -161,20 +147,16 @@ private theorem exists_smooth_approx {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
     have h1 : iteratedFDeriv ℝ 1 (g n) x =
         (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (g n) x) := by
       ext v
-      rw [iteratedFDeriv_one_apply]
-      rfl
-    rw [weakIteratedFDeriv_one_eq, h1, ← map_sub, hx]
-    rfl
+      simp
+    simp [weakIteratedFDeriv_one_eq, h1, hx]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- `‖x ↦ L x a‖_p ≤ |a| ‖L‖_p`. -/
 private theorem eLpNorm_apply_le {ν : Measure E} {L : E → E →L[ℝ] ℝ}
     (hL : AEStronglyMeasurable L ν) (p : ℝ≥0∞) (a : E) :
     eLpNorm (fun x ↦ L x a) p ν ≤ ENNReal.ofReal ‖a‖ * eLpNorm L p ν := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hL.apply_continuousLinearMap a)
-    (ae_of_all _ fun x ↦ ?_) p
-  rw [mul_comm]
-  exact (L x).le_opNorm a
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hL.apply_continuousLinearMap a)
+    (ae_of_all _ fun x ↦ by simpa [mul_comm] using (L x).le_opNorm a) p
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- Convergence of `Lₖ → L` in `Lᵖ` gives the convergence of `Lₖ(a) → L(a)`. -/
@@ -184,8 +166,7 @@ private theorem tendsto_eLpNorm_apply {ν : Measure E} {p : ℝ≥0∞} {L : ℕ
     Tendsto (fun k ↦ eLpNorm (fun x ↦ L k x a - L₀ x a) p ν) atTop (𝓝 0) := by
   have h1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal ‖a‖) h (Or.inr ENNReal.ofReal_ne_top)
   rw [mul_zero] at h1
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-    fun k ↦ eLpNorm_apply_le ((hL k).sub hL₀).aestronglyMeasurable p a
+  exact tendsto_nhds_bot_mono' h1 fun k ↦ eLpNorm_apply_le ((hL k).sub hL₀).aestronglyMeasurable p a
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- `x ↦ L x a` is in `Lᵖ` if `L` is. -/
@@ -194,13 +175,21 @@ private theorem memLp_apply {ν : Measure E} {p : ℝ≥0∞} {L : E → E →L[
   hL.of_le_mul (c := ‖a‖) (hL.aestronglyMeasurable.apply_continuousLinearMap a)
     (ae_of_all _ fun x ↦ (L x).le_opNorm_of_le le_rfl |>.trans_eq (mul_comm _ _))
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The derivative of a test function in a direction is bounded and continuous. -/
-private theorem exists_bound_fderiv (φ : 𝓓(Ω, ℝ)) (a : E) :
-    Continuous (fun x ↦ fderiv ℝ φ x a) ∧ ∃ C : ℝ, ∀ x, ‖fderiv ℝ φ x a‖ ≤ C := by
-  have hc : Continuous (fun x ↦ fderiv ℝ φ x a) :=
-    (φ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const
-  exact ⟨hc, (φ.hasCompactSupport.fderiv_apply ℝ a).exists_bound_of_continuous hc⟩
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- Minors of order `n + 1` are continuous from `L^{n+1}` to `L¹`, tested with a bounded
+function. -/
+private theorem tendsto_integral_mul_minor_of_tendsto_eLpNorm {ν : Measure E} {n : ℕ}
+    {L : ℕ → Fin (n + 1) → E → E →L[ℝ] ℝ} {L₀ : Fin (n + 1) → E → E →L[ℝ] ℝ}
+    (hL : ∀ i k, MemLp (L k i) (n + 1 : ℕ) ν) (hL₀ : ∀ i, MemLp (L₀ i) (n + 1 : ℕ) ν)
+    (h : ∀ i, Tendsto (fun k ↦ eLpNorm (fun x ↦ L k i x - L₀ i x) (n + 1 : ℕ) ν) atTop (𝓝 0))
+    {φ : E → ℝ} (hφ : AEStronglyMeasurable φ ν) {C : ℝ} (hC : ∀ x, ‖φ x‖ ≤ C)
+    (a : Fin (n + 1) → E) :
+    Tendsto (fun k ↦ ∫ x, φ x * minor (fun i ↦ L k i x) a ∂ν) atTop
+      (𝓝 (∫ x, φ x * minor (fun i ↦ L₀ i x) a ∂ν)) :=
+  tendsto_integral_mul_det (s := n + 1) n.succ_ne_zero (A := fun i j x ↦ L₀ i x (a j))
+    (B := fun k i j x ↦ L k i x (a j)) (fun i _ ↦ memLp_apply (hL₀ i) _)
+    (fun k i _ ↦ memLp_apply (hL i k) _)
+    (fun i _ ↦ tendsto_eLpNorm_apply (hL i) (hL₀ i) (h i) _) hφ hC
 
 /-- **Integration by parts for minors** of weak gradients: for `v₀, …, vₙ ∈ W^{1,n+1}(Ω)` and a test
 function `φ`, `∫_Ω φ det (Dv₀, …, Dvₙ) = -∫_Ω det (v₀ Dφ, Dv₁, …, Dvₙ)`, where the minors are taken
@@ -215,56 +204,21 @@ theorem integral_mul_minor_eq_neg_of_hasWeakFDeriv {n : ℕ} {v : Fin (n + 1) �
   choose g hg hgm hDgm hgc hDgc using fun i ↦
     exists_smooth_approx hp1 (ENNReal.natCast_ne_top _) (hv i) (hDv i) (h i)
   obtain ⟨C, hC⟩ := φ.hasCompactSupport.exists_bound_of_continuous φ.continuous
-  -- the left-hand side
-  have h1 : Tendsto (fun k ↦ ∫ x in Ω, φ x * minor (fun i ↦ fderiv ℝ (g i k) x) a ∂μ) atTop
-      (𝓝 (∫ x in Ω, φ x * minor (fun i ↦ Dv i x) a ∂μ)) :=
-    tendsto_integral_mul_det (s := n + 1) n.succ_ne_zero (A := fun i j x ↦ Dv i x (a j))
-      (B := fun k i j x ↦ fderiv ℝ (g i k) x (a j)) (fun i j ↦ memLp_apply (hDv i) _)
-      (fun k i j ↦ memLp_apply (hDgm i k) _)
-      (fun i j ↦ tendsto_eLpNorm_apply (hDgm i) (hDv i) (hDgc i) _)
-      φ.continuous.aestronglyMeasurable hC
-  -- the right-hand side
-  have hrow {w : E → ℝ} (hw : MemLp w (n + 1 : ℕ) (μ.restrict Ω)) (j) :
-      MemLp (fun x ↦ (w x • fderiv ℝ φ x) (a j)) (n + 1 : ℕ) (μ.restrict Ω) := by
-    obtain ⟨hc, K, hK⟩ := exists_bound_fderiv φ (a j)
-    refine hw.of_le_mul (c := K) (hw.aestronglyMeasurable.mul hc.aestronglyMeasurable)
-      (ae_of_all _ fun x ↦ ?_)
-    rw [smul_apply, smul_eq_mul, norm_mul, mul_comm]
-    exact mul_le_mul_of_nonneg_right (hK x) (norm_nonneg _)
-  have h2 : Tendsto (fun k ↦ ∫ x in Ω, (1 : ℝ) * minor (Fin.cons (g 0 k x • fderiv ℝ φ x)
-      fun i ↦ fderiv ℝ (g i.succ k) x) a ∂μ) atTop
-      (𝓝 (∫ x in Ω, (1 : ℝ) * minor (Fin.cons (v 0 x • fderiv ℝ φ x)
-        fun i ↦ Dv i.succ x) a ∂μ)) := by
-    refine tendsto_integral_mul_det (s := n + 1) n.succ_ne_zero
-      (A := fun i j x ↦ (Fin.cons (v 0 x • fderiv ℝ φ x) (fun i ↦ Dv i.succ x) :
-        Fin (n + 1) → E →L[ℝ] ℝ) i (a j))
-      (B := fun k i j x ↦ (Fin.cons (g 0 k x • fderiv ℝ φ x) (fun i ↦ fderiv ℝ (g i.succ k) x) :
-        Fin (n + 1) → E →L[ℝ] ℝ) i (a j)) (fun i j ↦ ?_) (fun k i j ↦ ?_) (fun i j ↦ ?_)
-      (φ := fun _ ↦ 1) aestronglyMeasurable_const (C := 1) (fun x ↦ by simp)
-    · refine Fin.cases ?_ (fun i ↦ ?_) i
-      · simpa only [Fin.cons_zero] using hrow (hv 0) j
-      · simpa only [Fin.cons_succ] using memLp_apply (hDv i.succ) (a j)
-    · refine Fin.cases ?_ (fun i ↦ ?_) i
-      · simpa only [Fin.cons_zero] using hrow (hgm 0 k) j
-      · simpa only [Fin.cons_succ] using memLp_apply (hDgm i.succ k) (a j)
-    · refine Fin.cases ?_ (fun i ↦ ?_) i
-      · simp only [Fin.cons_zero]
-        obtain ⟨hc, K, hK⟩ := exists_bound_fderiv φ (a j)
-        have h3 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal K) (hgc 0)
-          (Or.inr ENNReal.ofReal_ne_top)
-        rw [mul_zero] at h3
-        refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ ↦ zero_le)
-          fun k ↦ eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-            ((hrow (hgm 0 k) j).sub (hrow (hv 0) j)).aestronglyMeasurable
-            (ae_of_all _ fun x ↦ ?_) _
-        have h4 : (g 0 k x • fderiv ℝ φ x) (a j) - (v 0 x • fderiv ℝ φ x) (a j) =
-            fderiv ℝ φ x (a j) * (g 0 k x - v 0 x) := by
-          rw [smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
-          ring
-        rw [Pi.sub_apply, h4, norm_mul]
-        exact mul_le_mul_of_nonneg_right (hK x) (norm_nonneg _)
-      · simpa only [Fin.cons_succ] using
-          tendsto_eLpNorm_apply (hDgm i.succ) (hDv i.succ) (hDgc i.succ) (a j)
+  have hDφ : MemLp (fderiv ℝ φ) ⊤ (μ.restrict Ω) :=
+    (φ.contDiff.continuous_fderiv (by simp)).memLp_of_hasCompactSupport
+      (φ.hasCompactSupport.fderiv ℝ)
+  have h1 := tendsto_integral_mul_minor_of_tendsto_eLpNorm (L := fun k i ↦ fderiv ℝ (g i k))
+    hDgm hDv hDgc φ.continuous.aestronglyMeasurable hC a
+  have h2 := tendsto_integral_mul_minor_of_tendsto_eLpNorm (ν := μ.restrict Ω) (φ := fun _ ↦ 1)
+    (L := fun k i x ↦ (Fin.cons (g 0 k x • fderiv ℝ φ x) fun i ↦ fderiv ℝ (g i.succ k) x :
+      Fin (n + 1) → E →L[ℝ] ℝ) i)
+    (L₀ := fun i x ↦ (Fin.cons (v 0 x • fderiv ℝ φ x) fun i ↦ Dv i.succ x :
+      Fin (n + 1) → E →L[ℝ] ℝ) i)
+    (Fin.cases (fun k ↦ (hgm 0 k).smul hDφ) fun i k ↦ hDgm i.succ k)
+    (Fin.cases ((hv 0).smul hDφ) fun i ↦ hDv i.succ)
+    (Fin.cases ((ContinuousLinearMap.lsmul ℝ ℝ).tendsto_eLpNorm_bilin_sub_left hDφ
+      (hv 0).aestronglyMeasurable (fun k ↦ (hgm 0 k).aestronglyMeasurable) (hgc 0))
+      fun i ↦ hDgc i.succ) aestronglyMeasurable_const (C := 1) (fun x ↦ by simp) a
   simp only [one_mul] at h2
   refine tendsto_nhds_unique h1 (h2.neg.congr fun k ↦ ?_)
   exact (integral_mul_minor_eq_neg (fun i ↦ (hg i k).of_le (by norm_cast)) φ a).symm
@@ -358,9 +312,7 @@ private theorem tendsto_integral_mul_mul_minor {n : ℕ} {v : ℕ → E → ℝ}
     fun _ _ ↦ le_top).1
   refine tendsto_integral_strong_mul_weak (s := (n + 1 : ℕ)) (r := ((n + 1 : ℕ) : ℝ≥0∞) / n)
     hv hv₀ hc hg hgm hgc (B := n.factorial * (A * K) ^ n) (fun k ↦ (hM k).1) (fun k ↦ ?_) hM₀ hw ψ
-  refine (hM k).2.trans_eq ?_
-  push_cast
-  rfl
+  exact (hM k).2.trans_eq (by simp)
 
 /-- **Weak continuity of the minors of a gradient** on a set of finite measure: let `m ≤ p < ∞`,
 `uₖⁱ → uⁱ` in `Lᵖ(Ω)` for `i < m`, with `(Duₖⁱ)` bounded in `Lᵖ(Ω)`. Then
@@ -388,13 +340,10 @@ theorem tendsto_integral_mul_minor [IsFiniteMeasure (μ.restrict Ω)] {p : ℝ�
     have hDus₀ (i) := (hDu₀ i).mono_exponent hmp
     have hc0 : Tendsto (fun k ↦ eLpNorm (fun x ↦ u k 0 x - u₀ 0 x) (n + 1 : ℕ) (μ.restrict Ω))
         atTop (𝓝 0) := by
-      have h1 := ENNReal.Tendsto.mul_const (b := (D : ℝ≥0∞)) (hc 0) (Or.inr ENNReal.coe_ne_top)
-      rw [zero_mul] at h1
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-        fun k ↦ hD _
+      refine tendsto_nhds_bot_mono' ?_ fun k ↦ hD _
+      simpa using ENNReal.Tendsto.mul_const (b := (D : ℝ≥0∞)) (hc 0) (.inr ENNReal.coe_ne_top)
     have hK' (k) (i : Fin n) :
         eLpNorm (Du k i.succ) (n + 1 : ℕ) (μ.restrict Ω) ≤ (K * D' : ℝ≥0) := by
-      rw [ENNReal.coe_mul]
       exact (hD' _).trans (mul_le_mul_left (hK k i.succ) _)
     have hterm (j : Fin (n + 1)) := tendsto_integral_mul_mul_minor (fun k ↦ hus k 0) (hus₀ 0)
       (hDus₀ 0) (h₀ 0) hc0 (fun k i ↦ hDus k i.succ) (fun i ↦ hDus₀ i.succ) hK'
@@ -435,8 +384,7 @@ theorem tendsto_integral_mul_minor_local {p : ℝ≥0∞} {m : ℕ} (hmp : (m : 
   have hWΩ : W ≤ Ω := subset_closure.trans hVΩ
   have hle : μ.restrict W ≤ μ.restrict (closure V) := Measure.restrict_mono subset_closure le_rfl
   have : IsFiniteMeasure (μ.restrict W) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact (measure_mono subset_closure).trans_lt
-          hVc.measure_lt_top⟩
+    isFiniteMeasure_restrict.2 ((measure_mono subset_closure).trans_lt hVc.measure_lt_top).ne
   have e (M : E → ℝ) : ∫ x in Ω, φ x * M x ∂μ = ∫ x in W, ψ x * M x ∂μ :=
     (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero Ω.isOpen.measurableSet hWΩ fun x hx ↦ by
       rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx.2 (hφV h), zero_mul])
@@ -449,7 +397,6 @@ theorem tendsto_integral_mul_minor_local {p : ℝ≥0∞} {m : ℕ} (hmp : (m : 
   · exact memLp_iff_eLpNorm_of_isFiniteMeasure.2
       (((eLpNorm_mono_measure _ hle).trans (hK k i)).trans_lt ENNReal.coe_lt_top)
   · exact (eLpNorm_mono_measure _ hle).trans (hK k i)
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hc _ hVΩ hVc i)
-      (fun _ ↦ zero_le) fun k ↦ eLpNorm_mono_measure _ hle
+  · exact tendsto_nhds_bot_mono' (hc _ hVΩ hVc i) fun k ↦ eLpNorm_mono_measure _ hle
 
 end PDEResLib

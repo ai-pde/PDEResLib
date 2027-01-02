@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.CrossExponent
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Convergence
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperator
 
 /-!
 # Compactness of `W^{t,p}(Ω) → W^{s,q}(Ω)` across exponents
@@ -46,24 +47,8 @@ theorem _root_.IsCompactOperator.of_forall_exists_subseq_tendsto {X Y : Type*}
     {T : X →L[ℝ] Y}
     (h : ∀ u : ℕ → X, (∀ n, ‖u n‖ ≤ 1) →
       ∃ (φ : ℕ → ℕ) (y : Y), StrictMono φ ∧ Tendsto (fun n ↦ T (u (φ n))) atTop (𝓝 y)) :
-    IsCompactOperator T := by
-  refine (isCompactOperator_iff_isCompact_closure_image_closedBall T.toLinearMap one_pos).2 ?_
-  rw [isCompact_iff_isSeqCompact]
-  intro x hx
-  have hb : ∀ n, ∃ b ∈ closedBall (0 : X) 1, dist (x n) (T b) < 1 / ((n : ℝ) + 1) := fun n ↦ by
-    obtain ⟨_, ⟨b, hb, rfl⟩, hd⟩ := Metric.mem_closure_iff.1 (hx n) _ Nat.one_div_pos_of_nat
-    exact ⟨b, hb, hd⟩
-  choose b hbB hbd using hb
-  obtain ⟨φ, y, hφ, hy⟩ := h b fun n ↦ mem_closedBall_zero_iff.1 (hbB n)
-  have hA : ∀ k, T (b (φ k)) ∈ closure (⇑T.toLinearMap '' closedBall (0 : X) 1) := fun k ↦
-    subset_closure (mem_image_of_mem _ (hbB (φ k)))
-  refine ⟨y, isClosed_closure.mem_of_tendsto hy (Eventually.of_forall hA), φ, hφ, ?_⟩
-  rw [tendsto_iff_dist_tendsto_zero] at hy ⊢
-  have h0 : Tendsto (fun n ↦ 1 / ((φ n : ℝ) + 1)) atTop (𝓝 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop
-  refine squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ (dist_triangle _ (T (b (φ n))) _).trans
-    (add_le_add (hbd (φ n)).le le_rfl)) ?_
-  simpa using h0.add hy
+    IsCompactOperator T :=
+  CompactOperator.isCompactOperator_of_forall_norm_le_one T h
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {p q : ℝ≥0∞} {s t : ℝ}
@@ -107,41 +92,21 @@ private theorem ae_eq_of_tendsto_inclusion
 end WspSpace
 
 /-- Intermediate orders for the factorization `W^{t,p} → W^{t₁,p} ⋐ W^{t',p} → W^{s,q}`. -/
-private theorem exists_intermediate_orders {s t D : ℝ} (hs : 0 ≤ s) (hst : s < t) (hD : 0 < D) :
+private theorem exists_intermediate_orders {s t D : ℝ} (hst : s < t) (hD : 0 < D) :
     ∃ t₁ t' : ℝ, s < t' ∧ t' < t₁ ∧ t₁ ≤ t ∧ t - t' < D ∧ ⌊t'⌋₊ = ⌊t₁⌋₊ ∧
       Int.fract t₁ ≠ 0 := by
-  set ε := min (min (t - s) D) 1 / 3 with hε
-  have hε0 : 0 < ε := by
-    rw [hε]; exact div_pos (lt_min (lt_min (by linarith) hD) one_pos) (by norm_num)
-  have hm1 := min_le_left (min (t - s) D) 1
-  have hm2 := min_le_left (t - s) D
-  have hm3 := min_le_right (t - s) D
-  have hε1 : 3 * ε ≤ t - s := by rw [hε]; linarith
-  have hε2 : 3 * ε ≤ D := by rw [hε]; linarith
-  have hε3 : 3 * ε ≤ 1 := by rw [hε]; linarith [min_le_right (min (t - s) D) 1]
-  obtain ⟨t₁, ht₁t, ht₁ε, hfr⟩ : ∃ t₁, t₁ ≤ t ∧ t - ε ≤ t₁ ∧ Int.fract t₁ ≠ 0 := by
-    by_cases h0 : Int.fract t = 0
-    · refine ⟨t - ε, by linarith, le_rfl, ?_⟩
-      have ht : t = (⌊t⌋ : ℝ) := by linarith [Int.self_sub_floor t]
-      have hf : Int.fract (t - ε) = 1 - ε := by
-        rw [Int.fract_eq_iff]
-        refine ⟨by linarith, by linarith, ⌊t⌋ - 1, ?_⟩
-        push_cast
-        linarith
-      rw [hf]
-      linarith
-    · exact ⟨t, le_rfl, by linarith, h0⟩
-  have ht₁0 : 0 ≤ t₁ := by linarith
-  set δ := min ε (Int.fract t₁ / 2) with hδ
-  have hfr0 : 0 < Int.fract t₁ := lt_of_le_of_ne (Int.fract_nonneg _) (Ne.symm hfr)
-  have hδ0 : 0 < δ := lt_min hε0 (by positivity)
-  have hδε : δ ≤ ε := min_le_left _ _
-  have hδf : δ < Int.fract t₁ := (min_le_right _ _).trans_lt (by linarith)
-  have hk : (⌊t₁⌋₊ : ℝ) = t₁ - Int.fract t₁ := by
-    rw [natCast_floor_eq_intCast_floor ht₁0, ← Int.self_sub_floor]; ring
-  refine ⟨t₁, t₁ - δ, by linarith, by linarith, ht₁t, by linarith, ?_, hfr⟩
-  rw [Nat.floor_eq_iff (by linarith)]
-  constructor <;> linarith [Int.fract_lt_one t₁]
+  -- both orders are chosen below `t` in the interval `(⌈t⌉ - 1, t)`, where the floor is constant
+  have hfl : ∀ x : ℝ, ⌈t⌉ - 1 < x → x < t → ⌊x⌋ = ⌈t⌉ - 1 := fun x h₁ h₂ ↦
+    Int.floor_eq_iff.2 ⟨by push_cast; exact h₁.le, by push_cast; linarith [Int.le_ceil t]⟩
+  obtain ⟨t', ht', ht't⟩ := exists_between (a₁ := max (max s (t - D)) (⌈t⌉ - 1)) (a₂ := t)
+    (max_lt (max_lt hst (by linarith)) (by linarith [Int.ceil_lt_add_one t]))
+  obtain ⟨⟨hst', hDt'⟩, hct'⟩ := (max_lt_iff.1 ht').imp_left max_lt_iff.1
+  obtain ⟨t₁, ht't₁, ht₁t⟩ := exists_between ht't
+  refine ⟨t₁, t', hst', ht't₁, ht₁t.le, by linarith, ?_, ?_⟩
+  · rw [← Int.floor_toNat, ← Int.floor_toNat, hfl t' hct' ht't, hfl t₁ (hct'.trans ht't₁) ht₁t]
+  · rw [← Int.self_sub_floor, hfl t₁ (hct'.trans ht't₁) ht₁t]
+    push_cast
+    linarith
 
 section Compact
 
@@ -161,13 +126,9 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq [FiniteDimensional �
   have hΩ : μ Ω ≠ ⊤ := hb.measure_lt_top.ne
   obtain ⟨φ, a, hφ, ha⟩ := exists_subseq_tendsto_inclusion_toWkpSpace_of_hasLipschitzBoundary
     hp hfr hL hb hfl.le u hC
-  have ht₁ : 0 ≤ t₁ := ht'.trans hlt.le
   have hσ' : Int.fract t' < Int.fract t₁ := by
-    have e1 : Int.fract t' = t' - ⌊t'⌋₊ := by
-      rw [natCast_floor_eq_intCast_floor ht', Int.self_sub_floor]
-    have e2 : Int.fract t₁ = t₁ - ⌊t₁⌋₊ := by
-      rw [natCast_floor_eq_intCast_floor ht₁, Int.self_sub_floor]
-    rw [e1, e2, hfl]
+    rw [← Int.self_sub_floor, ← Int.self_sub_floor, ← natCast_floor_eq_intCast_floor ht',
+      ← natCast_floor_eq_intCast_floor (ht'.trans hlt.le), hfl]
     linarith
   set v : ℕ → WkpSpace μ Ω p ⌊t'⌋₊ F :=
     fun k ↦ WkpSpace.inclusion ℝ μ Ω p F hfl.le (u (φ k)).toWkpSpace
@@ -177,20 +138,15 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq [FiniteDimensional �
         fun x ↦ FrobeniusMultilinear.toFrobenius
           (weakIteratedFDeriv μ Ω ⌊t'⌋₊ (u (φ k) : E → F) x) :=
       WkpSpace.coeFn_derivLp _ _ _
-    rw [fracDiffENorm_congr_ae e]
-    have e' : fracDiffENorm μ Ω p (Int.fract t₁) (fun x ↦ FrobeniusMultilinear.toFrobenius
-        (weakIteratedFDeriv μ Ω ⌊t'⌋₊ (u (φ k) : E → F) x)) =
-        homogeneousWspENorm μ Ω p t₁ (u (φ k)) := by
-      rw [homogeneousWspENorm_of_fract_ne_zero hfr
-        ⟨_, (u (φ k)).memWsp.1.hasWeakFTaylorSeriesUpTo⟩, hfl]
-    rw [e']
+    have e' := homogeneousWspENorm_of_fract_ne_zero (p := p) hfr
+      ⟨_, (u (φ k)).memWsp.1.hasWeakFTaylorSeriesUpTo⟩
+    rw [← hfl] at e'
+    rw [fracDiffENorm_congr_ae e, ← e']
     refine (homogeneousWspENorm_le_enorm hfr _).trans ?_
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hC _)
+    simpa using ENNReal.ofReal_le_ofReal (hC _)
   obtain ⟨hu', hv, hconv⟩ := WkpSpace.exists_tendsto_ofWkpSpace (s := t') hp hΩ hσ' ha
     ENNReal.ofReal_ne_top hbd
   refine ⟨φ, _, hφ, hconv.congr fun k ↦ ext (Lp.ext ?_)⟩
-  rw [toLp_ofWkpSpace]
   exact (coeFn_inclusionOfMemWsp h (u (φ k))).symm
 
 variable [Nontrivial E] [FiniteDimensional ℝ F]
@@ -207,7 +163,7 @@ theorem isCompactOperator_inclusionOfMemWsp_of_hasLipschitzBoundary (hp : p ≠ 
     IsCompactOperator (inclusionOfMemWsp μ Ω F h) := by
   have hp1 : 1 ≤ p := Fact.out
   have hq1 : 1 ≤ q := Fact.out
-  obtain ⟨t₁, t', hst', ht't₁, ht₁t, hD, hfl, hfr⟩ := exists_intermediate_orders hs hst
+  obtain ⟨t₁, t', hst', ht't₁, ht₁t, hD, hfl, hfr⟩ := exists_intermediate_orders hst
     (D := (t - n * p.toReal⁻¹) - (s - n * q.toReal⁻¹)) (by linarith)
   have h₁ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω p t₁ f := fun f hf ↦ by
     rcases ht₁t.eq_or_lt with rfl | hlt
@@ -224,7 +180,6 @@ theorem isCompactOperator_inclusionOfMemWsp_of_hasLipschitzBoundary (hp : p ≠ 
     (by linarith) hfl ht't₁ hfr h₂ (fun k ↦ A (u k)) (C := ‖A‖ * 1) fun k ↦
       A.le_opNorm_of_le (hu k)
   refine ⟨φ, B w, hφ, ((B.continuous.tendsto w).comp hw).congr fun k ↦ ext (Lp.ext ?_)⟩
-  simp only [Function.comp_apply]
   filter_upwards [coeFn_inclusionOfMemWsp h₃ (inclusionOfMemWsp μ Ω F h₂ (A (u (φ k)))),
     coeFn_inclusionOfMemWsp h₂ (A (u (φ k))), coeFn_inclusionOfMemWsp h₁ (u (φ k)),
     coeFn_inclusionOfMemWsp h (u (φ k))] with x e₁ e₂ e₃ e₄
@@ -283,10 +238,7 @@ theorem tendsto_inclusionOfMemWsp_of_tendsto_toLp (hp : p ≠ ⊤)
   obtain ⟨φ₀, w, hw, -⟩ := key id tendsto_id
   refine ⟨w, hw, tendsto_of_subseq_tendsto fun ψ hψ ↦ ?_⟩
   obtain ⟨φ, w', hw', hlim⟩ := key ψ hψ
-  refine ⟨φ, ?_⟩
-  have : w' = w := ext (Lp.ext (hw'.trans hw.symm))
-  rw [← this]
-  exact hlim
+  exact ⟨φ, (ext (Lp.ext (hw'.trans hw.symm)) : w' = w) ▸ hlim⟩
 
 /-- **`H^{2+ε}(Ω) ⋐ W^{s,q}(Ω)`** on bounded Lipschitz domains: for `0 ≤ s < 2 + ε`,
 `1 ≤ q ≤ ∞` and `s - n/q < 2 + ε - n/2` there is a compact operator
@@ -298,7 +250,7 @@ theorem exists_isCompactOperator_two_add_of_hasLipschitzBoundary
     ∃ T : WspSpace μ Ω 2 (2 + ε) F →L[ℝ] WspSpace μ Ω q s F,
       (∀ u, (T u : E → F) =ᵐ[μ.restrict Ω] u) ∧ IsCompactOperator T :=
   exists_isCompactOperator_of_hasLipschitzBoundary ENNReal.ofNat_ne_top hL hb hs hst (by
-    rw [ENNReal.toReal_ofNat, ← div_eq_mul_inv]; exact hsob)
+    exact hsob)
 
 end WspSpace
 

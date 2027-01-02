@@ -61,10 +61,8 @@ def divergence : Lp E p (μ.restrict Ω) →L[ℝ] StrongDual ℝ (WkpZero μ Ω
 theorem divergence_apply (w : Lp E p (μ.restrict Ω)) (v : WkpZero μ Ω q 1 ℝ) :
     divergence μ Ω p q w v =
       -∫ x in Ω, weakFDeriv μ Ω (v : WkpSpace μ Ω q 1 ℝ) x (w x) ∂μ := by
-  have h1 : divergence μ Ω p q w v = -((ContinuousLinearMap.apply ℝ ℝ :
-      E →L[ℝ] (E →L[ℝ] ℝ) →L[ℝ] ℝ).lpPairing (μ.restrict Ω) p q w
-        (WkpSpace.fderivLpCLM μ Ω q ℝ le_rfl (v : WkpSpace μ Ω q 1 ℝ))) := rfl
-  rw [h1, ContinuousLinearMap.lpPairing_eq_integral]
+  refine (congrArg Neg.neg (ContinuousLinearMap.lpPairing_eq_integral _ w
+    (WkpSpace.fderivLpCLM μ Ω q ℝ le_rfl (v : WkpSpace μ Ω q 1 ℝ)))).trans ?_
   congr 1
   refine integral_congr_ae ?_
   filter_upwards [WkpSpace.coeFn_fderivLpCLM (μ := μ) (Ω := Ω) le_rfl
@@ -125,7 +123,7 @@ private theorem eLpNorm_smul_le [NormedSpace ℝ E]
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure]
   [Fact (1 ≤ q)] in
 /-- `L^q` on the open set `⊤` is `L^q`. -/
-private theorem memLp_of_top {f : E → ℝ} (h : MemLp f q (μ.restrict ((⊤ : Opens E) : Set E))) :
+theorem memLp_of_top {f : E → ℝ} (h : MemLp f q (μ.restrict ((⊤ : Opens E) : Set E))) :
     MemLp f q μ := by
   rwa [Opens.coe_top, Measure.restrict_univ] at h
 
@@ -189,8 +187,7 @@ theorem tendsto_integral_mul_apply (hq : q ≠ ⊤) {V : ℕ → WkpSpace μ (�
   have h1 := WkpSpace.tendsto_eLpNorm_restrict_of_weakTendsto hq hV hΛc (subset_univ _)
   have h2 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) h1 (Or.inr ENNReal.ofReal_ne_top)
   rw [mul_zero] at h2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ zero_le)
-    fun k ↦ ?_
+  refine tendsto_nhds_bot_mono' h2 fun k ↦ ?_
   refine le_trans (le_of_eq ?_) (eLpNorm_smul_le (q := q) (Ω := Ω) hΛ.aestronglyMeasurable hC
     (subset_tsupport Λ) hΛΩ ((aestronglyMeasurable_top (V k)).sub (aestronglyMeasurable_top V₀)))
   congr 1

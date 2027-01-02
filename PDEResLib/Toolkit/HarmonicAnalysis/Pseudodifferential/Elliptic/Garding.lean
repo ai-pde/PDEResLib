@@ -78,9 +78,7 @@ private theorem IsSymbol.exists_add_smoothing (ha : IsSymbol 1 0 m a) {c R : ℝ
     ∃ k : E × E → F →L[ℂ] F, IsSmoothingSymbol k ∧
       ∀ z u, c * bracket z.2 ^ m * ‖u‖ ^ 2 ≤ (⟪(a z + k z) u, u⟫_ℂ).re := by
   obtain ⟨K, hK0, hK⟩ := ha.norm_le
-  let ε : ℝ := (max R 1)⁻¹
-  have hR : 0 < max R 1 := zero_lt_one.trans_le (le_max_right _ _)
-  have hε : 0 < ε := inv_pos.2 hR
+  obtain ⟨ε, hε, h0⟩ := exists_highFreqCutoff_eq_zero (E := E) R
   let l : ℝ := K + |c|
   have hl : 0 ≤ l := add_nonneg hK0 (abs_nonneg c)
   let k : E × E → F →L[ℂ] F := fun z ↦
@@ -102,19 +100,14 @@ private theorem IsSymbol.exists_add_smoothing (ha : IsSymbol 1 0 m a) {c R : ℝ
     have h2 : 0 ≤ 1 - highFreqCutoff ε z.2 := sub_nonneg.2 (highFreqCutoff_le_one _ _)
     have h3 : 0 ≤ l * (1 - highFreqCutoff ε z.2) * bracket z.2 ^ m * ‖u‖ ^ 2 := by positivity
     linarith
-  · rw [highFreqCutoff_eq_zero, sub_zero, mul_one]
-    · have h1 : |(⟪a z u, u⟫_ℂ).re| ≤ K * bracket z.2 ^ m * ‖u‖ ^ 2 := by
-        refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
-        rw [sq, ← mul_assoc]
-        exact mul_le_mul_of_nonneg_right ((a z).le_of_opNorm_le (hK z) u) (norm_nonneg u)
-      have h2 : c * (bracket z.2 ^ m * ‖u‖ ^ 2) ≤ |c| * (bracket z.2 ^ m * ‖u‖ ^ 2) :=
-        mul_le_mul_of_nonneg_right (le_abs_self c) (by positivity)
-      have h3 := neg_le_of_abs_le h1
-      have h4 : l * bracket z.2 ^ m * ‖u‖ ^ 2 = K * bracket z.2 ^ m * ‖u‖ ^ 2
-          + |c| * (bracket z.2 ^ m * ‖u‖ ^ 2) := by simp only [l]; ring
-      linarith
-    · rw [norm_smul, Real.norm_of_nonneg hε.le, inv_mul_le_iff₀ hR, mul_one]
-      exact hz.le.trans (le_max_left _ _)
+  · rw [h0 _ hz.le, sub_zero, mul_one]
+    have h1 : |(⟪a z u, u⟫_ℂ).re| ≤ K * bracket z.2 ^ m * ‖u‖ ^ 2 := by
+      refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
+      rw [sq, ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right ((a z).le_of_opNorm_le (hK z) u) (norm_nonneg u)
+    have h2 : c * (bracket z.2 ^ m * ‖u‖ ^ 2) ≤ |c| * (bracket z.2 ^ m * ‖u‖ ^ 2) :=
+      mul_le_mul_of_nonneg_right (le_abs_self c) (by positivity)
+    linarith [neg_le_of_abs_le h1]
 
 omit [FiniteDimensional ℝ E] in
 /-- If `Re a ≥ c ⟨ξ⟩^m` everywhere and `d < c`, then `a + a* − 2 d ⟨ξ⟩^m = 2 b* b` for a symbol
@@ -124,6 +117,8 @@ private theorem IsSymbol.exists_adjoint_comp_self (ha : IsSymbol 1 0 m a) {c d :
     ∃ b : E × E → F →L[ℂ] F, IsSymbol 1 0 (m / 2) b ∧ ∀ z,
       (2 : ℝ) • (ContinuousLinearMap.adjoint (b z) ∘L b z)
         = a z + ContinuousLinearMap.adjoint (a z) - (2 * d) • weightSymbol F m z := by
+  have hinv (z : E × E) : bracket z.2 ^ (-m) * bracket z.2 ^ m = 1 := by
+    rw [← Real.rpow_add (bracket_pos _), neg_add_cancel, Real.rpow_zero]
   let H : E × E → F →L[ℂ] F := fun z ↦ a z + ContinuousLinearMap.adjoint (a z)
   have hH : IsSymbol 1 0 m H := ha.add ha.adjoint
   let T : E × E → F →L[ℂ] F := fun z ↦ (2⁻¹ : ℝ) • (bracket z.2 ^ (-m) • H z) - d • 1
@@ -146,11 +141,7 @@ private theorem IsSymbol.exists_adjoint_comp_self (ha : IsSymbol 1 0 m a) {c d :
     rw [h2, inner_sub_left, inner_smul_left, inner_smul_left, Complex.conj_ofReal,
       Complex.conj_ofReal, Complex.sub_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, h1, h3]
     have h4 := mul_le_mul_of_nonneg_left (h z u) (bracket_rpow_nonneg z.2 (-m))
-    have h5 : bracket z.2 ^ (-m) * bracket z.2 ^ m = 1 := by
-      rw [← Real.rpow_add (bracket_pos _), neg_add_cancel, Real.rpow_zero]
-    have h6 : bracket z.2 ^ (-m) * (c * bracket z.2 ^ m * ‖u‖ ^ 2) = c * ‖u‖ ^ 2 := by
-      linear_combination c * ‖u‖ ^ 2 * h5
-    linarith
+    linear_combination h4 - c * ‖u‖ ^ 2 * hinv z
   obtain ⟨b, hb, hbs, hbT⟩ := hT.exists_sqrt hsa (sub_pos.2 hd) hpos
   refine ⟨fun z ↦ bracket z.2 ^ (m / 2) • b z, ?_, fun z ↦ ?_⟩
   · simpa using (isSymbol_bracket_rpow (m / 2)).bilinear (ContinuousLinearMap.lsmul ℝ ℝ) hb
@@ -162,13 +153,11 @@ private theorem IsSymbol.exists_adjoint_comp_self (ha : IsSymbol 1 0 m a) {c d :
       refine (smul_mul_smul_comm _ (b z) _ (b z)).trans ?_
       rw [← Real.rpow_add (bracket_pos _), add_halves]
       rfl
-    have h5 : bracket z.2 ^ m * bracket z.2 ^ (-m) = 1 := by
-      rw [← Real.rpow_add (bracket_pos _), add_neg_cancel, Real.rpow_zero]
     rw [h1, h2, weightSymbol_eq]
     simp only [T, smul_sub, smul_smul]
     congr 1
     · rw [show 2 * (bracket z.2 ^ m * (2⁻¹ * bracket z.2 ^ (-m))) = (1 : ℝ) by
-        linear_combination h5, one_smul]
+        linear_combination hinv z, one_smul]
     · congr 1
       ring
 
@@ -353,12 +342,9 @@ theorem IsSymbol.exists_garding_schwartz (ha : IsSymbol 1 0 m a) {c c' R s : ℝ
   have h3 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 hC0) hX
   have h4 := mul_le_mul_of_nonneg_right hCε (sq_nonneg X)
   have h5 : C * D * Y * X ≤ η * X ^ 2 + (C * D) ^ 2 / (4 * η) * Y ^ 2 := by
-    have h6 : 0 ≤ (2 * η * X - C * D * Y) ^ 2 / (4 * η) := by positivity
-    have h7 : (2 * η * X - C * D * Y) ^ 2 / (4 * η)
-        = η * X ^ 2 - C * D * Y * X + (C * D) ^ 2 / (4 * η) * Y ^ 2 := by
-      field_simp
-      ring
-    linarith
+    rw [← sub_nonneg, show η * X ^ 2 + (C * D) ^ 2 / (4 * η) * Y ^ 2 - C * D * Y * X
+      = (2 * η * X - C * D * Y) ^ 2 / (4 * η) by field_simp; ring]
+    positivity
   have h8 : d = c' + 2 * η := by simp only [η]; ring
   rw [h8] at h2
   linarith

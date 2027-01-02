@@ -33,7 +33,7 @@ noncomputable section
 namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
+  [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {ψ : E → ℝ} {M : ℝ}
 
@@ -45,34 +45,30 @@ See `WkpSpace.smulCLM` for the continuous linear map. -/
 def smulₗ (hψ : ContDiffOn ℝ k ψ Ω) (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) :
     WkpSpace μ Ω p k F →ₗ[ℝ] WkpSpace μ Ω p k F where
   toFun u := ofMemWkp (u.memWkp.contDiffOn_smul hψ hM)
-  map_add' u v := by
-    refine ext (Lp.ext ?_)
-    filter_upwards [coeFn_ofMemWkp ((u + v).memWkp.contDiffOn_smul hψ hM),
-      coeFn_ofMemWkp (u.memWkp.contDiffOn_smul hψ hM),
-      coeFn_ofMemWkp (v.memWkp.contDiffOn_smul hψ hM),
-      Lp.coeFn_add (ofMemWkp (u.memWkp.contDiffOn_smul hψ hM)).toLp
-        (ofMemWkp (v.memWkp.contDiffOn_smul hψ hM)).toLp,
-      Lp.coeFn_add u.toLp v.toLp] with x h1 h2 h3 h4 h5
-    rw [h1]
-    refine Eq.trans ?_ h4.symm
-    rw [Pi.add_apply, h2, h3, ← smul_add]
-    congr 1
-  map_smul' c u := by
-    refine ext (Lp.ext ?_)
-    filter_upwards [coeFn_ofMemWkp ((c • u).memWkp.contDiffOn_smul hψ hM),
-      coeFn_ofMemWkp (u.memWkp.contDiffOn_smul hψ hM),
-      Lp.coeFn_smul c (ofMemWkp (u.memWkp.contDiffOn_smul hψ hM)).toLp,
-      Lp.coeFn_smul c u.toLp] with x h1 h2 h3 h4
-    rw [h1]
-    refine Eq.trans ?_ h3.symm
-    rw [Pi.smul_apply, h2, smul_comm]
-    congr 1
+  map_add' u v := ofMemWkp_eq_add _ _ _ ((Lp.coeFn_add u.toLp v.toLp).mono fun x hx ↦
+    (congrArg (ψ x • ·) hx).trans (smul_add _ _ _))
+  map_smul' c u := ofMemWkp_eq_smul _ _ ((Lp.coeFn_smul c u.toLp).mono fun x hx ↦
+    (congrArg (ψ x • ·) hx).trans (smul_comm _ _ _))
 
 /-- `smulₗ` is multiplication by `ψ`, a.e. on `Ω`. -/
 theorem coeFn_smulₗ (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WkpSpace μ Ω p k F) :
     (smulₗ μ Ω p k F hψ hM u : E → F) =ᵐ[μ.restrict Ω] fun x ↦ ψ x • u x :=
   coeFn_ofMemWkp (u.memWkp.contDiffOn_smul hψ hM)
+
+omit [BorelSpace E] [CompleteSpace F] in
+/-- The `Lᵖ` norm of a multilinear map `D` of order `j`, measured pointwise in the norm of
+`FrobeniusMultilinear E F j`, if `‖D‖_{Lᵖ(ν)} ≤ M Σ_{s ⊆ {1, …, j}} A` for the operator norm. -/
+theorem norm_le_mul_of_eLpNorm_le_sum {G : Type*} [NormedAddCommGroup G] {ν : Measure E} {j : ℕ}
+    {D : E → E [×j]→L[ℝ] F} (hD : MemLp D p ν) {g : Lp (FrobeniusMultilinear E F j) p ν}
+    (hg : g =ᵐ[ν] fun x ↦ FrobeniusMultilinear.toFrobenius (D x)) {u : G}
+    (h : eLpNorm D p ν ≤ ENNReal.ofReal M * ∑ _s : Finset (Fin j), ‖u‖ₑ) :
+    ‖g‖ ≤ 2 ^ j * √((finrank ℝ E : ℝ) ^ j) * max M 0 * ‖u‖ := by
+  rw [Finset.sum_const, nsmul_eq_mul] at h
+  refine (norm_le_sqrt_finrank_pow_mul_of_ae_eq hD hg).trans ((mul_le_mul_of_nonneg_left
+    (ENNReal.toReal_mono (by finiteness) h) (Real.sqrt_nonneg _)).trans_eq ?_)
+  simp [ENNReal.toReal_ofReal']
+  ring
 
 variable [Fact (1 ≤ p)]
 
@@ -83,41 +79,13 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
     (hj : j ≤ k) :
     ‖derivLp j hj (smulₗ μ Ω p k F hψ hM u)‖ ≤
       2 ^ j * √((finrank ℝ E : ℝ) ^ j) * max M 0 * ‖u‖ := by
-  have hp : 1 ≤ p := Fact.out
-  set w := smulₗ μ Ω p k F hψ hM u
-  have hw : weakIteratedFDeriv μ Ω j w =ᵐ[μ.restrict Ω]
-      weakIteratedFDeriv μ Ω j (fun x ↦ ψ x • u x) :=
-    weakIteratedFDeriv_congr_ae (coeFn_smulₗ hψ hM u)
-  -- the operator norms of the weak differentials of `u` are bounded by `‖u‖`
-  have hu : ∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤
-      ENNReal.ofReal ‖u‖ := fun i hi ↦ by
-    refine (eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable
-      (fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _)).trans ?_
-    rw [← enorm_derivLp i hi, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (norm_derivLp_le i hi u)
-  have h1 : ‖derivLp j hj w‖ₑ ≤ ENNReal.ofReal (√((finrank ℝ E : ℝ) ^ j)) *
-      (ENNReal.ofReal M * ∑ _s : Finset (Fin j), ENNReal.ofReal ‖u‖) := by
-    rw [enorm_derivLp]
-    have hm := FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-      (w.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x ↦
-      FrobeniusMultilinear.norm_toFrobenius_le _) p).trans ?_
-    rw [eLpNorm_congr_ae hw]
-    gcongr
-    refine (u.memWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj).trans ?_
-    gcongr with s
-    exact hu _ (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj)
-  have h2 : ‖derivLp j hj w‖ = (‖derivLp j hj w‖ₑ).toReal := by
-    rw [← ofReal_norm, ENNReal.toReal_ofReal (norm_nonneg _)]
-  rw [h2]
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.sum_lt_top.2 fun _ _ ↦ ENNReal.ofReal_lt_top).ne)) h1).trans_eq ?_
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
-    nsmul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _),
-    ENNReal.toReal_ofReal (norm_nonneg _), ENNReal.toReal_ofReal', ENNReal.toReal_natCast]
-  push_cast
-  ring
+  refine norm_le_mul_of_eLpNorm_le_sum ((smulₗ μ Ω p k F hψ hM u).memWkp.memLp_weakIteratedFDeriv
+    hj) (coeFn_derivLp j hj _) ?_
+  rw [eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (coeFn_smulₗ hψ hM u))]
+  refine (u.memWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le Fact.out hψ hM hj).trans ?_
+  gcongr with s
+  exact u.eLpNorm_weakIteratedFDeriv_le_enorm
+    (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj)
 
 /-- **The norm of a smooth multiplier**: `‖ψ • u‖_{W^{k,p}} ≤ C(k, n) max(M, 0) ‖u‖_{W^{k,p}}`,
 `C(k, n) = Σ_{j ≤ k} 2^j √(n^j)`, `n = dim E`. -/
@@ -125,10 +93,8 @@ private theorem norm_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WkpSpace μ Ω p k F) :
     ‖smulₗ μ Ω p k F hψ hM u‖ ≤
       (∑ j ∈ Finset.range (k + 1), 2 ^ j * √((finrank ℝ E : ℝ) ^ j)) * max M 0 * ‖u‖ := by
-  rw [norm_def]
   refine (PiLp.norm_le_sum_norm _).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
-  simp only [toPiLp_apply]
   exact Finset.sum_le_sum fun j _ ↦ norm_derivLp_smulₗ_le hψ hM u (Nat.lt_succ_iff.1 j.isLt)
 
 variable (μ Ω p k F) in

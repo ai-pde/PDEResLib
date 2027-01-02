@@ -73,7 +73,6 @@ theorem robinForm_smul_right (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ :
 theorem abs_robinForm_le (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) :
     |robinForm T κ u v| ≤ ((Module.finrank ℝ E : ℝ) + |κ| * ‖T‖ ^ 2) * ‖u‖ * ‖v‖ := by
-  unfold robinForm
   calc |dirichletForm u v + κ * ⟪T u, T v⟫_ℝ|
       ≤ |dirichletForm u v| + |κ| * |⟪T u, T v⟫_ℝ| := by
         rw [← abs_mul]; exact abs_add_le _ _
@@ -94,10 +93,7 @@ noncomputable def robinBilin (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ :
       map_add' := fun u u' ↦ LinearMap.ext fun v ↦ robinForm_add_left T κ u u' v
       map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [robinForm_smul_left] }
     ((Module.finrank ℝ E : ℝ) + |κ| * ‖T‖ ^ 2)
-    (fun u v ↦ by
-      change ‖robinForm T κ u v‖ ≤ _
-      rw [Real.norm_eq_abs]
-      exact abs_robinForm_le T κ u v)
+    (fun u v ↦ by simpa using abs_robinForm_le T κ u v)
 
 /-- `robinBilin T κ u v` equals `robinForm T κ u v`. -/
 @[simp] theorem robinBilin_apply (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ)
@@ -116,22 +112,19 @@ theorem robinBilin_isCoercive (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) {κ 
   refine ⟨min 1 κ / C, div_pos (lt_min one_pos hκ) hC, fun v ↦ ?_⟩
   refine le_of_le_of_eq ?_ (robinBilin_apply T κ v v).symm
   rw [robinForm, dirichletForm_self, real_inner_self_eq_norm_sq]
-  have hDE := dirichletEnergy_nonneg v
-  have hTsq : (0 : ℝ) ≤ ‖T v‖ ^ 2 := sq_nonneg _
   -- min 1 κ * (dirichletEnergy v + ‖T v‖²) ≤ dirichletEnergy v + κ * ‖T v‖²
   have hmin : min 1 κ * (dirichletEnergy v + ‖T v‖ ^ 2) ≤
       dirichletEnergy v + κ * ‖T v‖ ^ 2 := by
     have h1 : min 1 κ * dirichletEnergy v ≤ 1 * dirichletEnergy v :=
-      mul_le_mul_of_nonneg_right (min_le_left _ _) hDE
+      mul_le_mul_of_nonneg_right (min_le_left _ _) (dirichletEnergy_nonneg v)
     have h2 : min 1 κ * ‖T v‖ ^ 2 ≤ κ * ‖T v‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right (min_le_right _ _) hTsq
+      mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)
     linarith
   -- ‖v‖² ≤ C * (dirichletEnergy v + ‖T v‖²) by BoundaryPoincare
-  have hPv := hP v
   calc min 1 κ / C * ‖v‖ * ‖v‖
       = min 1 κ / C * ‖v‖ ^ 2 := by ring
     _ ≤ min 1 κ / C * (C * (dirichletEnergy v + ‖T v‖ ^ 2)) :=
-        mul_le_mul_of_nonneg_left hPv (div_nonneg (le_min zero_le_one hκ.le) hC.le)
+        mul_le_mul_of_nonneg_left (hP v) (div_nonneg (le_min zero_le_one hκ.le) hC.le)
     _ = min 1 κ * (dirichletEnergy v + ‖T v‖ ^ 2) := by field_simp
     _ ≤ dirichletEnergy v + κ * ‖T v‖ ^ 2 := hmin
 

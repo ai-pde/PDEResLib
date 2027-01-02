@@ -108,35 +108,27 @@ theorem exists_inverse_one_sub (hr : IsSymbol 1 0 (-1) r) :
     obtain ⟨k', hk', hkk'⟩ := h N
     rw [hk.eq_of_pseudodiffOp_eq hk' hkk']
     exact hk'.mono (by linarith)
+  have hop {a b c : E × E → F →L[ℂ] F} (ha : IsSymbol 1 0 0 a) (hb : IsSymbol 1 0 0 b)
+      (hc : IsSymbol 1 0 0 c) : pseudodiffOp (fun z ↦ symbolComp a b z - c z)
+        = pseudodiffOp a * pseudodiffOp b - pseudodiffOp c := by
+    have h := ha.symbolComp hb
+    rw [add_zero] at h
+    rw [pseudodiffOp_sub h hc, ← pseudodiffOp_comp ha hb]
+    rfl
+  have he0 (N : ℕ) : IsSymbol 1 0 0 (e N) := (he N).mono (by simp)
   refine ⟨s, hs0, hsm ?_ fun N ↦ ⟨fun z ↦ symbolComp (e N) q z - symbolPow r N z, ?_, ?_⟩,
     hsm ?_ fun N ↦ ⟨fun z ↦ symbolComp q (e N) z - symbolPow r N z, ?_, ?_⟩⟩
   · simpa using (hs0.symbolComp hq).sub (by simpa using hI)
-  · have h1 := (he N).symbolComp hq
-    rw [add_zero] at h1
-    exact h1.sub (hr.symbolPow N)
-  · have h1 := (hs0.symbolComp hq)
-    have h2 := (he N).symbolComp hq
-    rw [add_zero] at h1 h2
-    refine (pseudodiffOp_sub h1 hI).trans (Eq.trans ?_ (pseudodiffOp_sub h2 (hr.symbolPow N)).symm)
-    rw [← pseudodiffOp_comp hs0 hq, ← pseudodiffOp_comp (he N) hq, hOpq, hOps N, pseudodiffOp_id,
-      pseudodiffOp_symbolPow hr]
-    change (pseudodiffOp (e N) + ∑ j ∈ Finset.range N, A ^ j) * (1 - A) - 1
-      = pseudodiffOp (e N) * (1 - A) - A ^ N
-    rw [add_mul, geom_sum_mul_neg]
+  · simpa using ((he N).symbolComp hq).sub (by simpa using hr.symbolPow N)
+  · refine (hop hs0 hq hI).trans (Eq.trans ?_ (hop (he0 N) hq (hpow0 N)).symm)
+    rw [hOpq, hOps N, pseudodiffOp_id, pseudodiffOp_symbolPow hr, add_mul, geom_sum_mul_neg]
+    change _ + (1 - A ^ N) - 1 = _ - A ^ N
     abel
   · simpa using (hq.symbolComp hs0).sub (by simpa using hI)
-  · have h1 := hq.symbolComp (he N)
-    rw [zero_add] at h1
-    exact h1.sub (hr.symbolPow N)
-  · have h1 := (hq.symbolComp hs0)
-    have h2 := hq.symbolComp (he N)
-    rw [zero_add] at h1 h2
-    refine (pseudodiffOp_sub h1 hI).trans (Eq.trans ?_ (pseudodiffOp_sub h2 (hr.symbolPow N)).symm)
-    rw [← pseudodiffOp_comp hq hs0, ← pseudodiffOp_comp hq (he N), hOpq, hOps N, pseudodiffOp_id,
-      pseudodiffOp_symbolPow hr]
-    change (1 - A) * (pseudodiffOp (e N) + ∑ j ∈ Finset.range N, A ^ j) - 1
-      = (1 - A) * pseudodiffOp (e N) - A ^ N
-    rw [mul_add, mul_neg_geom_sum]
+  · simpa using (hq.symbolComp (he N)).sub (by simpa using hr.symbolPow N)
+  · refine (hop hq hs0 hI).trans (Eq.trans ?_ (hop hq (he0 N) (hpow0 N)).symm)
+    rw [hOpq, hOps N, pseudodiffOp_id, pseudodiffOp_symbolPow hr, mul_add, mul_neg_geom_sum]
+    change _ + (1 - A ^ N) - 1 = _ - A ^ N
     abel
 
 end Neumann
@@ -211,31 +203,23 @@ theorem IsElliptic.exists_parametrix (h : IsElliptic m a) (ha : IsSymbol 1 0 m a
   have hab' : IsSmoothingSymbol fun z ↦ symbolComp a b' z - ContinuousLinearMap.id ℂ G := by
     rw [← symbolComp_assoc ha hb₀ hs]
     exact hs1
-  -- The left and the right parametrix differ by a smoothing symbol.
-  have hdiff : IsSmoothingSymbol fun z ↦ b z - b' z := by
-    have h1 := (hba.symbolComp_right hb')
-    have h2 := IsSmoothingSymbol.symbolComp_left hb hab'
-    suffices h : (fun z ↦ b z - b' z) = fun z ↦
-        symbolComp (fun z ↦ symbolComp b a z - ContinuousLinearMap.id ℂ F) b' z
-          - symbolComp b (fun z ↦ symbolComp a b' z - ContinuousLinearMap.id ℂ G) z from
-      h ▸ fun t ↦ (h1 t).sub (h2 t)
-    refine (hb.sub hb').eq_of_pseudodiffOp_eq ((h1 0).sub (h2 0)) ?_
-    rw [pseudodiffOp_sub hb hb', pseudodiffOp_sub (h1 0) (h2 0), ← pseudodiffOp_comp (hba 0) hb',
-      ← pseudodiffOp_comp hb (hab' 0), pseudodiffOp_symbolComp_sub_id hb ha (neg_add_cancel m),
-      pseudodiffOp_symbolComp_sub_id ha hb' (add_neg_cancel m), ContinuousLinearMap.sub_comp,
-      ContinuousLinearMap.comp_sub, ContinuousLinearMap.id_comp, ContinuousLinearMap.comp_id,
-      ContinuousLinearMap.comp_assoc]
-    abel
-  refine ⟨b, hb, hba, ?_⟩
-  have h1 := IsSmoothingSymbol.symbolComp_left ha hdiff
-  suffices h : (fun z ↦ symbolComp a b z - ContinuousLinearMap.id ℂ G) = fun z ↦
-      symbolComp a b' z - ContinuousLinearMap.id ℂ G + symbolComp a (fun z ↦ b z - b' z) z from
-    h ▸ fun t ↦ (hab' t).add (h1 t)
+  -- The left and the right parametrix differ by the smoothing symbol
+  -- `b - b' = (b # a - 1) # b' - b # (a # b' - 1)`, and `a # b - 1 = a # b' - 1 + a # (b - b')`.
+  have h1 := hba.symbolComp_right hb'
+  have h2 := IsSmoothingSymbol.symbolComp_left hb hab'
+  have h3 : IsSmoothingSymbol _ := fun t ↦ (h1 t).sub (h2 t)
+  have h4 := IsSmoothingSymbol.symbolComp_left ha h3
   have h0 : IsSymbol 1 0 0 (symbolComp a b) := by simpa using ha.symbolComp hb
-  refine (h0.sub (isSymbol_const _)).eq_of_pseudodiffOp_eq ((hab' 0).add (h1 0)) ?_
-  rw [pseudodiffOp_add (hab' 0) (h1 0), ← pseudodiffOp_comp ha (hdiff 0), pseudodiffOp_sub hb hb',
-    pseudodiffOp_symbolComp_sub_id ha hb (add_neg_cancel m),
-    pseudodiffOp_symbolComp_sub_id ha hb' (add_neg_cancel m), ContinuousLinearMap.comp_sub]
+  refine ⟨b, hb, hba, fun t ↦ ?_⟩
+  convert (hab' t).add (h4 t) using 1
+  refine (h0.sub (isSymbol_const _)).eq_of_pseudodiffOp_eq ((hab' 0).add (h4 0)) ?_
+  rw [pseudodiffOp_add (hab' 0) (h4 0), ← pseudodiffOp_comp ha (h3 0),
+    pseudodiffOp_sub (h1 0) (h2 0), ← pseudodiffOp_comp (hba 0) hb',
+    ← pseudodiffOp_comp hb (hab' 0), pseudodiffOp_symbolComp_sub_id ha hb (add_neg_cancel m),
+    pseudodiffOp_symbolComp_sub_id ha hb' (add_neg_cancel m),
+    pseudodiffOp_symbolComp_sub_id hb ha (neg_add_cancel m)]
+  simp only [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub,
+    ContinuousLinearMap.id_comp, ContinuousLinearMap.comp_id, ContinuousLinearMap.comp_assoc]
   abel
 
 end Parametrix

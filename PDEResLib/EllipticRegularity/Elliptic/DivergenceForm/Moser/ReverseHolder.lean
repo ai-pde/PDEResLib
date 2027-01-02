@@ -1,7 +1,8 @@
 import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Class
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.Composition
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Support
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageNorms
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.RellichLq
 
 /-!
 # Reverse Hölder inequalities for powers of subsolutions
@@ -47,14 +48,6 @@ open PDEResLib
 
 variable {d : ℕ+}
 
-/-- The `L^p` norm to the power `2`, as an integral. -/
-private theorem eLpNorm_rpow_two_eq {α F : Type*} [MeasurableSpace α] {μ : Measure α}
-    [NormedAddCommGroup F] {f : α → F} (hf : AEStronglyMeasurable f μ) :
-    eLpNorm f 2 μ ^ (2 : ℝ) = ∫⁻ x, ‖f x‖ₑ ^ (2 : ℝ) ∂μ := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf,
-    ← ENNReal.rpow_mul]
-  simp
-
 /-- **Coefficients with a bounded drift**: `A` is uniformly elliptic with the constants `lam` and
 `Lam`, and `b` is measurable with `|b| ≤ B`. -/
 structure IsEllipticWithDrift (Ω : Opens (EuclideanSpace ℝ (Fin d))) (lam Lam B : ℝ)
@@ -87,78 +80,123 @@ private theorem volume_ball_eq_mul (x : EuclideanSpace ℝ (Fin d)) {R : ℝ} (h
       ENNReal.ofReal (R ^ (d : ℕ)) * volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) := by
   rw [Measure.addHaar_ball_of_pos volume x hR, finrank_euclideanSpace_fin]
 
-/-- **Sobolev's inequality for a cutoff**: `‖v‖_{L^P(B_ρ)} ≤ S |B_R|^σ (‖Dv‖ + ‖v‖ / (R − ρ))`, with
-`L²(B_R)` norms on the right side and `σ = 1/d + 1/P − 1/2`. -/
-private theorem exists_eLpNorm_ball_le (d : ℕ+) {P : ℝ≥0} (hP : 1 ≤ P)
+/-- Comparison of concentric balls: `|B_R| ≤ 2^d |B_ρ|` for `0 < R/2 ≤ ρ`. -/
+private theorem volume_ball_le_two_pow_mul (x : EuclideanSpace ℝ (Fin d)) {ρ R : ℝ} (hR : 0 < R)
+    (hρ : R / 2 ≤ ρ) :
+    volume (ball x R) ≤ ENNReal.ofReal (2 ^ (d : ℕ)) * volume (ball x ρ) := by
+  rw [volume_ball_eq_mul x hR, volume_ball_eq_mul x (by linarith : 0 < ρ), ← mul_assoc,
+    ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
+  gcongr
+  linarith
+
+/-- **Sobolev's inequality on the unit ball**, with averages. -/
+private theorem exists_sobolev_unitBall_le (d : ℕ+) {P : ℝ≥0} (hP : 1 ≤ P)
     (hPd : 1 / 2 - 1 / (d : ℝ) < 1 / (P : ℝ)) :
-    ∃ S : ℝ≥0, ∀ (x : EuclideanSpace ℝ (Fin d)) (ρ R : ℝ), 0 < ρ → ρ < R →
+    ∃ K : ℝ≥0∞, K ≠ ⊤ ∧ ∀ w : EuclideanSpace ℝ (Fin d) → ℝ,
+      MemWkp volume ⟨ball 0 1, isOpen_ball⟩ 2 1 w →
+      (⨍⁻ y in ball 0 1, ‖w y‖ₑ ^ (P : ℝ) ∂volume) ^ (2 / (P : ℝ)) ≤
+        K * ((⨍⁻ y in ball 0 1,
+            ‖weakFDeriv volume ⟨ball 0 1, isOpen_ball⟩ w y‖ₑ ^ (2 : ℝ) ∂volume) +
+          ⨍⁻ y in ball 0 1, ‖w y‖ₑ ^ (2 : ℝ) ∂volume) := by
+  have hP0 : P ≠ 0 := (one_pos.trans_le hP).ne'
+  obtain ⟨q, hPq, hq2, hqd⟩ : ∃ q : ℝ≥0, P ≤ q ∧ 2 ≤ q ∧ 1 / 2 - 1 / (d : ℝ) < 1 / (q : ℝ) := by
+    rcases le_total P 2 with h | h
+    · exact ⟨2, h, le_rfl, by simp⟩
+    · exact ⟨P, le_rfl, h, hPd⟩
+  obtain ⟨C, hC, hS⟩ := exists_eLpNorm_le_ball (μ := volume) (E := EuclideanSpace ℝ (Fin d))
+    (F := ℝ) (p := 2) (q := q) one_le_two (by exact_mod_cast hq2) ENNReal.coe_ne_top
+    (by simpa using hqd) one_pos
+  set V := volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hV
+  have hV0 : V ≠ 0 := (measure_ball_pos volume _ one_pos).ne'
+  have hVt : V ≠ ⊤ := measure_ball_lt_top.ne
+  set K := C * V ^ (1 / (P : ℝ) - 1 / (q : ℝ)) with hK
+  refine ⟨K ^ 2 * 2 * V / V ^ (2 / (P : ℝ)), by finiteness, fun w hw ↦ ?_⟩
+  have hwm : AEStronglyMeasurable w (volume.restrict (ball 0 1)) := hw.memLp.aestronglyMeasurable
+  have hDm : AEStronglyMeasurable (weakFDeriv volume ⟨ball 0 1, isOpen_ball⟩ w)
+    (volume.restrict (ball 0 1)) := (hw.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  have h1 : eLpNorm w P (volume.restrict (ball 0 1)) ≤ K * (eLpNorm (weakFDeriv volume
+      ⟨ball 0 1, isOpen_ball⟩ w) 2 (volume.restrict (ball 0 1)) +
+        eLpNorm w 2 (volume.restrict (ball 0 1))) := by
+    refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (ENNReal.coe_le_coe.2 hPq) hwm).trans ?_
+    rw [Measure.restrict_apply_univ, hK, mul_right_comm, add_comm, eLpNorm_weakFDeriv]
+    exact mul_le_mul' (hS 0 w hw) le_rfl
+  have h2 := eLpNorm_rpow_toReal_eq_lintegral (p := 2) two_ne_zero ENNReal.ofNat_ne_top hwm
+  have h3 := eLpNorm_rpow_toReal_eq_lintegral (p := 2) two_ne_zero ENNReal.ofNat_ne_top hDm
+  have h4 := eLpNorm_rpow_toReal_eq_lintegral (by exact_mod_cast hP0) ENNReal.coe_ne_top hwm
+  simp only [ENNReal.toReal_ofNat, ENNReal.coe_toReal, ENNReal.rpow_two] at h2 h3 h4
+  simp only [setLAverage_eq, ENNReal.rpow_two]
+  rw [← h2, ← h3, ← h4, ENNReal.div_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
+    mul_div_cancel₀ _ (by exact_mod_cast hP0), ENNReal.rpow_two, ← ENNReal.add_div, 
+    ← ENNReal.mul_div_right_comm, ← hV]
+  refine ENNReal.div_le_div_right ((pow_le_pow_left h1 2).trans ?_) _
+  rw [mul_pow, mul_assoc _ V, ENNReal.mul_div_cancel hV0 hVt, mul_assoc]
+  exact mul_le_mul' le_rfl ((ennreal_add_sq_le _ _).trans_eq (mul_add _ _ _).symm)
+
+/-- **Sobolev's inequality on balls**, with averages: for `1 ≤ P` and `1/2 − 1/d < 1/P` there is
+`S = S(d, P)` with `(⨍_{B_R} |v|^P)^{2/P} ≤ S (R² ⨍_{B_R} |Dv|² + ⨍_{B_R} |v|²)` for
+`v ∈ W^{1,2}(B_R)`. -/
+private theorem exists_sobolev_ball_le (d : ℕ+) {P : ℝ≥0} (hP : 1 ≤ P)
+    (hPd : 1 / 2 - 1 / (d : ℝ) < 1 / (P : ℝ)) :
+    ∃ S : ℝ, 0 < S ∧ ∀ (x : EuclideanSpace ℝ (Fin d)) (R : ℝ), 0 < R →
       ∀ v : EuclideanSpace ℝ (Fin d) → ℝ, MemWkp volume ⟨ball x R, isOpen_ball⟩ 2 1 v →
-      eLpNorm v P (volume.restrict (ball x ρ)) ≤
-        S * volume (ball x R) ^ (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2) *
-          (eLpNorm (weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v) 2 (volume.restrict (ball x R)) +
-            ENNReal.ofReal (1 / (R - ρ)) * eLpNorm v 2 (volume.restrict (ball x R))) := by
-  obtain ⟨C₀, hC₀, hcut⟩ := exists_cutoff_ball (E := EuclideanSpace ℝ (Fin d))
-  obtain ⟨S, hS⟩ := exists_eLpNorm_le_measure_rpow_mul_of_exponents
-    (volume : Measure (EuclideanSpace ℝ (Fin d))) (p := 2) (r := P) one_le_two hP (by simp)
-    (by simpa using hPd)
-  refine ⟨S * (C₀.toNNReal + 1), fun x ρ R hρ hρR v hv ↦ ?_⟩
-  obtain ⟨ζ, hζ, hζc, hζR, hζ1, hζI, hDζ⟩ := hcut x hρ.le hρR
-  set U : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x R, isOpen_ball⟩ with hU
-  have hδ : 0 < R - ρ := sub_pos.2 hρR
-  have hw0 : MemWkpZero volume U 2 1 fun x ↦ ζ x * v x :=
-    hv.memWkpZero_contDiffOn_smul one_le_two ENNReal.ofNat_ne_top
-      (hζ.of_le (by exact_mod_cast le_top)).contDiffOn hζc hζR
-  have hD := (hv.hasWeakFDeriv_weakFDeriv le_rfl).contDiffOn_smul hζ.contDiffOn
-  have hDv := (hv.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  have h1 : eLpNorm v P (volume.restrict (ball x ρ)) ≤
-      eLpNorm (fun x ↦ ζ x * v x) P (volume.restrict (ball x R)) := by
-    refine (eLpNorm_congr_ae ?_).trans_le
-      (eLpNorm_mono_measure _ (Measure.restrict_mono (ball_subset_ball hρR.le) le_rfl))
-    filter_upwards [ae_restrict_mem measurableSet_ball] with y hy
-    rw [hζ1 y hy, one_mul]
-  have h2 : eLpNorm (weakFDeriv volume U fun x ↦ ζ x * v x) 2 (volume.restrict (ball x R)) ≤
-      eLpNorm (weakFDeriv volume U v) 2 (volume.restrict (ball x R)) +
-        ENNReal.ofReal (C₀ / (R - ρ)) * eLpNorm v 2 (volume.restrict (ball x R)) := by
-    calc eLpNorm (weakFDeriv volume U fun x ↦ ζ x * v x) 2 (volume.restrict (ball x R))
-        ≤ eLpNorm (fun y ↦ ‖weakFDeriv volume U v y‖ + C₀ / (R - ρ) * ‖v y‖) 2
-            (volume.restrict (ball x R)) := by
-          refine eLpNorm_mono_ae_real
-            (hw0.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable ?_
-          filter_upwards [hD.weakFDeriv_ae_eq] with y hy
-          rw [show (fun x ↦ ζ x * v x) = fun x ↦ ζ x • v x from rfl, hy]
-          refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-          · rw [norm_smul, Real.norm_of_nonneg (hζI y).1]
-            exact mul_le_of_le_one_left (norm_nonneg _) (hζI y).2
-          · rw [ContinuousLinearMap.norm_smulRight_apply]
-            exact mul_le_mul_of_nonneg_right (hDζ y) (norm_nonneg _)
-      _ ≤ _ := by
-          have hvn : eLpNorm (fun y ↦ ‖v y‖) 2 (volume.restrict (ball x R)) =
-              eLpNorm v 2 (volume.restrict (ball x R)) :=
-            eLpNorm_norm v hv.memLp.aestronglyMeasurable
-          refine (eLpNorm_add_le (f := fun y ↦ ‖weakFDeriv volume U v y‖)
-            (g := (C₀ / (R - ρ)) • fun y ↦ ‖v y‖) one_le_two).trans
-              (add_le_add (eLpNorm_norm _ hDv).le ?_)
-          rw [eLpNorm_const_smul, hvn, Real.eNorm_eq_ofReal (by positivity : 0 ≤ C₀ / (R - ρ))]
-  have h3 := hS U measure_ball_lt_top.ne _ hw0 (ball x R)
-    ((ae_restrict_mem measurableSet_ball).mono fun y hy hy' ↦ absurd hy hy')
-  rw [← eLpNorm_weakFDeriv, finrank_euclideanSpace_fin] at h3
-  refine h1.trans (h3.trans ?_)
-  have h4 : ENNReal.ofReal (C₀ / (R - ρ)) = C₀.toNNReal * ENNReal.ofReal (1 / (R - ρ)) := by
-    rw [div_eq_mul_one_div, ENNReal.ofReal_mul hC₀]
-    rfl
-  rw [h4] at h2
-  have h5 : eLpNorm (weakFDeriv volume U fun x ↦ ζ x * v x) 2 (volume.restrict (ball x R)) ≤
-      ((C₀.toNNReal + 1 : ℝ≥0) : ℝ≥0∞) * (eLpNorm (weakFDeriv volume U v) 2
-        (volume.restrict (ball x R)) +
-          ENNReal.ofReal (1 / (R - ρ)) * eLpNorm v 2 (volume.restrict (ball x R))) := by
-    refine h2.trans ?_
-    rw [mul_add, ← mul_assoc]
-    refine add_le_add (le_mul_of_one_le_left' (by simp)) ?_
-    gcongr
-    simp
-  refine (mul_le_mul' le_rfl h5).trans_eq ?_
-  push_cast
+      (⨍⁻ y in ball x R, ‖v y‖ₑ ^ (P : ℝ) ∂volume) ^ (2 / (P : ℝ)) ≤
+        ENNReal.ofReal S * (ENNReal.ofReal (R ^ 2) *
+            (⨍⁻ y in ball x R, ‖weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v y‖ₑ ^ (2 : ℝ) ∂volume) +
+          ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume) := by
+  obtain ⟨K, hK, hS⟩ := exists_sobolev_unitBall_le d hP hPd
+  refine ⟨K.toReal + 1, by positivity, fun x R hR v hv ↦ ?_⟩
+  have hpre : (fun y ↦ x + R • y) ⁻¹' ball x R = ball 0 1 := by
+    simpa using preimage_affine_ball_zero x hR 1
+  have hsc (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
+      ⨍⁻ y in ball x R, g y ∂volume = ⨍⁻ y in ball 0 1, g (x + R • y) ∂volume := by
+    rw [← setLAverage_comp_affine volume x hR, hpre]
+  -- the rescaled function on the unit ball
+  have hle : (⟨ball 0 1, isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
+      Opens.comap ⟨(R • ·), continuous_const_smul R⟩
+        (Opens.comap ⟨(· + x), continuous_add_const x⟩ ⟨ball x R, isOpen_ball⟩) :=
+    fun y hy ↦ by simpa [add_comm] using (Set.ext_iff.1 hpre y).2 hy
+  have hw := ((hv.comp_add_right x).comp_smul hR.ne').mono_set hle
+  have hD := (((hv.hasWeakFDeriv_weakFDeriv le_rfl).comp_add_right x).comp_smul hR.ne').mono hle
+  simp only [add_comm _ x] at hw hD
+  rw [hsc, hsc, hsc]
+  refine (hS _ hw).trans (mul_le_mul' ?_ (le_of_eq ?_))
+  · rw [ENNReal.le_ofReal_iff_toReal_le hK (by positivity)]
+    linarith
+  · congr 1
+    refine (laverage_congr (hD.weakFDeriv_ae_eq.mono fun y hy ↦ ?_)).trans
+      (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top)
+    rw [hy, eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ zero_le_two, Real.eNorm_eq_ofReal hR.le,
+      ENNReal.rpow_two, ENNReal.ofReal_pow hR.le]
+
+/-- `I / |B_ρ| ≤ 2ᵈ I / |B_R|` for `R/2 ≤ ρ`. -/
+private theorem div_volume_ball_le (x : EuclideanSpace ℝ (Fin d)) {ρ R : ℝ} (hR : 0 < R)
+    (hρ : R / 2 ≤ ρ) (I : ℝ≥0∞) :
+    I / volume (ball x ρ) ≤ ENNReal.ofReal (2 ^ (d : ℕ)) * (I / volume (ball x R)) := by
+  refine ENNReal.div_le_of_le_mul ((ENNReal.div_mul_cancel (measure_ball_pos volume x hR).ne'
+    measure_ball_lt_top.ne).symm.trans_le
+      ((mul_le_mul' le_rfl (volume_ball_le_two_pow_mul x hR hρ)).trans_eq ?_))
   ring
+
+/-- **Means increase with the exponent**: `(⨍ f^q)^{1/q} ≤ (⨍ f^p)^{1/p}` for `0 < q ≤ p`. -/
+theorem laverage_rpow_le_laverage_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    [IsFiniteMeasure μ] {q p : ℝ} (hq : 0 < q) (hqp : q ≤ p) {f : α → ℝ≥0∞}
+    (hf : AEMeasurable f μ) :
+    (⨍⁻ x, f x ^ q ∂μ) ^ (1 / q) ≤ (⨍⁻ x, f x ^ p ∂μ) ^ (1 / p) := by
+  rcases eq_zero_or_neZero μ with rfl | h
+  · simp [hq]
+  · simpa [eLpNorm', laverage] using eLpNorm'_le_eLpNorm'_of_exponent_le hq hqp
+      ((μ univ)⁻¹ • μ) (hf.smul_measure _).aestronglyMeasurable
+
+/-- Averages over concentric balls with comparable radii. -/
+theorem setLAverage_ball_le (x : EuclideanSpace ℝ (Fin d)) {r R : ℝ} (hR : 0 < R)
+    (hr : R / 2 ≤ r) (hrR : r ≤ R) (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
+    ⨍⁻ y in ball x r, g y ∂volume ≤
+      ENNReal.ofReal (2 ^ (d : ℕ)) * ⨍⁻ y in ball x R, g y ∂volume := by
+  have hr0 : 0 < r := by linarith
+  refine (setLAverage_ball_le_of_subset hr0 hR (ball_subset_ball hrR) g).trans ?_
+  gcongr
+  rw [div_le_iff₀ hr0]
+  linarith
 
 /-- **Sobolev's inequality with averages** on concentric balls: for `2 ≤ P` with
 `1/2 − 1/d < 1/P` and `R/2 ≤ ρ < R`,
@@ -172,167 +210,19 @@ theorem exists_sobolev_average_le (d : ℕ+) {P : ℝ≥0} (hP : 1 ≤ P)
             (⨍⁻ y in ball x R, ‖weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v y‖ₑ ^ (2 : ℝ) ∂volume) +
           ENNReal.ofReal ((R / (R - ρ)) ^ 2) *
             ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume) := by
-  obtain ⟨S, hS⟩ := exists_eLpNorm_ball_le d hP hPd
-  have hP0 : (0 : ℝ) < P := lt_of_lt_of_le one_pos (by exact_mod_cast hP)
-  have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
-  set V₁ := volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hV₁
-  have hV₁0 : V₁ ≠ 0 := (measure_ball_pos _ _ one_pos).ne'
-  have hV₁t : V₁ ≠ ⊤ := measure_ball_lt_top.ne
-  set w := V₁.toReal with hw
-  have hw0 : 0 < w := ENNReal.toReal_pos hV₁0 hV₁t
-  have hV₁w : V₁ = ENNReal.ofReal w := (ENNReal.ofReal_toReal hV₁t).symm
-  set c : ℝ := 2 * (S + 1) ^ 2 * 2 ^ (d * (2 / (P : ℝ))) * w ^ (2 / (d : ℝ)) with hc
-  refine ⟨c, by positivity, fun x ρ R hR hRρ hρR v hv ↦ ?_⟩
-  have hρ : 0 < ρ := by linarith
-  have hδ : 0 < R - ρ := sub_pos.2 hρR
-  have hsub : ball x ρ ⊆ ball x R := ball_subset_ball hρR.le
-  have hvm : AEStronglyMeasurable v (volume.restrict (ball x R)) := hv.memLp.aestronglyMeasurable
-  have hDm : AEStronglyMeasurable (weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v)
-    (volume.restrict (ball x R)) := (hv.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  set I := ∫⁻ y in ball x ρ, ‖v y‖ₑ ^ (P : ℝ) with hI
-  set G := eLpNorm (weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v) 2 (volume.restrict (ball x R))
-    with hG
-  set H := eLpNorm v 2 (volume.restrict (ball x R)) with hH
-  have hVρ : volume (ball x ρ) = ENNReal.ofReal (ρ ^ (d : ℕ) * w) := by
-    rw [volume_ball_eq_mul x hρ, ← hV₁, hV₁w, ENNReal.ofReal_mul (by positivity)]
-  have hVR : volume (ball x R) = ENNReal.ofReal (R ^ (d : ℕ) * w) := by
-    rw [volume_ball_eq_mul x hR, ← hV₁, hV₁w, ENNReal.ofReal_mul (by positivity)]
-  have hIe : I ^ (2 / (P : ℝ)) = eLpNorm v P (volume.restrict (ball x ρ)) ^ (2 : ℝ) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hP0.ne') ENNReal.coe_ne_top
-      (hvm.mono_measure (Measure.restrict_mono hsub le_rfl)), ← ENNReal.rpow_mul,
-      ENNReal.coe_toReal]
-    congr 1
-    ring
-  have h1 : I ^ (2 / (P : ℝ)) ≤ ENNReal.ofReal ((S + 1) ^ 2 *
-      (R ^ (d : ℕ) * w) ^ (2 * (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2))) *
-        (2 * (G ^ (2 : ℝ) + ENNReal.ofReal ((1 / (R - ρ)) ^ 2) * H ^ (2 : ℝ))) := by
-    rw [hIe]
-    refine (ENNReal.rpow_le_rpow (hS x ρ R hρ hρR v hv) zero_le_two).trans ?_
-    rw [ENNReal.mul_rpow_of_nonneg _ _ zero_le_two]
-    refine mul_le_mul' ?_ ?_
-    · rw [hVR, ENNReal.ofReal_rpow_of_pos (by positivity), ← ENNReal.ofReal_coe_nnreal,
-        ← ENNReal.ofReal_mul (by positivity),
-        ENNReal.ofReal_rpow_of_nonneg (by positivity) zero_le_two]
-      refine ENNReal.ofReal_le_ofReal ?_
-      rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by positivity),
-        Real.rpow_two, mul_comm (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2) 2]
-      have : (S : ℝ) ^ 2 ≤ (S + 1) ^ 2 := by gcongr; linarith
-      gcongr
-    · refine (ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ one_le_two).trans_eq ?_
-      rw [ENNReal.mul_rpow_of_nonneg _ _ zero_le_two,
-        ENNReal.ofReal_rpow_of_nonneg (by positivity) zero_le_two, Real.rpow_two]
-      norm_num [show (2 : ℝ) - 1 = 1 by norm_num]
-      rfl
-  -- the averages
-  rw [setLAverage_eq, setLAverage_eq, setLAverage_eq, ← eLpNorm_rpow_two_eq hvm,
-    ← eLpNorm_rpow_two_eq hDm, ← hI, ← hG, ← hH, ENNReal.div_rpow_of_nonneg _ _ (by positivity)]
-  refine ENNReal.div_le_of_le_mul (h1.trans ?_)
-  have hPp : 0 ≤ 2 / (P : ℝ) := by positivity
-  have key : (S + 1 : ℝ) ^ 2 * (R ^ (d : ℕ) * w) ^ (2 * (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2)) * 2 ≤
-      c * (R ^ 2 * (1 / (R ^ (d : ℕ) * w)) * (ρ ^ (d : ℕ) * w) ^ (2 / (P : ℝ))) := by
-    have hV : 0 < R ^ (d : ℕ) * w := by positivity
-    have e1 : (R ^ (d : ℕ) * w) ^ (2 * (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2)) =
-        R ^ 2 * w ^ (2 / (d : ℝ)) * (R ^ (d : ℕ) * w) ^ (2 / (P : ℝ)) *
-          (1 / (R ^ (d : ℕ) * w)) := by
-      rw [show 2 * (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2) = 2 / (d : ℝ) + 2 / (P : ℝ) + -1 by ring,
-        Real.rpow_add hV, Real.rpow_add hV, Real.rpow_neg_one, one_div]
-      congr 2
-      rw [Real.mul_rpow (by positivity) hw0.le, ← Real.rpow_natCast R, ← Real.rpow_mul hR.le,
-        mul_div_cancel₀ _ hd.ne', Real.rpow_two]
-    have e2 : (R ^ (d : ℕ) * w) ^ (2 / (P : ℝ)) ≤
-        2 ^ (d * (2 / (P : ℝ))) * (ρ ^ (d : ℕ) * w) ^ (2 / (P : ℝ)) := by
-      rw [Real.rpow_mul two_pos.le, ← Real.mul_rpow (by positivity) (by positivity)]
-      refine Real.rpow_le_rpow hV.le ?_ hPp
-      rw [Real.rpow_natCast, ← mul_assoc, ← mul_pow]
-      gcongr
-      linarith
-    calc _ = 2 * (S + 1 : ℝ) ^ 2 * w ^ (2 / (d : ℝ)) * (R ^ 2 * (1 / (R ^ (d : ℕ) * w))) *
-          (R ^ (d : ℕ) * w) ^ (2 / (P : ℝ)) := by rw [e1]; ring
-      _ ≤ 2 * (S + 1 : ℝ) ^ 2 * w ^ (2 / (d : ℝ)) * (R ^ 2 * (1 / (R ^ (d : ℕ) * w))) *
-          (2 ^ (d * (2 / (P : ℝ))) * (ρ ^ (d : ℕ) * w) ^ (2 / (P : ℝ))) := by gcongr
-      _ = _ := by rw [hc]; ring
-  have key' : ENNReal.ofReal ((S + 1) ^ 2 *
-      (R ^ (d : ℕ) * w) ^ (2 * (1 / (d : ℝ) + 1 / (P : ℝ) - 1 / 2))) * 2 ≤
-      ENNReal.ofReal c * ENNReal.ofReal (R ^ 2) * (volume (ball x R))⁻¹ *
-        volume (ball x ρ) ^ (2 / (P : ℝ)) := by
-    have h2 : (2 : ℝ≥0∞) = ENNReal.ofReal 2 := by simp
-    rw [hVR, hVρ, ENNReal.ofReal_rpow_of_nonneg (by positivity) hPp,
-      ← ENNReal.ofReal_inv_of_pos (by positivity), h2, ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_mul (by positivity)]
-    refine ENNReal.ofReal_le_ofReal (key.trans_eq ?_)
-    rw [one_div]
-    ring
-  have e3 : ENNReal.ofReal ((R / (R - ρ)) ^ 2) =
-      ENNReal.ofReal (R ^ 2) * ENNReal.ofReal ((1 / (R - ρ)) ^ 2) := by
-    rw [← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    ring
-  rw [← mul_assoc, e3, div_eq_mul_inv (G ^ (2 : ℝ)), div_eq_mul_inv (H ^ (2 : ℝ))]
-  refine (mul_le_mul' key' le_rfl).trans_eq ?_
-  ring
-
-/-- Averages over balls, one contained in the other. -/
-theorem setLAverage_ball_le_of_subset {x z : EuclideanSpace ℝ (Fin d)} {r R : ℝ} (hr : 0 < r)
-    (hR : 0 < R) (hsub : ball z r ⊆ ball x R) (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
-    ⨍⁻ y in ball z r, g y ∂volume ≤
-      ENNReal.ofReal ((R / r) ^ (d : ℕ)) * ⨍⁻ y in ball x R, g y ∂volume := by
-  rw [setLAverage_eq, setLAverage_eq, ← mul_div_assoc]
-  refine ENNReal.div_le_of_le_mul ?_
-  have hV : volume (ball x R) = ENNReal.ofReal ((R / r) ^ (d : ℕ)) * volume (ball z r) := by
-    rw [volume_ball_eq_mul x hR, volume_ball_eq_mul z hr, ← mul_assoc,
-      ← ENNReal.ofReal_mul (by positivity), ← mul_pow, div_mul_cancel₀ _ hr.ne']
-  have hV0 : volume (ball x R) ≠ 0 := (measure_ball_pos _ _ hR).ne'
-  have hVt : volume (ball x R) ≠ ⊤ := measure_ball_lt_top.ne
-  calc ∫⁻ y in ball z r, g y ≤ ∫⁻ y in ball x R, g y := lintegral_mono_set hsub
-    _ = (∫⁻ y in ball x R, g y) / volume (ball x R) * volume (ball x R) :=
-        (ENNReal.div_mul_cancel hV0 hVt).symm
-    _ = (∫⁻ y in ball x R, g y) / volume (ball x R) *
-          (ENNReal.ofReal ((R / r) ^ (d : ℕ)) * volume (ball z r)) := by rw [← hV]
-    _ = _ := by
-        simp only [div_eq_mul_inv]
-        ring
-
-/-- Averages over concentric balls with comparable radii. -/
-theorem setLAverage_ball_le (x : EuclideanSpace ℝ (Fin d)) {r R : ℝ} (hR : 0 < R)
-    (hr : R / 2 ≤ r) (hrR : r ≤ R) (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
-    ⨍⁻ y in ball x r, g y ∂volume ≤
-      ENNReal.ofReal (2 ^ (d : ℕ)) * ⨍⁻ y in ball x R, g y ∂volume := by
-  have hr0 : 0 < r := by linarith
-  refine (setLAverage_ball_le_of_subset hr0 hR (ball_subset_ball hrR) g).trans ?_
+  obtain ⟨S, hS, hsob⟩ := exists_sobolev_ball_le d hP hPd
+  refine ⟨ENNReal.toReal (ENNReal.ofReal (2 ^ (d : ℕ)) ^ (2 / (P : ℝ))) * S + S, by positivity,
+    fun x ρ R hR hρ hρR v hv ↦ ?_⟩
+  have h1 : 1 ≤ (R / (R - ρ)) ^ 2 :=
+    one_le_pow₀ ((one_le_div (by linarith)).2 (by linarith))
+  refine (ENNReal.rpow_le_rpow (setLAverage_ball_le x hR hρ hρR.le _) (by positivity)).trans ?_
+  rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ENNReal.ofReal_rpow_of_pos (by positivity),
+    ENNReal.toReal_ofReal (by positivity)]
+  refine (mul_le_mul' le_rfl (hsob x R hR v hv)).trans ?_
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
   gcongr
-  rw [div_le_iff₀ hr0]
-  linarith
-
-/-- An energy estimate with averages. -/
-private theorem average_weakFDeriv_le {γ r R : ℝ} {x : EuclideanSpace ℝ (Fin d)}
-    {v : EuclideanSpace ℝ (Fin d) → ℝ} (hR : 0 < R) (hr : R / 2 ≤ r) (hrR : r < R)
-    (h1 : ∫⁻ y in ball x r, ‖weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v y‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (γ * (R - r) ^ (-2 : ℝ)) * ∫⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ)) :
-    ENNReal.ofReal (R ^ 2) * (⨍⁻ y in ball x r,
-      ‖weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v y‖ₑ ^ (2 : ℝ) ∂volume) ≤
-        ENNReal.ofReal (2 ^ (d : ℕ) * γ * (R / (R - r)) ^ 2) *
-          ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume := by
-  set U : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x R, isOpen_ball⟩
-  have hδ : 0 < R - r := sub_pos.2 hrR
-  have h3 : ⨍⁻ y in ball x r, ‖weakFDeriv volume U v y‖ₑ ^ (2 : ℝ) ∂volume ≤
-      ENNReal.ofReal (2 ^ (d : ℕ)) * (ENNReal.ofReal (γ *
-        (R - r) ^ (-2 : ℝ)) * ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume) := by
-    have h4 := setLAverage_ball_le x hR hr hrR.le
-      ((ball x r).indicator fun y ↦ ‖weakFDeriv volume U v y‖ₑ ^ (2 : ℝ))
-    rw [setLAverage_congr_fun (g := fun y ↦ ‖weakFDeriv volume U v y‖ₑ ^ (2 : ℝ))
-      measurableSet_ball (fun y hy ↦ indicator_of_mem hy _)] at h4
-    refine h4.trans (mul_le_mul' le_rfl ?_)
-    rw [setLAverage_eq, setLAverage_eq, ← mul_div_assoc,
-      lintegral_indicator measurableSet_ball, Measure.restrict_restrict measurableSet_ball,
-      inter_eq_left.2 (ball_subset_ball hrR.le)]
-    exact ENNReal.div_le_div_right h1 _
-  refine (mul_le_mul' le_rfl h3).trans_eq ?_
-  rw [← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_mul (by positivity)]
-  congr 2
-  rw [Real.rpow_neg hδ.le, Real.rpow_two]
-  field_simp
+  · linarith
+  · exact le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 h1)
 
 /-- **From the energy estimate to a reverse Hölder inequality**: if `v ∈ H¹(B_R)` satisfies
 `∫_{B_r} |Dv|² ≤ γ (R − r)⁻² ∫_{B_R} v²` for `r = (ρ + R) / 2`, where `R/2 ≤ ρ < R`, then
@@ -349,44 +239,36 @@ theorem exists_reverse_holder_of_energy (d : ℕ+) {P : ℝ≥0} (hP : 1 ≤ P)
       (⨍⁻ y in ball x ρ, ‖v y‖ₑ ^ (P : ℝ) ∂volume) ^ (2 / (P : ℝ)) ≤
         ENNReal.ofReal (C * (γ + 1) * (R / (R - ρ)) ^ 2) *
           ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume := by
-  obtain ⟨S, hS, hsob⟩ := exists_sobolev_average_le d hP hPd
+  obtain ⟨S, hS, hsob⟩ := exists_sobolev_ball_le d hP hPd
   refine ⟨S * (4 * 2 ^ (d : ℕ)), by positivity, fun {v γ ρ R x} hγ hv hR hρ hρR hE ↦ ?_⟩
-  set r := (ρ + R) / 2 with hr
-  have hr0 : 0 < r := by linarith
-  have hrR : r < R := by linarith
-  have hρr : ρ < r := by linarith
+  have hρ0 : 0 < ρ := by linarith
   have hδ : 0 < R - ρ := sub_pos.2 hρR
-  have hle : (⟨ball x r, isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
-    ⟨ball x R, isOpen_ball⟩ := ball_subset_ball hrR.le
-  set J := ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume
-  refine (hsob x ρ r hr0 (by linarith) hρr v (hv.mono_set hle)).trans ?_
-  have h1 : ENNReal.ofReal (r ^ 2) * (⨍⁻ y in ball x r,
-      ‖weakFDeriv volume ⟨ball x r, isOpen_ball⟩ v y‖ₑ ^ (2 : ℝ) ∂volume) ≤
+  have hle : (⟨ball x ρ, isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
+    ⟨ball x R, isOpen_ball⟩ := ball_subset_ball hρR.le
+  set J := ⨍⁻ y in ball x R, ‖v y‖ₑ ^ (2 : ℝ) ∂volume with hJ
+  have h1 : ENNReal.ofReal (ρ ^ 2) * (⨍⁻ y in ball x ρ,
+      ‖weakFDeriv volume ⟨ball x ρ, isOpen_ball⟩ v y‖ₑ ^ (2 : ℝ) ∂volume) ≤
         ENNReal.ofReal (4 * 2 ^ (d : ℕ) * γ * (R / (R - ρ)) ^ 2) * J := by
-    refine (mul_le_mul' (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ hr0.le hrR.le 2))
-      (le_of_eq ?_)).trans ((average_weakFDeriv_le hR (by linarith) hrR hE).trans_eq ?_)
-    · rw [setLAverage_eq, setLAverage_eq]
-      congr 1
-      refine lintegral_congr_ae ?_
-      filter_upwards [weakFDeriv_ae_eq_of_le hv hle] with y hy
-      rw [hy]
-    · congr 2
-      rw [show R - r = (R - ρ) / 2 by rw [hr]; ring]
-      field_simp
-      ring
-  have h2 : ENNReal.ofReal ((r / (r - ρ)) ^ 2) * (⨍⁻ y in ball x r, ‖v y‖ₑ ^ (2 : ℝ) ∂volume) ≤
+    have hD : weakFDeriv volume ⟨ball x ρ, isOpen_ball⟩ v =ᵐ[volume.restrict (ball x ρ)]
+      weakFDeriv volume ⟨ball x R, isOpen_ball⟩ v := weakFDeriv_ae_eq_of_le hv hle
+    rw [setLAverage_eq, lintegral_congr_ae (hD.mono fun y hy ↦ congrArg (‖·‖ₑ ^ (2 : ℝ)) hy)]
+    refine (mul_le_mul' (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ hρ0.le hρR.le 2))
+      ((ENNReal.div_le_div_right ((lintegral_mono_set (ball_subset_ball (by linarith))).trans hE)
+        _).trans (div_volume_ball_le x hR hρ _))).trans_eq ?_
+    rw [mul_div_assoc, ← setLAverage_eq, ← hJ, ← mul_assoc, ← mul_assoc,
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      show R - (ρ + R) / 2 = (R - ρ) / 2 by ring, Real.rpow_neg (by positivity), Real.rpow_two]
+    congr 2
+    field_simp
+    ring
+  have h2 : ⨍⁻ y in ball x ρ, ‖v y‖ₑ ^ (2 : ℝ) ∂volume ≤
       ENNReal.ofReal (4 * 2 ^ (d : ℕ) * (R / (R - ρ)) ^ 2) * J := by
-    refine (mul_le_mul' le_rfl (setLAverage_ball_le x hR (by linarith) hrR.le _)).trans ?_
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-    refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
-    have h3 : r / (r - ρ) ≤ 2 * (R / (R - ρ)) := by
-      rw [show r - ρ = (R - ρ) / 2 by rw [hr]; ring, div_div_eq_mul_div, mul_comm r 2,
-        mul_div_assoc]
-      gcongr
-    have h4 : 0 ≤ r / (r - ρ) := div_nonneg hr0.le (by linarith)
-    calc (r / (r - ρ)) ^ 2 * 2 ^ (d : ℕ) ≤ (2 * (R / (R - ρ))) ^ 2 * 2 ^ (d : ℕ) := by gcongr
-      _ = _ := by ring
-  refine (mul_le_mul' le_rfl (add_le_add h1 h2)).trans_eq ?_
+    refine (setLAverage_ball_le x hR hρ hρR.le _).trans ?_
+    gcongr
+    have h3 : 1 ≤ (R / (R - ρ)) ^ 2 := one_le_pow₀ ((one_le_div hδ).2 (by linarith))
+    nlinarith [show (0 : ℝ) < 2 ^ (d : ℕ) by positivity]
+  refine (hsob x ρ hρ0 v (hv.mono_set hle)).trans
+    ((mul_le_mul' le_rfl (add_le_add h1 h2)).trans_eq ?_)
   rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity), ← mul_assoc,
     ← ENNReal.ofReal_mul hS.le]
   congr 2
@@ -453,6 +335,21 @@ theorem exists_reverse_holder_of_isWeakSubsolution (d : ℕ+) {P : ℝ≥0} (hP 
   exact ⟨C * (γ + 1), by positivity, fun {A b v B ρ R x} hv hA hκ hv0 hR hρ hρR ↦
     hRH hγ hv.1 hR hρ hρR (hen hv hA hκ hv0 (by linarith) (by linarith))⟩
 
+/-- **Bounds of averages pass to the limit**: if `fₙ → g` almost everywhere on `s` and
+`(⨍_s fₙ)^r ≤ M` for every `n`, `r > 0`, then `(⨍_s g)^r ≤ M`. -/
+theorem setLAverage_rpow_le_of_tendsto {α : Type*} [MeasurableSpace α] {μ : Measure α} {s : Set α}
+    {f : ℕ → α → ℝ≥0∞} {g : α → ℝ≥0∞} {r : ℝ} {M : ℝ≥0∞} (hr : 0 < r)
+    (hf : ∀ n, AEMeasurable (f n) (μ.restrict s))
+    (hlim : ∀ᵐ y ∂μ.restrict s, Tendsto (fun n ↦ f n y) atTop (𝓝 (g y)))
+    (h : ∀ n, (⨍⁻ y in s, f n y ∂μ) ^ r ≤ M) : (⨍⁻ y in s, g y ∂μ) ^ r ≤ M := by
+  rw [← ENNReal.le_rpow_inv_iff hr]
+  calc ⨍⁻ y in s, g y ∂μ = ⨍⁻ y in s, liminf (fun n ↦ f n y) atTop ∂μ :=
+        lintegral_congr_ae (Measure.ae_smul_measure (hlim.mono fun y hy ↦ hy.liminf_eq.symm) _)
+    _ ≤ liminf (fun n ↦ ⨍⁻ y in s, f n y ∂μ) atTop :=
+        lintegral_liminf_le' fun n ↦ (hf n).smul_measure _
+    _ ≤ M ^ r⁻¹ := liminf_le_of_frequently_le'
+        (Frequently.of_forall fun n ↦ (ENNReal.le_rpow_inv_iff hr).2 (h n))
+
 /-- **The reverse Hölder inequality for powers of subsolutions**: if `u ≥ a > 0` is a subsolution
 and `s ≥ 2`, then `(⨍_{B_ρ} u^{sP/2})^{2/P} ≤ C (R / (R − ρ))² ⨍_{B_R} u^s` for `R/2 ≤ ρ < R`, with
 a constant that does not depend on `s` and `a`. -/
@@ -506,40 +403,19 @@ theorem exists_reverse_holder_rpow_of_isWeakSubsolution (d : ℕ+) {P : ℝ≥0}
           rw [← ENNReal.ofReal_rpow_of_nonneg h4 hq0, ← ENNReal.rpow_mul, hq,
             div_mul_cancel₀ s two_ne_zero]
   -- removing the truncation
-  have hfatou : ∫⁻ y in ball x ρ, ENNReal.ofReal (u y) ^ (s * (P / 2)) ≤
-      liminf (fun N ↦ ∫⁻ y in ball x ρ, ‖v N y‖ₑ ^ (P : ℝ)) atTop := by
-    refine le_trans (lintegral_mono_ae ?_) (lintegral_liminf_le' fun N ↦
-      ((hv N).1.aestronglyMeasurable.mono_measure
-        (Measure.restrict_mono hsub le_rfl)).eNorm.pow_const _)
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub (ae_all_iff.2 hvu),
-      ae_restrict_of_ae_restrict_of_subset hsub hua] with y h1 h3
-    have h4 : 0 ≤ u y := ha.le.trans h3
-    refine le_of_eq (Tendsto.liminf_eq (tendsto_const_nhds.congr' ?_)).symm
-    filter_upwards [eventually_ge_atTop ⌈u y⌉₊] with N hN
-    have h5 : u y ≤ a + (N + 1 : ℝ) := by
-      have : u y ≤ N := (Nat.le_ceil _).trans (by exact_mod_cast hN)
-      linarith
-    rw [(h1 N).2.2 h5, Real.eNorm_eq_ofReal (by positivity),
-      ← ENNReal.ofReal_rpow_of_nonneg h4 hq0, ← ENNReal.rpow_mul]
-    congr 1
-    rw [hq]
-    ring
-  have hV0 : volume (ball x ρ) ≠ 0 := (measure_ball_pos _ _ (by linarith)).ne'
-  have hVt : volume (ball x ρ) ≠ ⊤ := measure_ball_lt_top.ne
-  set M := ENNReal.ofReal (C * (R / (R - ρ)) ^ 2) *
-    ⨍⁻ y in ball x R, ENNReal.ofReal (u y) ^ s ∂volume
-  have hinv : (0 : ℝ) < P / 2 := by positivity
-  have h6 (N : ℕ) : ∫⁻ y in ball x ρ, ‖v N y‖ₑ ^ (P : ℝ) ≤
-      M ^ ((P : ℝ) / 2) * volume (ball x ρ) := by
-    have h7 := ENNReal.rpow_le_rpow (hbound N) hinv.le
-    rw [← ENNReal.rpow_mul, show 2 / (P : ℝ) * (P / 2) = 1 by field_simp, ENNReal.rpow_one,
-      setLAverage_eq] at h7
-    exact (ENNReal.div_le_iff hV0 hVt).1 h7
-  have h8 : ⨍⁻ y in ball x ρ, ENNReal.ofReal (u y) ^ (s * (P / 2)) ∂volume ≤ M ^ ((P : ℝ) / 2) := by
-    rw [setLAverage_eq]
-    refine ENNReal.div_le_of_le_mul (hfatou.trans ?_)
-    exact (liminf_le_liminf (Eventually.of_forall h6)).trans_eq (liminf_const _)
-  refine (ENNReal.rpow_le_rpow h8 (by positivity)).trans_eq ?_
-  rw [← ENNReal.rpow_mul, show (P : ℝ) / 2 * (2 / P) = 1 by field_simp, ENNReal.rpow_one]
+  refine setLAverage_rpow_le_of_tendsto (by positivity) (fun N ↦
+    ((hv N).1.aestronglyMeasurable.mono_measure
+      (Measure.restrict_mono hsub le_rfl)).eNorm.pow_const _) ?_ hbound
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub (ae_all_iff.2 hvu),
+    ae_restrict_of_ae_restrict_of_subset hsub hua] with y h1 h3
+  have h4 : 0 ≤ u y := ha.le.trans h3
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [eventually_ge_atTop ⌈u y⌉₊] with N hN
+  have h5 : u y ≤ N := (Nat.le_ceil _).trans (by exact_mod_cast hN)
+  rw [(h1 N).2.2 (by linarith), Real.eNorm_eq_ofReal (by positivity),
+    ← ENNReal.ofReal_rpow_of_nonneg h4 hq0, ← ENNReal.rpow_mul]
+  congr 1
+  rw [hq]
+  ring
 
 end EllipticRegularity

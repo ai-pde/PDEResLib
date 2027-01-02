@@ -1,3 +1,5 @@
+import PDEResLib.Toolkit.Calculus.Gluing.ForwardInterpolation
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.Normed.Module.HahnBanach
@@ -66,13 +68,6 @@ theorem eq_zero_of_support_subset_halfSpace {φ : E → F} (hφ : Continuous φ)
     linarith
   simpa [g] using hsub (mem_Iic.2 le_rfl)
 
-/-- The derivative of `φ` along the line `t ↦ x + t • v`. -/
-theorem hasDerivAt_comp_add_smul {φ : E → F} (hφ : Differentiable ℝ φ) (x v : E) (s : ℝ) :
-    HasDerivAt (fun t : ℝ ↦ φ (x + t • v)) (fderiv ℝ φ (x + s • v) v) s := by
-  have h : HasDerivAt (fun t : ℝ ↦ x + t • v) v s := by
-    simpa using ((hasDerivAt_id s).smul_const v).const_add x
-  exact (hφ _).hasFDerivAt.comp_hasDerivAt s h
-
 variable [CompleteSpace F]
 
 /-- **Pointwise bound along `v`**: if `φ` is `C¹` with support in the slab `{a ≤ ℓ x ≤ b}` and
@@ -92,13 +87,13 @@ theorem enorm_le_setLIntegral_enorm_fderiv {φ : E → F} (hφ : ContDiff ℝ 1 
       (by simp [s₀, hv])
   have hftc : ∫ s in s₀..0, fderiv ℝ φ (x + s • v) v = φ x := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun s _ ↦ hasDerivAt_comp_add_smul (hφ.differentiable one_ne_zero) x v s)
+      (fun s _ ↦ Toolkit.Calculus.hasDerivAt_line (hφ.differentiable one_ne_zero) x v s)
       (hcont.intervalIntegrable _ _)]
     simp [h0]
-  have hs₀ : s₀ ≤ 0 := by rw [hs₀_def]; linarith [hxab.1]
+  have hs₀ : s₀ ≤ 0 := by linarith [hxab.1]
   rw [← hftc, intervalIntegral.integral_of_le hs₀]
   refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono_set ?_)
-  exact Ioc_subset_Icc_self.trans (Icc_subset_Icc (by rw [hs₀_def]; linarith [hxab.2]) le_rfl)
+  exact Ioc_subset_Icc_self.trans (Icc_subset_Icc (by linarith [hxab.2]) le_rfl)
 
 /-- **Sup bound in a slab**: if `φ` is `C¹` with support in `{a ≤ ℓ x ≤ b}`, `ℓ v = 1` and
 `‖∂_v φ‖ ≤ M` everywhere, then `‖φ x‖ ≤ (b - a) M`. -/
@@ -133,7 +128,7 @@ theorem exists_subset_slab_of_subset_closedBall {v : E} (hv : v ≠ 0) {s : Set 
   have h : |(‖v‖⁻¹ • g) x - (‖v‖⁻¹ • g) c| ≤ r / ‖v‖ := by
     rw [← map_sub]
     calc |(‖v‖⁻¹ • g) (x - c)| ≤ ‖‖v‖⁻¹ • g‖ * ‖x - c‖ := by
-          rw [← Real.norm_eq_abs]; exact ContinuousLinearMap.le_opNorm _ _
+          exact ContinuousLinearMap.le_opNorm _ _
       _ ≤ ‖v‖⁻¹ * r := by
           rw [norm_smul, hg, mul_one, norm_inv, norm_norm]
           exact mul_le_mul_of_nonneg_left hx' (by positivity)
@@ -180,25 +175,9 @@ theorem lintegral_rpow_enorm_le_of_support_subset_slab {φ : E → F} (hφ : Con
   have hν : ν univ = L := by simp [ν, L, Real.volume_Icc]
   have hq0 : 0 ≤ q := zero_le_one.trans hq
   -- Hölder's inequality on each segment
-  have hline : ∀ x, ‖φ x‖ₑ ^ q ≤ L ^ (q - 1) * ∫⁻ s, ‖ψ (x + s • v)‖ₑ ^ q ∂ν := by
-    intro x
-    have hm : AEStronglyMeasurable (fun s : ℝ ↦ ψ (x + s • v)) ν :=
-      (hψ.comp (continuous_const.add (continuous_id.smul continuous_const))).aestronglyMeasurable
-    have h2 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal q)
-      (by simpa using hq) hm
-    rw [eLpNorm_one_eq_lintegral_eNorm hm,
-      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp; linarith)
-      ENNReal.ofReal_ne_top hm, hν, ENNReal.toReal_ofReal hq0] at h2
-    simp only [ENNReal.toReal_one, div_one] at h2
-    calc ‖φ x‖ₑ ^ q ≤ (∫⁻ s, ‖ψ (x + s • v)‖ₑ ∂ν) ^ q :=
-          ENNReal.rpow_le_rpow (enorm_le_setLIntegral_enorm_fderiv hφ ℓ hv hsupp x) hq0
-      _ ≤ ((∫⁻ s, ‖ψ (x + s • v)‖ₑ ^ q ∂ν) ^ (1 / q) * L ^ (1 - 1 / q)) ^ q :=
-          ENNReal.rpow_le_rpow h2 hq0
-      _ = L ^ (q - 1) * ∫⁻ s, ‖ψ (x + s • v)‖ₑ ^ q ∂ν := by
-          rw [ENNReal.mul_rpow_of_nonneg _ _ hq0, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-            one_div_mul_cancel (by linarith), ENNReal.rpow_one, mul_comm]
-          congr 2
-          field_simp
+  have hline : ∀ x, ‖φ x‖ₑ ^ q ≤ L ^ (q - 1) * ∫⁻ s, ‖ψ (x + s • v)‖ₑ ^ q ∂ν := fun x ↦
+    (ENNReal.rpow_le_rpow (enorm_le_setLIntegral_enorm_fderiv hφ ℓ hv hsupp x) hq0).trans
+      (hν ▸ lintegral_rpow_le_measure_univ_rpow_mul (hψ.comp (by fun_prop)).eNorm.aemeasurable hq)
   have hmeas : Measurable (uncurry fun (x : E) (s : ℝ) ↦ ‖ψ (x + s • v)‖ₑ ^ q) :=
     ((ENNReal.continuous_rpow_const.comp (continuous_eNorm.comp (hψ.comp
       (continuous_fst.add (continuous_snd.smul continuous_const)))))).measurable
@@ -235,17 +214,11 @@ theorem eLpNorm_le_of_support_subset_slab {φ : E → F} (hφ : ContDiff ℝ 1 �
       _ = _ := by rw [setLIntegral_const, Real.volume_Icc, mul_comm]; congr 2; ring
   · have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
     have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp_top hp
-    have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top hφ.continuous.aestronglyMeasurable,
-      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top hψ.aestronglyMeasurable]
-    calc (∫⁻ x, ‖φ x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
-        ≤ (ENNReal.ofReal (b - a) ^ p.toReal *
-            ∫⁻ x, ‖fderiv ℝ φ x v‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-          ENNReal.rpow_le_rpow (lintegral_rpow_enorm_le_of_support_subset_slab hφ ℓ hv hsupp hq)
-            (by positivity)
-      _ = _ := by
-          rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-            mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
+    rw [← ENNReal.rpow_le_rpow_iff (zero_lt_one.trans_le hq),
+      ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+      eLpNorm_rpow_toReal_eq_lintegral hp0 hp_top hφ.continuous.aestronglyMeasurable,
+      eLpNorm_rpow_toReal_eq_lintegral hp0 hp_top hψ.aestronglyMeasurable]
+    exact lintegral_rpow_enorm_le_of_support_subset_slab hφ ℓ hv hsupp hq
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The `∫ ‖f‖^q` of a continuous function as the real part of its lower Lebesgue integral. -/
@@ -331,8 +304,7 @@ theorem eLpNorm_testFunction_le_of_subset_closedBall [Nontrivial E] {Ω : Opens 
     have hφ : Continuous (fderiv ℝ φ) := φ.contDiff.continuous_fderiv (by simp)
     refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
       (Filter.Eventually.of_forall fun x ↦ ?_) p
-    rw [mul_comm]
-    exact (fderiv ℝ φ x).le_opNorm v
+    simpa [mul_comm] using (fderiv ℝ φ x).le_opNorm v
   calc ENNReal.ofReal (ℓ c + r / ‖v‖ - (ℓ c - r / ‖v‖)) *
         eLpNorm (fun x ↦ fderiv ℝ φ x v) p (μ.restrict Ω)
       ≤ ENNReal.ofReal (2 * r / ‖v‖) * (ENNReal.ofReal ‖v‖ *

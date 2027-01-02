@@ -49,15 +49,6 @@ section HalfLine
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
-/-- A compactly supported function on `ℝ` vanishes beyond some `R > 0`. -/
-private theorem exists_pos_forall_eq_zero {G : Type*} [NormedAddCommGroup G] {g : ℝ → G}
-    (hgc : HasCompactSupport g) : ∃ R : ℝ, 0 < R ∧ ∀ t, R ≤ t → g t = 0 := by
-  obtain ⟨r, hr⟩ := hgc.isCompact.isBounded.subset_closedBall 0
-  refine ⟨max r 0 + 1, by positivity, fun t ht ↦ image_eq_zero_of_notMem_tsupport fun hmem ↦ ?_⟩
-  have := hr hmem
-  rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
-  linarith [le_max_left r 0, le_abs_self t]
-
 /-- `‖g‖²` has compact support when `g` has. -/
 private theorem hasCompactSupport_norm_sq {G : Type*} [NormedAddCommGroup G] {g : ℝ → G}
     (hgc : HasCompactSupport g) : HasCompactSupport (fun t ↦ ‖g t‖ ^ 2) :=
@@ -80,33 +71,33 @@ theorem norm_sq_zero_eq_neg_intervalIntegral_inner {g g' : ℝ → F} {R : ℝ}
     norm_zero]
   ring
 
+/-- `∫_a^∞ f' = -f(a)` for `f` of class `C¹` with compact support. -/
+theorem integral_Ioi_of_hasDerivAt_of_hasCompactSupport {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] [CompleteSpace G] {f f' : ℝ → G} (hf : ∀ t, HasDerivAt f (f' t) t)
+    (hf' : Continuous f') (hfc : HasCompactSupport f) (a : ℝ) :
+    ∫ t in Ioi a, f' t = -f a := by
+  have e : deriv f = f' := funext fun t ↦ (hf t).deriv
+  rw [← e] at hf' ⊢
+  exact hfc.integral_Ioi_deriv_eq
+    (contDiff_one_iff_deriv.2 ⟨fun t ↦ (hf t).differentiableAt, hf'⟩) a
+
 /-- **Trace inequality**: `‖g(0)‖² ≤ 2 ∫₀^∞ ‖g(t)‖ ‖g'(t)‖ dt` for a compactly supported `C¹`
 function `g` with derivative `g'`. -/
 theorem norm_sq_zero_le_two_integral_Ioi {g g' : ℝ → F} (hg : ∀ t, HasDerivAt g (g' t) t)
     (hg' : Continuous g') (hgc : HasCompactSupport g) :
     ‖g 0‖ ^ 2 ≤ 2 * ∫ t in Ioi (0 : ℝ), ‖g t‖ * ‖g' t‖ := by
-  obtain ⟨R, hRpos, hR⟩ := exists_pos_forall_eq_zero hgc
   have hcont : Continuous g := continuous_iff_continuousAt.mpr fun t ↦ (hg t).continuousAt
-  have hψc : Continuous fun t ↦ ‖g t‖ * ‖g' t‖ := hcont.norm.mul hg'.norm
-  have hψi : Integrable (fun t ↦ ‖g t‖ * ‖g' t‖) :=
-    hψc.integrable_of_hasCompactSupport hgc.norm.mul_right
-  rw [norm_sq_zero_eq_neg_intervalIntegral_inner (fun t _ ↦ hg t)
-    ((continuous_const.mul (hcont.inner hg')).intervalIntegrable _ _) (hR R le_rfl)]
-  have h1 : -∫ t in (0 : ℝ)..R, 2 * ⟪g t, g' t⟫ ≤ ∫ t in (0 : ℝ)..R, 2 * (‖g t‖ * ‖g' t‖) := by
-    rw [← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_mono_on hRpos.le
-    · exact ((continuous_const.mul (hcont.inner hg')).neg).intervalIntegrable _ _
-    · exact (continuous_const.mul hψc).intervalIntegrable _ _
-    · intro t _
-      have := abs_real_inner_le_norm (g t) (g' t)
-      have := neg_abs_le ⟪g t, g' t⟫
-      nlinarith
-  refine h1.trans ?_
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le hRpos.le]
-  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-  exact setIntegral_mono_set hψi.integrableOn
-    (Filter.Eventually.of_forall fun t ↦ by positivity)
-    (Filter.Eventually.of_forall fun t (ht : t ∈ Ioc 0 R) ↦ ht.1)
+  have hψi : Integrable fun t ↦ 2 * (‖g t‖ * ‖g' t‖) :=
+    ((hcont.norm.mul hg'.norm).integrable_of_hasCompactSupport hgc.norm.mul_right).const_mul 2
+  have h := integral_Ioi_of_hasDerivAt_of_hasCompactSupport (fun t ↦ (hg t).norm_sq)
+    (continuous_const.mul (hcont.inner hg')) (hasCompactSupport_norm_sq hgc) 0
+  rw [← integral_const_mul]
+  calc ‖g 0‖ ^ 2 = ‖∫ t in Ioi (0 : ℝ), 2 * ⟪g t, g' t⟫‖ := by
+        rw [h, norm_neg, Real.norm_of_nonneg (sq_nonneg _)]
+    _ ≤ _ := norm_integral_le_of_norm_le hψi.integrableOn (ae_of_all _ fun t ↦ by
+        rw [norm_mul, Real.norm_two]
+        gcongr
+        exact norm_inner_le_norm _ _)
 
 /-- Young's inequality `2ab ≤ a²/ε + εb²` for `ε > 0`. -/
 private theorem two_mul_mul_le_div_add_mul {ε a b : ℝ} (hε : 0 < ε) :
@@ -154,11 +145,8 @@ theorem enorm_sq_zero_le_two_lintegral_Ioi {g g' : ℝ → F} (hg : ∀ t, HasDe
       ENNReal.ofReal (∫ t in Ioi (0 : ℝ), ‖g t‖ * ‖g' t‖) := by
     rw [ofReal_integral_eq_lintegral_ofReal hψi.integrableOn
       (Filter.Eventually.of_forall fun t ↦ by positivity)]
-    refine lintegral_congr fun t ↦ ?_
-    rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
-  rw [hl, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_ofNat,
-    ← ENNReal.ofReal_mul (by norm_num)]
-  exact ENNReal.ofReal_le_ofReal (norm_sq_zero_le_two_integral_Ioi hg hg' hgc)
+    simp
+  simpa [hl] using ENNReal.ofReal_le_ofReal (norm_sq_zero_le_two_integral_Ioi hg hg' hgc)
 
 /-- **Trace inequality, Cauchy–Schwarz form**:
 `‖g(0)‖ₑ² ≤ 2 (∫⁻₀^∞ ‖g‖ₑ²)^{1/2} (∫⁻₀^∞ ‖g'‖ₑ²)^{1/2}`. -/
@@ -193,31 +181,21 @@ theorem ofReal_mul_enorm_sq_zero_le_lintegral_Ioi {g g' : ℝ → F}
     (ha : 0 ≤ a) :
     ENNReal.ofReal a * ‖g 0‖ₑ ^ 2 ≤
       ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (a ^ 2) * ‖g t‖ₑ ^ 2 + ‖g' t‖ₑ ^ 2 := by
-  rcases ha.eq_or_lt with rfl | ha
-  · simp
-  have hcont : Continuous g := continuous_iff_continuousAt.mpr fun t ↦ (hg t).continuousAt
-  have hi1 : Integrable fun t ↦ ‖g t‖ ^ 2 :=
-    (hcont.norm.pow 2).integrable_of_hasCompactSupport (hasCompactSupport_norm_sq hgc)
-  have hi2 : Integrable fun t ↦ ‖g' t‖ ^ 2 :=
-    (hg'.norm.pow 2).integrable_of_hasCompactSupport
-      (hasCompactSupport_norm_sq (hasCompactSupport_of_hasDerivAt hg hgc))
-  have h := norm_sq_zero_le_integral_Ioi_div_add_mul hg hg' hgc (inv_pos.mpr ha)
-  have hR : ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (a ^ 2) * ‖g t‖ₑ ^ 2 + ‖g' t‖ₑ ^ 2 =
-      ENNReal.ofReal (∫ t in Ioi (0 : ℝ), a ^ 2 * ‖g t‖ ^ 2 + ‖g' t‖ ^ 2) := by
-    have hi3 : Integrable fun t ↦ a ^ 2 * ‖g t‖ ^ 2 + ‖g' t‖ ^ 2 := (hi1.const_mul _).add hi2
-    rw [ofReal_integral_eq_lintegral_ofReal hi3.integrableOn
-      (Filter.Eventually.of_forall fun t ↦ by positivity)]
-    refine lintegral_congr fun t ↦ ?_
-    rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
-      ← ofReal_norm, ← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _),
-      ENNReal.ofReal_pow (norm_nonneg _)]
-  rw [hR, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul ha.le,
-    integral_add (hi1.const_mul _).integrableOn hi2.integrableOn, integral_const_mul]
-  refine ENNReal.ofReal_le_ofReal ?_
-  calc a * ‖g 0‖ ^ 2
-      ≤ a * ((∫ t in Ioi (0 : ℝ), ‖g t‖ ^ 2) / a⁻¹ +
-          a⁻¹ * ∫ t in Ioi (0 : ℝ), ‖g' t‖ ^ 2) := mul_le_mul_of_nonneg_left h ha.le
-    _ = _ := by field_simp
+  lift a to NNReal using ha
+  have hpt (t : ℝ) : (a : ℝ≥0∞) * (2 * (‖g t‖ₑ * ‖g' t‖ₑ)) ≤
+      ENNReal.ofReal ((a : ℝ) ^ 2) * ‖g t‖ₑ ^ 2 + ‖g' t‖ₑ ^ 2 := by
+    have h := two_mul_le_add_sq (a * ‖g t‖₊) ‖g' t‖₊
+    rw [mul_pow, mul_assoc, mul_assoc, mul_left_comm] at h
+    rw [← NNReal.coe_pow, ENNReal.ofReal_coe_nnreal]
+    exact (by exact_mod_cast h : (a : ENNReal) * (2 * (‖g t‖₊ * ‖g' t‖₊)) ≤
+      ↑(a ^ 2) * (‖g t‖₊ : ENNReal) ^ 2 + (‖g' t‖₊ : ENNReal) ^ 2)
+  rw [ENNReal.ofReal_coe_nnreal]
+  calc (a : ℝ≥0∞) * ‖g 0‖ₑ ^ 2 ≤ a * (2 * ∫⁻ t in Ioi (0 : ℝ), ‖g t‖ₑ * ‖g' t‖ₑ) := by
+        gcongr
+        exact enorm_sq_zero_le_two_lintegral_Ioi hg hg' hgc
+    _ = ∫⁻ t in Ioi (0 : ℝ), a * (2 * (‖g t‖ₑ * ‖g' t‖ₑ)) := by
+        rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, lintegral_const_mul' _ _ (by simp)]
+    _ ≤ _ := lintegral_mono hpt
 
 end HalfLine
 
@@ -236,22 +214,15 @@ theorem exists_slice_bound (hf : Continuous f) (hfc : HasCompactSupport f) :
       (Metric.closedBall (0 : E) R).indicator (fun _ ↦ M) x ∧
       (R ≤ |z| → f (WithLp.toLp 2 (x, z)) = 0) := by
   obtain ⟨M, hM⟩ := hf.bounded_above_of_compact_support hfc
-  obtain ⟨r, hr⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp hfc.isCompact.isBounded
-  have h0 : ∀ p, r < ‖p‖ → f p = 0 := fun p hp ↦ by
-    by_contra h
-    have := hr (subset_tsupport f h)
-    rw [Metric.mem_closedBall, dist_zero_right] at this
-    linarith
-  refine ⟨max r 0 + 1, M, by positivity, fun x z ↦ ⟨?_, fun hz ↦ h0 _ ?_⟩⟩
-  · by_cases hx : x ∈ Metric.closedBall (0 : E) (max r 0 + 1)
-    · rw [Set.indicator_of_mem hx]; exact hM _
-    · rw [Set.indicator_of_notMem hx, h0, norm_zero]
-      rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
-      exact lt_of_lt_of_le (by linarith [le_max_left r 0]) (hx.le.trans
-        (WithLp.norm_fst_le (β := ℝ) _ (WithLp.toLp 2 (x, z))))
-  · have := WithLp.norm_snd_le (α := E) (β := ℝ) (WithLp.toLp 2 (x, z))
-    have h2 : ‖(WithLp.toLp 2 (x, z) : WithLp 2 (E × ℝ)).snd‖ = |z| := rfl
-    linarith [le_max_left r 0]
+  obtain ⟨R, hR0, hR⟩ := hfc.exists_pos_le_norm
+  refine ⟨R, M, hR0, fun x z ↦ ⟨?_, fun hz ↦ hR _ (hz.trans
+    (WithLp.norm_snd_le (α := E) (β := ℝ) (WithLp.toLp 2 (x, z))))⟩⟩
+  by_cases hx : x ∈ Metric.closedBall (0 : E) R
+  · rw [Set.indicator_of_mem hx]
+    exact hM _
+  · rw [Set.indicator_of_notMem hx, hR, norm_zero]
+    rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
+    exact hx.le.trans (WithLp.norm_fst_le (β := ℝ) _ (WithLp.toLp 2 (x, z)))
 
 omit [NormedSpace ℝ E] in
 /-- Slices `x ↦ f(x, z)` of compactly supported functions are compactly supported. -/
@@ -263,16 +234,9 @@ theorem hasCompactSupport_slice (hfc : HasCompactSupport f) (z : ℝ) :
 /-- `z ↦ (x, z)` has derivative `(0, 1)`. -/
 theorem hasDerivAt_toLp_snd (x : E) (z : ℝ) :
     HasDerivAt (fun t : ℝ ↦ (WithLp.toLp 2 (x, t) : WithLp 2 (E × ℝ)))
-      (WithLp.toLp 2 (0, 1)) z := by
-  have h := ((hasDerivAt_id z).smul_const
-    (WithLp.toLp 2 (0, 1) : WithLp 2 (E × ℝ))).const_add (WithLp.toLp 2 (x, 0))
-  have e : (fun t : ℝ ↦ (WithLp.toLp 2 (x, t) : WithLp 2 (E × ℝ))) =
-      fun t ↦ WithLp.toLp 2 (x, 0) + id t • WithLp.toLp 2 (0, 1) := by
-    funext t
-    rw [← WithLp.toLp_smul, ← WithLp.toLp_add]
-    simp
-  rw [e]
-  simpa using h
+      (WithLp.toLp 2 (0, 1)) z :=
+  ((WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm.hasFDerivAt (x := (x, z))).comp_hasDerivAt z
+    ((hasDerivAt_const z x).prodMk (hasDerivAt_id z))
 
 variable (E) in
 /-- The horizontal inclusion `y ↦ (y, 0)` of `E` into `E ⊕ ℝ`. -/
@@ -360,16 +324,18 @@ theorem continuous_partialFourier_right (hu : Continuous u) (huc : HasCompactSup
 /-- `û(ξ, z) = 0` for `|z|` large, uniformly in `ξ`, when `u` is compactly supported. -/
 theorem exists_partialFourier_eq_zero (huc : HasCompactSupport u) :
     ∃ R, 0 < R ∧ ∀ ξ z, R ≤ |z| → partialFourier u ξ z = 0 := by
-  obtain ⟨r, hr⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp huc.isCompact.isBounded
-  refine ⟨max r 0 + 1, by positivity, fun ξ z hz ↦ ?_⟩
-  have h : ∀ x : E, u (WithLp.toLp 2 (x, z)) = 0 := fun x ↦ by
-    by_contra h
-    have h1 := hr (subset_tsupport u h)
-    rw [Metric.mem_closedBall, dist_zero_right] at h1
-    have h2 := WithLp.norm_snd_le (α := E) (β := ℝ) (WithLp.toLp 2 (x, z))
-    have h3 : ‖(WithLp.toLp 2 (x, z) : WithLp 2 (E × ℝ)).snd‖ = |z| := rfl
-    linarith [le_max_left r 0]
+  obtain ⟨R, hR0, hR⟩ := huc.exists_pos_le_norm
+  refine ⟨R, hR0, fun ξ z hz ↦ ?_⟩
+  have h : ∀ x : E, u (WithLp.toLp 2 (x, z)) = 0 := fun x ↦
+    hR _ (hz.trans (WithLp.norm_snd_le (α := E) (β := ℝ) (WithLp.toLp 2 (x, z))))
   simp [partialFourier_eq, h]
+
+/-- If `u` has compact support, then so has `z ↦ 𝓕(u(·, z))(ξ)`. -/
+theorem hasCompactSupport_partialFourier (huc : HasCompactSupport u) (ξ : E) :
+    HasCompactSupport (partialFourier u ξ) := by
+  obtain ⟨R, -, hR⟩ := exists_partialFourier_eq_zero huc
+  exact HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 R) fun z hz ↦
+    mem_closedBall_zero_iff.2 (not_lt.1 fun h ↦ hz (hR ξ z h.le))
 
 /-- **Differentiation under the partial Fourier transform**: `∂_z û(ξ, z) = 𝓕_x[∂_z u(·, z)](ξ)`
 for `u ∈ C¹_c`. -/
@@ -379,7 +345,7 @@ theorem hasDerivAt_partialFourier (hu : ContDiff ℝ 1 u) (huc : HasCompactSuppo
     exists_slice_bound (continuous_vertDeriv hu) (hasCompactSupport_vertDeriv huc)
   have hmeas : ∀ t, AEStronglyMeasurable (fun x : E ↦
       (𝐞 (-⟪x, ξ⟫) : ℂ) * (u (WithLp.toLp 2 (x, t)) : ℂ)) :=
-    fun t ↦ (by have := hu.continuous; fun_prop : Continuous _).aestronglyMeasurable
+    fun t ↦ (by fun_prop : Continuous _).aestronglyMeasurable
   have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (x₀ := z) Filter.univ_mem
     (F' := fun t x ↦ (𝐞 (-⟪x, ξ⟫) : ℂ) * (vertDeriv u (WithLp.toLp 2 (x, t)) : ℂ))
     (Filter.Eventually.of_forall hmeas)
@@ -397,22 +363,16 @@ theorem hasDerivAt_partialFourier (hu : ContDiff ℝ 1 u) (huc : HasCompactSuppo
       exact h1.ofReal_comp.const_mul _)
   have e1 : partialFourier u ξ = fun t ↦ ∫ x, (𝐞 (-⟪x, ξ⟫) : ℂ) * (u (WithLp.toLp 2 (x, t)) : ℂ) :=
     funext (partialFourier_eq u ξ)
-  rw [e1, partialFourier_eq]
-  exact h.2
+  simpa [e1, partialFourier_eq] using h.2
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The slice `x ↦ u(x, z)` has derivative `Du(x, z) ∘ horizontalInclusion E`. -/
 theorem hasFDerivAt_slice [NormedSpace ℝ E] (hu : Differentiable ℝ u) (x : E) (z : ℝ) :
     HasFDerivAt (fun y : E ↦ (u (WithLp.toLp 2 (y, z)) : ℂ))
-      (Complex.ofRealCLM ∘L (fderiv ℝ u (WithLp.toLp 2 (x, z)) ∘L horizontalInclusion E)) x := by
-  have e : (fun y : E ↦ (WithLp.toLp 2 (y, z) : WithLp 2 (E × ℝ))) =
-      fun y ↦ horizontalInclusion E y + WithLp.toLp 2 (0, z) := by
-    funext y; rw [horizontalInclusion_apply, ← WithLp.toLp_add]; simp
-  have h : HasFDerivAt (fun y : E ↦ (WithLp.toLp 2 (y, z) : WithLp 2 (E × ℝ)))
-      (horizontalInclusion E) x := by
-    rw [e]; exact (horizontalInclusion E).hasFDerivAt.add_const _
-  exact Complex.ofRealCLM.hasFDerivAt.comp x
-    (((hu _).hasFDerivAt).comp x h)
+      (Complex.ofRealCLM ∘L (fderiv ℝ u (WithLp.toLp 2 (x, z)) ∘L horizontalInclusion E)) x :=
+  Complex.ofRealCLM.hasFDerivAt.comp x ((hu _).hasFDerivAt.comp x
+    ((WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm.hasFDerivAt.comp x
+      ((hasFDerivAt_id x).prodMk (hasFDerivAt_const z x))))
 
 /-- `𝓕 (g₁ + c g₂) = 𝓕 g₁ + c 𝓕 g₂` for integrable `g₁, g₂`. -/
 private theorem fourier_add_const_mul {g₁ g₂ : E → ℂ} (h₁ : Integrable g₁) (h₂ : Integrable g₂)
@@ -438,7 +398,6 @@ theorem fourier_fderiv_apply_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSupp
   have hint : Integrable (fderiv ℝ f) := by
     refine Continuous.integrable_of_hasCompactSupport ?_ (hfc.fderiv (𝕜 := ℝ))
     rw [hfd]
-    have : Continuous (fderiv ℝ u) := hu.continuous_fderiv one_ne_zero
     fun_prop
   have hx : 𝓕 (fun x ↦ fderiv ℝ f x (WithLp.ofLp v).1) ξ =
       2 * Real.pi * I * ⟪(WithLp.ofLp v).1, ξ⟫ * partialFourier u ξ z := by
@@ -477,7 +436,6 @@ theorem lintegral_enorm_fderiv_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSu
       ∫⁻ ξ, ENNReal.ofReal (4 * Real.pi ^ 2 * ‖ξ‖ ^ 2) * ‖partialFourier u ξ z‖ₑ ^ 2 +
         ‖partialFourier (vertDeriv u) ξ z‖ₑ ^ 2 := by
   have b := stdOrthonormalBasis ℝ (WithLp 2 (E × ℝ))
-  have hfd : Continuous (fderiv ℝ u) := hu.continuous_fderiv one_ne_zero
   have hcont : ∀ i, Continuous fun x : E ↦ (fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ) :=
     fun i ↦ by fun_prop
   have hint : ∀ i, Integrable fun x : E ↦ (fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ) :=
@@ -487,21 +445,12 @@ theorem lintegral_enorm_fderiv_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSu
   have hpu := continuous_partialFourier_left hu.continuous huc z
   have hpd := continuous_partialFourier_left (continuous_vertDeriv hu)
     (hasCompactSupport_vertDeriv huc) z
-  calc ∫⁻ x, ‖fderiv ℝ u (WithLp.toLp 2 (x, z))‖ₑ ^ 2
-      = ∫⁻ x, ∑ i, ‖(fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ)‖ₑ ^ 2 := by
-        simp_rw [enorm_sq_eq_sum_enorm_apply_sq b, enorm_ofReal_complex]
-    _ = ∑ i, ∫⁻ x, ‖(fderiv ℝ u (WithLp.toLp 2 (x, z)) (b i) : ℂ)‖ₑ ^ 2 :=
-        lintegral_finsetSum' _ fun i _ ↦ ((hcont i).aemeasurable.eNorm.pow_const 2)
-    _ = ∑ i, ∫⁻ ξ, ‖dirDerivSymbol ξ (b i) (partialFourier u ξ z)
-          (partialFourier (vertDeriv u) ξ z)‖ₑ ^ 2 := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [← lintegral_enorm_fourier_sq_of_integrable (hint i)]
-        simp_rw [fourier_fderiv_apply_slice hu huc]
-    _ = ∫⁻ ξ, ∑ i, ‖dirDerivSymbol ξ (b i) (partialFourier u ξ z)
-          (partialFourier (vertDeriv u) ξ z)‖ₑ ^ 2 := by
-        refine (lintegral_finsetSum' _ fun i _ ↦ ?_).symm
-        exact (Continuous.aemeasurable (by unfold dirDerivSymbol; fun_prop)).eNorm.pow_const 2
-    _ = _ := by simp_rw [sum_enorm_dirDerivSymbol_sq b]
+  simp_rw [enorm_sq_eq_sum_enorm_apply_sq b, ← enorm_ofReal_complex]
+  rw [lintegral_finsetSum' _ fun i _ ↦ (hcont i).aemeasurable.eNorm.pow_const 2]
+  simp_rw [← lintegral_enorm_fourier_sq_of_integrable (hint _), fourier_fderiv_apply_slice hu huc]
+  rw [← lintegral_finsetSum' _ fun i _ ↦
+    (Continuous.aemeasurable (by unfold dirDerivSymbol; fun_prop)).eNorm.pow_const 2]
+  simp_rw [sum_enorm_dirDerivSymbol_sq b]
 
 /-- **Trace inequality** on the Fourier side: for `u ∈ C¹_c(E ⊕ ℝ)`,
 `2π ∫ ‖ξ‖ |û(ξ, 0)|² dξ ≤ ∫_{z > 0} ‖∇u‖²`. -/
@@ -509,23 +458,19 @@ theorem lintegral_mul_enorm_partialFourier_zero_le (hu : ContDiff ℝ 1 u)
     (huc : HasCompactSupport u) :
     ∫⁻ ξ, ENNReal.ofReal (2 * Real.pi * ‖ξ‖) * ‖partialFourier u ξ 0‖ₑ ^ 2 ≤
       ∫⁻ p in {p : WithLp 2 (E × ℝ) | 0 < (WithLp.ofLp p).2}, ‖fderiv ℝ u p‖ₑ ^ 2 := by
-  have hpu := continuous_partialFourier hu.continuous huc
-  have hpd := continuous_partialFourier (continuous_vertDeriv hu) (hasCompactSupport_vertDeriv huc)
+  have h1 : Measurable fun q : ℝ × E ↦ partialFourier u q.2 q.1 :=
+    ((continuous_partialFourier hu.continuous huc).comp (f := Prod.swap) continuous_swap).measurable
+  have h2 : Measurable fun q : ℝ × E ↦ partialFourier (vertDeriv u) q.2 q.1 :=
+    ((continuous_partialFourier (continuous_vertDeriv hu) (hasCompactSupport_vertDeriv huc)).comp
+      (f := Prod.swap) continuous_swap).measurable
   rw [lintegral_upperHalfSpace ((measurable_fderiv ℝ u).eNorm.pow_const 2).aemeasurable]
   simp_rw [lintegral_enorm_fderiv_slice hu huc]
-  have h1 : Measurable fun q : ℝ × E ↦ partialFourier u q.2 q.1 :=
-    (hpu.comp (f := Prod.swap) continuous_swap).measurable
-  have h2 : Measurable fun q : ℝ × E ↦ partialFourier (vertDeriv u) q.2 q.1 :=
-    (hpd.comp (f := Prod.swap) continuous_swap).measurable
   rw [lintegral_lintegral_swap (Measurable.aemeasurable (by fun_prop))]
   refine lintegral_mono fun ξ ↦ ?_
-  obtain ⟨R, -, hR⟩ := exists_partialFourier_eq_zero (u := u) huc
-  have h := ofReal_mul_enorm_sq_zero_le_lintegral_Ioi (hasDerivAt_partialFourier hu huc ξ)
+  refine (ofReal_mul_enorm_sq_zero_le_lintegral_Ioi (hasDerivAt_partialFourier hu huc ξ)
     (continuous_partialFourier_right (continuous_vertDeriv hu) (hasCompactSupport_vertDeriv huc) ξ)
-    (HasCompactSupport.intro (isCompact_closedBall 0 R) fun t ht ↦ hR ξ t (by
-      rw [Metric.mem_closedBall, dist_zero_right, not_le, Real.norm_eq_abs] at ht
-      exact ht.le)) (by positivity : 0 ≤ 2 * Real.pi * ‖ξ‖)
-  refine h.trans_eq (lintegral_congr fun t ↦ ?_)
+    (hasCompactSupport_partialFourier huc ξ) (by positivity)).trans_eq
+    (lintegral_congr fun t ↦ ?_)
   congr 3
   ring
 

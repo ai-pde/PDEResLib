@@ -73,43 +73,27 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- `s ↦ S (t − s) (u s)` is continuous on `[0, t]` for `u` continuous on `[0, t]`. -/
 theorem continuousOn_apply_sub_apply {u : ℝ → X} {t : ℝ} (hu : ContinuousOn u (Icc 0 t)) :
     ContinuousOn (fun s ↦ S (t - s) (u s)) (Icc 0 t) :=
-  S.continuousOn_uncurry.comp (f := fun s ↦ (t - s, u s))
-    ((continuousOn_const.sub continuousOn_id).prodMk hu)
-    fun _ hs ↦ ⟨sub_nonneg.2 hs.2, mem_univ _⟩
+  S.continuousOn_sub_apply hu
 
 /-- The derivative of `s ↦ S (t − s) R_S T s R_T x` on `(0, t)`. -/
 private theorem hasDerivAt_variation (hS : S.IsBound M ω) (hT : T.IsBound M' ω')
     (hlamS : ω < lam) (hlamT : ω' < lam) (x : X) {t s : ℝ} (hs : s ∈ Ioo 0 t) :
     HasDerivAt (fun r ↦ S (t - r) (S.resolvent lam (T r (T.resolvent lam x))))
       (S (t - s) (T.resolvent lam (T s x) - S.resolvent lam (T s x))) s := by
-  have hts : 0 < t - s := sub_pos.2 hs.2
   set y := T.resolvent lam x
   have hy : y ∈ T.generator.domain := resolvent_mem_domain hT hlamT x
   set RS := S.resolventCLM hS hlamS
   have hz : RS (T s y) ∈ S.generator.domain := resolvent_mem_domain hS hlamS _
-  have hB := ((S.hasDerivAt_apply ⟨_, hz⟩ hts).comp_const_sub t s).hasDerivWithinAt
-    (s := univ)
   have hu := (RS.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (T.hasDerivAt_apply ⟨y, hy⟩ hs.1)
-  have hbd : ∀ᶠ r in 𝓝[univ] s, ‖S (t - r)‖ ≤ M * Real.exp (|ω| * t) := by
-    rw [nhdsWithin_univ]
-    filter_upwards [Ioo_mem_nhds hs.1 hs.2] with r hr
-    exact hS.norm_apply_sub_le (Ioo_subset_Icc_self hr)
-  have hc : Tendsto (fun r ↦ S (t - r) (RS (T s (T.generator ⟨y, hy⟩)))) (𝓝[univ] s)
-      (𝓝 (S (t - s) (RS (T s (T.generator ⟨y, hy⟩))))) := by
-    rw [nhdsWithin_univ]
-    exact ((S.continuousOn_apply _).continuousAt (Ici_mem_nhds hts)).tendsto.comp
-      ((continuous_const.sub continuous_id).tendsto s)
-  have hprod := (hB.clm_apply_of_bounded hu.hasDerivWithinAt hbd hc).hasDerivAt univ_mem
-  convert hprod using 1
-  · rfl
+  refine ((S.hasDerivWithinAt_sub_apply (u := fun r ↦ RS (T r y)) hs.2 (hu.hasDerivWithinAt
+    (s := univ)) hz).hasDerivAt univ_mem).congr_deriv (congrArg _ ?_)
   have hAS : S.generator ⟨_, hz⟩ = lam • RS (T s y) - T s y :=
     (sub_sub_cancel _ _).symm.trans
       (congrArg (lam • RS (T s y) - ·) (smul_sub_generator_resolvent hS hlamS (T s y)))
   have hAT : T.generator ⟨y, hy⟩ = lam • y - x :=
     (sub_sub_cancel _ _).symm.trans
       (congrArg (lam • y - ·) (smul_sub_generator_resolvent hT hlamT x))
-  have hcomm : T s y = T.resolvent lam (T s x) := apply_resolvent_comm hT hlamT hs.1.le x
-  rw [hAS, hAT, ← hcomm]
+  rw [hAS, hAT, ← apply_resolvent_comm hT hlamT hs.1.le x]
   simp only [ContinuousLinearMap.coe_restrictScalars', map_sub,
     ContinuousLinearMap.map_smul_of_tower, RS, resolventCLM_apply]
   module
@@ -150,18 +134,6 @@ section Approximation
 variable {ι : Type*} {l : Filter ι} {S : ι → C0Semigroup 𝕜 X} {T : C0Semigroup 𝕜 X}
   {M ω lam : ℝ}
 
-/-- `C δ |t| < ε` on `[0, τ]` for `δ = ε / (2 (C |τ| + 1))`. -/
-private theorem mul_div_mul_abs_lt {C ε τ t : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) (ht : t ∈ Icc 0 τ) :
-    C * (ε / (2 * (C * |τ| + 1))) * |t - 0| < ε := by
-  have hτ : |t| ≤ |τ| := abs_le_abs ht.2 (by linarith [ht.1, ht.2])
-  have hpos : 0 < C * |τ| + 1 := by positivity
-  calc C * (ε / (2 * (C * |τ| + 1))) * |t - 0| = C * |t| * (ε / (2 * (C * |τ| + 1))) := by
-        rw [sub_zero]; ring
-    _ ≤ (C * |τ| + 1) * (ε / (2 * (C * |τ| + 1))) := by
-        gcongr; linarith [mul_le_mul_of_nonneg_left hτ hC]
-    _ = ε / 2 := by field_simp
-    _ < ε := half_lt_self hε
-
 /-- Step 1: `R_i (S i t − T t) R x → 0` uniformly for `t ∈ [0, τ]` (variation identity and
 uniform convergence of `R_i → R` on the compact orbit `{T s x : s ∈ [0, τ]}`). -/
 private theorem tendstoUniformlyOn_resolvent_sub_resolvent (hS : ∀ i, (S i).IsBound M ω)
@@ -178,17 +150,19 @@ private theorem tendstoUniformlyOn_resolvent_sub_resolvent (hS : ∀ i, (S i).Is
     (fun i ↦ norm_resolventCLM_le (hS i) hlam) h hK
   rw [Metric.tendstoUniformlyOn_iff] at hR ⊢
   intro ε hε
-  filter_upwards [hR (ε / (2 * (C * |τ| + 1))) (by positivity)] with i hi t ht
+  obtain ⟨δ, hδ, hδε⟩ := exists_pos_mul_lt hε (C * |τ|)
+  filter_upwards [hR δ hδ] with i hi t ht
   rw [Pi.zero_apply, dist_zero_left, resolvent_apply_sub_eq_integral (hS i) hT hlam hlam x ht.1]
-  refine (intervalIntegral.norm_integral_le_of_norm_le_const fun s hs ↦ ?_).trans_lt
-    (mul_div_mul_abs_lt hC hε ht)
-  rw [uIoc_of_le ht.1] at hs
-  have hd := hi _ (mem_image_of_mem _ ⟨hs.1.le, hs.2.trans ht.2⟩)
-  simp only [resolventCLM_apply] at hd
-  rw [dist_comm, dist_eq_norm] at hd
-  exact ((S i (t - s)).le_opNorm _).trans (mul_le_mul
-    ((hS i).norm_le_of_mem_Icc ⟨sub_nonneg.2 hs.2, by linarith [hs.1, ht.2]⟩) hd.le
-    (norm_nonneg _) hC)
+  refine ((intervalIntegral.norm_integral_le_of_norm_le_const (C := C * δ) fun s hs ↦ ?_).trans
+    ?_).trans_lt hδε
+  · rw [uIoc_of_le ht.1] at hs
+    have hd := hi _ (mem_image_of_mem _ ⟨hs.1.le, hs.2.trans ht.2⟩)
+    rw [dist_comm, dist_eq_norm] at hd
+    exact ((S i (t - s)).le_of_opNorm_le ((hS i).norm_le_of_mem_Icc
+      ⟨sub_nonneg.2 hs.2, by linarith [hs.1, ht.2]⟩) _).trans (mul_le_mul_of_nonneg_left hd.le hC)
+  · rw [sub_zero, mul_right_comm]
+    gcongr
+    exacts [ht.1, ht.2]
 
 /-- Step 2: `R_i (S i t − T t) y → 0` uniformly for `t ∈ [0, τ]`, for every `y`. -/
 private theorem tendstoUniformlyOn_resolvent_sub (hS : ∀ i, (S i).IsBound M ω)
@@ -218,47 +192,24 @@ private theorem tendstoUniformlyOn_apply_resolvent (hS : ∀ i, (S i).IsBound M 
     (τ : ℝ) :
     TendstoUniformlyOn (fun i t ↦ S i t (T.resolvent lam z)) (fun t ↦ T t (T.resolvent lam z))
       l (Icc 0 τ) := by
-  set C := M * Real.exp (|ω| * τ)
-  have hC : 0 ≤ C := mul_nonneg hT.nonneg (Real.exp_pos _).le
+  set R := T.resolventCLM hT hlam
   have hK : IsCompact ((fun s ↦ T s z) '' Icc 0 τ) :=
     isCompact_Icc.image_of_continuousOn ((T.continuousOn_apply z).mono Icc_subset_Ici_self)
-  have h1 := Metric.tendsto_nhds.1 (h z)
-  have h2 := Metric.tendstoUniformlyOn_iff.1
-    (tendstoUniformlyOn_resolvent_sub hS hT hlam h z τ)
-  have h3 := Metric.tendstoUniformlyOn_iff.1
-    (ContinuousLinearMap.tendstoUniformlyOn_apply_of_isCompact
-      (fun i ↦ norm_resolventCLM_le (hS i) hlam) h hK)
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  filter_upwards [h1 (ε / 3 / (C + 1)) (by positivity), h2 (ε / 3) (by positivity),
-    h3 (ε / 3) (by positivity)] with i hi1 hi2 hi3 t ht
-  set R := T.resolventCLM hT hlam
-  set Ri := (S i).resolventCLM (hS i) hlam
-  have hcS : S i t (Ri z) = Ri (S i t z) := apply_resolvent_comm (hS i) hlam ht.1 z
-  have hcT : T t (R z) = R (T t z) := apply_resolvent_comm hT hlam ht.1 z
-  have key : S i t (R z) - T t (R z) =
-      S i t (R z - Ri z) + Ri (S i t z - T t z) + (Ri (T t z) - R (T t z)) := by
-    rw [map_sub, map_sub, hcS, hcT]; abel
-  have e1 : ‖S i t (R z - Ri z)‖ < ε / 3 := by
-    have ha : ‖R z - Ri z‖ < ε / 3 / (C + 1) := by rw [← dist_eq_norm, dist_comm]; exact hi1
-    calc ‖S i t (R z - Ri z)‖ ≤ C * ‖R z - Ri z‖ := ((S i t).le_opNorm _).trans
-          (mul_le_mul_of_nonneg_right ((hS i).norm_le_of_mem_Icc ht) (norm_nonneg _))
-      _ ≤ (C + 1) * ‖R z - Ri z‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
-      _ < (C + 1) * (ε / 3 / (C + 1)) := mul_lt_mul_of_pos_left ha (by positivity)
-      _ = ε / 3 := by field_simp
-  have e2 : ‖Ri (S i t z - T t z)‖ < ε / 3 := by
-    have := hi2 t ht
-    rwa [Pi.zero_apply, dist_zero_left] at this
-  have e3 : ‖Ri (T t z) - R (T t z)‖ < ε / 3 := by
-    have := hi3 _ (mem_image_of_mem _ ht)
-    rwa [dist_comm, dist_eq_norm] at this
-  rw [dist_comm, dist_eq_norm]
-  change ‖S i t (R z) - T t (R z)‖ < ε
-  rw [key]
-  calc _ ≤ ‖S i t (R z - Ri z)‖ + ‖Ri (S i t z - T t z)‖ + ‖Ri (T t z) - R (T t z)‖ :=
-        norm_add₃_le
-    _ < ε / 3 + ε / 3 + ε / 3 := by gcongr
-    _ = ε := by ring
+  have h1 : Tendsto (fun i ↦ M * Real.exp (|ω| * τ) * ‖R z - (S i).resolvent lam z‖) l (𝓝 0) := by
+    simpa [R] using ((h z).const_sub (R z)).norm.const_mul (M * Real.exp (|ω| * τ))
+  have h2 : TendstoUniformlyOn (fun i t ↦ S i t (R z - (S i).resolvent lam z)) 0 l (Icc 0 τ) :=
+    Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦ (h1.eventually_lt_const hε).mono fun i hi t ht ↦ by
+      simpa [-map_sub] using ((S i t).le_of_opNorm_le ((hS i).norm_le_of_mem_Icc ht) _).trans_lt hi
+  have h3 := ((ContinuousLinearMap.tendstoUniformlyOn_apply_of_isCompact
+    (fun i ↦ norm_resolventCLM_le (hS i) hlam) h hK).comp fun t ↦ T t z).mono
+      (subset_preimage_image _ _)
+  refine ((h2.add (tendstoUniformlyOn_resolvent_sub hS hT hlam h z τ)).add h3).congr
+    (.of_forall fun i t ht ↦ ?_) |>.congr_right fun t ht ↦ ?_
+  · have hc := apply_resolvent_comm (hS i) hlam ht.1 z
+    simp only [Pi.add_apply, Function.comp_apply, ← resolventCLM_apply (hS i) hlam, map_sub] at hc ⊢
+    rw [hc]
+    simp [R]
+  · simpa using (apply_resolvent_comm hT hlam ht.1 z).symm
 
 /-- **Trotter–Kato approximation theorem**, resolvent to semigroup. Let `S i`, `T` be
 `C₀`-semigroups with `‖S i t‖, ‖T t‖ ≤ M e^{ωt}`. If `R(λ, A i) x → R(λ, A) x` for every `x`
@@ -305,9 +256,7 @@ theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
         rw [← Real.exp_add]
         refine Real.exp_le_exp.2 ?_
         have h1 : -ω * t ≤ |ω| * t := mul_le_mul_of_nonneg_right (neg_le_abs ω) ht.le
-        have h2 : |ω| * t ≤ |ω| * τ := mul_le_mul_of_nonneg_left htτ (abs_nonneg ω)
-        have h3 : 0 ≤ b * t := by positivity
-        linarith
+        nlinarith [mul_le_mul_of_nonneg_left htτ (abs_nonneg ω)]
       calc Real.exp (-((ω + 2 * b) * t)) * ‖S i t x - T t x‖
           ≤ Real.exp (-(b * t)) * Real.exp (|ω| * τ) * η :=
             mul_le_mul he hd.le (norm_nonneg _) (by positivity)
@@ -315,8 +264,6 @@ theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
     · have hexp : Real.exp (-((ω + 2 * b) * t)) * Real.exp (ω * t) =
           Real.exp (-(b * t)) * Real.exp (-(b * t)) := by
         rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
-      have hbt : Real.exp (-(b * t)) ≤ Real.exp (-(b * τ)) :=
-        Real.exp_le_exp.2 (by nlinarith)
       calc Real.exp (-((ω + 2 * b) * t)) * ‖S i t x - T t x‖
           ≤ Real.exp (-((ω + 2 * b) * t)) * (2 * M * Real.exp (ω * t) * ‖x‖) := by
             gcongr
@@ -328,8 +275,7 @@ theorem tendsto_resolvent_of_tendstoUniformlyOn (hS : ∀ i, (S i).IsBound M ω)
             ring
         _ ≤ 2 * M * ‖x‖ * Real.exp (-(b * τ)) * Real.exp (-(b * t)) := by gcongr
         _ ≤ ε * b / 2 * Real.exp (-(b * t)) := by gcongr
-  · rw [show ε * b / 2 / b = ε / 2 by field_simp]
-    exact half_lt_self hε
+  · simpa [show ε * b / 2 / b = ε / 2 by field_simp] using half_lt_self hε
 
 /-- **Trotter–Kato approximation theorem.** For `C₀`-semigroups with a common bound
 `‖S i t‖, ‖T t‖ ≤ M e^{ωt}` and `λ > ω`, strong convergence of the resolvents at `λ` is equivalent
@@ -361,26 +307,29 @@ theorem dense_of_hasCore {D : Submodule 𝕜 X} (hD : T.generator.HasCore D) :
     (mem_closure_graph_domRestrict_of_hasCore hD ⟨x, hx⟩) ?_
   rintro ⟨u, v⟩ huv
   obtain ⟨w, hwu, -⟩ := (LinearPMap.mem_graph_iff _).1 huv
-  simp only at hwu
-  rw [← hwu]
-  exact (Submodule.mem_inf.1 w.property).1
+  exact hwu ▸ (Submodule.mem_inf.1 w.property).1
 
 /-- If `D` is a core of the generator `A` and `λ > ω`, then `(λ − A) D` is dense. -/
 theorem dense_smul_sub_generator_of_hasCore (hT : T.IsBound M ω) (hlam : ω < lam)
     {D : Submodule 𝕜 X} (hD : T.generator.HasCore D) :
     Dense {y | ∃ (x : X) (hx : x ∈ D), lam • x - T.generator ⟨x, hD.le_domain hx⟩ = y} := by
   intro y
-  have hx0 := resolvent_mem_domain hT hlam y
   rw [← smul_sub_generator_resolvent hT hlam y]
   refine map_mem_closure (f := fun p : X × X ↦ lam • p.1 - p.2) (by fun_prop)
-    (mem_closure_graph_domRestrict_of_hasCore hD ⟨_, hx0⟩) ?_
+    (mem_closure_graph_domRestrict_of_hasCore hD ⟨_, resolvent_mem_domain hT hlam y⟩) ?_
   rintro ⟨u, v⟩ huv
   obtain ⟨w, hwu, hwv⟩ := (LinearPMap.mem_graph_iff _).1 huv
-  have hwD : (w : X) ∈ D := (Submodule.mem_inf.1 w.property).1
-  refine ⟨w, hwD, ?_⟩
+  refine ⟨w, (Submodule.mem_inf.1 w.property).1, ?_⟩
   simp only at hwu hwv ⊢
   rw [← hwu, ← hwv]
-  congr 1
+  rfl
+
+/-- If `z` is the value of the generator of `T` at `x`, then `R(lam) (lam x - z) = x`. -/
+theorem HasGenAt.resolvent_smul_sub (hT : T.IsBound M ω) (hlam : ω < lam) {x z : X}
+    (h : T.HasGenAt x z) : T.resolvent lam (lam • x - z) = x := by
+  have hx := T.mem_domain_of_hasGenAt h
+  rw [← T.generator_eq_of_hasGenAt hx h]
+  exact resolvent_smul_sub_generator hT hlam ⟨x, hx⟩
 
 /-- **Trotter–Kato, generator form.** Let `D` be a set such that `{λ x − A x : x ∈ D}` is dense,
 and for `x ∈ D` let `A x = z` with eventually `x ∈ D(A i)` and `A i x → z`. Then
@@ -397,26 +346,15 @@ theorem tendsto_resolvent_of_hasGenAt (hS : ∀ i, (S i).IsBound M ω) (hT : T.I
   rintro _ ⟨w, hw, Az, hTz, rfl⟩
   obtain ⟨z', hz', y, hy, hlim⟩ := hA w hw
   rw [hz'.unique hTz] at hlim
-  have hdomT := T.mem_domain_of_hasGenAt hTz
-  have hRT : T.resolventCLM hT hlam (lam • w - Az) = w := by
-    have := resolvent_smul_sub_generator hT hlam ⟨w, hdomT⟩
-    rwa [T.generator_eq_of_hasGenAt hdomT hTz] at this
-  rw [hRT]
-  have hev : ∀ᶠ i in l, w + (S i).resolventCLM (hS i) hlam (y i - Az) =
-      (S i).resolventCLM (hS i) hlam (lam • w - Az) := by
-    filter_upwards [hy] with i hi
-    have hdom := (S i).mem_domain_of_hasGenAt hi
-    have hRi := resolvent_smul_sub_generator (hS i) hlam ⟨w, hdom⟩
-    rw [(S i).generator_eq_of_hasGenAt hdom hi] at hRi
-    rw [show lam • w - Az = (lam • w - y i) + (y i - Az) by abel, _root_.map_add]
-    exact congrArg (· + _) hRi.symm
-  have hR0 : Tendsto (fun i ↦ (S i).resolventCLM (hS i) hlam (y i - Az)) l (𝓝 0) := by
-    refine squeeze_zero_norm (fun i ↦ ((S i).resolventCLM (hS i) hlam).le_opNorm _ |>.trans
-      (mul_le_mul_of_nonneg_right (norm_resolventCLM_le (hS i) hlam) (norm_nonneg _))) ?_
-    simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hlim).const_mul (M / (lam - ω))
-  have := (tendsto_const_nhds (x := w)).add hR0
-  rw [add_zero] at this
-  exact this.congr' hev
+  have hR0 : Tendsto (fun i ↦ (S i).resolventCLM (hS i) hlam (y i - Az)) l (𝓝 0) :=
+    squeeze_zero_norm (fun i ↦ ((S i).resolventCLM (hS i) hlam).le_of_opNorm_le
+      (norm_resolventCLM_le (hS i) hlam) _)
+      (by simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hlim).const_mul (M / (lam - ω)))
+  rw [resolventCLM_apply, hTz.resolvent_smul_sub hT hlam, ← add_zero w]
+  refine (hR0.const_add w).congr' (hy.mono fun i hi ↦ ?_)
+  nth_rw 1 [← hi.resolvent_smul_sub (hS i) hlam]
+  rw [← resolventCLM_apply (hS i) hlam, ← _root_.map_add]
+  simp
 
 /-- Trotter–Kato, generator form, for the semigroups: under the hypotheses of
 `tendsto_resolvent_of_hasGenAt`, `S i t x → T t x` uniformly for `t` in compact intervals. -/

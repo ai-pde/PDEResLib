@@ -172,49 +172,6 @@ theorem lintegral_toSphere_comp_inner_of_norm_eq {k l : E} (h : ‖k‖ = ‖l�
 
 /-! ### Azimuthal symmetry -/
 
-/-- **Azimuthal symmetry**: for a unit vector `e` and `F(⟪e, ·⟫)` integrable on the sphere,
-`∫ F(⟪e, σ⟫) σ dσ = (∫ F(⟪e, σ⟫) ⟪e, σ⟫ dσ) e`. -/
-theorem integral_toSphere_smul_coe_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → ℝ}
-    (hF : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫) (volume : Measure E).toSphere) :
-    ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere =
-      (∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ * ⟪e, σ⟫ ∂(volume : Measure E).toSphere) • e := by
-  set v := ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere
-  have hint : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • (σ : E))
-      (volume : Measure E).toSphere :=
-    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtypeVal.aestronglyMeasurable)
-      (ae_of_all _ fun σ ↦ by rw [norm_smul, norm_eq_of_mem_sphere, mul_one])
-  -- `v` is orthogonal to every `w ⊥ e`, by the reflection in `(ℝ ∙ w)ᗮ`.
-  have hperp : ∀ w : E, ⟪w, e⟫ = 0 → ⟪w, v⟫ = 0 := by
-    intro w hw
-    set R := (ℝ ∙ w)ᗮ.reflection
-    have hRe : R e = e := Submodule.reflection_mem_subspace_eq_self
-      (Submodule.mem_orthogonal_singleton_iff_inner_right.2 hw)
-    have hRv : R v = v := by
-      calc R v = ∫ σ : sphere (0 : E) 1, R (F ⟪e, σ⟫ • (σ : E)) ∂(volume : Measure E).toSphere :=
-            (R.toLinearIsometry.integral_comp_comm _).symm
-        _ = ∫ σ : sphere (0 : E) 1, F ⟪e, R σ⟫ • R σ ∂(volume : Measure E).toSphere := by
-            refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
-            simp only [map_smul]
-            rw [← R.inner_map_map e σ, hRe]
-        _ = v := integral_toSphere_comp_linearIsometryEquiv R (fun x ↦ F ⟪e, x⟫ • x)
-    have h : ⟪w, v⟫ = -⟪w, v⟫ := by
-      conv_lhs => rw [← hRv, ← R.inner_map_map, Submodule.reflection_reflection]
-      rw [Submodule.reflection_orthogonalComplement_singleton_eq_neg, inner_neg_left]
-    linarith
-  -- hence `v = ⟪e, v⟫ e`.
-  have hee : ⟪e, e⟫ = 1 := by rw [real_inner_self_eq_norm_sq, he, one_pow]
-  have hv : v = ⟪e, v⟫ • e := by
-    set w := v - ⟪e, v⟫ • e
-    have hwe : ⟪w, e⟫ = 0 := by
-      rw [inner_sub_left, inner_smul_left, hee, real_inner_comm]; simp
-    have hww : ⟪w, w⟫ = 0 := by
-      rw [inner_sub_right, inner_smul_right, hperp w hwe, hwe, mul_zero, sub_zero]
-    exact (sub_eq_zero.1 (inner_self_eq_zero.1 hww))
-  rw [hv]
-  congr 1
-  refine (integral_inner hint e).symm.trans (integral_congr_ae (ae_of_all _ fun σ ↦ ?_))
-  simp only [inner_smul_right, mul_comm]
-
 /-- **Azimuthal cancellation**: for a unit vector `e` and **any** `F`, the component of `σ`
 orthogonal to `e` averages to zero against `F(⟪e, σ⟫)`:
 `∫ F(⟪e, σ⟫) (σ − ⟪e, σ⟫ e) dσ = 0`. No integrability is needed: the reflection in the line
@@ -225,7 +182,6 @@ theorem integral_toSphere_smul_sub_inner_smul_eq_zero {e : E} (he : ‖e‖ = 1)
   set R := (ℝ ∙ e).reflection
   have hR : ∀ x : E, R x = (2 * ⟪e, x⟫) • e - x := fun x ↦ by
     rw [Submodule.reflection_singleton_apply, he]
-    simp only [RCLike.ofReal_real_eq_id, id, one_pow, div_one]
     module
   have hRe : ∀ x : E, ⟪e, R x⟫ = ⟪e, x⟫ := fun x ↦ by
     rw [hR, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq, he]
@@ -237,12 +193,24 @@ theorem integral_toSphere_smul_sub_inner_smul_eq_zero {e : E} (he : ‖e‖ = 1)
       rw [hRe, hR]
       module
   simp only [hneg, integral_neg] at h
-  set I := ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • ((σ : E) - ⟪e, σ⟫ • e) ∂(volume : Measure E).toSphere
-  have h2 : (2 : ℝ) • I = 0 := by
-    rw [two_smul]
-    nth_rw 1 [← h]
-    exact neg_add_cancel I
-  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+  linear_combination (norm := module) (-(1 / 2 : ℝ)) • h
+
+/-- **Azimuthal symmetry**: for a unit vector `e` and `F(⟪e, ·⟫)` integrable on the sphere,
+`∫ F(⟪e, σ⟫) σ dσ = (∫ F(⟪e, σ⟫) ⟪e, σ⟫ dσ) e`. -/
+theorem integral_toSphere_smul_coe_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → ℝ}
+    (hF : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫) (volume : Measure E).toSphere) :
+    ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere =
+      (∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ * ⟪e, σ⟫ ∂(volume : Measure E).toSphere) • e := by
+  have hint : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • (σ : E))
+      (volume : Measure E).toSphere :=
+    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtypeVal.aestronglyMeasurable)
+      (ae_of_all _ fun σ ↦ by rw [norm_smul, norm_eq_of_mem_sphere, mul_one])
+  have h1 : Integrable (fun σ : sphere (0 : E) 1 ↦ (F ⟪e, σ⟫ * ⟪e, σ⟫) • e)
+      (volume : Measure E).toSphere := by
+    simpa only [real_inner_smul_right] using (hint.const_inner (𝕜 := ℝ) e).smul_const e
+  have h := integral_toSphere_smul_sub_inner_smul_eq_zero he F
+  simp only [smul_sub, smul_smul] at h
+  rwa [integral_sub hint h1, integral_smul_const, sub_eq_zero] at h
 
 /-- **Azimuthal symmetry, weighted form**: for a unit vector `e` and `F` with
 `σ ↦ F(⟪e, σ⟫)(e − σ)` integrable,
@@ -261,20 +229,13 @@ theorem integral_toSphere_smul_sub_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → �
       (volume : Measure E).toSphere := by
     simp only [← hin]
     exact (hF.inner_const e).smul_const e
-  have hsplit : ∀ σ : E, F ⟪e, σ⟫ • (e - σ) =
-      (F ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) • e - F ⟪e, σ⟫ • (σ - ⟪e, σ⟫ • e) := fun σ ↦ by
+  have h := integral_toSphere_smul_sub_inner_smul_eq_zero he F
+  have hsplit : ∀ σ : E, F ⟪e, σ⟫ • (σ - ⟪e, σ⟫ • e) =
+      (F ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) • e - F ⟪e, σ⟫ • (e - σ) := fun σ ↦ by
     module
-  have h2 : Integrable (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • ((σ : E) - ⟪e, σ⟫ • e))
-      (volume : Measure E).toSphere := by
-    have h : (fun σ : sphere (0 : E) 1 ↦ F ⟪e, σ⟫ • ((σ : E) - ⟪e, σ⟫ • e)) =
-        fun σ : sphere (0 : E) 1 ↦ (F ⟪e, (σ : E)⟫ * (1 - ⟪e, (σ : E)⟫)) • e -
-          F ⟪e, (σ : E)⟫ • (e - σ) := funext fun σ ↦ by
-      module
-    rw [h]
-    exact h1.sub hF
-  simp only [hsplit]
-  rw [integral_sub h1 h2, integral_toSphere_smul_sub_inner_smul_eq_zero he, sub_zero,
-    integral_smul_const]
+  simp only [hsplit] at h
+  rw [integral_sub h1 hF, integral_smul_const, sub_eq_zero] at h
+  exact h.symm
 
 /-! ### Exchanging the direction of `u` and the sphere variable -/
 
@@ -489,9 +450,7 @@ private theorem lintegral_toSphere_comp_inner_basis {m : ℕ} (hm : 1 ≤ m)
   have hc : ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ m) * (Iio (1 : ℝ)).indicator 1 r =
       ENNReal.ofReal (1 / (m + 1)) := by
     have hind : (fun r : Ioi (0 : ℝ) ↦ (Iio (1 : ℝ)).indicator (1 : ℝ → ℝ≥0∞) r) =
-        (Iio (⟨1, mem_Ioi.2 one_pos⟩ : Ioi (0 : ℝ))).indicator 1 := by
-      ext r
-      simp only [indicator_apply, mem_Iio, ← Subtype.coe_lt_coe, Pi.one_apply]
+        (Iio (⟨1, mem_Ioi.2 one_pos⟩ : Ioi (0 : ℝ))).indicator 1 := rfl
     rw [← lintegral_volumeIoiPow m (measurable_one.indicator measurableSet_Iio), hind,
       lintegral_indicator_one measurableSet_Iio, volumeIoiPow_apply_Iio, one_pow]
   rw [h1, mul_left_comm, hc] at h2
@@ -528,8 +487,7 @@ theorem map_toSphere_inner (hn : 2 ≤ finrank ℝ E) {e : E} (he : ‖e‖ = 1)
     ← lintegral_indicator (measurable_cos hs)]
   convert lintegral_toSphere_comp_inner hn he
     ((measurable_one.indicator hs : Measurable (s.indicator (1 : ℝ → ℝ≥0∞)))) using 2
-  · ext σ
-    by_cases h : ⟪e, (σ : E)⟫ ∈ s <;> simp [h]
+  · rfl
   · refine lintegral_congr fun θ ↦ ?_
     by_cases h : cos θ ∈ s <;> simp [h]
 

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Neumann.NeumannEnergy
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.DynamicBoundaryEnergy
 
 /-!
@@ -17,13 +18,18 @@ initial–boundary value problem are unique**.
 
 * `integral_mul_laplacian_of_robin` — `∫_Ω v Δv = −∫_Ω |∇v|² − β ∫_{∂Ω} v²` under the Robin
   condition.
-* `heat_energy_dissipation_robin` — the energy identity `E'(t) = −2∫|∇w|² − 2β∫_{∂Ω} w²`.
-* `heat_robin_eq_zero` — the uniqueness engine.
+* `heat_energy_dissipation_robin_potential_t` — the energy identity
+  `E'(t) = −2∫|∇w|² − 2β∫_{∂Ω} w² − 2∫ q w²` for `w_t = Δw − q(x,t) w`.
+* `eq_zero_of_energy_deriv_nonpos` — a function with zero initial value and nonincreasing energy
+  vanishes; `heat_robin_potential_eq_zero` — the uniqueness engine for `q ≥ 0`.
+* `heat_energy_dissipation_robin_potential`, `heat_energy_dissipation_robin`, `heat_robin_eq_zero`
+  — the special cases `q = q(x)` and `q = 0`.
+* `IsRobinHeatSolution.unique` — uniqueness for the inhomogeneous problem.
 -/
 
 open MeasureTheory Set Bornology Filter Topology
 open scoped RealInnerProductSpace ENNReal Laplacian
-open ParametricIntegral (hasDerivAt_setIntegral_of_continuousOn
+open ParametricIntegral (hasDerivAt_setIntegral_of_continuousOn_of_isOpen
   continuousOn_setIntegral_of_continuousOn)
 open Elliptic (integrableOn_of_continuousOn_closure)
 
@@ -40,27 +46,149 @@ theorem integral_mul_laplacian_of_robin (hΩ : MeasurableSet Ω) (hb : IsBounded
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient v x, PDEResLib.outwardNormal Ω x⟫ = -(β * v x)) :
     ∫ x in Ω, v x * Δ v x =
       -(∫ x in Ω, ‖gradient v x‖ ^ 2) - β * ∫ x, v x ^ 2 ∂PDEResLib.boundaryMeasure Ω := by
-  have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hv.of_le one_le_two) hv
-  have hgv : ContinuousOn (gradient v) O :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-      (hv.continuousOn_fderiv_of_isOpen hO (by norm_num))
   have hR : ∫ x, v x * ⟪gradient v x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω
       = -(β * ∫ x, v x ^ 2 ∂PDEResLib.boundaryMeasure Ω) := by
     rw [← integral_const_mul, ← integral_neg]
     refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
     rw [hRobin x hx]
     ring
-  have hlapC : ContinuousOn (Δ v) O := hv.continuousOn_laplacian hO
-  have hint1 : IntegrableOn (fun x ↦ v x * Δ v x) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hv.continuousOn.mul hlapC)
-  have hint2 : IntegrableOn (fun x ↦ ⟪gradient v x, gradient v x⟫) Ω :=
+  linarith [Elliptic.Neumann.energy_identity hΩ hb hC1 hO hΩO hv]
+
+/-! ### Time-dependent potentials `q = q(x,t)` -/
+
+/-- **Energy dissipation with a time-dependent potential and Robin data**: if
+`w_t = Δw − q(x,t) w` in `Ω × (0,T)` with `⟪∇w, ν⟫ = −β w` on `∂Ω`, and `q` is jointly continuous on
+`closure Ω × (0,T)`, then for `t ∈ (0,T)`
+`d/dt ∫_Ω w² = −2∫_Ω |∇w|² − 2β∫_{∂Ω} w² − 2∫_Ω q(·,t) w²`. -/
+theorem heat_energy_dissipation_robin_potential_t (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
+    {w : E → ℝ → ℝ} {q : E → ℝ → ℝ}
+    {T : ℝ}
+    (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ}
+    (hq : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
+    (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
+      ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
+    (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
+      HasDerivAt (w x) (Δ (fun y ↦ w y t) x - q x t * w x t) t)
+    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
+    (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
+      (closure Ω ×ˢ Ioo 0 T))
+    {t : ℝ} (ht : t ∈ Ioo 0 T) :
+    HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2)
+      (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
+        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
+          2 * ∫ x in Ω, q x t * w x t ^ 2) t := by
+  have hd := hasDerivAt_setIntegral_of_continuousOn_of_isOpen (μ := volume)
+    (f := fun x τ ↦ w x τ ^ 2)
+    (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x τ * w x τ)) hb.isCompact_closure
+    subset_closure hΩ hb.measure_lt_top.ne isOpen_Ioo (hw_cont.fun_pow 2)
+    ((continuousOn_const.fun_mul hw_cont).fun_mul (hlap_cont.fun_sub (hq.fun_mul hw_cont)))
+    (fun x hx τ hτ ↦ by simpa using (hheat x hx τ hτ).fun_pow 2) ht
+  refine hd.congr_deriv ?_
+  have hslice : ContinuousOn (fun x : E ↦ (x, t)) (closure Ω) :=
+    continuousOn_id.prodMk continuousOn_const
+  have hint_a : IntegrableOn (fun x ↦ w x t * Δ (fun y ↦ w y t) x) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO
-      (hgv.inner hgv)
-  rw [integral_add hint1 hint2, hR] at hG
-  have hnorm : ∫ x in Ω, ⟪gradient v x, gradient v x⟫ = ∫ x in Ω, ‖gradient v x‖ ^ 2 :=
-    setIntegral_congr_fun hΩ fun x _ ↦ real_inner_self_eq_norm_sq _
-  rw [hnorm] at hG
-  linarith
+      ((hw_slice t ht).continuousOn.fun_mul ((hw_slice t ht).continuousOn_laplacian hO))
+  have hint_b : IntegrableOn (fun x ↦ q x t * w x t ^ 2) Ω :=
+    integrableOn_of_continuousOn_closure hb subset_rfl
+      ((hq.fun_mul (hw_cont.fun_pow 2)).comp hslice fun x hx ↦ ⟨hx, ht⟩ :)
+  have hGreen := integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
+    fun x hx ↦ hbc x hx t ht
+  calc ∫ x in Ω, 2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t)
+      = ∫ x in Ω, (2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x t * w x t ^ 2)) :=
+        setIntegral_congr_fun hΩ fun x _ ↦ by ring
+    _ = _ := by
+        rw [integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2), integral_const_mul,
+          integral_const_mul, hGreen]
+        ring
+
+/-- **Vanishing by the energy method**: let `w` be continuous on `closure Ω × [0,T]` with
+`w(·,0) = 0` in `Ω`. If the energy `E(t) = ∫_Ω w(·,t)²` has a derivative `E'(t) ≤ 0` at every
+`t ∈ (0,T)`, then `w` vanishes on `closure Ω × [0,T]`: `E` is continuous on `[0,T]` and
+nonincreasing, `E(0) = 0` and `E ≥ 0`, so `E ≡ 0` and the continuous slices vanish. -/
+theorem eq_zero_of_energy_deriv_nonpos (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+    {w : E → ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T) (hinit : ∀ x ∈ Ω, w x 0 = 0)
+    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Icc 0 T)) {E' : ℝ → ℝ}
+    (hE : ∀ t ∈ Ioo 0 T, HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2) (E' t) t)
+    (hE' : ∀ t ∈ Ioo 0 T, E' t ≤ 0) :
+    ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, w x t = 0 := by
+  have hslice : ∀ t ∈ Icc 0 T, ContinuousOn (fun y ↦ w y t) (closure Ω) := fun t ht ↦
+    hw_cont.comp (continuous_id.prodMk continuous_const).continuousOn fun x hx ↦ mk_mem_prod hx ht
+  have hanti : AntitoneOn (fun τ ↦ ∫ x in Ω, w x τ ^ 2) (Icc 0 T) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T)
+      (continuousOn_setIntegral_of_continuousOn hb.isCompact_closure subset_closure
+        hΩ.measurableSet hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)) ?_ ?_
+    · rw [interior_Icc]
+      exact fun t ht ↦ (hE t ht).differentiableAt.differentiableWithinAt
+    · simpa using fun t ht ↦ (hE t ht).deriv.trans_le (hE' t ht)
+  intro x hx t ht
+  have h0 : ∫ x in Ω, w x 0 ^ 2 = 0 := setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by
+    rw [hinit x hx, zero_pow two_ne_zero]
+  have hEt : ∫ x in Ω, w x t ^ 2 = 0 := le_antisymm ((hanti ⟨le_rfl, hT⟩ ht ht.1).trans_eq h0)
+    (setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _)
+  refine eq_zero_on_closure_of_continuousOn (hslice t ht) (fun y hy ↦ ?_) x hx
+  exact pow_eq_zero_iff two_ne_zero |>.mp <| PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
+    (((hslice t ht).pow 2).mono subset_closure) (fun y _ ↦ sq_nonneg _)
+    (integrableOn_of_continuousOn_closure hb subset_rfl ((hslice t ht).pow 2)) hEt y hy
+
+/-- **Uniqueness engine for the Robin heat problem with a nonnegative potential**: a classical
+solution of `w_t = Δw − q(x,t) w` in `Ω × (0,T)` (`q ≥ 0` continuous on `closure Ω × (0,T)`),
+`∂_ν w + βw = 0` on `∂Ω × (0,T)` (`β ≥ 0`), `w(·,0) = 0`, continuous on `closure Ω × [0,T]`,
+vanishes on `closure Ω × [0,T]`: `E(t) = ∫_Ω w(·,t)²` is continuous, nonincreasing
+(`E' = −2∫|∇w|² − 2β∫_{∂Ω} w² − 2∫ q w² ≤ 0`), `E(0) = 0` and `E ≥ 0`. -/
+theorem heat_robin_potential_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
+    {w : E → ℝ → ℝ} {q : E → ℝ → ℝ}
+    {T : ℝ} (hT : 0 ≤ T)
+    (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ} (hβ : 0 ≤ β)
+    (hq : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
+    (hq0 : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, 0 ≤ q x t)
+    (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
+      ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
+    (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
+      HasDerivAt (w x) (Δ (fun y ↦ w y t) x - q x t * w x t) t)
+    (hinit : ∀ x ∈ Ω, w x 0 = 0)
+    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Icc 0 T))
+    (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
+      (closure Ω ×ˢ Ioo 0 T)) :
+    ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, w x t = 0 :=
+  eq_zero_of_energy_deriv_nonpos hΩ hb hT hinit hw_cont
+    (fun t ht ↦ heat_energy_dissipation_robin_potential_t hΩ.measurableSet hb hC1 hO hΩO hw_slice hq
+      hbc hheat (hw_cont.mono (prod_mono_right Ioo_subset_Icc_self)) hlap_cont ht) fun t ht ↦ by
+    have h1 : 0 ≤ ∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2 :=
+      setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
+    have h2 : 0 ≤ ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
+      setIntegral_nonneg isClosed_frontier.measurableSet fun x _ ↦ sq_nonneg _
+    have h3 : 0 ≤ ∫ x in Ω, q x t * w x t ^ 2 :=
+      setIntegral_nonneg hΩ.measurableSet fun x hx ↦ mul_nonneg (hq0 x hx t ht) (sq_nonneg _)
+    nlinarith [mul_nonneg hβ h2]
+
+/-! ### Special cases: time-independent and zero potential -/
+
+/-- **Energy dissipation with a potential and Robin data**: if `w_t = Δw − q w` in `Ω × (0,T)` with
+`⟪∇w, ν⟫ = −β w` on `∂Ω`, then for `t ∈ (0,T)`
+`d/dt ∫_Ω w² = −2∫_Ω |∇w|² − 2β∫_{∂Ω} w² − 2∫_Ω q w²`. -/
+theorem heat_energy_dissipation_robin_potential (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
+    {w : E → ℝ → ℝ} {q : E → ℝ} {T : ℝ}
+    (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ}
+    (hq : ContinuousOn q (closure Ω))
+    (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
+      ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
+    (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
+      HasDerivAt (w x) (Δ (fun y ↦ w y t) x - q x * w x t) t)
+    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
+    (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
+      (closure Ω ×ˢ Ioo 0 T))
+    {t : ℝ} (ht : t ∈ Ioo 0 T) :
+    HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2)
+      (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
+        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
+          2 * ∫ x in Ω, q x * w x t ^ 2) t :=
+  heat_energy_dissipation_robin_potential_t hΩ hb hC1 hO hΩO hw_slice
+    (hq.comp continuousOn_fst fun p (hp : p ∈ closure Ω ×ˢ Ioo 0 T) ↦ hp.1) hbc hheat hw_cont
+    hlap_cont ht
 
 /-- **Energy dissipation for the Robin heat equation** on the time window `(0, T)`:
 `E'(t) = −2∫_Ω ‖∇w(·,t)‖² − 2β ∫_{∂Ω} w(·,t)²` where `E(t) = ∫_Ω w(·,t)²`. -/
@@ -78,41 +206,13 @@ theorem heat_energy_dissipation_robin (hΩ : MeasurableSet Ω) (hb : IsBounded �
     HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2)
       (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
         2 * β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) t := by
-  set δ : ℝ := min (t / 2) ((T - t) / 2) with hδ
-  have hδpos : 0 < δ := lt_min (by linarith [ht.1]) (by linarith [ht.2])
-  have hwin : Icc (t - δ) (t + δ) ⊆ Ioo 0 T := fun τ hτ ↦
-    ⟨by linarith [hτ.1, min_le_left (t / 2) ((T - t) / 2)],
-     by linarith [hτ.2, min_le_right (t / 2) ((T - t) / 2)]⟩
-  have hK' : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ hb.measure_lt_top.ne
-    (f := fun x τ ↦ w x τ ^ 2) (f' := fun x τ ↦ 2 * w x τ * Δ (fun y ↦ w y τ) x)
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
-    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
-      (hlap_cont.mono (prod_mono_right hwin)))
-    (fun x hx τ hτ ↦ by
-      have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
-      simpa using h)
-  have hval : ∫ x in Ω, 2 * w x t * Δ (fun y ↦ w y t) x =
-      -2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω := by
-    have h2 : ∫ x in Ω, 2 * w x t * Δ (fun y ↦ w y t) x
-        = 2 * ∫ x in Ω, w x t * Δ (fun y ↦ w y t) x := by
-      rw [← integral_const_mul]
-      exact setIntegral_congr_fun hΩ fun x _ ↦ by ring
-    rw [h2, integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
-      (fun x hx ↦ hbc x hx t ht)]
-    ring
-  rw [hval] at hd
-  exact hd
+  simpa using heat_energy_dissipation_robin_potential_t (q := fun _ _ ↦ 0) hΩ hb hC1 hO hΩO
+    hw_slice continuousOn_const hbc (by simpa using hheat) hw_cont hlap_cont ht
 
 /-- **Uniqueness engine for the Robin heat problem**: a classical solution of the homogeneous
 problem `w_t = Δw` in `Ω × (0,T)`, `∂_ν w + βw = 0` on `∂Ω × (0,T)` (`β ≥ 0`), `w(·,0) = 0`,
 continuous on `closure Ω × [0,T]`, vanishes on `closure Ω × [0,T]`.
-Proof: `E(t) = ∫_Ω w(·,t)²` is continuous on `[0,T]`, nonincreasing (its derivative on `(0,T)` is
-`−2∫|∇w|² − 2β∫_{∂Ω} w² ≤ 0`), `E(0) = 0` and `E ≥ 0`, so `E ≡ 0` and the continuous slices
-vanish. -/
+The case `q = 0` of `heat_robin_potential_eq_zero`. -/
 theorem heat_robin_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {w : E → ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
@@ -124,55 +224,9 @@ theorem heat_robin_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Icc 0 T))
     (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
       (closure Ω ×ˢ Ioo 0 T)) :
-    ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, w x t = 0 := by
-  have hK' : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  set E : ℝ → ℝ := fun τ ↦ ∫ x in Ω, w x τ ^ 2 with hE_def
-  -- slices are continuous on `closure Ω`
-  have hslice : ∀ t ∈ Icc 0 T, ContinuousOn (fun y ↦ w y t) (closure Ω) := fun t ht ↦
-    hw_cont.comp (Continuous.continuousOn (continuous_id.prodMk continuous_const))
-      (fun x hx ↦ mk_mem_prod hx ht)
-  -- E is continuous on [0, T]
-  have hEcont : ContinuousOn E (Icc 0 T) :=
-    continuousOn_setIntegral_of_continuousOn hK' subset_closure hΩ.measurableSet
-      hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)
-  -- E' ≤ 0 on (0, T)
-  have hEderiv : ∀ t ∈ Ioo 0 T, HasDerivAt E
-      (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) t := fun t ht ↦
-    heat_energy_dissipation_robin hΩ.measurableSet hb hC1 hO hΩO hw_slice hbc hheat
-      (hw_cont.mono (prod_mono_right Ioo_subset_Icc_self)) hlap_cont ht
-  have hEanti : AntitoneOn E (Icc 0 T) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hEcont ?_ ?_
-    · rw [interior_Icc]
-      exact fun t ht ↦ (hEderiv t ht).differentiableAt.differentiableWithinAt
-    · rw [interior_Icc]
-      intro t ht
-      rw [(hEderiv t ht).deriv]
-      have h1 : 0 ≤ ∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2 :=
-        setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-      have h2 : 0 ≤ ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-        setIntegral_nonneg isClosed_frontier.measurableSet fun x _ ↦ sq_nonneg _
-      nlinarith [mul_nonneg hβ h2]
-  -- E(0) = 0
-  have hE0 : E 0 = 0 := by
-    simp only [hE_def]
-    rw [setIntegral_congr_fun hΩ.measurableSet (g := fun _ ↦ (0 : ℝ))
-      fun x hx ↦ by simp [hinit x hx]]
-    simp
-  -- hence E ≡ 0 and the slices vanish on Ω
-  intro x hx t ht
-  have hEt : E t = 0 := by
-    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT⟩ ht ht.1
-    have hge : 0 ≤ E t := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-    linarith
-  have hzero : ∀ y ∈ Ω, w y t = 0 := by
-    intro y hy
-    have h := PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
-      (((hslice t ht).pow 2).mono subset_closure) (fun y _ ↦ sq_nonneg _)
-      (integrableOn_of_continuousOn_closure hb subset_rfl ((hslice t ht).pow 2)) hEt y hy
-    exact pow_eq_zero_iff two_ne_zero |>.mp h
-  exact eq_zero_on_closure_of_continuousOn (hslice t ht) hzero x hx
+    ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, w x t = 0 :=
+  heat_robin_potential_eq_zero (q := fun _ _ ↦ 0) hΩ hb hC1 hO hΩO hT hw_slice hβ
+    continuousOn_const (fun _ _ _ _ ↦ le_rfl) hbc (by simpa using hheat) hinit hw_cont hlap_cont
 
 /-! ### The inhomogeneous Robin initial–boundary value problem -/
 
@@ -207,268 +261,22 @@ theorem IsRobinHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     {f : E → ℝ → ℝ} {g : E → ℝ} {h : E → ℝ → ℝ} {u₁ u₂ : E → ℝ → ℝ}
     (h₁ : IsRobinHeatSolution Ω O T β f g h u₁) (h₂ : IsRobinHeatSolution Ω O T β f g h u₂) :
     ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t := by
-  have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
-  have key := heat_robin_eq_zero hΩ hb hC1 hO hΩO hT
-    (w := fun x t ↦ u₁ x t - u₂ x t)
-    (fun t ht ↦ (h₁.slice t ht).sub (h₂.slice t ht)) hβ
-    (fun x hx t ht ↦ by
-      have hx' : x ∈ O := hΩO (frontier_subset_closure hx)
-      rw [PDEResLib.Laplace.gradient_sub
-        ((((h₁.slice t ht).of_le one_le_two).contDiffAt (hO.mem_nhds hx')).differentiableAt
-          one_ne_zero)
-        ((((h₂.slice t ht).of_le one_le_two).contDiffAt (hO.mem_nhds hx')).differentiableAt
-          one_ne_zero), inner_sub_left]
-      have e1 := h₁.bc x hx t ht
-      have e2 := h₂.bc x hx t ht
-      linarith)
-    (fun x hx t ht ↦ by
-      have hd := (h₁.heat x hx t ht).sub (h₂.heat x hx t ht)
-      have hd' : HasDerivAt (fun τ ↦ u₁ x τ - u₂ x τ)
-          ((Δ (fun y ↦ u₁ y t) x + f x t) - (Δ (fun y ↦ u₂ y t) x + f x t))
-          t := hd
-      refine hd'.congr_deriv ?_
-      rw [show Δ (fun y ↦ u₁ y t - u₂ y t) x =
-          Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x from
-        ((h₁.slice t ht).contDiffAt (hO.mem_nhds (hΩsub hx))).laplacian_sub
-          ((h₂.slice t ht).contDiffAt (hO.mem_nhds (hΩsub hx)))]
-      ring)
-    (fun x hx ↦ by rw [h₁.init x hx, h₂.init x hx, sub_self])
-    (h₁.cont.sub h₂.cont)
-    (by
-      refine (h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ ?_
-      change Δ (fun y ↦ u₁ y p.2 - u₂ y p.2) p.1 =
-        Δ (fun y ↦ u₁ y p.2) p.1 - Δ (fun y ↦ u₂ y p.2) p.1
-      exact ((h₁.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))).laplacian_sub
-        ((h₂.slice p.2 hp.2).contDiffAt (hO.mem_nhds (hΩO hp.1))))
-  intro x hx t ht
-  exact sub_eq_zero.mp (key x hx t ht)
-
-
-/-- **Energy dissipation with a potential and Robin data**: if `w_t = Δw − q w` in `Ω × (0,T)` with
-`⟪∇w, ν⟫ = −β w` on `∂Ω`, then for `t ∈ (0,T)`
-`d/dt ∫_Ω w² = −2∫_Ω |∇w|² − 2β∫_{∂Ω} w² − 2∫_Ω q w²`. -/
-theorem heat_energy_dissipation_robin_potential (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
-    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {w : E → ℝ → ℝ} {q : E → ℝ} {T : ℝ}
-    (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ}
-    (hq : ContinuousOn q (closure Ω))
-    (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
-      ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
-    (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
-      HasDerivAt (w x) (Δ (fun y ↦ w y t) x - q x * w x t) t)
-    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
-    (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
-      (closure Ω ×ˢ Ioo 0 T))
-    {t : ℝ} (ht : t ∈ Ioo 0 T) :
-    HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2)
-      (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
-          2 * ∫ x in Ω, q x * w x t ^ 2) t := by
-  -- Step 0: compact neighbourhood window
-  set δ : ℝ := min (t / 2) ((T - t) / 2) with hδ
-  have hδpos : 0 < δ := lt_min (by linarith [ht.1]) (by linarith [ht.2])
-  have hwin : Icc (t - δ) (t + δ) ⊆ Ioo 0 T := fun τ hτ ↦
-    ⟨by linarith [hτ.1, min_le_left (t / 2) ((T - t) / 2)],
-     by linarith [hτ.2, min_le_right (t / 2) ((T - t) / 2)]⟩
-  have hK' : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  -- Step 1: differentiation under the integral
-  -- The integrand is w(x,τ)² with derivative 2 w(x,τ) (Δw(τ)(x) - q(x) w(x,τ))
-  have hqcont : ContinuousOn (fun p : E × ℝ ↦ q p.1 * w p.1 p.2)
-      (closure Ω ×ˢ Ioo 0 T) :=
-    (hq.comp continuousOn_fst fun p (hp : p ∈ closure Ω ×ˢ Ioo 0 T) ↦ hp.1).fun_mul hw_cont
-  have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ hb.measure_lt_top.ne
-    (f := fun x τ ↦ w x τ ^ 2)
-    (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
-    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
-      ((hlap_cont.mono (prod_mono_right hwin)).fun_sub (hqcont.mono (prod_mono_right hwin))))
-    (fun x hx τ hτ ↦ by
-      have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
-      simpa using h)
-  -- Step 2: split the derivative integral into the Green part and the potential part
-  have hval : ∫ x in Ω, 2 * w x t * (Δ (fun y ↦ w y t) x - q x * w x t) =
-      -2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) - 2 * ∫ x in Ω, q x * w x t ^ 2 := by
-    -- split: 2w(Δw - qw) = 2wΔw - 2qw²
-    have hlapC : ContinuousOn (Δ (fun y ↦ w y t)) O :=
-      (hw_slice t ht).continuousOn_laplacian hO
-    have hint_a : IntegrableOn (fun x ↦ w x t * Δ (fun y ↦ w y t) x) Ω :=
-      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.fun_mul hlapC)
-    have hWcl : ContinuousOn (fun y ↦ w y t) (closure Ω) :=
-      hw_cont.comp (continuousOn_id.prodMk continuousOn_const)
-        (fun x hx ↦ ⟨hx, ht⟩)
-    have hint_b : IntegrableOn (fun x ↦ q x * w x t ^ 2) Ω :=
-      integrableOn_of_continuousOn_closure hb subset_rfl (hq.fun_mul (hWcl.fun_pow 2))
-    -- ∫ 2w·Δw = 2 ∫ wΔw = 2(−∫|∇w|² − β∫w²) by Green
-    have hGreen : ∫ x in Ω, w x t * Δ (fun y ↦ w y t) x =
-        -(∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-          β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-      integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
-        (fun x hx ↦ hbc x hx t ht)
-    -- Now compute: ∫ 2w(Δw - qw) = 2∫wΔw - 2∫qw²
-    have hsplit : ∀ x ∈ Ω,
-        2 * w x t * (Δ (fun y ↦ w y t) x - q x * w x t) =
-          2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x * w x t ^ 2) := by
-      intro x _; ring
-    rw [setIntegral_congr_fun hΩ hsplit,
-      integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2),
-      integral_const_mul, integral_const_mul, hGreen]
-    ring
-  rw [hval] at hd
-  exact hd
-
-end Parabolic
-
-namespace Parabolic
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
-
-/-! ### Time-dependent potentials `q = q(x,t)` -/
-
-/-- **Energy dissipation with a time-dependent potential and Robin data**: if
-`w_t = Δw − q(x,t) w` in `Ω × (0,T)` with `⟪∇w, ν⟫ = −β w` on `∂Ω`, and `q` is jointly continuous on
-`closure Ω × (0,T)`, then for `t ∈ (0,T)`
-`d/dt ∫_Ω w² = −2∫_Ω |∇w|² − 2β∫_{∂Ω} w² − 2∫_Ω q(·,t) w²`. -/
-theorem heat_energy_dissipation_robin_potential_t (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
-    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {w : E → ℝ → ℝ} {q : E → ℝ → ℝ}
-    {T : ℝ}
-    (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ}
-    (hq : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
-    (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
-      ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
-    (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
-      HasDerivAt (w x) (Δ (fun y ↦ w y t) x - q x t * w x t) t)
-    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
-    (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
-      (closure Ω ×ˢ Ioo 0 T))
-    {t : ℝ} (ht : t ∈ Ioo 0 T) :
-    HasDerivAt (fun τ ↦ ∫ x in Ω, w x τ ^ 2)
-      (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
-          2 * ∫ x in Ω, q x t * w x t ^ 2) t := by
-  -- Step 0: compact neighbourhood window
-  set δ : ℝ := min (t / 2) ((T - t) / 2) with hδ
-  have hδpos : 0 < δ := lt_min (by linarith [ht.1]) (by linarith [ht.2])
-  have hwin : Icc (t - δ) (t + δ) ⊆ Ioo 0 T := fun τ hτ ↦
-    ⟨by linarith [hτ.1, min_le_left (t / 2) ((T - t) / 2)],
-     by linarith [hτ.2, min_le_right (t / 2) ((T - t) / 2)]⟩
-  have hK' : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  -- Step 1: differentiation under the integral
-  have hqcont : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2 * w p.1 p.2)
-      (closure Ω ×ˢ Ioo 0 T) := hq.fun_mul hw_cont
-  have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ hb.measure_lt_top.ne
-    (f := fun x τ ↦ w x τ ^ 2)
-    (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x τ * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
-    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
-      ((hlap_cont.mono (prod_mono_right hwin)).fun_sub (hqcont.mono (prod_mono_right hwin))))
-    (fun x hx τ hτ ↦ by
-      have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
-      simpa using h)
-  -- Step 2: split the derivative integral into the Green part and the potential part
-  have hval : ∫ x in Ω, 2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t) =
-      -2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
-          2 * ∫ x in Ω, q x t * w x t ^ 2 := by
-    have hlapC : ContinuousOn (Δ (fun y ↦ w y t)) O :=
-      (hw_slice t ht).continuousOn_laplacian hO
-    have hint_a : IntegrableOn (fun x ↦ w x t * Δ (fun y ↦ w y t) x) Ω :=
-      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.fun_mul hlapC)
-    have hWcl : ContinuousOn (fun y ↦ w y t) (closure Ω) :=
-      hw_cont.comp (continuousOn_id.prodMk continuousOn_const) (fun x hx ↦ ⟨hx, ht⟩)
-    have hQcl : ContinuousOn (fun y ↦ q y t) (closure Ω) :=
-      hq.comp (continuousOn_id.prodMk continuousOn_const) (fun x hx ↦ ⟨hx, ht⟩)
-    have hint_b : IntegrableOn (fun x ↦ q x t * w x t ^ 2) Ω :=
-      integrableOn_of_continuousOn_closure hb subset_rfl (hQcl.fun_mul (hWcl.fun_pow 2))
-    have hGreen : ∫ x in Ω, w x t * Δ (fun y ↦ w y t) x =
-        -(∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-          β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-      integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
-        (fun x hx ↦ hbc x hx t ht)
-    have hsplit : ∀ x ∈ Ω,
-        2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t) =
-          2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x t * w x t ^ 2) := by
-      intro x _; ring
-    rw [setIntegral_congr_fun hΩ hsplit,
-      integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2),
-      integral_const_mul, integral_const_mul, hGreen]
-    ring
-  rw [hval] at hd
-  exact hd
-
-/-- **Uniqueness engine for the Robin heat problem with a nonnegative potential**: a classical
-solution of `w_t = Δw − q(x,t) w` in `Ω × (0,T)` (`q ≥ 0` continuous on `closure Ω × (0,T)`),
-`∂_ν w + βw = 0` on `∂Ω × (0,T)` (`β ≥ 0`), `w(·,0) = 0`, continuous on `closure Ω × [0,T]`,
-vanishes on `closure Ω × [0,T]`: `E(t) = ∫_Ω w(·,t)²` is continuous, nonincreasing
-(`E' = −2∫|∇w|² − 2β∫_{∂Ω} w² − 2∫ q w² ≤ 0`), `E(0) = 0` and `E ≥ 0`. -/
-theorem heat_robin_potential_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
-    (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {w : E → ℝ → ℝ} {q : E → ℝ → ℝ}
-    {T : ℝ} (hT : 0 ≤ T)
-    (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ} (hβ : 0 ≤ β)
-    (hq : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
-    (hq0 : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, 0 ≤ q x t)
-    (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
-      ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
-    (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
-      HasDerivAt (w x) (Δ (fun y ↦ w y t) x - q x t * w x t) t)
-    (hinit : ∀ x ∈ Ω, w x 0 = 0)
-    (hw_cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Icc 0 T))
-    (hlap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ w y p.2) p.1)
-      (closure Ω ×ˢ Ioo 0 T)) :
-    ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, w x t = 0 := by
-  have hK' : IsCompact (closure Ω) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-  set E : ℝ → ℝ := fun τ ↦ ∫ x in Ω, w x τ ^ 2 with hE_def
-  have hslice : ∀ t ∈ Icc 0 T, ContinuousOn (fun y ↦ w y t) (closure Ω) := fun t ht ↦
-    hw_cont.comp (Continuous.continuousOn (continuous_id.prodMk continuous_const))
-      (fun x hx ↦ mk_mem_prod hx ht)
-  have hEcont : ContinuousOn E (Icc 0 T) :=
-    continuousOn_setIntegral_of_continuousOn hK' subset_closure hΩ.measurableSet
-      hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)
-  have hEderiv : ∀ t ∈ Ioo 0 T, HasDerivAt E
-      (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
-        2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
-          2 * ∫ x in Ω, q x t * w x t ^ 2) t :=
-    fun t ht ↦
-    heat_energy_dissipation_robin_potential_t hΩ.measurableSet hb hC1 hO hΩO hw_slice hq hbc hheat
-      (hw_cont.mono (prod_mono_right Ioo_subset_Icc_self)) hlap_cont ht
-  have hEanti : AntitoneOn E (Icc 0 T) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hEcont ?_ ?_
-    · rw [interior_Icc]
-      exact fun t ht ↦ (hEderiv t ht).differentiableAt.differentiableWithinAt
-    · rw [interior_Icc]
-      intro t ht
-      rw [(hEderiv t ht).deriv]
-      have h1 : 0 ≤ ∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2 :=
-        setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-      have h2 : 0 ≤ ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
-        setIntegral_nonneg isClosed_frontier.measurableSet fun x _ ↦ sq_nonneg _
-      have h3 : 0 ≤ ∫ x in Ω, q x t * w x t ^ 2 :=
-        setIntegral_nonneg hΩ.measurableSet fun x hx ↦ mul_nonneg (hq0 x hx t ht) (sq_nonneg _)
-      nlinarith [mul_nonneg hβ h2]
-  have hE0 : E 0 = 0 := by
-    simp only [hE_def]
-    rw [setIntegral_congr_fun hΩ.measurableSet (g := fun _ ↦ (0 : ℝ))
-      fun x hx ↦ by simp [hinit x hx]]
-    simp
-  intro x hx t ht
-  have hEt : E t = 0 := by
-    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT⟩ ht ht.1
-    have hge : 0 ≤ E t := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
-    linarith
-  have hzero : ∀ y ∈ Ω, w y t = 0 := by
-    intro y hy
-    have h := PDEResLib.eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
-      (((hslice t ht).pow 2).mono subset_closure) (fun y _ ↦ sq_nonneg _)
-      (integrableOn_of_continuousOn_closure hb subset_rfl ((hslice t ht).pow 2)) hEt y hy
-    exact pow_eq_zero_iff two_ne_zero |>.mp h
-  exact eq_zero_on_closure_of_continuousOn (hslice t ht) hzero x hx
+  have hd {u : E → ℝ → ℝ} (hu : IsRobinHeatSolution Ω O T β f g h u) {x : E} {t : ℝ}
+      (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) : ContDiffAt ℝ 2 (fun y ↦ u y t) x :=
+    (hu.slice t ht).contDiffAt (hO.mem_nhds (hΩO hx))
+  have hlap {x : E} {t : ℝ} (hx : x ∈ closure Ω) (ht : t ∈ Ioo 0 T) :
+      Δ (fun y ↦ u₁ y t - u₂ y t) x = Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x :=
+    (hd h₁ hx ht).laplacian_sub (hd h₂ hx ht)
+  refine fun x hx t ht ↦ sub_eq_zero.1 (heat_robin_eq_zero hΩ hb hC1 hO hΩO hT
+    (w := fun x t ↦ u₁ x t - u₂ x t) (fun t ht ↦ (h₁.slice t ht).sub (h₂.slice t ht)) hβ
+    (fun x hx t ht ↦ ?_)
+    (fun x hx t ht ↦ ((h₁.heat x hx t ht).sub (h₂.heat x hx t ht)).congr_deriv (by
+      rw [hlap (subset_closure hx) ht]; ring))
+    (fun x hx ↦ by rw [h₁.init x hx, h₂.init x hx, sub_self]) (h₁.cont.sub h₂.cont)
+    ((h₁.lap_cont.sub h₂.lap_cont).congr fun p hp ↦ hlap hp.1 hp.2) x hx t ht)
+  have hx' := frontier_subset_closure hx
+  rw [PDEResLib.Laplace.gradient_sub ((hd h₁ hx' ht).differentiableAt two_ne_zero)
+    ((hd h₂ hx' ht).differentiableAt two_ne_zero), inner_sub_left]
+  linear_combination h₁.bc x hx t ht - h₂.bc x hx t ht
 
 end Parabolic

@@ -50,7 +50,6 @@ theorem volume_unitBall_toReal (d : ℕ) (hd : 1 ≤ d) :
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   rw [EuclideanSpace.volume_ball, Fintype.card_fin, ENNReal.ofReal_one, one_pow, one_mul,
     ENNReal.toReal_ofReal, sqrt_pi_pow_eq_rpow]
-  have hΓ : 0 < Real.Gamma ((d : ℝ) / 2 + 1) := Real.Gamma_pos_of_pos (by positivity)
   positivity
 
 /-- The unit ball has positive (finite) volume. -/
@@ -64,18 +63,14 @@ theorem volume_unitBall_toReal_pos (d : ℕ) :
 theorem unitSphereArea_eq_mul_volume (d : ℕ) :
     unitSphereArea d = d * (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal := by
   unfold unitSphereArea
-  rw [MeasureTheory.Measure.toSphere_apply_univ, finrank_euclideanSpace_fin, ENNReal.toReal_mul,
-    ENNReal.toReal_natCast]
+  simp
 
 /-- `A_{d-1} = 2 π^{d/2} / Γ(d/2)`. -/
 theorem unitSphereArea_eq (d : ℕ) (hd : 1 ≤ d) :
     unitSphereArea d = 2 * Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2) := by
   rw [unitSphereArea_eq_mul_volume d, volume_unitBall_toReal d hd]
-  have hd' : (d : ℝ) / 2 ≠ 0 := by
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    positivity
+  have hd' : (d : ℝ) / 2 ≠ 0 := by positivity
   rw [Real.Gamma_add_one hd']
-  have hΓ : 0 < Real.Gamma ((d : ℝ) / 2) := Real.Gamma_pos_of_pos (by positivity)
   field_simp
 
 /-- `A_0 = 2`. -/
@@ -83,13 +78,11 @@ theorem unitSphereArea_one : unitSphereArea 1 = 2 := by
   rw [unitSphereArea_eq 1 le_rfl]
   simp only [Nat.cast_one]
   rw [show (1 : ℝ) / 2 = 1 / 2 from rfl, Real.Gamma_one_half_eq, ← Real.sqrt_eq_rpow]
-  have := Real.sqrt_pos.mpr Real.pi_pos
   field_simp
 
 /-- `A_1 = 2π`. -/
 theorem unitSphereArea_two : unitSphereArea 2 = 2 * Real.pi := by
-  rw [unitSphereArea_eq 2 (by norm_num)]
-  norm_num [Real.Gamma_one]
+  simp [unitSphereArea_eq 2 (by norm_num)]
 
 /-- `A_2 = 4π`. -/
 theorem unitSphereArea_three : unitSphereArea 3 = 4 * Real.pi := by
@@ -100,7 +93,6 @@ theorem unitSphereArea_three : unitSphereArea 3 = 4 * Real.pi := by
     ring
   rw [h32, show ((3 : ℕ) / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add Real.pi_pos, Real.rpow_one,
     ← Real.sqrt_eq_rpow]
-  have := Real.sqrt_pos.mpr Real.pi_pos
   field_simp
   ring
 

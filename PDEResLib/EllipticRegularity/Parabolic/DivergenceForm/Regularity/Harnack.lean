@@ -99,17 +99,6 @@ private theorem half_le_boundaryDist {z w y : ℝ × EuclideanSpace ℝ (Fin d)}
   · nlinarith
   · linarith [dist_triangle y.2 w.2 z.2]
 
-/-- A radius for which the oscillation decay beats a given constant. -/
-private theorem exists_small_radius {α : ℝ} (hα : 0 < α) {K c : ℝ} (hc : 0 < c) :
-    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 2 ∧ K * ε ^ α ≤ c := by
-  have h : Tendsto (fun ε : ℝ ↦ K * ε ^ α) (𝓝[>] 0) (𝓝 0) := by
-    have := ((Real.continuous_rpow_const hα.le).tendsto 0).const_mul K
-    rw [Real.zero_rpow hα.ne', mul_zero] at this
-    exact this.mono_left nhdsWithin_le_nhds
-  obtain ⟨ε, h1, h2⟩ := ((h.eventually (Iic_mem_nhds hc)).and
-    (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 2 by norm_num))).exists
-  exact ⟨ε, h2.1, h2.2.le, h1⟩
-
 /-- The scale `2r = 2ᴺ ρ'` with `ρ/2 ≤ ρ' ≤ ρ` and `N ≥ 1`. -/
 private theorem exists_dyadic_radius {ρ r : ℝ} (hρ : 0 < ρ) (hr : ρ ≤ 2 * r) :
     ∃ (N : ℕ) (ρ' : ℝ), 0 < ρ' ∧ ρ' ≤ ρ ∧ 2 ^ N * ρ' = 2 * r ∧ (2 : ℝ) ^ N ≤ 4 * r / ρ := by
@@ -122,6 +111,19 @@ private theorem exists_dyadic_radius {ρ r : ℝ} (hρ : 0 < ρ) (hr : ρ ≤ 2 
   · calc (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := by ring
       _ ≤ 2 * (2 * r / ρ) := by gcongr
       _ = _ := by ring
+
+/-- The interval `(t + 40a, t + 60a]` is covered by the five windows
+`(t + (40 + 4j)a, t + (44 + 4j)a]`, `j ≤ 4`. -/
+private theorem exists_window {t a s : ℝ} (h1 : t + 40 * a < s) (h2 : s ≤ t + 60 * a) :
+    ∃ j : ℕ, j ≤ 4 ∧ t + (40 + 4 * j) * a < s ∧ s ≤ t + (44 + 4 * j) * a := by
+  by_contra! H
+  have a0 := H 0 (by simp)
+  have a1 := H 1 (by simp)
+  have a2 := H 2 (by simp)
+  have a3 := H 3 (by simp)
+  have a4 := H 4 le_rfl
+  norm_num at a0 a1 a2 a3 a4
+  exact absurd h2 (not_le.2 (a4 (a3 (a2 (a1 (a0 h1))))))
 
 /-- **The lower bound at later times**: if `u ≥ m` on `Q_ρ(w)`, `ρ ≤ r/4`, then
 `u ≥ (ρ/4r)^β m` on the cylinder `(t₀ + 40 r², t₀ + 60 r²] × B_r(x₀)`, for all `w = (s, x)` with
@@ -178,20 +180,8 @@ private theorem lower_bound_later {u : ℝ × EuclideanSpace ℝ (Fin d) → ℝ
   have hyx : y.2 ∈ ball w.2 (2 * r) := by
     rw [mem_ball] at h3 ⊢
     linarith [dist_triangle y.2 z.2 w.2, dist_comm w.2 z.2]
-  have hcyl (j : ℕ) (h4 : z.1 + (40 + 4 * j) * r ^ 2 < y.1)
-      (h5 : y.1 ≤ z.1 + (44 + 4 * j) * r ^ 2) :
-      y ∈ cylinder (z.1 + (44 + 4 * j) * r ^ 2, w.2) (2 * r) :=
-    ⟨⟨by dsimp only; linarith, h5⟩, hyx⟩
-  refine hbound.trans ?_
-  rcases le_or_gt y.1 (z.1 + 44 * r ^ 2) with h4 | h4
-  · exact hy 0 (by norm_num) (hcyl 0 (by simpa using h1) (by simpa using h4))
-  rcases le_or_gt y.1 (z.1 + 48 * r ^ 2) with h5 | h5
-  · exact hy 1 (by norm_num) (hcyl 1 (by norm_num; exact h4) (by norm_num; exact h5))
-  rcases le_or_gt y.1 (z.1 + 52 * r ^ 2) with h6 | h6
-  · exact hy 2 (by norm_num) (hcyl 2 (by norm_num; exact h5) (by norm_num; exact h6))
-  rcases le_or_gt y.1 (z.1 + 56 * r ^ 2) with h7 | h7
-  · exact hy 3 (by norm_num) (hcyl 3 (by norm_num; exact h6) (by norm_num; exact h7))
-  · exact hy 4 le_rfl (hcyl 4 (by norm_num; exact h7) (by norm_num; exact h2))
+  obtain ⟨j, hj, h4, h5⟩ := exists_window h1 h2
+  exact hbound.trans (hy j hj ⟨⟨by dsimp only; linarith, h5⟩, hyx⟩)
 
 /-- The final comparison of constants. -/
 private theorem const_bound {β : ℕ} {ε D r a v U : ℝ} (hε : 0 < ε) (hr : 0 < r)
@@ -337,8 +327,8 @@ theorem exists_solutionsHarnack {lam Lam κ C₁ : ℝ} (hC₁ : 0 < C₁)
   obtain ⟨α, C₂, hα, hC₂, hosc⟩ := hlow₁.exists_oscillationDecay hθ₁ hθ₁1
   obtain ⟨α₁, _, hα₁, -, -, hhol⟩ := exists_solutionsHolder hC₁ hbd hα hC₂ hosc
   obtain ⟨β, hβ, hexp⟩ := hlow₂.exists_expansion_of_positivity hθ₂
-  obtain ⟨ε, hε, hε1, hεC⟩ := exists_small_radius hα (K := C₂ * 2 ^ β) (c := 1 / 4)
-    (by norm_num)
+  obtain ⟨ε, hε, hε1, hεC⟩ := exists_mul_rpow_le_of_pos hα (C₂ * 2 ^ β) (ε := 1 / 4)
+    (r := 1 / 2) (by norm_num) (by norm_num)
   refine ⟨2 * (16 / ε) ^ β, by positivity,
     fun T₀ T₁ Ω A b u Du B hu hA hu0 z r hr h0 h1 hΩ hκ ↦ ?_⟩
   have hr2 : 0 < r ^ 2 := pow_pos hr 2
@@ -376,7 +366,8 @@ theorem exists_solutionsHarnack {lam Lam κ C₁ : ℝ} (hC₁ : 0 < C₁)
   have hwT : w.1 ≤ T₁ := by linarith [hw1.2]
   have hεD : ε * (D / 2) ≤ D / 2 / 2 := by nlinarith
   have hεD0 : 0 < ε * (D / 2) := by positivity
-  have hhalf := half_le_near_max_point (u := u) hvc hr hDdef.symm hD hw1.2 hvw hmax hε hε1 hεC huv
+  have hhalf := half_le_near_max_point (u := u) hvc hr hDdef.symm hD hw1.2 hvw hmax hε hε1.le hεC
+    huv
     (ae_mono (restrict_cylinder_le hT₀ hwT (hball (by linarith))) hu0) fun hbdd ↦
       hosc T₀ T₁ Ω A b u Du B hu hA w (D / 2) (half_pos hD) hT₀ hwT (hball (by linarith))
         ((mul_le_mul_of_nonneg_left (by linarith) hB).trans hκ8) (2 ^ β * v w) hbdd w

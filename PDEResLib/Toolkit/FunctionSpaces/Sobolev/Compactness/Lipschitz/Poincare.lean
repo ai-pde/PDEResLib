@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Compactness.Abstract
 
 /-!
 # Poincaré inequalities on bounded Lipschitz domains, `1 ≤ p ≤ ∞`

@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
+import PDEResLib.Toolkit.MeasureTheory.Lp.BilinearConvergence
 
 /-!
 # The Laplacian–Hessian identity
@@ -59,29 +60,17 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
     (B : V →L[ℝ] W →L[ℝ] ℝ) {a : α → V} {c : α → W} (ha : MemLp a p ν) (hc : MemLp c q ν) :
     Integrable (fun x ↦ B (a x) (c x)) ν ∧
       |∫ x, B (a x) (c x) ∂ν| ≤ ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
-  have hm : AEStronglyMeasurable (fun x ↦ B (a x) (c x)) ν :=
-    B.aestronglyMeasurable_comp₂ ha.aestronglyMeasurable hc.aestronglyMeasurable
-  have h1 : eLpNorm (fun x ↦ B (a x) (c x)) 1 ν ≤ ‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν := by
-    have := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := p) (q := q) (r := 1)
-      (fun v w ↦ B v w) ‖B‖₊ (by fun_prop) ha.aestronglyMeasurable hc.aestronglyMeasurable
-      (Eventually.of_forall fun x ↦ B.le_opNorm₂ (a x) (c x))
-    simpa [mul_assoc] using this
-  have hfin : eLpNorm (fun x ↦ B (a x) (c x)) 1 ν < ⊤ :=
-    h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.eLpNorm_lt_top)
-      hc.eLpNorm_lt_top)
-  have hint : Integrable (fun x ↦ B (a x) (c x)) ν :=
-    memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hfin)
+  have h1 := B.eLpNorm_bilin_le (p := p) (q := q) (r := 1) ha.aestronglyMeasurable
+    hc.aestronglyMeasurable
+  have hfin : ‖B‖ₑ * eLpNorm a p ν * eLpNorm c q ν ≠ ⊤ :=
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top eNorm_ne_top ha.eLpNorm_ne_top) hc.eLpNorm_ne_top
+  have hint : Integrable (fun x ↦ B (a x) (c x)) ν := memLp_one_iff_integrable.1
+    ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (h1.trans_lt hfin.lt_top))
   refine ⟨hint, ?_⟩
-  calc |∫ x, B (a x) (c x) ∂ν| ≤ ∫ x, ‖B (a x) (c x)‖ ∂ν := by
-        rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _
-    _ = (eLpNorm (fun x ↦ B (a x) (c x)) 1 ν).toReal := by
-        rw [eLpNorm_one_eq_lintegral_eNorm hm, integral_norm_eq_lintegral_eNorm hm]
-    _ ≤ (‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν).toReal :=
-        ENNReal.toReal_mono
-          (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.eLpNorm_ne_top)
-          hc.eLpNorm_ne_top) h1
-    _ = ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
-        simp [ENNReal.toReal_mul]
+  rw [← Real.norm_eq_abs]
+  refine (norm_integral_le_integral_norm _).trans ?_
+  rw [integral_norm_eq_lintegral_eNorm hint.1, ← eLpNorm_one_eq_lintegral_eNorm hint.1]
+  simpa [ENNReal.toReal_mul] using ENNReal.toReal_mono hfin h1
 
 /-- **Continuity of a bilinear pairing `Lᵖ × L^q → ℝ`**: if `aₙ → a` in `Lᵖ` and `cₙ → c` in
 `L^q`, `1/p + 1/q = 1`, then `∫ B aₙ cₙ → ∫ B a c`. -/
@@ -91,43 +80,10 @@ theorem tendsto_integral_bilin_of_tendsto_eLpNorm {p q : ℝ≥0∞} [hpq : p.Ho
     (hc₀ : MemLp c₀ q ν) (hta : Tendsto (fun n ↦ eLpNorm (a n - a₀) p ν) atTop (𝓝 0))
     (htc : Tendsto (fun n ↦ eLpNorm (c n - c₀) q ν) atTop (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, B (a n x) (c n x) ∂ν) atTop (𝓝 (∫ x, B (a₀ x) (c₀ x) ∂ν)) := by
-  have hta' : Tendsto (fun n ↦ (eLpNorm (a n - a₀) p ν).toReal) atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hta
-    rwa [ENNReal.toReal_zero] at this
-  have htc' : Tendsto (fun n ↦ (eLpNorm (c n - c₀) q ν).toReal) atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp htc
-    rwa [ENNReal.toReal_zero] at this
-  -- the splitting `B aₙ cₙ - B a c = B (aₙ - a) cₙ + B a (cₙ - c)`
-  have hsplit : ∀ n, ∫ x, B (a n x) (c n x) ∂ν - ∫ x, B (a₀ x) (c₀ x) ∂ν =
-      ∫ x, B ((a n - a₀) x) (c n x) ∂ν + ∫ x, B (a₀ x) ((c n - c₀) x) ∂ν := fun n ↦ by
-    rw [← integral_add (integrable_bilin_of_memLp B ((ha n).sub ha₀) (hc n)).1
-      (integrable_bilin_of_memLp B ha₀ ((hc n).sub hc₀)).1,
-      ← integral_sub (integrable_bilin_of_memLp B (ha n) (hc n)).1
-        (integrable_bilin_of_memLp B ha₀ hc₀).1]
-    congr 1; ext x; simp only [Pi.sub_apply, map_sub, sub_apply]; abel
-  -- the bound on `‖cₙ‖_q`
-  have hcb : ∀ n, (eLpNorm (c n) q ν).toReal ≤
-      (eLpNorm (c n - c₀) q ν).toReal + (eLpNorm c₀ q ν).toReal := fun n ↦ by
-    rw [← ENNReal.toReal_add ((hc n).sub hc₀).eLpNorm_ne_top hc₀.eLpNorm_ne_top]
-    refine ENNReal.toReal_mono
-      (ENNReal.add_ne_top.2 ⟨((hc n).sub hc₀).eLpNorm_ne_top, hc₀.eLpNorm_ne_top⟩) ?_
-    simpa using eLpNorm_add_le (f := c n - c₀) (g := c₀) (μ := ν)
-      (ENNReal.HolderConjugate.one_le q p)
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
-    (g := fun n ↦ ‖B‖ * (eLpNorm (a n - a₀) p ν).toReal *
-      ((eLpNorm (c n - c₀) q ν).toReal + (eLpNorm c₀ q ν).toReal) +
-      ‖B‖ * (eLpNorm a₀ p ν).toReal * (eLpNorm (c n - c₀) q ν).toReal) ?_
-  · rw [hsplit, Real.norm_eq_abs]
-    refine (abs_add_le _ _).trans (add_le_add ?_ (integrable_bilin_of_memLp B ha₀
-      ((hc n).sub hc₀)).2)
-    refine (integrable_bilin_of_memLp B ((ha n).sub ha₀) (hc n)).2.trans ?_
-    gcongr
-    exact hcb n
-  · have h := ((tendsto_const_nhds (x := ‖B‖)).mul hta').mul
-      (htc'.add (tendsto_const_nhds (x := (eLpNorm c₀ q ν).toReal)))
-    have h' := (tendsto_const_nhds (x := ‖B‖ * (eLpNorm a₀ p ν).toReal)).mul htc'
-    simpa using h.add h'
+  exact tendsto_integral_of_L1' _
+    (.of_forall fun n ↦ (integrable_bilin_of_memLp B (ha n) (hc n)).1)
+    (B.tendsto_eLpNorm_bilin_sub le_rfl ha₀ hc₀ (.of_forall fun n ↦ (ha n).aestronglyMeasurable)
+      (.of_forall fun n ↦ (hc n).aestronglyMeasurable) hta htc)
 
 end Holder
 
@@ -172,43 +128,27 @@ theorem integral_fderiv_fderiv_mul_eq [NormedSpace ℝ E] [FiniteDimensional ℝ
     ∫ x, fderiv ℝ (fderiv ℝ φ) x v v * fderiv ℝ (fderiv ℝ φ) x w w ∂μ =
       ∫ x, (fderiv ℝ (fderiv ℝ φ) x v w) ^ 2 ∂μ := by
   have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
-  set ψ : E → E → ℝ := fun u y ↦ fderiv ℝ φ y u
-  have hψ : ∀ u, ContDiff ℝ 2 (ψ u) := fun u ↦
+  set d : E → (E → ℝ) → E → ℝ := fun u f x ↦ fderiv ℝ f x u
+  have hdd {f : E → ℝ} (hf : ContDiff ℝ 2 f) (x u u' : E) :
+      fderiv ℝ (fderiv ℝ f) x u u' = d u (d u' f) x := (fderiv_fderiv_apply_eq hf x u u').symm
+  have hcomm {f : E → ℝ} (hf : ContDiff ℝ 2 f) (u u' x : E) : d u (d u' f) x = d u' (d u f) x := by
+    rw [← hdd hf, ← hdd hf]
+    exact hf.contDiffAt.isSymmSndFDerivAt (by simp) u u'
+  have h2 (u : E) : ContDiff ℝ 2 (d u φ) :=
     (hφ.fderiv_right (m := 2) (by norm_num)).clm_apply contDiff_const
-  have hψ1 : ∀ u, ContDiff ℝ 1 (ψ u) := fun u ↦ (hψ u).of_le (by norm_num)
-  have hψc : ∀ u, HasCompactSupport (ψ u) := fun u ↦ hφc.fderiv_apply ℝ u
-  have hD2 : ∀ y u u', fderiv ℝ (ψ u') y u = fderiv ℝ (fderiv ℝ φ) y u u' := fun y u u' ↦
-    fderiv_fderiv_apply_eq hφ2 y u u'
-  have hsym : ∀ y u u', fderiv ℝ (fderiv ℝ φ) y u u' = fderiv ℝ (fderiv ℝ φ) y u' u :=
-    fun y ↦ (hφ2.contDiffAt.isSymmSndFDerivAt (by simp))
-  have hsymψ : ∀ u y a b, fderiv ℝ (fderiv ℝ (ψ u)) y a b = fderiv ℝ (fderiv ℝ (ψ u)) y b a :=
-    fun u y ↦ ((hψ u).contDiffAt.isSymmSndFDerivAt (by simp))
-  set C : E → ℝ := fun y ↦ fderiv ℝ (ψ w) y w
-  set H : E → ℝ := fun y ↦ fderiv ℝ (ψ w) y v
-  have hC : ContDiff ℝ 1 C := ((hψ w).fderiv_right (m := 1) (by norm_num)).clm_apply
-    contDiff_const
-  have hH : ContDiff ℝ 1 H := ((hψ w).fderiv_right (m := 1) (by norm_num)).clm_apply
-    contDiff_const
-  have hHc : HasCompactSupport H := (hψc w).fderiv_apply ℝ v
-  have hCH : ∀ y, fderiv ℝ C y v = fderiv ℝ H y w := fun y ↦ by
-    simp only [C, H]
-    rw [fderiv_fderiv_apply_eq (hψ w), fderiv_fderiv_apply_eq (hψ w), hsymψ]
-  calc ∫ x, fderiv ℝ (fderiv ℝ φ) x v v * fderiv ℝ (fderiv ℝ φ) x w w ∂μ
-      = ∫ x, C x * fderiv ℝ (ψ v) x v ∂μ := by
-        refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-        simp only [C, hD2]; ring
-    _ = -∫ x, fderiv ℝ C x v * ψ v x ∂μ :=
-        integral_mul_fderiv_eq_neg_of_hasCompactSupport hC (hψ1 v) (hψc v) v
-    _ = -∫ x, ψ v x * fderiv ℝ H x w ∂μ := by
-        congr 1
-        refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-        simp only [hCH]; ring
-    _ = ∫ x, fderiv ℝ (ψ v) x w * H x ∂μ := by
-        rw [integral_mul_fderiv_eq_neg_of_hasCompactSupport (hψ1 v) hH hHc w, neg_neg]
-    _ = ∫ x, (fderiv ℝ (fderiv ℝ φ) x v w) ^ 2 ∂μ := by
-        refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-        simp only [H, hD2]
-        rw [hsym x w v]; ring
+  have h1 (u u' : E) : ContDiff ℝ 1 (d u (d u' φ)) :=
+    ((h2 u').fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+  simp_rw [hdd hφ2]
+  calc ∫ x, d v (d v φ) x * d w (d w φ) x ∂μ
+      = ∫ x, d w (d w φ) x * d v (d v φ) x ∂μ := by simp only [mul_comm]
+    _ = -∫ x, d v (d w (d w φ)) x * d v φ x ∂μ :=
+        integral_mul_fderiv_eq_neg_of_hasCompactSupport (h1 w w) ((h2 v).of_le one_le_two)
+          (hφc.fderiv_apply ℝ v) v
+    _ = -∫ x, d v φ x * d w (d v (d w φ)) x ∂μ := by simp only [hcomm (h2 w) v w, mul_comm]
+    _ = ∫ x, d w (d v φ) x * d v (d w φ) x ∂μ := by
+        rw [integral_mul_fderiv_eq_neg_of_hasCompactSupport ((h2 v).of_le one_le_two) (h1 v w)
+          ((hφc.fderiv_apply ℝ w).fderiv_apply ℝ v) w, neg_neg]
+    _ = ∫ x, d v (d w φ) x ^ 2 ∂μ := by simp only [hcomm hφ2 w v, sq]
 
 /-- **Green's second identity on `E`** for `w ∈ C²(E)` and `φ ∈ C²_c(E)`: `∫ w Δφ = ∫ (Δw) φ`
 (two integrations by parts along each vector of an orthonormal basis). -/
@@ -219,9 +159,7 @@ theorem integral_mul_laplacian_eq_integral_laplacian_mul {w φ : E → ℝ} (hw 
   have hΔ : ∀ f : E → ℝ, ContDiff ℝ 2 f → ∀ x,
       Δ f x = ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ f y (b i)) x (b i) := fun f hf x ↦ by
     rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f b]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [iteratedFDeriv_two_apply, fderiv_fderiv_apply_eq hf]
-    rfl
+    simp [iteratedFDeriv_two_apply, fderiv_fderiv_apply_eq hf]
   have hD1 : ∀ f : E → ℝ, ContDiff ℝ 2 f → ∀ v, ContDiff ℝ 1 fun y ↦ fderiv ℝ f y v :=
     fun f hf v ↦ (hf.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
   have hc : ∀ f : E → ℝ, ContDiff ℝ 2 f → ∀ i,
@@ -254,38 +192,35 @@ theorem frobeniusInner_two_self_eq_sum {ι : Type*} [Fintype ι] (b : Orthonorma
   ext k
   fin_cases k <;> simp
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- If a field `D` of bilinear forms satisfies `∫ D(v, v) D(w, w) = ∫ D(v, w)²` for all `v`, `w`,
+then the square of its trace and the square of its Hilbert-Schmidt norm have the same integral. -/
+private theorem integral_sum_sq_eq_integral_frobeniusInner {α : Type*} {m : MeasurableSpace α}
+    {ν : Measure α} {D : α → E [×2]→L[ℝ] ℝ} {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
+    (hint : ∀ m m' : Fin 2 → E, Integrable (fun x ↦ D x m * D x m') ν)
+    (h : ∀ v w, ∫ x, D x ![v, v] * D x ![w, w] ∂ν = ∫ x, (D x ![v, w]) ^ 2 ∂ν) :
+    ∫ x, (∑ i, D x ![b i, b i]) ^ 2 ∂ν = ∫ x, frobeniusInner 2 (D x) (D x) ∂ν := by
+  simp_rw [frobeniusInner_two_self_eq_sum b, sq, Finset.sum_mul_sum] at h ⊢
+  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint _ _,
+    integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint _ _]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [integral_finsetSum _ fun j _ ↦ hint _ _, integral_finsetSum _ fun j _ ↦ hint _ _]
+  exact Finset.sum_congr rfl fun j _ ↦ h _ _
+
 /-- **The Laplacian–Hessian identity** for `φ ∈ C³_c(E)`: `∫ (Δφ)² = ∫ ‖D²φ‖²_F`, where
 `‖D²φ x‖²_F = frobeniusInner 2 (D²φ x) (D²φ x)` is the squared Frobenius norm of the Hessian. -/
 theorem integral_laplacian_sq_eq {φ : E → ℝ} (hφ : ContDiff ℝ 3 φ) (hφc : HasCompactSupport φ) :
     ∫ x, (Δ φ x) ^ 2 ∂μ =
       ∫ x, frobeniusInner 2 (iteratedFDeriv ℝ 2 φ x) (iteratedFDeriv ℝ 2 φ x) ∂μ := by
-  set b := stdOrthonormalBasis ℝ E
-  set D2 := fderiv ℝ (fderiv ℝ φ)
-  have hD2 : Continuous D2 :=
-    (hφ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero
-  have hD2c : HasCompactSupport D2 := (hφc.fderiv ℝ).fderiv ℝ
-  have hc : ∀ u u', Continuous fun x ↦ D2 x u u' := fun u u' ↦
-    (hD2.clm_apply continuous_const).clm_apply continuous_const
-  have hcc : ∀ u u', HasCompactSupport fun x ↦ D2 x u u' := fun u u' ↦
-    hD2c.mono fun x hx h ↦ hx (by simp [h])
-  have hint : ∀ u u' w w', Integrable (fun x ↦ D2 x u u' * D2 x w w') μ := fun u u' w w' ↦
-    ((hc u u').mul (hc w w')).integrable_of_hasCompactSupport (hcc u u').mul_right
-  have hΔ : ∀ x, Δ φ x = ∑ i, D2 x (b i) (b i) := fun x ↦ by
-    rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis φ b]
-    simp [iteratedFDeriv_two_apply, D2]
-  have hF : ∀ x, frobeniusInner 2 (iteratedFDeriv ℝ 2 φ x) (iteratedFDeriv ℝ 2 φ x) =
-      ∑ i, ∑ j, D2 x (b i) (b j) * D2 x (b i) (b j) := fun x ↦ by
-    rw [frobeniusInner_two_self_eq_sum b]
-    simp [iteratedFDeriv_two_apply, D2, sq]
-  simp_rw [hΔ, hF, sq, Finset.sum_mul_sum]
-  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint _ _ _ _,
-    integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint _ _ _ _]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [integral_finsetSum _ fun j _ ↦ hint _ _ _ _,
-    integral_finsetSum _ fun j _ ↦ hint _ _ _ _]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [integral_fderiv_fderiv_mul_eq hφ hφc]
-  simp only [sq, D2]
+  have hc (m : Fin 2 → E) : Continuous fun x ↦ iteratedFDeriv ℝ 2 φ x m :=
+    (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ m).continuous.comp
+      (hφ.continuous_iteratedFDeriv (by norm_num))
+  have hcc (m : Fin 2 → E) : HasCompactSupport fun x ↦ iteratedFDeriv ℝ 2 φ x m :=
+    (hφc.iteratedFDeriv 2).comp_left (g := fun A : E [×2]→L[ℝ] ℝ ↦ A m) rfl
+  simp_rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
+  refine integral_sum_sq_eq_integral_frobeniusInner _ (fun m m' ↦
+    ((hc m).mul (hc m')).integrable_of_hasCompactSupport (hcc m).mul_right) fun v w ↦ ?_
+  simpa [iteratedFDeriv_two_apply] using integral_fderiv_fderiv_mul_eq hφ hφc v w
 
 end Classical
 
@@ -307,11 +242,7 @@ theorem tendsto_eLpNorm_apply_sub [NormedSpace ℝ E]
     (h : Tendsto (fun n ↦ eLpNorm (fun x ↦ D n x - D₀ x) p ν) atTop (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm ((fun x ↦ D n x m) - fun x ↦ D₀ x m) p ν)
       atTop (𝓝 0) := by
-  have hlim := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (∏ i, ‖m i‖)) h
-    (Or.inr ENNReal.ofReal_ne_top)
-  rw [mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := ∏ i, ‖m i‖)) h ?_
   -- a function with finite `Lᵖ` seminorm is a.e. strongly measurable
   filter_upwards [h.eventually_lt_const ENNReal.zero_lt_top] with n hn
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
@@ -335,9 +266,7 @@ theorem MemWkpZero.setIntegral_weakIteratedFDeriv_two_mul_eq {f : E → ℝ}
       (μ.restrict Ω) := fun n m ↦
     (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ m).comp_memLp'
       ((memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) 2).restrict (Ω : Set E))
-  have hlim : ∀ m : Fin 2 → E, Tendsto (fun n ↦ eLpNorm ((fun x ↦ iteratedFDeriv ℝ 2 (φ n) x m)
-      - fun x ↦ D x m) 2 (μ.restrict Ω)) atTop (𝓝 0) := fun m ↦
-    tendsto_eLpNorm_apply_sub m (hφ 2 le_rfl)
+  have hlim := fun m : Fin 2 → E ↦ tendsto_eLpNorm_apply_sub m (hφ 2 le_rfl)
   set B := ContinuousLinearMap.mul ℝ ℝ
   have h1 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := 2) (q := 2) B (hφm · ![v, v])
     (hDm ![v, v]) (hφm · ![w, w]) (hDm ![w, w]) (hlim ![v, v]) (hlim ![w, w])
@@ -347,9 +276,7 @@ theorem MemWkpZero.setIntegral_weakIteratedFDeriv_two_mul_eq {f : E → ℝ}
   simp only [sq]
   refine tendsto_nhds_unique h1 (h2.congr fun n ↦ ?_)
   -- the classical identity for the test functions
-  have hc' : ContDiff ℝ ((3 : ℕ∞) : WithTop ℕ∞) (φ n) :=
-    (φ n).contDiff.of_le (WithTop.coe_le_coe.2 le_top)
-  have hc : ContDiff ℝ 3 (φ n) := hc'
+  have hc : ContDiff ℝ 3 (φ n) := contDiff_infty.1 (φ n).contDiff 3
   have hz : ∀ (m : Fin 2 → E) x, x ∉ (Ω : Set E) → iteratedFDeriv ℝ 2 (φ n) x m = 0 :=
     fun m x hx ↦ by rw [iteratedFDeriv_testFunction_eq_zero (φ n) 2 hx]; rfl
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [hz _ x hx],
@@ -370,17 +297,9 @@ theorem MemWkpZero.setIntegral_sum_sq_eq_frobeniusInner {f : E → ℝ}
   have hD : MemLp D 2 (μ.restrict Ω) := hf.memWkp.memLp_weakIteratedFDeriv le_rfl
   have hDm : ∀ m : Fin 2 → E, MemLp (fun x ↦ D x m) 2 (μ.restrict Ω) := fun m ↦
     (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ m).comp_memLp' hD
-  have hint : ∀ m m' : Fin 2 → E, Integrable (fun x ↦ D x m * D x m') (μ.restrict Ω) :=
-    fun m m' ↦ (integrable_bilin_of_memLp (p := 2) (q := 2) (ContinuousLinearMap.mul ℝ ℝ)
-      (hDm m) (hDm m')).1
-  simp_rw [frobeniusInner_two_self_eq_sum b, sq, Finset.sum_mul_sum]
-  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint _ _,
-    integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hint _ _]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [integral_finsetSum _ fun j _ ↦ hint _ _, integral_finsetSum _ fun j _ ↦ hint _ _]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [hf.setIntegral_weakIteratedFDeriv_two_mul_eq]
-  simp only [sq, D]
+  exact integral_sum_sq_eq_integral_frobeniusInner b (fun m m' ↦ (integrable_bilin_of_memLp (p := 2)
+    (q := 2) (ContinuousLinearMap.mul ℝ ℝ) (hDm m) (hDm m')).1)
+    hf.setIntegral_weakIteratedFDeriv_two_mul_eq
 
 end Weak
 

@@ -1,6 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Multilinear
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Frobenius
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # The Leibniz rule for weak derivatives
@@ -82,9 +83,7 @@ def leibnizTermCLM (s : Finset (Fin j)) :
 theorem leibnizTermCLM_apply_apply (s : Finset (Fin j)) (A : E [×#s]→L[ℝ] ℝ)
     (B : E [×#sᶜ]→L[ℝ] F) (m : Fin j → E) :
     leibnizTermCLM E F s A B m =
-      A (fun i ↦ m (s.orderEmbOfFin rfl i)) • B (fun i ↦ m (sᶜ.orderEmbOfFin rfl i)) := by
-  simp [leibnizTermCLM, ContinuousMultilinearMap.curryFinFinset_symm_apply,
-    finSumEquivOfFinset_inl, finSumEquivOfFinset_inr]
+      A (fun i ↦ m (s.orderEmbOfFin rfl i)) • B (fun i ↦ m (sᶜ.orderEmbOfFin rfl i)) := rfl
 
 /-- The Leibniz map as a sum of the bilinear terms `leibnizTermCLM`. -/
 theorem leibniz_eq_sum (P : (i : ℕ) → E [×i]→L[ℝ] ℝ) (Q : (i : ℕ) → E [×i]→L[ℝ] F) :
@@ -100,7 +99,6 @@ private theorem locallyIntegrableOn_leibniz {P : (i : ℕ) → E → E [×i]→L
     {Q : (i : ℕ) → E → E [×i]→L[ℝ] F} (hP : ∀ i ≤ j, ContinuousOn (P i) Ω)
     (hQ : ∀ i ≤ j, LocallyIntegrableOn (Q i) Ω μ) :
     LocallyIntegrableOn (fun x ↦ leibniz j (fun i ↦ P i x) (fun i ↦ Q i x)) Ω μ := by
-  simp only [leibniz_eq_sum]
   exact locallyIntegrableOn_finset_sum _ fun s _ ↦
     locallyIntegrableOn_bilin_of_continuousOn (leibnizTermCLM E F s) Ω.isOpen
       (hP _ (card_finset_fin_le s)) (hQ _ (card_finset_fin_le sᶜ))
@@ -112,7 +110,6 @@ private theorem aestronglyMeasurable_leibniz {P : (i : ℕ) → E → E [×i]→
     (hQ : ∀ i ≤ j, AEStronglyMeasurable (Q i) (μ.restrict Ω)) :
     AEStronglyMeasurable (fun x ↦ leibniz j (fun i ↦ P i x) (fun i ↦ Q i x))
       (μ.restrict Ω) := by
-  simp only [leibniz_eq_sum]
   refine Finset.aestronglyMeasurable_fun_sum _ fun s _ ↦ ?_
   exact (leibnizTermCLM E F s).aestronglyMeasurable_comp₂
     ((hP _ (card_finset_fin_le s)).aestronglyMeasurable Ω.isOpen.measurableSet)
@@ -149,8 +146,6 @@ private theorem HasWeakFTaylorSeriesUpTo.locallyIntegrableOn_apply
 
 /-! ### The Leibniz rule -/
 
-variable [μ.IsAddHaarMeasure]
-
 /-- **The Leibniz rule for weak derivatives**: if `D` is a family of weak differentials of `f` up
 to order `k` on `Ω` and `ψ ∈ C^k(Ω)`, then `ψ • f` has the family of weak differentials
 `D^j (ψ • f) x = leibniz j (D^• ψ x) (D • x)`, i.e.
@@ -161,8 +156,7 @@ theorem HasWeakFTaylorSeriesUpTo.contDiffOn_smul (hψ : ContDiffOn ℝ k ψ Ω)
       (fun j x ↦ leibniz j (fun i ↦ iteratedFDeriv ℝ i ψ x) (fun i ↦ D i x)) := by
   refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
   · ext m
-    rw [leibniz_zero_apply, h.1 x, iteratedFDeriv_zero_apply]
-    simp
+    simp [leibniz_zero_apply, h.1 x, iteratedFDeriv_zero_apply]
   have hk : 0 < k := by omega
   have hψc : ∀ i ≤ k, ContinuousOn (iteratedFDeriv ℝ i ψ) Ω := fun i hi ↦
     (contDiffOn_iteratedFDeriv_of_isOpen hψ Ω.isOpen (m := 0) (by omega)).continuousOn
@@ -271,52 +265,34 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp : 1 ≤ p)
   have he := hf.weakIteratedFDeriv_contDiffOn_smul hψ hj
   have hm := ((hf.contDiffOn_smul hψ hM).memLp_weakIteratedFDeriv hj).aestronglyMeasurable.congr he
   rw [eLpNorm_congr_ae he]
-  refine (eLpNorm_mono_ae hm (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦
-    norm_leibniz_le_on (fun i hi ↦ hM i (hi.trans hj)) (Q := fun i ↦ weakIteratedFDeriv μ Ω i f)
-      hx)).trans ?_
-  have hsm (s : Finset (Fin j)) :=
-    (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable
-  calc eLpNorm (fun x ↦ M * ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-        (μ.restrict Ω)
-      = ‖M‖ₑ * eLpNorm (∑ s : Finset (Fin j), fun x ↦ ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-          (μ.restrict Ω) := by
-        rw [← eLpNorm_const_smul]
-        congr 1
-        ext x
-        simp
-    _ ≤ ‖M‖ₑ * ∑ s : Finset (Fin j), eLpNorm (fun x ↦ ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
-          (μ.restrict Ω) := by
-        gcongr
-        exact eLpNorm_sum_le hp
-    _ = _ := by
-        simp only [eLpNorm_norm _ (hsm _)]
-        rcases le_or_gt 0 M with hM0 | hM0
-        · rw [Real.eNorm_of_nonneg hM0]
-        · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx ↦
-            absurd ((norm_nonneg _).trans (hM 0 (Nat.zero_le _) x hx)) (not_le.2 hM0)
-          simp [hΩ]
+  exact eLpNorm_le_ofReal_mul_sum_of_ae_norm_le hp hm (fun s _ ↦ (hf.memLp_weakIteratedFDeriv
+    ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable)
+    (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦
+      norm_leibniz_le_of_le j _ fun i hi ↦ hM i (hi.trans hj) x hx)
 
 /-! ### Multipliers with bounded derivatives -/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
-  [μ.IsAddHaarMeasure] in
+  in
 /-- Bounds on a set `S` for each of the iterated derivatives `D^i ψ`, `i ≤ k`, give one common
 bound. -/
 theorem exists_bound_iteratedFDeriv {S : Set E}
     (h : ∀ i ≤ k, ∃ C, ∀ x ∈ S, ‖iteratedFDeriv ℝ i ψ x‖ ≤ C) :
     ∃ M, ∀ i ≤ k, ∀ x ∈ S, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M := by
-  induction k with
-  | zero =>
-    obtain ⟨C, hC⟩ := h 0 le_rfl
-    exact ⟨C, fun i hi x hx ↦ by obtain rfl : i = 0 := (by omega); exact hC x hx⟩
-  | succ k ih =>
-    obtain ⟨M, hM⟩ := ih fun i hi ↦ h i (by omega)
-    obtain ⟨C, hC⟩ := h (k + 1) le_rfl
-    refine ⟨max M C, fun i hi x hx ↦ ?_⟩
-    rcases Nat.lt_or_ge i (k + 1) with hik | hik
-    · exact (hM i (by omega) x hx).trans (le_max_left _ _)
-    · obtain rfl : i = k + 1 := by omega
-      exact (hC x hx).trans (le_max_right _ _)
+  choose! C hC using h
+  exact ⟨(Finset.range (k + 1)).sup' Finset.nonempty_range_add_one C, fun i hi x hx ↦
+    (hC i hi x hx).trans (Finset.le_sup' C (Finset.mem_range_succ_iff.2 hi))⟩
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
+  in
+/-- **Derivatives of compactly supported functions are bounded**: for `ψ ∈ C^k(E)` with compact
+support there is `M` with `‖D^i ψ(x)‖ ≤ M` for all `i ≤ k` and all `x`. -/
+theorem exists_bound_iteratedFDeriv_of_hasCompactSupport {ψ : E → ℝ} (hψ : ContDiff ℝ k ψ)
+    (hψc : HasCompactSupport ψ) : ∃ M : ℝ, ∀ i ≤ k, ∀ x, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M := by
+  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := ψ) (k := k) (S := univ) fun i hi ↦
+    ((hψ.continuous_iteratedFDeriv (by exact_mod_cast hi)).bounded_above_of_compact_support
+      (hψc.iteratedFDeriv i)).imp fun C hC x _ ↦ hC x
+  exact ⟨M, fun i hi x ↦ hM i hi x (mem_univ x)⟩
 
 /-- **Smooth multipliers on bounded domains**: for `Ω` bounded, `ψ ∈ C^k(E)` and
 `f ∈ W^{k,p}(Ω; F)`, `ψ • f ∈ W^{k,p}(Ω; F)`. -/
@@ -332,10 +308,7 @@ theorem MemWkp.contDiff_smul_of_isBounded (hΩ : Bornology.IsBounded (Ω : Set E
 theorem MemWkp.contDiff_smul_of_hasCompactSupport (hψ : ContDiff ℝ k ψ)
     (hψc : HasCompactSupport ψ) (hf : MemWkp μ Ω p k f) :
     MemWkp μ Ω p k (fun x ↦ ψ x • f x) := by
-  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := ψ) (k := k) (S := Set.univ) fun i hi ↦ by
-    obtain ⟨C, hC⟩ := (hψ.continuous_iteratedFDeriv (by exact_mod_cast hi))
-      |>.bounded_above_of_compact_support (hψc.iteratedFDeriv i)
-    exact ⟨C, fun x _ ↦ hC x⟩
-  exact hf.contDiffOn_smul hψ.contDiffOn fun i hi x _ ↦ hM i hi x (Set.mem_univ x)
+  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv_of_hasCompactSupport hψ hψc
+  exact hf.contDiffOn_smul hψ.contDiffOn fun i hi x _ ↦ hM i hi x
 
 end PDEResLib

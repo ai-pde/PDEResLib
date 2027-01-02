@@ -79,14 +79,7 @@ omit [MeasurableSpace E] [BorelSpace E] in
 private theorem isAmplitude_cutoffSnd_smul (hB : ∀ k : ℕ, IsAmplitude M fun _ : Unit ↦
       fun q ↦ bracket q.1 ^ (k : ℝ) • B q) (n k : ℕ) :
     IsAmplitude (-k + M) fun _ : Unit ↦ fun q ↦ cutoffSnd n q.2 • B q := by
-  have h1 : HasSymbolBounds (fun q : E × E ↦ bracket q.1 ^ (-(k : ℝ)))
-      (fun _ ↦ normSeminorm ℝ (E × E)) fun (_ : Unit) q ↦ bracket q.1 ^ (-(k : ℝ)) := by
-    refine (hasSymbolBounds_bracket_rpow (E := E) (-(k : ℝ))).comp_clm
-      (fun ξ ↦ bracket_rpow_nonneg _ _) (fun _ ↦ ContinuousLinearMap.fst ℝ E E) (A := 1) (by simp)
-      zero_le_one fun _ q v ↦ ?_
-    rw [bracketSeminorm_apply, one_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (one_le_bracket _))).trans
-      (norm_fst_le v)
+  have h1 := hasSymbolBounds_bracket_rpow_clm (ι := Unit) (-(k : ℝ)) (.fst ℝ E E)
   have h2 : HasSymbolBounds (fun q : E × E ↦ bracket q.2 ^ (-(k : ℝ)))
       (fun _ ↦ normSeminorm ℝ (E × E)) fun (_ : Unit) q ↦ cutoffSnd n q.2 :=
     (hasSymbolBounds_of_hasCompactSupport (ι := Unit) (contDiff_cutoffSnd (E := E) n)
@@ -103,7 +96,7 @@ private theorem isAmplitude_cutoffSnd_smul (hB : ∀ k : ℕ, IsAmplitude M fun 
       exact Real.rpow_le_rpow_of_nonpos (pairBracket_pos q) (pairBracket_le_mul q) (by simp)
   have h5 := IsAmplitude.bilinear (ContinuousLinearMap.lsmul ℝ ℝ) h4 (hB k)
   convert h5 using 3 with i q
-  simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul]
+  simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, ContinuousLinearMap.coe_fst']
   rw [mul_comm, mul_smul, smul_smul (bracket q.1 ^ (-(k : ℝ))), ← Real.rpow_add (bracket_pos _)]
   simp
 
@@ -138,6 +131,15 @@ theorem oscIntegral_eq_integral_integral (hB : ∀ k : ℕ, IsAmplitude M fun _ 
 
 /-! ### Functions of `y` -/
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- For a Schwartz function `g`, the function `(y, η) ↦ ⟨y⟩^r g(y)` is an amplitude of growth
+`0`. -/
+theorem isAmplitude_bracket_smul_schwartz_fst (g : 𝓢(E, H)) (r : ℝ) :
+    IsAmplitude 0 fun (_ : Unit) (q : E × E) ↦ bracket q.1 ^ r • g q.1 :=
+  (g.isSchwartzFamily.hasSymbolBounds_bracket_smul r).comp_clm (fun _ ↦ zero_le_one)
+    (fun _ ↦ ContinuousLinearMap.fst ℝ E E) (A := 1) (by simp) zero_le_one
+    fun _ q v ↦ by simpa using norm_fst_le v
+
 /-- **Evaluation at the origin**: the oscillatory integral of a function `C(y)` is `C(0)`. -/
 theorem oscIntegral_comp_fst [CompleteSpace H] {C : E → H}
     (hC : IsAmplitude M fun _ : Unit ↦ fun q : E × E ↦ C q.1) :
@@ -150,15 +152,11 @@ theorem oscIntegral_comp_fst [CompleteSpace H] {C : E → H}
     let g : 𝓢(E, H) := (hasCompactSupport_cutoffSnd (E := E) n).smul_right.toSchwartzMap
       ((contDiff_cutoffSnd n).smul hCs)
     have hg (y : E) : g y = cutoffSnd n y • C y := rfl
-    have h1 (k : ℕ) : IsAmplitude (0 : ℝ) fun _ : Unit ↦
-        fun q : E × E ↦ bracket q.1 ^ (k : ℝ) • g q.1 :=
-      (g.isSchwartzFamily.hasSymbolBounds_bracket_smul (k : ℝ)).comp_clm (fun _ ↦ zero_le_one)
-        (fun _ ↦ ContinuousLinearMap.fst ℝ E E) (A := 1) (by simp) zero_le_one
-        fun _ q v ↦ by simpa using norm_fst_le v
     have h2 (η : E) : ∫ y : E, oscPhase (y, η) • g y = 𝓕 g η := by
       rw [SchwartzMap.fourier_coe, Real.fourier_eq]
       rfl
-    have h3 := oscIntegral_eq_integral_integral (B := fun q ↦ g q.1) h1 (by
+    have h3 := oscIntegral_eq_integral_integral (B := fun q ↦ g q.1)
+      (fun k ↦ isAmplitude_bracket_smul_schwartz_fst g k) (by
       simp only [h2]
       exact (𝓕 g : 𝓢(E, H)).integrable)
     simp only [h2] at h3
@@ -184,58 +182,20 @@ theorem oscIntegral_inner_smul (hB : IsAmplitude M fun _ : Unit ↦ B) (u : E) :
       = (2 * π * Complex.I)⁻¹ • oscIntegral fun q ↦ fderiv ℝ B q (u, 0) := by
   have hC := HasSymbolBounds.reindex hB.oscCutoff_smul fun n : ℕ ↦ (n, ())
   let ℓ : E × E →L[ℝ] ℝ := (innerSL ℝ u).comp (ContinuousLinearMap.snd ℝ E E)
-  have hev (q : E × E) : ∀ᶠ n : ℕ in atTop, (fun q ↦ oscCutoff n q • B q) =ᶠ[𝓝 q] B := by
-    filter_upwards [eventually_oscCutoff_eq_one q] with n hn
-    filter_upwards [hn] with r hr
-    simp [hr]
-  have h1 : Tendsto (fun n : ℕ ↦ oscIntegral fun q ↦ ℓ q • oscCutoff n q • B q) atTop
-      (𝓝 (oscIntegral fun q ↦ ℓ q • B q)) := by
-    refine (IsAmplitude.clm_smul hC ℓ).tendsto_oscIntegral (hB.clm_smul ℓ) fun q ↦ ?_
-    filter_upwards [hev q] with n hn
-    filter_upwards [hn] with r hr
-    rw [hr]
-  have h2 : Tendsto (fun n : ℕ ↦ oscIntegral fun q ↦
-      fderiv ℝ (fun q ↦ oscCutoff n q • B q) q (u, 0)) atTop
-      (𝓝 (oscIntegral fun q ↦ fderiv ℝ B q (u, 0))) := by
-    refine (IsAmplitude.fderiv_apply hC (u, 0)).tendsto_oscIntegral (hB.fderiv_apply (u, 0))
-      fun q ↦ ?_
-    filter_upwards [hev q] with n hn
-    filter_upwards [hn.eventuallyEq_nhds] with r hr
-    rw [hr.fderiv_eq]
+  have h1 := (IsAmplitude.clm_smul hC ℓ).tendsto_oscIntegral (hB.clm_smul ℓ) fun q ↦
+    (eventually_oscCutoff_smul_eventuallyEq B q).mono fun n hn ↦ hn.mono fun r hr ↦
+      congrArg (ℓ r • ·) hr
+  have h2 := (IsAmplitude.fderiv_apply hC (u, 0)).tendsto_oscIntegral (hB.fderiv_apply (u, 0))
+    fun q ↦ (eventually_oscCutoff_smul_eventuallyEq B q).mono fun n hn ↦
+      hn.eventuallyEq_nhds.mono fun r hr ↦ congrArg (fun T : E × E →L[ℝ] H ↦ T (u, 0)) hr.fderiv_eq
   refine tendsto_nhds_unique h1 ((h2.const_smul (2 * π * Complex.I)⁻¹).congr fun n ↦ ?_)
   -- The identity for amplitudes with compact support.
-  have hD : IsAmplitude (-Module.finrank ℝ (E × E) - 2) fun _ : Unit ↦
-      fun q ↦ oscCutoff n q • B q :=
-    hasSymbolBounds_of_hasCompactSupport ((contDiff_oscCutoff n).smul (hB.contDiff ()))
-      ((hasCompactSupport_oscCutoff n).smul_right) (continuous_pairBracket_rpow _)
-      fun q ↦ Real.rpow_pos_of_pos (pairBracket_pos q) _
-  have := isAddHaarMeasure_volume_prod (E := E)
-  have hθ (q : E × E) : fderiv ℝ (fun q : E × E ↦ -⟪q.1, q.2⟫) q (u, 0) = -ℓ q := by
-    rw [fderiv_fun_neg, neg_apply, fderiv_inner_apply ℝ differentiableAt_fst differentiableAt_snd,
-      fderiv_fst, fderiv_snd]
-    simp [ℓ]
-  have h3 := hD.clm_smul ℓ
-  have h4 := hD.fderiv_apply (u, 0)
-  have hc (q : E × E) (v : H) : (2 * π * Complex.I * fderiv ℝ (fun q : E × E ↦ -⟪q.1, q.2⟫) q (u, 0)
-      : ℂ) • oscPhase q • v = -((2 * π * Complex.I) • oscPhase q • ℓ q • v) := by
-    rw [hθ, ← Complex.coe_smul (ℓ q), smul_smul, smul_smul, smul_smul, ← neg_smul]
-    push_cast
-    ring_nf
-  have h5 := integral_fourierChar_smul_fderiv (μ := volume) (θ := fun q : E × E ↦ -⟪q.1, q.2⟫)
-    (g := fun q ↦ oscCutoff n q • B q) (v := (u, 0))
-    (differentiable_fst.inner ℝ differentiable_snd).neg
-    ((hD.contDiff ()).differentiable (by simp)) (hD.integrable_oscPhase_smul (by linarith) ())
-    (h4.integrable_oscPhase_smul (by linarith) ())
-    (((h3.integrable_oscPhase_smul (by linarith) ()).smul (2 * π * Complex.I)).neg.congr
-      (.of_forall fun q ↦ (hc q _).symm))
-  rw [h3.oscIntegral_eq_integral (by linarith) (), h4.oscIntegral_eq_integral (by linarith) ()]
-  have h6 : ∫ q, oscPhase q • fderiv ℝ (fun q ↦ oscCutoff n q • B q) q (u, 0)
-      = (2 * π * Complex.I) • ∫ q, oscPhase q • ℓ q • oscCutoff n q • B q := by
-    refine h5.trans ?_
-    rw [← integral_neg, ← integral_smul]
-    refine integral_congr_ae (.of_forall fun q ↦ ?_)
-    exact (congrArg Neg.neg (hc q _)).trans (neg_neg _)
-  rw [h6, inv_smul_smul₀ Complex.two_pi_I_ne_zero]
+  have hD := hB.oscCutoff_smul_of_growth n (-Module.finrank ℝ (E × E) - 2)
+  rw [(hD.clm_smul ℓ).oscIntegral_eq_integral (by linarith) (),
+    (hD.fderiv_apply (u, 0)).oscIntegral_eq_integral (by linarith) (),
+    hD.integral_oscPhase_smul_fderiv (by linarith) () (u, 0),
+    inv_smul_smul₀ Complex.two_pi_I_ne_zero]
+  simp [ℓ]
 
 /-! ### The formula for products and adjoints -/
 
@@ -244,62 +204,13 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem isAmplitude_fourierChar_smul {N : E → E × E → H}
     (hN : ∀ r : ℕ, IsAmplitude M fun ξ q ↦ bracket ξ ^ (r : ℝ) • N ξ q) (r : ℕ) :
     IsAmplitude M fun ξ q ↦ bracket ξ ^ (r : ℝ) • (𝐞 ⟪q.1, ξ⟫ : ℂ) • N ξ q := by
-  have hs1 (ξ : E) : ContDiff ℝ ∞ fun x : E ↦ (𝐞 ⟪x, ξ⟫ : ℂ) :=
-    contDiff_fourierChar.comp (contDiff_id.inner ℝ contDiff_const)
-  have hs2 (ξ : E) : ContDiff ℝ ∞ fun q : E × E ↦ (𝐞 ⟪q.1, ξ⟫ : ℂ) := (hs1 ξ).comp contDiff_fst
-  have hs3 (ξ : E) : ContDiff ℝ ∞ (N ξ) := by simpa using (hN 0).contDiff ξ
-  refine ⟨fun ξ ↦ contDiff_const.smul ((hs2 ξ).smul (hs3 ξ)), fun n ↦ ?_⟩
-  obtain ⟨A, hA0, hA⟩ := exists_norm_iteratedFDeriv_fourierChar_inner_le (E := E) n
-  obtain ⟨C, hC1, hC⟩ := (hN (r + n)).exists_bound (fun q ↦ pairBracket_rpow_nonneg _ _) n
-  let L : ℂ →L[ℝ] H →L[ℝ] H := ContinuousLinearMap.lsmul ℝ ℂ
-  refine ⟨‖L‖ * (2 * n) ^ n * A * C, fun ξ q v ↦ ?_⟩
-  have hξ := bracket_pos ξ
-  have hw := pairBracket_rpow_nonneg q M
-  have hp (u : E × E) : (‖bracket ξ‖₊ • normSeminorm ℝ (E × E)) u = bracket ξ * ‖u‖ := by
-    change ‖bracket ξ‖ * ‖u‖ = _
-    rw [Real.norm_of_nonneg hξ.le]
-  have h1 := norm_iteratedFDeriv_bilinear_apply_le L (hs2 ξ) (hs3 ξ) (x := q)
-    (p := ‖bracket ξ‖₊ • normSeminorm ℝ (E × E)) (n := n) (C := A)
-    (D := (bracket ξ ^ ((r + n : ℕ) : ℝ))⁻¹ * (C * pairBracket q ^ M)) hA0 (by positivity)
-    (fun k hk v ↦ ?_) (fun k hk v ↦ ?_) v
-  · have h2 : iteratedFDeriv ℝ n (fun q ↦ bracket ξ ^ (r : ℝ) • (𝐞 ⟪q.1, ξ⟫ : ℂ) • N ξ q) q
-        = bracket ξ ^ (r : ℝ) • iteratedFDeriv ℝ n (fun q ↦ (𝐞 ⟪q.1, ξ⟫ : ℂ) • N ξ q) q :=
-      iteratedFDeriv_const_smul_apply' (((hs2 ξ).smul (hs3 ξ)).contDiffAt.of_le
-        (by exact_mod_cast le_top))
-    rw [h2, smul_apply, norm_smul,
-      Real.norm_of_nonneg (bracket_rpow_nonneg ξ _)]
-    refine (mul_le_mul_of_nonneg_left h1 (bracket_rpow_nonneg ξ _)).trans_eq ?_
-    simp only [hp, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      coe_normSeminorm]
-    have h3 : bracket ξ ^ ((r + n : ℕ) : ℝ) = bracket ξ ^ (r : ℝ) * bracket ξ ^ n := by
-      rw [← Real.rpow_natCast (bracket ξ) n, ← Real.rpow_add hξ]
-      push_cast
-      rfl
-    rw [h3]
-    field_simp
-  · have h2 := (ContinuousLinearMap.fst ℝ E E).iteratedFDeriv_comp_right (hs1 ξ) q
-      (i := k) (by exact_mod_cast le_top)
-    have h3 : (fun x : E ↦ (𝐞 ⟪x, ξ⟫ : ℂ)) ∘ ContinuousLinearMap.fst ℝ E E
-        = fun q : E × E ↦ (𝐞 ⟪q.1, ξ⟫ : ℂ) := rfl
-    rw [← h3, h2, ContinuousMultilinearMap.compContinuousLinearMap_apply]
-    refine (hA k hk ξ _ _).trans ?_
-    gcongr with j
-    rw [hp]
-    change ‖bracket ξ‖ * ‖(v j).1‖ ≤ _
-    rw [Real.norm_of_nonneg hξ.le]
-    gcongr
-    exact norm_fst_le _
-  · have h2 := hC k hk ξ q v
-    have h3 : iteratedFDeriv ℝ k (fun q ↦ bracket ξ ^ ((r + n : ℕ) : ℝ) • N ξ q) q
-        = bracket ξ ^ ((r + n : ℕ) : ℝ) • iteratedFDeriv ℝ k (N ξ) q :=
-      iteratedFDeriv_const_smul_apply' ((hs3 ξ).contDiffAt.of_le (by exact_mod_cast le_top))
-    have h4 := bracket_rpow_pos ξ ((r + n : ℕ) : ℝ)
-    rw [h3, smul_apply, norm_smul, Real.norm_of_nonneg h4.le] at h2
-    rw [mul_assoc, le_inv_mul_iff₀ h4]
-    refine h2.trans ?_
-    gcongr with j
-    rw [hp]
-    exact le_mul_of_one_le_left (norm_nonneg (v j)) (one_le_bracket ξ)
+  have h := HasSymbolBounds.fourierChar_inner_smul (p := fun _ ↦ normSeminorm ℝ (E × E))
+    (ξ := fun ξ : E ↦ ξ)
+    (N := fun ξ q ↦ bracket ξ ^ r • N ξ q) (fun q ↦ pairBracket_rpow_nonneg q M)
+    (.fst ℝ E E) (fun _ ↦ norm_fst_le) fun k ↦ by
+      simpa only [smul_smul, ← pow_add, Real.rpow_natCast] using hN (k + r)
+  simpa only [smul_comm _ (bracket _ ^ r), Real.rpow_natCast, ContinuousLinearMap.coe_fst']
+    using h
 
 /-- **The formula behind products and adjoints of pseudodifferential operators.** If the amplitudes
 `N ξ` decay rapidly in `ξ`, the oscillatory integral of `∫ e^{2πi (x+y)·ξ} N_ξ(y, η) dξ` is the

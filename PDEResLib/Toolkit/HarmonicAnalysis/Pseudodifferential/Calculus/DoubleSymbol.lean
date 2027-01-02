@@ -196,12 +196,11 @@ theorem comp_smul_snd (hA : IsDoubleSymbol m A) : IsDoubleSymbol m
     (ContinuousLinearMap.id ℝ (E × E)).prodMap
       ((ContinuousLinearMap.id ℝ E).prodMap (t • ContinuousLinearMap.id ℝ E))
   have hL (t : ℝ) (z : (E × E) × (E × E)) : L t z = (z.1, (z.2.1, t • z.2.2)) := rfl
+  have h0 (t : Set.Icc (0 : ℝ) 1) (x : E) : ‖(t : ℝ) • x‖ ≤ ‖x‖ := by
+    rw [norm_smul, Real.norm_of_nonneg t.2.1]
+    exact mul_le_of_le_one_left (norm_nonneg _) t.2.2
   have hq (t : Set.Icc (0 : ℝ) 1) (q : E × E) :
-      pairBracket (q.1, (t : ℝ) • q.2) ≤ pairBracket q := by
-    refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos _).le |>.2
-    rw [pairBracket_sq, pairBracket_sq, norm_smul, Real.norm_of_nonneg t.property.1, mul_pow]
-    have h1 : (t : ℝ) ^ 2 ≤ 1 := pow_le_one₀ t.property.1 t.property.2
-    nlinarith [sq_nonneg ‖q.2‖]
+      pairBracket (q.1, (t : ℝ) • q.2) ≤ pairBracket q := pairBracket_mono le_rfl (h0 t _)
   refine ⟨M, hM, (h.reindex Prod.fst).comp_clm (doubleWeight_nonneg m M)
     (fun k : ι × Set.Icc (0 : ℝ) 1 ↦ L k.2) (A := 1) (fun k z ↦ ?_) zero_le_one fun k z v ↦ ?_⟩
   · have := bracket_rpow_nonneg z.1.2 m
@@ -214,20 +213,69 @@ theorem comp_smul_snd (hA : IsDoubleSymbol m A) : IsDoubleSymbol m
       simp only [gainFactor, hL]
       gcongr
       exact hq _ _
-    have h2 : ‖(k.2 : ℝ) • v.2.2‖ ≤ ‖v.2.2‖ := by
-      rw [norm_smul, Real.norm_of_nonneg k.2.property.1]
-      exact mul_le_of_le_one_left (norm_nonneg _) k.2.property.2
     have h3 := gainFactor_nonneg z
-    have h4 := gainFactor_nonneg (L k.2 z)
     rw [one_mul, doubleSeminorm_apply, doubleSeminorm_apply]
-    simp only [hL] at h1 h4 ⊢
+    simp only [hL] at h1 ⊢
     gcongr
+    exact h0 _ _
 
 /-- A double symbol as amplitudes in `(y, η)` that depend on the parameter `(x, ξ)`. -/
 theorem isParamAmplitude {A : (E × E) × (E × E) → H} (hA : IsDoubleSymbol m fun _ : Unit ↦ A) :
     ∃ M : ℝ, 0 ≤ M ∧ IsParamAmplitude (fun p : E × E ↦ bracket p.2 ^ m) M A :=
   hA.imp fun M h ↦ ⟨h.1, h.2.mono_seminorm (doubleWeight_nonneg m M) (B := 4) (by simp)
     doubleSeminorm_le⟩
+
+/-- The derivatives of order `n` of a double symbol in the parameter `(x, ξ)` are amplitudes in
+`(y, η)`, with the weights of a symbol of order `m`. -/
+private theorem exists_norm_iteratedFDeriv_iteratedFDeriv_apply_le
+    {A : ι → (E × E) × (E × E) → H} {M : ℝ}
+    (h : HasSymbolBounds (fun z : (E × E) × (E × E) ↦ bracket z.1.2 ^ m * pairBracket z.2 ^ M)
+      doubleSeminorm A) (n j : ℕ) :
+    ∃ C : ℝ, ∀ (k : ι × (E × E) × (Fin n → E × E)) (q : E × E) (u : Fin j → E × E),
+      ‖iteratedFDeriv ℝ j (fun q ↦ iteratedFDeriv ℝ n (A k.1) (k.2.1, q) fun l ↦ (k.2.2 l, 0)) q u‖
+        ≤ C * ((bracket k.2.1.2 ^ m * ∏ l, symbolSeminorm 1 0 k.2.1 (k.2.2 l))
+          * pairBracket q ^ (M + n)) * ∏ l, ‖u l‖ := by
+  obtain ⟨C, hC1, hC⟩ := h.exists_bound (doubleWeight_nonneg m M) (j + n)
+  refine ⟨C * 2 ^ j, fun k q u ↦ ?_⟩
+  let V : Fin n → (E × E) × (E × E) := fun l ↦ (k.2.2 l, 0)
+  have hs := contDiff_iteratedFDeriv_apply_const (h.contDiff k.1) V
+  obtain ⟨W, hW1, hW2⟩ :=
+    exists_iteratedFDeriv_iteratedFDeriv_apply_eq (h.contDiff k.1) V j (k.2.1, q)
+    fun l ↦ (0, u l)
+  have h1 : iteratedFDeriv ℝ j (fun q ↦ iteratedFDeriv ℝ n (A k.1) (k.2.1, q) V) q u
+      = iteratedFDeriv ℝ (j + n) (A k.1) (k.2.1, q) W := by
+    rw [← hW1]
+    exact congrArg (fun T ↦ T u) (iteratedFDeriv_prodMk_right hs j k.2.1 q)
+  have hu (l : Fin j) : doubleSeminorm (k.2.1, q) (0, u l) ≤ 2 * ‖u l‖ := by
+    have h2 : gainFactor (k.2.1, q) * ‖(u l).2‖ ≤ ‖(u l).2‖ :=
+      mul_le_of_le_one_left (norm_nonneg _) (gainFactor_le_one _)
+    rw [doubleSeminorm_apply]
+    simp only [Prod.fst_zero, Prod.snd_zero, norm_zero, mul_zero, zero_add]
+    linarith [norm_fst_le (u l), norm_snd_le (u l)]
+  have hv (l : Fin n) : doubleSeminorm (k.2.1, q) (V l)
+      ≤ pairBracket q * symbolSeminorm 1 0 k.2.1 (k.2.2 l) := by
+    have h2 := gainFactor_le (k.2.1, q)
+    rw [doubleSeminorm_apply, symbolSeminorm_one_zero, mul_add, ← mul_assoc]
+    simp only [V, Prod.fst_zero, Prod.snd_zero, norm_zero, mul_zero, add_zero]
+    gcongr
+    exact le_mul_of_one_le_left (norm_nonneg _) (one_le_pairBracket q)
+  have hw0 := doubleWeight_nonneg m M (k.2.1, q)
+  rw [h1]
+  refine (hC (j + n) le_rfl k.1 (k.2.1, q) W).trans ?_
+  rw [hW2]
+  calc C * (bracket k.2.1.2 ^ m * pairBracket q ^ M)
+        * ((∏ l, doubleSeminorm (k.2.1, q) (0, u l)) * ∏ l, doubleSeminorm (k.2.1, q) (V l))
+      ≤ C * (bracket k.2.1.2 ^ m * pairBracket q ^ M) * ((∏ l, 2 * ‖u l‖)
+        * ∏ l, pairBracket q * symbolSeminorm 1 0 k.2.1 (k.2.2 l)) := by
+        have h3 : 0 ≤ C * (bracket k.2.1.2 ^ m * pairBracket q ^ M) :=
+          mul_nonneg (zero_le_one.trans hC1) hw0
+        gcongr with l _ l _
+        exacts [hu l, hv l]
+    _ = _ := by
+        simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+          Fintype.card_fin]
+        rw [Real.rpow_add (pairBracket_pos q), Real.rpow_natCast]
+        ring
 
 /-- **Oscillatory integrals of double symbols are symbols** of the same order. -/
 theorem isSymbolFamily_oscIntegral [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -251,51 +299,8 @@ theorem isSymbolFamily_oscIntegral [FiniteDimensional ℝ E] [MeasurableSpace E]
   have hBs (k) : ContDiff ℝ ∞ (B k) :=
     (contDiff_iteratedFDeriv_apply_const (h.contDiff k.1) _).comp
       (contDiff_const.prodMk contDiff_id)
-  have hB (j : ℕ) : ∃ C : ℝ, ∀ k q (u : Fin j → E × E), ‖iteratedFDeriv ℝ j (B k) q u‖
-      ≤ C * (c k * pairBracket q ^ (M + n)) * ∏ l, ‖u l‖ := by
-    obtain ⟨C, hC1, hC⟩ := h.exists_bound (doubleWeight_nonneg m M) (j + n)
-    refine ⟨C * 2 ^ j, fun k q u ↦ ?_⟩
-    let V : Fin n → (E × E) × (E × E) := fun l ↦ (k.2.2 l, 0)
-    have hs := contDiff_iteratedFDeriv_apply_const (h.contDiff k.1) V
-    obtain ⟨W, hW1, hW2⟩ := iteratedFDeriv_iteratedFDeriv_apply (h.contDiff k.1) V j (k.2.1, q)
-      fun l ↦ (0, u l)
-    have h1 : iteratedFDeriv ℝ j (B k) q u = iteratedFDeriv ℝ (j + n) (A k.1) (k.2.1, q) W := by
-      rw [← hW1]
-      exact congrArg (fun T ↦ T u) (iteratedFDeriv_prodMk_right hs j k.2.1 q)
-    have hu (l : Fin j) : doubleSeminorm (k.2.1, q) (0, u l) ≤ 2 * ‖u l‖ := by
-      have h2 : gainFactor (k.2.1, q) * ‖(u l).2‖ ≤ ‖(u l).2‖ :=
-        mul_le_of_le_one_left (norm_nonneg _) (gainFactor_le_one _)
-      rw [doubleSeminorm_apply]
-      simp only [Prod.fst_zero, Prod.snd_zero, norm_zero, mul_zero, zero_add]
-      linarith [norm_fst_le (u l), norm_snd_le (u l)]
-    have hv (l : Fin n) : doubleSeminorm (k.2.1, q) (V l)
-        ≤ pairBracket q * symbolSeminorm 1 0 k.2.1 (k.2.2 l) := by
-      have h2 := gainFactor_le (k.2.1, q)
-      rw [doubleSeminorm_apply, symbolSeminorm_one_zero, mul_add, ← mul_assoc]
-      simp only [V, Prod.fst_zero, Prod.snd_zero, norm_zero, mul_zero, add_zero]
-      gcongr
-      exact le_mul_of_one_le_left (norm_nonneg _) (one_le_pairBracket q)
-    have hw0 := doubleWeight_nonneg m M (k.2.1, q)
-    rw [h1]
-    refine (hC (j + n) le_rfl k.1 (k.2.1, q) W).trans ?_
-    rw [hW2]
-    calc C * (bracket k.2.1.2 ^ m * pairBracket q ^ M)
-          * ((∏ l, doubleSeminorm (k.2.1, q) (0, u l)) * ∏ l, doubleSeminorm (k.2.1, q) (V l))
-        ≤ C * (bracket k.2.1.2 ^ m * pairBracket q ^ M) * ((∏ l, 2 * ‖u l‖)
-          * ∏ l, pairBracket q * symbolSeminorm 1 0 k.2.1 (k.2.2 l)) := by
-          have h3 : 0 ≤ C * (bracket k.2.1.2 ^ m * pairBracket q ^ M) :=
-            mul_nonneg (zero_le_one.trans hC1) hw0
-          refine mul_le_mul_of_nonneg_left (mul_le_mul ?_ ?_ ?_ ?_) h3
-          · exact Finset.prod_le_prod₀ (fun l _ ↦ apply_nonneg _ _) fun l _ ↦ hu l
-          · exact Finset.prod_le_prod₀ (fun l _ ↦ apply_nonneg _ _) fun l _ ↦ hv l
-          · exact Finset.prod_nonneg fun l _ ↦ apply_nonneg _ _
-          · exact Finset.prod_nonneg fun l _ ↦ by positivity
-      _ = C * 2 ^ j * (c k * pairBracket q ^ (M + n)) * ∏ l, ‖u l‖ := by
-          simp only [c, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
-            Fintype.card_fin]
-          rw [Real.rpow_add (pairBracket_pos q), Real.rpow_natCast]
-          ring
-  obtain ⟨C, hC0, hC⟩ := exists_norm_oscIntegral_le_mul hc hBs hB
+  obtain ⟨C, hC0, hC⟩ := exists_norm_oscIntegral_le_mul hc hBs
+    (exists_norm_iteratedFDeriv_iteratedFDeriv_apply_le h n)
   refine ⟨C, fun i p v ↦ ?_⟩
   obtain ⟨M', -, h'⟩ := hP i
   rw [h'.iteratedFDeriv_oscIntegral_apply hw hwc]
@@ -312,12 +317,11 @@ theorem isDoubleSymbol_comp {a : ι → E × E → F} (ha : IsSymbolFamily 1 0 m
     + ((α • ContinuousLinearMap.id ℝ E).prodMap (β • ContinuousLinearMap.id ℝ E)).comp
       (ContinuousLinearMap.snd ℝ (E × E) (E × E))
   have hL (z : (E × E) × (E × E)) : L z = (z.1.1 + α • z.2.1, z.1.2 + β • z.2.2) := rfl
-  have hη (z : (E × E) × (E × E)) : bracket (β • z.2.2) ≤ pairBracket z.2 := by
-    refine le_trans ?_ (bracket_snd_le_pairBracket z.2)
-    refine abs_le_of_sq_le_sq' ?_ (bracket_pos _).le |>.2
-    rw [bracket_sq, bracket_sq, norm_smul]
-    have h1 : ‖β‖ * ‖z.2.2‖ ≤ ‖z.2.2‖ := mul_le_of_le_one_left (norm_nonneg _) hβ
-    gcongr
+  have h0 (x : E) : ‖β • x‖ ≤ ‖x‖ := by
+    rw [norm_smul]
+    exact mul_le_of_le_one_left (norm_nonneg _) hβ
+  have hη (z : (E × E) × (E × E)) : bracket (β • z.2.2) ≤ pairBracket z.2 :=
+    (bracket_snd_le_pairBracket (z.2.1, β • z.2.2)).trans (pairBracket_mono le_rfl (h0 _))
   have hgain (z : (E × E) × (E × E)) : (bracket (L z).2)⁻¹ ≤ 2 * gainFactor z := by
     have h1 : (bracket (L z).2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_bracket _)
     have h2 := bracket_add_rpow_le z.1.2 (β • z.2.2) (-1)
@@ -345,11 +349,8 @@ theorem isDoubleSymbol_comp {a : ι → E × E → F} (ha : IsSymbolFamily 1 0 m
     simp only [hL v]
     have h1 : ‖v.1.1 + α • v.2.1‖ ≤ ‖v.1.1‖ + |α| * ‖v.2.1‖ :=
       (norm_add_le _ _).trans_eq (by rw [norm_smul, Real.norm_eq_abs])
-    have h2 : ‖v.1.2 + β • v.2.2‖ ≤ ‖v.1.2‖ + ‖v.2.2‖ := by
-      refine (norm_add_le _ _).trans ?_
-      rw [norm_smul]
-      gcongr
-      exact mul_le_of_le_one_left (norm_nonneg _) hβ
+    have h2 : ‖v.1.2 + β • v.2.2‖ ≤ ‖v.1.2‖ + ‖v.2.2‖ :=
+      (norm_add_le _ _).trans (by gcongr; exact h0 _)
     have h3 := gainFactor_nonneg z
     have h4 : (bracket (L z).2)⁻¹ * ‖v.1.2 + β • v.2.2‖
         ≤ 2 * gainFactor z * (‖v.1.2‖ + ‖v.2.2‖) := by

@@ -41,14 +41,11 @@ theorem intertwine_of_map_fixed (J : V →ₛₗ[starRingEnd ℂ] V) (J' : W →
   have hb : J b = b := by
     simp only [b, map_smulₛₗ, map_sub, hJ, Complex.conj_I, neg_smul, ← smul_neg, neg_sub]
   have hv : (2 : ℂ) • v = a + Complex.I • b := by
-    simp only [a, b, smul_smul, Complex.I_mul_I, neg_one_smul, neg_sub, two_smul]
-    abel
+    simp [a, b, smul_smul, Complex.I_mul_I, neg_sub, two_smul]
   have hJv : (2 : ℂ) • J v = a - Complex.I • b := by
-    simp only [a, b, smul_smul, Complex.I_mul_I, neg_one_smul, neg_sub, two_smul]
-    abel
+    simp [a, b, smul_smul, Complex.I_mul_I, neg_sub, two_smul]
   apply smul_right_injective W (two_ne_zero : (2 : ℂ) ≠ 0)
   have h2 : (starRingEnd ℂ) 2 = 2 := map_ofNat _ 2
-  change (2 : ℂ) • J' (T v) = (2 : ℂ) • T (J v)
   calc (2 : ℂ) • J' (T v) = J' (T ((2 : ℂ) • v)) := by rw [map_smul, map_smulₛₗ, h2]
     _ = J' (T a) + J' (Complex.I • T b) := by rw [hv, map_add, map_smul, map_add]
     _ = T a - Complex.I • T b := by
@@ -65,39 +62,29 @@ variable {X H H' : Type*} [MeasurableSpace X] [NormedAddCommGroup H] [NormedSpac
   [NormedAddCommGroup H'] [NormedSpace ℂ H'] {p : ℝ≥0∞} [Fact (1 ≤ p)] {μ : Measure X}
 
 variable (p μ) in
+/-- Applying `e` and then `e.symm` pointwise gives back the original `Lᵖ` function. -/
+private theorem compLpL_symm_compLpL (e : H ≃ₗᵢ⋆[ℂ] H) (u : Lp H p μ) :
+    (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ
+      ((e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u) = u := by
+  apply Lp.ext
+  filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
+    (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H)
+    ((e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u),
+    ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
+    (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x h₁ h₂
+  rw [h₁, h₂]
+  exact e.symm_apply_apply (u x)
+
+variable (p μ) in
 /-- Pointwise application of a conjugate-linear isometric equivalence on `Lᵖ(μ; H)`. -/
 def lpConjugation (e : H ≃ₗᵢ⋆[ℂ] H) : Lp H p μ ≃ₗᵢ⋆[ℂ] Lp H p μ where
   toFun := (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ
   invFun := (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ
   map_add' := map_add _
   map_smul' := map_smulₛₗ _
-  left_inv u := by
-    apply Lp.ext
-    filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H)
-      ((e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u),
-      ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x h₁ h₂
-    rw [h₁, h₂]
-    exact e.symm_apply_apply (u x)
-  right_inv u := by
-    apply Lp.ext
-    filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H)
-      ((e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u),
-      ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.symm.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x h₁ h₂
-    rw [h₁, h₂]
-    exact e.apply_symm_apply (u x)
-  norm_map' u := by
-    change ‖(e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u‖ = ‖u‖
-    rw [Lp.norm_def, Lp.norm_def]
-    congr 1
-    refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) ?_
-    filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
-      (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x hx
-    rw [hx]
-    exact e.norm_map (u x)
+  left_inv := compLpL_symm_compLpL p μ e
+  right_inv := compLpL_symm_compLpL p μ e.symm
+  norm_map' := ContinuousLinearMap.norm_compLp_of_isometry e.isometry
 
 variable (p μ) in
 /-- The `Lᵖ` conjugation acts pointwise almost everywhere. -/
@@ -223,14 +210,9 @@ theorem temperedConjugation_map_of_isReal {D' : Type*} [NormedAddCommGroup D'] [
 theorem temperedConjugation_smulLeftCLM {g : D → ℂ} (hg : g.HasTemperateGrowth)
     (hreal : ∀ x, conj (g x) = g x) (u : 𝓢'(D, ℂ)) :
     temperedConjugation (TemperedDistribution.smulLeftCLM ℂ g u) =
-      TemperedDistribution.smulLeftCLM ℂ g (temperedConjugation u) := by
-  ext φ
-  have h : SchwartzMap.conjCLM (SchwartzMap.smulLeftCLM ℂ g φ) =
-      SchwartzMap.smulLeftCLM ℂ g (SchwartzMap.conjCLM φ) := by
-    ext x
-    simp only [SchwartzMap.conjCLM_apply, SchwartzMap.smulLeftCLM_apply_apply hg, smul_eq_mul,
-      map_mul, hreal]
-  simp only [temperedConjugation_apply, TemperedDistribution.smulLeftCLM_apply_apply, h]
+      TemperedDistribution.smulLeftCLM ℂ g (temperedConjugation u) :=
+  temperedConjugation_map_of_isReal (TemperedDistribution.smulLeftCLM ℂ g).toLinearMap
+    (fun _ ↦ TemperedDistribution.IsReal.smulLeftCLM hg hreal) u
 
 end Tempered
 
@@ -261,9 +243,7 @@ theorem temperedConjugation_schwartz (φ : 𝓢(E, ℂ)) :
     temperedConjugation (φ : 𝓢'(E, ℂ)) = (SchwartzMap.conjCLM φ : 𝓢'(E, ℂ)) := by
   ext ψ
   rw [temperedConjugation_apply, SchwartzMap.coe_apply, SchwartzMap.coe_apply, ← integral_conj]
-  congr 1 with x
-  rw [SchwartzMap.conjCLM_apply, SchwartzMap.conjCLM_apply, smul_eq_mul, smul_eq_mul, map_mul,
-    RCLike.conj_conj]
+  simp
 
 /-! ### Conjugation on weighted Bessel potential spaces -/
 
@@ -296,20 +276,16 @@ def weightedConjugation :
     (memWeightedSobolev_temperedConjugation u.memWeightedSobolev)
   map_add' u v := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      WeightedBesselPotentialSpace.toDistribution_add, map_add]
+    simp
   map_smul' c u := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      WeightedBesselPotentialSpace.toDistribution_smul, map_smulₛₗ]
+    simp
   left_inv u := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      temperedConjugation_temperedConjugation]
+    simp
   right_inv u := by
     ext1
-    simp only [WeightedBesselPotentialSpace.toDistribution_ofMemWeightedSobolev,
-      temperedConjugation_temperedConjugation]
+    simp
   norm_map' u := by
     let v : WeightedBesselPotentialSpace E ℂ m ℓ p :=
       WeightedBesselPotentialSpace.ofMemWeightedSobolev

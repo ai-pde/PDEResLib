@@ -2,7 +2,8 @@ import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Equation.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
-import Mathlib.Analysis.Calculus.ParametricIntegral
+import PDEResLib.Toolkit.MeasureTheory.Lp.BilinearConvergence
+import Mathlib.Analysis.Calculus.ContDiff.Convolution
 
 /-!
 # Spatial weak derivatives and translations in space-time
@@ -69,18 +70,14 @@ theorem MemL2H1.hasWeakLineDeriv {T₀ T₁ : ℝ} {Ω : Opens E} {u : ℝ × E 
     locallyIntegrableOn_of_memLp_restrict
       ((ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' h.memLp_deriv) one_le_two
   refine ⟨h1, h2, fun φ ↦ ?_⟩
-  have i1 := integrable_fderiv_testFunction_smul φ (0, v) h1
-  have i2 := integrable_testFunction_smul φ h2
-  rw [← integrableOn_univ] at i1 i2
-  have i1' := i1.mono_set (subset_univ (Ioo T₀ T₁ ×ˢ (Ω : Set E)))
-  have i2' := i2.mono_set (subset_univ (Ioo T₀ T₁ ×ˢ (Ω : Set E)))
-  change ∫ z in Ioo T₀ T₁ ×ˢ (Ω : Set E), _ ∂(volume.prod volume) =
-    -∫ z in Ioo T₀ T₁ ×ˢ (Ω : Set E), _ ∂(volume.prod volume)
-  rw [setIntegral_prod _ i1', setIntegral_prod _ i2', ← integral_neg]
+  have i1 := (integrable_fderiv_testFunction_smul φ (0, v) h1).integrableOn
+    (s := timeCylinder T₀ T₁ Ω)
+  have i2 := (TestFunction.integrable_smul φ h2).integrableOn (s := timeCylinder T₀ T₁ Ω)
+  refine (setIntegral_prod _ i1).trans (Eq.trans ?_ (congrArg _ (setIntegral_prod _ i2).symm))
+  rw [← integral_neg]
   refine integral_congr_ae ?_
   filter_upwards [h.hasWeakFDeriv] with t ht
-  have := (ht.2 v).2.2 (sliceTest φ t)
-  refine Eq.trans (integral_congr_ae (.of_forall fun x ↦ ?_)) this
+  refine Eq.trans (integral_congr_ae (.of_forall fun x ↦ ?_)) ((ht.2 v).2.2 (sliceTest φ t))
   change _ = fderiv ℝ (fun x ↦ φ (t, x)) x v • u (t, x)
   rw [fderiv_slice_apply (φ.contDiff.differentiable (by simp))]
 
@@ -108,41 +105,28 @@ theorem hasWeakLineDeriv_cutoff (hw : ∀ v, HasWeakLineDeriv volume Q w (0, v) 
   have h0 : ∀ z ∉ tsupport ψ, ψ z = 0 := fun z hz ↦ image_eq_zero_of_notMem_tsupport hz
   have h0' : ∀ z ∉ tsupport ψ, fderiv ℝ ψ z = 0 := fun z hz ↦
     image_eq_zero_of_notMem_tsupport fun h ↦ hz (tsupport_fderiv_subset ℝ h)
-  have h := (hw v).smul_of_contDiffOn (hψ.of_le (by simp)).contDiffOn
-  have h' := h.indicator_of_ae_eq_zero hψc.isCompact hψQ (.of_forall fun z hz ↦ by simp [h0 z hz])
+  have h := ((hw v).smul_of_contDiffOn (hψ.of_le (by simp)).contDiffOn).indicator_of_ae_eq_zero
+    hψc.isCompact hψQ (.of_forall fun z hz ↦ by simp [h0 z hz])
     (.of_forall fun z hz ↦ by simp [h0 z hz, h0' z hz]) ⊤
-  convert h' using 1
-  · funext z
-    by_cases hz : z ∈ (Q : Set (ℝ × E))
-    · rw [indicator_of_mem hz, smul_eq_mul]
-    · rw [indicator_of_notMem hz, h0 z fun h ↦ hz (hψQ h), zero_mul]
-  · funext z
-    by_cases hz : z ∈ (Q : Set (ℝ × E))
-    · rw [indicator_of_mem hz]
-      simp [spatialPart_apply, mul_comm]
-    · rw [indicator_of_notMem hz]
-      simp [h0 z fun h ↦ hz (hψQ h), h0' z fun h ↦ hz (hψQ h), spatialPart]
+  rw [indicator_eq_self.2 (Function.support_subset_iff'.2 fun z hz ↦ by
+      simp [h0 z fun h ↦ hz (hψQ h)]), indicator_eq_self.2 (Function.support_subset_iff'.2
+    fun z hz ↦ by simp [h0 z fun h ↦ hz (hψQ h), h0' z fun h ↦ hz (hψQ h)])] at h
+  simpa [spatialPart_apply, mul_comm] using h
 
 /-- A square integrable function on `Q` that vanishes off `Q` is square integrable. -/
 theorem memLp_of_forall_notMem {G : Type*} [NormedAddCommGroup G] {W : ℝ × E → G}
     (hW : MemLp W 2 (volume.restrict Q)) (h0 : ∀ z ∉ (Q : Set (ℝ × E)), W z = 0) :
     MemLp W 2 volume := by
-  refine ((memLp_indicator_iff_restrict (ε := G) Q.isOpen.measurableSet.nullMeasurableSet).2
-    hW).ae_eq (.of_forall fun z ↦ ?_)
-  by_cases hz : z ∈ (Q : Set (ℝ × E))
-  · exact indicator_of_mem hz _
-  · rw [indicator_of_notMem hz, h0 z hz]
+  rw [← indicator_eq_self.2 (Function.support_subset_iff'.2 h0)]
+  exact (memLp_indicator_iff_restrict Q.isOpen.measurableSet.nullMeasurableSet).2 hW
 
 /-- The product of a cutoff and a square integrable function is square integrable. -/
 theorem memLp_cutoff {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {W : ℝ × E → G}
     (hw : MemLp W 2 (volume.restrict Q)) (hψ : Continuous ψ) (hψc : HasCompactSupport ψ)
     (hψQ : tsupport ψ ⊆ Q) : MemLp (fun z ↦ ψ z • W z) 2 volume := by
-  obtain ⟨M, hM⟩ := hψc.exists_bound_of_continuous hψ
-  refine memLp_of_forall_notMem (Q := Q) ((hw.const_smul M).of_le
-    (hψ.aestronglyMeasurable.smul hw.aestronglyMeasurable) (.of_forall fun z ↦ ?_)) fun z hz ↦ ?_
-  · rw [norm_smul, Pi.smul_apply, norm_smul]
-    exact mul_le_mul_of_nonneg_right ((hM z).trans (le_abs_self M)) (norm_nonneg _)
-  · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hψQ h), zero_smul]
+  refine memLp_of_forall_notMem (Q := Q) ((hψ.memLp_top_of_hasCompactSupport hψc _).smul hw)
+    fun z hz ↦ ?_
+  rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz (hψQ h), zero_smul]
 
 /-- The spatial differential of a cutoff function is square integrable. -/
 theorem memLp_cutoff_deriv (hw : MemLp w 2 (volume.restrict Q))
@@ -153,19 +137,11 @@ theorem memLp_cutoff_deriv (hw : MemLp w 2 (volume.restrict Q))
     continuous_spatialPart.comp (hψ.continuous_fderiv (by simp))
   have hDc : HasCompactSupport fun z ↦ spatialPart (fderiv ℝ ψ z) :=
     (hψc.fderiv ℝ).comp_left (g := spatialPart) (by simp [spatialPart])
-  obtain ⟨M, hM⟩ := hDc.exists_bound_of_continuous hD
-  have h : MemLp (fun z ↦ w z • spatialPart (fderiv ℝ ψ z)) 2 volume := by
-    have hm : AEStronglyMeasurable (fun z ↦ w z • spatialPart (fderiv ℝ ψ z))
-        (volume.restrict (Q : Set (ℝ × E))) :=
-      AEStronglyMeasurable.fun_smul hw.aestronglyMeasurable hD.aestronglyMeasurable
-    refine memLp_of_forall_notMem (Q := Q) ((hw.const_mul M).of_le hm
-      (.of_forall fun z ↦ ?_)) fun z hz ↦ ?_
-    · rw [norm_smul, norm_mul, mul_comm]
-      exact mul_le_mul_of_nonneg_right ((hM z).trans (le_abs_self M)) (norm_nonneg _)
-    · have : fderiv ℝ ψ z = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
-        hz (hψQ (tsupport_fderiv_subset ℝ h))
-      rw [this, spatialPart, ContinuousLinearMap.zero_comp, smul_zero]
-  exact MemLp.add (memLp_cutoff hDw hψ.continuous hψc hψQ) h
+  refine MemLp.add (memLp_cutoff hDw hψ.continuous hψc hψQ) (memLp_of_forall_notMem (Q := Q)
+    (hw.smul (hD.memLp_top_of_hasCompactSupport hDc _)) fun z hz ↦ ?_)
+  have h0 : fderiv ℝ ψ z = 0 :=
+    image_eq_zero_of_notMem_tsupport fun h ↦ hz (hψQ (tsupport_fderiv_subset ℝ h))
+  rw [h0, spatialPart, ContinuousLinearMap.zero_comp, smul_zero]
 
 /-- **Differentiation of a translation under the integral**: for a locally integrable `V` and `ψ` of
 class `C¹` with compact support, `s ↦ ∫ V(z) ψ(z + s e) dz` has the derivative
@@ -174,42 +150,15 @@ theorem hasDerivAt_integral_mul_comp_add {V : ℝ × E → ℝ} (hV : LocallyInt
     (hψ : ContDiff ℝ 1 ψ) (hψc : HasCompactSupport ψ) (e : ℝ × E) (s : ℝ) :
     HasDerivAt (fun s ↦ ∫ z, V z * ψ (z + s • e))
       (∫ z, V z * fderiv ℝ ψ (z + s • e) e) s := by
-  have hD : Continuous fun z ↦ fderiv ℝ ψ z e :=
-    (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  obtain ⟨M, hM⟩ := (hψc.fderiv_apply ℝ e).exists_bound_of_continuous hD
-  set L : Set (ℝ × E) := cthickening ((|s| + 1) * ‖e‖) (tsupport ψ)
-  have hL : IsCompact L := hψc.isCompact.cthickening
-  have hmem : ∀ s' ∈ ball s 1, ∀ z, z + s' • e ∈ tsupport ψ → z ∈ L := fun s' hs' z hz ↦ by
-    refine mem_cthickening_of_dist_le _ _ _ _ hz ?_
-    rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_eq_abs]
-    rw [mem_ball, Real.dist_eq] at hs'
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-    linarith [abs_sub_abs_le_abs_sub s' s]
-  have hm (s' : ℝ) : AEStronglyMeasurable (fun z ↦ V z * ψ (z + s' • e)) volume :=
-    hV.aestronglyMeasurable.mul (hψ.continuous.comp (by fun_prop)).aestronglyMeasurable
-  have hi : Integrable (fun z ↦ V z * ψ (z + s • e)) := by
-    have := hV.integrable_smul_right_of_hasCompactSupport (g := fun z ↦ ψ (z + s • e))
-      (hψ.continuous.comp (by fun_prop)) (hψc.comp_homeomorph (Homeomorph.addRight (s • e)))
-    simpa only [smul_eq_mul] using this
-  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (ball_mem_nhds s one_pos)
-    (F' := fun s z ↦ V z * fderiv ℝ ψ (z + s • e) e)
-    (bound := L.indicator fun z ↦ ‖V z‖ * M) (.of_forall hm) hi
-    (hV.aestronglyMeasurable.mul (hD.comp (by fun_prop :
-      Continuous fun z : ℝ × E ↦ z + s • e)).aestronglyMeasurable)
-    (.of_forall fun z s' hs' ↦ ?_) ?_ (.of_forall fun z s' _ ↦ ?_)).2
-  · by_cases hz : z + s' • e ∈ tsupport ψ
-    · rw [indicator_of_mem (hmem s' hs' z hz), norm_mul]
-      exact mul_le_mul_of_nonneg_left (hM _) (norm_nonneg _)
-    · have : fderiv ℝ ψ (z + s' • e) = 0 := image_eq_zero_of_notMem_tsupport fun h ↦
-        hz (tsupport_fderiv_subset ℝ h)
-      rw [this, zero_apply, mul_zero, norm_zero]
-      exact indicator_nonneg (fun z _ ↦ mul_nonneg (norm_nonneg _)
-        ((norm_nonneg _).trans (hM 0))) z
-  · exact (integrable_indicator_iff hL.measurableSet).2
-      ((hV.integrableOn_isCompact hL).norm.mul_const _)
-  · have h1 : HasDerivAt (fun s : ℝ ↦ z + s • e) e s' := by
-      simpa using ((hasDerivAt_id s').smul_const e).const_add z
-    exact ((hψ.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt s' h1).const_mul _
+  -- the integral is the convolution of `V` with the reflection of `ψ`, at the point `−s e`
+  have hg : ContDiff ℝ 1 fun z ↦ ψ (-z) := hψ.comp contDiff_neg
+  have hgc : HasCompactSupport fun z ↦ ψ (-z) := hψc.comp_homeomorph (Homeomorph.neg (ℝ × E))
+  have hD (z : ℝ × E) : fderiv ℝ (fun z ↦ ψ (-z)) z = -fderiv ℝ ψ (-z) := by
+    simpa using fderiv_comp_smul (f := ψ) (x := z) (-1 : ℝ)
+  have h := (hgc.hasFDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℝ) hV hg
+    (-(s • e))).comp_hasDerivAt s ((hasDerivAt_id s).smul_const e).fun_neg
+  rw [convolution_precompR_apply _ hV (hgc.fderiv ℝ) (hg.continuous_fderiv one_ne_zero)] at h
+  simpa [Function.comp_def, convolution_def, hD, add_comm] using h
 
 /-- The **Cauchy–Schwarz inequality** for a bilinear form of norm at most one. -/
 theorem abs_integral_bilin_le {X V W : Type*} [MeasurableSpace X] {ν : Measure X}
@@ -217,19 +166,13 @@ theorem abs_integral_bilin_le {X V W : Type*} [MeasurableSpace X] {ν : Measure 
     (L : V →L[ℝ] W →L[ℝ] ℝ) (hL : ‖L‖ ≤ 1) {f : X → V} {g : X → W} (hf : MemLp f 2 ν)
     (hg : MemLp g 2 ν) :
     |∫ x, L (f x) (g x) ∂ν| ≤ (eLpNorm f 2 ν).toReal * (eLpNorm g 2 ν).toReal := by
-  have hb : eLpNorm (fun x ↦ L (f x) (g x)) 1 ν ≤ eLpNorm f 2 ν * eLpNorm g 2 ν := by
-    refine (eLpNorm_le_eLpNorm_mul_eLpNorm (p := 2) (q := 2) (r := 1)
-      (fun v w ↦ L v w) 1 (by fun_prop)
-      hf.aestronglyMeasurable hg.aestronglyMeasurable
-      (.of_forall fun x ↦ ?_)).trans_eq (by simp)
-    rw [one_mul, ← NNReal.coe_le_coe]
-    refine (L.le_opNorm₂ _ _).trans ?_
-    push_cast
-    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (norm_nonneg _) hL) (norm_nonneg _)
+  have hb : ‖∫ x, L (f x) (g x) ∂ν‖ₑ ≤ eLpNorm f 2 ν * eLpNorm g 2 ν := by
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_eNorm_le_eLpNorm_one.trans
+      ((L.eLpNorm_bilin_le (p := 2) (q := 2) hf.aestronglyMeasurable
+        hg.aestronglyMeasurable).trans ?_))
+    rw [mul_assoc]
+    exact mul_le_of_le_one_left' (by simpa [← ofReal_norm] using hL)
   rw [← ENNReal.toReal_mul, ← Real.norm_eq_abs, ← toReal_eNorm]
-  refine ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) ?_
-  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-  rwa [← eLpNorm_one_eq_lintegral_eNorm]
-  exact L.aestronglyMeasurable_comp₂ hf.aestronglyMeasurable hg.aestronglyMeasurable
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hb
 
 end EllipticRegularity.Parabolic

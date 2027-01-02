@@ -122,12 +122,9 @@ theorem fourierMultiplier_block_sum (S : Finset ℕ) (f : 𝓢(V, ℂ)) :
     SchwartzMap.fourierMultiplierCLM ℂ
       (⇑(∑ k ∈ S, χ.blockSchwartz k) : V → ℂ) f =
       ∑ k ∈ S, χ.schwartzBlockOp k f := by
-  have hm : (⇑(∑ k ∈ S, χ.blockSchwartz k) : V → ℂ) =
-      (fun x ↦ ∑ k ∈ S, χ.blockSchwartz k x) := by
-    funext x
-    simp only [sum_apply]
   simp only [schwartzBlockOp]
-  rw [hm, SchwartzMap.fourierMultiplierCLM_sum ℂ
+  rw [show (⇑(∑ k ∈ S, χ.blockSchwartz k) : V → ℂ) = (fun x ↦ ∑ k ∈ S, χ.blockSchwartz k x) from
+    funext fun x ↦ sum_apply _ _ _, SchwartzMap.fourierMultiplierCLM_sum ℂ
     (fun k _ ↦ (χ.blockSchwartz k).hasTemperateGrowth), sum_apply]
 
 omit [MeasurableSpace V] [BorelSpace V] in
@@ -182,9 +179,9 @@ theorem exists_tsum_weight_mul_eLpNorm_fourierLow_sub_sq_le
   let S (j : ℕ) := Finset.Ico (j - r + 1) (j + t + 1)
   have hS (j : ℕ) : S j ⊆ Finset.Icc (j - max r t) (j + max r t) := by
     intro k hk
-    have hmem : j - r + 1 ≤ k ∧ k < j + t + 1 := Finset.mem_Ico.mp hk
-    exact Finset.mem_Icc.mpr ⟨by have := le_max_left r t; omega,
-      by have := le_max_right r t; omega⟩
+    rw [Finset.mem_Ico] at hk
+    rw [Finset.mem_Icc]
+    omega
   refine ⟨C, hC, fun f ↦ ?_⟩
   have he (j : ℕ) : SchwartzMap.fourierMultiplierCLM ℂ
       (⇑(χ.lowSchwartz (j + t) - χ.lowSchwartz (j - r)) : V → ℂ) f =

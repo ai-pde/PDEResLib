@@ -59,6 +59,17 @@ theorem young_absorb {lam Lam B e t m w P Q R : ℝ} (hlam : 0 < lam) (he : 0 �
   have h5 := mul_le_mul_of_nonneg_left hR (by positivity : 0 ≤ e ^ 2 * w)
   nlinarith
 
+/-- **The pointwise absorption** in Caccioppoli inequalities: for a flux `V` and a drift `β` with
+`lam |D|² ≤ D(V)`, `|V| ≤ Lam |D|` and `|β| ≤ B`, the product of the flux with
+`e² D + 2 e w m`, together with the drift term, controls `lam/2 e² |D|²` up to multiples of `w²`. -/
+theorem young_absorb_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {D m : E →L[ℝ] ℝ} {V β : E} {lam Lam B e w : ℝ} (hlam : 0 < lam) (he : 0 ≤ e) (hw : 0 ≤ w)
+    (hD : lam * ‖D‖ ^ 2 ≤ D V) (hV : ‖V‖ ≤ Lam * ‖D‖) (hβ : ‖β‖ ≤ B) :
+    lam / 2 * (e ^ 2 * ‖D‖ ^ 2) - (4 * Lam ^ 2 / lam * ‖m‖ ^ 2 + B ^ 2 / lam * e ^ 2) * w ^ 2 ≤
+      (e ^ 2 • D + w • (2 * e) • m) V + D β * (e ^ 2 * w) := by
+  simpa using young_absorb hlam he hw hD (abs_le.1 (m.le_opNorm_of_le hV)).1
+    (abs_le.1 (D.le_opNorm_of_le hβ)).1
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {Ω : Opens E} {A : E → E →L[ℝ] E} {b : E → E}
   {u η : E → ℝ} {lam Lam B : ℝ}
@@ -85,72 +96,51 @@ theorem energy_estimate_of_tested (hu : MemWkp volume Ω 2 1 u)
   set w : E → ℝ := fun x ↦ max (u x - k) 0
   set Dw := {y | k < u y}.indicator (weakFDeriv volume Ω u)
   have hη1 : ContDiff ℝ 1 η := hη.of_le (by simp)
-  have hDη : Continuous (fderiv ℝ η) := hη1.continuous_fderiv one_ne_zero
   have hDψ (x : E) : fderiv ℝ (fun x ↦ η x ^ 2) x = (2 * η x) • fderiv ℝ η x := by
     simpa using fderiv_fun_pow 2 (hη1.differentiable one_ne_zero x)
   -- integrability of the three terms
-  have hwL : MemLp w 2 (volume.restrict Ω) := hw.memLp
-  have hDwL : MemLp Dw 2 (volume.restrict Ω) := (hw.memLp_weakFDeriv le_rfl).ae_eq hDw
   have hηT : MemLp η ⊤ (volume.restrict Ω) :=
     (hη.continuous.memLp_of_hasCompactSupport hηc).restrict _
   have hDηT : MemLp (fderiv ℝ η) ⊤ (volume.restrict Ω) :=
-    (hDη.memLp_of_hasCompactSupport (hηc.fderiv ℝ)).restrict _
+    ((hη1.continuous_fderiv one_ne_zero).memLp_of_hasCompactSupport (hηc.fderiv ℝ)).restrict _
   have hηw : MemLp (fun x ↦ η x * w x) 2 (volume.restrict Ω) :=
-    (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 hηT hwL
+    (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 hηT hw.memLp
   have hηDw : MemLp (fun x ↦ η x • Dw x) 2 (volume.restrict Ω) :=
-    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hηT hDwL
+    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hηT
+      ((hw.memLp_weakFDeriv le_rfl).ae_eq hDw)
   have hwDη : MemLp (fun x ↦ w x • fderiv ℝ η x) 2 (volume.restrict Ω) :=
-    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hwL hDηT
+    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hw.memLp hDηT
   have i1 : Integrable (fun x ↦ lam / 2 * (η x ^ 2 * ‖Dw x‖ ^ 2)) (volume.restrict Ω) := by
-    refine (hηDw.norm.integrable_sq.const_mul (lam / 2)).congr (ae_of_all _ fun x ↦ ?_)
-    simp only [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+    simpa only [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs] using
+      hηDw.norm.integrable_sq.const_mul (lam / 2)
   have i2 : Integrable (fun x ↦ (4 * Lam ^ 2 / lam * ‖fderiv ℝ η x‖ ^ 2 +
       B ^ 2 / lam * η x ^ 2) * w x ^ 2) (volume.restrict Ω) := by
     refine ((hwDη.norm.integrable_sq.const_mul (4 * Lam ^ 2 / lam)).add
       (hηw.integrable_sq.const_mul (B ^ 2 / lam))).congr (ae_of_all _ fun x ↦ ?_)
     simp only [Pi.add_apply, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
     ring
-  have hψw : MemLp (fun x ↦ η x ^ 2 * w x) 2 (volume.restrict Ω) :=
-    ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 hηT hηw).ae_eq
-      (ae_of_all _ fun x ↦ by simp [sq, mul_assoc])
-  have hψDw : MemLp (fun x ↦ η x ^ 2 • Dw x + w x • ((2 * η x) • fderiv ℝ η x)) 2
-      (volume.restrict Ω) := by
-    refine (((ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hηT hηDw).add
-      (((ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hηT hwDη).const_smul (2 : ℝ))).ae_eq
-      (ae_of_all _ fun x ↦ ?_)
-    ext v
-    simp
-    ring
-  have i3 : Integrable (fun x ↦ (η x ^ 2 • Dw x + w x • ((2 * η x) • fderiv ℝ η x))
-      (A x (weakGrad Ω u x)) + weakFDeriv volume Ω u x (b x) * (η x ^ 2 * w x))
+  have i3 : Integrable (fun x ↦ (η x • (η x • Dw x + (2 : ℝ) • w x • fderiv ℝ η x))
+      (A x (weakGrad Ω u x)) + weakFDeriv volume Ω u x (b x) * (η x * (η x * w x)))
       (volume.restrict Ω) :=
-    (memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 hψDw
+    (memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1
+      ((ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hηT (hηDw.add (hwDη.const_smul (2 : ℝ))))
       (hA.memLp_flux hu))).add (memLp_one_iff_integrable.1
-      ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 (memLp_drift hb hB hu) hψw))
+      ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 (memLp_drift hb hB hu)
+        ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 hηT hηw)))
+  have e3 (x : E) : η x • (η x • Dw x + (2 : ℝ) • w x • fderiv ℝ η x) =
+      η x ^ 2 • Dw x + w x • ((2 * η x) • fderiv ℝ η x) := by module
+  simp only [e3, show ∀ x, η x * (η x * w x) = η x ^ 2 * w x from fun x ↦ by ring] at i3
   refine ⟨i1, i2, ?_⟩
   rw [← sub_le_iff_le_add', ← integral_sub i1 i2]
   refine (integral_mono_ae (i1.sub i2) i3 ?_).trans (le_of_eq_of_le (integral_congr_ae ?_) ht)
-  · filter_upwards [hA.lower, hA.upper, hB] with x hl hU hBx
+  · filter_upwards [hA.ae_mul_sq_le_weakFDeriv_apply u, hA.upper, hB] with x hl hU hBx
     simp only [Pi.sub_apply]
     by_cases hx : k < u x
-    · have hDx : Dw x = weakFDeriv volume Ω u x := indicator_of_mem hx _
-      set G := weakGrad Ω u x
-      have hn : ‖weakFDeriv volume Ω u x‖ = ‖G‖ := (norm_weakGrad Ω u x).symm
-      have hP : lam * ‖G‖ ^ 2 ≤ weakFDeriv volume Ω u x (A x G) := by
-        rw [← inner_weakGrad, real_inner_comm]
-        exact hl G
-      have hQ : -(‖fderiv ℝ η x‖ * (Lam * ‖G‖)) ≤ fderiv ℝ η x (A x G) :=
-        (abs_le.1 (((fderiv ℝ η x).le_opNorm _).trans (mul_le_mul_of_nonneg_left
-          ((A x).le_of_opNorm_le hU G) (norm_nonneg _)))).1
-      have hR : -(‖G‖ * B) ≤ weakFDeriv volume Ω u x (b x) := by
-        rw [← hn]
-        exact (abs_le.1 (((weakFDeriv volume Ω u x).le_opNorm _).trans
-          (mul_le_mul_of_nonneg_left hBx (norm_nonneg _)))).1
-      have := young_absorb hA.lam_pos (hη0 x) (le_max_right (u x - k) 0) hP hQ hR
-      simpa [hDx, hn, w] using this
-    · have hDx : Dw x = 0 := indicator_of_notMem hx _
-      have hwx : w x = 0 := max_eq_right (by linarith [not_lt.1 hx])
-      simp [hDx, hwx]
+    · have hV := (A x).le_of_opNorm_le hU (weakGrad Ω u x)
+      rw [norm_weakGrad] at hV
+      simpa only [Dw, indicator_of_mem (show x ∈ {y | k < u y} from hx)] using
+        young_absorb_apply hA.lam_pos (hη0 x) (le_max_right (u x - k) 0) hl hV hBx
+    · simp [Dw, hx, show w x = 0 from max_eq_right (by linarith [not_lt.1 hx])]
   · filter_upwards [hDw] with x hx
     rw [hx, hDψ]
 

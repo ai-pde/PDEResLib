@@ -37,26 +37,15 @@ theorem exists_compact_factor_of_graph
   let R := resolvent B w
   let G := R.prod (w • R - 1)
   have hG (y : X) : G y ∈ B.graph := by
-    refine (LinearPMap.mem_graph_iff' B).mpr ⟨⟨R y, resolvent_mem_domain hw y⟩, ?_⟩
-    have he := smul_sub_apply_resolvent hw y
-    apply Prod.ext
-    · rfl
-    · let x : B.domain := ⟨R y, resolvent_mem_domain hw y⟩
-      change B x = w • R y - y
-      calc
-        B x = w • R y - (w • R y - B x) := (sub_sub_cancel _ _).symm
-        _ = _ := congrArg (fun q ↦ w • R y - q) he
+    refine (LinearPMap.mem_graph_iff' B).mpr
+      ⟨⟨R y, resolvent_mem_domain hw y⟩, Prod.ext rfl ?_⟩
+    change B ⟨R y, _⟩ = w • R y - y
+    linear_combination (norm := module) -smul_sub_apply_resolvent hw y
   let J := G.codRestrict B.graph hG
   refine ⟨K.comp J, hK.comp_clm J, fun x ↦ ?_⟩
-  change B x + K (J (w • (x : X) - B x)) = _
-  congr 2
-  apply Subtype.ext
-  change G (w • (x : X) - B x) = ((x : X), B x)
-  apply Prod.ext
-  · exact resolvent_smul_sub hw x
-  · change w • R (w • (x : X) - B x) - (w • (x : X) - B x) = B x
-    rw [show R (w • (x : X) - B x) = x from resolvent_smul_sub hw x]
-    abel
+  refine congrArg (B x + K ·) (Subtype.ext (Prod.ext (resolvent_smul_sub hw x) ?_))
+  change w • R (w • (x : X) - B x) - (w • (x : X) - B x) = B x
+  rw [show R (w • (x : X) - B x) = x from resolvent_smul_sub hw x, sub_sub_cancel]
 
 variable (B : X →ₗ.[ℂ] X) (w : ℂ) (C : X →L[ℂ] X)
 
@@ -79,9 +68,7 @@ private theorem relativePerturbation_factor {z : ℂ} (hz : z ∈ resolventSet B
       (1 - relativeFactor B w C z) (z • (x : X) - B x) := by
   change z • (x : X) - (B x + C (w • (x : X) - B x)) = _
   have hsplit : w • (x : X) - B x =
-      (z • (x : X) - B x) + (w - z) • (x : X) := by
-    rw [sub_smul]
-    abel
+      (z • (x : X) - B x) + (w - z) • (x : X) := by simp [sub_smul]
   rw [hsplit]
   simp only [relativeFactor, sub_apply, one_apply_eq_self, mul_apply_eq_comp,
     add_apply, smul_apply, resolvent_smul_sub hz, sub_sub]
@@ -100,11 +87,9 @@ private theorem hasResolventAt_relativePerturbation {z : ℂ} (hz : z ∈ resolv
       rw [smul_sub_apply_resolvent hz, ← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hu]
       rfl)
   · let x' : B.domain := ⟨x, x.property⟩
-    change resolvent B z (Ring.inverse T (z • (x' : X) - relativePerturbation B w C x)) = x
     rw [relativePerturbation_factor B w C hz x']
     change resolvent B z ((Ring.inverse T * T) (z • (x' : X) - B x')) = x
-    rw [Ring.inverse_mul_cancel T hu, one_apply_eq_self]
-    exact resolvent_smul_sub hz x'
+    simpa [Ring.inverse_mul_cancel T hu, one_apply_eq_self] using resolvent_smul_sub hz x'
 
 /-- If `z` is in the resolvent set of `B` and one minus the relative factor is noninvertible, then
 `z` is an eigenvalue of the relative perturbation by the compact operator `C`. -/
@@ -126,10 +111,7 @@ private theorem hasEigenvalue_relativePerturbation {z : ℂ} (hz : z ∈ resolve
     · apply (sub_eq_zero.mp ?_).symm
       rw [relativePerturbation_factor B w C hz x, hxy, sub_apply, one_apply_eq_self, hfix,
         sub_self]
-  · exfalso
-    apply hu
-    change IsUnit (algebraMap ℂ (X →L[ℂ] X) 1 - relativeFactor B w C z) at he
-    rwa [map_one] at he
+  · exact (hu (by rwa [spectrum.mem_resolventSet_iff, map_one] at he)).elim
 
 /-- If `z ∈ resolventSet B` and `C` is a compact operator, then `z` belongs to `resolventSet
 (relativePerturbation B w C)` if and only if `1 - relativeFactor B w C z` is a unit. -/
@@ -137,12 +119,10 @@ private theorem relativePerturbation_resolvent_iff
     {z : ℂ} (hz : z ∈ resolventSet B) (hC : IsCompactOperator C) :
     z ∈ resolventSet (relativePerturbation B w C) ↔
       IsUnit (1 - relativeFactor B w C z) := by
-  constructor
-  · intro h
-    by_contra hn
-    exact (hasEigenvalue_relativePerturbation B w C hz hC hn).mem_spectrum h
-  · intro hu
-    exact ⟨_, hasResolventAt_relativePerturbation B w C hz hu⟩
+  refine ⟨?_, fun hu ↦ ⟨_, hasResolventAt_relativePerturbation B w C hz hu⟩⟩
+  intro h
+  by_contra hn
+  exact (hasEigenvalue_relativePerturbation B w C hz hC hn).mem_spectrum h
 
 omit B w C in
 /-- If the reference resolvent is analytic through the disk and the two
@@ -176,16 +156,9 @@ private theorem compact_resolvent_sub_relativePerturbation {z : ℂ}
   let F := relativeFactor B w C z
   have hu : IsUnit (1 - F) := (relativePerturbation_resolvent_iff B w C hz hC).mp hA
   have hR := (hasResolventAt_relativePerturbation B w C hz hu).resolvent_eq
-  have hinv : Ring.inverse (1 - F) - 1 = Ring.inverse (1 - F) * F := by
-    calc
-      _ = Ring.inverse (1 - F) - Ring.inverse (1 - F) * (1 - F) := by
-        rw [Ring.inverse_mul_cancel _ hu]
-      _ = _ := by rw [mul_sub, mul_one, sub_sub_cancel]
-  rw [hR]
-  change IsCompactOperator (resolvent B z * Ring.inverse (1 - F) - resolvent B z)
-  have he : resolvent B z * Ring.inverse (1 - F) - resolvent B z =
-      resolvent B z * (Ring.inverse (1 - F) - 1) := by rw [mul_sub, mul_one]
-  rw [he, hinv, ← mul_assoc]
+  have h := Ring.inverse_mul_cancel _ hu
+  rw [mul_sub, mul_one, sub_eq_iff_eq_add] at h
+  rw [hR, h, mul_add, mul_one, add_sub_cancel_left, ← mul_assoc]
   exact (relativeFactor_compact B w C hC z).clm_comp
     (resolvent B z * Ring.inverse (1 - F))
 
@@ -213,45 +186,25 @@ theorem spectrum_relativePerturbation_discrete
   have hu₀ : IsUnit (1 - F z₀) := by
     by_contra h
     exact hn₀ (hasEigenvalue_relativePerturbation B w C (hΩ hz₀) hC h)
-  have hregular := (forall_not_isUnit_one_sub_or_meromorphicOn_inverse ho hc hF hk).resolve_left
-    (fun h ↦ h z₀ hz₀ hu₀)
   have hlocal := (AnalyticFredholmAux.global_dichotomy ho hc hF hk).resolve_left
     (fun h ↦ (h z₀ hz₀).self_of_nhds hu₀)
-  let : LocallyCompactSpace Ω := ho.locallyCompactSpace
-  let K (n : ℕ) := (Subtype.val : Ω → ℂ) '' compactCovering Ω n
-  have hKc (n : ℕ) : IsCompact (K n) :=
-    (isCompact_compactCovering Ω n).image continuous_subtypeVal
-  have hKO (n : ℕ) : K n ⊆ Ω := by rintro _ ⟨x, -, rfl⟩; exact x.property
-  refine ⟨(?_ : (spectrum A ∩ Ω).Countable), ?_⟩
-  · have hU := Set.countable_iUnion fun n ↦ (hregular.1 (K n) (hKc n) (hKO n)).countable
-    refine hU.mono ?_
-    intro z hz
-    obtain ⟨n, hn⟩ := exists_mem_compactCovering (⟨z, hz.2⟩ : Ω)
-    exact mem_iUnion.mpr ⟨n, ⟨⟨⟨z, hz.2⟩, hn, rfl⟩,
-      fun hu ↦ hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)⟩⟩
-  · intro z hz
-    refine ⟨hasEigenvalue_relativePerturbation B w C (hΩ hz.2) hC
-      (fun hu ↦ hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)), ?_⟩
-    have hO : ∀ᶠ x in 𝓝 z, x ∈ Ω := ho.mem_nhds hz.2
-    have hN := hO.and (eventually_nhdsWithin_iff.mp (hlocal z hz.2))
-    obtain ⟨r, hr, hb⟩ := Metric.eventually_nhds_iff_ball.mp hN
-    have hhalf : 0 < r / 2 := by positivity
-    have hcb : closedBall z (r / 2) ⊆ ball z r :=
-      closedBall_subset_ball (by linarith)
-    have hΩ' : closedBall z (r / 2) ⊆ Ω := fun x hx ↦ (hb x (hcb hx)).1
-    have hAr : closedBall z (r / 2) \ {z} ⊆ resolventSet A := fun x hx ↦
-      (relativePerturbation_resolvent_iff B w C (hΩ (hΩ' hx.1)) hC).mpr
-        ((hb x (hcb hx.1)).2 hx.2)
-    have hAs : sphere z (r / 2) ⊆ resolventSet A := fun x hx ↦
-      hAr ⟨sphere_subset_closedBall hx, fun he ↦ by
-        have he' : x = z := he
-        subst x
-        exact hhalf.ne' ((mem_sphere.mp hx).symm.trans (dist_self _))⟩
-    refine ⟨r / 2, hhalf, hΩ', hAr, ?_⟩
-    exact finiteDimensional_range_rieszProjClosed_of_compact_resolvent_sub
-      hhalf hAs (hΩ'.trans hΩ) fun x hx ↦
-        compact_resolvent_sub_relativePerturbation B w C
-          (hΩ (hΩ' (sphere_subset_closedBall hx))) hC (hAs hx)
-
+  -- hence the spectrum in `Ω` is discrete
+  have hn {z : ℂ} (hz : z ∈ spectrum A ∩ Ω) : ¬ IsUnit (1 - F z) := fun hu ↦
+    hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)
+  refine ⟨(?_ : (spectrum A ∩ Ω).Countable), fun z hz ↦
+    ⟨hasEigenvalue_relativePerturbation B w C (hΩ hz.2) hC (hn hz), ?_⟩⟩
+  · have : DiscreteTopology ↥(spectrum A ∩ Ω) := discreteTopology_subtype_iff.2 fun z hz ↦
+      inf_principal_eq_bot.2 ((hlocal z hz.2).mono fun x hx hx' ↦ hn hx' hx)
+    exact Set.countable_coe_iff.1 (countable_of_Lindelof_of_discrete)
+  obtain ⟨r, hr, hb⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
+    ((ho.eventually_mem hz.2).and (eventually_nhdsWithin_iff.1 (hlocal z hz.2)))
+  have hAr : closedBall z r \ {z} ⊆ resolventSet A := fun x hx ↦
+    (relativePerturbation_resolvent_iff B w C (hΩ (hb hx.1).1) hC).mpr ((hb hx.1).2 hx.2)
+  have hAs : sphere z r ⊆ resolventSet A := fun x hx ↦
+    hAr ⟨sphere_subset_closedBall hx, ne_of_mem_sphere hx hr.ne'⟩
+  exact ⟨r, hr, fun x hx ↦ (hb hx).1, hAr,
+    finiteDimensional_range_rieszProjClosed_of_compact_resolvent_sub hr hAs
+      (fun x hx ↦ hΩ (hb hx).1) fun x hx ↦ compact_resolvent_sub_relativePerturbation B w C
+        (hΩ (hb (sphere_subset_closedBall hx)).1) hC (hAs hx)⟩
 
 end Spectral

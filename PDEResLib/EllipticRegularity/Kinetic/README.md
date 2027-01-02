@@ -16,16 +16,35 @@ Paper attributions in §§6–7 are from memory and have not been re-checked.
 
 | File | Lines | Contents |
 |---|---|---|
-| [MaximalInequality.lean](MaximalInequality.lean) | 258 | Lemma 4.10.4 (kinetic maximal inequality), Lemma 4.10.2 (overlapping cylinders), `\|Q_r(z)\| = r^{4d+2}\|Q_1\|` |
-| [LebesgueDifferentiation.lean](LebesgueDifferentiation.lean) | 209 | Theorem 4.10.3 (Lebesgue differentiation along kinetic cylinders) |
-| [KernelConvolution.lean](KernelConvolution.lean) | 632 | Young's inequality, the Lᵖ ∗ finite-measure bound and the weak-type bound for any kernel `T x t` whose two partial maps preserve measure. Not specific to the kinetic group. |
-| [Young.lean](Young.lean) | 159 | The Galilean law `ζ⁻¹∘z` is such a kernel; Lemma 4.2.8 |
-| **Total** | **1,258** | |
+| [Geometry/MaximalInequality.lean](Geometry/MaximalInequality.lean) | 226 | Lemma 4.10.4 (kinetic maximal inequality), Lemma 4.10.2 (overlapping cylinders), `\|Q_r(z)\| = r^{4d+2}\|Q_1\|` |
+| [Geometry/LebesgueDifferentiation.lean](Geometry/LebesgueDifferentiation.lean) | 158 | Theorem 4.10.3 (Lebesgue differentiation along kinetic cylinders) |
+| [Convolution/KernelConvolution.lean](Convolution/KernelConvolution.lean) | 309 | Young's inequality, the Lᵖ ∗ finite-measure bound and the weak-type bound for any kernel `T x t` whose two partial maps preserve measure. Not specific to the kinetic group. |
+| [Convolution/Young.lean](Convolution/Young.lean) | 149 | The Galilean law `ζ⁻¹∘z` is such a kernel; Lemma 4.2.8 |
+| **Total** | **842** | |
+
+The regularity theory is in these subfolders:
+
+| Folder | Contents |
+|---|---|
+| [Geometry/](Geometry/) | Maximal inequality, Lebesgue differentiation and a covering lemma with a time delay for kinetic cylinders, Galilean group law, product rules for `T = ∂ₜ + v·∇ₓ` and `∇ᵥ`, integration by parts |
+| [Equation/](Equation/) | Weak subsolutions `T f ≤ ∇ᵥ·S + g`, mollification by left translations, chain rule, cutoffs, energy estimate, truncation, logarithm, scaling, weak solutions with coefficients and with a source in divergence form |
+| [Trajectories/](Trajectories/) | Kinetic trajectories, the bound of a subsolution by its averages over trajectories, `L² → Lᵖ` bound of these averages |
+| [Regularity/](Regularity/) | Gain of integrability, bound of the gradient of solutions, local boundedness, from measure to pointwise bounds, oscillation decay, Hölder continuity |
+| [Harnack/](Harnack/) | Lower bounds of supersolutions at later times, weak Harnack inequality, local boundedness by small powers, Harnack inequality |
+| [Schauder/](Schauder/) | Kolmogorov operator with constant coefficients, gradient bounds, solution operator, polynomials of kinetic degree two, interior Schauder estimates with Hölder continuous coefficients; for equations in divergence form, interior Hölder estimates of `∇ᵥ f` |
 
 None of the files contains `sorry`. They use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`). They are imported from `EllipticRegularity/All.lean`.
 
 ### Main statements
 
+- `Kinetic.IsWeakSolution.exists_holder`: weak solutions of `T f = ∇ᵥ·(A ∇ᵥ f) + b·∇ᵥ f + g` with measurable elliptic `A` and bounded `b`, `g` are Hölder continuous, with a bound by `‖f‖_{L²} + ‖g‖_∞`.
+- `Kinetic.IsWeakSolution.exists_harnack`: nonnegative weak solutions satisfy the Harnack inequality, at every point and every scale.
+- `Kinetic.exists_kinetic_schauder_estimate`: for solutions of `T f = tr(A ∇ᵥ² f) + b·∇ᵥ f + c f + g` with Hölder continuous `A`, `b`, `c`, `g`, interior bounds and Hölder continuity of `∇ᵥ² f` and `T f`.
+- `Kinetic.exists_velocity_gradient_holder`: weak solutions of `T f = ∇ᵥ·(A ∇ᵥ f) + b·∇ᵥ f + g` with Hölder continuous `A` and bounded `b`, `g` are differentiable in the velocity, with interior bounds and Hölder continuity of `∇ᵥ f`.
+- `Kinetic.exists_weakHarnack_of_isEllipticSub_neg`: the weak Harnack inequality for nonnegative supersolutions.
+- `Kinetic.exists_ae_le_of_isEllipticSub`: local boundedness of subsolutions.
+- `Kinetic.exists_ae_le_one_sub_of_isEllipticSub`: a subsolution `f ≤ 1` that is nonpositive on a given proportion of a set of earlier times is at most `1 - θ` near the origin.
+- The proof uses trajectories in place of the Kolmogorov fundamental solution, and the logarithm of a subsolution in place of an intermediate value lemma.
 - `Kinetic.ae_tendsto_average`: for integrable `f` and a.e. `z`, `(∫⁻_{Q_r(z)} |f − f(z)|) / |Q_r(z)| → 0` as `r → 0⁺`.
 - `Kinetic.ae_tendsto_setAverage`: the same statement, using Mathlib's `⨍`.
 - `Kinetic.mul_volume_lt_maximalFunction_le`: `κ · |{M g > κ}| ≤ 5^{4d+2} ∫ |g|`.
@@ -35,11 +54,11 @@ None of the files contains `sorry`. They use only the standard axioms (`propext`
 
 ### Reused code
 
-- `Geometry.kinetic` and `measurePreserving_galileanShear`.
+- `EllipticRegularity.kinetic` and `measurePreserving_galileanShear`.
 - Mathlib's `Vitali.exists_disjoint_subfamily_covering_enlargement`.
 - Mathlib's `Integrable.exists_hasCompactSupport_lintegral_sub_le`, for continuous approximation.
-- PDE `YoungConvolutionInequality`. Its proof was adapted, with translation invariance replaced by the two measure-preservation hypotheses.
-- PDE `MinkowskiIntegral` and `WeakLp.wnorm`.
+- Toolkit `PDEResLib.eLpNorm_lintegral_mul_le_of_ae_eLpNorm_le` (Young's inequality for positive kernels), of which Young's inequality here is the case `K(x, t) = |f(T x t)|`.
+- Toolkit `MinkowskiIntegral.eLpNorm_integral_le` and `WeakLp.wnorm`.
 
 ### Errors found in Imbert's book
 
@@ -58,7 +77,7 @@ None of the files contains `sorry`. They use only the standard axioms (`propext`
 
 ### Estimate versus actual
 
-| Item | Estimated | Actual |
+| Item | Estimated | Actual (first version) |
 |---|---|---|
 | 4.10.3 and 4.10.4 | 250 | 467 |
 | 4.2.8 | 450 | 791 |
@@ -69,7 +88,7 @@ Bottom-up estimates ran **1.5–1.9× too low**. All later "calibrated" figures 
 
 ## 2. Imbert's book: three-layer estimate
 
-The count uses only existing code in `PDE`, `Toolkit`, `EllipticRegularity/Abstract` and Mathlib, not `Tests/`. `Galerkin/Abstract` contributes essentially nothing, because it is existence theory.
+The count uses only existing code in `Toolkit`, `EllipticRegularity/Foundations` and Mathlib, not `Tests/`. `Galerkin/Abstract` contributes essentially nothing, because it is existence theory.
 
 ### Starting point
 
@@ -319,5 +338,5 @@ In a typical Landau paper, most of the work is in stages 1 and 3.
 ## 6. Possible next steps
 
 - Remaining Imbert Toolkit items: T2 (oscillation ⇒ Hölder for a generic geometry), T5 (kernel integrability, shared with Brigati–Mouhot) and the parabolic half of T1.
-- The kinetic group law and distance (G1, G2), stated over an abstract homogeneous group (§4, design choice 1).
-- The Kolmogorov fundamental solution Γ (Imbert K1–K4 / Brigati–Mouhot kinetic block), the largest piece shared by both sources.
+- Harnack inequality for the kinetic equation.
+- The Kolmogorov fundamental solution Γ (Imbert K1–K4 / Brigati–Mouhot kinetic block). The Hölder theorem does not need it.

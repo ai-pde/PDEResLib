@@ -33,43 +33,29 @@ theorem exists_abs_rpow_norm_add_sub_le {p : ℝ} (hp : 0 ≤ p) {ε : ℝ} (hε
   simp only [Real.one_rpow, Real.dist_eq] at hδ'
   set η := δ / 2
   have hη : 0 < η := by positivity
-  refine ⟨(1 / η + 1) ^ p + (1 / η) ^ p, by positivity, fun a b ↦ ?_⟩
-  have h1 : ‖a + b‖ ≤ ‖a‖ + ‖b‖ := norm_add_le a b
-  have h2 : ‖a‖ - ‖b‖ ≤ ‖a + b‖ := by
-    have := norm_sub_le (a + b) b
-    rw [add_sub_cancel_right] at this
-    linarith
+  refine ⟨(1 / η + 1) ^ p, by positivity, fun a b ↦ ?_⟩
   rcases le_or_gt (η * ‖a‖) ‖b‖ with h | h
   · -- `b` is not small compared with `a`
-    have ha : ‖a‖ ≤ 1 / η * ‖b‖ := by
-      rw [one_div, ← div_eq_inv_mul, le_div_iff₀' hη]
-      exact h
-    have h3 : ‖a‖ ^ p ≤ (1 / η) ^ p * ‖b‖ ^ p := by
+    have ha : ‖a‖ ≤ 1 / η * ‖b‖ := by rwa [one_div, ← div_eq_inv_mul, le_div_iff₀' hη]
+    have key {t : ℝ} (h0 : 0 ≤ t) (ht : t ≤ (1 / η + 1) * ‖b‖) :
+        t ^ p ≤ (1 / η + 1) ^ p * ‖b‖ ^ p := by
       rw [← Real.mul_rpow (by positivity) (norm_nonneg b)]
-      exact Real.rpow_le_rpow (norm_nonneg a) ha hp
-    have h4 : ‖a + b‖ ^ p ≤ (1 / η + 1) ^ p * ‖b‖ ^ p := by
-      rw [← Real.mul_rpow (by positivity) (norm_nonneg b)]
-      exact Real.rpow_le_rpow (norm_nonneg _) (by linarith) hp
-    have h5 : 0 ≤ ‖a + b‖ ^ p := by positivity
-    have h6 : 0 ≤ ‖a‖ ^ p := by positivity
-    have h7 : 0 ≤ ε * ‖a‖ ^ p := by positivity
-    rw [abs_le, add_mul]
-    constructor <;> nlinarith
+      exact Real.rpow_le_rpow h0 ht hp
+    exact (abs_sub_le_of_nonneg_of_le (by positivity) (key (norm_nonneg _)
+      (by linarith [norm_add_le a b])) (by positivity) (key (norm_nonneg _)
+        (by linarith [norm_nonneg b]))).trans (le_add_of_nonneg_left (by positivity))
   · -- `b` is small compared with `a`
-    have ha : 0 < ‖a‖ := by
-      by_contra hcon
-      have : ‖a‖ = 0 := le_antisymm (not_lt.1 hcon) (norm_nonneg a)
-      rw [this, mul_zero] at h
+    have ha : 0 < ‖a‖ := (norm_nonneg a).lt_of_ne' fun h0 ↦ by
+      rw [h0, mul_zero] at h
       exact (norm_nonneg b).not_gt h
     have h3 : |‖a + b‖ / ‖a‖ - 1| < δ := by
       rw [div_sub_one ha.ne', abs_div, abs_of_pos ha, div_lt_iff₀ ha]
-      have : |‖a + b‖ - ‖a‖| ≤ ‖b‖ := abs_le.2 ⟨by linarith, by linarith⟩
-      refine this.trans_lt (h.trans ?_)
-      exact mul_lt_mul_of_pos_right (half_lt_self hδ) ha
+      have : |‖a + b‖ - ‖a‖| ≤ ‖b‖ := by simpa using abs_norm_sub_norm_le (a + b) a
+      exact this.trans_lt (h.trans (mul_lt_mul_of_pos_right (half_lt_self hδ) ha))
     have h4 := (hδ' h3).le
-    rw [Real.div_rpow (norm_nonneg _) ha.le] at h4
     have hap : 0 < ‖a‖ ^ p := Real.rpow_pos_of_pos ha p
-    rw [div_sub_one hap.ne', abs_div, abs_of_pos hap, div_le_iff₀ hap] at h4
+    rw [Real.div_rpow (norm_nonneg _) ha.le, div_sub_one hap.ne', abs_div, abs_of_pos hap,
+      div_le_iff₀ hap] at h4
     exact h4.trans (le_add_of_nonneg_right (by positivity))
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : ℕ → α → F} {f₀ : α → F} {p : ℝ}
@@ -78,18 +64,14 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : ℕ → α →
 theorem ofReal_rpow_norm (hp : 0 ≤ p) (a : F) : ENNReal.ofReal (‖a‖ ^ p) = ‖a‖ₑ ^ p := by
   rw [← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg a) hp, ofReal_norm]
 
-/-- Fatou's lemma for the `p`-th powers. -/
-private theorem lintegral_rpow_limit_le (hf : ∀ n, AEStronglyMeasurable (f n) μ)
-    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (f₀ x))) {C : ℝ≥0∞}
-    (hC : ∀ n, ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ ≤ C) : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≤ C := by
-  calc ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ = ∫⁻ x, liminf (fun n ↦ ‖f n x‖ₑ ^ p) atTop ∂μ := by
-        refine lintegral_congr_ae ?_
-        filter_upwards [hlim] with x hx
-        exact (((ENNReal.continuous_rpow_const.comp continuous_eNorm).tendsto _).comp
-          hx).liminf_eq.symm
-    _ ≤ liminf (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ) atTop :=
-        lintegral_liminf_le' fun n ↦ (hf n).eNorm.pow_const p
-    _ ≤ C := (liminf_le_liminf (.of_forall hC)).trans (by simp)
+/-- **Fatou's lemma for the `p`-th powers**: `∫ ‖f₀‖ᵖ ≤ lim inf ∫ ‖fₙ‖ᵖ` if `fₙ → f₀` almost
+everywhere. -/
+theorem lintegral_rpow_eNorm_le_liminf (hf : ∀ n, AEStronglyMeasurable (f n) μ)
+    (hlim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (f₀ x))) :
+    ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≤ liminf (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ) atTop := by
+  refine (lintegral_congr_ae (hlim.mono fun x hx ↦ ?_)).trans_le
+    (lintegral_liminf_le' fun n ↦ (hf n).eNorm.pow_const p)
+  exact (((ENNReal.continuous_rpow_const.comp continuous_eNorm).tendsto _).comp hx).liminf_eq.symm
 
 /-- The **Brezis–Lieb lemma**: if `fₙ → f₀` almost everywhere and `∫ ‖fₙ‖ᵖ ≤ C < ∞` with
 `0 < p < ∞`, then `∫ |‖fₙ‖ᵖ - ‖fₙ - f₀‖ᵖ - ‖f₀‖ᵖ| → 0`. -/
@@ -99,93 +81,58 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
     Tendsto (fun n ↦ ∫⁻ x, ENNReal.ofReal |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ)
       atTop (𝓝 0) := by
   have hf₀ : AEStronglyMeasurable f₀ μ := aestronglyMeasurable_of_tendsto_ae atTop hf hlim
-  have hb₀ := lintegral_rpow_limit_le hf hlim hb
-  set D : ℝ≥0∞ := 2 ^ p * (C + C)
-  have hD : D ≠ ⊤ := by finiteness
+  have hb₀ : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≤ C :=
+    (lintegral_rpow_eNorm_le_liminf hf hlim).trans (liminf_le_of_frequently_le' (.of_forall hb))
+  have hm {w : α → F} (hw : AEStronglyMeasurable w μ) : AEMeasurable (fun x ↦ ‖w x‖ₑ ^ p) μ :=
+    hw.eNorm.pow_const p
   -- `fₙ - f₀` is bounded in `Lᵖ`
-  have hd (n : ℕ) : ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ ≤ D := by
-    calc ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ
-        ≤ ∫⁻ x, 2 ^ p * (‖f n x‖ₑ ^ p + ‖f₀ x‖ₑ ^ p) ∂μ := by
-          refine lintegral_mono fun x ↦ ?_
-          have h1 : ‖f n x - f₀ x‖ₑ ≤ 2 * max ‖f n x‖ₑ ‖f₀ x‖ₑ := by
-            rw [two_mul]
-            exact (eNorm_sub_le).trans (add_le_add (le_max_left _ _) (le_max_right _ _))
-          refine (ENNReal.rpow_le_rpow h1 hp.le).trans ?_
-          rw [ENNReal.mul_rpow_of_nonneg _ _ hp.le]
-          gcongr
-          rcases le_total ‖f n x‖ₑ ‖f₀ x‖ₑ with h | h
-          · rw [max_eq_right h]
-            exact le_add_self
-          · rw [max_eq_left h]
-            exact le_self_add
-      _ = 2 ^ p * (∫⁻ x, ‖f n x‖ₑ ^ p ∂μ + ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ) := by
-          rw [lintegral_const_mul' _ _ (by finiteness),
-            lintegral_add_left' ((hf n).eNorm.pow_const p)]
-      _ ≤ D := mul_le_mul_right (add_le_add (hb n) hb₀) _
+  obtain ⟨D, hD, hd⟩ : ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ n, ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ ≤ D := by
+    refine ⟨2 ^ p * (C + C), by finiteness, fun n ↦ (lintegral_mono fun x ↦
+      (ENNReal.rpow_le_rpow eNorm_sub_le hp.le).trans
+        (ENNReal.add_rpow_le_two_rpow_mul_rpow_add_rpow _ _ hp.le)).trans ?_⟩
+    rw [lintegral_const_mul' _ _ (by finiteness), lintegral_add_left' (hm (hf n))]
+    gcongr
+    exact hb n
   rw [ENNReal.tendsto_nhds_zero]
   intro ε hε
-  -- choose the small constant in the elementary inequality
-  obtain ⟨η, hη, hηD⟩ : ∃ η : ℝ, 0 < η ∧ ENNReal.ofReal η * D ≤ ε / 2 := by
-    have h1 : Tendsto (fun η : ℝ ↦ ENNReal.ofReal η * D) (𝓝[>] 0) (𝓝 0) := by
-      have : Tendsto (fun η : ℝ ↦ ENNReal.ofReal η * D) (𝓝 0) (𝓝 (ENNReal.ofReal 0 * D)) :=
-        ENNReal.Tendsto.mul_const (ENNReal.continuous_ofReal.tendsto 0) (.inr hD)
-      rw [ENNReal.ofReal_zero, zero_mul] at this
-      exact this.mono_left nhdsWithin_le_nhds
-    obtain ⟨η, h2, h3⟩ := (((tendsto_order.1 h1).2 _ (ENNReal.half_pos hε.ne')).and
-      self_mem_nhdsWithin).exists
-    exact ⟨η, h3, h2.le⟩
-  obtain ⟨K, hK0, hK⟩ := exists_abs_rpow_norm_add_sub_le (F := F) hp.le hη
+  -- the small constant in the elementary inequality
+  obtain ⟨η, hη, hηD⟩ := ENNReal.exists_nnreal_pos_mul_lt hD (ENNReal.half_pos hε.ne').ne'
+  obtain ⟨K, hK0, hK⟩ := exists_abs_rpow_norm_add_sub_le (F := F) hp.le (NNReal.coe_pos.2 hη)
   set T : ℕ → α → ℝ := fun n x ↦ |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p|
   set W : ℕ → α → ℝ≥0∞ := fun n x ↦ ENNReal.ofReal (T n x - η * ‖f n x - f₀ x‖ ^ p)
-  have hTb (n : ℕ) (x : α) : T n x ≤ η * ‖f n x - f₀ x‖ ^ p + (K + 1) * ‖f₀ x‖ ^ p := by
+  have hTb (n : ℕ) (x : α) : T n x - η * ‖f n x - f₀ x‖ ^ p ≤ (K + 1) * ‖f₀ x‖ ^ p := by
     have h1 := hK (f n x - f₀ x) (f₀ x)
     rw [sub_add_cancel] at h1
-    have h2 : 0 ≤ ‖f₀ x‖ ^ p := by positivity
-    calc T n x ≤ |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p| + |‖f₀ x‖ ^ p| := abs_sub _ _
-      _ ≤ _ := by
-        rw [abs_of_nonneg h2]
-        linarith
-  have hnp {w : α → F} (hw : AEStronglyMeasurable w μ) : AEMeasurable (fun x ↦ ‖w x‖ ^ p) μ :=
-    hw.norm.aemeasurable.pow_const p
-  have hTm (n : ℕ) : AEMeasurable (T n) μ :=
-    continuous_abs.measurable.comp_aemeasurable
-      (((hnp (hf n)).sub (hnp ((hf n).sub hf₀))).sub (hnp hf₀))
+    have h2 := abs_sub (‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p) (‖f₀ x‖ ^ p)
+    rw [abs_of_nonneg (by positivity : 0 ≤ ‖f₀ x‖ ^ p)] at h2
+    linarith
   have hW : Tendsto (fun n ↦ ∫⁻ x, W n x ∂μ) atTop (𝓝 0) := by
     have h1 := tendsto_lintegral_of_dominated_convergence' (μ := μ) (F := W) (f := fun _ ↦ 0)
-      (fun x ↦ ENNReal.ofReal ((K + 1) * ‖f₀ x‖ ^ p))
-      (fun n ↦ ((hTm n).sub ((hnp ((hf n).sub hf₀)).const_mul η)).ennreal_ofReal)
-      (fun n ↦ .of_forall fun x ↦ ENNReal.ofReal_le_ofReal (by linarith [hTb n x])) ?_ ?_
+      (fun x ↦ ENNReal.ofReal ((K + 1) * ‖f₀ x‖ ^ p)) (fun n ↦ by
+        have h1 := (hf n).norm.aemeasurable
+        have h2 := ((hf n).sub hf₀).norm.aemeasurable
+        have h3 := hf₀.norm.aemeasurable
+        fun_prop)
+      (fun n ↦ .of_forall fun x ↦ ENNReal.ofReal_le_ofReal (hTb n x)) ?_ ?_
     · simpa using h1
     · simp only [ENNReal.ofReal_mul (by positivity : 0 ≤ K + 1), ofReal_rpow_norm hp.le]
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ne_top_of_le_ne_top hC hb₀)
     · filter_upwards [hlim] with x hx
-      have hr {w : ℕ → F} {w₀ : F} (hw : Tendsto w atTop (𝓝 w₀)) :
-          Tendsto (fun n ↦ ‖w n‖ ^ p) atTop (𝓝 (‖w₀‖ ^ p)) :=
-        hw.norm.rpow_const (.inr hp.le)
-      have h2 : Tendsto (fun n ↦ f n x - f₀ x) atTop (𝓝 0) := by
-        simpa using hx.sub_const (f₀ x)
-      have h3 := hr h2
-      rw [norm_zero, Real.zero_rpow hp.ne'] at h3
-      have h4 : Tendsto (fun n ↦ T n x - η * ‖f n x - f₀ x‖ ^ p) atTop (𝓝 0) := by
-        have := (((hr hx).sub h3).sub_const (‖f₀ x‖ ^ p)).abs.sub (h3.const_mul η)
-        simpa using this
-      simpa using ENNReal.tendsto_ofReal h4
+      have h3 := (hx.sub_const (f₀ x)).norm.rpow_const (.inr hp.le) (p := p)
+      rw [sub_self, norm_zero, Real.zero_rpow hp.ne'] at h3
+      simpa using ENNReal.tendsto_ofReal ((((hx.norm.rpow_const (.inr hp.le)).sub h3).sub_const
+        (‖f₀ x‖ ^ p)).abs.sub (h3.const_mul (η : ℝ)))
   filter_upwards [(ENNReal.tendsto_nhds_zero.1 hW) (ε / 2) (ENNReal.half_pos hε.ne')] with n hn
-  calc ∫⁻ x, ENNReal.ofReal (T n x) ∂μ
-      ≤ ∫⁻ x, (W n x + ENNReal.ofReal η * ‖f n x - f₀ x‖ₑ ^ p) ∂μ := by
+  calc ∫⁻ x, ENNReal.ofReal (T n x) ∂μ ≤ ∫⁻ x, (W n x + η * ‖f n x - f₀ x‖ₑ ^ p) ∂μ := by
         refine lintegral_mono fun x ↦ ?_
-        rw [← ofReal_rpow_norm hp.le, ← ENNReal.ofReal_mul hη.le]
-        refine le_trans (ENNReal.ofReal_le_ofReal ?_) ENNReal.ofReal_add_le
-        linarith
-    _ = ∫⁻ x, W n x ∂μ + ENNReal.ofReal η * ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ := by
-        have h1 : AEMeasurable (fun x ↦ ENNReal.ofReal η * ‖f n x - f₀ x‖ₑ ^ p) μ :=
-          (((hf n).sub hf₀).eNorm.pow_const p).const_mul _
-        rw [lintegral_add_right' _ h1, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    _ ≤ ε / 2 + ε / 2 := by
-        refine add_le_add hn (le_trans ?_ hηD)
-        gcongr
-        exact hd n
+        rw [← ofReal_rpow_norm hp.le, ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul (by simp)]
+        exact (ENNReal.ofReal_le_ofReal (by linarith)).trans ENNReal.ofReal_add_le
+    _ = ∫⁻ x, W n x ∂μ + η * ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ := by
+        have h1 : AEMeasurable (fun x ↦ ‖f n x - f₀ x‖ₑ ^ p) μ := hm ((hf n).sub hf₀)
+        rw [lintegral_add_right' _ (h1.const_mul _),
+          lintegral_const_mul' _ _ ENNReal.coe_ne_top]
+    _ ≤ ε / 2 + ε / 2 := add_le_add hn ((by gcongr; exact hd n : _ ≤ η * D).trans hηD.le)
     _ = ε := ENNReal.add_halves ε
 
 /-- **Brezis–Lieb lemma, convergence of the norms**: if `fₙ → f₀` almost everywhere and
@@ -195,46 +142,36 @@ theorem tendsto_lintegral_sub_of_tendsto (hp : 0 < p) (hf : ∀ n, AEStronglyMea
     (h : Tendsto (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p ∂μ) atTop (𝓝 L)) :
     Tendsto (fun n ↦ ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ) atTop (𝓝 (L - ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ)) := by
   have hf₀ : AEStronglyMeasurable f₀ μ := aestronglyMeasurable_of_tendsto_ae atTop hf hlim
-  obtain ⟨N, hN⟩ := eventually_atTop.1 ((tendsto_order.1 h).2 (L + 1)
-    (ENNReal.lt_add_right hL one_ne_zero))
-  rw [← tendsto_add_atTop_iff_nat N]
-  have h' := (tendsto_add_atTop_iff_nat N).2 h
-  have hlim' : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f (n + N) x) atTop (𝓝 (f₀ x)) := by
-    filter_upwards [hlim] with x hx using (tendsto_add_atTop_iff_nat N).2 hx
-  have hb (n : ℕ) : ∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ ≤ L + 1 := (hN _ (Nat.le_add_left _ _)).le
-  have h1 := tendsto_lintegral_abs_sub hp (fun n ↦ hf (n + N)) hlim' (by finiteness) hb
   have hfin : ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ ≠ ⊤ :=
-    ne_top_of_le_ne_top (by finiteness) (lintegral_rpow_limit_le (fun n ↦ hf (n + N)) hlim' hb)
-  set I := ∫⁻ x, ‖f₀ x‖ₑ ^ p ∂μ
-  set R : ℕ → ℝ≥0∞ := fun n ↦
-    ∫⁻ x, ENNReal.ofReal |‖f (n + N) x‖ ^ p - ‖f (n + N) x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ
-  have hdm (n : ℕ) : AEMeasurable (fun x ↦ ‖f (n + N) x - f₀ x‖ₑ ^ p) μ :=
-    ((hf _).sub hf₀).eNorm.pow_const p
-  -- `∫ ‖fₙ - f₀‖ᵖ + ∫ ‖f₀‖ᵖ` and `∫ ‖fₙ‖ᵖ` differ by at most `R n`
-  have h2 (n : ℕ) : ∫⁻ x, ‖f (n + N) x - f₀ x‖ₑ ^ p ∂μ ≤
-      (∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ + R n) - I := by
-    refine ENNReal.le_sub_of_add_le_right hfin ?_
-    rw [← lintegral_add_right' _ (hf₀.eNorm.pow_const p),
-      ← lintegral_add_left' ((hf _).eNorm.pow_const p)]
-    refine lintegral_mono fun x ↦ ?_
-    simp only [← ofReal_rpow_norm hp.le]
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    linarith [neg_abs_le (‖f (n + N) x‖ ^ p - ‖f (n + N) x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p)]
-  have h3 (n : ℕ) : ∫⁻ x, ‖f (n + N) x‖ₑ ^ p ∂μ - (I + R n) ≤
-      ∫⁻ x, ‖f (n + N) x - f₀ x‖ₑ ^ p ∂μ := by
-    refine tsub_le_iff_right.2 ?_
-    rw [← lintegral_add_left' (hf₀.eNorm.pow_const p), ← lintegral_add_left' (hdm n)]
-    refine lintegral_mono fun x ↦ ?_
-    simp only [← ofReal_rpow_norm hp.le]
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    linarith [le_abs_self (‖f (n + N) x‖ ^ p - ‖f (n + N) x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p)]
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le ?_ ?_ h3 h2
-  · simpa using ENNReal.Tendsto.sub h' (tendsto_const_nhds.add h1) (.inl hL)
-  · simpa using ENNReal.Tendsto.sub (h'.add h1) (tendsto_const_nhds (x := I)) (.inr hfin)
+    ne_top_of_le_ne_top hL ((lintegral_rpow_eNorm_le_liminf hf hlim).trans_eq h.liminf_eq)
+  obtain ⟨N, hN⟩ := eventually_atTop.1
+    (h.eventually_le_const (ENNReal.lt_add_right hL one_ne_zero))
+  have h1 : Tendsto (fun n ↦ ∫⁻ x, ENNReal.ofReal
+      |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p| ∂μ) atTop (𝓝 0) :=
+    (tendsto_add_atTop_iff_nat N).1 (tendsto_lintegral_abs_sub hp (fun n ↦ hf (n + N))
+      (hlim.mono fun x hx ↦ (tendsto_add_atTop_iff_nat N).2 hx) (by finiteness)
+      fun n ↦ hN _ (Nat.le_add_left _ _))
+  -- `∫ ‖fₙ - f₀‖ᵖ + ∫ ‖f₀‖ᵖ` and `∫ ‖fₙ‖ᵖ` differ by at most the integral in `h1`
+  have key {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) : ENNReal.ofReal b +
+      ENNReal.ofReal c ≤ ENNReal.ofReal a + ENNReal.ofReal |a - b - c| ∧ ENNReal.ofReal a ≤
+        ENNReal.ofReal b + (ENNReal.ofReal c + ENNReal.ofReal |a - b - c|) := by
+    rw [← ENNReal.ofReal_add hb hc, ← ENNReal.ofReal_add ha (abs_nonneg _),
+      ← ENNReal.ofReal_add hc (abs_nonneg _), ← ENNReal.ofReal_add hb (by positivity)]
+    exact ⟨ENNReal.ofReal_le_ofReal (by linarith [neg_abs_le (a - b - c)]),
+      ENNReal.ofReal_le_ofReal (by linarith [le_abs_self (a - b - c)])⟩
+  have hpt (n : ℕ) (x : α) := key (a := ‖f n x‖ ^ p) (b := ‖f n x - f₀ x‖ ^ p) (c := ‖f₀ x‖ ^ p)
+    (by positivity) (by positivity) (by positivity)
+  simp only [ofReal_rpow_norm hp.le] at hpt
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (by simpa using ENNReal.Tendsto.sub h (tendsto_const_nhds.add h1) (.inl hL))
+    (by simpa using ENNReal.Tendsto.sub (h.add h1) tendsto_const_nhds (.inr hfin))
+    (fun n ↦ tsub_le_iff_right.2 ?_) fun n ↦ ENNReal.le_sub_of_add_le_right hfin ?_
+  · have hm : AEMeasurable (fun x ↦ ‖f n x - f₀ x‖ₑ ^ p) μ := ((hf n).sub hf₀).eNorm.pow_const p
+    rw [← lintegral_add_left' (hf₀.eNorm.pow_const p), ← lintegral_add_left' hm]
+    exact lintegral_mono fun x ↦ (hpt n x).2
+  · rw [← lintegral_add_right' _ (hf₀.eNorm.pow_const p),
+      ← lintegral_add_left' ((hf n).eNorm.pow_const p)]
+    exact lintegral_mono fun x ↦ (hpt n x).1
 
 /-- If `fₙ → f₀` almost everywhere and `∫ ‖fₙ‖ᵖ → ∫ ‖f₀‖ᵖ < ∞`, then `∫ ‖fₙ - f₀‖ᵖ → 0`. -/
 theorem tendsto_lintegral_sub_of_tendsto_lintegral (hp : 0 < p)

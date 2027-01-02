@@ -74,78 +74,53 @@ private theorem IsSymbol.sqrt_sub_sq {a : E × E → ℂ} (ha : IsSymbol 1 0 0 a
     (isCompact_closedBall 0 K) (Metric.closedBall_subset_ball hKM) hφ
     fun z ↦ mem_closedBall_zero_iff.2 (hK z)
 
-/-- **The `L²` bound for scalar symbols of order `0`**, acting on functions with values in a Hilbert
-space. -/
-theorem IsSymbol.isL2Bounded_scalarSymbol {a : E × E → ℂ} (ha : IsSymbol 1 0 0 a) :
-    IsL2Bounded (pseudodiffOp (PDEResLib.scalarSymbol F a)) := by
-  obtain ⟨K, hK0, hK⟩ := ha.norm_le
-  simp only [Real.rpow_zero, mul_one] at hK
-  let M : ℝ := K + 1
-  let c : E × E → ℂ := fun z ↦ ((√(M ^ 2 - ‖a z‖ ^ 2) : ℝ) : ℂ)
-  have hc : IsSymbol 1 0 0 c := ha.sqrt_sub_sq hK (lt_add_one K)
+/-- If `a` and `b` are scalar symbols of order zero with `|a|² + |b|² = M²`, then
+`‖Op(a)f‖² + ‖Op(b)f‖² ≤ (M² + C) ‖f‖²` in `L²`. -/
+private theorem IsSymbol.exists_norm_sq_add_norm_sq_le {a b : E × E → ℂ} (ha : IsSymbol 1 0 0 a)
+    (hb : IsSymbol 1 0 0 b) {M : ℝ} (h : ∀ z, ‖a z‖ ^ 2 + ‖b z‖ ^ 2 = M ^ 2) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : 𝓢(E, F), ‖(pseudodiffOp (PDEResLib.scalarSymbol F a) f).toLp 2‖ ^ 2
+      + ‖(pseudodiffOp (PDEResLib.scalarSymbol F b) f).toLp 2‖ ^ 2
+        ≤ (M ^ 2 + C) * ‖f.toLp 2‖ ^ 2 := by
   let A := PDEResLib.scalarSymbol F a
-  let S := PDEResLib.scalarSymbol F c
+  let S := PDEResLib.scalarSymbol F b
   have hA : IsSymbol 1 0 0 A := ha.scalarSymbol
-  have hS : IsSymbol 1 0 0 S := hc.scalarSymbol
+  have hS : IsSymbol 1 0 0 S := hb.scalarSymbol
   let A₂ := PDEResLib.symbolComp (PDEResLib.symbolAdjoint A) A
   let S₂ := PDEResLib.symbolComp (PDEResLib.symbolAdjoint S) S
   have hA₂ : IsSymbol 1 0 (0 + 0) A₂ := hA.symbolAdjoint.symbolComp hA
   have hS₂ : IsSymbol 1 0 (0 + 0) S₂ := hS.symbolAdjoint.symbolComp hS
   let k : ℂ := ((M ^ 2 : ℝ) : ℂ)
   let I : F →L[ℂ] F := ContinuousLinearMap.id ℂ F
-  have hI : IsSymbol 1 0 (0 + 0) fun _ : E × E ↦ k • I := by simpa using isSymbol_const (k • I)
-  -- The pointwise identity `|a|² + c² = M²`.
-  have hsum (z : E × E) : ContinuousLinearMap.adjoint (A z) ∘L A z
-      + ContinuousLinearMap.adjoint (S z) ∘L S z = k • I := by
-    have h1 (w : ℂ) (v : F) : (ContinuousLinearMap.adjoint (w • I) ∘L (w • I)) v
-        = ((‖w‖ ^ 2 : ℝ) : ℂ) • v := by
-      refine ext_inner_right ℂ fun u ↦ ?_
-      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left]
-      simp only [I, smul_apply, ContinuousLinearMap.id_apply, inner_smul_left, inner_smul_right,
-        Complex.conj_ofReal, ← mul_assoc]
-      rw [mul_comm w, Complex.conj_mul']
-      norm_cast
-    ext v
-    have h2 : 0 ≤ M ^ 2 - ‖a z‖ ^ 2 := by
-      have := norm_nonneg (a z)
-      have := hK z
-      nlinarith
-    have h3 : ‖c z‖ ^ 2 = M ^ 2 - ‖a z‖ ^ 2 := by
-      simp only [c, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt h2]
-    refine (congrArg₂ (· + ·) (h1 (a z) v) (h1 (c z) v)).trans ?_
-    rw [h3, ← add_smul, ← Complex.ofReal_add, add_sub_cancel]
-    rfl
   let R : E × E → F →L[ℂ] F := fun z ↦ A₂ z + S₂ z - k • I
   have hR : IsSymbol 1 0 (-1) R := by
     have h1 := hA.symbolComp_symbolAdjoint_sub.add hS.symbolComp_symbolAdjoint_sub
-    have h2 : (0 : ℝ) + 0 - 1 = -1 := by norm_num
-    rw [h2] at h1
-    convert h1 using 1
-    ext z : 1
-    rw [sub_add_sub_comm, hsum z]
+    rw [show (0 : ℝ) + 0 - 1 = -1 by norm_num] at h1
+    convert h1 using 2 with z
+    have h2 (w : ℂ) : ContinuousLinearMap.adjoint (w • I) ∘L (w • I)
+        = ((‖w‖ ^ 2 : ℝ) : ℂ) • I := by
+      simp [I, map_smulₛₗ, smul_smul, Complex.mul_conj']
+    rw [sub_add_sub_comm]
+    refine congrArg (A₂ z + S₂ z - ·) (Eq.trans ?_ (congrArg₂ (· + ·) (h2 (a z)) (h2 (b z))).symm)
+    rw [← add_smul, ← Complex.ofReal_add, h]
   obtain ⟨C, hC0, hC⟩ := hR.isL2Bounded_of_neg (by norm_num)
-  refine ⟨√(M ^ 2 + C), Real.sqrt_nonneg _, fun f ↦ ?_⟩
+  refine ⟨C, hC0, fun f ↦ ?_⟩
   -- The identity for the quadratic forms.
   have hop : pseudodiffOp R f = pseudodiffOp A₂ f + pseudodiffOp S₂ f - k • f := by
     have h1 : pseudodiffOp (fun _ : E × E ↦ k • I) f = k • f := by
       ext x
       have h2 := pseudodiffOp_clm_comp_apply (k • I)
         (isSymbol_const (ρ := 1) (δ := 0) (E := E) I) f x
-      rw [pseudodiffOp_id] at h2
-      exact h2
-    have h2 := congrArg (fun T ↦ T f) (pseudodiffOp_sub (hA₂.add hS₂) hI)
-    refine h2.trans ?_
+      rwa [pseudodiffOp_id] at h2
+    refine (congrArg (fun T ↦ T f) (pseudodiffOp_sub (hA₂.add hS₂)
+      (by simpa using isSymbol_const (k • I)))).trans ?_
     rw [sub_apply, h1, pseudodiffOp_add hA₂ hS₂, add_apply]
   let L := SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)
   have hin (g : 𝓢(E, F)) : ∫ x, ⟪g x, f x⟫_ℂ = ⟪L g, L f⟫_ℂ :=
     (SchwartzMap.inner_toL2_toL2_eq g f volume).symm
-  have h1 : ((‖(pseudodiffOp A f).toLp 2‖ ^ 2 : ℝ) : ℂ) = ⟪L (pseudodiffOp A₂ f), L f⟫_ℂ :=
-    (hA.norm_pseudodiffOp_sq f).trans (hin _)
-  have h2 : ((‖(pseudodiffOp S f).toLp 2‖ ^ 2 : ℝ) : ℂ) = ⟪L (pseudodiffOp S₂ f), L f⟫_ℂ :=
-    (hS.norm_pseudodiffOp_sq f).trans (hin _)
   have h3 : ⟪L (pseudodiffOp R f), L f⟫_ℂ = ((‖(pseudodiffOp A f).toLp 2‖ ^ 2
       + ‖(pseudodiffOp S f).toLp 2‖ ^ 2 - M ^ 2 * ‖f.toLp 2‖ ^ 2 : ℝ) : ℂ) := by
-    rw [hop, map_sub, map_add, map_smul, inner_sub_left, inner_add_left, ← h1, ← h2,
+    rw [hop, map_sub, map_add, map_smul, inner_sub_left, inner_add_left,
+      ← (hA.norm_pseudodiffOp_sq f).trans (hin _), ← (hS.norm_pseudodiffOp_sq f).trans (hin _),
       inner_smul_left, inner_self_eq_norm_sq_to_K]
     simp only [k, Complex.conj_ofReal]
     push_cast
@@ -153,11 +128,21 @@ theorem IsSymbol.isL2Bounded_scalarSymbol {a : E × E → ℂ} (ha : IsSymbol 1 
   have h4 : ‖⟪L (pseudodiffOp R f), L f⟫_ℂ‖ ≤ C * ‖f.toLp 2‖ * ‖f.toLp 2‖ :=
     (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hC f) (norm_nonneg _))
   rw [h3, Complex.norm_real] at h4
-  have h5 := (le_abs_self _).trans h4
-  have h6 : ‖(pseudodiffOp A f).toLp 2‖ ^ 2 ≤ (M ^ 2 + C) * (‖f.toLp 2‖ * ‖f.toLp 2‖) := by
-    nlinarith [sq_nonneg ‖(pseudodiffOp S f).toLp 2‖]
-  refine (Real.le_sqrt (norm_nonneg _) ((sq_nonneg _).trans h6)).2 h6 |>.trans_eq ?_
-  rw [Real.sqrt_mul (by positivity), Real.sqrt_mul_self (norm_nonneg _)]
+  linarith [(le_abs_self _).trans h4]
+
+/-- **The `L²` bound for scalar symbols of order `0`**, acting on functions with values in a Hilbert
+space. -/
+theorem IsSymbol.isL2Bounded_scalarSymbol {a : E × E → ℂ} (ha : IsSymbol 1 0 0 a) :
+    IsL2Bounded (pseudodiffOp (PDEResLib.scalarSymbol F a)) := by
+  obtain ⟨K, hK0, hK⟩ := ha.norm_le
+  simp only [Real.rpow_zero, mul_one] at hK
+  obtain ⟨C, hC0, hC⟩ := ha.exists_norm_sq_add_norm_sq_le (F := F)
+    (ha.sqrt_sub_sq hK (lt_add_one K)) (M := K + 1) fun z ↦ by
+      rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt
+        (by nlinarith [norm_nonneg (a z), hK z]), add_sub_cancel]
+  refine ⟨√((K + 1) ^ 2 + C), Real.sqrt_nonneg _, fun f ↦ ?_⟩
+  rw [← Real.sqrt_sq (norm_nonneg (f.toLp 2 volume)), ← Real.sqrt_mul (by positivity)]
+  exact Real.le_sqrt_of_sq_le ((le_add_of_nonneg_right (sq_nonneg _)).trans (hC f))
 
 end Scalar
 
@@ -165,29 +150,18 @@ end Scalar
 
 variable [NormedAddCommGroup G] [InnerProductSpace ℂ G] [CompleteSpace G]
 
-omit [CompleteSpace F] in
-/-- The square of the norm of a Schwartz function is integrable. -/
-private theorem integrable_norm_sq (g : 𝓢(E, F)) : Integrable fun x ↦ ‖g x‖ ^ 2 :=
-  (g.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
-
 omit [CompleteSpace F] [CompleteSpace G] in
 /-- Composition with a constant operator on the values preserves the `L²` bound. -/
 theorem IsL2Bounded.clm_comp {T : 𝓢(E, F) →L[ℂ] 𝓢(E, F)} (hT : IsL2Bounded T) (L : F →L[ℂ] G)
     {S : 𝓢(E, F) →L[ℂ] 𝓢(E, G)} (hS : ∀ f x, S f x = L (T f x)) : IsL2Bounded S := by
   obtain ⟨C, hC0, hC⟩ := hT
   refine ⟨‖L‖ * C, mul_nonneg (norm_nonneg L) hC0, fun f ↦ ?_⟩
-  have h1 : ‖(S f).toLp 2‖ ≤ ‖L‖ * ‖(T f).toLp 2‖ := by
-    refine (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-      two_ne_zero).1 ?_
-    rw [mul_pow, norm_toLp_two_sq, norm_toLp_two_sq, ← integral_const_mul]
-    refine integral_mono (integrable_norm_sq (S f)) ((integrable_norm_sq (T f)).const_mul _)
-      fun x ↦ ?_
-    simp only [hS, ← mul_pow]
-    gcongr
-    exact L.le_opNorm _
-  refine h1.trans ?_
   rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (hC f) (norm_nonneg L)
+  refine le_trans (Lp.norm_le_mul_norm_of_ae_le_mul ?_) (mul_le_mul_of_nonneg_left (hC f)
+    (norm_nonneg L))
+  filter_upwards [(S f).coeFn_toLp two_ne_zero, (T f).coeFn_toLp two_ne_zero] with x h1 h2
+  rw [h1, h2, hS]
+  exact L.le_opNorm _
 
 /-- **The `L²` bound for symbols of order `0`** with values in the operators between
 finite-dimensional spaces. -/

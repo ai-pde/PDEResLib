@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
@@ -58,13 +59,7 @@ theorem enorm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ₑ = ‖f‖ₑ := b
 
 /-- The norm of `reLp F` is bounded above by the norm of `F`. -/
 theorem norm_reLp_le (F : Lp ℂ p μ) : ‖reLp F‖ ≤ ‖F‖ := by
-  have h1 : ‖(Complex.reCLM : ℂ →L[ℝ] ℝ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
-      simpa using Complex.abs_re_le_norm z
-  have h := (ContinuousLinearMap.norm_compLpL_le (p := p) (μ := μ) Complex.reCLM).trans h1
-  calc ‖reLp F‖ ≤ ‖(reLp : Lp ℂ p μ →L[ℝ] Lp ℝ p μ)‖ * ‖F‖ := ContinuousLinearMap.le_opNorm _ F
-    _ ≤ 1 * ‖F‖ := mul_le_mul_of_nonneg_right h (norm_nonneg _)
-    _ = ‖F‖ := one_mul _
+  exact (Complex.reCLM.norm_compLp_le F).trans_eq (by rw [Complex.reCLM_norm, one_mul])
 
 /-- `reLp (ofRealLp f)` equals `f`. -/
 theorem reLp_ofRealLp (f : Lp ℝ p μ) : reLp (ofRealLp f) = f := by
@@ -96,10 +91,7 @@ theorem re_inner_ofRealLp (f g : Lp ℝ 2 μ) :
 the pairing of `Re F` with `g`: `Re ⟪F, (g : ℂ)⟫_ℂ = ⟪Re F, g⟫_ℝ`. -/
 theorem re_inner_reLp (F : Lp ℂ 2 μ) (g : Lp ℝ 2 μ) :
     (inner ℂ F (ofRealLp g) : ℂ).re = inner ℝ (reLp F) g := by
-  rw [L2.inner_def, L2.inner_def]
-  have h := integral_re (𝕜 := ℂ) (L2.integrable_inner F (ofRealLp g))
-  simp only [RCLike.re_to_complex] at h
-  rw [← h]
+  rw [L2.inner_def, L2.inner_def, ← RCLike.re_to_complex, ← integral_re (L2.integrable_inner F _)]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_ofRealLp g, coeFn_reLp F] with x hg hF
   rw [hg, hF]

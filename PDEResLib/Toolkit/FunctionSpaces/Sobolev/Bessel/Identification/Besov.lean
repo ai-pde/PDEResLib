@@ -59,16 +59,14 @@ theorem _root_.Besov.Cutoff.weight_sq (s : ℝ) (j : ℕ) :
 private theorem rpow_le_max_mul {x a c d s : ℝ} (hx : 0 ≤ x) (ha : 0 < a) (hc : 0 ≤ c)
     (hd : 0 < d) (h₁ : x ≤ c * a) (h₂ : a ≤ d * x) : x ^ s ≤ max (c ^ s) (d ^ (-s)) * a ^ s := by
   rcases le_total 0 s with hs | hs
-  · calc x ^ s ≤ (c * a) ^ s := Real.rpow_le_rpow hx h₁ hs
-      _ = c ^ s * a ^ s := Real.mul_rpow hc ha.le
-      _ ≤ _ := by gcongr; exact le_max_left _ _
-  · have h : d ^ s * x ^ s ≤ a ^ s := by
-      rw [← Real.mul_rpow hd.le hx]
-      exact Real.rpow_le_rpow_of_nonpos ha h₂ hs
-    calc x ^ s = d ^ (-s) * (d ^ s * x ^ s) := by
-          rw [← mul_assoc, ← Real.rpow_add hd, neg_add_cancel, Real.rpow_zero, one_mul]
-      _ ≤ d ^ (-s) * a ^ s := by gcongr
-      _ ≤ _ := by gcongr; exact le_max_right _ _
+  · refine (Real.rpow_le_rpow hx h₁ hs).trans ?_
+    rw [Real.mul_rpow hc ha.le]
+    gcongr
+    exact le_max_left _ _
+  · refine (Real.rpow_le_rpow_of_nonpos (div_pos ha hd) ((div_le_iff₀' hd).2 h₂) hs).trans ?_
+    rw [Real.div_rpow ha.le hd.le, div_eq_inv_mul, ← Real.rpow_neg hd.le]
+    gcongr
+    exact le_max_right _ _
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- On `supp θ_j`, `(1 + ‖ξ‖²)^s` and `2^{2js}` are comparable, for every `s ∈ ℝ`. -/
@@ -76,29 +74,55 @@ theorem _root_.Besov.Cutoff.rpow_bounds_of_block_ne_zero (χ : Besov.Cutoff E) (
     {ξ : E} (h : χ.block j ξ ≠ 0) :
     ((2 : ℝ) ^ (s * j)) ^ 2 ≤ max (4 ^ s) (5 ^ (-s)) * (1 + ‖ξ‖ ^ 2) ^ s ∧
       (1 + ‖ξ‖ ^ 2) ^ s ≤ max (5 ^ s) (4 ^ (-s)) * ((2 : ℝ) ^ (s * j)) ^ 2 := by
-  set x : ℝ := ((2 : ℝ) ^ j) ^ 2 with hx
+  set x : ℝ := ((2 : ℝ) ^ j) ^ 2
   have hxe : ((2 : ℝ) ^ (s * j)) ^ 2 = x ^ s := by
-    rw [hx, sq, sq, Real.mul_rpow (by positivity) (by positivity), mul_comm s,
-      Real.rpow_mul (by norm_num), Real.rpow_natCast]
+    rw [mul_comm s, Real.rpow_mul zero_le_two, Real.rpow_natCast,
+      Real.rpow_pow_comm (by positivity)]
   have hx1 : 1 ≤ x := one_le_pow₀ (one_le_pow₀ one_le_two)
-  have hn := norm_nonneg ξ
-  have h4 : 0 ≤ (2 : ℝ) ^ j := by positivity
   have hxa : x ≤ 4 * (1 + ‖ξ‖ ^ 2) := by
-    rcases Nat.eq_zero_or_pos j with rfl | hj
-    · simp only [hx, pow_zero, one_pow]; nlinarith
-    · have h1 := χ.lt_norm_of_block_ne_zero hj h
-      have h2 : (2 : ℝ) ^ j = 2 * 2 ^ (j - 1) := by
-        rw [← pow_succ']; congr 1; omega
-      have h3 : (2 : ℝ) ^ j ≤ 2 * ‖ξ‖ := by rw [h2]; linarith
-      rw [hx]; nlinarith
+    rcases j with _ | j
+    · simp only [x, pow_zero]
+      nlinarith [sq_nonneg ‖ξ‖]
+    · have h1 := χ.lt_norm_of_block_ne_zero j.succ_pos h
+      have h2 := pow_le_pow_left₀ (by positivity) h1.le 2
+      rw [Nat.succ_sub_one] at h2
+      simp only [x, pow_succ' (2 : ℝ) j, mul_pow]
+      linarith
   have hax : 1 + ‖ξ‖ ^ 2 ≤ 5 * x := by
-    have h1 := χ.norm_lt_of_block_ne_zero h
-    rw [pow_succ] at h1
-    have h5 : ‖ξ‖ ^ 2 ≤ ((2 : ℝ) ^ j * 2) ^ 2 := pow_le_pow_left₀ hn h1.le 2
-    rw [hx]; nlinarith
+    have h1 := pow_le_pow_left₀ (norm_nonneg ξ) (χ.norm_lt_of_block_ne_zero h).le 2
+    rw [pow_succ (2 : ℝ) j, mul_pow] at h1
+    linarith
   rw [hxe]
   exact ⟨rpow_le_max_mul (by positivity) (by positivity) (by norm_num) (by norm_num) hxa hax,
     rpow_le_max_mul (by positivity) (by positivity) (by norm_num) (by norm_num) hax hxa⟩
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- If `2^{2sj} ≤ K` for every `j` with `θ_j(ξ) ≠ 0`, then
+`∑_j 2^{2sj} |θ_j(ξ)|² ≤ 3 (2 M_χ)² K`. -/
+theorem _root_.Besov.Cutoff.tsum_weight_sq_mul_enorm_block_sq_le_of_forall (χ : Besov.Cutoff E)
+    {s : ℝ} {ξ : E} {K : ℝ≥0∞}
+    (h : ∀ j, χ.block j ξ ≠ 0 → Besov.Cutoff.weight s j ^ 2 ≤ K) :
+    ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 ≤
+      K * (3 * ENNReal.ofReal ((2 * χ.supNorm) ^ 2)) := by
+  refine (tsum_le_tsum fun j ↦ ?_).trans
+    (ENNReal.tsum_mul_left.trans_le (mul_le_mul_right (χ.tsum_enorm_block_sq_le ξ) K))
+  by_cases hb : χ.block j ξ = 0
+  · simp [hb]
+  · exact mul_le_mul_left (h j hb) _
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `w ≤ K 2^{2sj}` for every `j` with `θ_j(ξ) ≠ 0`, then
+`w ≤ 3 K ∑_j 2^{2sj} |θ_j(ξ)|²`. -/
+theorem _root_.Besov.Cutoff.le_tsum_weight_sq_mul_enorm_block_sq_of_forall (χ : Besov.Cutoff E)
+    {s : ℝ} {ξ : E} {w K : ℝ≥0∞}
+    (h : ∀ j, χ.block j ξ ≠ 0 → w ≤ K * Besov.Cutoff.weight s j ^ 2) :
+    w ≤ 3 * K * ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
+  refine (le_mul_of_one_le_right zero_le (χ.one_le_three_mul_tsum_enorm_block_sq ξ)).trans ?_
+  rw [mul_left_comm, mul_assoc, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left (a := K)]
+  refine mul_le_mul_right (tsum_le_tsum fun j ↦ ?_) 3
+  by_cases hb : χ.block j ξ = 0
+  · simp [hb]
+  · exact (mul_le_mul_left (h j hb) _).trans_eq (mul_assoc _ _ _)
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- Upper bound for the Besov symbol:
@@ -108,23 +132,14 @@ theorem _root_.Besov.Cutoff.tsum_weight_sq_mul_enorm_block_sq_le (χ : Besov.Cut
     ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 ≤
       ENNReal.ofReal (max (4 ^ s) (5 ^ (-s)) * (3 * (2 * χ.supNorm) ^ 2)) *
         ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) := by
-  set K := ENNReal.ofReal (max (4 ^ s) (5 ^ (-s)))
-  calc ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2
-      ≤ ∑' j, K * ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
-        refine tsum_le_tsum fun j ↦ ?_
-        by_cases hb : χ.block j ξ = 0
-        · simp [hb]
-        gcongr
-        rw [Besov.Cutoff.weight_sq, ← ENNReal.ofReal_mul (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (χ.rpow_bounds_of_block_ne_zero s hb).1
-    _ = K * ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 :=
-        ENNReal.tsum_mul_left
-    _ ≤ K * ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * (3 * ENNReal.ofReal ((2 * χ.supNorm) ^ 2)) := by
-        gcongr; exact χ.tsum_enorm_block_sq_le ξ
-    _ = _ := by
-        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by norm_num),
-          ENNReal.ofReal_ofNat]
-        ring
+  refine (χ.tsum_weight_sq_mul_enorm_block_sq_le_of_forall
+    (K := ENNReal.ofReal (max (4 ^ s) (5 ^ (-s)) * (1 + ‖ξ‖ ^ 2) ^ s))
+    fun j hb ↦ ?_).trans_eq ?_
+  · rw [Besov.Cutoff.weight_sq]
+    exact ENNReal.ofReal_le_ofReal (χ.rpow_bounds_of_block_ne_zero s hb).1
+  · rw [← ENNReal.ofReal_ofNat 3, ← ENNReal.ofReal_mul (by norm_num),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+    ring_nf
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Lower bound for the Besov symbol:
@@ -133,25 +148,10 @@ theorem _root_.Besov.Cutoff.ofReal_le_tsum_weight_sq_mul_enorm_block_sq (χ : Be
     (s : ℝ) (ξ : E) :
     ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) ≤ ENNReal.ofReal (3 * max (5 ^ s) (4 ^ (-s))) *
       ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
-  set w := ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)
-  set K := ENNReal.ofReal (max (5 ^ s) (4 ^ (-s)))
-  calc w ≤ 3 * (∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) * w :=
-        le_mul_of_one_le_left bot_le (χ.one_le_three_mul_tsum_enorm_block_sq ξ)
-    _ = 3 * ∑' j, w * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
-        rw [mul_assoc, ← ENNReal.tsum_mul_right]
-        simp_rw [mul_comm (‖(_ : ℂ)‖ₑ ^ 2)]
-    _ ≤ 3 * ∑' j, K * (Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) := by
-        gcongr 3 * ?_
-        refine tsum_le_tsum fun j ↦ ?_
-        by_cases hb : χ.block j ξ = 0
-        · simp [hb]
-        rw [← mul_assoc]
-        gcongr ?_ * _
-        rw [Besov.Cutoff.weight_sq, ← ENNReal.ofReal_mul (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (χ.rpow_bounds_of_block_ne_zero s hb).2
-    _ = _ := by
-        rw [ENNReal.tsum_mul_left, ← mul_assoc, ENNReal.ofReal_mul (by norm_num),
-          ENNReal.ofReal_ofNat]
+  rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
+  refine χ.le_tsum_weight_sq_mul_enorm_block_sq_of_forall fun j hb ↦ ?_
+  rw [Besov.Cutoff.weight_sq, ← ENNReal.ofReal_mul (by positivity)]
+  exact ENNReal.ofReal_le_ofReal (χ.rpow_bounds_of_block_ne_zero s hb).2
 
 end Weights
 
@@ -171,8 +171,7 @@ theorem exists_isMultiplier_block (j : ℕ) (t : ℝ) :
     (χ.contDiff_block j).continuous).aestronglyMeasurable), by positivity, fun ξ ↦ ?_⟩
   rw [Real.rpow_zero, mul_one, Complex.norm_real, Real.norm_eq_abs]
   by_cases hb : χ.block j ξ = 0
-  · rw [hb, abs_zero]
-    exact mul_nonneg (by positivity) (bracket_rpow_nonneg ξ t)
+  · simpa [hb, abs_zero] using mul_nonneg (by positivity) (bracket_rpow_nonneg ξ t)
   · have h1 : c ≤ bracket ξ ^ t := hcR ξ (χ.norm_lt_of_block_ne_zero hb).le
     calc |χ.block j ξ| ≤ 2 * χ.supNorm := χ.abs_block_le j ξ
       _ = 2 * χ.supNorm / c * c := by field_simp
@@ -240,16 +239,13 @@ theorem enorm_sq_eq_lintegral_fourier_toL2 {F : Type*} [NormedAddCommGroup F]
 theorem besovNorm_le_ofReal_mul_norm (u : BesselPotentialSpace E ℂ s 2) :
     χ.besovNorm s 2 2 u.toDistribution ≤
       ENNReal.ofReal (√(max (4 ^ s) (5 ^ (-s)) * (3 * (2 * χ.supNorm) ^ 2)) * ‖u‖) := by
-  set a : ℝ := max (4 ^ s) (5 ^ (-s)) * (3 * (2 * χ.supNorm) ^ 2)
-  have ha : 0 ≤ a := by positivity
   rw [← ENNReal.pow_le_pow_left_iff two_ne_zero, ← ENNReal.ofReal_pow (by positivity), mul_pow,
-    Real.sq_sqrt ha, ENNReal.ofReal_mul ha, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm,
-    besovNorm_sq_eq_lintegral, enorm_sq_eq_lintegral, ← lintegral_const_mul' _ _
-      ENNReal.ofReal_ne_top]
+    Real.sq_sqrt (by positivity), ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, besovNorm_sq_eq_lintegral,
+    enorm_sq_eq_lintegral, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun ξ ↦ ?_
   rw [← mul_assoc]
-  gcongr ?_ * _
-  exact χ.tsum_weight_sq_mul_enorm_block_sq_le s ξ
+  exact mul_le_mul_left (χ.tsum_weight_sq_mul_enorm_block_sq_le s ξ) _
 
 /-- **`B^s_{2,2} ⊂ H^s`** on `H^s`, every `s ∈ ℝ`:
 `(3 max(5ˢ, 4^{−s}))^{−1/2} ‖u‖_{H^s} ≤ ‖u‖_{B^s_{2,2}}`. -/
@@ -258,24 +254,14 @@ theorem ofReal_mul_norm_le_besovNorm (u : BesselPotentialSpace E ℂ s 2) :
       χ.besovNorm s 2 2 u.toDistribution := by
   set b : ℝ := 3 * max (5 ^ s) (4 ^ (-s))
   have hb : 0 < b := by positivity
-  rw [← ENNReal.pow_le_pow_left_iff two_ne_zero, ← ENNReal.ofReal_pow (by positivity), mul_pow,
-    inv_pow, Real.sq_sqrt hb.le, ENNReal.ofReal_mul (by positivity),
-    ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, enorm_sq_eq_lintegral,
-    besovNorm_sq_eq_lintegral]
-  calc ENNReal.ofReal b⁻¹ *
-        ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖fourierRep u ξ‖ₑ ^ 2
-      ≤ ENNReal.ofReal b⁻¹ * ∫⁻ ξ, ENNReal.ofReal b *
-          ((∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) *
-            ‖fourierRep u ξ‖ₑ ^ 2) := by
-        gcongr ENNReal.ofReal b⁻¹ * ?_
-        refine lintegral_mono fun ξ ↦ ?_
-        rw [← mul_assoc]
-        gcongr ?_ * _
-        exact χ.ofReal_le_tsum_weight_sq_mul_enorm_block_sq s ξ
-    _ = _ := by
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
-          ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hb.ne', ENNReal.ofReal_one,
-          one_mul]
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_inv_of_pos (by positivity),
+    ENNReal.inv_mul_le_iff (by simp [hb]) ENNReal.ofReal_ne_top, ofReal_norm,
+    ← ENNReal.pow_le_pow_left_iff two_ne_zero, mul_pow, ← ENNReal.ofReal_pow (by positivity),
+    Real.sq_sqrt hb.le, enorm_sq_eq_lintegral, besovNorm_sq_eq_lintegral,
+    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono fun ξ ↦ ?_
+  rw [← mul_assoc]
+  exact mul_le_mul_left (χ.ofReal_le_tsum_weight_sq_mul_enorm_block_sq s ξ) _
 
 /-- **`H^s = B^s_{2,2}`** with equivalent norms, every `s ∈ ℝ`. -/
 theorem exists_besovNorm_equiv (s : ℝ) :

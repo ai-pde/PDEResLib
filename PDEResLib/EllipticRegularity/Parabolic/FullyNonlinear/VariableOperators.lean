@@ -11,7 +11,6 @@ x)` of the space-time. The equation `F(D²u) − ∂ₜu = f` is the case `G(M, 
 
 ## Main results
 
-* `isParabolicViscositySuper_iff_neg`: supersolutions and subsolutions of the dual equation.
 * `IsParabolicOperatorSolution.comp_affine`: parabolic changes of variables and multiples.
 * `IsParabolicOperatorSolution.sub_parabPoly`: subtraction of a polynomial of parabolic degree two.
 * `IsParabolicOperatorSolution.isParabolicPucciSub`,
@@ -19,6 +18,11 @@ x)` of the space-time. The equation `F(D²u) − ∂ₜu = f` is the case `G(M, 
 * `isPastJet_of_contDiffAt`: the past jets given by test functions.
 * `IsParabolicOperatorSolution.eq_of_abs_sub_parabPoly_le`: the equation holds for the polynomials
   of parabolic degree two which approximate the solution.
+
+## References
+
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: II*, Comm. Pure Appl.
+  Math. 45 (1992), 141–178.
 -/
 
 open Matrix Metric Filter Topology PDEResLib Set
@@ -48,26 +52,6 @@ theorem isParabolicViscositySolution_iff_isParabolicOperatorSolution
     IsParabolicViscositySolution F f U u ↔
       IsParabolicOperatorSolution (fun M z ↦ F M - f z) U u :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-
-/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
-equation. -/
-theorem isParabolicViscositySuper_iff_neg :
-    IsParabolicViscositySuper G U u ↔
-      IsParabolicViscositySub (fun M z ↦ -G (-M) z) U fun z ↦ -u z := by
-  have hd : ∀ φ : ℝ × (𝔼 d) → ℝ, ∀ z, timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := fun φ z ↦ by
-    simpa using timeDeriv_const_mul_add φ (-1) 0 z
-  constructor
-  · refine fun hu ↦ ⟨hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
-    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simp [← he])
-      (hle.mono fun y hy ht ↦ by linarith [hy ht])
-    rw [spaceHessian_neg, hd] at h
-    dsimp only
-    linarith
-  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
-    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
-    dsimp only at h
-    rw [spaceHessian_neg, neg_neg, hd] at h
-    linarith
 
 /-- Subtraction of a polynomial of parabolic degree two from a viscosity subsolution. -/
 theorem IsParabolicViscositySub.sub_parabPoly (hu : IsParabolicViscositySub G U u) (z : ℝ × 𝔼 d)
@@ -104,73 +88,14 @@ times, by a function `φ` of class `C²`, then the derivatives of `φ` are a pas
 theorem isPastJet_of_contDiffAt (hφ : ContDiffAt ℝ 2 φ z) (h0 : u z = φ z)
     (hle : ∀ᶠ y in 𝓝 z, y.1 ≤ z.1 → u y ≤ φ y) :
     IsPastJet u z (timeDeriv φ z) (spaceFDeriv φ z) (spaceFDeriv (spaceFDeriv φ) z) := by
+  have hd := hφ.differentiableAt two_ne_zero
+  have h1 : HasTaylorTwoAt φ (fderiv ℝ φ z) (fderiv ℝ (fderiv ℝ φ) z) z := isLittleO_taylor_two hφ
+  rw [timeDeriv_eq_fderiv hd, spaceFDeriv_eq_fderiv hd]
   intro ε hε
-  set A := fderiv ℝ (fderiv ℝ φ) z with hA
-  have hη : 0 < min 1 (ε / (2 * (‖A‖ + 1))) := by positivity
-  filter_upwards [hle, Asymptotics.isLittleO_iff.1 (isLittleO_taylor_two hφ) (half_pos hε),
-    ball_mem_nhds z hη] with y h1 h2 h3 ht
-  rw [mem_ball, dist_eq_norm, lt_min_iff] at h3
-  obtain ⟨h3, h4⟩ := h3
-  have hdiff := hφ.differentiableAt two_ne_zero
-  rw [timeDeriv_eq_fderiv hdiff, spaceFDeriv_eq_fderiv hdiff, spaceFDeriv_spaceFDeriv_apply hφ, h0,
-    ← hA]
-  rw [← hA] at h2
-  set t := y.1 - z.1 with htd
-  set x := y.2 - z.2 with hx
-  have ht0 : t ≤ 0 := by linarith
-  have hyz : y - z = t • ((1, 0) : ℝ × 𝔼 d) + (0, x) := by
-    ext1 <;> simp [htd, hx]
-  have hn1 : |t| ≤ ‖y - z‖ := norm_fst_le (y - z)
-  have hn2 : ‖x‖ ≤ ‖y - z‖ := norm_snd_le (y - z)
-  have h5 : fderiv ℝ φ z (y - z) = t * fderiv ℝ φ z (1, 0) + fderiv ℝ φ z (0, x) := by
-    rw [hyz, map_add, map_smul, smul_eq_mul]
-  have h6 : A (y - z) (y - z) = A (0, x) (0, x) + t * (A (1, 0) (y - z) + A (0, x) (1, 0)) := by
-    have h7 : A (y - z) (y - z) = t * A (1, 0) (y - z) + A (0, x) (y - z) := by
-      conv_lhs => rw [show A (y - z) = t • A (1, 0) + A (0, x) by rw [← map_smul, ← map_add, ← hyz]]
-      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    have h8 : A (0, x) (y - z) = t * A (0, x) (1, 0) + A (0, x) (0, x) := by
-      conv_lhs => rw [hyz, map_add, map_smul, smul_eq_mul]
-    rw [h7, h8]
-    ring
-  have hunit : ‖((1, 0) : ℝ × 𝔼 d)‖ = 1 := by simp [Prod.norm_def]
-  have hx0 : ‖((0, x) : ℝ × 𝔼 d)‖ = ‖x‖ := by simp [Prod.norm_def]
-  have h7 : |A (1, 0) (y - z) + A (0, x) (1, 0)| ≤ 2 * ‖A‖ * ‖y - z‖ := by
-    have h8 := A.le_opNorm₂ (1, 0) (y - z)
-    have h9 := A.le_opNorm₂ (0, x) (1, 0)
-    rw [Real.norm_eq_abs, hunit] at h8 h9
-    rw [hx0] at h9
-    have h10 : ‖A‖ * ‖x‖ ≤ ‖A‖ * ‖y - z‖ := mul_le_mul_of_nonneg_left hn2 A.opNorm_nonneg
-    refine (abs_add_le _ _).trans ?_
-    linarith
-  have h8 : 2 * ‖A‖ * ‖y - z‖ ≤ ε := by
-    rw [lt_div_iff₀ (by positivity)] at h4
-    linarith [norm_nonneg (y - z)]
-  have h9 : t * (A (1, 0) (y - z) + A (0, x) (1, 0)) ≤ ε * (z.1 - y.1) := by
-    have h10 : -(A (1, 0) (y - z) + A (0, x) (1, 0)) ≤ ε :=
-      (neg_le_abs _).trans (h7.trans h8)
-    have h11 := mul_le_mul_of_nonneg_left h10 (neg_nonneg.2 ht0)
-    linarith
-  have h10 : ‖y - z‖ ^ 2 ≤ (z.1 - y.1) + ‖x‖ ^ 2 := by
-    rcases le_total ‖(y - z).1‖ ‖(y - z).2‖ with h | h
-    · have h11 : ‖y - z‖ = ‖x‖ := max_eq_right h
-      rw [h11]
-      linarith
-    · have h11 : ‖y - z‖ = |t| := max_eq_left h
-      have h12 : |t| ^ 2 ≤ |t| := by
-        rw [h11] at h3
-        nlinarith [abs_nonneg t]
-      rw [h11]
-      rw [abs_of_nonpos ht0] at h12 ⊢
-      nlinarith [sq_nonneg ‖x‖]
-  have h11 := (le_abs_self _).trans h2
-  rw [norm_pow, norm_norm] at h11
-  have h12 := h1 ht
-  have h13 : fderiv ℝ φ z ((0, x) : ℝ × 𝔼 d) =
-      ((fderiv ℝ φ z).comp (ContinuousLinearMap.inr ℝ ℝ (𝔼 d))) x := rfl
-  rw [← h13]
-  have h14 := mul_le_mul_of_nonneg_left h10 (half_pos hε).le
-  have h15 : 0 ≤ ε * ‖x‖ ^ 2 := by positivity
-  linarith
+  filter_upwards [isPastJet_of_hasTaylorTwoAt_prod (u := u) (c := 0) h1 (by rw [h0, sub_zero])
+    (by simpa only [sub_zero] using hle) ε hε] with y hy hyz
+  rw [spaceFDeriv_spaceFDeriv_apply hφ]
+  exact hy hyz
 
 /-- An approximation by a polynomial of parabolic degree two, with an error of higher order, gives
 a past jet. -/

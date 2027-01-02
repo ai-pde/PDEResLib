@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.Calculus.Adjoint
 import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.Symbols.AsymptoticSum
-import Mathlib.Geometry.Manifold.PartitionOfUnity
+import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 
 /-!
 # Elliptic symbols
@@ -43,14 +43,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 theorem IsSymbol.isSmoothingSymbol_of_eq_zero {m R : ℝ} {a : E × E → F} (ha : IsSymbol 1 0 m a)
     (h : ∀ z : E × E, R ≤ ‖z.2‖ → a z = 0) : IsSmoothingSymbol a := by
   intro r
-  let ε : ℝ := (max R 1)⁻¹
-  have hR : 0 < max R 1 := zero_lt_one.trans_le (le_max_right _ _)
-  convert ha.sub_highFreqCutoff le_rfl le_rfl (ε := ε) (inv_pos.2 hR) r using 2 with z
+  obtain ⟨ε, hε, h0⟩ := exists_highFreqCutoff_eq_zero (E := E) R
+  convert ha.sub_highFreqCutoff le_rfl le_rfl hε r using 2 with z
   rcases le_or_gt R ‖z.2‖ with hz | hz
   · rw [h z hz, smul_zero, sub_zero]
-  · rw [highFreqCutoff_eq_zero, zero_smul, sub_zero]
-    rw [norm_smul, Real.norm_of_nonneg (inv_pos.2 hR).le, inv_mul_le_iff₀ hR, mul_one]
-    exact hz.le.trans (le_max_left _ _)
+  · rw [h0 _ hz.le, zero_smul, sub_zero]
 
 end Vanishing
 
@@ -116,12 +113,12 @@ private theorem exists_contDiff_leftInverse {c : ℝ} (hc : 0 < c) (M : ℝ) :
   let U : Set (F →L[ℂ] G) := {T | IsUnit (P T)}
   have hU : IsOpen U := Units.isOpen.preimage hP.continuous
   let Ψ : (F →L[ℂ] G) → G →L[ℂ] F := fun T ↦ Ring.inverse (P T) ∘L ContinuousLinearMap.adjoint T
-  have hΨ (T) (hT : T ∈ U) : ContDiffAt ℝ ∞ Ψ T := by
-    obtain ⟨x, hx⟩ := hT
+  have hΨ : ContDiffOn ℝ ∞ Ψ U := by
+    rintro T ⟨x, hx⟩
     have h1 : ContDiffAt ℝ ∞ (Ring.inverse : (F →L[ℂ] F) → F →L[ℂ] F) (P T) :=
       hx ▸ contDiffAt_ringInverse ℝ x
-    exact (compBilin G F F).isBoundedBilinearMap.contDiff.contDiffAt.comp T
-      ((h1.comp T hP.contDiffAt).prodMk hadj.contDiffAt)
+    exact ((compBilin G F F).isBoundedBilinearMap.contDiff.contDiffAt.comp T
+      ((h1.comp T hP.contDiffAt).prodMk hadj.contDiffAt)).contDiffWithinAt
   -- The compact set of the operators in the statement.
   let K : Set (F →L[ℂ] G) := Metric.closedBall 0 M ∩ {T | ∀ u, c * ‖u‖ ≤ ‖T u‖}
   have hK : IsCompact K := by
@@ -131,35 +128,19 @@ private theorem exists_contDiff_leftInverse {c : ℝ} (hc : 0 < c) (M : ℝ) :
       (ContinuousLinearMap.apply ℂ G u).continuous.norm
   have hKU : K ⊆ U := by
     rintro T ⟨-, hT⟩
-    have hinj : Function.Injective (P T) := by
-      refine (injective_iff_map_eq_zero _).2 fun u hu ↦ ?_
-      have h1 : ‖T u‖ ^ 2 = 0 := by
-        have h2 := ContinuousLinearMap.apply_norm_sq_eq_inner_adjoint_left T u
-        rw [h2]
-        change RCLike.re (inner ℂ (P T u) u) = 0
-        rw [hu, inner_zero_left, map_zero]
-      have h3 := hT u
-      rw [pow_eq_zero_iff two_ne_zero |>.1 h1] at h3
-      exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h3 hc) (norm_nonneg u))
+    have hinj : Function.Injective (P T) := (injective_iff_map_eq_zero _).2 fun u hu ↦ by
+      have h1 : ‖T u‖ ^ 2 = RCLike.re (inner ℂ (P T u) u) :=
+        ContinuousLinearMap.apply_norm_sq_eq_inner_adjoint_left T u
+      rw [hu, inner_zero_left, map_zero, sq_eq_zero_iff] at h1
+      exact norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right (h1 ▸ hT u) hc)
     exact ContinuousLinearMap.isUnit_iff_bijective.2
       ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩
-  -- A smooth function that is `1` on `K` and vanishes near the complement of `U`.
-  obtain ⟨V, hV, hKV, hVU, -⟩ := exists_open_between_and_isCompact_closure hK hU hKU
-  obtain ⟨χ, hχ, -, hχV, hχ1⟩ := exists_contDiff_support_eq_eq_one_iff hV hK.isClosed hKV
-  refine ⟨fun T ↦ χ T • Ψ T, contDiff_iff_contDiffAt.2 fun T ↦ ?_, fun T hTM hT ↦ ?_⟩
-  · by_cases hT : T ∈ U
-    · exact hχ.contDiffAt.smul (hΨ T hT)
-    · refine (contDiffAt_const (c := 0)).congr_of_eventuallyEq ?_
-      filter_upwards [isClosed_closure.isOpen_compl.mem_nhds fun h ↦ hT (hVU h)] with T' hT'
-      have h1 : χ T' = 0 := by
-        by_contra h
-        exact hT' (subset_closure (hχV ▸ Function.mem_support.2 h))
-      rw [h1, zero_smul]
-  · have hTK : T ∈ K := ⟨mem_closedBall_zero_iff.2 hTM, hT⟩
-    have h1 : χ T = 1 := (hχ1 T).1 hTK
-    change (χ T • Ψ T) ∘L T = _
-    rw [h1, one_smul]
-    exact Ring.inverse_mul_cancel _ (hKU hTK)
+  -- A smooth function that is `1` on `K` and supported in `U`.
+  obtain ⟨χ, hχ, -, hχU, hχ1, -⟩ := exists_smooth_cutoff hK hU hKU
+  refine ⟨fun T ↦ χ T • Ψ T, contDiff_smul_of_tsupport_subset hχ hU hχU hΨ, fun T hTM hT ↦ ?_⟩
+  have hTK : T ∈ K := ⟨mem_closedBall_zero_iff.2 hTM, hT⟩
+  simp only [hχ1 hTK, Pi.one_apply, one_smul]
+  exact Ring.inverse_mul_cancel _ (hKU hTK)
 
 /-- **The inverse of an elliptic symbol**: for an elliptic symbol `a` of order `m` there is a symbol
 `b` of order `−m` with `b a = 1` for large `ξ`. -/

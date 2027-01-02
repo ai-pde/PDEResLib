@@ -1,4 +1,6 @@
 import PDEResLib.Toolkit.PDE.LinearEvolution.Duality.Projection
+import PDEResLib.Toolkit.PDE.WeakSolutions.TestedWeakForm
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
 
 /-!
 # Uniqueness of weak solutions in a weaker norm
@@ -105,13 +107,7 @@ theorem gelfand_ι : R.gelfand.ι = R.inc :=
 /-- The Gårding form is essentially bounded in time. -/
 theorem exists_norm_gardingForm_le :
     ∃ M, ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖R.gardingForm t‖ ≤ M := by
-  have h := R.memLp_gardingForm.eLpNorm_lt_top
-  rw [eLpNorm_exponent_top R.memLp_gardingForm.aestronglyMeasurable] at h
-  refine ⟨(eLpNormEssSup R.gardingForm (volume.restrict (Ioo 0 T))).toReal, ?_⟩
-  filter_upwards [ae_le_eLpNormEssSup (f := R.gardingForm) (μ := volume.restrict (Ioo 0 T))]
-    with t ht
-  calc ‖R.gardingForm t‖ = (‖R.gardingForm t‖ₑ).toReal := by simp
-    _ ≤ _ := ENNReal.toReal_mono h.ne ht
+  exact ⟨_, ae_le_lpNorm_exponent_top (E := W →L[ℝ] Vm →L[ℝ] ℝ) R.memLp_gardingForm⟩
 
 /-- The **time derivative** of a solution with zero data, in `V₋'`:
 `φ ↦ σ₋(φ, u(t)) − b₋(t; u(t), φ)`. -/
@@ -126,17 +122,9 @@ theorem timeDeriv_apply (u : ℝ → W) (t : ℝ) (φ : Vm) :
 /-- The time derivative of `u ∈ L²(0, T; W)` is in `L²(0, T; V₋')`. -/
 theorem memLp_timeDeriv {u : ℝ → W} (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) :
     MemLp (R.timeDeriv u) 2 (volume.restrict (Ioo 0 T)) := by
-  obtain ⟨M, hM⟩ := R.exists_norm_gardingForm_le
-  have h2 : MemLp (fun t ↦ R.skewForm.flip (u t)) 2 (volume.restrict (Ioo 0 T)) :=
-    R.skewForm.flip.comp_memLp' hu
-  have h3 : MemLp (fun t ↦ R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) := by
-    refine MemLp.of_le_mul (F := W) hu (c := M)
-      (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] Vm →L[ℝ] ℝ) (w : W) ↦ B w)
-        (continuous_fst.clm_apply continuous_snd) R.memLp_gardingForm.aestronglyMeasurable
-        hu.aestronglyMeasurable) ?_
-    filter_upwards [hM] with t ht
-    exact ((R.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
-  exact MemLp.sub (E := StrongDual ℝ Vm) h2 h3
+  have h3 : MemLp (fun t ↦ R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) :=
+    memLp_clm_apply R.memLp_gardingForm hu
+  exact MemLp.sub (E := StrongDual ℝ Vm) (R.skewForm.flip.comp_memLp' hu) h3
 
 /-- The weak form with zero data, tested with `η(t) φ`, in the form
 `−∫₀ᵀ ⟪u, φ⟫_{H₋} η' = η(0) · 0 + ∫₀ᵀ ⟨u', φ⟩ η`. -/
@@ -146,26 +134,14 @@ private theorem integral_deriv_mul_eq {u : ℝ → W} (hu : MemLp u 2 (volume.re
       η t * R.skewForm φ (u t) + η t * R.gardingForm t (u t) φ) = 0) :
     -∫ t in Ioo 0 T, R.gelfand.jι (R.incW (u t)) φ * deriv η t =
       η 0 * 0 + ∫ t in Ioo 0 T, R.timeDeriv u t φ * η t := by
-  have hd : Continuous (deriv η) := (contDiff_one_iff_deriv.1 hη).2
-  have hu' : MemLp (fun t ↦ R.incW (u t)) 2 (volume.restrict (Ioo 0 T)) := R.incW.comp_memLp' hu
   have hq : IntegrableOn (fun t ↦ R.gelfand.jι (R.incW (u t)) φ * deriv η t) (Ioo 0 T) :=
-    IntegrableOn.mul_continuousOn_of_subset
-      (((R.gelfand.jι.comp_memLp' hu').integrable one_le_two).apply_continuousLinearMap φ)
-      hd.continuousOn measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
-  have hw : IntegrableOn (fun t ↦ R.timeDeriv u t φ * η t) (Ioo 0 T) :=
-    IntegrableOn.mul_continuousOn_of_subset
-      (((R.memLp_timeDeriv hu).integrable one_le_two).apply_continuousLinearMap φ)
-      hη.continuous.continuousOn measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
-  have e : ∫ t in Ioo 0 T, (-(deriv η t * ⟪R.inc (R.incW (u t)), R.inc φ⟫) -
-      η t * R.skewForm φ (u t) + η t * R.gardingForm t (u t) φ) =
-      ∫ t in Ioo 0 T, (-(R.gelfand.jι (R.incW (u t)) φ * deriv η t) -
-        R.timeDeriv u t φ * η t) :=
-    integral_congr_ae (Eventually.of_forall fun t ↦ by
+    integrableOn_apply_mul (R.gelfand.jι.comp_memLp' (R.incW.comp_memLp' hu)) φ
+      (contDiff_one_iff_deriv.1 hη).2
+  have hw := integrableOn_apply_mul (R.memLp_timeDeriv hu) φ hη.continuous
+  rw [integral_congr_ae (g := fun t ↦ -(R.gelfand.jι (R.incW (u t)) φ * deriv η t +
+    R.timeDeriv u t φ * η t)) (ae_of_all _ fun t ↦ by
       simp only [GelfandTriple.jι_apply, gelfand_ι, timeDeriv_apply]
-      ring)
-  have hq' : IntegrableOn (fun t ↦ -(R.gelfand.jι (R.incW (u t)) φ * deriv η t)) (Ioo 0 T) :=
-    hq.neg
-  rw [e, integral_sub hq' hw, integral_neg] at h
+      ring), integral_neg, integral_add hq hw] at h
   linarith
 
 variable {D : Set Vm} {u : ℝ → W}
@@ -182,80 +158,25 @@ the Gelfand triple `V₋ ⊂ H₋ ⊂ V₋'`. -/
 theorem memW_of_isZeroDataSolution (hD : Dense (Submodule.span ℝ D : Set Vm))
     (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) (h : R.IsZeroDataSolution D u) :
     R.gelfand.MemW 0 T 2 2 (fun t ↦ R.incW (u t)) (R.timeDeriv u) := by
-  have hu' : MemLp (fun t ↦ R.incW (u t)) 2 (volume.restrict (Ioo 0 T)) := R.incW.comp_memLp' hu
-  have hw := R.memLp_timeDeriv hu
-  have hj : MemLp (fun t ↦ R.gelfand.jι (R.incW (u t))) 2 (volume.restrict (Ioo 0 T)) :=
-    R.gelfand.jι.comp_memLp' hu'
-  have hji : IntegrableOn (fun t ↦ R.gelfand.jι (R.incW (u t))) (Ioo 0 T) :=
-    hj.integrable one_le_two
-  have hwi : IntegrableOn (R.timeDeriv u) (Ioo 0 T) := hw.integrable one_le_two
-  refine ⟨hu', hw, hji.locallyIntegrableOn, hwi.locallyIntegrableOn, fun φ ↦ ?_⟩
-  have hφT : ∀ t, T ≤ t → φ t = 0 := fun t ht ↦
-    image_eq_zero_of_notMem_tsupport fun h ↦ (not_lt.2 ht) (φ.tsupport_subset h).2
-  have hφ0 : φ 0 = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h ↦ (lt_irrefl 0) (φ.tsupport_subset h).1
-  refine ContinuousLinearMap.ext_on hD fun v hv ↦ ?_
-  have hφ1 : ContDiff ℝ 1 φ := φ.contDiff.of_le (by exact_mod_cast le_top)
-  have key := R.integral_deriv_mul_eq hu hφ1 (h v hv φ hφ1 hφT)
-  change (∫ x in Ioo 0 T, fderiv ℝ φ x 1 • R.gelfand.jι (R.incW (u x))) v =
-    (-∫ x in Ioo 0 T, φ x • R.timeDeriv u x) v
-  have hI1 : Integrable (fun x ↦ fderiv ℝ φ x 1 • R.gelfand.jι (R.incW (u x)))
-      (volume.restrict (Ioo 0 T)) :=
-    (integrable_fderiv_testFunction_smul φ 1 hji.locallyIntegrableOn).integrableOn
-  have hI2 : Integrable (fun x ↦ φ x • R.timeDeriv u x) (volume.restrict (Ioo 0 T)) :=
-    (integrable_testFunction_smul φ hwi.locallyIntegrableOn).integrableOn
-  rw [neg_apply, ContinuousLinearMap.integral_apply hI1,
-    ContinuousLinearMap.integral_apply hI2]
-  simp only [smul_apply, smul_eq_mul]
-  rw [mul_zero, zero_add] at key
-  have e1 : ∫ x in Ioo 0 T, fderiv ℝ φ x 1 * R.gelfand.jι (R.incW (u x)) v =
-      ∫ x in Ioo 0 T, R.gelfand.jι (R.incW (u x)) v * deriv φ x :=
-    integral_congr_ae (Eventually.of_forall fun x ↦ by
-      simp only [deriv]; exact mul_comm _ _)
-  have e2 : ∫ x in Ioo 0 T, φ x * R.timeDeriv u x v =
-      ∫ x in Ioo 0 T, R.timeDeriv u x v * φ x :=
-    integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
-  rw [e1, e2]
-  linarith
+  rcases le_or_gt T 0 with hT | hT
+  · have hT' : Ioo 0 T = ∅ := Ioo_eq_empty (not_lt.2 hT)
+    exact ⟨by simp [hT'], by simp [hT'], by simp [LocallyIntegrableOn, hT'],
+      by simp [LocallyIntegrableOn, hT'], fun φ ↦ by simp [hT']⟩
+  exact R.gelfand.memW_of_forall_weak_initial hT hD one_le_two one_le_two (R.incW.comp_memLp' hu)
+    (R.memLp_timeDeriv hu) 0 fun v hv η hη hηT ↦ by
+      have hη1 : ContDiff ℝ 1 η := hη.of_le (by exact_mod_cast le_top)
+      simpa using R.integral_deriv_mul_eq hu hη1 (h v hv η hη1 hηT)
 
 /-- **The initial value**: the continuous representative in `H₋` of a solution with zero data
 vanishes at `t = 0`. -/
 theorem continuousRep_zero_of_isZeroDataSolution (hT : 0 < T)
     (hD : Dense (Submodule.span ℝ D : Set Vm)) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (h : R.IsZeroDataSolution D u) :
-    R.gelfand.continuousRep 0 T (fun t ↦ R.incW (u t)) 0 = 0 := by
-  have hW := R.memW_of_isZeroDataSolution hD hu h
-  have hc := hW.continuousOn_continuousRep hT
-  have hae := hW.continuousRep_ae_eq hT
-  have hu' : MemLp (fun t ↦ R.incW (u t)) 2 (volume.restrict (Ioo 0 T)) := R.incW.comp_memLp' hu
-  set ũ := R.gelfand.continuousRep 0 T (fun t ↦ R.incW (u t))
-  refine R.gelfand.j_injective ?_
-  rw [map_zero]
-  refine ContinuousLinearMap.ext_on hD fun v hv ↦ ?_
-  rw [GelfandTriple.j_apply, zero_apply, gelfand_ι]
-  have hwi : IntegrableOn (fun t ↦ R.timeDeriv u t v) (Ioo 0 T) :=
-    ((R.memLp_timeDeriv hu).integrable one_le_two).apply_continuousLinearMap v
-  have hqi : IntegrableOn (fun t ↦ R.gelfand.jι (R.incW (u t)) v) (Ioo 0 T) :=
-    ((R.gelfand.jι.comp_memLp' hu').integrable one_le_two).apply_continuousLinearMap v
-  let q (t : ℝ) := ⟪ũ t, R.inc v⟫
-  let w (t : ℝ) := 0 + ∫ s in 0..t, R.timeDeriv u s v
-  have hprim : ∀ᵐ t ∂volume.restrict (Ioo 0 T), R.gelfand.jι (R.incW (u t)) v = w t :=
-    ae_eq_add_integral_of_forall_integral_mul_deriv_eq hqi.locallyIntegrableOn hwi
-      fun η hη hηT ↦ R.integral_deriv_mul_eq hu (hη.of_le (by exact_mod_cast le_top))
-        (h v hv η (hη.of_le (by exact_mod_cast le_top)) hηT)
-  have hc₂ : ContinuousOn (fun t ↦ 0 + ∫ s in 0..t, R.timeDeriv u s v) (Icc 0 T) := by
-    have := intervalIntegral.continuousOn_primitive_interval (μ := volume)
-      (a := 0) (b := T) (f := fun t ↦ R.timeDeriv u t v)
-      (by rw [uIcc_of_le hT.le, IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hwi)
-    rw [uIcc_of_le hT.le] at this
-    exact continuousOn_const.add this
-  have hqc : ContinuousOn q (Icc 0 T) := hc.inner continuousOn_const
-  have hqw : q =ᵐ[volume.restrict (Ioo 0 T)] w := by
-    filter_upwards [hae, hprim] with t h1 h2
-    change ⟪ũ t, R.inc v⟫ = w t
-    rw [show ũ t = R.inc (R.incW (u t)) from h1, ← h2, GelfandTriple.jι_apply, gelfand_ι]
-  have heq : EqOn q w (Icc 0 T) := eqOn_Icc_of_ae_eq hT.ne hqc hc₂ hqw
-  exact (heq ⟨le_rfl, hT.le⟩).trans (by simp [w])
+    R.gelfand.continuousRep 0 T (fun t ↦ R.incW (u t)) 0 = 0 :=
+  (R.memW_of_isZeroDataSolution hD hu h).continuousRep_left_eq_of_forall_weak_initial hT hD 0
+    fun v hv η hη hηT ↦ by
+      have hη1 : ContDiff ℝ 1 η := hη.of_le (by exact_mod_cast le_top)
+      simpa using R.integral_deriv_mul_eq hu hη1 (h v hv η hη1 hηT)
 
 /-- **Uniqueness in the weaker triple.** Let `D ⊆ V₋` have dense span and let `u ∈ L²(0, T; W)`
 satisfy, for every `φ ∈ D` and every `η ∈ C¹` vanishing on `[T, ∞)`,
@@ -267,54 +188,32 @@ theorem ae_eq_zero_of_isZeroDataSolution (hD : Dense (Submodule.span ℝ D : Set
     (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) (h : R.IsZeroDataSolution D u) :
     u =ᵐ[volume.restrict (Ioo 0 T)] 0 := by
   rcases le_or_gt T 0 with hT | hT
-  · rw [Ioo_eq_empty (not_lt.2 hT), Measure.restrict_empty]
-    rw [Filter.EventuallyEq, ae_zero]
-    exact Filter.eventually_bot
+  · simp [Ioo_eq_empty (not_lt.2 hT), Filter.EventuallyEq]
   have hW := R.memW_of_isZeroDataSolution hD hu h
-  have h0 := R.continuousRep_zero_of_isZeroDataSolution hT hD hu h
-  have hcont := hW.continuousOn_continuousRep hT
   have hae := hW.continuousRep_ae_eq hT
-  set ũ := R.gelfand.continuousRep 0 T (fun t ↦ R.incW (u t))
-  set β : ℝ → ℝ := fun s ↦ 2 * (R.gardingCoeff s + R.skewConst)
-  have hβi : IntervalIntegrable β volume 0 T :=
-    ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le).2 R.integrableOn_gardingCoeff).add
-      intervalIntegrable_const |>.const_mul 2
-  have hβ0 : ∀ᵐ s ∂volume.restrict (Icc 0 T), 0 ≤ β s := by
-    rw [← restrict_Ioo_eq_restrict_Icc]
-    filter_upwards [R.gardingCoeff_nonneg] with s hs
-    have := R.skewConst_nonneg
-    simp only [β]; positivity
-  -- the pointwise energy inequality `2 ⟨u', u⟩ ≤ β ‖u‖²_{H₋}`
-  have hpt : ∀ᵐ s ∂volume.restrict (Icc 0 T),
-      2 * R.timeDeriv u s (R.incW (u s)) ≤ β s * ‖ũ s‖ ^ 2 := by
-    rw [← restrict_Ioo_eq_restrict_Icc]
-    filter_upwards [R.garding, hae] with s hg hs
-    have h1 := hg (u s)
-    have h2 := (abs_le.1 (R.abs_skewForm_self_le (u s))).2
-    have h3 : 0 ≤ R.gardingConst * ‖R.incW (u s)‖ ^ 2 :=
-      mul_nonneg R.gardingConst_nonneg (sq_nonneg _)
-    rw [timeDeriv_apply, hs, gelfand_ι]
-    simp only [β]
-    nlinarith
-  have hEc : ContinuousOn (fun s ↦ ‖ũ s‖ ^ 2) (Icc 0 T) := hcont.norm.pow 2
-  have hβφ : IntervalIntegrable (fun s ↦ β s * ‖ũ s‖ ^ 2) volume 0 T :=
-    hβi.mul_continuousOn (by rwa [uIcc_of_le hT.le])
-  -- the energy inequality on `[0, τ]`
-  have hE : ∀ τ ∈ Icc 0 T, ‖ũ τ‖ ^ 2 ≤ ∫ s in 0..τ, β s * ‖ũ s‖ ^ 2 := by
-    intro τ hτ
-    have e := hW.norm_continuousRep_sq_eq hT ⟨le_rfl, hT.le⟩ hτ
-    change ‖ũ τ‖ ^ 2 = ‖ũ 0‖ ^ 2 + _ at e
-    rw [h0, norm_zero, zero_pow two_ne_zero, zero_add, ← intervalIntegral.integral_const_mul]
-      at e
-    rw [e]
-    refine intervalIntegral.integral_mono_ae_restrict hτ.1
-      ((hW.intervalIntegrable_apply ⟨le_rfl, hT.le⟩ hτ).const_mul 2)
-      (hβφ.mono_set (uIcc_subset_uIcc_left (by rw [uIcc_of_le hT.le]; exact hτ))) ?_
-    exact ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl hτ.2) hpt
-  -- Grönwall
-  have hz : ∀ t ∈ Icc 0 T, ũ t = 0 := fun t ht ↦ by
-    have := nonpos_of_le_integral_mul hβi hβ0 hβφ hE ht
-    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm this (sq_nonneg _)))
+  have hC := R.skewConst_nonneg
+  have hEc : ContinuousOn (fun s ↦ ‖R.gelfand.continuousRep 0 T (fun t ↦ R.incW (u t)) s‖ ^ 2)
+    (Icc 0 T) := (hW.continuousOn_continuousRep hT).norm.pow 2
+  -- Grönwall's inequality, from `2 ⟨u', u⟩ ≤ β ‖u‖²_{H₋}`
+  have hz : ∀ t ∈ Icc 0 T, R.gelfand.continuousRep 0 T (fun t ↦ R.incW (u t)) t = 0 := by
+    intro t ht
+    have key := add_integral_le_mul_exp_of_ae_add_le (D := 0) (S := 0)
+      (β := fun s ↦ 2 * (R.gardingCoeff s + R.skewConst)) le_rfl hEc
+      ((hW.intervalIntegrable_apply ⟨le_rfl, hT.le⟩ ⟨hT.le, le_rfl⟩).const_mul 2)
+      intervalIntegrable_const intervalIntegrable_const
+      ((((intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le).2 R.integrableOn_gardingCoeff).add
+        intervalIntegrable_const).const_mul 2) (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
+      (R.gardingCoeff_nonneg.mono fun s hs ↦ by positivity)
+      (fun s hs ↦ by
+        rw [← hW.norm_continuousRep_sq_sub_eq hT ⟨le_rfl, hT.le⟩ hs,
+          R.continuousRep_zero_of_isZeroDataSolution hT hD hu h]
+        simp)
+      (by
+        filter_upwards [R.garding, hae] with s hg hs
+        have h3 := mul_nonneg R.gardingConst_nonneg (sq_nonneg ‖R.incW (u s)‖)
+        simp only [timeDeriv_apply, hs, gelfand_ι, Pi.zero_apply]
+        linarith [hg (u s), (abs_le.1 (R.abs_skewForm_self_le (u s))).2]) ht
+    simpa using key
   filter_upwards [hae, ae_restrict_mem measurableSet_Ioo] with t h1 ht
   rw [hz t (Ioo_subset_Icc_self ht), gelfand_ι, eq_comm, ← map_zero R.inc, ← map_zero R.incW]
     at h1
@@ -326,10 +225,7 @@ end WeakerTriple
 private theorem integrable_apply_of_memLp_of_memLp {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure ℝ} {g : ℝ → StrongDual ℝ E} (hg : MemLp g 2 μ) {u : ℝ → E}
     (hu : MemLp u 2 μ) : Integrable (fun t ↦ g t (u t)) μ :=
-  (hg.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ E)).aestronglyMeasurable_comp₂ hg.aestronglyMeasurable
-    hu.aestronglyMeasurable)
-    (Eventually.of_forall fun t ↦ (g t).le_opNorm (u t))
+  (integrable_bilin_of_memLp (ContinuousLinearMap.id ℝ (StrongDual ℝ E)) hg hu).1
 
 /-- `∫ f₁ = ∫ f₂` gives `∫ (f₁ − f₂) = 0` for integrable `f₁`, `f₂`. -/
 private theorem integral_sub_eq_zero {μ : Measure ℝ} {f₁ f₂ : ℝ → ℝ} (h₁ : Integrable f₁ μ)
@@ -363,11 +259,10 @@ theorem ae_eq_of_isWeakSolution (R : WeakerTriple W Vm Hm P.T) {D : Set Vm}
     obtain ⟨ψ, hi, hs, hb⟩ := hrep φ hφ
     have hh : (fun t ↦ η t • ψ) ∈ backwardTests V P.T :=
       ⟨hη.smul contDiff_const, fun t ht ↦ by simp [hηT t ht]⟩
-    have hA := P.memLp_adjointDual hh
     have hI : ∀ {u : ℝ → W}, MemLp u 2 P.μ → Integrable (fun t ↦
         -⟪P.incWH (u t), P.ι (deriv (fun t ↦ η t • ψ) t)⟫ -
           P.skewForm (η t • ψ) (P.incWH (u t)) + P.gardingForm t (u t) (η t • ψ)) P.μ :=
-      fun hu ↦ (integrable_apply_of_memLp_of_memLp hA hu).congr
+      fun hu ↦ (integrable_apply_of_memLp_of_memLp (P.memLp_adjointDual hh) hu).congr
         (Eventually.of_forall fun t ↦ P.adjointDual_apply _ t _)
     have e := integral_sub_eq_zero (hI hu₁) (hI hu₂) ((h₁ _ hh).trans (h₂ _ hh).symm)
     refine Eq.trans (integral_congr_ae ?_) e

@@ -52,7 +52,7 @@ omit [CompleteSpace F] in
 theorem integrable_schwartz_smul_of_memLp {p : ℝ≥0∞} [Fact (1 ≤ p)] {g : E → F}
     (hg : MemLp g p volume) (φ : 𝓢(E, ℂ)) : Integrable (fun ξ ↦ φ ξ • g ξ) := by
   have := ENNReal.HolderConjugate.inv_one_sub_inv' (Fact.out : 1 ≤ p)
-  have : MemLp (fun ξ ↦ φ ξ • g ξ) 1 volume := 
+  have : MemLp (fun ξ ↦ φ ξ • g ξ) 1 volume :=
     (φ.memLp (1 - p⁻¹)⁻¹ (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top))
       volume).smul hg
   exact memLp_one_iff_integrable.1 this
@@ -77,14 +77,9 @@ theorem exists_fourier_eq_integral_of_memLp_add {p q : ℝ≥0∞} [Fact (1 ≤ 
       Integrable (fun ξ ↦ φ ξ • (g₁ + g₂) ξ) ∧ 𝓕 u φ = ∫ ξ, φ ξ • (g₁ + g₂) ξ := by
   obtain ⟨u₁, hu₁⟩ := exists_fourier_eq_integral_of_memLp h₁
   obtain ⟨u₂, hu₂⟩ := exists_fourier_eq_integral_of_memLp h₂
-  have hi₁ := integrable_schwartz_smul_of_memLp h₁
-  have hi₂ := integrable_schwartz_smul_of_memLp h₂
-  refine ⟨u₁ + u₂, (h₁.locallyIntegrable Fact.out).add (h₂.locallyIntegrable Fact.out),
-    fun φ ↦ ⟨((hi₁ φ).add (hi₂ φ)).congr (Eventually.of_forall fun ξ ↦ by
-      simp only [Pi.add_apply, smul_add]), ?_⟩⟩
-  rw [FourierAdd.fourier_add, add_apply, hu₁, hu₂,
-    ← integral_add (hi₁ φ) (hi₂ φ)]
-  simp only [Pi.add_apply, smul_add]
+  exact ⟨u₁ + u₂, fourier_rep_add
+    (h₁.locallyIntegrable Fact.out) (fun φ ↦ ⟨integrable_schwartz_smul_of_memLp h₁ φ, hu₁ φ⟩)
+    (h₂.locallyIntegrable Fact.out) fun φ ↦ ⟨integrable_schwartz_smul_of_memLp h₂ φ, hu₂ φ⟩⟩
 
 /-! ### Distributions differing by a polynomial -/
 
@@ -94,13 +89,11 @@ on `E ∖ {0}` is zero (`E ≠ 0`). -/
 theorem eq_zero_of_fourier_rep_ae_eq_zero [Nontrivial E] {u : 𝓢'(E, F)} {g : E → F}
     (H : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • g ξ)
     (hae : ∀ᵐ ξ ∂(volume : Measure E), ξ ≠ 0 → g ξ = 0) : u = 0 := by
-  have h0 : ∀ᵐ ξ ∂(volume : Measure E), ξ ≠ 0 := by
-    simp [ae_iff, measure_singleton]
   have hF : 𝓕 u = 0 := by
     ext φ
     rw [H φ]
     refine (integral_eq_zero_of_ae ?_).trans (by simp)
-    filter_upwards [hae, h0] with ξ hξ hξ0
+    filter_upwards [hae, Measure.ae_ne volume 0] with ξ hξ hξ0
     simp [hξ hξ0]
   calc u = 𝓕⁻ (𝓕 u) := (fourierInv_fourier_eq u).symm
     _ = 0 := by rw [hF]; exact map_zero (fourierInvCLM ℂ 𝓢'(E, F))
@@ -140,8 +133,7 @@ theorem eq_of_isVanishingOn_fourier_sub [Nontrivial E] {s t : ℝ} {u v : 𝓢'(
         have hρD : ContDiff ℝ (⊤ : ℕ∞) (fun x ↦ (ρ x : ℂ)) := Complex.ofRealCLM.contDiff.comp hρ
         have hsupp : tsupport (fun x ↦ (ρ x : ℂ)) ⊆ ({0}ᶜ : Set E) :=
           (tsupport_comp_subset Complex.ofReal_zero ρ).trans hρs
-        have := (Hsub (hρC.toSchwartzMap hρD)).symm.trans (h _ hsupp)
-        simpa [Complex.coe_smul] using this
+        simpa using (Hsub (hρC.toSchwartzMap hρD)).symm.trans (h _ hsupp)
   exact sub_eq_zero.1 (eq_zero_of_fourier_rep_ae_eq_zero Hsub (hae.mono fun ξ h hξ ↦ h hξ))
 
 section Euclidean
@@ -166,7 +158,6 @@ theorem homogeneousSobolevENorm_add_polyDist_eq_top {s t : ℝ}
     homogeneousSobolevENorm t (u + polyDist P) = ⊤ := by
   by_contra h
   have := eq_of_sub_eq_polyDist hu h (-P) (by
-    rw [sub_add_cancel_left]
     ext φ
     simp [polyDist_apply, polyFun, integral_neg])
   exact hP (by simpa using this)

@@ -50,14 +50,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### Small bridges -/
 
-/-- For `t ∈ [a, b)`, the interval `[a, b]` is a neighbourhood of `t` within `(t, ∞)`. -/
-theorem Icc_mem_nhdsWithin_Ioi_of_mem_Ico {a b t : ℝ} (ht : t ∈ Ico a b) : Icc a b ∈ 𝓝[>] t :=
-  Icc_mem_nhdsGT_of_mem ht
-
 /-- A derivative within `[a, b]` at `t ∈ [a, b)` is a right derivative at `t`. -/
 theorem hasDerivWithinAt_Ioi_of_Icc {α : ℝ → E} {α' : E} {a b t : ℝ} (ht : t ∈ Ico a b)
     (h : HasDerivWithinAt α α' (Icc a b) t) : HasDerivWithinAt α α' (Ioi t) t :=
-  h.mono_of_mem_nhdsWithin (Icc_mem_nhdsWithin_Ioi_of_mem_Ico ht)
+  h.mono_of_mem_nhdsWithin (Icc_mem_nhdsGT_of_mem ht)
 
 /-- A `C¹` function on `[a, ∞)` is differentiable at every `t > a`, with derivative `deriv v t`
 (so `deriv v t` is the genuine derivative, not a junk value). -/
@@ -89,8 +85,7 @@ theorem norm_unweight_sub_le (w₁ w₂ : C(Icc 0 T, E)) {s : ℝ} (hs : s ∈ I
   rw [unweight_of_mem hT κ w₁ hs, unweight_of_mem hT κ w₂ hs, ← smul_sub, norm_smul,
     Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
-  have := (w₁ - w₂).norm_coe_le_norm ⟨s, hs⟩
-  simpa using this
+  simpa using (w₁ - w₂).norm_coe_le_norm ⟨s, hs⟩
 
 variable [CompleteSpace E] {f : E → E}
 
@@ -102,8 +97,7 @@ noncomputable def picardMap (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
     have hc : Continuous fun τ : ℝ ↦
         Real.exp (-(κ * τ)) • (x₀ + ∫ s in (0 : ℝ)..τ, f (unweight hT κ w s)) := by
       refine (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).smul
-        (continuous_const.add ?_)
-      refine continuous_iff_continuousAt.mpr fun τ ↦ ?_
+        (continuous_const.add (continuous_iff_continuousAt.mpr fun τ ↦ ?_))
       exact ((hf.comp (continuous_unweight hT κ w)).integral_hasStrictDerivAt 0
         τ).hasDerivAt.continuousAt
     exact hc.comp continuous_subtypeVal⟩
@@ -127,47 +121,26 @@ theorem norm_picardMap_sub_apply_le {K : ℝ≥0} (hf : LipschitzWith K f) (hκ 
     ‖picardMap hT κ hf.continuous x₀ w₁ t - picardMap hT κ hf.continuous x₀ w₂ t‖ ≤
       (K / κ) * ‖w₁ - w₂‖ := by
   rcases t with ⟨t, ht⟩
+  have hi (w : C(Icc 0 T, E)) : IntervalIntegrable (fun s ↦ f (unweight hT κ w s)) volume 0 t :=
+    (hf.continuous.comp (continuous_unweight hT κ w)).intervalIntegrable 0 t
   simp only [picardMap_apply]
-  set g₁ : ℝ → E := fun s ↦ f (unweight hT κ w₁ s) with hg₁
-  set g₂ : ℝ → E := fun s ↦ f (unweight hT κ w₂ s) with hg₂
-  have hi₁ : IntervalIntegrable g₁ volume 0 t :=
-    (hf.continuous.comp (continuous_unweight hT κ w₁)).intervalIntegrable 0 t
-  have hi₂ : IntervalIntegrable g₂ volume 0 t :=
-    (hf.continuous.comp (continuous_unweight hT κ w₂)).intervalIntegrable 0 t
-  rw [← smul_sub, add_sub_add_left_eq_sub, ← integral_sub hi₁ hi₂, norm_smul, Real.norm_eq_abs,
-    abs_of_pos (Real.exp_pos _)]
-  have hbound : ∀ s ∈ Icc (0 : ℝ) t, ‖g₁ s - g₂ s‖ ≤ (K * ‖w₁ - w₂‖) * Real.exp (κ * s) := by
-    intro s hs
-    have hs' : s ∈ Icc 0 T := ⟨hs.1, hs.2.trans ht.2⟩
-    calc ‖g₁ s - g₂ s‖ ≤ K * ‖unweight hT κ w₁ s - unweight hT κ w₂ s‖ := by
-          have := hf.dist_le_mul (unweight hT κ w₁ s) (unweight hT κ w₂ s)
-          rwa [dist_eq_norm, dist_eq_norm] at this
-      _ ≤ K * (Real.exp (κ * s) * ‖w₁ - w₂‖) :=
-          mul_le_mul_of_nonneg_left (norm_unweight_sub_le hT κ w₁ w₂ hs') K.coe_nonneg
-      _ = (K * ‖w₁ - w₂‖) * Real.exp (κ * s) := by ring
-  have h1 : ‖∫ s in (0 : ℝ)..t, g₁ s - g₂ s‖ ≤
-      ∫ s in (0 : ℝ)..t, (K * ‖w₁ - w₂‖) * Real.exp (κ * s) := by
-    refine (intervalIntegral.norm_integral_le_integral_norm ht.1).trans ?_
-    refine integral_mono_on ht.1 (hi₁.sub hi₂).norm ?_ hbound
-    exact (continuous_const.mul
-      (Real.continuous_exp.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _
-  have h2 : ∫ s in (0 : ℝ)..t, (K * ‖w₁ - w₂‖) * Real.exp (κ * s) =
-      (K * ‖w₁ - w₂‖) * ((Real.exp (κ * t) - 1) / κ) := by
-    rw [intervalIntegral.integral_const_mul, integral_exp_mul_left hκ.ne']
-  have hprod : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  have hκ' : κ ≠ 0 := hκ.ne'
-  calc Real.exp (-(κ * t)) * ‖∫ s in (0 : ℝ)..t, g₁ s - g₂ s‖
-      ≤ Real.exp (-(κ * t)) * ((K * ‖w₁ - w₂‖) * ((Real.exp (κ * t) - 1) / κ)) :=
-        mul_le_mul_of_nonneg_left (h1.trans h2.le) (Real.exp_pos _).le
-    _ = (K / κ) * ‖w₁ - w₂‖ * (Real.exp (-(κ * t)) * Real.exp (κ * t) - Real.exp (-(κ * t))) := by
+  rw [← smul_sub, add_sub_add_left_eq_sub, ← integral_sub (hi w₁) (hi w₂), norm_smul,
+    Real.norm_of_nonneg (Real.exp_pos _).le]
+  have hint : ‖∫ s in (0 : ℝ)..t, f (unweight hT κ w₁ s) - f (unweight hT κ w₂ s)‖ ≤
+      ∫ s in (0 : ℝ)..t, K * ‖w₁ - w₂‖ * Real.exp (κ * s) :=
+    norm_integral_le_of_norm_le ht.1 (.of_forall fun s hs ↦ by
+      refine (hf.norm_sub_le _ _).trans ?_
+      rw [mul_assoc, mul_comm ‖w₁ - w₂‖]
+      gcongr
+      exact norm_unweight_sub_le hT κ w₁ w₂ ⟨hs.1.le, hs.2.trans ht.2⟩)
+      ((by fun_prop : Continuous _).intervalIntegrable _ _)
+  rw [intervalIntegral.integral_const_mul, integral_exp_mul_left hκ.ne'] at hint
+  calc _ ≤ Real.exp (-(κ * t)) * (K * ‖w₁ - w₂‖ * ((Real.exp (κ * t) - 1) / κ)) := by gcongr
+    _ = K / κ * ‖w₁ - w₂‖ * (1 - Real.exp (-(κ * t))) := by
+        rw [Real.exp_neg]
         field_simp
-    _ = (K / κ) * ‖w₁ - w₂‖ * (1 - Real.exp (-(κ * t))) := by rw [hprod]
-    _ ≤ (K / κ) * ‖w₁ - w₂‖ * 1 := by
-        refine mul_le_mul_of_nonneg_left ?_ ?_
-        · linarith [Real.exp_pos (-(κ * t))]
-        · exact mul_nonneg (div_nonneg K.coe_nonneg hκ.le) (norm_nonneg _)
-    _ = (K / κ) * ‖w₁ - w₂‖ := mul_one _
+    _ ≤ K / κ * ‖w₁ - w₂‖ := mul_le_of_le_one_right (by positivity)
+        (sub_le_self _ (Real.exp_pos _).le)
 
 /-- **The weighted Picard map is a contraction** with constant `K / κ < 1` as soon as `κ > K`. -/
 theorem contractingWith_picardMap {K : ℝ≥0} (hf : LipschitzWith K f) (hκ : (K : ℝ) < κ)
@@ -181,9 +154,15 @@ theorem contractingWith_picardMap {K : ℝ≥0} (hf : LipschitzWith K f) (hκ : 
   · rw [dist_eq_norm, dist_eq_norm]
     change ‖_‖ ≤ (K / κ) * ‖w₁ - w₂‖
     rw [ContinuousMap.norm_le _ (mul_nonneg (div_nonneg K.coe_nonneg hκ0.le) (norm_nonneg _))]
-    intro t
-    rw [sub_apply]
-    exact norm_picardMap_sub_apply_le hT κ hf hκ0 x₀ w₁ w₂ t
+    exact fun t ↦ norm_picardMap_sub_apply_le hT κ hf hκ0 x₀ w₁ w₂ t
+
+/-- A fixed point of the weighted Picard map is a weighted solution of the integral equation. -/
+private theorem isFixedPt_picardMap_iff (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
+    IsFixedPt (picardMap hT κ hf x₀) w ↔
+      ∀ t ∈ Icc 0 T, unweight hT κ w t = x₀ + ∫ s in (0 : ℝ)..t, f (unweight hT κ w s) := by
+  rw [IsFixedPt, ContinuousMap.ext_iff, Subtype.forall]
+  exact forall₂_congr fun t ht ↦ by rw [picardMap_apply, Real.exp_neg,
+    inv_smul_eq_iff₀ (Real.exp_ne_zero _), unweight_of_mem hT κ w ht, eq_comm]
 
 /-- **Existence and uniqueness on `[0, T]` by the Bielecki weighted norm.**  For a globally
 `K`-Lipschitz field `f`, `T ≥ 0` and `x₀ ∈ E`, the problem `x' = f x`, `x 0 = x₀` has a
@@ -195,66 +174,33 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
       ∀ β : ℝ → E, ContinuousOn β (Icc 0 T) →
         (∀ t ∈ Ioo 0 T, HasDerivWithinAt β (f (β t)) (Ioi t) t) → β 0 = x₀ →
         EqOn β α (Icc 0 T) := by
-  set κ : ℝ := (K : ℝ) + 1 with hκdef
-  have hκ : (K : ℝ) < κ := lt_add_one _
-  have : Nonempty C(Icc 0 T, E) := ⟨ContinuousMap.const _ 0⟩
-  set Ψ := picardMap hT κ hf.continuous x₀ with hΨdef
-  have hΨ := contractingWith_picardMap hT κ hf hκ x₀
-  set w := ContractingWith.fixedPoint Ψ hΨ with hwdef
-  have hw : Ψ w = w := hΨ.fixedPoint_isFixedPt
-  set α := unweight hT κ w with hαdef
-  -- the fixed point solves the integral equation
-  have hα_eq : ∀ t ∈ Icc (0 : ℝ) T, α t = x₀ + ∫ s in (0 : ℝ)..t, f (α s) := by
-    intro t ht
-    have h1 : α t = Real.exp (κ * t) • w ⟨t, ht⟩ := unweight_of_mem hT κ w ht
-    have h2 : w ⟨t, ht⟩ = Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..t, f (α s)) := by
-      conv_lhs => rw [← hw]
-      rfl
-    rw [h1, h2, smul_smul, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_smul]
-  have hα0 : α 0 = x₀ := by rw [hα_eq 0 (left_mem_Icc.2 hT), integral_same, add_zero]
-  have hcont : Continuous fun s ↦ f (α s) := hf.continuous.comp (continuous_unweight hT κ w)
-  -- fundamental theorem of calculus: the fixed point solves the ODE
-  have hderiv : ∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt α (f (α t)) (Icc 0 T) t := by
-    intro t ht
-    have hG : HasDerivAt (fun τ ↦ x₀ + ∫ s in (0 : ℝ)..τ, f (α s)) (f (α t)) t :=
-      (hcont.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add x₀
-    exact hG.hasDerivWithinAt.congr (fun s hs ↦ hα_eq s hs) (hα_eq t ht)
-  refine ⟨α, hα0, hderiv, fun β hβc hβd hβ0 ↦ ?_⟩
-  -- every solution satisfies the integral equation …
-  have hβ_eq : ∀ t ∈ Icc (0 : ℝ) T, β t = x₀ + ∫ s in (0 : ℝ)..t, f (β s) := by
-    intro t ht
-    have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
-    have hint : IntervalIntegrable (fun s ↦ f (β s)) volume 0 t := by
-      apply ContinuousOn.intervalIntegrable
-      rw [uIcc_of_le ht.1]
-      exact hf.continuous.comp_continuousOn (hβc.mono hsub)
-    have := integral_eq_sub_of_hasDeriv_right_of_le ht.1 (hβc.mono hsub)
-      (fun s hs ↦ hβd s ⟨hs.1, hs.2.trans_le ht.2⟩) hint
-    rw [this, hβ0]
-    abel
-  -- … hence its weighted version is a fixed point of `Ψ`, so it is `w`
-  have hβc' : Continuous fun t : Icc 0 T ↦ β t :=
-    hβc.comp_continuous continuous_subtypeVal fun t ↦ t.property
-  set wβ : C(Icc 0 T, E) := ⟨fun t ↦ Real.exp (-(κ * t)) • β t,
-    (Real.continuous_exp.comp (continuous_const.mul continuous_subtypeVal).neg).smul hβc'⟩
-    with hwβ
-  have hunw : ∀ s ∈ Icc (0 : ℝ) T, unweight hT κ wβ s = β s := by
-    intro s hs
-    rw [unweight_of_mem hT κ wβ hs]
-    change Real.exp (κ * s) • (Real.exp (-(κ * s)) • β s) = β s
-    rw [smul_smul, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_smul]
-  have hfix : Ψ wβ = wβ := by
-    ext ⟨t, ht⟩
-    change Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..t, f (unweight hT κ wβ s)) =
-      Real.exp (-(κ * t)) • β t
-    rw [hβ_eq t ht]
-    congr 2
-    refine integral_congr fun s hs ↦ ?_
-    rw [uIcc_of_le ht.1] at hs
-    simp only [hunw s ⟨hs.1, hs.2.trans ht.2⟩]
-  have hwβw : wβ = w := hΨ.fixedPoint_unique hfix
-  intro t ht
-  rw [← hunw t ht, hwβw]
+  set κ : ℝ := (K : ℝ) + 1
+  have hΨ := contractingWith_picardMap hT κ hf (lt_add_one _) x₀
+  set w := ContractingWith.fixedPoint _ hΨ
+  have hw := (isFixedPt_picardMap_iff hT κ hf.continuous x₀ w).1 hΨ.fixedPoint_isFixedPt
+  have hcont : Continuous fun s ↦ f (unweight hT κ w s) :=
+    hf.continuous.comp (continuous_unweight hT κ w)
+  refine ⟨unweight hT κ w, by rw [hw 0 (left_mem_Icc.2 hT), integral_same, add_zero],
+    fun t ht ↦ ((hcont.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add
+      x₀).hasDerivWithinAt.congr hw (hw t ht), fun β hβc hβd hβ0 t ht ↦ ?_⟩
+  -- the weighted version of any solution is a fixed point of the Picard map, so it is `w`
+  let v : C(Icc 0 T, E) := ⟨fun t ↦ Real.exp (-(κ * t)) • β t,
+    (by fun_prop : Continuous fun t : Icc 0 T ↦ Real.exp (-(κ * t))).smul
+      (hβc.comp_continuous continuous_subtypeVal fun t ↦ t.property)⟩
+  have hv : EqOn (unweight hT κ v) β (Icc 0 T) := fun s hs ↦ by
+    rw [unweight_of_mem hT κ v hs]
+    simp [v, smul_smul, ← Real.exp_add]
+  rw [← hv ht, hΨ.fixedPoint_unique ((isFixedPt_picardMap_iff hT κ hf.continuous x₀ v).2
+    fun r hr ↦ ?_)]
+  have hsub : Icc 0 r ⊆ Icc 0 T := Icc_subset_Icc_right hr.2
+  have hc := hβc.mono hsub
+  rw [hv hr, integral_congr (g := fun s ↦ f (β s)) fun s hs ↦ by
+    rw [uIcc_of_le hr.1] at hs
+    simp only [hv (hsub hs)], integral_eq_sub_of_hasDeriv_right_of_le hr.1 hc
+      (fun s hs ↦ hβd s ⟨hs.1, hs.2.trans_le hr.2⟩)
+      (ContinuousOn.intervalIntegrable (by
+        rw [uIcc_of_le hr.1]
+        exact hf.continuous.comp_continuousOn hc)), hβ0, add_sub_cancel]
 
 end Bielecki
 
@@ -272,31 +218,13 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_forall_Icc {f : E → E} {a : ℝ}
         EqOn β α (Icc a T)) :
     ∃ α : ℝ → E, α a = x₀ ∧ ∀ t ∈ Ici a, HasDerivWithinAt α (f (α t)) (Ici a) t := by
   choose! α hα0 hα huniq using h
-  -- compatibility: the solution on `[a, T₂]` restricts to the one on `[a, T₁]`
-  have hcompat : ∀ T₁ T₂, a ≤ T₁ → T₁ ≤ T₂ → EqOn (α T₁) (α T₂) (Icc a T₁) := by
-    intro T₁ T₂ h1 h12
-    have h2 : a ≤ T₂ := h1.trans h12
-    have hsub : Icc a T₁ ⊆ Icc a T₂ := Icc_subset_Icc_right h12
-    refine (huniq T₁ h1 (α T₂) ?_ ?_ (hα0 T₂ h2)).symm
-    · exact fun t ht ↦ ((hα T₂ h2 t (hsub ht)).continuousWithinAt).mono hsub
-    · intro t ht
-      exact hasDerivWithinAt_Ioi_of_Icc ⟨ht.1.le, ht.2.trans_le h12⟩
-        (hα T₂ h2 t (hsub (Ioo_subset_Icc_self ht)))
-  refine ⟨fun t ↦ α (t + 1) t, hα0 (a + 1) (by linarith), fun t ht ↦ ?_⟩
-  have ht' : a ≤ t := ht
-  have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici a) t :=
-    (hα (t + 2) (by linarith) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
-  have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici a] t] α (t + 2) := by
-    filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
-      self_mem_nhdsWithin] with s hs1 hs2
-    exact hcompat (s + 1) (t + 2) (by linarith [mem_Ici.1 hs2]) (by linarith [mem_Iio.1 hs1])
-      ⟨hs2, by linarith⟩
-  have hteq : α (t + 1) t = α (t + 2) t :=
-    hcompat (t + 1) (t + 2) (by linarith) (by linarith) ⟨ht', by linarith⟩
-  change HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici a) t
-  rw [hteq]
-  exact h1.congr_of_eventuallyEq hev hteq
+  refine exists_forall_hasDerivWithinAt_Ici_of_eqOn hα0 hα fun T₁ T₂ h1 h12 ↦ ?_
+  have h2 := h1.trans h12
+  have hsub : Icc a T₁ ⊆ Icc a T₂ := Icc_subset_Icc_right h12
+  exact (huniq T₁ h1 (α T₂)
+    (fun t ht ↦ (hα T₂ h2 t (hsub ht)).continuousWithinAt.mono hsub)
+    (fun t ht ↦ hasDerivWithinAt_Ioi_of_Icc ⟨ht.1.le, ht.2.trans_le h12⟩
+      (hα T₂ h2 t (hsub (Ioo_subset_Icc_self ht)))) (hα0 T₂ h2)).symm
 
 /-- **Uniqueness on the half-line from uniqueness on compact intervals.**  If on every `[a, T]`
 all solutions (continuous on `[a, T]`, right derivative `f (β t)` on `(a, T)`, `β a = x₀`)

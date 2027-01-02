@@ -17,6 +17,11 @@ holds in the form `tr(Da(∇u) D²u) = −f`, and the coefficients gain regulari
   equation at every point.
 * `IsQuasilinearSolution.exists_contDiffOn_infty`: for smooth `a` and `f`, weak solutions are
   smooth.
+
+## References
+
+* O. A. Ladyzhenskaya, N. N. Ural'tseva, *Linear and Quasilinear Elliptic Equations*, Academic
+  Press, 1968.
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter
@@ -118,12 +123,7 @@ private theorem exists_fderiv_apply_quasilinear
       fun x hx s hs ↦ hRU (hseg x hx s hs))
     (contDiffOn_diffQuot (hu'.1.mono hRU) hTR hend) (hH.mono subset_rfl (le_max_left _ _))
     (fun x hx ↦ ((hu1.diffQuot ht hdiff hseg).norm_le x hx).trans (le_max_right _ _))
-    fun x hx ↦ by
-      rw [fderiv_diffQuot (hdiff _ (hend x hx)) (hdiff _ (hTR hx)), diffQuot, norm_smul, norm_inv,
-        Real.norm_eq_abs]
-      gcongr
-      exact (norm_sub_le _ _).trans
-        (add_le_add (hu1.norm_le _ (hend x hx)) (hu1.norm_le _ (hTR hx)))
+    fun x hx ↦ norm_fderiv_diffQuot_le hdiff hu1.norm_le (hTR hx) (hend x hx)
 
 /-- **`C²` regularity.** A `C^{1,α}_loc` solution of `−∇·a(∇u) = f` is in `C^{2,αβ}_loc` if `Da` and
 `f` are locally `β`-Hölder. -/
@@ -230,11 +230,9 @@ theorem IsQuasilinearSolution.exists_contDiffOn_infty (h : IsQuasilinearSolution
   obtain ⟨γ, hγ, hγ1, w, huw, hw⟩ := h.exists_contDiffHolderOn_one ha hf.continuousOn
   have h1 := (h.congr_ae huw).isWeakNegDiv_of_contDiffOn hw.1
   refine ⟨w, huw, _root_.contDiffOn_infty.2 fun k ↦ ?_⟩
-  exact ((contDiffHolderOn_add_two_of_isWeakNegDiv_flux (k := k) h1 ha hγ hγ1 one_half_pos
-    one_half_lt_one hw
-    ((_root_.contDiffOn_infty.1 haS.contDiffOn (k + 1 + 1)).contDiffHolderOn isOpen_univ
-      one_half_lt_one.le)
-    ((_root_.contDiffOn_infty.1 hf (k + 1)).contDiffHolderOn Ω.isOpen one_half_lt_one.le)).of_le
+  exact ((contDiffHolderOn_add_two_of_isWeakNegDiv_flux h1 ha hγ hγ1 one_half_pos one_half_lt_one
+    hw (haS.contDiffOn.contDiffHolderOn_of_infty isOpen_univ one_half_lt_one.le _)
+    (hf.contDiffHolderOn_of_infty Ω.isOpen one_half_lt_one.le _)).of_le
       Ω.isOpen one_half_lt_one.le (by omega : k ≤ k + 2)).1
 
 end EllipticRegularity

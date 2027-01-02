@@ -23,6 +23,10 @@ the **contact set** (Caffarelli–Cabré, Theorem 3.2). The norm over the contac
 * `abp` — the estimate: `pinch_of_isPucciSuper` fed into `abp_integral`
   (`Foundations/Mechanisms/ABP.lean`), whose geometric half (slopes lemma, pinching bound) is
   `Toolkit/Calculus/Convex/ConvexEnvelope.lean`.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 3.
 -/
 
 open MeasureTheory Metric Filter Geometry
@@ -38,6 +42,29 @@ variable {d : ℕ}
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ### Hessian of the Gaussian barrier -/
+
+/-- **Hessian of a radial function** `y ↦ F(|y − z|²)`:
+`4F''(|x − z|²) (x − z)(x − z)ᵀ + 2F'(|x − z|²) I`. -/
+theorem hessian_comp_norm_sub_sq {F F' : ℝ → ℝ} {F'' : ℝ} (z x : E)
+    (hF : ∀ t, HasDerivAt F (F' t) t) (hF' : HasDerivAt F' F'' (‖x - z‖ ^ 2)) :
+    hessian (fun y ↦ F (‖y - z‖ ^ 2)) x =
+      (4 * F'') • Matrix.vecMulVec (fun k ↦ (x - z) k) (fun k ↦ (x - z) k) +
+        (2 * F' (‖x - z‖ ^ 2)) • (1 : Matrix (Fin d) (Fin d) ℝ) := by
+  have h0 (y : E) : HasFDerivAt (fun y ↦ ‖y - z‖ ^ 2) (2 • innerSL ℝ (y - z)) y :=
+    ((hasFDerivAt_id y).sub_const z).norm_sq
+  ext i j
+  set e := EuclideanSpace.single j (1 : ℝ) with he
+  have h1 : (fun y ↦ fderiv ℝ (fun y ↦ F (‖y - z‖ ^ 2)) y e) =
+      fun y ↦ F' (‖y - z‖ ^ 2) * (2 * (innerSL ℝ e y - innerSL ℝ e z)) := by
+    funext y
+    refine (congrArg (· e) ((hF _).comp_hasFDerivAt y (h0 y)).fderiv).trans ?_
+    simp [real_inner_comm]
+  have h2 : HasFDerivAt (fun y ↦ F' (‖y - z‖ ^ 2) * (2 * (innerSL ℝ e y - innerSL ℝ e z))) _ x :=
+    (hF'.comp_hasFDerivAt x (h0 x)).mul (((innerSL ℝ e).hasFDerivAt.sub_const _).const_mul 2)
+  rw [hessian, ← he, h1, h2.fderiv]
+  simp [e, Matrix.vecMulVec_apply, Matrix.one_apply, EuclideanSpace.inner_single_left,
+    EuclideanSpace.inner_single_right]
+  split_ifs <;> ring
 
 /-- Derivative of the Gaussian `G(y) = exp(−μ |y − z|²)`. -/
 theorem hasFDerivAt_gauss (z : E) (μ : ℝ) (y : E) :
@@ -60,22 +87,11 @@ theorem hessian_gauss (z : E) (μ : ℝ) (x : E) :
     hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) x =
       Real.exp (-μ * ‖x - z‖ ^ 2) • ((4 * μ ^ 2) • Matrix.vecMulVec (fun k ↦ (x - z) k)
         (fun k ↦ (x - z) k) - (2 * μ) • (1 : Matrix (Fin d) (Fin d) ℝ)) := by
-  ext i j
-  simp only [hessian]
-  set e := EuclideanSpace.single j (1 : ℝ)
-  have h1 : (fun y ↦ fderiv ℝ (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) y e) =
-      fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2) * (-(2 * μ) * (innerSL ℝ e y - innerSL ℝ e z)) := by
-    funext y
-    rw [(hasFDerivAt_gauss z μ y).fderiv]
-    simp [real_inner_comm]
-    ring
-  have h2 : HasFDerivAt (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2) *
-      (-(2 * μ) * (innerSL ℝ e y - innerSL ℝ e z))) _ x :=
-    (hasFDerivAt_gauss z μ x).mul (((innerSL ℝ e).hasFDerivAt.sub_const _).const_mul _)
-  rw [h1, h2.fderiv]
-  simp [e, Matrix.vecMulVec_apply, Matrix.one_apply, EuclideanSpace.inner_single_left,
-    EuclideanSpace.inner_single_right]
-  split_ifs <;> ring
+  have h (t : ℝ) : HasDerivAt (fun t ↦ Real.exp (-μ * t)) (-μ * Real.exp (-μ * t)) t := by
+    simpa [mul_comm] using ((hasDerivAt_id t).const_mul (-μ)).exp
+  rw [hessian_comp_norm_sub_sq z x h ((h _).const_mul (-μ)), smul_sub, smul_smul, smul_smul,
+    sub_eq_add_neg (_ • Matrix.vecMulVec _ _), ← neg_smul]
+  congr 2 <;> ring
 
 variable {lam Lam : ℝ}
 
@@ -113,6 +129,59 @@ theorem le_pucciMinus_hessian_gauss (hl : 0 < lam) (hlL : lam ≤ Lam) (z x : E)
 
 /-! ### The barrier argument -/
 
+/-- **Comparison with a smooth function.** Let `u ∈ S̄(λ, Λ, f)` in `Ω`, `K ⊆ Ω` compact, `V ⊆ K`
+open and `φ ∈ C²`. If `φ ≤ u` on `K ∖ V` and `u < φ` at some point of `K`, then `𝓜⁻(D²φ) ≤ f` and
+`u < φ` at some point of `V`, namely at the minimum of `u − φ` over `K`. -/
+theorem IsPucciSuper.exists_pucciMinus_hessian_le {u f φ : E → ℝ} {Ω K V : Set E}
+    (hu : IsPucciSuper lam Lam f Ω u) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hV : IsOpen V)
+    (hVK : V ⊆ K) (hφ : ContDiff ℝ 2 φ) {x₀ : E} (hx₀ : x₀ ∈ K) (h₀ : u x₀ < φ x₀)
+    (hle : ∀ y ∈ K, y ∉ V → φ y ≤ u y) :
+    ∃ p ∈ V, u p < φ p ∧ pucciMinus lam Lam (hessian φ p) ≤ f p := by
+  obtain ⟨p, hpK, hmin⟩ := hK.exists_isMinOn ⟨x₀, hx₀⟩
+    ((hu.1.mono hKΩ).sub hφ.continuous.continuousOn)
+  have h1 : u p - φ p ≤ u x₀ - φ x₀ := hmin hx₀
+  have hpV : p ∈ V := by
+    by_contra h
+    linarith [hle p hpK h]
+  refine ⟨p, hpV, by linarith, ?_⟩
+  have h2 := hu.2 p (hKΩ hpK) (fun y ↦ 1 * φ y + (u p - φ p))
+    ((contDiff_const.mul hφ).add contDiff_const).contDiffAt (by ring) (by
+      filter_upwards [hV.mem_nhds hpV] with y hy
+      have : u p - φ p ≤ u y - φ y := hmin (hVK hy)
+      linarith)
+  dsimp only at h2
+  rw [hessian_const_mul_add, one_smul] at h2
+  linarith
+
+/-- A point `p` with `⟪ν, p − x₀⟫ < s`, `|ν| = 1`, has distance more than `t − s` from
+`x₀ + t ν`. -/
+theorem sub_lt_norm_sub_add_smul {x₀ ν p : E} (hν : ‖ν‖ = 1) {s t : ℝ} (h : ⟪ν, p - x₀⟫ < s) :
+    t - s < ‖p - (x₀ + t • ν)‖ := by
+  have h1 := neg_le_of_abs_le (abs_real_inner_le_norm ν (p - (x₀ + t • ν)))
+  rw [hν, one_mul, ← sub_sub, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+    hν] at h1
+  rw [← sub_sub]
+  linarith
+
+/-- The part of the ball `B_{7r/2}(x₀ + 3rν)`, `|ν| = 1`, outside the half-space
+`{⟪ν, · − x₀⟫ ≥ 2r}` lies in `B_{4r}(x₀)`. -/
+private theorem mem_ball_of_inner_lt_of_norm_lt {x₀ ν p : E} {r : ℝ} (hν : ‖ν‖ = 1) (hr : 0 < r)
+    (hp : ⟪ν, p - x₀⟫ < 2 * r) (hp' : ‖p - (x₀ + (3 * r) • ν)‖ < 7 / 2 * r) :
+    p ∈ ball x₀ (4 * r) := by
+  rw [mem_ball_iff_norm]
+  refine lt_of_pow_lt_pow_left₀ 2 (by positivity) ?_
+  have h1 : ‖p - (x₀ + (3 * r) • ν)‖ ^ 2 < (7 / 2 * r) ^ 2 := by gcongr
+  rw [← sub_sub, norm_sub_sq_real, real_inner_smul_right, norm_smul, hν,
+    Real.norm_of_nonneg (by positivity), real_inner_comm] at h1
+  linarith [mul_lt_mul_of_pos_left hp hr, pow_pos hr 2]
+
+/-- For `|ν| = 1` the ball `B̄_{7r/2}(x₀ + 3rν)` lies in `B_{7r}(x₀)`. -/
+theorem closedBall_add_smul_subset_ball {x₀ ν : E} {r : ℝ} (hν : ‖ν‖ = 1) (hr : 0 < r) :
+    closedBall (x₀ + (3 * r) • ν) (7 / 2 * r) ⊆ ball x₀ (7 * r) := by
+  refine closedBall_subset_ball' ?_
+  rw [dist_self_add_left, norm_smul, hν, Real.norm_of_nonneg (by positivity)]
+  linarith
+
 /-- **Barrier lemma.** Let `u ∈ S̄(λ, Λ, f)` in `B_1`, continuous on `B̄_1`, with
 `B_{7r}(x₀) ⊆ B_1`. If `u` lies above the affine function `ℓ = L + c` on `B_1`, touches it at `x₀`,
 and lies above `ℓ + h` (`h > 0`) on the half-space `{⟪ν, y − x₀⟫ ≥ 2r}` (`|ν| = 1`), then
@@ -122,7 +191,7 @@ satisfies `𝓜⁻ ≥ κ h / r²` for `|y − z| ≥ r`; the minimum of `u − 
 negative and lies outside the half-space, so in the annulus and in `B_{4r}(x₀)`. -/
 theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     {u f : E → ℝ} (hu : IsPucciSuper lam Lam f (ball 0 1) u)
-    (hcont : ContinuousOn u (closedBall 0 1)) (L : E →L[ℝ] ℝ) (c : ℝ) {x₀ ν : E} {r h : ℝ}
+    (_hcont : ContinuousOn u (closedBall 0 1)) (L : E →L[ℝ] ℝ) (c : ℝ) {x₀ ν : E} {r h : ℝ}
     (hr : 0 < r) (hh : 0 < h) (hν : ‖ν‖ = 1) (hB : ball x₀ (7 * r) ⊆ ball 0 1)
     (hℓ : ∀ y ∈ ball (0 : E) 1, L y + c ≤ u y) (hx₀ : u x₀ = L x₀ + c)
     (hH : ∀ y ∈ ball (0 : E) 1, 2 * r ≤ ⟪ν, y - x₀⟫ → L y + c + h ≤ u y) :
@@ -130,146 +199,108 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
       h * (2 * d ^ 2 * Lam ^ 2 / lam * Real.exp (-(49 / 4) * (d * Lam / lam))) / r ^ 2 ≤ f p := by
   have hLam : 0 < Lam := hl.trans_le hlL
   have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
-  set μ : ℝ := d * Lam / (lam * r ^ 2) with hμ
-  have hμ0 : 0 < μ := by positivity
+  obtain ⟨μ, hμ⟩ : ∃ μ : ℝ, μ = d * Lam / (lam * r ^ 2) := ⟨_, rfl⟩
+  have hμ0 : 0 < μ := by rw [hμ]; positivity
   have hμr : μ * lam * r ^ 2 = d * Lam := by rw [hμ]; field_simp
-  set R : ℝ := 7 / 2 * r with hR
   set z : E := x₀ + (3 * r) • ν with hz
-  set e₀ : ℝ := Real.exp (-μ * R ^ 2) with he₀
-  obtain ⟨F, hF⟩ : ∃ F : E → ℝ, F = fun y ↦
-      u y - (L y + c) - (h * Real.exp (-μ * ‖y - z‖ ^ 2) + -(h * e₀)) := ⟨_, rfl⟩
-  have hsplit : ∀ y, y - x₀ = (y - z) + (3 * r) • ν := fun y ↦ by rw [hz]; abel
+  set e₀ : ℝ := Real.exp (-μ * (7 / 2 * r) ^ 2) with he₀
+  have he : 0 < e₀ := Real.exp_pos _
   have hzx : ‖x₀ - z‖ = 3 * r := by
     rw [hz, sub_add_cancel_left, norm_neg, norm_smul, hν, Real.norm_of_nonneg (by positivity),
       mul_one]
-  -- the closed ball `B̄_R(z)` lies in `B_{7r}(x₀) ⊆ B_1`
-  have hK1 : closedBall z R ⊆ ball (0 : E) 1 := by
-    intro y hy
-    apply hB
-    rw [mem_closedBall, dist_eq_norm] at hy
-    rw [mem_ball, dist_eq_norm, hsplit]
-    calc ‖(y - z) + (3 * r) • ν‖ ≤ ‖y - z‖ + ‖(3 * r) • ν‖ := norm_add_le _ _
-      _ = ‖y - z‖ + 3 * r := by rw [norm_smul, hν, Real.norm_of_nonneg (by positivity), mul_one]
-      _ < 7 * r := by linarith
-  have hFc : ContinuousOn F (closedBall z R) := by
-    rw [hF]
-    exact ((hcont.mono (hK1.trans ball_subset_closedBall)).sub
-      (L.continuous.add continuous_const).continuousOn).sub
-      (((continuous_const.mul (contDiff_gauss z μ (n := 0)).continuous).add
-        continuous_const).continuousOn)
-  obtain ⟨p, hpK, hpmin⟩ := (isCompact_closedBall z R).exists_isMinOn
-    ⟨z, mem_closedBall_self (by positivity)⟩ hFc
-  have hp1 : p ∈ ball (0 : E) 1 := hK1 hpK
-  have hx₀K : x₀ ∈ closedBall z R := by
-    rw [mem_closedBall, dist_eq_norm, hzx]; linarith
-  -- `F < 0` at `x₀`, hence at `p`
-  have hFx₀ : F x₀ < 0 := by
-    have : e₀ < Real.exp (-μ * ‖x₀ - z‖ ^ 2) := by
-      have : (3 * r) ^ 2 < R ^ 2 := by
-        have hr2 : 0 < r ^ 2 := by positivity
-        have e1 : (3 * r) ^ 2 = 9 * r ^ 2 := by ring
-        have e2 : R ^ 2 = 49 / 4 * r ^ 2 := by rw [hR]; ring
-        rw [e1, e2]; linarith
-      rw [he₀, hzx, Real.exp_lt_exp]
-      have := mul_lt_mul_of_pos_left this hμ0
-      linarith
-    have hmul := mul_lt_mul_of_pos_left this hh
-    rw [hF]; dsimp only; rw [hx₀]; linarith
-  have hFp : F p < 0 := (hpmin hx₀K).trans_lt hFx₀
-  have hFp' := hFp
-  rw [hF] at hFp'
-  dsimp only at hFp'
-  have hG1 : Real.exp (-μ * ‖p - z‖ ^ 2) ≤ 1 :=
-    Real.exp_le_one_iff.2 (by
-      have := mul_nonneg hμ0.le (sq_nonneg ‖p - z‖)
-      linarith)
-  -- `p` is not in the half-space
-  have htp : ⟪ν, p - x₀⟫ < 2 * r := by
-    by_contra hcon
-    push Not at hcon
-    have := hH p hp1 hcon
-    have : 0 < h * e₀ := mul_pos hh (Real.exp_pos _)
-    have := mul_le_mul_of_nonneg_left hG1 hh.le
-    linarith
-  have hdec : ⟪ν, p - x₀⟫ = ⟪ν, p - z⟫ + 3 * r := by
-    rw [hsplit, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hν]; ring
-  have hCS : -‖p - z‖ ≤ ⟪ν, p - z⟫ := by
-    have := abs_real_inner_le_norm ν (p - z)
-    rw [hν, one_mul] at this
-    linarith [neg_abs_le ⟪ν, p - z⟫]
-  have hpr : r ≤ ‖p - z‖ := by linarith
-  -- `p` is not on the outer sphere
-  have hpR : ‖p - z‖ < R := by
-    by_contra hcon
-    push Not at hcon
-    have hle : Real.exp (-μ * ‖p - z‖ ^ 2) ≤ e₀ := by
-      rw [he₀, Real.exp_le_exp]
-      have : R ^ 2 ≤ ‖p - z‖ ^ 2 := pow_le_pow_left₀ (by positivity) hcon 2
-      have := mul_le_mul_of_nonneg_left this hμ0.le
-      linarith
-    have := hℓ p hp1
-    have := mul_le_mul_of_nonneg_left hle hh.le
-    linarith
-  have hp4 : p ∈ ball x₀ (4 * r) := by
-    rw [mem_ball, dist_eq_norm]
-    have hsq : ‖p - x₀‖ ^ 2 = ‖p - z‖ ^ 2 + 6 * r * ⟪ν, p - z⟫ + 9 * r ^ 2 := by
-      rw [hsplit, norm_add_sq_real, real_inner_smul_right, norm_smul, hν,
-        Real.norm_of_nonneg (by positivity), real_inner_comm]
-      ring
-    have : ‖p - x₀‖ ^ 2 < (4 * r) ^ 2 := by
-      have : ‖p - z‖ ^ 2 < R ^ 2 := pow_lt_pow_left₀ hpR (norm_nonneg _) two_ne_zero
-      have e2 : R ^ 2 = 49 / 4 * r ^ 2 := by rw [hR]; ring
-      have hr2 : 0 < r ^ 2 := by positivity
-      have hin := mul_lt_mul_of_pos_left (show ⟪ν, p - z⟫ < -r by linarith) hr
-      have e3 : (4 * r) ^ 2 = 16 * r ^ 2 := by ring
-      rw [hsq, e3]
-      linarith
-    exact lt_of_pow_lt_pow_left₀ 2 (by positivity) this
-  refine ⟨p, hp4, ?_⟩
-  -- touch `u` from below at `p` by the shifted barrier
-  have hdiff : ∀ᶠ y in 𝓝 p, DifferentiableAt ℝ
-      (fun y ↦ h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) y :=
-    Eventually.of_forall fun y ↦
-      (((hasFDerivAt_gauss z μ y).differentiableAt).const_mul h).add_const _
-  have hψ : ContDiffAt ℝ 2 (fun y ↦ (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) +
-      (L y + c)) p :=
-    (((contDiff_const.mul (contDiff_gauss z μ)).add contDiff_const).add
-      (L.contDiff.add contDiff_const)).contDiffAt
-  have he : u p = (h * Real.exp (-μ * ‖p - z‖ ^ 2) + (-(h * e₀) + F p)) + (L p + c) := by
-    simp only [hF]; ring
-  have hle : ∀ᶠ y in 𝓝 p, (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) +
-      (L y + c) ≤ u y := by
-    filter_upwards [isOpen_ball.mem_nhds (show p ∈ ball z R by rwa [mem_ball, dist_eq_norm])]
-      with y hy
-    have := hpmin (ball_subset_closedBall hy)
-    rw [Set.mem_ofPred_eq, hF] at this
-    dsimp only at this
-    linarith
-  have hv := hu.2 p hp1 _ hψ he hle
-  dsimp only at hv
-  rw [hessian_add_affine hdiff, hessian_const_mul_add, pucciMinus_smul hh.le] at hv
+  have hG1 : ∀ y : E, Real.exp (-μ * ‖y - z‖ ^ 2) ≤ 1 := fun y ↦
+    Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hμ0.le) (sq_nonneg _))
+  have hφ : ContDiff ℝ 2 fun y : E ↦ h * Real.exp (-μ * ‖y - z‖ ^ 2) + -(h * e₀) :=
+    (contDiff_const.mul (contDiff_gauss z μ)).add contDiff_const
+  have hK1 := (closedBall_add_smul_subset_ball (x₀ := x₀) hν hr).trans hB
+  -- compare `u` with `ℓ + h (G − e₀)` on `B̄_R(z)`, `R = 7r/2`
+  obtain ⟨p, ⟨hpR, hpt⟩, -, hfp⟩ := hu.exists_pucciMinus_hessian_le
+    (isCompact_closedBall z (7 / 2 * r)) hK1
+    (V := ball z (7 / 2 * r) ∩ {y | ⟪ν, y - x₀⟫ < 2 * r})
+    (isOpen_ball.inter (isOpen_lt (by fun_prop) continuous_const))
+    (Set.inter_subset_left.trans ball_subset_closedBall)
+    (φ := fun y ↦ h * Real.exp (-μ * ‖y - z‖ ^ 2) + -(h * e₀) + (L y + c))
+    (hφ.add (L.contDiff.add contDiff_const)) (x₀ := x₀)
+    (by rw [mem_closedBall, dist_eq_norm, hzx]; linarith) (by
+      have : e₀ < Real.exp (-μ * ‖x₀ - z‖ ^ 2) := by
+        rw [he₀, hzx, Real.exp_lt_exp, neg_mul, neg_mul, neg_lt_neg_iff]
+        gcongr
+        norm_num
+      rw [hx₀]
+      linarith [mul_lt_mul_of_pos_left this hh]) fun y hy hyV ↦ by
+      by_cases hyR : y ∈ ball z (7 / 2 * r)
+      · linarith [hH y (hK1 hy) (not_lt.1 fun h ↦ hyV ⟨hyR, h⟩), mul_pos hh he,
+          mul_le_mul_of_nonneg_left (hG1 y) hh.le]
+      · rw [mem_closedBall_iff_norm.1 hy |>.antisymm (not_lt.1 (mem_ball_iff_norm.not.1 hyR))]
+        linarith [hℓ y (hK1 hy)]
+  rw [Set.mem_ofPred_eq] at hpt
+  rw [mem_ball_iff_norm] at hpR
+  have hpr : r ≤ ‖p - z‖ := by linarith [sub_lt_norm_sub_add_smul hν hpt (t := 3 * r)]
+  refine ⟨p, mem_ball_of_inner_lt_of_norm_lt hν hr hpt hpR, le_trans ?_ hfp⟩
   -- lower bound for `𝓜⁻` of the Gaussian at `p`
-  have hlow := le_pucciMinus_hessian_gauss hl hlL z p hμ0.le
-  have hGp : e₀ ≤ Real.exp (-μ * ‖p - z‖ ^ 2) := by
-    rw [he₀, Real.exp_le_exp]
-    have : ‖p - z‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hpR.le 2
-    have := mul_le_mul_of_nonneg_left this hμ0.le
+  rw [hessian_add_affine (.of_forall fun y ↦ (hφ.differentiable two_ne_zero) y),
+    hessian_const_mul_add, pucciMinus_smul hh.le, mul_div_assoc]
+  refine mul_le_mul_of_nonneg_left (le_trans ?_ (le_pucciMinus_hessian_gauss hl hlL z p hμ0.le))
+    hh.le
+  have h1 : 2 * d ^ 2 * Lam ^ 2 / lam * Real.exp (-(49 / 4) * (d * Lam / lam)) / r ^ 2 =
+      e₀ * (2 * μ * (d * Lam)) := by
+    rw [he₀, show -μ * (7 / 2 * r) ^ 2 = -(49 / 4) * (d * Lam / lam) by rw [hμ]; field_simp; ring,
+      hμ]
+    field_simp
+  have h2 : 4 * μ * (μ * lam * r ^ 2) ≤ 4 * μ * (μ * lam * ‖p - z‖ ^ 2) := by gcongr
+  rw [h1]
+  refine mul_le_mul (Real.exp_le_exp.2 ?_) ?_ (by positivity) (Real.exp_pos _).le
+  · rw [neg_mul, neg_mul, neg_le_neg_iff]
+    gcongr
+  · rw [hμr] at h2
     linarith
-  have hbr : 2 * μ * d * Lam ≤ 4 * μ ^ 2 * lam * ‖p - z‖ ^ 2 - 2 * μ * d * Lam := by
-    have : r ^ 2 ≤ ‖p - z‖ ^ 2 := pow_le_pow_left₀ hr.le hpr 2
-    have h1 := mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ 4 * μ ^ 2 * lam)
-    have h2 : 4 * μ ^ 2 * lam * r ^ 2 = 4 * μ * (d * Lam) := by rw [← hμr]; ring
+
+/-- **Half-space above an affine function.** Let `Γ` be the convex envelope on `s` of a function `g`
+bounded below and `x₀ ∈ s`. If `Γ(x₀) + ⟪ξ, y − x₀⟫ + h < Γ(y)` for some `y ∈ B_ρ(x₀)`, `h ≥ 0`,
+then `Γ(x₀) + ⟪ξ, · − x₀⟫ + h ≤ g` on `s ∩ {⟪ν, · − x₀⟫ ≥ ρ}` for some unit vector `ν`. -/
+theorem exists_halfspace_add_le_of_lt_convexEnvelope {s : Set E} {g : E → ℝ}
+    (hg : BddBelow (g '' s)) {x₀ y ξ : E} (hx₀ : x₀ ∈ s) {ρ h : ℝ} (hh : 0 ≤ h)
+    (hy : y ∈ ball x₀ ρ)
+    (hlt : convexEnvelope s g x₀ + ⟪ξ, y - x₀⟫ + h < convexEnvelope s g y) :
+    ∃ ν : E, ‖ν‖ = 1 ∧ ∀ y' ∈ s, ρ ≤ ⟪ν, y' - x₀⟫ →
+      convexEnvelope s g x₀ + ⟪ξ, y' - x₀⟫ + h ≤ g y' := by
+  obtain ⟨_, ⟨ℓ, c, hℓ, rfl⟩, ht⟩ := exists_lt_of_lt_csSup (affineMinorants_nonempty hg y) hlt
+  -- `v` is the slope of the affine minorant `ℓ + c` relative to `ξ`
+  obtain ⟨v, hv⟩ : ∃ v : E, ∀ w, ⟪v, w⟫ = ℓ w - ⟪ξ, w⟫ :=
+    ⟨(InnerProductSpace.toDual ℝ E).symm (ℓ - innerSL ℝ ξ), fun w ↦ by
+      rw [InnerProductSpace.toDual_symm_apply]; simp⟩
+  have h1 := affine_le_convexEnvelope ℓ c hℓ hx₀
+  have h2 := hv (y - x₀)
+  rw [map_sub] at h2
+  have h3 := real_inner_le_norm v (y - x₀)
+  have hv0 : 0 < ‖v‖ := by
+    refine (norm_nonneg v).lt_of_ne fun h0 ↦ ?_
+    rw [← h0, zero_mul] at h3
     linarith
-  have key : e₀ * (2 * μ * d * Lam) ≤
-      pucciMinus lam Lam (hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) p) :=
-    le_trans (mul_le_mul hGp hbr (by positivity) (Real.exp_pos _).le) hlow
-  have he₀' : e₀ = Real.exp (-(49 / 4) * (d * Lam / lam)) := by
-    rw [he₀, hR, hμ]; congr 1; field_simp; ring
-  calc h * (2 * d ^ 2 * Lam ^ 2 / lam * Real.exp (-(49 / 4) * (d * Lam / lam))) / r ^ 2
-      = h * (e₀ * (2 * μ * d * Lam)) := by rw [he₀', hμ]; field_simp
-    _ ≤ h * pucciMinus lam Lam (hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) p) :=
-      mul_le_mul_of_nonneg_left key hh.le
-    _ ≤ f p := by linarith
+  refine ⟨‖v‖⁻¹ • v, by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hv0.ne'],
+    fun y' hy' hρ ↦ ?_⟩
+  rw [real_inner_smul_left, le_inv_mul_iff₀ hv0, hv, map_sub] at hρ
+  linarith [hℓ y' hy', mul_le_mul_of_nonneg_left (mem_ball_iff_norm.1 hy).le hv0.le]
+
+/-- If `u ≥ 0` on `∂B_1`, the extension of `−u⁻` by `0` is `−u⁻` on `B̄_1`. -/
+private theorem eqOn_indicator_neg_max {u : E → ℝ} (h : ∀ x ∈ sphere (0 : E) 1, 0 ≤ u x) :
+    Set.EqOn ((ball (0 : E) 1).indicator fun y ↦ -max (-u y) 0) (fun y ↦ -max (-u y) 0)
+      (closedBall 0 1) := fun y hy ↦ by
+  by_cases hy' : y ∈ ball (0 : E) 1
+  · exact Set.indicator_of_mem hy' _
+  · simp [Set.indicator_of_notMem hy', h y ((mem_closedBall.1 hy).antisymm (not_lt.1 hy'))]
+
+/-- At a contact point of `g = −u⁻` the function `u` agrees with the convex envelope of `g`. -/
+private theorem eq_convexEnvelope_of_mem_abpContact {u : E → ℝ} {x : E}
+    (hx : x ∈ abpContact ((ball (0 : E) 1).indicator fun y ↦ -max (-u y) 0)) :
+    u x = convexEnvelope (ball 0 3) ((ball (0 : E) 1).indicator fun y ↦ -max (-u y) 0) x := by
+  obtain ⟨hx1, hΓ, hgx⟩ := hx
+  rw [hΓ]
+  rw [Set.indicator_of_mem hx1] at hgx ⊢
+  rcases le_total (-u x) 0 with h | h
+  · rw [max_eq_right h, neg_zero] at hgx
+    exact absurd hgx (lt_irrefl 0)
+  · rw [max_eq_left h, neg_neg]
 
 /-- **Paraboloid lemma.** For `u ∈ S̄(λ, Λ, f)` in `B_1`, continuous on `B̄_1`, `u ≥ 0` on `∂B_1`,
 and `g = −u⁻` (extended by `0`), at every contact point the convex envelope is pinched at all small
@@ -287,122 +318,43 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
             convexEnvelope (ball 0 3) g x₀ + ⟪ξ₀, y - x₀⟫ + A * r ^ 2 := by
   have hLam : 0 < Lam := hl.trans_le hlL
   have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
-  set κ : ℝ := 2 * d ^ 2 * Lam ^ 2 / lam * Real.exp (-(49 / 4) * (d * Lam / lam)) with hκ
-  have hκ0 : 0 < κ := by positivity
-  refine ⟨2 / κ, by positivity, ?_⟩
+  obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, κ = 2 * d ^ 2 * Lam ^ 2 / lam *
+    Real.exp (-(49 / 4) * (d * Lam / lam)) := ⟨_, rfl⟩
+  have hκ0 : 0 < κ := by rw [hκ]; positivity
+  refine ⟨1 / κ, by positivity, ?_⟩
   intro u f hu hcont hbdry g x₀ hx₀ ξ₀ hsupp
-  have hg : g = (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0 := rfl
-  clear_value g
-  set Γ := convexEnvelope (ball (0 : EuclideanSpace ℝ (Fin d)) 3) g with hΓ
-  obtain ⟨hx₀1, hΓx₀, hgx₀⟩ := hx₀
-  rw [← hΓ] at hΓx₀
-  -- `g = −u⁻` (extended by `0`) is bounded below, `g ≤ u` on `B_1`, and `Γ ≤ g` on `B_3`
-  obtain ⟨M, hM⟩ :=
-    (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) 1).exists_bound_of_continuousOn hcont
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (mem_closedBall_self zero_le_one))
-  have hgM : ∀ y, -M ≤ g y := by
-    intro y
-    by_cases hy : y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1
-    · have := hM y (ball_subset_closedBall hy)
-      rw [Real.norm_eq_abs] at this
-      simp only [hg, Set.indicator_of_mem hy, neg_le_neg_iff]
-      exact max_le (by linarith [neg_abs_le (u y)]) hM0
-    · simp only [hg, Set.indicator_of_notMem hy]
-      linarith
-  have hbdd : BddBelow (g '' ball (0 : EuclideanSpace ℝ (Fin d)) 3) :=
-    ⟨-M, by rintro _ ⟨y, -, rfl⟩; exact hgM y⟩
-  have hgu : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, g y ≤ u y := by
-    intro y hy
-    simp only [hg, Set.indicator_of_mem hy]
-    linarith [le_max_left (-u y) 0]
+  have hux₀ : u x₀ = convexEnvelope (ball 0 3) g x₀ := eq_convexEnvelope_of_mem_abpContact hx₀
+  have hx₀1 := mem_ball_zero_iff.1 hx₀.1
+  have hbdd : BddBelow (g '' ball 0 3) := bddBelow_image_ball_three
+    ((by fun_prop : ContinuousOn (fun y ↦ -max (-u y) 0) (closedBall 0 1)).congr
+      (eqOn_indicator_neg_max hbdry)) fun y _ hy ↦ (Set.indicator_of_notMem hy _).ge
+  have hgu : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, g y ≤ u y := fun y hy ↦
+    (Set.indicator_of_mem hy _).trans_le (neg_le.1 (le_max_left _ _))
   have hB13 : ball (0 : EuclideanSpace ℝ (Fin d)) 1 ⊆ ball 0 3 := ball_subset_ball (by norm_num)
-  have hΓg : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, Γ y ≤ g y :=
-    fun y hy ↦ convexEnvelope_le hbdd hy
-  -- at the contact point, `u x₀ = g x₀ = Γ x₀`
-  have hux₀ : u x₀ = Γ x₀ := by
-    rw [hΓx₀]
-    simp only [hg, Set.indicator_of_mem hx₀1] at hgx₀ ⊢
-    rcases le_total (-u x₀) 0 with h | h
-    · rw [max_eq_right h] at hgx₀; linarith
-    · rw [max_eq_left h, neg_neg]
-  have hρ : 0 < (1 - ‖x₀‖) / 7 := by rw [mem_ball_zero_iff] at hx₀1; linarith
-  filter_upwards [Ioo_mem_nhdsGT hρ] with r ⟨hr, hr1⟩ A hA y hy
-  have hB : ball x₀ (7 * r) ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) 1 := by
-    intro y' hy'
-    rw [mem_ball, dist_eq_norm] at hy'
-    rw [mem_ball_zero_iff]
-    calc ‖y'‖ = ‖(y' - x₀) + x₀‖ := by rw [sub_add_cancel]
-      _ ≤ ‖y' - x₀‖ + ‖x₀‖ := norm_add_le _ _
-      _ < 1 := by linarith
-  have hy1 : y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 := hB (ball_subset_ball (by linarith) hy)
+  filter_upwards [Ioo_mem_nhdsGT (by linarith : 0 < (1 - ‖x₀‖) / 7)] with r ⟨hr, hr1⟩ A hA y hy
+  have hB : ball x₀ (7 * r) ⊆ ball (0 : EuclideanSpace ℝ (Fin d)) 1 :=
+    ball_subset_ball' (by rw [dist_zero_right]; linarith)
   have hA0 : 0 ≤ A := le_trans (by positivity) (hA x₀ (mem_ball_self (by positivity)))
-  by_contra hcon
-  push Not at hcon
-  set h := Γ y - (Γ x₀ + ⟪ξ₀, y - x₀⟫) with hh
-  have hhA : A * r ^ 2 < h := by linarith
-  have hh0 : 0 < h := lt_of_le_of_lt (by positivity) hhA
-  -- an affine minorant `L' + c'` of `g` on `B_3` above `ℓ + h/2` at `y`
-  obtain ⟨L', c', hL'g, hL'y⟩ : ∃ (L' : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c' : ℝ),
-      (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, L' y' + c' ≤ g y') ∧
-      Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < L' y + c' := by
-    have hne : {t | ∃ (ℓ : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ),
-      (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, ℓ y' + c ≤ g y') ∧
-        t = ℓ y + c}.Nonempty :=
-      ⟨_, 0, -M, fun y' _ ↦ by simpa using hgM y', rfl⟩
-    have hlt : Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < Γ y := by linarith
-    obtain ⟨t, ⟨L', c', hL', rfl⟩, ht⟩ := exists_lt_of_lt_csSup hne hlt
-    exact ⟨L', c', hL', ht⟩
-  -- its slope relative to `ξ₀`, as a vector `v`
-  set v : EuclideanSpace ℝ (Fin d) :=
-    (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))).symm (L' - innerSL ℝ ξ₀) with hv
-  have hi : ∀ y', ⟪ξ₀, y' - x₀⟫ = ⟪ξ₀, y'⟫ - ⟪ξ₀, x₀⟫ := fun y' ↦ inner_sub_right _ _ _
-  have hD : ∀ y', L' y' + c' - (Γ x₀ + ⟪ξ₀, y' - x₀⟫) = (L' x₀ + c' - Γ x₀) + ⟪v, y' - x₀⟫ := by
-    intro y'
-    rw [hv, InnerProductSpace.toDual_symm_apply]
-    simp only [map_sub, FunLike.coe_sub, Pi.sub_apply, innerSL_apply_apply, hi]
+  by_contra! hcon
+  obtain ⟨h, hAh, hh⟩ := exists_between (lt_sub_iff_add_lt'.2 hcon)
+  have hh0 : 0 < h := lt_of_le_of_lt (by positivity) hAh
+  obtain ⟨ν, hν, hH⟩ := exists_halfspace_add_le_of_lt_convexEnvelope hbdd (hB13 hx₀.1) hh0.le hy
+    (lt_sub_iff_add_lt'.1 hh)
+  -- the barrier lemma gives a point of `B_{4r}(x₀)` where `f ≥ κ h / r² > κ A`
+  have hi : ∀ y', innerSL ℝ ξ₀ y' + (convexEnvelope (ball 0 3) g x₀ - ⟪ξ₀, x₀⟫) =
+      convexEnvelope (ball 0 3) g x₀ + ⟪ξ₀, y' - x₀⟫ := fun y' ↦ by
+    rw [innerSL_apply_apply, inner_sub_right]
     ring
-  have hDx₀ : L' x₀ + c' - Γ x₀ ≤ 0 := by
-    have := hL'g x₀ (hB13 hx₀1)
-    rw [← hΓx₀] at this
-    linarith
-  have hvy : h / 2 < ⟪v, y - x₀⟫ := by linarith [hD y]
-  have hv0 : 0 < ‖v‖ := by
-    refine (norm_nonneg v).lt_of_ne fun h0 ↦ ?_
-    rw [eq_comm, norm_eq_zero] at h0
-    rw [h0, inner_zero_left] at hvy
-    linarith
-  set ν : EuclideanSpace ℝ (Fin d) := ‖v‖⁻¹ • v with hν
-  have hν1 : ‖ν‖ = 1 := by rw [hν, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hv0.ne']
-  -- the hypotheses of the barrier lemma for `u − ℓ`, `ℓ y = Γ x₀ + ⟪ξ₀, y − x₀⟫`
-  have hℓ : ∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1,
-      innerSL ℝ ξ₀ y' + (Γ x₀ - ⟪ξ₀, x₀⟫) ≤ u y' := by
-    intro y' hy'
-    rw [innerSL_apply_apply]
-    linarith [hsupp y' (hB13 hy'), hΓg y' (hB13 hy'), hgu y' hy', hi y']
-  have hℓx₀ : u x₀ = innerSL ℝ ξ₀ x₀ + (Γ x₀ - ⟪ξ₀, x₀⟫) := by
-    rw [innerSL_apply_apply, hux₀]
-    ring
-  have hH : ∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, 2 * r ≤ ⟪ν, y' - x₀⟫ →
-      innerSL ℝ ξ₀ y' + (Γ x₀ - ⟪ξ₀, x₀⟫) + h / 2 ≤ u y' := by
-    intro y' hy' ht
-    have h1 : ⟪v, y' - x₀⟫ = ‖v‖ * ⟪ν, y' - x₀⟫ := by
-      rw [hν, real_inner_smul_left, ← mul_assoc, mul_inv_cancel₀ hv0.ne', one_mul]
-    have h3 : ‖y - x₀‖ < 2 * r := by rwa [mem_ball, dist_eq_norm] at hy
-    have h4 := mul_lt_mul_of_pos_left h3 hv0
-    have h5 := mul_le_mul_of_nonneg_left ht hv0.le
-    rw [innerSL_apply_apply]
-    linarith [real_inner_le_norm v (y - x₀), hD y, hD y', hL'g y' (hB13 hy'), hgu y' hy', hi y']
-  -- the barrier lemma gives a point of `B_{4r}(x₀)` where `f ≥ κ h / (2 r²) > κ A / 2`
   obtain ⟨p, hp, hfp⟩ := exists_le_of_isPucciSuper_halfspace hd hl hlL hu hcont (innerSL ℝ ξ₀)
-    (Γ x₀ - ⟪ξ₀, x₀⟫) hr (half_pos hh0) hν1 hB hℓ hℓx₀ hH
+    (convexEnvelope (ball 0 3) g x₀ - ⟪ξ₀, x₀⟫) hr hh0 hν hB
+    (fun y' hy' ↦ (hi y').trans_le ((hsupp y' (hB13 hy')).trans
+      ((convexEnvelope_le hbdd (hB13 hy')).trans (hgu y' hy'))))
+    (by rw [hi, sub_self, inner_zero_right, add_zero, hux₀])
+    fun y' hy' ht ↦ by rw [hi]; exact (hH y' (hB13 hy') ht).trans (hgu y' hy')
   have h1 := hA p hp
-  have h2 : max (f p) 0 ≤ A * κ / 2 := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hκ0] at h1
-    linarith
-  have h3 : A * κ / 2 < h / 2 * κ / r ^ 2 := by
-    rw [lt_div_iff₀ (by positivity)]
-    nlinarith
-  linarith [le_max_left (f p) 0]
+  rw [one_div_mul_eq_div, div_le_iff₀ hκ0] at h1
+  rw [← hκ, div_le_iff₀ (by positivity)] at hfp
+  nlinarith [le_max_left (f p) 0, pow_pos hr 2]
 
 /-- **The Alexandrov–Bakelman–Pucci estimate.** -/
 theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam) :
@@ -419,50 +371,18 @@ theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤
   obtain ⟨C₁, hC₁, hpinch⟩ := pinch_of_isPucciSuper d hd hl hlL
   obtain ⟨C₀, hC₀, hint⟩ := abp_integral d hd
   refine ⟨C₀ * C₁, by positivity, fun u f hu hcont hfc hbdry x hx ↦ ?_⟩
-  set g : EuclideanSpace ℝ (Fin d) → ℝ :=
-    (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0 with hg
-  -- on `B_1`, `g = −u⁻`; on `B̄_1` too, since `u ≥ 0` on the sphere
-  have hgin : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, g y = -max (-u y) 0 :=
-    fun y hy ↦ Set.indicator_of_mem hy _
-  have hgeq : Set.EqOn g (fun y ↦ -max (-u y) 0) (closedBall 0 1) := by
-    intro y hy
-    by_cases hy' : y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1
-    · exact hgin y hy'
-    · have hs : y ∈ sphere (0 : EuclideanSpace ℝ (Fin d)) 1 := by
-        rw [← closedBall_sdiff_ball]; exact ⟨hy, hy'⟩
-      simp [hg, Set.indicator_of_notMem hy', hbdry y hs]
-  have hgc : ContinuousOn g (closedBall 0 1) :=
-    (by fun_prop : ContinuousOn (fun y ↦ -max (-u y) 0) (closedBall 0 1)).congr hgeq
-  have hg0 : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3,
-      y ∉ ball (0 : EuclideanSpace ℝ (Fin d)) 1 → 0 ≤ g y :=
-    fun y _ hy ↦ by simp [hg, Set.indicator_of_notMem hy]
-  have hac : ContinuousOn (fun y ↦ C₁ * max (f y) 0) (closedBall 0 1) :=
-    by fun_prop
-  have key := hint g (fun y ↦ C₁ * max (f y) 0) hgc hg0 hac (hpinch u f hu hcont hbdry) x hx
+  -- on `B̄_1`, `g = −u⁻`, since `u ≥ 0` on the sphere
+  have hgeq := eqOn_indicator_neg_max hbdry
+  have key := hint _ (fun y ↦ C₁ * max (f y) 0)
+    ((by fun_prop : ContinuousOn (fun y ↦ -max (-u y) 0) (closedBall 0 1)).congr hgeq)
+    (fun y _ hy ↦ (Set.indicator_of_notMem hy _).ge) (by fun_prop) (hpinch u f hu hcont hbdry) x hx
   -- rewrite the left side, pull `C₁` out, and enlarge the contact set
-  have h1 : max (-g x) 0 = max (-u x) 0 := by
-    rw [hgin x hx, neg_neg, max_eq_left (le_max_right _ _)]
-  have h2 : (fun y ↦ max (C₁ * max (f y) 0) 0) = C₁ • fun y ↦ max (f y) 0 := by
-    funext y
-    rw [max_eq_left (by positivity)]
-    rfl
-  have hsub : abpContact g ⊆ {y | y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 ∧
-      u y = convexEnvelope (ball 0 3) g y} := by
-    rintro y ⟨hy1, hΓ, hgy⟩
-    rw [hgin y hy1] at hΓ hgy
-    refine ⟨hy1, ?_⟩
-    rw [hΓ]
-    rcases le_total (-u y) 0 with h | h
-    · rw [max_eq_right h] at hgy; linarith
-    · rw [max_eq_left h, neg_neg]
-  rw [h1, h2, eLpNorm_const_smul, Real.eNorm_of_nonneg hC₁.le] at key
-  calc ENNReal.ofReal (max (-u x) 0)
-      ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal C₁ *
-          eLpNorm (fun y ↦ max (f y) 0) d (volume.restrict (abpContact g))) := key
-    _ ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal C₁ * eLpNorm (fun y ↦ max (f y) 0) d
-          (volume.restrict {y | y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 ∧
-            u y = convexEnvelope (ball 0 3) g y})) := by
-      gcongr
-    _ = _ := by rw [ENNReal.ofReal_mul hC₀.le, mul_assoc]
+  have h2 : (fun y ↦ max (C₁ * max (f y) 0) 0) = C₁ • fun y ↦ max (f y) 0 :=
+    funext fun y ↦ max_eq_left (by positivity)
+  rw [hgeq (ball_subset_closedBall hx), neg_neg, max_eq_left (le_max_right _ _), h2,
+    eLpNorm_const_smul, Real.eNorm_of_nonneg hC₁.le, ← mul_assoc, ← ENNReal.ofReal_mul hC₀.le]
+    at key
+  refine key.trans (mul_le_mul_right (eLpNorm_mono_measure _ (Measure.restrict_mono ?_ le_rfl)) _)
+  exact fun y hy ↦ ⟨hy.1, eq_convexEnvelope_of_mem_abpContact hy⟩
 
 end EllipticRegularity

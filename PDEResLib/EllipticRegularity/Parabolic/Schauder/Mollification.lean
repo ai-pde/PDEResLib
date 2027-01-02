@@ -29,6 +29,14 @@ namespace EllipticRegularity.Parabolic
 
 open PDEResLib
 
+/-- Constant coefficients without drift. -/
+theorem isEllipticCoeff_const {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {lam Lam : ℝ} {A₀ : E →L[ℝ] E}
+    (hlam : 0 < lam) (hlow : ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A₀ ξ) ξ) (hup : ‖A₀‖ ≤ Lam)
+    (Q : Opens (ℝ × E)) : IsEllipticCoeff Q lam Lam 0 (fun _ ↦ A₀) 0 :=
+  ⟨hlam, aestronglyMeasurable_const, ae_of_all _ fun _ ↦ hlow, ae_of_all _ fun _ ↦ hup,
+    aestronglyMeasurable_zero, ae_of_all _ fun _ ↦ by simp, le_rfl⟩
+
 section Convolution
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X]
@@ -75,6 +83,36 @@ private theorem exists_testFunction {Q : Opens (ℝ × E)} {k : ℝ × E → ℝ
   rw [show (fun y ↦ k (w - y)) = k ∘ fun y ↦ w - y from rfl, h3.fderiv]
   simp
 
+/-- The extension by zero of a function in `L²(H¹)` is locally integrable. -/
+theorem MemL2H1.locallyIntegrable_indicator (hh : MemL2H1 T₀ T₁ Ω h Dh) :
+    LocallyIntegrable ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator h) volume :=
+  ((memLp_indicator_iff_restrict (timeCylinder T₀ T₁ Ω).isOpen.measurableSet.nullMeasurableSet).2
+    hh.memLp).locallyIntegrable one_le_two
+
+/-- **The spatial derivatives of a convolution** of a function in `L²(H¹)` are the convolutions of
+the weak spatial derivatives. -/
+theorem MemL2H1.spaceFDeriv_convolution (hh : MemL2H1 T₀ T₁ Ω h Dh) {k : ℝ × E → ℝ}
+    (hk : ContDiff ℝ ∞ k) (hc : HasCompactSupport k) {w : ℝ × E}
+    (hw : ∀ y, w - y ∈ tsupport k → y ∈ timeCylinder T₀ T₁ Ω) (e : E) :
+    spaceFDeriv ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) w e =
+      ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator (fun y ↦ Dh y e) ⋆[lsmul ℝ ℝ, volume] k)
+        w := by
+  set Q := timeCylinder T₀ T₁ Ω with hQ
+  have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
+  have hloc := hh.locallyIntegrable_indicator
+  have hHs : ContDiff ℝ ∞ ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) :=
+    hc.contDiff_convolution_right _ hloc hk
+  obtain ⟨φ, hφ, hφ'⟩ := exists_testFunction hk hc hw
+  have h1 := (hh.hasWeakLineDeriv e).2.2 φ
+  simp only [smul_eq_mul, hφ, hφ'] at h1
+  rw [spaceFDeriv_eq_fderiv (hHs.differentiable (by simp) w)]
+  change fderiv ℝ _ w (0, e) = _
+  rw [fderiv_convolution_right_apply hloc (hk.of_le (by simp)) hc, indicator_convolution_eq hQm,
+    indicator_convolution_eq hQm]
+  simp only [neg_mul, integral_neg, neg_inj] at h1
+  simp only [mul_comm (h _), mul_comm (Dh _ e)]
+  exact h1
+
 /-- **Convolutions of weak solutions are smooth solutions.** Let `h` be a weak solution of
 `∂ₜh = ∇·(A₀ ∇h)` on `(T₀, T₁) × Ω`, extended by zero. If the support of `k (w − ·)` is contained in
 the cylinder for `w ∈ U`, then `h ⋆ k` is a smooth solution on `U`. -/
@@ -85,82 +123,45 @@ theorem IsWeakSolution.isCaloric_convolution
     IsCaloric A₀ ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) U := by
   set Q := timeCylinder T₀ T₁ Ω with hQ
   have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
-  have hloc : LocallyIntegrable ((Q : Set (ℝ × E)).indicator h) volume :=
-    ((memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hh.1.memLp).locallyIntegrable
-      one_le_two
-  have hsm : ∀ {g : ℝ × E → ℝ}, ContDiff ℝ ∞ g → ∀ v, ContDiff ℝ ∞ fun y ↦ fderiv ℝ g y v :=
-    fun hg v ↦ (hg.fderiv_right (by simp)).clm_apply contDiff_const
-  have hcs : ∀ {g : ℝ × E → ℝ}, HasCompactSupport g → ∀ v,
-      HasCompactSupport fun y ↦ fderiv ℝ g y v := fun hg v ↦ hg.fderiv_apply ℝ v
+  have hloc := hh.1.locallyIntegrable_indicator
+  have hk1 : ∀ v, ContDiff ℝ ∞ fun y ↦ fderiv ℝ k y v := fun v ↦
+    (hk.fderiv_right (by simp)).clm_apply contDiff_const
   have hHs : ContDiff ℝ ∞ ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) :=
     hc.contDiff_convolution_right _ hloc hk
   refine ⟨hHs.contDiffOn, fun w hw ↦ ?_⟩
   set e := stdOrthonormalBasis ℝ E with he
-  obtain ⟨φ, hφ, hφ'⟩ := exists_testFunction hk hc (hU w hw)
-  -- the derivatives of the kernel as test functions
-  have hψ : ∀ i, ∃ ψ : 𝓓(Q, ℝ), (∀ y, ψ y = fderiv ℝ k (w - y) (0, A₀ (e i))) ∧
-      ∀ y v, fderiv ℝ ψ y v = -fderiv ℝ (fun y ↦ fderiv ℝ k y (0, A₀ (e i))) (w - y) v := fun i ↦
-    exists_testFunction (hsm hk _) (hcs hc _) fun y hy ↦
-      hU w hw y (tsupport_fderiv_apply_subset ℝ _ hy)
-  choose ψ hψ hψ' using hψ
-  have hDloc : ∀ i, LocallyIntegrableOn (fun z ↦ Dh z (e i)) Q volume := fun i ↦
-    (hh.1.hasWeakLineDeriv (e i)).2.1
-  -- the time derivative
+  obtain ⟨φ, -, hφ'⟩ := exists_testFunction hk hc (hU w hw)
   have e1 : timeDeriv ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) w =
       -∫ y in Q, h y * fderiv ℝ φ y (1, 0) := by
     rw [timeDeriv_eq_fderiv (hHs.differentiable (by simp) w),
       fderiv_convolution_right_apply hloc (hk.of_le (by simp)) hc, indicator_convolution_eq hQm,
       ← integral_neg]
     simp only [hφ', mul_neg, neg_neg]
-  -- the second derivatives
+  -- the second derivatives, by the first ones of the convolution with a derivative of the kernel
   have e2 : ∀ i, spaceFDeriv (spaceFDeriv
       ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k)) w (e i) (A₀ (e i)) =
-      ∫ y in Q, ψ i y * Dh y (e i) := fun i ↦ by
-    have h2 : ContDiffAt ℝ 2 ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) w :=
-      hHs.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top)
-    have h3 := ((hHs.fderiv_right (m := ∞) (by simp)).differentiable (by simp) w).hasFDerivAt
-    have h4 := (h3.clm_apply (hasFDerivAt_const ((0 : ℝ), A₀ (e i)) w)).fderiv
-    have h5 : fderiv ℝ (fderiv ℝ ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k)) w
-        (0, e i) (0, A₀ (e i)) = fderiv ℝ (fun y ↦ fderiv ℝ
-          ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) y (0, A₀ (e i))) w (0, e i) := by
-      rw [h4]
-      simp
-    have h6 : (fun y ↦ fderiv ℝ ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) y
-        (0, A₀ (e i))) = (Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume]
-          fun y ↦ fderiv ℝ k y (0, A₀ (e i)) :=
-      funext fun y ↦ fderiv_convolution_right_apply hloc (hk.of_le (by simp)) hc y _
-    rw [spaceFDeriv_spaceFDeriv_apply h2, h5, h6,
-      fderiv_convolution_right_apply hloc ((hsm hk _).of_le (by simp)) (hcs hc _),
-      indicator_convolution_eq hQm]
-    have h7 := (hh.1.hasWeakLineDeriv (e i)).2.2 (ψ i)
-    simp only [smul_eq_mul, hψ'] at h7
-    rw [← neg_eq_iff_eq_neg.2 h7, ← integral_neg]
-    refine integral_congr_ae (.of_forall fun y ↦ ?_)
-    simp only
-    ring
+      -∫ y in Q, fderiv ℝ φ y (0, A₀ (e i)) • Dh y (e i) := fun i ↦ by
+    have h1 := hh.1.spaceFDeriv_convolution (hk1 (0, A₀ (e i))) (hc.fderiv_apply ℝ _)
+      (fun y hy ↦ hU w hw y (tsupport_fderiv_apply_subset ℝ _ hy)) (e i)
+    rw [spaceFDeriv_eq_fderiv ((hc.fderiv_apply ℝ _).contDiff_convolution_right _ hloc (hk1 _)
+      |>.differentiable (by simp) w), indicator_convolution_eq hQm] at h1
+    rw [spaceFDeriv_spaceFDeriv_eq_fderiv (hHs.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top)),
+      funext fun y ↦ fderiv_convolution_right_apply hloc (hk.of_le (by simp)) hc y _,
+      ← integral_neg]
+    exact h1.trans (integral_congr_ae (.of_forall fun y ↦ by simp [hφ', mul_comm]))
   -- the weak formulation
-  have i1 : Integrable (fun y ↦ h y * fderiv ℝ φ y (1, 0)) (volume.restrict Q) := by
-    refine ((integrable_fderiv_testFunction_smul φ (1, 0)
-      (hh.1.hasWeakLineDeriv 0).1).restrict (s := Q)).congr (.of_forall fun y ↦ ?_)
-    exact mul_comm _ _
-  have i2 : ∀ i, Integrable (fun y ↦ ψ i y * Dh y (e i)) (volume.restrict Q) := fun i ↦
-    (integrable_testFunction_smul (ψ i) (hDloc i)).restrict
+  have i1 : Integrable (fun y ↦ -(h y * fderiv ℝ φ y (1, 0))) (volume.restrict Q) :=
+    ((integrable_fderiv_testFunction_smul φ (1, 0)
+      (hh.1.hasWeakLineDeriv 0).1).restrict.congr (.of_forall fun y ↦ mul_comm _ _)).neg
+  have i2 : ∀ i, Integrable (fun y ↦ fderiv ℝ φ y (0, A₀ (e i)) • Dh y (e i))
+      (volume.restrict Q) := fun i ↦
+    (integrable_fderiv_testFunction_smul φ _ (hh.1.hasWeakLineDeriv (e i)).2.1).restrict
   have h1 := hh.2 φ
-  rw [dataForm_zero, weakForm] at h1
-  have h2 : ∀ y, -(h y * fderiv ℝ φ y (1, 0)) + fderiv ℝ φ y (0, A₀ (gradOf (Dh y))) +
-      Dh y ((0 : ℝ × E → E) y) * φ y =
-        -(h y * fderiv ℝ φ y (1, 0)) - ∑ i, ψ i y * Dh y (e i) := fun y ↦ by
-    rw [apply_gradOf_eq_sum, Pi.zero_apply, map_zero, zero_mul, add_zero, sub_eq_add_neg,
-      ← Finset.sum_neg_distrib]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [hφ', hψ]
-    ring
-  simp only [h2] at h1
-  have i1' : Integrable (fun y ↦ -(h y * fderiv ℝ φ y (1, 0))) (volume.restrict Q) := i1.neg
-  rw [integral_sub i1' (integrable_finsetSum _ fun i _ ↦ i2 i), integral_neg,
+  simp only [dataForm_zero, weakForm, apply_gradOf_eq_sum, Pi.zero_apply, map_zero, zero_mul,
+    add_zero, mul_comm (Dh _ _), ← smul_eq_mul (fderiv ℝ φ _ (0, _))] at h1
+  rw [integral_add i1 (integrable_finsetSum _ fun i _ ↦ i2 i), integral_neg,
     integral_finsetSum _ fun i _ ↦ i2 i] at h1
-  rw [e1, hessianTrace, Finset.sum_congr rfl fun i _ ↦ e2 i]
+  rw [e1, hessianTrace, Finset.sum_congr rfl fun i _ ↦ e2 i, Finset.sum_neg_distrib]
   linarith
 
 /-- The kernel centered in the past, a translate of a normalized bump function. -/
@@ -312,31 +313,6 @@ theorem IsWeakSolution.exists_isCaloric_tendsto {z : ℝ × E} {r ρ N : ℝ} (h
   · filter_upwards [ae_mem_timeCylinder (E := E) (z := z) hρ hρr, ae_restrict_of_ae hns]
       with y hy hy'
     rwa [indicator_of_mem hy] at hy'
-
-/-- **The spatial derivatives of a convolution** of a function in `L²(H¹)` are the convolutions of
-the weak spatial derivatives. -/
-theorem MemL2H1.spaceFDeriv_convolution (hh : MemL2H1 T₀ T₁ Ω h Dh) {k : ℝ × E → ℝ}
-    (hk : ContDiff ℝ ∞ k) (hc : HasCompactSupport k) {w : ℝ × E}
-    (hw : ∀ y, w - y ∈ tsupport k → y ∈ timeCylinder T₀ T₁ Ω) (e : E) :
-    spaceFDeriv ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) w e =
-      ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator (fun y ↦ Dh y e) ⋆[lsmul ℝ ℝ, volume] k)
-        w := by
-  set Q := timeCylinder T₀ T₁ Ω with hQ
-  have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
-  have hloc : LocallyIntegrable ((Q : Set (ℝ × E)).indicator h) volume :=
-    ((memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hh.memLp).locallyIntegrable one_le_two
-  have hHs : ContDiff ℝ ∞ ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) :=
-    hc.contDiff_convolution_right _ hloc hk
-  obtain ⟨φ, hφ, hφ'⟩ := exists_testFunction hk hc hw
-  have h1 := (hh.hasWeakLineDeriv e).2.2 φ
-  simp only [smul_eq_mul, hφ, hφ'] at h1
-  rw [spaceFDeriv_eq_fderiv (hHs.differentiable (by simp) w)]
-  change fderiv ℝ _ w (0, e) = _
-  rw [fderiv_convolution_right_apply hloc (hk.of_le (by simp)) hc, indicator_convolution_eq hQm,
-    indicator_convolution_eq hQm]
-  simp only [neg_mul, integral_neg, neg_inj] at h1
-  simp only [mul_comm (h _), mul_comm (Dh _ e)]
-  exact h1
 
 /-- **Approximation by smooth solutions in the energy norm.** A weak solution `h` of
 `∂ₜh = ∇·(A₀ ∇h)` on the cylinder `Q_r(z)` is on `Q_ρ(z)`, `ρ < r`, a limit in `L²` of smooth

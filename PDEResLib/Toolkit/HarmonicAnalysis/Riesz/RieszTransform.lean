@@ -140,6 +140,6 @@ theorem coeFn_riesz_toLp (j : Fin n) (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     rw [riesz, multiplier, SchwartzMap.toLp_fourier_eq]
   rw [hR]
   filter_upwards [FourierL2.coeFn_fourierInv_ae_eq G hGi] with x hx
-  rw [hx, FourierPositiveBounded.fourierInv_congr_ae hG x]
+  rw [hx, Real.fourierInv_congr_ae hG x]
 
 end RieszTransform

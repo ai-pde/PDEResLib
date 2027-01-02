@@ -95,17 +95,14 @@ variable (n) in
 theorem exists_denseRange_test : ∃ w : ℕ → Space n ℝ, (∀ i, w i ∈ testFunctions n) ∧
     ∀ b ∈ cmo n, ∀ ε : ℝ, 0 < ε → ∃ i, dist b (w i) < ε := by
   -- cutoff functions
-  have hcut (R : ℕ) : ∃ χ : EuclideanSpace ℝ (Fin n) → ℝ, Continuous χ ∧ HasCompactSupport χ ∧
-      (∀ x ∈ Metric.closedBall 0 (R : ℝ), χ x = 1) ∧ ∀ x, |χ x| ≤ 1 := by
-    obtain ⟨χ, h1, h2, -, h4, h5⟩ := exists_smooth_cutoff
-      (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin n)) (R : ℝ)) isOpen_univ (subset_univ _)
-    exact ⟨χ, h1.continuous, h2, fun x hx ↦ h4 hx, fun x ↦ by
-      rw [abs_of_nonneg (h5 x).1]; exact (h5 x).2⟩
-  choose χ hχ hχc hχ1 hχb using hcut
+  let χ (R : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)) :=
+    ⟨R + 1, R + 2, by positivity, by linarith⟩
   set D := TopologicalSpace.denseSeq C(EuclideanSpace ℝ (Fin n), ℝ)
   obtain ⟨e, he⟩ := exists_surjective_nat (ℕ × ℕ)
-  have hc (p : ℕ × ℕ) : Continuous fun x ↦ χ p.1 x * D p.2 x := (hχ p.1).mul (D p.2).continuous
-  have hcc (p : ℕ × ℕ) : HasCompactSupport fun x ↦ χ p.1 x * D p.2 x := (hχc p.1).mul_right
+  have hc (p : ℕ × ℕ) : Continuous fun x ↦ χ p.1 x * D p.2 x :=
+    (χ p.1).continuous.mul (D p.2).continuous
+  have hcc (p : ℕ × ℕ) : HasCompactSupport fun x ↦ χ p.1 x * D p.2 x :=
+    (χ p.1).hasCompactSupport.mul_right
   refine ⟨fun i ↦ ofTest _ (hc (e i)) (hcc (e i)), fun i ↦ ofTest_mem _ _, fun b hb ε hε ↦ ?_⟩
   obtain ⟨b', ⟨v, hv, hvc, hbv⟩, hbb'⟩ := Metric.mem_closure_iff.1 hb (ε / 2) (half_pos hε)
   -- approximate `v` uniformly on a compact set
@@ -114,7 +111,7 @@ theorem exists_denseRange_test : ∃ w : ℕ → Space n ℝ, (∀ i, w i ∈ te
   obtain ⟨u, hu, hulim⟩ := mem_closure_iff_seq_limit.1
     ((TopologicalSpace.denseRange_denseSeq C(EuclideanSpace ℝ (Fin n), ℝ)) ⟨v, hv⟩)
   have h1 := (ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.1 hulim)
-    (tsupport (χ R)) (hχc R)
+    (tsupport (χ R)) (χ R).hasCompactSupport
   obtain ⟨k, hk⟩ := ((Metric.tendstoUniformlyOn_iff.1 h1) (ε / 8) (by positivity)).exists
   obtain ⟨j, hj⟩ := hu k
   obtain ⟨i, hi⟩ := he (R, j)
@@ -123,17 +120,15 @@ theorem exists_denseRange_test : ∃ w : ℕ → Space n ℝ, (∀ i, w i ∈ te
     rw [hi]
     have h3 : v x = χ R x * v x := by
       by_cases hx : x ∈ tsupport v
-      · rw [hχ1 R x (Metric.closedBall_subset_closedBall hR (hR₀ hx)), one_mul]
+      · rw [(χ R).one_of_mem_closedBall
+          (Metric.closedBall_subset_closedBall (hR.trans (by simp [χ])) (hR₀ hx)), one_mul]
       · rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]
     rw [h3, ← mul_sub, abs_mul]
     by_cases hx : x ∈ tsupport (χ R)
     · have h4 := hk x hx
       rw [← hj, Real.dist_eq] at h4
-      calc |χ R x| * |v x - D j x| ≤ 1 * (ε / 8) := by
-            gcongr
-            · exact hχb R x
-            · exact h4.le
-        _ = ε / 8 := one_mul _
+      rw [abs_of_nonneg (χ R).nonneg]
+      exact (mul_le_of_le_one_left (abs_nonneg _) (χ R).le_one).trans h4.le
     · rw [image_eq_zero_of_notMem_tsupport hx, abs_zero, zero_mul]
       positivity
   have h5 : dist b' (ofTest v hv hvc) = 0 := by
@@ -143,7 +138,6 @@ theorem exists_denseRange_test : ∃ w : ℕ → Space n ℝ, (∀ i, w i ∈ te
         (dist_triangle _ b' _).trans (by gcongr; exact dist_triangle _ _ _)
     _ < ε / 2 + (0 + 2 * (ε / 8)) + ε / 4 := by
         have := dist_ofTest_le hv hvc (hc (e i)) (hcc (e i)) (by positivity) (.of_forall h2)
-        rw [h5]
         linarith
     _ = ε := by ring
 
@@ -194,52 +188,30 @@ theorem exists_H1_approx (ℓ : StrongDual ℝ (cmo n)) (w : ℕ → cmo n) (N :
     exact h1
   exfalso
   obtain ⟨f, u, hfu, hup⟩ := geometric_hahn_banach_closed_point hconv isClosed_closure hp
-  set α : Fin N → ℝ := fun i ↦ f (Pi.single i 1)
+  set α : Fin N → ℝ := fun i ↦ f fun j ↦ if i = j then 1 else 0
   have hf (q : Fin N → ℝ) : f q = ∑ i, α i * q i := by
-    conv_lhs => rw [← Finset.univ_sum_single q]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have : Pi.single i (q i) = q i • (Pi.single i 1 : Fin N → ℝ) := by
-      rw [← Pi.single_smul, smul_eq_mul, mul_one]
-    rw [this, map_smul, smul_eq_mul, mul_comm]
+    simpa [mul_comm] using f.toLinearMap.pi_apply_eq_sum_univ q
   set b : cmo n := ∑ i, α i • w i
-  have hfL (x : H1 n) : f (L x) = pairingSpace (b : Space n ℝ) x := by
-    rw [hf, ← hardyToDual_apply, map_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul]; rfl
-  have hfp : f p = ℓ b := by
+  have hfb (g : StrongDual ℝ (cmo n)) : f (fun i ↦ g (w i)) = g b := by
     rw [hf, map_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul]; rfl
   have hball (x : H1 n) (hx : ‖x‖ ≤ M) : pairingSpace (b : Space n ℝ) x < u := by
-    rw [← hfL]
+    rw [← hardyToDual_apply, ← hfb]
     exact hfu _ (subset_closure ⟨x, mem_closedBall_zero_iff.2 hx, rfl⟩)
   have hu0 : 0 < u := by simpa using hball 0 (by simpa using hM)
   have hbM : M * ‖pairingSpace (b : Space n ℝ)‖ ≤ u := by
-    rcases hM.eq_or_lt with hM0 | hM0
-    · rw [← hM0, zero_mul]
-      exact hu0.le
-    rw [mul_comm, ← le_div_iff₀ hM0]
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
-    rcases eq_or_ne x 0 with rfl | hx
-    · simp
-    have hxn : 0 < ‖x‖ := norm_pos_iff.2 hx
-    have h1 (s : ℝ) (hs : |s| = 1) : s * pairingSpace (b : Space n ℝ) x ≤ u / M * ‖x‖ := by
-      have h2 := hball ((s * (M / ‖x‖)) • x) (by
-        rw [norm_smul, Real.norm_eq_abs, abs_mul, hs, one_mul, abs_of_pos (by positivity),
-          div_mul_cancel₀ _ hxn.ne'])
-      rw [map_smul, smul_eq_mul] at h2
-      have h3 : s * pairingSpace (b : Space n ℝ) x =
-          s * (M / ‖x‖) * pairingSpace (b : Space n ℝ) x * (‖x‖ / M) := by field_simp
-      rw [h3, div_mul_eq_mul_div, ← mul_div_assoc]
-      gcongr
-    rw [Real.norm_eq_abs]
-    refine abs_le'.2 ⟨by simpa using h1 1 (by simp), by simpa using h1 (-1) (by simp)⟩
+    rw [← Real.norm_of_nonneg hM, ← norm_smul]
+    refine ContinuousLinearMap.opNorm_le_of_unit_norm hu0.le fun x hx ↦ ?_
+    have h1 := hball (M • x) (by rw [norm_smul, hx, mul_one, Real.norm_of_nonneg hM])
+    have h2 := hball (-(M • x)) (by rw [norm_neg, norm_smul, hx, mul_one, Real.norm_of_nonneg hM])
+    rw [map_neg] at h2
+    rw [show (M • pairingSpace (b : Space n ℝ)) x = pairingSpace (b : Space n ℝ) (M • x) by
+      rw [map_smul]; rfl, Real.norm_eq_abs, abs_le]
+    exact ⟨by linarith, h1.le⟩
   have h1 : ℓ b ≤ ‖ℓ‖ * ‖(b : Space n ℝ)‖ := (le_abs_self _).trans (ℓ.le_opNorm b)
   have h2 := norm_le_two_mul_norm_pairingSpace (b : Space n ℝ)
-  have h3 : ‖ℓ‖ * ‖(b : Space n ℝ)‖ ≤ M * ‖pairingSpace (b : Space n ℝ)‖ := by
-    calc _ ≤ ‖ℓ‖ * (2 * ‖pairingSpace (b : Space n ℝ)‖) := by gcongr
-      _ = _ := by ring
-  rw [hfp] at hup
-  linarith
+  have h3 := mul_le_mul_of_nonneg_left h2 (norm_nonneg ℓ)
+  linarith [hup.trans_eq (hfb ℓ)]
 
 /-- Every functional on the closure of the test functions is given by an element of `H¹`, with a
 bound for the norm. -/

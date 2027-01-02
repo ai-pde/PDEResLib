@@ -55,99 +55,74 @@ theorem fderiv_fderiv_apply_comm {g : E → F} {x : E} (hg : ContDiffAt ℝ 2 g 
     (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   rw [fderiv_clm_apply h2 (differentiableAt_const _),
     fderiv_clm_apply h2 (differentiableAt_const _)]
-  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
-    ContinuousLinearMap.flip_apply]
-  exact (hg.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])).eq a b
+  simpa using (hg.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])).eq a b
 
 /-- `D^{j+1} f x (a, w) = ∂_a [D^j f (·) w] x` when `D^j f` is differentiable at `x`. -/
 theorem iteratedFDeriv_succ_apply_cons {f : E → F} {j : ℕ} {x : E}
     (hf : DifferentiableAt ℝ (iteratedFDeriv ℝ j f) x) (a : E) (w : Fin j → E) :
     iteratedFDeriv ℝ (j + 1) f x (Fin.cons a w) =
       fderiv ℝ (fun y ↦ iteratedFDeriv ℝ j f y w) x a := by
-  rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hf]
-  simp
+  simp [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hf]
+
+/-- `D^j f x` is invariant under transpositions of adjacent directions if `f` is `C^j` at `x`. -/
+private theorem iteratedFDeriv_comp_swap {f : E → F} {j : ℕ} {x : E}
+    (hf : ContDiffAt ℝ (j + 1 : ℕ) f x) (i : Fin j) (v : Fin (j + 1) → E) :
+    iteratedFDeriv ℝ (j + 1) f x (v ∘ Equiv.swap i.castSucc i.succ) =
+      iteratedFDeriv ℝ (j + 1) f x v := by
+  induction j generalizing x with
+  | zero => exact i.elim0
+  | succ j ih =>
+    induction i using Fin.cases with
+    | zero =>
+      -- the first two directions: symmetry of the second derivative of `D^j f (·) u`
+      set u := Fin.tail (Fin.tail v)
+      have key (a b : E) : iteratedFDeriv ℝ (j + 2) f x (Fin.cons a (Fin.cons b u)) =
+          fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ iteratedFDeriv ℝ j f z u) y b) x a := by
+        rw [iteratedFDeriv_succ_apply_cons
+          (hf.differentiableAt_iteratedFDeriv (by norm_cast; omega))]
+        refine congr($(Filter.EventuallyEq.fderiv_eq ?_) a)
+        exact (hf.eventually (by simp)).mono fun y hy ↦ iteratedFDeriv_succ_apply_cons
+          (hy.differentiableAt_iteratedFDeriv (by norm_cast; omega)) b u
+      have e₁ : v ∘ Equiv.swap (0 : Fin (j + 1)).castSucc (0 : Fin (j + 1)).succ =
+          Fin.cons (v 1) (Fin.cons (v 0) u) := by
+        refine funext (Fin.cases (by simp) (Fin.cases (by simp) fun m ↦ ?_))
+        rfl
+      have e₂ : v = Fin.cons (v 0) (Fin.cons (v 1) u) :=
+        funext (Fin.cases rfl (Fin.cases rfl fun _ ↦ rfl))
+      have hg : ContDiffAt ℝ 2 (fun z ↦ iteratedFDeriv ℝ j f z u) x :=
+        (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F u).contDiff.contDiffAt.comp x
+          (hf.iteratedFDeriv_right (by norm_cast; omega))
+      rw [e₁, key, fderiv_fderiv_apply_comm hg, ← key, ← e₂]
+    | succ i =>
+      -- later directions: invariance of the lower-order derivative near `x`
+      have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ (j + 1) f) x :=
+        hf.differentiableAt_iteratedFDeriv (by norm_cast; omega)
+      have hev := (hf.eventually (by simp)).mono fun y hy ↦
+        ih (x := y) (hy.of_le (by norm_cast; omega)) i (Fin.tail v)
+      have e : v ∘ Equiv.swap i.succ.castSucc i.succ.succ =
+          Fin.cons (v 0) (Fin.tail v ∘ Equiv.swap i.castSucc i.succ) := by
+        refine (Fin.cons_self_tail _).symm.trans (congrArg₂ Fin.cons ?_ (funext fun m ↦ ?_))
+        · rfl
+        · simp only [Fin.tail, Function.comp_apply, ← Fin.succ_castSucc,
+            (Fin.succ_injective _).swap_apply]
+      rw [e, iteratedFDeriv_succ_apply_cons hd, Filter.EventuallyEq.fderiv_eq hev,
+        ← iteratedFDeriv_succ_apply_cons hd, Fin.cons_self_tail]
 
 /-- **Symmetry of iterated derivatives** at a point where `f` is `C^j`:
 `D^j f x (v ∘ σ) = D^j f x v` for every permutation `σ` of the directions. -/
 theorem iteratedFDeriv_comp_perm_of_contDiff {f : E → F} {j : ℕ} {x : E}
     (hf : ContDiffAt ℝ j f x) (v : Fin j → E) (σ : Equiv.Perm (Fin j)) :
     iteratedFDeriv ℝ j f x (v ∘ σ) = iteratedFDeriv ℝ j f x v := by
-  induction j generalizing x with
-  | zero =>
-    rw [Subsingleton.elim σ 1]
-    rfl
-  | succ j ih =>
-    have hf' : ∀ᶠ y in 𝓝 x, ContDiffAt ℝ (j + 1 : ℕ) f y := hf.eventually (by simp)
-    -- invariance under the adjacent transpositions
-    have hswap : ∀ (i : Fin j) (v : Fin (j + 1) → E),
-        iteratedFDeriv ℝ (j + 1) f x (v ∘ Equiv.swap i.castSucc i.succ) =
-          iteratedFDeriv ℝ (j + 1) f x v := by
-      intro i v
-      cases j with
-      | zero => exact i.elim0
-      | succ j =>
-        have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ (j + 1) f) x :=
-          hf.differentiableAt_iteratedFDeriv (by norm_cast; omega)
-        induction i using Fin.cases with
-        | zero =>
-          -- the first two directions: second derivatives commute
-          set t : Fin j → E := fun m ↦ v m.succ.succ
-          have e1 : v = Fin.cons (v 0) (Fin.cons (v 1) t) := by
-            funext m
-            exact Fin.cases rfl (fun m ↦ Fin.cases rfl (fun m ↦ rfl) m) m
-          have e2 : v ∘ Equiv.swap (0 : Fin (j + 1)).castSucc (0 : Fin (j + 1)).succ =
-              Fin.cons (v 1) (Fin.cons (v 0) t) := by
-            funext m
-            refine Fin.cases ?_ (fun m ↦ Fin.cases ?_ (fun m ↦ ?_) m) m
-            · simp
-            · simp
-            · simp only [Function.comp_apply, Fin.cons_succ]
-              rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
-          have hev : ∀ a, (fun y ↦ iteratedFDeriv ℝ (j + 1) f y (Fin.cons a t)) =ᶠ[𝓝 x]
-              fun y ↦ fderiv ℝ (fun z ↦ iteratedFDeriv ℝ j f z t) y a := fun a ↦
-            hf'.mono fun y hy ↦ iteratedFDeriv_succ_apply_cons
-              (hy.differentiableAt_iteratedFDeriv (by norm_cast; omega)) a t
-          have hg : ContDiffAt ℝ 2 (fun y ↦ iteratedFDeriv ℝ j f y t) x :=
-            (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F t).contDiff.contDiffAt.comp
-              x (hf.iteratedFDeriv_right (by norm_cast; omega))
-          rw [e2]
-          conv_rhs => rw [e1]
-          rw [iteratedFDeriv_succ_apply_cons hd, iteratedFDeriv_succ_apply_cons hd,
-            (hev _).fderiv_eq, (hev _).fderiv_eq]
-          exact fderiv_fderiv_apply_comm hg _ _
-        | succ i =>
-          -- later directions: symmetry of the lower-order derivative near `x`
-          set t : Fin (j + 1) → E := fun m ↦ v m.succ
-          have e1 : v = Fin.cons (v 0) t := by
-            funext m
-            exact Fin.cases rfl (fun m ↦ rfl) m
-          have e2 : v ∘ Equiv.swap i.succ.castSucc i.succ.succ =
-              Fin.cons (v 0) (t ∘ Equiv.swap i.castSucc i.succ) := by
-            funext m
-            refine Fin.cases ?_ (fun m ↦ ?_) m
-            · simp only [Function.comp_apply, Fin.cons_zero]
-              rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
-            · simp only [Function.comp_apply, Fin.cons_succ, t, ← Fin.succ_castSucc]
-              rw [← (Fin.succ_injective _).swap_apply]
-          rw [e2]
-          conv_rhs => rw [e1]
-          rw [iteratedFDeriv_succ_apply_cons hd, iteratedFDeriv_succ_apply_cons hd]
-          have hev : (fun y ↦ iteratedFDeriv ℝ (j + 1) f y (t ∘ Equiv.swap i.castSucc i.succ))
-              =ᶠ[𝓝 x] fun y ↦ iteratedFDeriv ℝ (j + 1) f y t :=
-            hf'.mono fun y hy ↦ ih (hy.of_le (by norm_cast; omega)) t _
-          rw [hev.fderiv_eq]
+  cases j with
+  | zero => rfl
+  | succ j =>
     -- adjacent transpositions generate all permutations
-    let M : Submonoid (Equiv.Perm (Fin (j + 1))) :=
-      { carrier := {σ | ∀ v : Fin (j + 1) → E,
-          iteratedFDeriv ℝ (j + 1) f x (v ∘ σ) = iteratedFDeriv ℝ (j + 1) f x v}
-        one_mem' := fun v ↦ rfl
-        mul_mem' := fun {σ τ} hσ hτ v ↦ by
-          simp only [Set.mem_ofPred_eq, Equiv.Perm.coe_mul] at hσ hτ ⊢
-          exact (hτ (v ∘ σ)).trans (hσ v) }
-    have hM : Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) ≤ M :=
-      Submonoid.closure_le.2 (Set.range_subset_iff.2 fun i v ↦ hswap i v)
-    rw [Equiv.Perm.mclosure_swap_castSucc_succ] at hM
-    exact hM (Submonoid.mem_top σ) v
+    have hσ : σ ∈ Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) := by
+      rw [Equiv.Perm.mclosure_swap_castSucc_succ]; trivial
+    induction hσ using Submonoid.closure_induction generalizing v with
+    | mem _ h => obtain ⟨i, rfl⟩ := h; exact iteratedFDeriv_comp_swap hf i v
+    | one => rfl
+    | mul σ τ _ _ h₁ h₂ => exact (h₂ (v ∘ σ)).trans (h₁ v)
 
 end Symmetry
 
@@ -170,8 +145,7 @@ theorem iteratedFDeriv_iteratedFDeriv_apply {f : E → F} {k n : ℕ} {x : E}
       iteratedFDeriv ℝ (n + k) f x (Fin.append u w) := by
   induction n generalizing x with
   | zero =>
-    rw [Fin.append_left_nil u w rfl, iteratedFDeriv_apply_cast]
-    simp
+    simp [Fin.append_left_nil u w rfl, iteratedFDeriv_apply_cast]
   | succ n ih =>
     have hg : ContDiffAt ℝ (n + 1 : ℕ) (fun y ↦ iteratedFDeriv ℝ k f y w) x :=
       (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ E) F w).contDiff.contDiffAt.comp
@@ -222,7 +196,6 @@ theorem iteratedFDeriv_get_eq_of_perm {f : E → F} {l l' : List E} {x : E}
   induction h generalizing x with
   | nil => rfl
   | @cons a l₁ l₂ p ih =>
-    simp only [hcons]
     have h₁ : ContDiffAt ℝ (l₁.length + 1 : ℕ) f x := hf
     have h₂ : ContDiffAt ℝ (l₂.length + 1 : ℕ) f x := by rwa [← p.length_eq]
     refine ((iteratedFDeriv_succ_apply_cons
@@ -241,8 +214,7 @@ theorem iteratedFDeriv_get_eq_of_perm {f : E → F} {l l' : List E} {x : E}
       refine Fin.cases ?_ (fun k ↦ Fin.cases ?_ (fun k ↦ ?_) k) k
       · simp
       · simp
-      · simp only [Function.comp_apply]
-        rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
+      rfl
     exact (congrArg _ e).trans (iteratedFDeriv_comp_perm_of_contDiff hf _ _)
   | trans p₁ _ ih₁ ih₂ => exact (ih₁ hf).trans (ih₂ (by rwa [← p₁.length_eq]))
 

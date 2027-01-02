@@ -31,28 +31,31 @@ theorem integrable_of_integral_ne_zero {α : Type*} [MeasurableSpace α] {μ : M
     {f : α → ℝ} (h : ∫ x, f x ∂μ ≠ 0) : Integrable f μ := by
   by_contra hf; exact h (integral_undef hf)
 
+/-- Polar coordinates for a power of the norm over a radial set `{y | |y| ∈ S}`:
+`∫_{|y| ∈ S} |y|^b dy = d |B_1| ∫_{(0, ∞) ∩ S} s^{d−1+b} ds`. -/
+theorem setIntegral_norm_preimage_rpow (hd : 0 < d) {S : Set ℝ} (hS : MeasurableSet S) (b : ℝ) :
+    ∫ y in norm ⁻¹' S, ‖(y : E)‖ ^ b =
+      d * volume.real (ball (0 : E) 1) * ∫ s in Ioi 0 ∩ S, s ^ ((d : ℝ) - 1 + b) := by
+  have := nontrivial_euclidean hd
+  rw [← integral_indicator (hS.preimage measurable_norm),
+    show (norm ⁻¹' S).indicator (fun y : E ↦ ‖y‖ ^ b) = fun y ↦ S.indicator (· ^ b) ‖y‖ from
+      funext fun y ↦ indicator_comp_right norm (g := (· ^ b)),
+    integral_fun_norm_addHaar volume (S.indicator (· ^ b)),
+    finrank_euclideanSpace_fin, nsmul_eq_mul, smul_eq_mul, ← mul_assoc, ← setIntegral_indicator hS]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
+  by_cases hsS : s ∈ S <;> simp only [hsS, indicator_of_mem, indicator_of_notMem,
+    not_false_eq_true, mul_zero, smul_eq_mul]
+  rw [Real.rpow_add hs, ← Real.rpow_natCast, Nat.cast_pred hd]
+
 /-- `∫_{B_r} |y|^{b−d} dy = d |B_1| r^b / b`. -/
 theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 ≤ r) :
     ∫ y in ball (0 : E) r, ‖y‖ ^ (b - d) = d * volume.real (ball (0 : E) 1) * r ^ b / b := by
-  have := nontrivial_euclidean hd
-  rw [← integral_indicator measurableSet_ball]
-  have h1 : (ball (0 : E) r).indicator (fun y ↦ ‖y‖ ^ (b - d)) =
-      fun y ↦ (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) ‖y‖ := by
-    funext y; simp [indicator]
-  rw [h1, integral_fun_norm_addHaar volume, finrank_euclideanSpace_fin]
-  have h2 : ∫ s in Ioi (0 : ℝ), s ^ (d - 1) • (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) s =
-      ∫ s in Ioo (0 : ℝ) r, s ^ (b - 1) := by
-    have : (fun s : ℝ ↦ s ^ (d - 1) • (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) s) =
-        (Iio r).indicator (fun s : ℝ ↦ s ^ (d - 1) * s ^ (b - d)) := by
-      funext s; by_cases hs : s ∈ Iio r <;> simp [hs]
-    rw [this, setIntegral_indicator measurableSet_Iio, Ioi_inter_Iio]
-    refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-    rw [← Real.rpow_natCast, ← Real.rpow_add hs.1, Nat.cast_sub (by omega)]
-    congr 1; push_cast; ring
-  rw [h2, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr,
-    integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hb.ne', sub_zero,
-    nsmul_eq_mul, smul_eq_mul]
-  ring
+  rw [show ball (0 : E) r = norm ⁻¹' Iio r by ext; simp,
+    setIntegral_norm_preimage_rpow hd measurableSet_Iio, Ioi_inter_Iio,
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr,
+    show (d : ℝ) - 1 + (b - d) = b - 1 by ring, integral_rpow (Or.inl (by linarith)),
+    sub_add_cancel, Real.zero_rpow hb.ne', sub_zero, mul_div_assoc]
 
 /-- Integrability of `|y|^{b−d}` on balls (`b > 0`). -/
 theorem integrableOn_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
@@ -67,27 +70,10 @@ theorem integrableOn_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r
 theorem integral_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     ∫ y in (ball (0 : E) r)ᶜ, ‖y‖ ^ (-((d : ℝ) + b)) =
       d * volume.real (ball (0 : E) 1) * r ^ (-b) / b := by
-  have := nontrivial_euclidean hd
-  rw [← integral_indicator measurableSet_ball.compl]
-  have h1 : (ball (0 : E) r)ᶜ.indicator (fun y ↦ ‖y‖ ^ (-((d : ℝ) + b))) =
-      fun y ↦ (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) ‖y‖ := by
-    funext y; simp [indicator]
-  rw [h1, integral_fun_norm_addHaar volume, finrank_euclideanSpace_fin]
-  have h2 : ∫ s in Ioi (0 : ℝ), s ^ (d - 1) •
-      (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) s = ∫ s in Ioi r, s ^ (-b - 1) := by
-    have : (fun s : ℝ ↦ s ^ (d - 1) • (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) s) =
-        (Ici r).indicator (fun s : ℝ ↦ s ^ (d - 1) * s ^ (-((d : ℝ) + b))) := by
-      funext s; by_cases hs : s ∈ Ici r <;> simp [hs]
-    rw [this, setIntegral_indicator measurableSet_Ici,
-      show Ioi (0 : ℝ) ∩ Ici r = Ici r from inter_eq_right.2 (Ici_subset_Ioi.2 hr),
-      integral_Ici_eq_integral_Ioi]
-    refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
-    have hs0 : 0 < s := hr.trans hs
-    rw [← Real.rpow_natCast, ← Real.rpow_add hs0, Nat.cast_sub (by omega)]
-    congr 1; push_cast; ring
-  rw [h2, integral_Ioi_rpow_of_lt (by linarith) hr, nsmul_eq_mul, smul_eq_mul,
-    show -b - 1 + 1 = -b by ring]
-  field_simp
+  rw [show (ball (0 : E) r)ᶜ = norm ⁻¹' Ici r by ext; simp,
+    setIntegral_norm_preimage_rpow hd measurableSet_Ici, inter_eq_right.2 (Ici_subset_Ioi.2 hr),
+    integral_Ici_eq_integral_Ioi, show (d : ℝ) - 1 + -(d + b) = -b - 1 by ring,
+    integral_Ioi_rpow_of_lt (by linarith) hr, sub_add_cancel, neg_div_neg_eq, mul_div_assoc]
 
 /-- Integrability of `|y|^{−d−b}` outside balls (`b > 0`). -/
 theorem integrableOn_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
@@ -150,35 +136,30 @@ theorem measurableSet_dyRing (r₀ : ℝ) (j : ℕ) : MeasurableSet (dyRing d r�
   (measurableSet_le measurable_const measurable_norm).inter
     (measurableSet_lt measurable_norm measurable_const)
 
+/-- Dyadic annuli are measurable. -/
+theorem measurableSet_dyAnnulus (r₀ : ℝ) (K : ℕ) : MeasurableSet (dyAnnulus d r₀ K) :=
+  (measurableSet_le measurable_const measurable_norm).inter
+    (measurableSet_lt measurable_norm measurable_const)
+
 /-- The annulus is the disjoint union of the first `K` rings. -/
 theorem lintegral_dyAnnulus {r₀ : ℝ} (hr₀ : 0 ≤ r₀) (f : E → ℝ≥0∞) (K : ℕ) :
     ∫⁻ y in dyAnnulus d r₀ K, f y = ∑ j ∈ Finset.range K, ∫⁻ y in dyRing d r₀ j, f y := by
   induction K with
   | zero =>
-    have : dyAnnulus d r₀ 0 = ∅ := by
-      ext y; simp only [dyAnnulus, pow_zero, div_one, mem_ofPred_eq, mem_empty_iff_false,
-        iff_false, not_and, not_lt]; exact fun h ↦ h
+    have : dyAnnulus d r₀ 0 = ∅ := by ext y; simp [dyAnnulus]
     simp [this]
   | succ K ih =>
     have hU : dyAnnulus d r₀ (K + 1) = dyAnnulus d r₀ K ∪ dyRing d r₀ K := by
       ext y
-      simp only [dyAnnulus, dyRing, mem_ofPred_eq, mem_union]
       have h1 : r₀ / 2 ^ (K + 1) ≤ r₀ / 2 ^ K :=
-        div_le_div_of_nonneg_left hr₀ (by positivity) (pow_le_pow_right₀ (by norm_num)
-          (Nat.le_succ K))
-      have h2 : r₀ / 2 ^ K ≤ r₀ := div_le_self hr₀ (one_le_pow₀ (by norm_num))
-      constructor
-      · rintro ⟨ha, hb⟩
-        by_cases hc : r₀ / 2 ^ K ≤ ‖y‖
-        · exact Or.inl ⟨hc, hb⟩
-        · exact Or.inr ⟨ha, not_le.1 hc⟩
-      · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩)
-        · exact ⟨h1.trans ha, hb⟩
-        · exact ⟨ha, hb.trans_le h2⟩
-    have hD : Disjoint (dyAnnulus d r₀ K) (dyRing d r₀ K) := by
-      rw [Set.disjoint_left]
-      rintro y ⟨ha, -⟩ ⟨-, hb⟩
-      exact (not_le.2 hb) ha
+        div_le_div_of_nonneg_left hr₀ (by positivity) (pow_le_pow_right₀ one_le_two K.le_succ)
+      have h2 : r₀ / 2 ^ K ≤ r₀ := div_le_self hr₀ (one_le_pow₀ one_le_two)
+      simp only [dyAnnulus, dyRing, mem_ofPred_eq, mem_union]
+      rcases le_or_gt (r₀ / 2 ^ K) ‖y‖ with hc | hc
+      · simp [hc, h1.trans hc, hc.not_gt]
+      · simp [hc, hc.not_ge, hc.trans_le h2]
+    have hD : Disjoint (dyAnnulus d r₀ K) (dyRing d r₀ K) :=
+      Set.disjoint_left.2 fun y ha hb ↦ hb.2.not_ge ha.1
     rw [hU, lintegral_union (measurableSet_dyRing r₀ K) hD, ih, Finset.sum_range_succ]
 
 /-- `|dyRing j| ≥ |B_1| r_j^d / 2`. -/
@@ -191,7 +172,6 @@ theorem volume_dyRing_ge (hd : 0 < d) {r₀ : ℝ} (hr₀ : 0 < r₀) (j : ℕ) 
     ext y
     simp only [dyRing, mem_ofPred_eq, mem_sdiff, mem_ball_zero_iff, not_lt, pow_succ, ρ]
     rw [div_mul_eq_div_div]; tauto
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   rw [hring, measure_sdiff (ball_subset_ball (by linarith)) measurableSet_ball.nullMeasurableSet
     measure_ball_lt_top.ne, volume_ball_eq _ hρ, volume_ball_eq _ (by positivity),
     ← ENNReal.ofReal_sub _ (by positivity)]
@@ -199,10 +179,8 @@ theorem volume_dyRing_ge (hd : 0 < d) {r₀ : ℝ} (hr₀ : 0 < r₀) (j : ℕ) 
   have hω := volume_real_ball_pos d
   have h2 : (ρ / 2) ^ d ≤ ρ ^ d / 2 := by
     rw [div_pow]
-    have : (2 : ℝ) ≤ 2 ^ d := by
-      calc (2 : ℝ) = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ d := pow_le_pow_right₀ (by norm_num) hd
     gcongr
+    exact le_self_pow₀ one_le_two hd.ne'
   nlinarith [pow_pos hρ d]
 
 end EllipticRegularity

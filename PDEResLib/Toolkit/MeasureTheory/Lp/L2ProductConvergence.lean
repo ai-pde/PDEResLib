@@ -12,7 +12,9 @@ estimate proved for smooth approximants is passed to the limit:
 * `L2Convergence.tendsto_integral_mul`: `f n → f`, `g n → g` in `L²` imply
   `∫ f n · g n → ∫ f · g` (and `tendsto_integral_abs_mul_abs` for `∫ |f n||g n|`);
 * `L2Convergence.tendsto_integral_norm_sq`: `∫ ‖f n‖² → ∫ ‖f‖²`.
- The facts which hold for every exponent `p` are in `LpCauchyLimit.lean` and
+* `PDEResLib.integrable_inner_of_memLp`: `⟪f, g⟫` is integrable for `f, g ∈ L²`.
+
+The facts which hold for every exponent `p` are in `LpCauchyLimit.lean` and
 `LpLimitUniqueness.lean`.
 -/
 
@@ -37,6 +39,18 @@ theorem integral_norm_sq_eq_sq_toReal_eLpNorm_two {f : α → E} (hf : MemLp f 2
   rw [toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hf,
     Real.sq_sqrt (integral_nonneg fun x ↦ by positivity)]
 
+/-- `∫ ‖f‖² ≤ c² ∫ ‖g‖²` in `L²` norms: `‖f‖₂ ≤ c ‖g‖₂`. -/
+theorem eLpNorm_two_le_of_integral_norm_sq_le {α G H : Type*} [MeasurableSpace α] {ν : Measure α}
+    [NormedAddCommGroup G] [NormedAddCommGroup H] {f : α → G} {g : α → H} (hf : MemLp f 2 ν)
+    (hg : MemLp g 2 ν) {c : ℝ} (hc : 0 ≤ c) (h : ∫ x, ‖f x‖ ^ 2 ∂ν ≤ c ^ 2 * ∫ x, ‖g x‖ ^ 2 ∂ν) :
+    eLpNorm f 2 ν ≤ ENNReal.ofReal c * eLpNorm g 2 ν := by
+  rw [integral_norm_sq_eq_sq_toReal_eLpNorm_two hf,
+    integral_norm_sq_eq_sq_toReal_eLpNorm_two hg, ← mul_pow,
+    sq_le_sq₀ ENNReal.toReal_nonneg (by positivity)] at h
+  rw [← ENNReal.ofReal_toReal hf.eLpNorm_ne_top, ← ENNReal.ofReal_toReal hg.eLpNorm_ne_top,
+    ← ENNReal.ofReal_mul hc]
+  exact ENNReal.ofReal_le_ofReal h
+
 /-- `∫ f² = ‖f‖_{L²}²` for a real `f ∈ L²(μ)`. -/
 theorem integral_sq_eq_sq_toReal_eLpNorm_two {f : α → ℝ} (hf : MemLp f 2 μ) :
     ∫ x, f x ^ 2 ∂μ = (eLpNorm f 2 μ).toReal ^ 2 := by
@@ -48,10 +62,8 @@ theorem tendsto_eLpNorm_two_of_tendsto_integral_norm_sq {ι : Type*} {l : Filter
     {F : ι → α → E} (hF : ∀ᶠ i in l, MemLp (F i) 2 μ)
     (h : Tendsto (fun i ↦ ∫ x, ‖F i x‖ ^ 2 ∂μ) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (F i) 2 μ) l (𝓝 0) := by
-  have h1 : Tendsto (fun i ↦ ENNReal.ofReal (Real.sqrt (∫ x, ‖F i x‖ ^ 2 ∂μ))) l (𝓝 0) := by
-    have hs : Tendsto (fun i ↦ Real.sqrt (∫ x, ‖F i x‖ ^ 2 ∂μ)) l (𝓝 0) := by
-      simpa using h.sqrt
-    simpa using ENNReal.tendsto_ofReal hs
+  have h1 := ENNReal.tendsto_ofReal h.sqrt
+  rw [Real.sqrt_zero, ENNReal.ofReal_zero] at h1
   refine h1.congr' ?_
   filter_upwards [hF] with i hi
   rw [← toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hi, ENNReal.ofReal_toReal hi.eLpNorm_ne_top]
@@ -69,31 +81,8 @@ theorem tendsto_toReal_eLpNorm_two {ι : Type*} {l : Filter ι} {f : ι → α �
     (hf : ∀ n, MemLp (f n) 2 μ) (hf₀ : MemLp f₀ 2 μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun n ↦ (eLpNorm (f n) 2 μ).toReal) l (𝓝 (eLpNorm f₀ 2 μ).toReal) := by
-  have ha : Tendsto (fun n ↦ (eLpNorm (f n - f₀) 2 μ).toReal) l (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hL
-    simpa [Function.comp_def] using this
-  rw [← tendsto_sub_nhds_zero_iff]
-  refine squeeze_zero_norm (fun n ↦ ?_) ha
-  rw [Real.norm_eq_abs, abs_sub_le_iff]
-  have hfin := (hf n).eLpNorm_ne_top
-  have hfin₀ := hf₀.eLpNorm_ne_top
-  have hfin' := ((hf n).sub hf₀).eLpNorm_ne_top
-  constructor
-  · have h1 : eLpNorm (f n) 2 μ ≤ eLpNorm (f n - f₀) 2 μ + eLpNorm f₀ 2 μ := by
-      have := eLpNorm_add_le (f := f n - f₀) (g := f₀) (μ := μ)
-        (one_le_two : (1 : ℝ≥0∞) ≤ 2)
-      simpa using this
-    have := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin', hfin₀⟩) h1
-    rw [ENNReal.toReal_add hfin' hfin₀] at this
-    linarith
-  · have h1 : eLpNorm f₀ 2 μ ≤ eLpNorm (f n - f₀) 2 μ + eLpNorm (f n) 2 μ := by
-      have := eLpNorm_add_le (f := f₀ - f n) (g := f n) (μ := μ)
-        (one_le_two : (1 : ℝ≥0∞) ≤ 2)
-      rw [show f₀ - f n + f n = f₀ by abel] at this
-      rwa [← neg_sub (f n) f₀, eLpNorm_neg] at this
-    have := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin', hfin⟩) h1
-    rw [ENNReal.toReal_add hfin' hfin] at this
-    linarith
+  simpa only [Lp.norm_toLp] using
+    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' f hf f₀ hf₀).2 hL).norm
 
 /-- `∫ ‖f n‖² → ∫ ‖f‖²` when `f n → f` in `L²`. -/
 theorem tendsto_integral_norm_sq {ι : Type*} {l : Filter ι} {f : ι → α → E} {f₀ : α → E}
@@ -110,30 +99,24 @@ theorem tendsto_integral_sq {ι : Type*} {l : Filter ι} {f : ι → α → ℝ}
     (hf : ∀ n, MemLp (f n) 2 μ) (hf₀ : MemLp f₀ 2 μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, f n x ^ 2 ∂μ) l (𝓝 (∫ x, f₀ x ^ 2 ∂μ)) := by
-  have := tendsto_integral_norm_sq hf hf₀ hL
-  simpa [Real.norm_eq_abs, sq_abs] using this
+  simpa using tendsto_integral_norm_sq hf hf₀ hL
 
 /-- **Hölder (`p = q = 2`)**: `∫ |a||b| ≤ ‖a‖_{L²} ‖b‖_{L²}` for real `a, b ∈ L²(μ)`. -/
 theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
     ∫ x, |a x| * |b x| ∂μ ≤ (eLpNorm a 2 μ).toReal * (eLpNorm b 2 μ).toReal := by
   have hab : AEStronglyMeasurable (fun x ↦ a x * b x) μ :=
     ha.aestronglyMeasurable.mul hb.aestronglyMeasurable
-  have h1 : ∫ x, |a x| * |b x| ∂μ = ∫ x, ‖a x * b x‖ ∂μ := by
-    congr 1; funext x; rw [Real.norm_eq_abs, abs_mul]
-  rw [h1, integral_norm_eq_lintegral_eNorm hab, ← eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
-  have h2 : eLpNorm (fun x ↦ a x * b x) 1 μ ≤ eLpNorm a 2 μ * eLpNorm b 2 μ := by
-    have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) ha.aestronglyMeasurable
-      hb.aestronglyMeasurable
-    exact this
-  rw [← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top) h2
+  simp_rw [← abs_mul, ← Real.norm_eq_abs]
+  rw [integral_norm_eq_lintegral_eNorm hab, ← eLpNorm_one_eq_lintegral_eNorm hab,
+    ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top)
+    (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) ha.aestronglyMeasurable hb.aestronglyMeasurable)
 
 /-- `|∫ a b| ≤ ‖a‖_{L²} ‖b‖_{L²}` for real `a, b ∈ L²(μ)`. -/
 theorem abs_integral_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
     |∫ x, a x * b x ∂μ| ≤ (eLpNorm a 2 μ).toReal * (eLpNorm b 2 μ).toReal := by
   refine (abs_integral_le_integral_abs).trans ?_
-  simp_rw [abs_mul]
-  exact integral_abs_mul_le ha hb
+  simpa using integral_abs_mul_le ha hb
 
 /-- The product of the absolute values of two real `L²` functions is integrable. -/
 theorem integrable_abs_mul_abs {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
@@ -149,42 +132,21 @@ theorem tendsto_integral_mul {ι : Type*} {l : Filter ι} {f g : ι → α → �
     (hfL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) l (𝓝 0))
     (hgL : Tendsto (fun n ↦ eLpNorm (g n - g₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, f n x * g n x ∂μ) l (𝓝 (∫ x, f₀ x * g₀ x ∂μ)) := by
-  have ha : Tendsto (fun n ↦ (eLpNorm (f n - f₀) 2 μ).toReal) l (𝓝 0) := by
-    simpa [Function.comp_def] using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hfL
-  have hb : Tendsto (fun n ↦ (eLpNorm (g n - g₀) 2 μ).toReal) l (𝓝 0) := by
-    simpa [Function.comp_def] using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hgL
-  have hgn : Tendsto (fun n ↦ (eLpNorm (g n) 2 μ).toReal) l (𝓝 (eLpNorm g₀ 2 μ).toReal) :=
-    tendsto_toReal_eLpNorm_two hg hg₀ hgL
-  rw [← tendsto_sub_nhds_zero_iff]
-  have hbound : Tendsto (fun n ↦ (eLpNorm (f n - f₀) 2 μ).toReal * (eLpNorm (g n) 2 μ).toReal +
-      (eLpNorm f₀ 2 μ).toReal * (eLpNorm (g n - g₀) 2 μ).toReal) l (𝓝 0) := by
-    have := (ha.mul hgn).add ((tendsto_const_nhds (x := (eLpNorm f₀ 2 μ).toReal)).mul hb)
-    simpa using this
-  refine squeeze_zero_norm (fun n ↦ ?_) hbound
-  have e : ∫ x, f n x * g n x ∂μ - ∫ x, f₀ x * g₀ x ∂μ =
-      ∫ x, (f n x - f₀ x) * g n x ∂μ + ∫ x, f₀ x * (g n x - g₀ x) ∂μ := by
-    have i1 : Integrable (fun x ↦ (f n x - f₀ x) * g n x) μ :=
-      MemLp.integrable_mul ((hf n).sub hf₀) (hg n)
-    have i2 : Integrable (fun x ↦ f₀ x * (g n x - g₀ x)) μ :=
-      MemLp.integrable_mul hf₀ ((hg n).sub hg₀)
-    have i3 : Integrable (fun x ↦ f n x * g n x) μ := MemLp.integrable_mul (hf n) (hg n)
-    have i4 : Integrable (fun x ↦ f₀ x * g₀ x) μ := MemLp.integrable_mul hf₀ hg₀
-    rw [← integral_add i1 i2, ← integral_sub i3 i4]
-    congr 1; funext x; ring
-  rw [Real.norm_eq_abs, e]
-  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-  · exact abs_integral_mul_le ((hf n).sub hf₀) (hg n)
-  · exact abs_integral_mul_le hf₀ ((hg n).sub hg₀)
+  have key {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
+      inner ℝ (hb.toLp b) (ha.toLp a) = ∫ x, a x * b x ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with x h1 h2
+    simp [h1, h2]
+  simpa only [key] using ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' g hg g₀ hg₀).2 hgL).inner (𝕜 := ℝ)
+    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' f hf f₀ hf₀).2 hfL)
 
 /-- `|f n| → |f|` in `L²` when `f n → f` in `L²` (real-valued). -/
 theorem tendsto_eLpNorm_abs_sub {f : ℕ → α → ℝ} {f₀ : α → ℝ}
     (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hf₀ : AEStronglyMeasurable f₀ μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - f₀) 2 μ) atTop (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm ((fun x ↦ |f n x|) - fun x ↦ |f₀ x|) 2 μ) atTop (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL (fun _ ↦ zero_le)
-    fun n ↦ ?_
+  refine tendsto_nhds_bot_mono' hL fun n ↦ ?_
   refine eLpNorm_mono ((hf n).norm.sub hf₀.norm) fun x ↦ ?_
-  simp only [Pi.sub_apply, Real.norm_eq_abs]
   exact abs_abs_sub_abs_le _ _
 
 /-- `|f| ∈ L²` for a real `f ∈ L²`. -/
@@ -204,3 +166,15 @@ theorem tendsto_integral_abs_mul_abs {f g : ℕ → α → ℝ} {f₀ g₀ : α 
     (tendsto_eLpNorm_abs_sub (fun n ↦ (hg n).aestronglyMeasurable) hg₀.aestronglyMeasurable hgL)
 
 end L2Convergence
+
+namespace PDEResLib
+
+/-- The inner product of two square integrable functions is integrable. -/
+theorem integrable_inner_of_memLp {α V : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] {a b : α → V} (ha : MemLp a 2 μ)
+    (hb : MemLp b 2 μ) : Integrable (fun x ↦ inner ℝ (a x) (b x)) μ := by
+  refine (L2.integrable_inner (𝕜 := ℝ) (ha.toLp a) (hb.toLp b)).congr ?_
+  filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with x h1 h2
+  rw [h1, h2]
+
+end PDEResLib

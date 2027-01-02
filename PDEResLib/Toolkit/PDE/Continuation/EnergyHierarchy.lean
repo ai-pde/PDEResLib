@@ -59,7 +59,6 @@ theorem exists_pos_weights_triangular_le (rank : ι → ℕ) (A : ι → ι → 
   have hden : 0 < n * M + θ := by positivity
   set r : ℝ := θ / (n * M + θ)
   have hr : 0 < r := div_pos hθ hden
-  have hr₁ : r ≤ 1 := (div_le_one hden).2 (by nlinarith [mul_nonneg hn hM])
   have hnMr : n * M * r ≤ θ := by
     rw [show n * M * r = n * M * θ / (n * M + θ) from (mul_div_assoc _ _ _).symm,
       div_le_iff₀ hden]
@@ -70,13 +69,12 @@ theorem exists_pos_weights_triangular_le (rank : ι → ℕ) (A : ι → ι → 
     split_ifs with hij
     · have hη : r ^ rank i ≤ r * r ^ rank j := by
         rw [← pow_succ']
-        exact pow_le_pow_of_le_one hr.le hr₁ hij
+        exact pow_le_pow_of_le_one hr.le ((div_le_one hden).2 (by nlinarith [mul_nonneg hn hM])) hij
       calc r ^ rank i * (A i j * D j) ≤ (r * r ^ rank j) * (M * D j) :=
             mul_le_mul hη (mul_le_mul_of_nonneg_right (hAM i j) (hD j))
               (mul_nonneg (hA i j) (hD j)) (by positivity)
         _ = M * r * (r ^ rank j * D j) := by ring
-    · rw [mul_zero]
-      exact mul_nonneg (mul_nonneg hM hr.le) (mul_nonneg (pow_pos hr _).le (hD j))
+    · simpa using mul_nonneg (mul_nonneg hM hr.le) (mul_nonneg (pow_pos hr _).le (hD j))
   have hS : 0 ≤ ∑ j, r ^ rank j * D j := sum_nonneg fun j _ ↦ mul_nonneg (pow_pos hr _).le (hD j)
   calc ∑ i, r ^ rank i * ∑ j, (if rank j < rank i then A i j * D j else 0)
       = ∑ i, ∑ j, r ^ rank i * (if rank j < rank i then A i j * D j else 0) := by

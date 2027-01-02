@@ -54,7 +54,7 @@ omit [μ.IsAddHaarMeasure] in
 theorem singularVariation_restrict_self :
     (singularVariation μ Ω u).restrict Ω = singularVariation μ Ω u :=
   Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2
-    (le_antisymm ((singularVariation_le _).trans variationMeasure_compl.le) zero_le))
+    (singularVariation_le.absolutelyContinuous variationMeasure_compl))
 
 section Complete
 
@@ -110,28 +110,22 @@ theorem variationMeasure_eq_add [SigmaFinite μ] (hu : MemBV μ Ω u) :
     singularVariation_restrict_self] at h'
 
 omit [μ.IsAddHaarMeasure] in
-/-- `∇u ∈ L¹(Ω)`. -/
-theorem integrableOn_acGradient [SigmaFinite μ]
-    (hu : MemBV μ Ω u) : IntegrableOn (acGradient μ Ω u) Ω μ := by
-  have h : IntegrableOn (fun x ↦ HSHom.ofCLM E F (acGradient μ Ω u x)) Ω μ := by
-    refine ⟨((HSHom.ofCLM E F).continuous.comp_stronglyMeasurable
-      stronglyMeasurable_acGradient).aestronglyMeasurable, ?_⟩
-    have h1 : (μ.restrict Ω).withDensity (fun x ↦ ‖HSHom.ofCLM E F (acGradient μ Ω u x)‖ₑ) univ ≤
-        variationMeasure μ Ω u univ := by
-      rw [hu.variationMeasure_eq_add]
-      exact Measure.le_add_left le_rfl _
-    rw [withDensity_apply _ .univ, Measure.restrict_univ,
-      variationMeasure_univ hu.locallyIntegrableOn] at h1
-    exact h1.trans_lt hu.2
-  simpa using! ((HSHom.ofCLM E F).symm : HSHom E F →L[ℝ] E →L[ℝ] F).integrable_comp h
-
-omit [μ.IsAddHaarMeasure] in
 /-- The integral of `|∇u|` is at most the total variation. -/
 theorem lintegral_eNorm_acGradient_le [SigmaFinite μ] (hu : MemBV μ Ω u) :
     ∫⁻ x in Ω, ‖HSHom.ofCLM E F (acGradient μ Ω u x)‖ₑ ∂μ ≤ variation μ Ω u := by
   rw [← variationMeasure_univ hu.locallyIntegrableOn, hu.variationMeasure_eq_add, add_apply,
     withDensity_apply _ .univ, Measure.restrict_univ]
   exact le_add_self
+
+omit [μ.IsAddHaarMeasure] in
+/-- `∇u ∈ L¹(Ω)`. -/
+theorem integrableOn_acGradient [SigmaFinite μ]
+    (hu : MemBV μ Ω u) : IntegrableOn (acGradient μ Ω u) Ω μ := by
+  have h : IntegrableOn (fun x ↦ HSHom.ofCLM E F (acGradient μ Ω u x)) Ω μ := by
+    exact ⟨((HSHom.ofCLM E F).continuous.comp_stronglyMeasurable
+      stronglyMeasurable_acGradient).aestronglyMeasurable,
+        hu.lintegral_eNorm_acGradient_le.trans_lt hu.2⟩
+  simpa using! ((HSHom.ofCLM E F).symm : HSHom E F →L[ℝ] E →L[ℝ] F).integrable_comp h
 
 omit [μ.IsAddHaarMeasure] in
 /-- **Integration by parts with the two parts of the gradient**:
@@ -141,12 +135,9 @@ theorem setIntegral_inner_fieldDiv_eq_add [SigmaFinite μ] (hu : MemBV μ Ω u) 
       -(∫ x in Ω, ⟪HSHom.ofCLM E F (acGradient μ Ω u x), Φ x⟫ ∂μ +
         ∫ x, ⟪gradDensity μ Ω u x, Φ x⟫ ∂singularVariation μ Ω u) := by
   have hfin := hu.isFiniteMeasure_variationMeasure
-  have hi : Integrable (fun x ↦ ⟪gradDensity μ Ω u x, Φ x⟫) (variationMeasure μ Ω u) := by
-    refine (Φ.continuous.integrable_of_hasCompactSupport Φ.hasCompactSupport).norm.mono'
-      (stronglyMeasurable_gradDensity.aestronglyMeasurable.inner
-        Φ.continuous.aestronglyMeasurable) ?_
-    filter_upwards [hu.norm_gradDensity] with x hx
-    simpa [hx] using norm_inner_le_norm (𝕜 := ℝ) (gradDensity μ Ω u x) (Φ x)
+  have hi : Integrable (fun x ↦ ⟪gradDensity μ Ω u x, Φ x⟫) (variationMeasure μ Ω u) :=
+    integrable_inner_testFunction
+      (hu.integrable_gradDensity.locallyIntegrable.locallyIntegrableOn _) Φ
   have hd := Measure.haveLebesgueDecomposition_add (variationMeasure μ Ω u) μ
   rw [hu.integral_inner_fieldDiv_eq, neg_inj]
   conv_lhs => rw [hd]

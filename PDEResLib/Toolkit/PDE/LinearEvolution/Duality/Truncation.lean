@@ -99,8 +99,7 @@ def truncate (n : ℕ) : LinearEvolutionData V W H where
     split_ifs
     · exact ht v
     · rw [coerciveForm_apply, real_inner_self_eq_norm_sq]
-      have : 0 ≤ P.gardingCoeff t * ‖P.incWH (P.incVW v)‖ ^ 2 := by positivity
-      linarith
+      nlinarith
 
 /-- Truncation does not change the horizon. -/
 @[simp] theorem truncate_T (n : ℕ) : (P.truncate n).T = P.T := rfl
@@ -140,50 +139,34 @@ theorem tendsto_integral_truncate_sub {h : ℝ → V} (hc : Continuous h) :
     Tendsto (fun n : ℕ ↦ ∫ t in Ioo 0 P.T,
       ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) atTop (𝓝 0) := by
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc.continuousOn (s := Icc 0 P.T))
-  have hb2 : Integrable (fun t ↦ ‖P.gardingForm t‖ ^ 2) P.μ :=
-    (memLp_two_iff_integrable_sq_norm (f := P.gardingForm)
-      P.memLp_gardingForm.aestronglyMeasurable).1
-      P.memLp_gardingForm
-  set C := ‖P.coerciveForm‖
-  have hflip : ∀ (B : W →L[ℝ] V →L[ℝ] ℝ) (v : V), ‖B.flip v‖ ≤ ‖B‖ * ‖v‖ := fun B v ↦ by
-    have := B.flip.le_opNorm v
-    rwa [ContinuousLinearMap.opNorm_flip] at this
-  have hbound : ∀ n : ℕ, ∀ t ∈ Ioo 0 P.T,
-      ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2 ≤
-        (2 * S ^ 2) * (‖P.gardingForm t‖ ^ 2 + C ^ 2) := fun n t ht ↦ by
-    have hS' := hS t (Ioo_subset_Icc_self ht)
-    have h5 : 0 ≤ S := (norm_nonneg _).trans hS'
-    have h3 : ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ≤
-        (‖P.gardingForm t‖ + C) * S := by
-      unfold truncatedForm
-      split_ifs
-      · simp only [sub_self, norm_zero]; positivity
-      · refine (norm_sub_le _ _).trans ?_
-        have e1 := hflip P.coerciveForm (h t)
-        have e2 := hflip (P.gardingForm t) (h t)
-        nlinarith [norm_nonneg P.coerciveForm, norm_nonneg (P.gardingForm t), norm_nonneg (h t)]
-    have h4 := norm_nonneg ((P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t))
-    nlinarith [sq_nonneg (‖P.gardingForm t‖ - C), mul_le_mul h3 h3 h4 (by positivity)]
-  have hap : ∀ {B : ℝ → W →L[ℝ] V →L[ℝ] ℝ}, AEStronglyMeasurable B P.μ →
-      AEStronglyMeasurable (fun t ↦ (B t).flip (h t)) P.μ := fun {B} hB ↦
-    Continuous.comp_aestronglyMeasurable₂ (g := fun (L : V →L[ℝ] W →L[ℝ] ℝ) (v : V) ↦ L v)
-      (continuous_fst.clm_apply continuous_snd)
-      ((ContinuousLinearMap.flipₗᵢ ℝ W V ℝ).continuous.comp_aestronglyMeasurable hB)
-      hc.aestronglyMeasurable
-  have hmeas : ∀ n : ℕ, AEStronglyMeasurable
+  have hflip (A : W →L[ℝ] V →L[ℝ] ℝ) (v : V) : ‖A.flip v‖ ≤ ‖A‖ * ‖v‖ := by
+    simpa only [ContinuousLinearMap.opNorm_flip] using A.flip.le_opNorm v
+  have hbound (n : ℕ) (t : ℝ) (ht : t ∈ Ioo 0 P.T) :
+      ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ≤
+        (‖P.gardingForm t‖ + ‖P.coerciveForm‖) * S := by
+    have hSt := hS t (Ioo_subset_Icc_self ht)
+    have hS0 := (norm_nonneg _).trans hSt
+    unfold truncatedForm
+    split_ifs
+    · rw [sub_self, norm_zero]; positivity
+    · rw [add_comm, add_mul]
+      exact (norm_sub_le _ _).trans (add_le_add ((hflip _ _).trans (by gcongr))
+        ((hflip _ _).trans (by gcongr)))
+  have hg : MemLp (fun t ↦ ‖P.gardingForm t‖) 2 P.μ :=
+    MemLp.norm (f := P.gardingForm) P.memLp_gardingForm
+  have hmeas (n : ℕ) : AEStronglyMeasurable
       (fun t ↦ ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) P.μ :=
-    fun n ↦ (((hap (P.aestronglyMeasurable_truncatedForm n)).sub
-      (hap P.memLp_gardingForm.aestronglyMeasurable)).norm).pow 2
-  have hlim := tendsto_integral_of_dominated_convergence (f := fun _ ↦ (0 : ℝ))
-    (fun t ↦ (2 * S ^ 2) * (‖P.gardingForm t‖ ^ 2 + C ^ 2)) hmeas
-    ((hb2.add (integrable_const _)).const_mul _)
+    ((((P.truncate n).memLp_gardingForm_flip hc).aestronglyMeasurable.sub
+      (P.memLp_gardingForm_flip hc).aestronglyMeasurable).norm).pow 2
+  have hlim := tendsto_integral_of_dominated_convergence (f := fun _ ↦ (0 : ℝ)) (μ := P.μ)
+    (fun t ↦ ((‖P.gardingForm t‖ + ‖P.coerciveForm‖) * S) ^ 2)
+    hmeas (((hg.add (memLp_const _)).mul_const S).integrable_sq)
     (fun n ↦ ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ by
-      rw [Real.norm_of_nonneg (by positivity)]; exact hbound n t ht)
+      simpa using pow_le_pow_left₀ (norm_nonneg _) (hbound n t ht) 2)
     (Eventually.of_forall fun t ↦ (tendsto_const_nhds (x := (0 : ℝ))).congr' ?_)
   · simpa using hlim
   · filter_upwards [eventually_ge_atTop ⌈‖P.gardingForm t‖⌉₊] with n hn
-    have : ‖P.gardingForm t‖ ≤ n := (Nat.le_ceil _).trans (by exact_mod_cast hn)
-    simp [truncatedForm, this]
+    simp [truncatedForm, Nat.ceil_le.1 hn]
 
 end LinearEvolutionData
 

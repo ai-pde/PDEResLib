@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Embeddings
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.CompletenessCriterion
 
 /-!
 # The Besov space `B^s_{p,q}` as a normed space, and completeness
@@ -12,7 +13,8 @@ For a dyadic cutoff `χ`, `s ∈ ℝ` and `1 ≤ p, q ≤ ∞`:
 * `eLpNorm_count_le_of_le_add` — **Fatou's lemma in `ℓ^q`**: if `a ≤ b_n + c_n` pointwise,
   `c_n → 0` pointwise and `‖b_n‖_{ℓ^q} ≤ ε` for large `n`, then `‖a‖_{ℓ^q} ≤ ε`;
 * `completeSpace_of_embedding` — if `B^s_{p,q} ↪ L^p` continuously, then `B^s_{p,q}` is complete:
-  a Cauchy sequence converges in `L^p`, and the blocks of the limit are controlled by Fatou;
+  a Cauchy sequence converges in `L^p`, and the Besov norm is lower semicontinuous under this
+  convergence (`besovNorm_le_of_tendsto`, from Fatou);
 * `completeSpace_of_pos` — `B^s_{p,q}` is a Banach space for `s > 0`, since then
   `B^s_{p,q} ⊂ B^0_{p,1} ⊂ L^p` (`Embeddings`).
 -/
@@ -36,8 +38,7 @@ theorem eLpNorm_count_le_of_le_add {q : ℝ≥0∞} {a : ℕ → ℝ≥0∞} {b 
   rcases eq_or_ne q 0 with rfl | hq0
   · simp [eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
   -- `a j ≤ liminf_n b_n j`
-  have hlim : ∀ j, a j ≤ liminf (fun n ↦ b n j) atTop := by
-    intro j
+  have hlim (j) : a j ≤ liminf (fun n ↦ b n j) atTop := by
     have h1 : a j ≤ liminf ((fun n ↦ b n j) + fun n ↦ c n j) atTop :=
       le_liminf_of_le (h := Eventually.of_forall fun n ↦ habc n j)
     rwa [ENNReal.liminf_add_of_right_tendsto_zero (hc j)] at h1
@@ -49,33 +50,23 @@ theorem eLpNorm_count_le_of_le_add {q : ℝ≥0∞} {a : ℕ → ℝ≥0∞} {b 
     have h : b n j ≤ eLpNorm (b n) ∞ Measure.count := by
       simpa using eNorm_le_eLpNorm_count (b n) j ENNReal.top_ne_zero
     exact h.trans (hb n hn)
-  set r := q.toReal
+  set r := q.toReal with hq
   have hr : 0 < r := ENNReal.toReal_pos hq0 hqt
-  have hbr : ∀ n ≥ N, ∑' j, b n j ^ r ≤ ε ^ r := by
-    intro n hn
-    have h := hb n hn
-    rw [eLpNorm_count_eq _ hq0 hqt] at h
-    calc ∑' j, b n j ^ r = ((∑' j, b n j ^ r) ^ (1 / r)) ^ r := by
-          rw [one_div, ENNReal.rpow_inv_rpow hr.ne']
-      _ ≤ ε ^ r := ENNReal.rpow_le_rpow h hr.le
   have hmono : Monotone fun x : ℝ≥0∞ ↦ x ^ r := ENNReal.monotone_rpow_of_nonneg hr.le
-  have hsum : ∑' j, a j ^ r ≤ ε ^ r := by
-    calc ∑' j, a j ^ r ≤ ∑' j, liminf (fun n ↦ b n j ^ r) atTop := by
-          refine tsum_le_tsum fun j ↦ ?_
-          calc a j ^ r ≤ (liminf (fun n ↦ b n j) atTop) ^ r := hmono (hlim j)
-            _ = liminf (fun n ↦ b n j ^ r) atTop :=
-              hmono.map_liminf_of_continuousAt _ ENNReal.continuous_rpow_const.continuousAt
-      _ = ∫⁻ j, liminf (fun n ↦ b n j ^ r) atTop ∂Measure.count := (lintegral_count _).symm
-      _ ≤ liminf (fun n ↦ ∫⁻ j, b n j ^ r ∂Measure.count) atTop :=
-          lintegral_liminf_le' fun n ↦ (Measurable.of_discrete).aemeasurable
-      _ ≤ ε ^ r := by
-          refine liminf_le_of_frequently_le' (Eventually.frequently ?_)
-          filter_upwards [eventually_ge_atTop N] with n hn
-          rw [lintegral_count]
-          exact hbr n hn
-  rw [eLpNorm_count_eq _ hq0 hqt]
-  calc (∑' j, a j ^ r) ^ (1 / r) ≤ (ε ^ r) ^ (1 / r) := ENNReal.rpow_le_rpow hsum (by positivity)
-    _ = ε := by rw [one_div, ENNReal.rpow_rpow_inv hr.ne']
+  have hle (x : ℕ → ℝ≥0∞) : eLpNorm x q Measure.count ≤ ε ↔ ∑' j, x j ^ r ≤ ε ^ r := by
+    rw [eLpNorm_count_eq _ hq0 hqt, one_div, ENNReal.rpow_inv_le_iff hr]
+  rw [hle]
+  calc ∑' j, a j ^ r ≤ ∑' j, liminf (fun n ↦ b n j ^ r) atTop :=
+        tsum_le_tsum fun j ↦ (hmono (hlim j)).trans_eq
+          (hmono.map_liminf_of_continuousAt _ ENNReal.continuous_rpow_const.continuousAt)
+    _ = ∫⁻ j, liminf (fun n ↦ b n j ^ r) atTop ∂Measure.count := (lintegral_count _).symm
+    _ ≤ liminf (fun n ↦ ∫⁻ j, b n j ^ r ∂Measure.count) atTop :=
+        lintegral_liminf_le' fun n ↦ (Measurable.of_discrete).aemeasurable
+    _ ≤ ε ^ r := by
+        refine liminf_le_of_frequently_le' (Eventually.frequently ?_)
+        filter_upwards [eventually_ge_atTop N] with n hn
+        rw [lintegral_count]
+        exact (hle _).1 (hb n hn)
 
 namespace Cutoff
 
@@ -197,7 +188,6 @@ theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
             (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne' h)
       · exact absurd h (besovNorm_toDist_ne_top u)
     · rintro rfl
-      left
       simp
 
 /-- The normed additive group structure on `χ.BesovSpace s p q`. -/
@@ -215,89 +205,55 @@ end BesovSpace
 
 /-! ### Completeness -/
 
+omit [Fact (1 ≤ q)] in
+/-- **Lower semicontinuity of the Besov norm** under convergence in `L^p`: if
+`‖F − U_n‖_{L^p} → 0` and `‖U_n‖_{B^s_{p,q}} ≤ ε` for `n ≥ N`, then `‖F‖_{B^s_{p,q}} ≤ ε`. -/
+theorem besovNorm_le_of_tendsto {F : 𝓢'(V, ℂ)} {U : ℕ → 𝓢'(V, ℂ)} {ε : ℝ≥0∞} {N : ℕ}
+    (h : Tendsto (fun n ↦ distLpNorm p (F - U n)) atTop (𝓝 0))
+    (hU : ∀ n ≥ N, χ.besovNorm s p q (U n) ≤ ε) : χ.besovNorm s p q F ≤ ε := by
+  refine eLpNorm_count_le_of_le_add (N := N) (b := fun n ↦ χ.besovSeq s p (U n))
+    (c := fun n j ↦ weight s j * (χ.blockConst * distLpNorm p (F - U n))) (fun n j ↦ ?_)
+    (fun j ↦ ?_) hU
+  · simp only [besovSeq]
+    rw [← mul_add, add_comm]
+    refine mul_le_mul_right (le_trans ?_ (add_le_add_left (χ.distLpNorm_blockOp_le j _) _)) _
+    conv_lhs => rw [← sub_add_cancel F (U n), map_add]
+    exact distLpNorm_add_le _ _
+  · have h1 := ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul h
+      (Or.inr χ.blockConst_ne_top)) (Or.inr (ENNReal.ofReal_ne_top : weight s j ≠ ∞))
+    rwa [mul_zero, mul_zero] at h1
 
 /-- **Completeness from an `L^p` embedding**: if `‖u‖_{L^p} ≤ C ‖u‖_{B^s_{p,q}}` for all `u`, then
 `B^s_{p,q}` is a Banach space. -/
 theorem completeSpace_of_embedding {C : ℝ≥0∞} (hC : C ≠ ∞)
     (hemb : ∀ u : 𝓢'(V, ℂ), distLpNorm p u ≤ C * χ.besovNorm s p q u) :
     CompleteSpace (χ.BesovSpace s p q) := by
-  refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
-  set U : ℕ → 𝓢'(V, ℂ) := fun n ↦ (u n).toDist with hU
-  -- each `u n` is an `L^p` function
-  have hfin : ∀ n, distLpNorm p (U n) ≠ ∞ := fun n ↦
-    ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (BesovSpace.besovNorm_toDist_ne_top (u n)))
-      (hemb _)
-  choose v hv hvn using fun n ↦ exists_eq_of_distLpNorm_ne_top (hfin n)
-  -- the `L^p` distance is controlled by the Besov distance
-  have hvd : ∀ m n, ‖v m - v n‖ₑ ≤ C * ENNReal.ofReal (dist (u m) (u n)) := by
-    intro m n
-    rw [BesovSpace.ofReal_dist, ← distLpNorm_coe, coe_Lp_sub, hv, hv]
+  have hedist (u v : χ.BesovSpace s p q) : edist u v = χ.besovNorm s p q (u.toDist - v.toDist) := by
+    rw [edist_dist, BesovSpace.ofReal_dist]
+  -- each element is an `L^p` function, and the `L^p` distance is bounded by the Besov distance
+  choose g hg _ using fun w : χ.BesovSpace s p q ↦ exists_eq_of_distLpNorm_ne_top
+    (ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (BesovSpace.besovNorm_toDist_ne_top w)) (hemb _))
+  have hgL : LipschitzWith C.toNNReal g := fun w w' ↦ by
+    rw [ENNReal.coe_toNNReal hC, hedist, eDist_eq_eNorm_sub, ← distLpNorm_coe, coe_Lp_sub, hg, hg]
     exact hemb _
-  have hvC : CauchySeq v := by
-    rw [Metric.cauchySeq_iff] at hu ⊢
-    intro ε hε
-    obtain ⟨N, hN⟩ := hu (ε / (C.toReal + 1)) (by positivity)
-    refine ⟨N, fun m hm n hn ↦ ?_⟩
-    have h1 := hvd m n
-    have h2 : dist (v m) (v n) ≤ C.toReal * dist (u m) (u n) := by
-      rw [dist_eq_norm, ← ENNReal.toReal_ofReal (norm_nonneg _), ofReal_norm]
-      refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC ENNReal.ofReal_ne_top) h1).trans_eq ?_
-      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal dist_nonneg]
-    calc dist (v m) (v n) ≤ C.toReal * dist (u m) (u n) := h2
-      _ ≤ (C.toReal + 1) * dist (u m) (u n) := by
-          gcongr; linarith
-      _ < (C.toReal + 1) * (ε / (C.toReal + 1)) := by
-          gcongr; exact hN m hm n hn
-      _ = ε := by field_simp
-  obtain ⟨f, hf⟩ := cauchySeq_tendsto_of_complete hvC
-  have hfe : Tendsto (fun n ↦ ‖f - v n‖ₑ) atTop (𝓝 0) := by
-    have := (tendsto_iff_edist_tendsto_0.mp hf)
-    simpa only [eDist_eq_eNorm_sub, eNorm_sub_rev] using this
-  set F : 𝓢'(V, ℂ) := (f : 𝓢'(V, ℂ)) with hF
-  -- the key estimate: `‖F − U_m‖_B ≤ ε` once `‖U_n − U_m‖_B ≤ ε` for `n ≥ N`
-  have hkey : ∀ (ε : ℝ) (N m : ℕ), (∀ n ≥ N, dist (u n) (u m) ≤ ε) →
-      χ.besovNorm s p q (F - U m) ≤ ENNReal.ofReal ε := by
-    intro ε N m hN
-    refine eLpNorm_count_le_of_le_add (N := N)
-      (b := fun n ↦ χ.besovSeq s p (U n - U m))
-      (c := fun n j ↦ weight s j * (χ.blockConst * ‖f - v n‖ₑ)) (fun n j ↦ ?_) (fun j ↦ ?_)
-      (fun n hn ↦ ?_)
-    · have hsplit : F - U m = (F - U n) + (U n - U m) := by abel
-      simp only [besovSeq]
-      rw [hsplit, map_add, add_comm (weight s j * _), ← mul_add]
-      refine mul_le_mul_right ((distLpNorm_add_le _ _).trans (add_le_add ?_ le_rfl)) _
-      calc distLpNorm p (χ.blockOp j (F - U n)) ≤ χ.blockConst * distLpNorm p (F - U n) :=
-            χ.distLpNorm_blockOp_le j _
-        _ = χ.blockConst * ‖f - v n‖ₑ := by
-            rw [hF, ← hv n, ← coe_Lp_sub, distLpNorm_coe]
-    · have h := ENNReal.Tendsto.const_mul hfe
-        (Or.inr (ENNReal.mul_ne_top ENNReal.ofReal_ne_top χ.blockConst_ne_top) :
-          (0 : ℝ≥0∞) ≠ 0 ∨ weight s j * χ.blockConst ≠ ∞)
-      rw [mul_zero] at h
-      simpa only [mul_assoc] using h
-    · change χ.besovNorm s p q (U n - U m) ≤ ENNReal.ofReal ε
-      rw [← BesovSpace.ofReal_dist]
-      exact ENNReal.ofReal_le_ofReal (hN n hn)
-  -- `F` lies in the Besov space
-  obtain ⟨N₀, hN₀⟩ := Metric.cauchySeq_iff.mp hu 1 one_pos
-  have hF_mem : χ.besovNorm s p q F < ∞ := by
-    have h1 := hkey 1 N₀ N₀ fun n hn ↦ (hN₀ n hn N₀ le_rfl).le
-    have hsplit : F = (F - U N₀) + U N₀ := by abel
-    rw [hsplit]
-    refine (χ.besovNorm_add_le (Fact.out : (1 : ℝ≥0∞) ≤ q) _ _).trans_lt ?_
-    exact ENNReal.add_lt_top.mpr ⟨h1.trans_lt ENNReal.ofReal_lt_top,
-      BesovSpace.besovNorm_toDist_lt_top _⟩
-  refine ⟨BesovSpace.mk F hF_mem, ?_⟩
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hu (ε / 2) (by positivity)
-  refine ⟨N, fun m hm ↦ ?_⟩
-  have h1 := hkey (ε / 2) N m fun n hn ↦ (hN n hn m hm).le
-  have h2 : ENNReal.ofReal (dist (u m) (BesovSpace.mk F hF_mem)) ≤ ENNReal.ofReal (ε / 2) := by
-    rw [BesovSpace.ofReal_dist, BesovSpace.toDist_mk, ← neg_sub, besovNorm_neg]
-    exact h1
-  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h2
-  linarith
+  refine EMetric.completeSpace_of_forall_edist_le fun u hu ↦ ?_
+  obtain ⟨f, hf⟩ := cauchySeq_tendsto_of_complete (hgL.uniformContinuous.comp_cauchySeq hu)
+  have hkey (m : ℕ) (ε : ℝ≥0∞) (h : ∀ᶠ n in atTop, edist (u m) (u n) ≤ ε) :
+      χ.besovNorm s p q ((u m).toDist - f) ≤ ε := by
+    obtain ⟨N, hN⟩ := eventually_atTop.1 h
+    refine besovNorm_le_of_tendsto (U := fun n ↦ (u m).toDist - (u n).toDist) (N := N)
+      ((tendsto_iff_edist_tendsto_0.1 hf).congr fun n ↦ ?_)
+      fun n hn ↦ (hedist _ _).symm.trans_le (hN n hn)
+    rw [sub_sub_sub_cancel_left, eDist_eq_eNorm_sub, ← distLpNorm_coe, coe_Lp_sub,
+      Function.comp_apply, hg]
+  -- the limit lies in the Besov space
+  obtain ⟨N, hN⟩ := EMetric.cauchySeq_iff'.1 hu 1 one_pos
+  have hf_mem : χ.besovNorm s p q (f : 𝓢'(V, ℂ)) < ∞ := by
+    rw [← sub_sub_cancel (u N).toDist (f : 𝓢'(V, ℂ))]
+    refine (χ.besovNorm_sub_le (Fact.out : (1 : ℝ≥0∞) ≤ q) _ _).trans_lt (ENNReal.add_lt_top.2
+      ⟨(u N).besovNorm_toDist_lt_top, (hkey N 1 ?_).trans_lt ENNReal.one_lt_top⟩)
+    exact eventually_atTop.2 ⟨N, fun n hn ↦ (edist_comm _ _).trans_le (hN n hn).le⟩
+  exact ⟨BesovSpace.mk f hf_mem, fun m ε h ↦ (hedist _ _).trans_le (hkey m ε h)⟩
 
 /-- **`B^s_{p,q}` is a Banach space for `s > 0`**, via `B^s_{p,q} ⊂ B^0_{p,1} ⊂ L^p`. -/
 theorem completeSpace_of_pos (hs : 0 < s) : CompleteSpace (χ.BesovSpace s p q) := by

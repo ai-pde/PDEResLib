@@ -42,13 +42,9 @@ theorem perimeter_eq_zero_iff (hΩ : IsPreconnected (Ω : Set E))
   refine ⟨fun h ↦ ?_, ?_⟩
   · obtain ⟨c, hc⟩ := (variation_eq_zero_iff_exists_ae_eq_const hΩ
       (locallyIntegrableOn_indicator_one hA)).1 h
-    by_cases hc0 : c = 0
-    · left
-      refine measure_mono_null (fun x hx ↦ ?_) hc
-      simp [hx, hc0]
-    · right
-      refine measure_mono_null (fun x (hx : x ∉ A) ↦ ?_) hc
-      simp [hx, Ne.symm hc0]
+    rcases eq_or_ne c 0 with rfl | hc0
+    · exact .inl (measure_mono_null (fun x hx ↦ by simp [hx]) hc)
+    · exact .inr (measure_mono_null (fun x (hx : x ∉ A) ↦ by simp [hx, hc0.symm]) hc)
   · rintro (h | h)
     · exact perimeter_of_measure_eq_zero h
     · rw [← perimeter_compl hA, perimeter_of_measure_eq_zero h]
@@ -144,8 +140,7 @@ theorem min_measure_rpow_mul_measure_le_perimeter_of_convex (hn : 2 ≤ finrank 
       exact zero_le
     have hΩ : μ Ω ≤ 2 * μ (Ω ∩ S) := by
       rw [two_mul]
-      refine le_trans ?_ (add_le_add_right hle _)
-      exact (measure_mono (inter_union_sdiff (Ω : Set E) S).ge).trans (measure_union_le _ _)
+      exact (measure_le_inter_add_sdiff μ _ S).trans (add_le_add_right hle _)
     calc _ ≤ μ (Ω \ S) ^ (1 - 1 / (finrank ℝ E : ℝ)) * (2 * μ (Ω ∩ S)) := by gcongr
       _ = 2 * (μ (Ω ∩ S) * μ (Ω \ S) ^ (1 - 1 / (finrank ℝ E : ℝ))) := by ring
       _ ≤ 2 * (C * perimeter μ Ω S) := by

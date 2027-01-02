@@ -103,10 +103,8 @@ theorem LocHolderOn.bilin {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (B : F →L[ℝ] G →L[ℝ] H) {f : X → F} {g : X → G} (hα : 0 < α) (hf : LocHolderOn α f U)
     (hg : LocHolderOn α g U) : LocHolderOn α (fun x ↦ B (f x) (g x)) U := by
   refine hf.of_norm_sub_le hg fun x hx ↦ ?_
-  have h1 : ∀ᶠ y in 𝓝 x, ‖f y‖ ≤ ‖f x‖ + 1 :=
-    ((hf.continuousAt hα hx).norm.eventually_lt_const (lt_add_one _)).mono fun _ h ↦ h.le
-  have h2 : ∀ᶠ y in 𝓝 x, ‖g y‖ ≤ ‖g x‖ + 1 :=
-    ((hg.continuousAt hα hx).norm.eventually_lt_const (lt_add_one _)).mono fun _ h ↦ h.le
+  have h1 := (hf.continuousAt hα hx).norm.eventually_le_const (lt_add_one _)
+  have h2 := (hg.continuousAt hα hx).norm.eventually_le_const (lt_add_one _)
   refine ⟨‖B‖ * (‖f x‖ + 1 + (‖g x‖ + 1)), by positivity, _, inter_mem h1 h2, fun y hy z hz ↦ ?_⟩
   have h3 : B (f y) (g y) - B (f z) (g z) = B (f y) (g y - g z) + B (f y - f z) (g z) := by
     simp
@@ -303,11 +301,21 @@ theorem ContDiffHolderOn.sum {F ι : Type*} [NormedAddCommGroup F] [NormedSpace 
   | empty =>
     simp only [Finset.sum_empty]
     refine ⟨contDiffOn_const, fun x _ ↦ ⟨0, le_rfl, univ, univ_mem, fun y _ z _ ↦ ?_⟩⟩
-    have h1 : iteratedFDeriv ℝ k (fun _ : E ↦ (0 : F)) = 0 := iteratedFDeriv_zero
-    simp [h1]
+    simp
   | insert i s his ih =>
     simp only [Finset.sum_insert his]
     exact (h i).add ih hU
+
+/-- A continuous linear map `L` on a space of finite dimension is `∑ i, T i (L (v i))` for finitely
+many vectors `v i` and continuous linear maps `T i`, both independent of `L`. -/
+theorem exists_clm_eq_sum_apply (F G : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] :
+    ∃ (n : ℕ) (v : Fin n → F) (T : Fin n → G →L[ℝ] F →L[ℝ] G), ∀ L : F →L[ℝ] G,
+      L = ∑ i, T i (L (v i)) := by
+  set b := Module.finBasis ℝ F
+  refine ⟨_, b, fun i ↦ ContinuousLinearMap.smulRightL ℝ ℝ ℝ F G
+    (LinearMap.toContinuousLinearMap (b.coord i)), fun L ↦ ContinuousLinearMap.ext fun v ↦ ?_⟩
+  simpa [-Module.Basis.sum_repr, sum_apply] using (congrArg L (b.sum_repr v)).symm
 
 /-- A function with values in the continuous linear maps on a space of finite dimension is in
 `C^{k,α}_loc` if its values at every vector are. -/
@@ -315,17 +323,9 @@ theorem ContDiffHolderOn.of_clm_apply {F G : Type*} [NormedAddCommGroup F] [Norm
     [FiniteDimensional ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] {k : ℕ} (hU : IsOpen U)
     {f : E → F →L[ℝ] G} (h : ∀ v, ContDiffHolderOn k α (fun x ↦ f x v) U) :
     ContDiffHolderOn k α f U := by
-  set b := Module.finBasis ℝ F
-  set c : Fin (Module.finrank ℝ F) → F →L[ℝ] ℝ := fun i ↦
-    LinearMap.toContinuousLinearMap (b.coord i)
-  refine (ContDiffHolderOn.sum hU Finset.univ fun i ↦
-    (h (b i)).clm_comp (ContinuousLinearMap.smulRightL ℝ ℝ ℝ F G (c i)) hU).congr hU
-      fun x _ ↦ ?_
-  ext v
-  have h1 : f x v = ∑ i, b.repr v i • f x (b i) := by
-    conv_lhs => rw [← b.sum_repr v]
-    simp only [map_sum, map_smul]
-  simpa [c, sum_apply] using h1
+  obtain ⟨n, v, T, hT⟩ := exists_clm_eq_sum_apply F G
+  exact (ContDiffHolderOn.sum hU Finset.univ fun i ↦ (h (v i)).clm_comp (T i) hU).congr hU
+    fun x _ ↦ hT (f x)
 
 end Products
 

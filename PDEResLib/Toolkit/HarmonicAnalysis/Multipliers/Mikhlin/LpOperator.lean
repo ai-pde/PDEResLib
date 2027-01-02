@@ -169,9 +169,7 @@ theorem distLpNorm_fourierMultiplierCLM_le (h : IsLpMultiplier p m C) (hp : p �
     Besov.distLpNorm p (TemperedDistribution.fourierMultiplierCLM ℂ m u) ≤
       ENNReal.ofReal (max C 1) * Besov.distLpNorm p u := by
   by_cases hu : Besov.distLpNorm p u = ⊤
-  · have hC : ENNReal.ofReal (max C 1) ≠ 0 := by
-      rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
-      exact zero_lt_one.trans_le (le_max_right _ _)
+  · have hC : ENNReal.ofReal (max C 1) ≠ 0 := by positivity
     rw [hu, ENNReal.mul_top hC]
     exact le_top
   obtain ⟨f, rfl, hf⟩ := Besov.exists_eq_of_distLpNorm_ne_top hu

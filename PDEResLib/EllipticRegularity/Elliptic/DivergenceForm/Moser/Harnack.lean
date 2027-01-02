@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Holder
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.WeakHarnack
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Harnack
 
 /-!
 # Harnack's inequality and Hölder continuity by Moser's method
@@ -75,46 +76,18 @@ theorem exists_harnack_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
       ∀ᵐ y ∂volume.restrict (ball x (σ * R)), ∀ᵐ y' ∂volume.restrict (ball x (σ * R)),
         u y' ≤ C * u y := by
   have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
-  have hσ' : (σ + 1) / 2 < 1 := by linarith
-  have hσ'0 : 0 < (σ + 1) / 2 := by linarith
-  have h1σ : 0 < (1 - σ) / 2 := by linarith
-  obtain ⟨C₁, hC₁, hsup⟩ := exists_ae_le_rpow_of_isWeakSubsolution d hlam Lam κ (ε := 1) one_pos
+  obtain ⟨C₂, hC₂, hsup⟩ := exists_ae_le_rpow_of_isWeakSubsolution d hlam Lam κ (ε := 1) one_pos
     one_lt_two
-  obtain ⟨C₂, hC₂, hinf⟩ := exists_weakHarnack_of_isWeakSupersolution d hlam Lam κ (ε := 1) one_pos
-    (by linarith) hσ'0 hσ'
-  set c := ((σ + 1) / 2 / ((1 - σ) / 2)) ^ (d : ℕ) with hc
-  have hc0 : 0 < c := by positivity
-  refine ⟨C₁ * (c * C₂), by positivity, fun {A b u B R x} hu hA hκ hR hu0 ↦ ?_⟩
-  have hsub : ball x (σ * R) ⊆ ball x ((σ + 1) / 2 * R) := ball_subset_ball (by nlinarith)
-  have hsub' : ball x ((σ + 1) / 2 * R) ⊆ ball x R := ball_subset_ball (by nlinarith)
-  have hδ : 0 < (1 - σ) / 2 * R := by positivity
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub
-      (hinf hu.isWeakSupersolution hA hκ hR hu0),
-    ae_restrict_of_ae_restrict_of_subset (hsub.trans hsub') hu0] with y h1 h2
-  refine ae_restrict_of_forall_ball measurableSet_ball fun z hz ↦
-    ⟨(1 - σ) / 2 * R / 2, by positivity, ?_⟩
-  have hz1 : ball z ((1 - σ) / 2 * R) ⊆ ball x ((σ + 1) / 2 * R) :=
-    ball_subset_ball' (by linarith [mem_ball.1 hz])
-  have hle : (⟨ball z ((1 - σ) / 2 * R), isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
-    ⟨ball x R, isOpen_ball⟩ := hz1.trans hsub'
-  have h3 := hsup (hu.isWeakSubsolution.mono hle) (hA.mono hle)
-    ((mul_le_mul_of_nonneg_left (radius_le_of_ball_subset hR hle) hA.bound_nonneg).trans hκ) hδ
-  refine h3.mono fun y' hy' ↦ hy'.trans ?_
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hC₁.le
-  simp only [div_one, ENNReal.rpow_one, Real.rpow_one] at h1 ⊢
-  refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
-  calc ⨍⁻ y' in ball z ((1 - σ) / 2 * R), ENNReal.ofReal (max (u y') 0) ∂volume
-      = ⨍⁻ y' in ball z ((1 - σ) / 2 * R), ENNReal.ofReal (u y') ∂volume := by
-        rw [setLAverage_eq, setLAverage_eq]
-        congr 1
-        refine lintegral_congr fun y' ↦ ?_
-        rw [ENNReal.ofReal_max, ENNReal.ofReal_zero, max_eq_left (by simp)]
-    _ ≤ ENNReal.ofReal c * ⨍⁻ y' in ball x ((σ + 1) / 2 * R), ENNReal.ofReal (u y') ∂volume := by
-        refine (setLAverage_ball_le_of_subset hδ (by positivity) hz1 _).trans_eq ?_
-        rw [mul_div_mul_right _ _ hR.ne']
-    _ ≤ ENNReal.ofReal c * ENNReal.ofReal (C₂ * u y) := by gcongr
-    _ = _ := by rw [← ENNReal.ofReal_mul hc0.le, mul_assoc]
+  obtain ⟨C₁, hC₁, hinf⟩ := exists_weakHarnack_of_isWeakSupersolution d hlam Lam κ (ε := 1) one_pos
+    (by linarith) (by linarith : 0 < (1 + σ) / 2) (by linarith)
+  obtain ⟨C, hC, h⟩ := exists_harnack_of_weakHarnack d one_pos hσ hσ1 hC₁ hC₂
+  refine ⟨C, hC, fun {A b u B R x} hu hA hκ hR hu0 ↦ ?_⟩
+  simpa only [add_zero] using h x R 0 hR le_rfl u hu0
+    (by simpa only [add_zero] using hinf hu.isWeakSupersolution hA hκ hR hu0) fun z r hr hz ↦ by
+      have hle : (⟨ball z r, isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
+        ⟨ball x R, isOpen_ball⟩ := hz
+      simpa only [add_zero] using hsup (hu.isWeakSubsolution.mono hle) (hA.mono hle)
+        ((mul_le_mul_of_nonneg_left (radius_le_of_ball_subset hR hz) hA.bound_nonneg).trans hκ) hr
 
 /-- One step of the decay of the oscillation. -/
 private theorem exists_oscillation_step (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ : ℝ) :
@@ -142,17 +115,14 @@ private theorem exists_oscillation_step (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) 
   have h2 := h (hu.sub_const hball (s - L)) hA hκ hR (hs.mono fun y hy ↦ by linarith [hy.2])
   obtain ⟨s₁, h3, h4⟩ := exists_between_of_ae_ae h1
   obtain ⟨s₂, h5, h6⟩ := exists_between_of_ae_ae h2
-  have h7 : ∀ᵐ y ∂volume.restrict (ball x (1 / 2 * R)),
-      ∀ᵐ y' ∂volume.restrict (ball x (1 / 2 * R)), u y' ≤ u y + C / (C + 1) * L := by
-    filter_upwards [h3, h6] with y hy3 hy6
-    filter_upwards [h4, h5] with y' hy4 hy5
-    have h8 : (C + 1) * (u y' - u y) ≤ C * L := by linarith
-    have h9 : u y' - u y ≤ C / (C + 1) * L := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-      linarith
-    linarith
-  obtain ⟨s', h8, h9⟩ := exists_between_of_ae_ae h7
-  exact ⟨s', h8.and h9⟩
+  -- `s − s₁ ≤ u ≤ s − s₁ / C` and `s₂ / C ≤ u − (s − L) ≤ s₂`
+  refine ⟨min (s - s₁ / C) (s₂ + s - L), ?_⟩
+  filter_upwards [h3, h4, h5, h6] with y hy3 hy4 hy5 hy6
+  refine ⟨le_min (by linarith [(div_le_iff₀' hC).2 hy4]) (by linarith), ?_⟩
+  have h7 := mul_le_mul_of_nonneg_left (min_le_left (s - s₁ / C) (s₂ + s - L)) hC.le
+  rw [mul_sub, mul_div_cancel₀ _ hC.ne'] at h7
+  rw [← sub_le_iff_le_add', div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+  linarith [min_le_right (s - s₁ / C) (s₂ + s - L)]
 
 /-- **Decay of the oscillation, from Harnack's inequality**: if `u` is a weak solution of
 `−∇·(A ∇u) + b·∇u = 0` in `B_R(x)` with `|u| ≤ M`, then for every `r ≤ R` there is a constant `c`
@@ -167,12 +137,9 @@ theorem exists_oscillation_decay (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ
       (∀ᵐ y ∂volume.restrict (ball x R), |u y| ≤ M) → ∀ r, 0 < r → r ≤ R →
       ∃ c : ℝ, ∀ᵐ y ∂volume.restrict (ball x r), |u y - c| ≤ C * (r / R) ^ α * M := by
   obtain ⟨η, hη0, hη1, hstep⟩ := exists_oscillation_step d hlam Lam κ
-  have hα : (1 / 2 : ℝ) ^ Real.logb (1 / 2) η = η :=
-    Real.rpow_logb (by norm_num) (by norm_num) hη0
-  have hα0 : 0 < Real.logb (1 / 2) η :=
-    (Real.logb_pos_iff_of_base_lt_one (by norm_num) (by norm_num) hη0).2 hη1
-  refine ⟨Real.logb (1 / 2) η, 2 / η, hα0, by positivity,
-    fun {A b u B R M x} hu hA hκ hR hM0 hM r hr hrR ↦ ?_⟩
+  obtain ⟨α, C, hα, hC, hdecay⟩ := exists_ae_abs_sub_le_of_geometric
+    (X := EuclideanSpace ℝ (Fin d)) (τ := 1 / 2) (by norm_num) (by norm_num) hη0 hη1
+  refine ⟨α, C * 2, hα, by positivity, fun {A b u B R M x} hu hA hκ hR hM0 hM r hr hrR ↦ ?_⟩
   have key (n : ℕ) : ∃ s : ℝ, ∀ᵐ y ∂volume.restrict (ball x ((1 / 2) ^ n * R)),
       u y ≤ s ∧ s ≤ u y + η ^ n * (2 * M) := by
     induction n with
@@ -192,23 +159,12 @@ theorem exists_oscillation_decay (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ
         (by positivity) hs
       refine ⟨s', ?_⟩
       rwa [← mul_assoc (1 / 2 : ℝ), ← mul_assoc η, ← pow_succ', ← pow_succ'] at hs'
-  obtain ⟨n, hn1, hn2⟩ := exists_nat_pow_near_of_lt_one (div_pos hr hR) ((div_le_one hR).2 hrR)
-    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  obtain ⟨s, hs⟩ := key n
-  refine ⟨s, ?_⟩
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset
-    (ball_subset_ball ((div_le_iff₀ hR).1 hn2)) hs] with y hy
-  have h1 : η ^ (n + 1) ≤ (r / R) ^ Real.logb (1 / 2) η := by
-    rw [show η ^ (n + 1) = ((1 / 2 : ℝ) ^ (n + 1)) ^ Real.logb (1 / 2) η by
-      rw [← Real.rpow_pow_comm (by norm_num), hα]]
-    exact Real.rpow_le_rpow (by positivity) hn1.le hα0.le
-  have h2 : η ^ n * (2 * M) ≤ 2 / η * (r / R) ^ Real.logb (1 / 2) η * M := by
-    calc η ^ n * (2 * M) = 2 / η * η ^ (n + 1) * M := by
-          field_simp
-          ring
-      _ ≤ _ := by gcongr
-  rw [abs_le]
-  constructor <;> linarith [hy.1, hy.2]
+  obtain ⟨c, hc⟩ := hdecay (μ := volume) u (ball x) R (2 * M) hR (by positivity)
+    (fun _ _ ↦ ball_subset_ball) (fun n ↦ by
+      obtain ⟨s, hs⟩ := key n
+      exact ⟨s - 2 * M * η ^ n, s, by linarith, hs.mono fun y hy ↦ ⟨by linarith [hy.2], hy.1⟩⟩)
+    r hr hrR
+  exact ⟨c, hc.mono fun y hy ↦ hy.trans_eq (by ring)⟩
 
 /-- **Interior bound of weak solutions**: `|u| ≤ C (⨍_{B_R} |u|²)^{1/2}` on `B_{R/2}`. -/
 theorem exists_ae_abs_le_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam κ : ℝ) :
@@ -225,34 +181,18 @@ theorem exists_ae_abs_le_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam : 0 < la
   refine ⟨√C, by positivity, fun {A b u B R x} hu hA hκ hR ↦ ?_⟩
   set I := ⨍⁻ y' in ball x R, ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume with hI
   have hIt : I ≠ ⊤ := by
-    rw [hI, setLAverage_eq]
-    refine ENNReal.div_ne_top ?_ (measure_ball_pos _ _ hR).ne'
-    have h1 := ENNReal.rpow_ne_top_of_nonneg zero_le_two hu.1.memLp.eLpNorm_ne_top
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-      hu.1.aestronglyMeasurable, ← ENNReal.rpow_mul] at h1
-    simp only [ENNReal.toReal_ofNat] at h1
-    rw [one_div_mul_cancel two_ne_zero, ENNReal.rpow_one] at h1
-    refine ne_of_eq_of_ne (lintegral_congr fun y ↦ ?_) h1
-    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two,
-      Real.norm_eq_abs]
+    simp only [hI, Real.rpow_two]
+    exact (setLAverage_lt_top hu.1.memLp.abs.integrable_sq.lintegral_lt_top.ne).ne
   have hbound {v : EuclideanSpace ℝ (Fin d) → ℝ} (hv : ∀ y, v y ≤ |u y|)
       (hvs : IsWeakSubsolution ⟨ball x R, isOpen_ball⟩ A b 0 0 v) :
       ∀ᵐ y ∂volume.restrict (ball x (R / 2)), v y ≤ √C * (I ^ (1 / (2 : ℝ))).toReal := by
     filter_upwards [h hvs hA hκ hR] with y hy
-    have h1 : ENNReal.ofReal (v y) ^ (2 : ℝ) ≤ ENNReal.ofReal (C * I.toReal) := by
-      rw [ENNReal.ofReal_mul hC.le, ENNReal.ofReal_toReal hIt]
-      refine hy.trans (mul_le_mul' le_rfl ?_)
-      rw [hI, setLAverage_eq, setLAverage_eq]
-      refine ENNReal.div_le_div_right (lintegral_mono fun z ↦ ?_) _
-      rw [← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) zero_le_two]
-      gcongr
-      exact hv z
-    rw [← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow, ← Real.sqrt_mul hC.le]
-    rcases le_total (v y) 0 with h0 | h0
-    · exact h0.trans (Real.sqrt_nonneg _)
-    · refine Real.le_sqrt_of_sq_le ?_
-      rw [ENNReal.ofReal_rpow_of_nonneg h0 zero_le_two, Real.rpow_two] at h1
-      exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
+    refine le_sqrt_mul_toReal_of_ofReal_rpow_two_le hC.le hIt
+      (hy.trans (mul_le_mul' le_rfl (laverage_mono_ae (.of_forall fun z ↦ ?_))))
+    dsimp only
+    rw [← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) zero_le_two]
+    gcongr
+    exact hv z
   have hneg : IsWeakSolution ⟨ball x R, isOpen_ball⟩ A b 0 0 (-u) := by simpa using hu.neg
   filter_upwards [hbound (fun y ↦ le_abs_self _) hu.isWeakSubsolution,
     hbound (fun y ↦ neg_le_abs _) hneg.isWeakSubsolution] with y h1 h2
@@ -282,7 +222,7 @@ theorem exists_holder_representative_of_isWeakSolution (d : ℕ+) {lam : ℝ} (h
   have hN : 0 ≤ N := ENNReal.toReal_nonneg
   have hM := hbd hu hA hκ hR
   obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_of_oscillation_decay (μ := volume) (u := u)
-    (M := C₁ * N) (K := C₂ * (4 / R) ^ α * (C₁ * N)) (s := R / 4)
+    (M := C₁ * N) (K := C₂ * (C₁ * N) / (R / 4) ^ α) (s := R / 4)
     (isOpen_ball (x := x₀) (ε := R / 4)) (by positivity) (by positivity) hα (by positivity)
     (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith)) hM)
     fun z hz r hr hrs ↦ by
@@ -294,16 +234,10 @@ theorem exists_holder_representative_of_isWeakSolution (d : ℕ+) {lam : ℝ} (h
         (by positivity) (ae_restrict_of_ae_restrict_of_subset
           (ball_subset_ball' (by linarith)) hM) r hr hrs
       refine ⟨c, hc.mono fun y hy ↦ hy.trans_eq ?_⟩
-      have h2 : (r / (R / 4)) ^ α = (4 / R) ^ α * r ^ α := by
-        rw [← Real.mul_rpow (by positivity) hr.le]
-        congr 1
-        field_simp
-      rw [h2]
+      rw [Real.div_rpow hr.le (by positivity)]
       ring
   refine ⟨v, hv, fun x hx y hy ↦ (hvh x hx y hy).trans_eq ?_⟩
-  rw [Real.div_rpow (by norm_num) hR.le, Real.div_rpow hR.le (by norm_num),
-    Real.div_rpow dist_nonneg hR.le]
-  have hRα : R ^ α ≠ 0 := (Real.rpow_pos_of_pos hR α).ne'
+  rw [Real.div_rpow hR.le (by norm_num), Real.div_rpow dist_nonneg hR.le]
   field_simp
 
 end Moser

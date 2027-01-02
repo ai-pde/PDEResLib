@@ -47,13 +47,9 @@ private theorem integral_exp_neg_div (b : ℝ) {σ : ℝ} (hσ : 0 < σ) (y : Eu
       σ ^ (d : ℕ) * ∫ v : EuclideanSpace ℝ (Fin d), Real.exp (-(b * ‖v‖ ^ 2)) := by
   rw [integral_sub_right_eq_self (μ := volume)
     (fun w : EuclideanSpace ℝ (Fin d) ↦ Real.exp (-(b * (‖w‖ ^ 2 / σ ^ 2)))) y]
-  have h := Measure.integral_comp_smul (volume : Measure (EuclideanSpace ℝ (Fin d)))
-    (fun v ↦ Real.exp (-(b * ‖v‖ ^ 2))) σ⁻¹
-  rw [finrank_euclideanSpace_fin, inv_pow, inv_inv, abs_of_pos (by positivity), smul_eq_mul] at h
-  rw [← h]
-  refine integral_congr_ae (.of_forall fun v ↦ ?_)
-  beta_reduce
-  rw [norm_smul, norm_inv, Real.norm_of_nonneg hσ.le, mul_pow, inv_pow, div_eq_inv_mul]
+  have h := Measure.integral_comp_inv_smul_of_nonneg (volume : Measure (EuclideanSpace ℝ (Fin d)))
+    (fun v ↦ Real.exp (-(b * ‖v‖ ^ 2))) hσ.le
+  simpa [norm_smul, mul_pow, div_eq_inv_mul] using h
 
 /-- The square integrable indicator function of a set in a ball. -/
 private theorem memLp_indicator_of_subset_ball {S : Set (EuclideanSpace ℝ (Fin d))}
@@ -90,6 +86,113 @@ private theorem IsFundamentalSolution.integral_setIntegral_eq (h : IsFundamental
     integral_congr_ae h3]
   exact integral_indicator_one hS
 
+/-- The pointwise bound in `exists_point_le_of_integral_eq`: outside the ball of radius `M σ` half
+of the exponent gives the factor `exp(−c M²/2)`. -/
+private theorem le_indicator_add_gaussian {c K M δ σ m g : ℝ} {w y₀ : EuclideanSpace ℝ (Fin d)}
+    (hc : 0 < c) (hM : 0 ≤ M) (hσ : 0 < σ) (hm : 0 < m)
+    (hg : g ≤ (σ ^ (d : ℕ))⁻¹ * m * (K * Real.exp (-(c * (‖w - y₀‖ ^ 2 / σ ^ 2)))))
+    (hcon : ‖w - y₀‖ ≤ M * σ → g < δ * (σ ^ (d : ℕ))⁻¹ * m) :
+    g ≤ (σ ^ (d : ℕ))⁻¹ * m * ((closedBall y₀ (M * σ)).indicator (fun _ ↦ δ) w +
+      |K| * Real.exp (-(c / 2 * M ^ 2)) * Real.exp (-(c / 2 * (‖w - y₀‖ ^ 2 / σ ^ 2)))) := by
+  by_cases hw : ‖w - y₀‖ ≤ M * σ
+  · rw [indicator_of_mem (mem_closedBall_iff_norm.2 hw)]
+    calc g ≤ (σ ^ (d : ℕ))⁻¹ * m * (δ + 0) := (hcon hw).le.trans_eq (by ring)
+      _ ≤ _ := by gcongr; positivity
+  · rw [indicator_of_notMem fun h ↦ hw (mem_closedBall_iff_norm.1 h), zero_add, mul_assoc |K|,
+      ← Real.exp_add]
+    have h1 : M ^ 2 ≤ ‖w - y₀‖ ^ 2 / σ ^ 2 := by
+      rw [le_div_iff₀ (by positivity), ← mul_pow]
+      exact pow_le_pow_left₀ (by positivity) (not_le.1 hw).le 2
+    refine hg.trans ?_
+    gcongr
+    · exact le_abs_self K
+    · nlinarith
+
+/-- **A function below a Gaussian function takes large values near its centre**: if `∫ g = m` and
+`g(w) ≤ K σ^{−d} m exp(−c |w − y₀|² / σ²)`, then `g(w) ≥ δ σ^{−d} m` at some point with
+`|w − y₀| ≤ M σ`, where `M` and `δ` depend only on `K`, `c` and the dimension. -/
+private theorem exists_point_le_of_integral_eq (d : ℕ+) {c : ℝ} (hc : 0 < c) (K : ℝ) :
+    ∃ M δ : ℝ, 0 ≤ M ∧ 0 < δ ∧ ∀ (σ m : ℝ) (y₀ : EuclideanSpace ℝ (Fin d))
+      (g : EuclideanSpace ℝ (Fin d) → ℝ), 0 < σ → 0 < m → Integrable g → ∫ w, g w = m →
+      (∀ w, g w ≤ (σ ^ (d : ℕ))⁻¹ * m * (K * Real.exp (-(c * (‖w - y₀‖ ^ 2 / σ ^ 2))))) →
+      ∃ w, ‖w - y₀‖ ≤ M * σ ∧ δ * (σ ^ (d : ℕ))⁻¹ * m ≤ g w := by
+  set J := ∫ v : EuclideanSpace ℝ (Fin d), Real.exp (-(c / 2 * ‖v‖ ^ 2))
+  have hlim : Tendsto (fun M : ℝ ↦ |K| * Real.exp (-(c / 2 * M ^ 2)) * J) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      ((tendsto_pow_atTop two_ne_zero).const_mul_atTop (half_pos hc))).const_mul |K|).mul_const J
+  obtain ⟨M, hM, hMJ⟩ := ((eventually_ge_atTop 0).and
+    (hlim.eventually (Iic_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4)))).exists
+  set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)
+  have hδ : 0 < 4 * (M ^ (d : ℕ) * β + 1) := by positivity
+  refine ⟨M, (4 * (M ^ (d : ℕ) * β + 1))⁻¹, hM, inv_pos.2 hδ,
+    fun σ m y₀ g hσ hm hgi hgm hg ↦ ?_⟩
+  set δ := (4 * (M ^ (d : ℕ) * β + 1))⁻¹ with hδd
+  by_contra! hcon
+  have hi1 : Integrable ((closedBall y₀ (M * σ)).indicator fun _ ↦ δ) volume :=
+    (integrable_indicator_iff measurableSet_closedBall).2
+      (integrableOn_const measure_closedBall_lt_top.ne)
+  have hi2 : Integrable (fun w ↦ Real.exp (-(c / 2 * (‖w - y₀‖ ^ 2 / σ ^ 2)))) volume := by
+    refine ((integrable_exp_neg_mul_norm_sq (d := d) (b := c / 2 / σ ^ 2)
+      (by positivity)).comp_sub_right y₀).congr (.of_forall fun w ↦ ?_)
+    beta_reduce
+    congr 2
+    ring
+  have h2 := integral_mono hgi ((hi1.add (hi2.const_mul (|K| * Real.exp (-(c / 2 * M ^ 2))))
+    ).const_mul ((σ ^ (d : ℕ))⁻¹ * m)) fun w ↦
+      le_indicator_add_gaussian hc hM hσ hm (hg w) (hcon w)
+  simp only [Pi.add_apply] at h2
+  rw [hgm, integral_const_mul, integral_add hi1 (hi2.const_mul _), integral_const_mul,
+    integral_exp_neg_div _ hσ, integral_indicator measurableSet_closedBall, setIntegral_const,
+    smul_eq_mul, Measure.addHaar_real_closedBall volume _ (by positivity),
+    finrank_euclideanSpace_fin] at h2
+  have h3 : m ≤ m * (δ * (M ^ (d : ℕ) * β) + |K| * Real.exp (-(c / 2 * M ^ 2)) * J) := by
+    refine h2.trans_eq ?_
+    change (σ ^ (d : ℕ))⁻¹ * m * ((M * σ) ^ (d : ℕ) * β * δ +
+      |K| * Real.exp (-(c / 2 * M ^ 2)) * (σ ^ (d : ℕ) * J)) = _
+    rw [mul_pow]
+    field_simp
+  have h4 : δ * (M ^ (d : ℕ) * β) ≤ 1 / 4 := by
+    rw [hδd, inv_mul_le_iff₀ hδ]
+    linarith
+  nlinarith
+
+/-- The Gaussian upper bound of the solution with initial value `1_S`, for a set `S` in the ball of
+radius `√(r − s)` around `y₀`. -/
+private theorem exists_setIntegral_le_gaussian (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam : ℝ) :
+    ∃ K c : ℝ, 0 < c ∧ ∀ (T₀ T₁ : ℝ)
+      (A : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+      (Γ : ℝ → ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ),
+      IsFundamentalSolution T₀ T₁ A Γ →
+      IsEllipticCoeff (timeCylinder T₀ T₁ ⊤) lam Lam 0 A 0 →
+      ∀ s ∈ Ico T₀ T₁, ∀ r ∈ Ioo s T₁, ∀ (y₀ : EuclideanSpace ℝ (Fin d))
+        (S : Set (EuclideanSpace ℝ (Fin d))), MeasurableSet S → S ⊆ ball y₀ √(r - s) → ∀ w,
+        ∫ y, Γ s (r, w) y * S.indicator (fun _ ↦ (1 : ℝ)) y ≤
+          (√(r - s) ^ (d : ℕ))⁻¹ * volume.real S *
+            (K * Real.exp (-(c * (‖w - y₀‖ ^ 2 / √(r - s) ^ 2)))) := by
+  obtain ⟨C, c, hC, hc, hup⟩ := exists_abs_le_integral_gaussian d hlam Lam
+  refine ⟨C * Real.exp c, c / 2, half_pos hc, fun T₀ T₁ A Γ hΓ hA s hs r hr y₀ S hS hSR w ↦ ?_⟩
+  have hh : 0 < r - s := sub_pos.2 hr.1
+  have h1 := hup T₀ T₁ A Γ hΓ hA s hs (r, w) ⟨hr, mem_univ _⟩ _
+    (memLp_indicator_of_subset_ball hS hSR)
+  have h2 : ∫ y, Real.exp (-(c * ‖w - y‖ ^ 2 / (r - s))) * |S.indicator (fun _ ↦ (1 : ℝ)) y| ≤
+      ∫ y, S.indicator (fun _ ↦ Real.exp (c - c / 2 * (‖w - y₀‖ ^ 2 / (r - s)))) y := by
+    refine integral_mono_of_nonneg (.of_forall fun y ↦ by positivity)
+      ((integrable_indicator_iff hS).2 (integrableOn_const
+        ((measure_mono hSR).trans_lt measure_ball_lt_top).ne)) (.of_forall fun y ↦ ?_)
+    by_cases hy : y ∈ S
+    · have h3 := norm_sub_sq_div_le (x := w) (y := y) (z := y₀) (K := 1) hh (by
+        rw [one_mul, ← Real.sq_sqrt hh.le]
+        exact pow_le_pow_left₀ (norm_nonneg _) (mem_ball_iff_norm.1 (hSR hy)).le 2)
+      simp only [indicator_of_mem hy, abs_one, mul_one, mul_div_assoc]
+      exact Real.exp_le_exp.2 (by nlinarith)
+    · simp [indicator_of_notMem hy]
+  rw [integral_indicator hS, setIntegral_const, smul_eq_mul] at h2
+  refine (le_abs_self _).trans (h1.trans ?_)
+  rw [Real.rpow_neg hh.le, Real.rpow_div_two_eq_sqrt _ hh.le, Real.rpow_natCast, Real.sq_sqrt hh.le]
+  refine (mul_le_mul_of_nonneg_left h2 (by positivity)).trans_eq ?_
+  rw [sub_eq_add_neg c, Real.exp_add]
+  ring
+
 /-- **A point where the solution is large**: at time `r` the solution with initial value `1_S` is at
 least `δ (r − s)^{−d/2} |S|` at some point at distance at most `M √(r − s)`. -/
 private theorem exists_point_le_setIntegral (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam : ℝ) :
@@ -102,133 +205,17 @@ private theorem exists_point_le_setIntegral (d : ℕ+) {lam : ℝ} (hlam : 0 < l
         (S : Set (EuclideanSpace ℝ (Fin d))), MeasurableSet S → S ⊆ ball y₀ √(r - s) →
         ∃ w, ‖w - y₀‖ ≤ M * √(r - s) ∧ δ * (√(r - s) ^ (d : ℕ))⁻¹ * volume.real S ≤
           ∫ y, Γ s (r, w) y * S.indicator (fun _ ↦ (1 : ℝ)) y := by
-  obtain ⟨C, c, hC, hc, hup⟩ := exists_abs_le_integral_gaussian d hlam Lam
-  set J := ∫ v : EuclideanSpace ℝ (Fin d), Real.exp (-(c / 4 * ‖v‖ ^ 2)) with hJ
-  have hJ0 : 0 ≤ J := integral_nonneg fun v ↦ (Real.exp_pos _).le
-  set K := C * Real.exp c with hK
-  have hK0 : 0 < K := by positivity
-  set L := Real.log (4 * K * J + 1) with hL
-  have hL0 : 0 ≤ L := Real.log_nonneg (by linarith [show 0 ≤ 4 * K * J by positivity])
-  have hLe : K * Real.exp (-L) * J ≤ 1 / 4 := by
-    have h1 : 0 < 4 * K * J + 1 := by positivity
-    rw [Real.exp_neg, hL, Real.exp_log h1, mul_right_comm, ← div_eq_mul_inv, div_le_iff₀ h1]
-    linarith
-  set M := √(4 / c * L) with hM
-  have hM2 : M ^ 2 = 4 / c * L := Real.sq_sqrt (by positivity)
-  set β := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1) with hβ
-  have hM0 : 0 ≤ M := Real.sqrt_nonneg _
-  have hδ0 : 0 < 4 * (M ^ (d : ℕ) * β + 1) := by positivity
-  refine ⟨M, (4 * (M ^ (d : ℕ) * β + 1))⁻¹, hM0, inv_pos.2 hδ0,
-    fun T₀ T₁ A Γ hΓ hA s hs r hr y₀ S hS hSR ↦ ?_⟩
-  have hh : 0 < r - s := sub_pos.2 hr.1
-  set σ := √(r - s) with hσ
-  have hσ0 : 0 < σ := Real.sqrt_pos.2 hh
-  have hσ2 : σ ^ 2 = r - s := Real.sq_sqrt hh.le
-  set g : EuclideanSpace ℝ (Fin d) → ℝ :=
-    fun w ↦ ∫ y, Γ s (r, w) y * S.indicator (fun _ ↦ (1 : ℝ)) y with hg
+  obtain ⟨K, c, hc, hup⟩ := exists_setIntegral_le_gaussian d hlam Lam
+  obtain ⟨M, δ, hM, hδ, hpt⟩ := exists_point_le_of_integral_eq d hc K
+  refine ⟨M, δ, hM, hδ, fun T₀ T₁ A Γ hΓ hA s hs r hr y₀ S hS hSR ↦ ?_⟩
   obtain ⟨hgi, hgS⟩ := hΓ.integral_setIntegral_eq hA hs hr hS hSR
-  have hSf : volume S ≠ ⊤ := ((measure_mono hSR).trans_lt measure_ball_lt_top).ne
-  set m := volume.real S with hm
-  have hm0 : 0 ≤ m := measureReal_nonneg
-  set δ := (4 * (M ^ (d : ℕ) * β + 1))⁻¹ with hδ
-  -- the Gaussian upper bound around `y₀`
-  have hpow : (r - s) ^ (-((d : ℝ) / 2)) = (σ ^ (d : ℕ))⁻¹ := by
-    rw [← hσ2, ← Real.rpow_natCast σ 2, ← Real.rpow_mul hσ0.le, ← Real.rpow_natCast σ d,
-      ← Real.rpow_neg hσ0.le]
-    congr 1
-    push_cast
-    ring
-  have hgu (w) : g w ≤ (σ ^ (d : ℕ))⁻¹ * m *
-      (K * Real.exp (-(c / 2 * (‖w - y₀‖ ^ 2 / σ ^ 2)))) := by
-    have h1 := hup T₀ T₁ A Γ hΓ hA s hs (r, w) ⟨hr, mem_univ _⟩ _
-      (memLp_indicator_of_subset_ball hS hSR)
-    have h2 : ∫ y, Real.exp (-(c * ‖w - y‖ ^ 2 / (r - s))) * |S.indicator (fun _ ↦ (1 : ℝ)) y| ≤
-        ∫ y, S.indicator (fun _ ↦ Real.exp c *
-          Real.exp (-(c / 2 * (‖w - y₀‖ ^ 2 / σ ^ 2)))) y := by
-      refine integral_mono_of_nonneg (.of_forall fun y ↦ by positivity)
-        ((integrable_indicator_iff hS).2 (integrableOn_const hSf)) (.of_forall fun y ↦ ?_)
-      beta_reduce
-      by_cases hy : y ∈ S
-      · rw [indicator_of_mem hy, indicator_of_mem hy, abs_one, mul_one, ← Real.exp_add]
-        refine Real.exp_le_exp.2 ?_
-        have h3 : ‖y - y₀‖ ≤ σ := (mem_ball_iff_norm.1 (hSR hy)).le
-        have h4 : ‖w - y₀‖ ≤ ‖w - y‖ + ‖y - y₀‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
-        have h5 : ‖w - y₀‖ ^ 2 ≤ 2 * ‖w - y‖ ^ 2 + 2 * σ ^ 2 := by
-          nlinarith [sq_nonneg (‖w - y‖ - ‖y - y₀‖), norm_nonneg (w - y₀), norm_nonneg (y - y₀),
-            pow_le_pow_left₀ (norm_nonneg _) h4 2, pow_le_pow_left₀ (norm_nonneg _) h3 2]
-        have h6 : ‖w - y₀‖ ^ 2 / σ ^ 2 ≤ 2 * (‖w - y‖ ^ 2 / σ ^ 2) + 2 := by
-          rw [div_le_iff₀ (by positivity)]
-          have : ‖w - y‖ ^ 2 / σ ^ 2 * σ ^ 2 = ‖w - y‖ ^ 2 := by field_simp
-          nlinarith
-        rw [← hσ2, mul_div_assoc]
-        nlinarith
-      · rw [indicator_of_notMem hy, indicator_of_notMem hy, abs_zero, mul_zero]
-    rw [integral_indicator hS, setIntegral_const, smul_eq_mul] at h2
-    refine (le_abs_self _).trans (h1.trans ?_)
-    rw [hpow]
-    calc _ ≤ C * (σ ^ (d : ℕ))⁻¹ * (volume.real S *
-          (Real.exp c * Real.exp (-(c / 2 * (‖w - y₀‖ ^ 2 / σ ^ 2))))) := by gcongr
-      _ = _ := by
-        rw [hK, hm]
-        ring
-  -- if the solution is small near `y₀`, then the mass is too small
-  by_contra! hcon
-  have hbd (w) : g w ≤ (σ ^ (d : ℕ))⁻¹ * m *
-      ((closedBall y₀ (M * σ)).indicator (fun _ ↦ δ) w +
-        K * Real.exp (-L) * Real.exp (-(c / 4 * (‖w - y₀‖ ^ 2 / σ ^ 2)))) := by
-    have h0 : 0 ≤ (σ ^ (d : ℕ))⁻¹ * m := by positivity
-    by_cases hw : ‖w - y₀‖ ≤ M * σ
-    · rw [indicator_of_mem (mem_closedBall_iff_norm.2 hw)]
-      refine (hcon w hw).le.trans ?_
-      calc δ * (σ ^ (d : ℕ))⁻¹ * m = (σ ^ (d : ℕ))⁻¹ * m * (δ + 0) := by ring
-        _ ≤ _ := by gcongr; positivity
-    · rw [indicator_of_notMem fun h ↦ hw (mem_closedBall_iff_norm.1 h), zero_add]
-      refine (hgu w).trans (mul_le_mul_of_nonneg_left ?_ h0)
-      rw [mul_assoc K, ← Real.exp_add]
-      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hK0.le
-      have h1 : M ^ 2 ≤ ‖w - y₀‖ ^ 2 / σ ^ 2 := by
-        rw [le_div_iff₀ (by positivity), ← mul_pow]
-        exact pow_le_pow_left₀ (by positivity) (not_le.1 hw).le 2
-      have h2 : L = c / 4 * M ^ 2 := by
-        rw [hM2]
-        field_simp
-      rw [h2]
-      nlinarith
-  have hball : volume (closedBall y₀ (M * σ)) ≠ ⊤ := measure_closedBall_lt_top.ne
-  have hi1 : Integrable ((closedBall y₀ (M * σ)).indicator fun _ ↦ δ) volume :=
-    (integrable_indicator_iff measurableSet_closedBall).2 (integrableOn_const hball)
-  have hi2 : Integrable (fun w ↦ Real.exp (-(c / 4 * (‖w - y₀‖ ^ 2 / σ ^ 2)))) volume := by
-    refine ((integrable_exp_neg_mul_norm_sq (d := d) (b := c / 4 / σ ^ 2)
-      (by positivity)).comp_sub_right y₀).congr (.of_forall fun w ↦ ?_)
-    beta_reduce
-    congr 2
-    ring
-  have h1 : m ≤ (σ ^ (d : ℕ))⁻¹ * m * (δ * (β * (M * σ) ^ (d : ℕ)) +
-      K * Real.exp (-L) * (σ ^ (d : ℕ) * J)) := by
-    have h2 := integral_mono hgi ((hi1.add (hi2.const_mul (K * Real.exp (-L)))).const_mul
-      ((σ ^ (d : ℕ))⁻¹ * m)) hbd
-    have h3 : volume.real (closedBall y₀ (M * σ)) = (M * σ) ^ (d : ℕ) * β := by
-      rw [measureReal_def, Measure.addHaar_closedBall volume _ (by positivity),
-        finrank_euclideanSpace_fin, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
-        hβ, measureReal_def]
-    rw [hgS, integral_const_mul] at h2
-    simp only [Pi.add_apply] at h2
-    rw [integral_add hi1 (hi2.const_mul _), integral_const_mul, integral_exp_neg_div _ hσ0,
-      integral_indicator measurableSet_closedBall, setIntegral_const, smul_eq_mul, h3] at h2
-    refine h2.trans_eq ?_
-    ring
-  have hm1 : m ≤ m * (δ * (M ^ (d : ℕ) * β) + K * Real.exp (-L) * J) := by
-    refine h1.trans_eq ?_
-    rw [mul_pow]
-    field_simp
-  have h2 : δ * (M ^ (d : ℕ) * β) ≤ 1 / 4 := by
-    rw [hδ, inv_mul_le_iff₀ hδ0]
-    linarith
-  have hm2 : m = 0 := by nlinarith
-  have h3 := hcon y₀ (by simpa using by positivity)
-  rw [hm2, mul_zero] at h3
-  exact absurd h3 (not_lt.2 (hΓ.integral_mul_nonneg hA hs ⟨hr, mem_univ _⟩
-    (memLp_indicator_of_subset_ball hS hSR) (indicator_nonneg fun _ _ ↦ zero_le_one)))
+  rcases (measureReal_nonneg (μ := volume) (s := S)).eq_or_lt with hm | hm
+  · refine ⟨y₀, by simpa using by positivity, ?_⟩
+    rw [← hm, mul_zero]
+    exact hΓ.integral_mul_nonneg hA hs ⟨hr, mem_univ _⟩ (memLp_indicator_of_subset_ball hS hSR)
+      (indicator_nonneg fun _ _ ↦ zero_le_one)
+  · exact hpt _ _ y₀ _ (Real.sqrt_pos.2 (sub_pos.2 hr.1)) hm hgi hgS
+      (hup T₀ T₁ A Γ hΓ hA s hs r hr y₀ S hS hSR)
 
 /-- The lower bound for the integrals over small sets. -/
 private theorem exists_le_setIntegral (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam : ℝ) :
@@ -249,59 +236,37 @@ private theorem exists_le_setIntegral (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (L
     fun T₀ T₁ A Γ hΓ hA s hs z hz y₀ S hS hSR ↦ ?_⟩
   obtain ⟨⟨hz1, hz2⟩, -⟩ := hz
   set h := (z.1 - s) / 2 with hh
-  have hh0 : 0 < h := by
-    rw [hh]
-    linarith
+  have hh0 : 0 < h := half_pos (sub_pos.2 hz1)
   have hrs : s + h - s = h := add_sub_cancel_left s h
-  have hr : s + h ∈ Ioo s T₁ := ⟨by linarith, by linarith⟩
-  obtain ⟨w, hw, hle⟩ := hpt T₀ T₁ A Γ hΓ hA s hs (s + h) hr y₀ S hS (by rwa [hrs])
+  obtain ⟨w, hw, hle⟩ := hpt T₀ T₁ A Γ hΓ hA s hs (s + h) ⟨by linarith, by linarith⟩ y₀ S hS
+    (by rwa [hrs])
   rw [hrs] at hw hle
   have hf := memLp_indicator_of_subset_ball hS hSR
+  have hpos {z : ℝ × EuclideanSpace ℝ (Fin d)}
+      (hz : z ∈ Ioo s T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d)))) :=
+    hΓ.integral_mul_nonneg hA hs hz hf (indicator_nonneg fun _ _ ↦ zero_le_one)
   obtain ⟨u, Du, uc, hu, -, h1⟩ := hΓ.exists_isSolutionPath hA hs hf
   have h2 := hH s T₁ A u _ Du hu.isWeakSolution (hA.mono (timeCylinder_mono hs.1 le_rfl le_rfl))
-    (hΓ.continuousOn s hs _ hf) h1
-    (fun z hz ↦ hΓ.integral_mul_nonneg hA hs hz hf (indicator_nonneg fun _ _ ↦ zero_le_one))
+    (hΓ.continuousOn s hs _ hf) h1 (fun z hz ↦ hpos hz)
     (s + h) z.1 w z.2 (by linarith) (by linarith) hz2
   rw [show z.1 - (s + h) = h by linarith] at h2
-  have h3 := hle.trans h2
-  have e : ∫ y, Γ s (z.1, z.2) y * S.indicator (fun _ ↦ (1 : ℝ)) y = ∫ y in S, Γ s z y := by
-    rw [← integral_indicator hS]
-    refine integral_congr_ae (.of_forall fun y ↦ ?_)
-    by_cases hy : y ∈ S <;> simp [hy]
-  rw [e] at h3
-  have hI : 0 ≤ ∫ y in S, Γ s z y := by
-    rw [← e]
-    exact hΓ.integral_mul_nonneg hA hs ⟨⟨hz1, hz2⟩, mem_univ _⟩ hf
-      (indicator_nonneg fun _ _ ↦ zero_le_one)
+  have e : ∫ y, Γ s (z.1, z.2) y * S.indicator (fun _ ↦ (1 : ℝ)) y = ∫ y in S, Γ s z y :=
+    integral_mul_indicator_one hS _
+  have hI := hpos (z := z) ⟨⟨hz1, hz2⟩, mem_univ _⟩
+  rw [e] at h2 hI
   -- the distance of the points
-  set q := ‖z.2 - y₀‖ ^ 2 / h with hq
-  have h4 : ‖z.2 - w‖ ^ 2 / h ≤ 2 * q + 2 * M ^ 2 := by
-    have j1 : ‖z.2 - w‖ ≤ ‖z.2 - y₀‖ + ‖w - y₀‖ := by
-      rw [norm_sub_rev w y₀]
-      exact norm_sub_le_norm_sub_add_norm_sub _ _ _
-    have j2 : ‖w - y₀‖ ^ 2 ≤ M ^ 2 * h := by
-      refine (pow_le_pow_left₀ (norm_nonneg _) hw 2).trans_eq ?_
-      rw [mul_pow, Real.sq_sqrt hh0.le]
-    have j3 : q * h = ‖z.2 - y₀‖ ^ 2 := by
-      rw [hq]
-      field_simp
-    rw [div_le_iff₀ hh0]
-    nlinarith [sq_nonneg (‖z.2 - y₀‖ - ‖w - y₀‖), pow_le_pow_left₀ (norm_nonneg _) j1 2]
+  have h4 := norm_sub_sq_div_le (x := z.2) (y := y₀) (z := w) (K := M ^ 2) hh0 (by
+    simpa only [norm_sub_rev, mul_pow, Real.sq_sqrt hh0.le] using
+      pow_le_pow_left₀ (norm_nonneg _) hw 2)
   have h5 : Real.exp (K * (‖z.2 - w‖ ^ 2 / h)) ≤
-      Real.exp (2 * K * M ^ 2) * Real.exp (2 * K * q) := by
+      Real.exp (2 * K * M ^ 2) * Real.exp (2 * K * (‖z.2 - y₀‖ ^ 2 / h)) := by
     rw [← Real.exp_add]
-    refine Real.exp_le_exp.2 ((mul_le_mul_of_nonneg_left h4 hK.le).trans_eq ?_)
-    ring
-  have h6 : δ * (√h ^ (d : ℕ))⁻¹ * volume.real S ≤
-      C * (Real.exp (2 * K * M ^ 2) * Real.exp (2 * K * q)) * ∫ y in S, Γ s z y :=
-    h3.trans (by gcongr)
-  calc _ = (C * Real.exp (2 * K * M ^ 2) * Real.exp (2 * K * q))⁻¹ *
+    exact Real.exp_le_exp.2 ((mul_le_mul_of_nonneg_left h4 hK.le).trans_eq (by ring))
+  calc _ = (C * (Real.exp (2 * K * M ^ 2) * Real.exp (2 * K * (‖z.2 - y₀‖ ^ 2 / h))))⁻¹ *
         (δ * (√h ^ (d : ℕ))⁻¹ * volume.real S) := by
-        rw [Real.exp_neg, mul_inv (C * _)]
+        rw [Real.exp_neg, ← mul_assoc C, mul_inv (C * _)]
         ring
-    _ ≤ _ := by
-        rw [inv_mul_le_iff₀ (by positivity)]
-        exact h6.trans_eq (by ring)
+    _ ≤ _ := (inv_mul_le_iff₀ (by positivity)).2 (hle.trans (h2.trans (by gcongr)))
 
 /-- **The Gaussian lower bound of the fundamental solution**, due to Aronson:
 `Γ(t, x; s, y) ≥ c (t − s)^{−d/2} exp(−C |x − y|² / (t − s))` for almost every `y`, where `c` and
@@ -321,48 +286,30 @@ theorem exists_gaussian_le_kernel (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam :
   have hτ : 0 < z.1 - s := sub_pos.2 hz.1.1
   set h := (z.1 - s) / 2 with hh
   have hh0 : 0 < h := half_pos hτ
-  set R := √h with hR
-  have hR0 : 0 < R := Real.sqrt_pos.2 hh0
-  have hR2 : R ^ 2 = h := Real.sq_sqrt hh0.le
+  have hR0 : 0 < √h := Real.sqrt_pos.2 hh0
   set G : EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦ c * Real.exp (-(2 * C)) *
-    (z.1 - s) ^ (-((d : ℝ) / 2)) * Real.exp (-(4 * C * ‖z.2 - y‖ ^ 2 / (z.1 - s))) with hG
+    (z.1 - s) ^ (-((d : ℝ) / 2)) * Real.exp (-(4 * C * ‖z.2 - y‖ ^ 2 / (z.1 - s)))
   have hGc : Continuous G := by fun_prop
-  have hpow : (z.1 - s) ^ (-((d : ℝ) / 2)) ≤ (R ^ (d : ℕ))⁻¹ := by
-    have h1 : (R ^ (d : ℕ))⁻¹ = h ^ (-((d : ℝ) / 2)) := by
-      rw [← hR2, ← Real.rpow_natCast R 2, ← Real.rpow_mul hR0.le, ← Real.rpow_natCast R d,
-        ← Real.rpow_neg hR0.le]
-      congr 1
-      push_cast
-      ring
-    rw [h1]
-    exact Real.rpow_le_rpow_of_nonpos hh0 (by linarith) (by
-      have : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-      linarith)
+  have hpow : (z.1 - s) ^ (-((d : ℝ) / 2)) ≤ (√h ^ (d : ℕ))⁻¹ := by
+    rw [← Real.rpow_natCast, ← Real.rpow_div_two_eq_sqrt _ hh0.le, ← Real.rpow_neg hh0.le]
+    exact Real.rpow_le_rpow_of_nonpos hh0 (by linarith) (neg_nonpos.2 (by positivity))
   -- the bound on balls
-  have key (y₀ : EuclideanSpace ℝ (Fin d)) : ∀ᵐ y ∂volume.restrict (ball y₀ R), G y ≤ Γ s z y := by
-    have hΓi : IntegrableOn (Γ s z) (ball y₀ R) :=
-      (hΓ.integral_le_one hA hs hz).1.integrableOn
-    have hGi : IntegrableOn G (ball y₀ R) :=
-      (hGc.continuousOn.integrableOn_compact (isCompact_closedBall y₀ R)).mono_set
+  have key (y₀ : EuclideanSpace ℝ (Fin d)) :
+      ∀ᵐ y ∂volume.restrict (ball y₀ √h), G y ≤ Γ s z y := by
+    have hGi : IntegrableOn G (ball y₀ √h) :=
+      (hGc.continuousOn.integrableOn_compact (isCompact_closedBall y₀ _)).mono_set
         ball_subset_closedBall
-    refine ae_le_of_forall_setIntegral_le hGi hΓi fun S hS _ ↦ ?_
+    refine ae_le_of_forall_setIntegral_le hGi (hΓ.integral_le_one hA hs hz).1.integrableOn
+      fun S hS _ ↦ ?_
     rw [Measure.restrict_restrict hS]
-    have hS' := hS.inter (measurableSet_ball (x := y₀) (ε := R))
-    have hSf : volume (S ∩ ball y₀ R) ≠ ⊤ :=
-      ((measure_mono inter_subset_right).trans_lt measure_ball_lt_top).ne
+    have hS' := hS.inter (measurableSet_ball (x := y₀) (ε := √h))
     refine le_trans ?_ (hle T₀ T₁ A Γ hΓ hA s hs z hz y₀ _ hS' inter_subset_right)
     rw [mul_comm _ (volume.real _), ← smul_eq_mul, ← setIntegral_const]
-    refine setIntegral_mono_on (hGi.mono_set inter_subset_right) (integrableOn_const hSf) hS'
-      fun y hy ↦ ?_
-    have h1 : ‖y - y₀‖ ≤ R := (mem_ball_iff_norm.1 hy.2).le
-    have h2 : ‖z.2 - y₀‖ ≤ ‖z.2 - y‖ + ‖y - y₀‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
-    have h3 : ‖z.2 - y₀‖ ^ 2 ≤ 2 * ‖z.2 - y‖ ^ 2 + 2 * h := by
-      nlinarith [sq_nonneg (‖z.2 - y‖ - ‖y - y₀‖), pow_le_pow_left₀ (norm_nonneg _) h2 2,
-        pow_le_pow_left₀ (norm_nonneg _) h1 2]
-    have h4 : ‖z.2 - y₀‖ ^ 2 / h ≤ 2 * (‖z.2 - y‖ ^ 2 / h) + 2 := by
-      have e : ‖z.2 - y‖ ^ 2 / h * h = ‖z.2 - y‖ ^ 2 := by field_simp
-      rw [div_le_iff₀ hh0]
-      linarith
+    refine setIntegral_mono_on (hGi.mono_set inter_subset_right) (integrableOn_const
+      ((measure_mono inter_subset_right).trans_lt measure_ball_lt_top).ne) hS' fun y hy ↦ ?_
+    have h4 := norm_sub_sq_div_le (x := z.2) (y := y) (z := y₀) (K := 1) hh0 (by
+      rw [one_mul, ← Real.sq_sqrt hh0.le]
+      exact pow_le_pow_left₀ (norm_nonneg _) (mem_ball_iff_norm.1 hy.2).le 2)
     have h5 : 4 * C * ‖z.2 - y‖ ^ 2 / (z.1 - s) = 2 * C * (‖z.2 - y‖ ^ 2 / h) := by
       rw [hh]
       field_simp
@@ -370,18 +317,11 @@ theorem exists_gaussian_le_kernel (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (Lam :
     have h6 : Real.exp (-(2 * C)) * Real.exp (-(4 * C * ‖z.2 - y‖ ^ 2 / (z.1 - s))) ≤
         Real.exp (-(C * (‖z.2 - y₀‖ ^ 2 / h))) := by
       rw [← Real.exp_add, h5]
-      refine Real.exp_le_exp.2 ?_
-      nlinarith [mul_le_mul_of_nonneg_left h4 hC.le]
+      exact Real.exp_le_exp.2 (by nlinarith [mul_le_mul_of_nonneg_left h4 hC.le])
     calc G y = c * (z.1 - s) ^ (-((d : ℝ) / 2)) *
-          (Real.exp (-(2 * C)) * Real.exp (-(4 * C * ‖z.2 - y‖ ^ 2 / (z.1 - s)))) := by
-          rw [hG]
-          ring
+          (Real.exp (-(2 * C)) * Real.exp (-(4 * C * ‖z.2 - y‖ ^ 2 / (z.1 - s)))) := by ring
       _ ≤ _ := by gcongr
-  -- countably many balls cover the space
-  have h1 : ∀ᵐ y, ∀ n : ℕ, y ∈ ball (denseSeq (EuclideanSpace ℝ (Fin d)) n) R → G y ≤ Γ s z y :=
-    ae_all_iff.2 fun n ↦ (ae_restrict_iff' measurableSet_ball).1 (key _)
-  filter_upwards [h1] with y hy
-  obtain ⟨n, hn⟩ := (denseRange_denseSeq (EuclideanSpace ℝ (Fin d))).exists_dist_lt y hR0
-  exact hy n hn
+  rw [← Measure.restrict_univ (μ := volume)]
+  exact ae_restrict_of_forall_nhds .univ fun y _ ↦ ⟨_, ball_mem_nhds y hR0, key y⟩
 
 end EllipticRegularity.Parabolic

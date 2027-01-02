@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Integral.Prod
+import PDEResLib.EllipticRegularity.Nonlocal.Energy.ChangeOfVariables
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
@@ -26,6 +27,13 @@ No regularity of `K` in `x` is assumed. The condition on the antisymmetric part 
 Felsinger–Kassmann–Voigt, *The Dirichlet problem for nonlocal operators* (Math. Z. 2015), with the
 symmetric part replaced by the comparable power `|x − y|^{−d−2s}`. It is of lower order: under
 `x ↦ r x` the constant `A` becomes `r^{2s} A`.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory
@@ -111,6 +119,16 @@ theorem cutoff_product_eq (a b η η' K K' : ℝ) :
           a * b * (η - η') * (η + η')) := by
   ring
 
+/-- **Young's inequality for the antisymmetric part** `D = K − K'` with `D² ≤ T k`:
+`|(D/2) p q| ≤ (c/2) p² k + T q²/(8 c)`. -/
+theorem abs_half_mul_mul_le {D T k c : ℝ} (hc : 0 < c) (hk : 0 ≤ k) (hT : 0 ≤ T)
+    (hD : D ^ 2 ≤ T * k) (p q : ℝ) :
+    |D / 2 * (p * q)| ≤ c / 2 * (p ^ 2 * k) + T * q ^ 2 / (8 * c) := by
+  refine abs_le_of_sq_le_sq (le_trans ?_ (four_mul_le_sq_add _ _)) (by positivity)
+  calc _ = D ^ 2 * (p * q) ^ 2 / 4 := by ring
+    _ ≤ T * k * (p * q) ^ 2 / 4 := by gcongr
+    _ = _ := by field_simp; ring
+
 /-- **The algebraic inequality of the Caccioppoli estimate**: for a kernel with
 `lam k ≤ K, K' ≤ Lam k`, `(K − K')² ≤ T k`, nonnegative `a, b` and cutoffs `η, η' ∈ [0, 1]`,
 `(lam/2) k (η a − η' b)² ≤ (a − b)(η² a K − η'² b K') + (a² + b²)(Lam k (η − η')² + T/lam)`. -/
@@ -121,44 +139,27 @@ theorem mul_sq_sub_le_cutoff {lam Lam k K K' T a b η η' : ℝ} (hlam : 0 < lam
     lam / 2 * k * (η * a - η' * b) ^ 2 ≤ (a - b) * (η ^ 2 * a * K - η' ^ 2 * b * K') +
       (a ^ 2 + b ^ 2) * (Lam * k * (η - η') ^ 2 + T / lam) := by
   have hLam : 0 < Lam := hlam.trans_le hL
-  have young {c : ℝ} (hc : 0 < c) (x y : ℝ) :
-      |(K - K') / 2 * (x * y)| ≤ c / 2 * k * x ^ 2 + T * y ^ 2 / (8 * c) := by
-    have hU : 0 ≤ c / 2 * k * x ^ 2 := by positivity
-    have hV : 0 ≤ T * y ^ 2 / (8 * c) := by positivity
-    refine abs_le_of_sq_le_sq ?_ (add_nonneg hU hV)
-    have hUV : c / 2 * k * x ^ 2 * (T * y ^ 2 / (8 * c)) = T * k * (x * y) ^ 2 / 16 := by
-      field_simp
-      ring
-    have h := mul_le_mul_of_nonneg_right hD (sq_nonneg (x * y))
-    nlinarith [sq_nonneg (c / 2 * k * x ^ 2 - T * y ^ 2 / (8 * c))]
-  have hab : 0 ≤ a * b := mul_nonneg ha hb
-  have hab2 : 2 * (a * b) ≤ a ^ 2 + b ^ 2 := by nlinarith [sq_nonneg (a - b)]
-  have e1 := (abs_le.mp (young hlam (η * a - η' * b) (η * a + η' * b))).1
-  have e2 := mul_le_mul_of_nonneg_left
-    (abs_le.mp (young hLam (η - η') (η + η'))).2 hab
-  have e3 : lam * k * (η * a - η' * b) ^ 2 ≤ (K + K') / 2 * (η * a - η' * b) ^ 2 :=
-    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
-  have e4 : (K + K') / 2 * (a * b * (η - η') ^ 2) ≤ Lam * k * (a * b * (η - η') ^ 2) :=
-    mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have e5 : T * (η * a + η' * b) ^ 2 / (8 * lam) ≤ (a ^ 2 + b ^ 2) * (T / lam) / 4 := by
-    have h : (η * a + η' * b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := by
-      have h0 : η * a + η' * b ≤ a + b :=
-        add_le_add (mul_le_of_le_one_left ha hη1) (mul_le_of_le_one_left hb hη1')
-      nlinarith [pow_le_pow_left₀ (by positivity) h0 2]
-    calc _ ≤ T * (2 * (a ^ 2 + b ^ 2)) / (8 * lam) := by gcongr
-      _ = _ := by field_simp; ring
-  have e6 : a * b * (T * (η + η') ^ 2 / (8 * Lam)) ≤ (a ^ 2 + b ^ 2) * (T / lam) / 4 := by
-    have h : (η + η') ^ 2 ≤ 4 := by nlinarith
-    calc _ ≤ a * b * (T * 4 / (8 * lam)) := by gcongr
-      _ = 2 * (a * b) * (T / lam) / 4 := by field_simp; ring
-      _ ≤ _ := by gcongr
-  have e7 : Lam * k * (a * b * (η - η') ^ 2) * 2 ≤
-      (a ^ 2 + b ^ 2) * (Lam * k * (η - η') ^ 2) := by
-    have := mul_le_mul_of_nonneg_right hab2 (show 0 ≤ Lam * k * (η - η') ^ 2 by positivity)
+  have hab2 := two_mul_le_add_sq a b
+  have e1 := (abs_le.1 (abs_half_mul_mul_le hlam hk hT hD (η * a - η' * b) (η * a + η' * b))).1
+  have e2 := (abs_le.1 (abs_half_mul_mul_le hLam hk hT hD (η - η') (η + η'))).2
+  have e3 : lam * k * (η * a - η' * b) ^ 2 ≤ (K + K') / 2 * (η * a - η' * b) ^ 2 := by
+    gcongr
     linarith
-  have e8 : 0 ≤ (a ^ 2 + b ^ 2) * (T / lam) := by positivity
-  have e9 : 0 ≤ Lam * k * (a * b * (η - η') ^ 2) := by positivity
+  have e4 : (K + K') / 2 * (η - η') ^ 2 ≤ Lam * k * (η - η') ^ 2 := by
+    gcongr
+    linarith
+  have e5 : T * (η * a + η' * b) ^ 2 / (8 * lam) ≤ T * (2 * (a ^ 2 + b ^ 2)) / (8 * lam) := by
+    gcongr
+    calc _ ≤ (1 * a + 1 * b) ^ 2 := by gcongr
+      _ ≤ _ := by linarith
+  have e6 : T * (η + η') ^ 2 / (8 * Lam) ≤ T * (1 + 1) ^ 2 / (8 * lam) := by gcongr
+  have e7 := mul_le_mul_of_nonneg_left (add_le_add e4 (e2.trans (add_le_add_right e6 _)))
+    (mul_nonneg ha hb)
+  have e8 := mul_le_mul_of_nonneg_right hab2
+    (by positivity : 0 ≤ 3 / 4 * (Lam * k * (η - η') ^ 2) + T / lam / 4)
+  have e9 : 0 ≤ (a ^ 2 + b ^ 2) * (Lam * k * (η - η') ^ 2 / 4 + T / lam / 2) := by positivity
   rw [cutoff_product_eq]
+  ring_nf at *
   linarith
 
 end EllipticRegularity

@@ -51,16 +51,14 @@ private theorem measure_le_mul_hausdorffMeasure_aux (hC0 : C ≠ 0) (hC : C ≠ 
         (h x hxS r ⟨ENNReal.toReal_nonneg.trans_lt hr.1, hr.2⟩)
       rw [mem_closedBall, dist_edist]
       refine le_trans (ENNReal.toReal_mono hfin ?_) hr.1.le
-      rw [← ediam_closure t]
-      exact edist_le_ediam_of_mem hy.1 hxt
+      simpa using edist_le_ediam_of_mem hy.1 hxt
     have hlim : Tendsto (fun r ↦ C * ENNReal.ofReal r ^ s) (𝓝[>] (ediam t).toReal)
         (𝓝 (C * ediam t ^ s)) := by
       have h2 : ContinuousAt (fun r ↦ C * ENNReal.ofReal r ^ s) (ediam t).toReal :=
         ENNReal.Tendsto.const_mul ((ENNReal.continuous_rpow_const.comp
           ENNReal.continuous_ofReal).tendsto _) (.inr hC)
       have h3 := h2.tendsto
-      rw [ENNReal.ofReal_toReal hfin] at h3
-      exact h3.mono_left nhdsWithin_le_nhds
+      simpa [ENNReal.ofReal_toReal hfin] using h3.mono_left nhdsWithin_le_nhds
     refine ge_of_tendsto hlim ?_
     filter_upwards [Ioo_mem_nhdsGT hd] with r hr' using hr r hr'
   have h2 := h1 S
@@ -110,7 +108,6 @@ theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (
     norm_num
   have h0 : Tendsto (fun n : ℕ ↦ 10 * ENNReal.ofReal (1 / (n + 1 : ℝ))) atTop (𝓝 0) := by
     have h1 := ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    rw [ENNReal.ofReal_zero] at h1
     simpa using ENNReal.Tendsto.const_mul (a := 10) h1 (.inr (by norm_num))
   refine (Measure.hausdorffMeasure_le_liminf_tsum s S _ h0
     (fun n (p : u n) ↦ closedBall p.val.1 (5 * p.val.2)) (.of_forall fun n p ↦ ?_)

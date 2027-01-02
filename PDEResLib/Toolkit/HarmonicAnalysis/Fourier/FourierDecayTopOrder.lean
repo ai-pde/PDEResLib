@@ -53,18 +53,10 @@ theorem pow_mul_norm_le_norm_fourierPowSMulRight (g : V → E) (w : V) (N : ℕ)
   have h2pi : ‖(2 * π * Complex.I : ℂ)‖ = 2 * π := by
     simp [abs_of_pos Real.pi_pos]
   rw [h2pi, Real.norm_eq_abs, abs_of_nonneg (by positivity : (0 : ℝ) ≤ ‖w‖ ^ 2)] at h
-  rcases eq_or_ne w 0 with rfl | hw
-  · rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simpa using h
-    · rw [norm_zero, zero_pow hN.ne', mul_zero, zero_mul]
-      exact norm_nonneg _
-  · have hpos : 0 < ‖w‖ ^ N := pow_pos (norm_pos_iff.mpr hw) N
-    have h' : (2 * π) ^ N * ‖w‖ ^ N * ‖g w‖ * ‖w‖ ^ N ≤
-        ‖VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N‖ * ‖w‖ ^ N := by
-      calc (2 * π) ^ N * ‖w‖ ^ N * ‖g w‖ * ‖w‖ ^ N
-          = (2 * π) ^ N * ((‖w‖ ^ 2) ^ N * ‖g w‖) := by ring
-        _ ≤ _ := h
-    exact le_of_mul_le_mul_right h' hpos
+  rcases (pow_nonneg (norm_nonneg w) N).eq_or_lt with hw | hw
+  · rw [← hw, mul_zero, zero_mul]
+    exact norm_nonneg _
+  · exact le_of_mul_le_mul_right (le_of_eq_of_le (by ring) h) hw
 
 /-- **Top-order Fourier decay**: `(2π)^N ‖w‖^N ‖𝓕 f w‖ ≤ ∫ ‖D^N f‖` for `f ∈ C^N` with integrable
 derivatives of order `≤ N`. -/

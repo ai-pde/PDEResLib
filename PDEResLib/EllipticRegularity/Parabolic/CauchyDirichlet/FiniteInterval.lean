@@ -69,17 +69,27 @@ theorem exists_parabolicHolderBound_exp {E : Type*} [NormedAddCommGroup E] (hα 
         exact h0 r hr) hs ht
   have h2 := parabolicHolderBound_comp_fst (E := E) (P := Real.exp (κ * T))
     (L := Real.exp (κ * T) * κ) hα hα1 (by positivity) (by positivity) h0 h1 B
-  have h3 := HolderBound.const_smul (X := ParabolicSpace E) h2 κ
+  have h3 := h2.const_smul κ
   refine ⟨(2 * Real.exp (κ * T) + Real.exp (κ * T) * κ) +
     ‖κ‖ * (2 * Real.exp (κ * T) + Real.exp (κ * T) * κ),
-    HolderBound.mono (X := ParabolicSpace E) h2 Subset.rfl
-      (le_add_of_nonneg_right (by positivity)), ?_⟩
-  refine HolderBound.congr (X := ParabolicSpace E) (HolderBound.mono (X := ParabolicSpace E) h3
-    Subset.rfl (le_add_of_nonneg_left (by positivity))) fun z _ ↦ ?_
+    h2.mono Subset.rfl (le_add_of_nonneg_right (by positivity)), ?_⟩
+  refine (h3.mono Subset.rfl (le_add_of_nonneg_left (by positivity))).congr fun z _ ↦ ?_
   exact mul_comm _ _
 
 variable {Ω : Opens (𝔼 d)} {A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d} {b : ℝ × (𝔼 d) → 𝔼 d}
   {c f : ℝ × (𝔼 d) → ℝ}
+
+/-- The bound of the factor `e^{-κ t}` for positive times. -/
+theorem parabolicHolderBound_exp_neg {E : Type*} [NormedAddCommGroup E] (hα : 0 ≤ α)
+    (hα1 : α ≤ 1) {κ : ℝ} (hκ : 0 ≤ κ) (B : Set E) : ParabolicHolderBound α (2 * 1 + κ)
+      (fun z : ℝ × E ↦ Real.exp (-(κ * max z.1 0))) (univ ×ˢ B) := by
+  refine parabolicHolderBound_comp_fst (p := fun t ↦ Real.exp (-(κ * max t 0))) hα hα1 hκ
+    zero_le_one (fun t _ ↦ ?_) (fun t _ s _ ↦ ?_) _
+  · rw [abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff, neg_nonpos]
+    positivity
+  · refine (abs_exp_neg_sub_le (by positivity) (by positivity)).trans ?_
+    rw [← mul_sub, abs_mul, abs_of_nonneg hκ]
+    exact mul_le_mul_of_nonneg_left (abs_max_sub_max_le_abs t s 0) hκ
 
 /-- **Existence for data which vanish at the time zero.** Let the coefficients and `f` be bounded in
 `C^{α,α/2}((0, T) × Ω)`, where `A` is symmetric and elliptic, and let `f(t, x) → 0` as `t → 0`. Then
@@ -94,9 +104,8 @@ theorem exists_isClassicalSolution_of_tendsto_zero (hΩb : IsBounded (Ω : Set (
     (hc : ParabolicHolderBound α M c (Ioo 0 T ×ˢ (Ω : Set (𝔼 d))))
     (hf : ParabolicHolderBound α N f (Ioo 0 T ×ˢ (Ω : Set (𝔼 d))))
     (hf0 : ∀ x ∈ Ω, Tendsto f (𝓝[Ioo 0 T ×ˢ (Ω : Set (𝔼 d))] (0, x)) (𝓝 0)) :
-    ∃ u, IsClassicalSolution (Ioo 0 T ×ˢ (Ω : Set (𝔼 d))) A b c f u ∧
-      IsCausal α (Iio T) Ω u := by
-  have hM : 0 ≤ M := HolderBound.nonneg (X := ParabolicSpace (𝔼 d)) hA
+    ∃ u, IsClassicalSolution (Ioo 0 T ×ˢ (Ω : Set (𝔼 d))) A b c f u ∧ IsCausal α (Iio T) Ω u := by
+  have hM : 0 ≤ M := hA.nonneg
   -- the extension of the coefficients and of the data
   obtain ⟨A₁, hA1, hA2, hA3, -⟩ := hA.exists_extension_time hT hα
   obtain ⟨b₁, hb1, hb2, -, -⟩ := hb.exists_extension_time hT hα
@@ -114,37 +123,27 @@ theorem exists_isClassicalSolution_of_tendsto_zero (hΩb : IsBounded (Ω : Set (
       isClosed_eq (by fun_prop) (by fun_prop)
     exact closure_minimal (by rintro _ ⟨y, hy, rfl⟩; exact hsym y hy ξ η) h1 (hA3 z hz)
   have hf0' : ∀ z ∈ univ ×ˢ (Ω : Set (𝔼 d)), z.1 ≤ 0 → f₁ z = 0 := fun z hz hz0 ↦ by
-    have hne : (𝓝[Ioo 0 T ×ˢ (Ω : Set (𝔼 d))] ((0 : ℝ), z.2)).NeBot := by
-      rw [← mem_closure_iff_nhdsWithin_neBot, closure_prod_eq, closure_Ioo hT.ne]
-      exact ⟨left_mem_Icc.2 hT.le, subset_closure hz.2⟩
+    have hne : (𝓝[Ioo 0 T ×ˢ (Ω : Set (𝔼 d))] ((0 : ℝ), z.2)).NeBot :=
+      mem_closure_iff_nhdsWithin_neBot.1
+        (mem_closure_Ioo_prod hT (left_mem_Icc.2 hT.le) (subset_closure hz.2))
     exact tendsto_nhds_unique (hf4 z.1 hz0 z.2 hz.2) (hf0 z.2 hz.2)
   -- the factor `e^{-Mt}` for positive times
-  have hq : ParabolicHolderBound α (2 * 1 + M)
-      (fun z : ℝ × (𝔼 d) ↦ Real.exp (-(M * max z.1 0))) (univ ×ˢ (Ω : Set (𝔼 d))) := by
-    refine parabolicHolderBound_comp_fst (p := fun t ↦ Real.exp (-(M * max t 0))) hα.le hα1.le hM
-      zero_le_one (fun t _ ↦ ?_) (fun t _ s _ ↦ ?_) _
-    · rw [abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff, neg_nonpos]
-      positivity
-    · refine (abs_exp_neg_sub_le (by positivity) (by positivity)).trans ?_
-      rw [← mul_sub, abs_mul, abs_of_nonneg hM]
-      exact mul_le_mul_of_nonneg_left (abs_max_sub_max_le_abs t s 0) hM
   have hg : ParabolicHolderBound α (2 * ((2 * 1 + M) * N))
-      (fun z ↦ Real.exp (-(M * max z.1 0)) • f₁ z) (univ ×ˢ (Ω : Set (𝔼 d))) := hq.smul hf2
+      (fun z ↦ Real.exp (-(M * max z.1 0)) • f₁ z) (univ ×ˢ (Ω : Set (𝔼 d))) :=
+    (parabolicHolderBound_exp_neg hα.le hα1.le hM _).smul hf2
   have hc2' : ParabolicHolderBound α (M + M) (fun z ↦ c₁ z + -M) (univ ×ˢ (Ω : Set (𝔼 d))) :=
-    HolderBound.add (X := ParabolicSpace (𝔼 d)) hc2 (parabolicHolderBound_const
-      (by rw [norm_neg, Real.norm_of_nonneg hM]) _)
+    hc2.add (parabolicHolderBound_const (by rw [norm_neg, Real.norm_of_nonneg hM]) _)
   have hMM : M ≤ M + M := le_add_of_nonneg_left hM
   obtain ⟨v, hv, hvc⟩ := exists_isClassicalSolution_of_nonpos hΩb hα hα1 hbd hlam hlow1 hsym1
-    (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hA2 Subset.rfl hMM)
-    (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hb2 Subset.rfl hMM) hc2'
+    (hA2.mono Subset.rfl hMM)
+    (hb2.mono Subset.rfl hMM) hc2'
     (fun z hz ↦ by
-      have h1 := HolderBound.norm_le (X := ParabolicSpace (𝔼 d)) hc2 z hz
+      have h1 := hc2.norm_le z hz
       linarith [le_abs_self (c₁ z), Real.norm_eq_abs (c₁ z)]) hg
     fun z hz hz0 ↦ by simp [hf0' z hz hz0]
   -- the solution
   have hsub : Iio T ×ˢ (Ω : Set (𝔼 d)) ⊆ univ ×ˢ (Ω : Set (𝔼 d)) :=
     prod_mono (subset_univ _) Subset.rfl
-  have hopen : IsOpen (Iio T ×ˢ (Ω : Set (𝔼 d)) : Set (ℝ × 𝔼 d)) := isOpen_Iio.prod Ω.isOpen
   have hu := (hv.mono hsub).exp_smul M
   obtain ⟨P, hP, hP'⟩ := exists_parabolicHolderBound_exp hα.le hα1.le hM T (Ω : Set (𝔼 d))
   obtain ⟨K, hK⟩ := hvc.exists_bound

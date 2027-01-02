@@ -86,7 +86,7 @@ theorem integrable_mul_fourier {m h : V → ℂ} (hm : Integrable m) (hh : Integ
     Integrable (fun w ↦ m w * 𝓕 h w) := by
   have := hm.bdd_mul (c := ∫ ξ, ‖h ξ‖)
     (FourierL2.continuous_fourier_of_integrable hh).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun w ↦ FourierL2.norm_fourier_le h w)
+    (Filter.Eventually.of_forall fun w ↦ Real.norm_fourier_le_integral_norm h w)
   simpa only [mul_comm] using this
 
 /-- The modulated multiplier `w ↦ 𝐞⟪w, x⟫ m(w)` is integrable. -/

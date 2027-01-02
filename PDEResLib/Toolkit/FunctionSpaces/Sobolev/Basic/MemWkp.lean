@@ -1,4 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
+import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 
 /-!
 # Sobolev functions: the predicate `MemWkp`
@@ -34,7 +37,8 @@ Banach space.
   `MemWkp.weakIteratedFDeriv_mono_set_ae_eq`: on `Ω' ⊆ Ω`, the weak differentials of `f` on `Ω'`
   are a.e. those on `Ω`.
 * Linearity: `memWkp_zero`, `MemWkp.add`, `.neg`, `.sub`, `.const_smul`, and the corresponding
-  a.e. identities for `weakIteratedFDeriv` (`MemWkp.weakIteratedFDeriv_add`, ...).
+  a.e. identities for `weakIteratedFDeriv` (`MemWkp.weakIteratedFDeriv_add`, ...); finite sums of
+  families of weak differentials, `HasWeakFTaylorSeriesUpTo.sum`.
 * `PDEResLib.memWkp_zero_iff`: `W^{0,p}(Ω) = Lᵖ(Ω)`.
 * `PDEResLib.memWkp_one_iff`: `f ∈ W^{1,p}` iff `f ∈ Lᵖ(Ω)` and `f` has a weak differential in
   `Lᵖ(Ω)` (no assumption on `p`: local integrability is part of the definition of a weak
@@ -101,35 +105,6 @@ private def withZero (D : (j : ℕ) → E → E [×j]→L[ℝ] F) (g : E → F) 
     (j : ℕ) → E → E [×j]→L[ℝ] F
   | 0 => fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (g x)
   | j + 1 => D (j + 1)
-
-section CurryLeft
-
-omit [MeasurableSpace E] [CompleteSpace F]
-
-variable (j)
-
-/-! The algebraic rules for `continuousMultilinearCurryLeftEquiv` used below; they are stated
-explicitly since instance unification through `Fin (j + 1)` defeats the generic `map_add`. -/
-
-/-- `continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F 0` vanishes. -/
-private theorem curryLeft_zero :
-    continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F 0 = 0 := by
-  ext v m; rfl
-
-/-- `continuousMultilinearCurryLeftEquiv` commutes with negation. -/
-private theorem curryLeft_neg (A : E [×(j + 1)]→L[ℝ] F) :
-    continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F (-A) =
-      -continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F A := by
-  ext v m; rfl
-
-/-- `continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F` preserves addition. -/
-private theorem curryLeft_add (A B : E [×(j + 1)]→L[ℝ] F) :
-    continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F (A + B) =
-      continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F A +
-        continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F B := by
-  ext v m; rfl
-
-end CurryLeft
 
 namespace HasWeakFTaylorSeriesUpTo
 
@@ -216,16 +191,14 @@ end Uniqueness
 theorem zero : HasWeakFTaylorSeriesUpTo μ Ω k (0 : E → F) 0 :=
   ⟨fun x ↦ by simp only [Pi.zero_apply, map_zero], fun i _ ↦ by
     convert (hasWeakFDeriv_zero (μ := μ) (Ω := Ω) (F := E [×i]→L[ℝ] F)) using 1
-    funext x
-    exact curryLeft_zero (E := E) (F := F) i⟩
+    rfl⟩
 
 /-- Families of weak differentials commute with negation. -/
 theorem neg (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) :
     HasWeakFTaylorSeriesUpTo μ Ω k (-f) (-D) :=
   ⟨fun x ↦ by simp only [Pi.neg_apply, h.1 x, map_neg], fun i hi ↦ by
     convert (h.2 i hi).neg using 1
-    funext x
-    exact curryLeft_neg (E := E) (F := F) i _⟩
+    rfl⟩
 
 /-- Families of weak differentials commute with multiplication by a constant of any normed field
 `𝕜` acting on `F` (commuting with the real scalars), e.g. `𝕜 = ℂ` for complex-valued `f`. -/
@@ -243,13 +216,23 @@ theorem add (h₁ : HasWeakFTaylorSeriesUpTo μ Ω k f D₁) (h₂ : HasWeakFTay
     HasWeakFTaylorSeriesUpTo μ Ω k (f + g) (D₁ + D₂) :=
   ⟨fun x ↦ by simp only [Pi.add_apply, h₁.1 x, h₂.1 x, map_add], fun i hi ↦ by
     convert (h₁.2 i hi).add (h₂.2 i hi) using 1
-    funext x
-    exact curryLeft_add (E := E) (F := F) i _ _⟩
+    rfl⟩
 
 /-- Families of weak differentials commute with subtraction. -/
 theorem sub (h₁ : HasWeakFTaylorSeriesUpTo μ Ω k f D₁) (h₂ : HasWeakFTaylorSeriesUpTo μ Ω k g D₂) :
     HasWeakFTaylorSeriesUpTo μ Ω k (f - g) (D₁ - D₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
+/-- Families of weak differentials are compatible with finite sums. -/
+theorem sum {ι : Type*} (s : Finset ι) {f : ι → E → F} {D : ι → (j : ℕ) → E → E [×j]→L[ℝ] F}
+    (h : ∀ i ∈ s, HasWeakFTaylorSeriesUpTo μ Ω k (f i) (D i)) :
+    HasWeakFTaylorSeriesUpTo μ Ω k (fun x ↦ ∑ i ∈ s, f i x) fun j x ↦ ∑ i ∈ s, D i j x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact .zero
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact (h i (s.mem_insert_self i)).add (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
 
 /-- Postcomposition of a family of weak differentials with a continuous linear map `A` of the
 values. -/
@@ -259,7 +242,7 @@ theorem continuousLinearMap_comp (A : F →L[ℝ] G) (h : HasWeakFTaylorSeriesUp
   ⟨fun x ↦ by ext m; simp [h.1 x], fun i hi ↦ by
     convert (h.2 i hi).continuousLinearMap_comp
       (ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin i ↦ E) F G A) using 1
-    all_goals funext x; ext; simp⟩
+    all_goals ext; simp⟩
 
 end HasWeakFTaylorSeriesUpTo
 
@@ -284,8 +267,7 @@ theorem hasWeakFTaylorSeriesUpTo_zero_order (f : E → F) :
 theorem weakIteratedFDeriv_zero :
     weakIteratedFDeriv μ Ω 0 f = fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (f x) := by
   have h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω 0 f D := ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩
-  rw [weakIteratedFDeriv, dite_eq_left h]
-  exact h.choose_spec.zero_eq
+  simpa [weakIteratedFDeriv, dite_eq_left h] using h.choose_spec.zero_eq
 
 /-- `weakIteratedFDeriv μ Ω 0 f x` equals `(continuousMultilinearCurryFin0 ℝ E F).symm (f x)`. -/
 theorem weakIteratedFDeriv_zero_apply (x : E) :
@@ -310,26 +292,17 @@ omit [MeasurableSpace E] [CompleteSpace F] in
 private theorem curryFin0_curryLeft (A : E [×1]→L[ℝ] F) (v : E) :
     continuousMultilinearCurryFin0 ℝ E F
       (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (0 + 1) ↦ E) F A v) =
-      continuousMultilinearCurryFin1 ℝ E F A v := by
-  rw [continuousMultilinearCurryFin0_apply, continuousMultilinearCurryLeftEquiv_apply,
-    continuousMultilinearCurryFin1_apply]
-  congr 1
-  funext i
-  obtain rfl : i = 0 := Subsingleton.elim (α := Fin 1) _ _
-  rfl
+      continuousMultilinearCurryFin1 ℝ E F A v := by simp
 
 /-- The weak differential applied to `v` is the weak first differential at `(v)`. -/
 theorem weakFDeriv_apply (f : E → F) (x v : E) :
-    weakFDeriv μ Ω f x v = weakIteratedFDeriv μ Ω 1 f x (fun _ ↦ v) := by
-  rw [weakFDeriv, continuousMultilinearCurryFin1_apply]
-  congr 1
+    weakFDeriv μ Ω f x v = weakIteratedFDeriv μ Ω 1 f x (fun _ ↦ v) := rfl
 
 /-- The weak first differential is the weak differential, curried through
 `continuousMultilinearCurryFin1`. -/
 theorem weakIteratedFDeriv_one_eq (f : E → F) :
     weakIteratedFDeriv μ Ω 1 f = fun x ↦ (continuousMultilinearCurryFin1 ℝ E F).symm
       (weakFDeriv μ Ω f x) := by
-  funext x
   simp [weakFDeriv]
 
 /-- The weak differential and the weak first differential have the same norm. -/
@@ -344,6 +317,11 @@ theorem eLpNorm_weakFDeriv (f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν :=
   eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin1 ℝ E F) _
 
+/-- The weak differential of order `0` has the same `Lᵖ` norms as the function. -/
+theorem eLpNorm_weakIteratedFDeriv_zero (f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
+    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
+  simpa using eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
+
 section Uniqueness
 
 variable [BorelSpace E] [FiniteDimensional ℝ E]
@@ -353,8 +331,7 @@ theorem HasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_ae_eq
     (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) (hj : j ≤ k) :
     weakIteratedFDeriv μ Ω j f =ᵐ[μ.restrict Ω] D j := by
   have h' : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω j f D := ⟨D, h.of_le hj⟩
-  rw [weakIteratedFDeriv, dite_eq_left h']
-  exact h'.choose_spec.ae_eq (h.of_le hj) le_rfl
+  simpa [weakIteratedFDeriv, dite_eq_left h'] using h'.choose_spec.ae_eq (h.of_le hj) le_rfl
 
 /-- The chosen weak differentials up to order `k` form a family of weak differentials whenever
 some family exists. -/
@@ -425,12 +402,10 @@ theorem memWkp_zero_iff : MemWkp μ Ω p 0 f ↔ MemLp f p (μ.restrict Ω) := b
   refine ⟨fun h ↦ ?_, fun h ↦ memWkp_iff.2 ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f,
     fun i hi ↦ ?_⟩⟩
   · obtain ⟨D, hD, hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
-    have := (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F).comp_memLp'
+    simpa [hD.1] using MemLp.linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F)
       (hp 0 le_rfl)
-    simpa [Function.comp_def, hD.1] using this
   · obtain rfl : i = 0 := Nat.le_zero.1 hi
-    exact ((continuousMultilinearCurryFin0 ℝ E F).symm :
-      F →L[ℝ] E [×0]→L[ℝ] F).comp_memLp' h
+    exact MemLp.linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm h
 
 /-- A function in `W^{k,p}(Ω)` is in `Lᵖ(Ω)`. -/
 theorem MemWkp.memLp (h : MemWkp μ Ω p k f) : MemLp f p (μ.restrict Ω) :=
@@ -469,12 +444,8 @@ theorem MemWkp.memLp_top (h : MemWkp μ ⊤ p k f) : MemLp f p μ := by
 theorem locallyIntegrableOn_of_memLp_restrict [FiniteDimensional ℝ E] [IsLocallyFiniteMeasure μ]
     {H : Type*} [NormedAddCommGroup H] {f : E → H} (hf : MemLp f p (μ.restrict Ω)) (hp : 1 ≤ p) :
     LocallyIntegrableOn f Ω μ := by
-  rw [locallyIntegrableOn_iff Ω.isOpen.isLocallyClosed]
-  intro K hKΩ hK
-  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
-  have h := hf.restrict K
-  rw [Measure.restrict_restrict_of_subset hKΩ] at h
-  exact h.integrable hp
+  exact (locallyIntegrableOn_iff Ω.isOpen.isLocallyClosed).2 fun K hKΩ hK ↦
+    hf.integrableOn_of_subset hp hKΩ hK.measure_lt_top.ne
 
 omit [CompleteSpace F] in
 /-- The values `x ↦ A x m` of an `Lᵖ` family of multilinear maps at fixed vectors are in `Lᵖ`. -/
@@ -540,6 +511,17 @@ theorem MemWkp.weakIteratedFDeriv_mono_set_ae_eq (h : MemWkp μ Ω p k f) (hΩ :
     (hj : j ≤ k) :
     weakIteratedFDeriv μ Ω' j f =ᵐ[μ.restrict Ω'] weakIteratedFDeriv μ Ω j f :=
   h.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_mono_set_ae_eq hΩ hj
+
+/-- **Approximation passes to smaller sets**: if `f ∈ W^{k,p}(Ω)`, `Ω' ⊆ Ω` and `g = f` a.e. on
+`Ω'`, then `‖u - D^j g‖_{Lᵖ(Ω')} ≤ ‖u - D^j f‖_{Lᵖ(Ω)}` for every `u` and `j ≤ k`. -/
+theorem MemWkp.eLpNorm_sub_weakIteratedFDeriv_mono_set_le (h : MemWkp μ Ω p k f) (hΩ : Ω' ≤ Ω)
+    (hj : j ≤ k) (hfg : f =ᵐ[μ.restrict Ω'] g) (u : E → E [×j]→L[ℝ] F) :
+    eLpNorm (fun x ↦ u x - weakIteratedFDeriv μ Ω' j g x) p (μ.restrict Ω') ≤
+      eLpNorm (fun x ↦ u x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) := by
+  refine (eLpNorm_congr_ae ?_).trans_le (eLpNorm_mono_measure _ (Measure.restrict_mono hΩ le_rfl))
+  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) hfg,
+    h.weakIteratedFDeriv_mono_set_ae_eq hΩ hj] with x h1 h2
+  rw [← h1, h2]
 
 end Chosen
 
@@ -653,11 +635,20 @@ private theorem HasWeakFDeriv.hasWeakFTaylorSeriesUpTo_firstOrderFamily {Df : E 
   convert hDf.continuousLinearMap_comp
     ((continuousMultilinearCurryFin0 ℝ E F).symm : F →L[ℝ] E [×0]→L[ℝ] F) using 1
   · rfl
+  rfl
+
+/-- The order-`1` term of a family of weak differentials, as a linear map, is a weak differential
+of `f`. -/
+theorem HasWeakFTaylorSeriesUpTo.hasWeakFDeriv_one (h : HasWeakFTaylorSeriesUpTo μ Ω k f D)
+    (hk : 0 < k) :
+    HasWeakFDeriv μ Ω f (fun x ↦ continuousMultilinearCurryFin1 ℝ E F (D 1 x)) := by
+  convert (h.2 0 hk).continuousLinearMap_comp
+    (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F) using 1
+  · funext x
+    simp [h.1 x]
   · funext x
     ext1 v
-    apply (continuousMultilinearCurryFin0 ℝ E F).injective
-    refine (curryFin0_curryLeft _ v).trans ?_
-    simp [firstOrderFamily]
+    exact (curryFin0_curryLeft _ v).symm
 
 /-- `W^{1,p}(Ω)`: `f ∈ W^{1,p}(Ω)` iff `f ∈ Lᵖ(Ω)` and `f` has a weak differential in `Lᵖ(Ω)`.
 No assumption on `p` is needed, since local integrability is part of the definition of a weak
@@ -667,22 +658,12 @@ theorem memWkp_one_iff :
       MemLp f p (μ.restrict Ω) ∧ ∃ Df, HasWeakFDeriv μ Ω f Df ∧ MemLp Df p (μ.restrict Ω) := by
   refine ⟨fun h ↦ ⟨h.memLp, ?_⟩, fun ⟨hf, Df, hDf, hp⟩ ↦ ?_⟩
   · obtain ⟨D, hD, hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
-    refine ⟨fun x ↦ continuousMultilinearCurryFin1 ℝ E F (D 1 x), ?_,
-      (continuousMultilinearCurryFin1 ℝ E F : (E [×1]→L[ℝ] F) →L[ℝ] E →L[ℝ] F).comp_memLp'
-        (hp 1 le_rfl)⟩
-    convert (hD.2 0 Nat.one_pos).continuousLinearMap_comp
-      (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F) using 1
-    · funext x
-      simp [hD.1 x]
-    · funext x
-      ext1 v
-      exact (curryFin0_curryLeft _ v).symm
+    exact ⟨_, hD.hasWeakFDeriv_one Nat.one_pos,
+      MemLp.linearIsometryEquiv_comp (continuousMultilinearCurryFin1 ℝ E F) (hp 1 le_rfl)⟩
   · refine memWkp_iff.2 ⟨_, hDf.hasWeakFTaylorSeriesUpTo_firstOrderFamily, fun i hi ↦ ?_⟩
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hi with rfl | rfl
-    · exact ((continuousMultilinearCurryFin0 ℝ E F).symm :
-        F →L[ℝ] E [×0]→L[ℝ] F).comp_memLp' hf
-    · exact ((continuousMultilinearCurryFin1 ℝ E F).symm :
-        (E →L[ℝ] F) →L[ℝ] E [×1]→L[ℝ] F).comp_memLp' hp
+    · exact MemLp.linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm hf
+    · exact MemLp.linearIsometryEquiv_comp (continuousMultilinearCurryFin1 ℝ E F).symm hp
 
 end FirstOrder
 
@@ -708,14 +689,8 @@ theorem HasWeakFDeriv.weakFDeriv_ae_eq {Df : E → E →L[ℝ] F} (h : HasWeakFD
 (`weakIteratedFDeriv μ Ω 1 f`) as a linear map. -/
 theorem MemWkp.hasWeakFDeriv {p : ℝ≥0∞} {f : E → F} (h : MemWkp μ Ω p 1 f) :
     HasWeakFDeriv μ Ω f
-      (fun x ↦ continuousMultilinearCurryFin1 ℝ E F (weakIteratedFDeriv μ Ω 1 f x)) := by
-  convert (h.hasWeakFDeriv_weakIteratedFDeriv (j := 0) Nat.one_pos).continuousLinearMap_comp
-    (continuousMultilinearCurryFin0 ℝ E F : (E [×0]→L[ℝ] F) →L[ℝ] F) using 1
-  · funext x
-    simp [weakIteratedFDeriv_zero_apply]
-  · funext x
-    ext1 v
-    exact (curryFin0_curryLeft _ v).symm
+      (fun x ↦ continuousMultilinearCurryFin1 ℝ E F (weakIteratedFDeriv μ Ω 1 f x)) :=
+  h.hasWeakFTaylorSeriesUpTo.hasWeakFDeriv_one Nat.one_pos
 
 /-- For `f ∈ W^{k,p}(Ω)`, `k ≥ 1`, `weakFDeriv μ Ω f` is a weak differential of `f`. -/
 theorem MemWkp.hasWeakFDeriv_weakFDeriv (h : MemWkp μ Ω p k f) (hk : 1 ≤ k) :
@@ -728,21 +703,25 @@ theorem MemWkp.memLp_weakFDeriv (h : MemWkp μ Ω p k f) (hk : 1 ≤ k) :
   (continuousMultilinearCurryFin1 ℝ E F : (E [×1]→L[ℝ] F) →L[ℝ] E →L[ℝ] F).comp_memLp'
     (h.memLp_weakIteratedFDeriv hk)
 
+/-- `D^{j+1} f` is, almost everywhere and up to currying, the weak differential of `D^j f`. -/
+theorem MemWkp.weakIteratedFDeriv_succ_ae_eq (h : MemWkp μ Ω p k f) (hj : j < k) :
+    weakIteratedFDeriv μ Ω (j + 1) f =ᵐ[μ.restrict Ω] fun x ↦
+      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F).symm
+        (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f) x) := by
+  filter_upwards [(h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq] with x hx
+  rw [hx, LinearIsometryEquiv.symm_apply_apply]
+
 /-- For `f ∈ W^{k,p}(Ω)` and `j < k`, the weak differential of `D^j f` is in `L^q(Ω)` when
 `D^{j+1} f` is. -/
 theorem MemWkp.memLp_weakFDeriv_weakIteratedFDeriv {q : ℝ≥0∞} (h : MemWkp μ Ω p k f) (hj : j < k)
     (hD : MemLp (weakIteratedFDeriv μ Ω (j + 1) f) q (μ.restrict Ω)) :
     MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) q (μ.restrict Ω) := by
   have hae := (h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq
-  have hm : AEStronglyMeasurable (fun x ↦ continuousMultilinearCurryLeftEquiv ℝ
-      (fun _ : Fin (j + 1) ↦ E) F (weakIteratedFDeriv μ Ω (j + 1) f x)) (μ.restrict Ω) :=
-    (continuousMultilinearCurryLeftEquiv ℝ
-      (fun _ : Fin (j + 1) ↦ E) F).continuous.comp_aestronglyMeasurable hD.aestronglyMeasurable
-  refine hD.congr_norm (hm.congr hae.symm) ?_
-  filter_upwards [hae] with x hx
+  refine hD.congr_norm (((continuousMultilinearCurryLeftEquiv ℝ
+    (fun _ : Fin (j + 1) ↦ E) F).continuous.comp_aestronglyMeasurable
+      hD.aestronglyMeasurable).congr hae.symm) (hae.mono fun x hx ↦ ?_)
   rw [hx]
-  exact ((continuousMultilinearCurryLeftEquiv ℝ
-    (fun _ : Fin (j + 1) ↦ E) F).norm_map _).symm
+  exact (LinearIsometryEquiv.norm_map _ _).symm
 
 /-- **Consistency**: for `f ∈ C¹(Ω)` and an additive Haar measure, the weak differential is the
 classical one, a.e. on `Ω`. -/
@@ -764,11 +743,11 @@ theorem HasWeakFTaylorSeriesUpTo.hasWeakLineDeriv_apply [OpensMeasurableSpace E]
   simpa using ((h.hasWeakFDeriv hj).hasWeakLineDeriv v).continuousLinearMap_comp
     (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F m)
 
-omit [MeasurableSpace E] [CompleteSpace F] in
-/-- The `j`-th derivative of `∂_v φ` is the `(j + 1)`-th derivative of `φ` with `v` as the last
-direction. -/
-private theorem iteratedFDeriv_lineDerivOp_apply (φ : 𝓓(Ω, ℝ)) (v : E) (t : Fin j → E) (x : E) :
-    iteratedFDeriv ℝ j (∂_{v} φ : 𝓓(Ω, ℝ)) x t = iteratedFDeriv ℝ (j + 1) φ x (Fin.snoc t v) := by
+/-- `D^j (∂_v φ) x t = D^{j+1} φ x (t, v)` for a test function `φ`. -/
+theorem iteratedFDeriv_testFunction_lineDerivOp_apply {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {Ω : Opens E} (φ : 𝓓(Ω, ℝ)) (v : E) {j : ℕ} (t : Fin j → E) (x : E) :
+    iteratedFDeriv ℝ j (∂_{v} φ : 𝓓(Ω, ℝ)) x t =
+      iteratedFDeriv ℝ (j + 1) φ x (Fin.snoc t v) := by
   have e : ((∂_{v} φ : 𝓓(Ω, ℝ)) : E → ℝ) =
       (ContinuousLinearMap.apply ℝ ℝ v) ∘ fderiv ℝ (φ : E → ℝ) :=
     funext fun y ↦ testFunction_lineDerivOp_apply φ v y
@@ -794,7 +773,7 @@ theorem HasWeakFTaylorSeriesUpTo.setIntegral_iteratedFDeriv_smul_eq [OpensMeasur
     have hjk : j < k := Nat.lt_of_succ_le hj
     have hL : ∀ x, iteratedFDeriv ℝ (j + 1) φ x (m ∘ Fin.rev) =
         iteratedFDeriv ℝ j (∂_{m 0} φ : 𝓓(Ω, ℝ)) x (Fin.tail m ∘ Fin.rev) := fun x ↦ by
-      rw [iteratedFDeriv_lineDerivOp_apply]
+      rw [iteratedFDeriv_testFunction_lineDerivOp_apply]
       congr 1
       funext i
       refine Fin.lastCases ?_ (fun i ↦ ?_) i
@@ -807,103 +786,33 @@ theorem HasWeakFTaylorSeriesUpTo.setIntegral_iteratedFDeriv_smul_eq [OpensMeasur
 
 variable [BorelSpace E] [FiniteDimensional ℝ E]
 
-omit [MeasurableSpace E] [CompleteSpace F] [BorelSpace E] [FiniteDimensional ℝ E] in
-/-- A multilinear map that is invariant under the adjacent transpositions of its arguments, on
-tuples of basis vectors, is invariant under all permutations there. -/
-private theorem apply_basis_comp_perm_of_swap {ι : Type*} (b : Module.Basis ι ℝ E)
-    (A : E [×(j + 1)]→L[ℝ] F)
-    (h : ∀ (i : Fin j) (s : Fin (j + 1) → ι),
-      A (fun m ↦ b (s (Equiv.swap i.castSucc i.succ m))) = A (fun m ↦ b (s m)))
-    (σ : Equiv.Perm (Fin (j + 1))) (s : Fin (j + 1) → ι) :
-    A (fun m ↦ b (s (σ m))) = A (fun m ↦ b (s m)) := by
-  let M : Submonoid (Equiv.Perm (Fin (j + 1))) :=
-    { carrier := {σ | ∀ s : Fin (j + 1) → ι, A (fun m ↦ b (s (σ m))) = A (fun m ↦ b (s m))}
-      one_mem' := fun s ↦ rfl
-      mul_mem' := fun {σ τ} hσ hτ s ↦ by
-        simp only [Set.mem_ofPred_eq, Equiv.Perm.coe_mul, Function.comp_apply] at hσ hτ ⊢
-        exact (hτ (fun m ↦ s (σ m))).trans (hσ s) }
-  have hM : Submonoid.closure (Set.range fun i : Fin j ↦ Equiv.swap i.castSucc i.succ) ≤ M :=
-    Submonoid.closure_le.2 (Set.range_subset_iff.2 h)
-  rw [Equiv.Perm.mclosure_swap_castSucc_succ] at hM
-  exact hM (Submonoid.mem_top σ) s
-
 /-- **Symmetry of weak differentials**: `D j x` is a symmetric multilinear map for a.e. `x ∈ Ω`
 (`j ≤ k`), as the iterated differentials of a `C^k` function are. -/
 theorem HasWeakFTaylorSeriesUpTo.ae_apply_comp_perm (h : HasWeakFTaylorSeriesUpTo μ Ω k f D)
     (hj : j ≤ k) :
     ∀ᵐ x ∂μ.restrict Ω, ∀ (σ : Equiv.Perm (Fin j)) (v : Fin j → E), D j x (v ∘ σ) = D j x v := by
   let b := Module.finBasis ℝ E
-  set ι := Fin (Module.finrank ℝ E)
-  suffices H : ∀ j ≤ k, ∀ᵐ x ∂μ.restrict Ω, ∀ (σ : Equiv.Perm (Fin j)) (s : Fin j → ι),
-      D j x (fun m ↦ b (s (σ m))) = D j x (fun m ↦ b (s m)) by
-    filter_upwards [H j hj] with x hx σ v
-    have := Module.Basis.ext_multilinear (f := (D j x).toMultilinearMap.domDomCongr σ)
-      (g := (D j x).toMultilinearMap) (fun _ ↦ b) (hx σ)
-    exact congrArg (fun g : ((Fin j → E) →ₘₗ[ℝ] F) ↦ g v) this
-  intro j hj
-  induction j with
-  | zero =>
-    refine Eventually.of_forall fun x σ s ↦ ?_
-    rw [Subsingleton.elim σ 1]
-    rfl
-  | succ j ih =>
-    have ih := ih (by omega)
-    -- invariance under each adjacent transposition, for each tuple of basis vectors
-    have key : ∀ (i : Fin j) (s : Fin (j + 1) → ι), ∀ᵐ x ∂μ.restrict Ω,
-        D (j + 1) x (fun m ↦ b (s (Equiv.swap i.castSucc i.succ m))) =
-          D (j + 1) x (fun m ↦ b (s m)) := by
-      intro i s
-      cases j with
-      | zero => exact i.elim0
-      | succ j =>
-        induction i using Fin.cases with
-        | zero =>
-          -- the first two directions: weak derivatives commute
-          set t : Fin j → ι := fun m ↦ s m.succ.succ
-          have e1 : (fun m ↦ b (s m)) =
-              Fin.cons (b (s 0)) (Fin.cons (b (s 1)) fun m ↦ b (t m)) := by
-            funext m
-            exact Fin.cases rfl (fun m ↦ Fin.cases rfl (fun m ↦ rfl) m) m
-          have e2 : (fun m ↦ b (s (Equiv.swap (0 : Fin (j + 1)).castSucc
-              (0 : Fin (j + 1)).succ m))) =
-              Fin.cons (b (s 1)) (Fin.cons (b (s 0)) fun m ↦ b (t m)) := by
-            funext m
-            refine Fin.cases ?_ (fun m ↦ Fin.cases ?_ (fun m ↦ ?_) m) m
-            · simp
-            · simp
-            · simp only [Fin.cons_succ]
-              rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
-          rw [e1, e2]
-          exact (h.hasWeakLineDeriv_apply (by omega) _ _).ae_eq_swap
-            (h.hasWeakLineDeriv_apply (by omega) _ _) (h.hasWeakLineDeriv_apply (by omega) _ _)
-            (h.hasWeakLineDeriv_apply (by omega) _ _)
-        | succ i =>
-          -- later directions: symmetry of the lower-order differential
-          set t : Fin (j + 1) → ι := fun m ↦ s m.succ
-          have e1 : (fun m ↦ b (s m)) = Fin.cons (b (s 0)) fun m ↦ b (t m) := by
-            funext m
-            exact Fin.cases rfl (fun m ↦ rfl) m
-          have e2 : (fun m ↦ b (s (Equiv.swap i.succ.castSucc i.succ.succ m))) =
-              Fin.cons (b (s 0)) fun m ↦ b (t (Equiv.swap i.castSucc i.succ m)) := by
-            funext m
-            refine Fin.cases ?_ (fun m ↦ ?_) m
-            · simp only [Fin.cons_zero]
-              rw [Equiv.swap_apply_of_ne_of_ne] <;> simp [Fin.ext_iff]
-            · simp only [Fin.cons_succ, t, ← Fin.succ_castSucc]
-              rw [← (Fin.succ_injective _).swap_apply]
-          rw [e1, e2]
-          have h3 : (fun x ↦ D (j + 1) x fun m ↦ b (t (Equiv.swap i.castSucc i.succ m))) =ᵐ[
-              μ.restrict Ω] fun x ↦ D (j + 1) x fun m ↦ b (t m) := by
-            filter_upwards [ih] with x hx
-            exact hx _ t
-          exact ((h.hasWeakLineDeriv_apply (j := j + 1) (by omega) (b (s 0)) _).congr_ae h3
-            EventuallyEq.rfl).ae_eq (h.hasWeakLineDeriv_apply (j := j + 1) (by omega) _ _)
-    have key' : ∀ᵐ x ∂μ.restrict Ω, ∀ (i : Fin j) (s : Fin (j + 1) → ι),
-        D (j + 1) x (fun m ↦ b (s (Equiv.swap i.castSucc i.succ m))) =
-          D (j + 1) x (fun m ↦ b (s m)) := by
-      rw [ae_all_iff]; intro i; rw [ae_all_iff]; exact key i
-    filter_upwards [key'] with x hx σ s
-    exact apply_basis_comp_perm_of_swap b (D (j + 1) x) hx σ s
+  suffices H : ∀ (σ : Equiv.Perm (Fin j)) (s : Fin j → Fin (Module.finrank ℝ E)),
+      (fun x ↦ D j x ((b ∘ s) ∘ σ)) =ᵐ[μ.restrict Ω] fun x ↦ D j x (b ∘ s) by
+    filter_upwards [ae_all_iff.2 fun σ ↦ ae_all_iff.2 (H σ)] with x hx σ v
+    exact congrArg (· v) (Module.Basis.ext_multilinear (f := (D j x).toMultilinearMap.domDomCongr σ)
+      (g := (D j x).toMultilinearMap) (fun _ ↦ b) (hx σ))
+  intro σ s
+  cases j with
+  | zero => simp [Subsingleton.elim ((b ∘ s) ∘ σ) (b ∘ s)]
+  | succ j =>
+    have hloc : ∀ m : Fin (j + 1) → E, LocallyIntegrableOn (fun x ↦ D (j + 1) x m) Ω μ := fun m ↦ by
+      simpa using (h.hasWeakLineDeriv_apply hj (m 0) (Fin.tail m)).locallyIntegrableOn_deriv
+    refine ae_eq_of_integral_testFunction_smul_eq (hloc _) (hloc _) fun φ ↦ ?_
+    have hφ : ∀ (x : E) (τ : Equiv.Perm (Fin (j + 1))), iteratedFDeriv ℝ (j + 1) φ x ((b ∘ s) ∘ τ) =
+        iteratedFDeriv ℝ (j + 1) φ x (b ∘ s) := fun x ↦
+      iteratedFDeriv_comp_perm_of_contDiff (φ.contDiff.contDiffAt.of_le (mod_cast le_top)) _
+    refine smul_right_injective F (pow_ne_zero (j + 1) (neg_ne_zero.2 (one_ne_zero (α := ℝ)))) ?_
+    change (-1 : ℝ) ^ (j + 1) • _ = (-1 : ℝ) ^ (j + 1) • _
+    rw [← h.setIntegral_iteratedFDeriv_smul_eq hj, ← h.setIntegral_iteratedFDeriv_smul_eq hj]
+    simp only [fun x ↦ hφ x Fin.revPerm, fun x ↦ hφ x (Fin.revPerm.trans σ),
+      show ((b ∘ s) ∘ σ) ∘ Fin.rev = (b ∘ s) ∘ (Fin.revPerm.trans σ) from rfl,
+      show (b ∘ s) ∘ Fin.rev = (b ∘ s) ∘ Fin.revPerm from rfl]
 
 /-- **Symmetry of weak differentials** of a Sobolev function, a.e. on `Ω`. -/
 theorem MemWkp.ae_weakIteratedFDeriv_apply_comp_perm {p : ℝ≥0∞} (h : MemWkp μ Ω p k f)
@@ -920,13 +829,9 @@ theorem MemWkp.setIntegral_iteratedFDeriv_smul_eq (h : MemWkp μ Ω p k f) (hj :
     ∫ x in Ω, iteratedFDeriv ℝ j φ x m • f x ∂μ =
       (-1 : ℝ) ^ j • ∫ x in Ω, φ x • weakIteratedFDeriv μ Ω j f x m ∂μ := by
   have H := h.hasWeakFTaylorSeriesUpTo.setIntegral_iteratedFDeriv_smul_eq hj φ (m ∘ Fin.rev)
-  have e : (m ∘ Fin.rev) ∘ Fin.rev = m := funext fun i ↦ by simp
-  rw [e] at H
-  rw [H]
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [h.ae_weakIteratedFDeriv_apply_comp_perm hj] with x hx
-  exact congrArg (φ x • ·) (hx Fin.revPerm m)
+  rw [show (m ∘ Fin.rev) ∘ Fin.rev = m from funext fun i ↦ by simp] at H
+  exact H.trans (congrArg _ (integral_congr_ae ((h.ae_weakIteratedFDeriv_apply_comp_perm hj).mono
+    fun x hx ↦ congrArg (φ x • ·) (hx Fin.revPerm m))))
 
 end Symmetry
 
@@ -940,14 +845,12 @@ variable [BorelSpace E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
 differentials up to order `k` on `Ω`. -/
 theorem hasWeakFTaylorSeriesUpTo_iteratedFDeriv (hf : ContDiffOn ℝ k f Ω) :
     HasWeakFTaylorSeriesUpTo μ Ω k f (fun j ↦ iteratedFDeriv ℝ j f) := by
-  refine ⟨fun x ↦ by dsimp only; rw [iteratedFDeriv_zero_eq_comp]; rfl, fun j hj ↦ ?_⟩
+  refine ⟨fun x ↦ rfl, fun j hj ↦ ?_⟩
   have hC : ContDiffOn ℝ 1 (iteratedFDeriv ℝ j f) Ω := fun x hx ↦
     ((hf.contDiffAt (Ω.isOpen.mem_nhds hx)).iteratedFDeriv_right
       (by exact_mod_cast (by omega : 1 + j ≤ k))).contDiffWithinAt
   convert hasWeakFDeriv_of_contDiffOn (μ := μ) hC using 1
-  funext x
-  dsimp only
-  rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, LinearIsometryEquiv.apply_symm_apply]
+  rfl
 
 /-- **Consistency**: the weak differentials of `f ∈ C^k(Ω)` up to order `k` are its classical
 iterated differentials, a.e. on `Ω`. -/

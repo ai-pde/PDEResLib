@@ -92,9 +92,7 @@ private theorem inner_mul_gradSymbol (v w ξ : 𝔼) :
 
 /-- `hessSymbol v w` is even. -/
 private theorem hessSymbol_neg (v w ξ : 𝔼) : hessSymbol v w (-ξ) = hessSymbol v w ξ := by
-  simp only [hessSymbol, halfSymbol, inner_neg_left, norm_neg]
-  push_cast
-  ring
+  simp [hessSymbol, halfSymbol, inner_neg_left, norm_neg]
 
 /-- The symbols of the resolvent and of its second derivatives add up to `1`. -/
 private theorem resSymbol_add_sum (ξ : 𝔼) :
@@ -174,20 +172,13 @@ private theorem eq_reOp_add_sum {ι : Type*} [Fintype ι] {T₀ : Lp ℂ p ν �
   exact h2
 
 /-- Symmetry of `T` implies symmetry of `-T`. -/
-private theorem integral_neg_mul {T : Lp ℂ p ν →L[ℂ] Lp ℂ p ν} {T' : Lp ℂ q ν →L[ℂ] Lp ℂ q ν}
+private theorem integral_neg_mul [ENNReal.HolderConjugate p q] {T : Lp ℂ p ν →L[ℂ] Lp ℂ p ν}
+    {T' : Lp ℂ q ν →L[ℂ] Lp ℂ q ν}
     {f : Lp ℂ p ν} {g : Lp ℂ q ν} (h : ∫ x, T f x * g x ∂ν = ∫ x, f x * T' g x ∂ν) :
     ∫ x, (-T) f x * g x ∂ν = ∫ x, f x * (-T') g x ∂ν := by
-  have h1 : ∫ x, (-T) f x * g x ∂ν = -∫ x, T f x * g x ∂ν := by
-    rw [← integral_neg]
-    refine integral_congr_ae ?_
-    filter_upwards [Lp.coeFn_neg (T f)] with x hx
-    rw [neg_apply, hx, Pi.neg_apply, neg_mul]
-  have h2 : ∫ x, f x * (-T') g x ∂ν = -∫ x, f x * T' g x ∂ν := by
-    rw [← integral_neg]
-    refine integral_congr_ae ?_
-    filter_upwards [Lp.coeFn_neg (T' g)] with x hx
-    rw [neg_apply, hx, Pi.neg_apply, mul_neg]
-  rw [h1, h2, h]
+  obtain ⟨B, hB⟩ := exists_pairing (ν := ν) (p := p) (q := q)
+  rw [hB, hB] at h ⊢
+  simp [h]
 
 omit [Fact (1 ≤ p)] in
 /-- A finite sum of linear images of functions of `Lᵖ` is in `Lᵖ`. -/
@@ -313,8 +304,7 @@ private theorem eq_lpCLM_add_sum {ι : Type*} [Fintype ι] {m₀ : 𝔼 → ℂ}
   have h2 := TemperedDistribution.fourierMultiplierCLM_sum (F := ℂ) (s := Finset.univ)
     (g := fun i : Option ι ↦ i.elim m₀ m) fun i _ ↦ by cases i <;> simp [hm₀, hm]
   rw [← h1, TemperedDistribution.fourierMultiplierCLM_const, one_smul] at h2
-  have h3 := congrArg (fun T ↦ T (f : 𝓢'(𝔼, ℂ))) h2
-  simpa [Fintype.sum_option] using h3
+  simpa [Fintype.sum_option] using (congrArg (fun T ↦ T (f : 𝓢'(𝔼, ℂ))) h2)
 
 end Complex
 
@@ -329,9 +319,8 @@ private theorem hasWeakLineDeriv_reOp
     {T T' : Lp ℂ p (volume : Measure 𝔼) →L[ℂ] Lp ℂ p (volume : Measure 𝔼)} {v : 𝔼}
     (h : ∀ f, HasWeakLineDeriv volume ⊤ (T f) v (T' f)) (f : Lp ℝ p (volume : Measure 𝔼)) :
     HasWeakLineDeriv volume ⊤ (reOp T f) v (reOp T' f) := by
-  refine ((h (cplx f)).continuousLinearMap_comp Complex.reCLM).congr_ae ?_ ?_
-  · exact ae_restrict_of_ae (coeFn_reOp T f).symm
-  · exact ae_restrict_of_ae (coeFn_reOp T' f).symm
+  exact ((h (cplx f)).continuousLinearMap_comp Complex.reCLM).congr_ae
+    (ae_restrict_of_ae (coeFn_reOp T f).symm) (ae_restrict_of_ae (coeFn_reOp T' f).symm)
 
 /-- The covector field with components `h i`. -/
 private def covec (h : Fin n → 𝔼 → ℝ) (x : 𝔼) : 𝔼 →L[ℝ] ℝ :=
@@ -382,15 +371,25 @@ private theorem weakFDeriv_basis_ae_eq {g : 𝔼 → ℝ} {h : Fin n → 𝔼 �
   rw [hx, covec_apply]
 
 /-- Almost everywhere on the open set `⊤` is almost everywhere. -/
-private theorem ae_of_ae_top {P : 𝔼 → Prop}
-    (h : ∀ᵐ x ∂(volume : Measure 𝔼).restrict ((⊤ : Opens 𝔼) : Set 𝔼), P x) : ∀ᵐ x, P x := by
+theorem ae_of_ae_top {E : Type*} [TopologicalSpace E] [MeasurableSpace E] {μ : Measure E}
+    {P : E → Prop} (h : ∀ᵐ x ∂μ.restrict ((⊤ : Opens E) : Set E), P x) : ∀ᵐ x ∂μ, P x := by
   rwa [Opens.coe_top, Measure.restrict_univ] at h
 
-/-- Convergence in measure on the open set `⊤` is convergence in measure. -/
-private theorem tendstoInMeasure_of_top {f : ℕ → 𝔼 → ℝ} {g : 𝔼 → ℝ}
-    (h : TendstoInMeasure ((volume : Measure 𝔼).restrict ((⊤ : Opens 𝔼) : Set 𝔼)) f atTop g) :
-    TendstoInMeasure volume f atTop g := by
-  rwa [Opens.coe_top, Measure.restrict_univ] at h
+/-- **Factorization through an injective operator**, by the closed graph theorem: if `J : Y → Z` is
+injective and the range of `A : X → Z` is contained in the range of `J`, then `A = J ∘ B` with a
+bounded operator `B : X → Y`. -/
+theorem exists_continuousLinearMap_comp_eq {X Y Z : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [CompleteSpace X] [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    [NormedAddCommGroup Z] [NormedSpace ℝ Z] (J : Y →L[ℝ] Z) (hJ : Function.Injective J)
+    (A : X →L[ℝ] Z) (h : ∀ x, ∃ y, J y = A x) : ∃ B : X →L[ℝ] Y, ∀ x, J (B x) = A x := by
+  choose b hb using h
+  let B₀ : X →ₗ[ℝ] Y :=
+    { toFun := b
+      map_add' := fun x y ↦ hJ (by simp [hb])
+      map_smul' := fun c x ↦ hJ (by simp [hb]) }
+  refine ⟨.ofSeqClosedGraph (g := B₀) fun u x y hu hy ↦ hJ ?_, hb⟩
+  exact (tendsto_nhds_unique (((J.continuous.tendsto y).comp hy).congr fun n ↦ hb (u n))
+    ((A.continuous.tendsto x).comp hu)).trans (hb x).symm
 
 /-- An operator on `Lᵖ(ℝⁿ)` with values in `W^{1,p}(ℝⁿ)` is bounded into `W^{1,p}(ℝⁿ)`, by the
 closed graph theorem. -/
@@ -398,37 +397,11 @@ private theorem exists_clm_wkp (A : Lp ℝ p (volume : Measure 𝔼) →L[ℝ] L
     (hA : ∀ f, MemWkp volume (⊤ : Opens 𝔼) p 1 (A f)) :
     ∃ B : Lp ℝ p (volume : Measure 𝔼) →L[ℝ] WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ,
       ∀ f, (B f : 𝔼 → ℝ) =ᵐ[volume] A f := by
-  have hcoe (f) : (WkpSpace.ofMemWkp (hA f) : 𝔼 → ℝ) =ᵐ[volume] A f := by
-    simpa only [Opens.coe_top, Measure.restrict_univ] using WkpSpace.coeFn_ofMemWkp (hA f)
-  have hext {u v : WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ} (h : (u : 𝔼 → ℝ) =ᵐ[volume] v) : u = v :=
-    WkpSpace.ext (Lp.ext (ae_restrict_of_ae h))
-  have hadd (u v : WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ) :
-      ((u + v : WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ) : 𝔼 → ℝ) =ᵐ[volume] fun x ↦ u x + v x :=
-    ae_of_ae_top (Lp.coeFn_add u.toLp v.toLp)
-  have hsmul (c : ℝ) (u : WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ) :
-      ((c • u : WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ) : 𝔼 → ℝ) =ᵐ[volume] fun x ↦ c * u x :=
-    ae_of_ae_top (Lp.coeFn_smul c u.toLp)
-  let B₀ : Lp ℝ p (volume : Measure 𝔼) →ₗ[ℝ] WkpSpace volume (⊤ : Opens 𝔼) p 1 ℝ :=
-    { toFun := fun f ↦ WkpSpace.ofMemWkp (hA f)
-      map_add' := fun f g ↦ by
-        refine hext ?_
-        filter_upwards [hcoe (f + g), hcoe f, hcoe g, hadd (WkpSpace.ofMemWkp (hA f))
-          (WkpSpace.ofMemWkp (hA g)), Lp.coeFn_add (A f) (A g)] with x h1 h2 h3 h4 h5
-        rw [h1, h4, h2, h3, map_add, h5, Pi.add_apply]
-      map_smul' := fun c f ↦ by
-        refine hext ?_
-        filter_upwards [hcoe (c • f), hcoe f, hsmul c (WkpSpace.ofMemWkp (hA f)),
-          Lp.coeFn_smul c (A f)] with x h1 h2 h3 h4
-        rw [h1, RingHom.id_apply, h3, h2, map_smul, h4, Pi.smul_apply, smul_eq_mul] }
-  refine ⟨ContinuousLinearMap.ofSeqClosedGraph (g := B₀) fun u f w hu hw ↦ ?_, hcoe⟩
-  have h1 : TendstoInMeasure volume (fun k ↦ (A (u k) : 𝔼 → ℝ)) atTop (A f) :=
-    tendstoInMeasure_of_tendsto_Lp ((A.continuous.tendsto f).comp hu)
-  have h2 : TendstoInMeasure (volume.restrict ((⊤ : Opens 𝔼) : Set 𝔼))
-      (fun k ↦ (B₀ (u k) : 𝔼 → ℝ)) atTop w :=
-    tendstoInMeasure_of_tendsto_Lp
-      (((WkpSpace.toLpCLM ℝ volume (⊤ : Opens 𝔼) p 1 ℝ).continuous.tendsto w).comp hw)
-  have h3 := (tendstoInMeasure_of_top h2).congr (fun k ↦ hcoe (u k)) (EventuallyEq.refl _ _)
-  exact hext ((tendstoInMeasure_ae_unique h3 h1).trans (hcoe f).symm)
+  have hr (f) := LpToLpRestrictCLM_coeFn ℝ ((⊤ : Opens 𝔼) : Set 𝔼) (A f)
+  obtain ⟨B, hB⟩ := exists_continuousLinearMap_comp_eq (WkpSpace.toLpCLM ℝ volume ⊤ p 1 ℝ)
+    (fun u v h ↦ WkpSpace.ext h) ((LpToLpRestrictCLM 𝔼 ℝ ℝ volume p (⊤ : Opens 𝔼)).comp A)
+    fun f ↦ ⟨WkpSpace.ofMemWkp (hA f), Lp.ext ((WkpSpace.coeFn_ofMemWkp (hA f)).trans (hr f).symm)⟩
+  exact ⟨B, fun f ↦ ae_of_ae_top ((Lp.ext_iff.1 (hB f)).trans (hr f))⟩
 
 /-- If `∂ᵥ (T f) = c T' f`, then `∂ᵥ (-c⁻¹ T f) = -T' f`. -/
 private theorem hasWeakLineDeriv_neg_inv_smul {c : ℂ} (hc : c ≠ 0)
@@ -436,14 +409,10 @@ private theorem hasWeakLineDeriv_neg_inv_smul {c : ℂ} (hc : c ≠ 0)
     (h : ∀ g, HasWeakLineDeriv volume ⊤ (T g) v (c • T' g : Lp ℂ p (volume : Measure 𝔼)))
     (g : Lp ℂ p (volume : Measure 𝔼)) :
     HasWeakLineDeriv volume ⊤ (((-c⁻¹) • T) g) v ((-T') g) := by
-  refine ((h g).const_smul (-c⁻¹)).congr_ae ?_ ?_
-  · refine ae_restrict_of_ae ?_
-    filter_upwards [Lp.coeFn_smul (-c⁻¹) (T g)] with x hx
-    rw [smul_apply, hx]
-  · refine ae_restrict_of_ae ?_
-    filter_upwards [Lp.coeFn_smul c (T' g), Lp.coeFn_neg (T' g)] with x hx hx'
-    rw [neg_apply, hx', Pi.smul_apply, hx, Pi.neg_apply, Pi.smul_apply, smul_smul, neg_mul,
-      inv_mul_cancel₀ hc, neg_one_smul]
+  have e : (-T') g = (-c⁻¹) • c • T' g := by simp [smul_smul, hc]
+  rw [e]
+  exact ((h g).const_smul (-c⁻¹)).congr_ae (ae_restrict_of_ae (Lp.coeFn_smul _ _).symm)
+    (ae_restrict_of_ae (Lp.coeFn_smul _ _).symm)
 
 local notation "𝕖" => EuclideanSpace.basisFun (Fin n) ℝ
 
@@ -480,23 +449,15 @@ private theorem exists_ops {C₀ : ℝ} {C₁ : Fin n → ℝ} {C₂ : Fin n →
       with x h2 h3
     rw [h2, h3]
   refine ⟨R, G, fun f ↦ ?_, hD⟩
-  have h5 := eq_reOp_add_sum (T₀ := h₀.lpCLM) (T := fun i ↦ (h₂ i i).lpCLM)
-    (eq_lpCLM_add_sum h₀ (fun i ↦ h₂ i i) hp2 resSymbol_growth (fun i ↦ hessSymbol_growth _ _)
-      resSymbol_add_sum) f
-  have h6 : (f : 𝔼 → ℝ) =ᵐ[volume] fun x ↦ reOp h₀.lpCLM f x +
-      ∑ i, reOp (h₂ i i).lpCLM f x := by
-    conv_lhs => rw [h5]
-    filter_upwards [Lp.coeFn_add (reOp h₀.lpCLM f) (∑ i, reOp (h₂ i i).lpCLM f),
-      Lp.coeFn_finsetSum Finset.univ fun i ↦ reOp (h₂ i i).lpCLM f] with x h7 h8
-    rw [h7, Pi.add_apply, h8, Finset.sum_apply]
-  have h9 (i) : ∀ᵐ x, reOp (-(h₂ i i).lpCLM) f x = -reOp (h₂ i i).lpCLM f x := by
-    have h10 : reOp (-(h₂ i i).lpCLM) f = -reOp (h₂ i i).lpCLM f := by
-      simp [reOp]
-    rw [h10]
-    exact Lp.coeFn_neg _
-  filter_upwards [h6, hR' f, ae_all_iff.2 fun i ↦ hD i i f, ae_all_iff.2 h9] with x h7 h8 h10 h11
-  simp only [h10, h11]
-  rw [h7, h8, Finset.sum_neg_distrib, sub_neg_eq_add]
+  have h5 : f = reOp h₀.lpCLM f - ∑ i, reOp (-(h₂ i i).lpCLM) f := by
+    simpa [reOp] using eq_reOp_add_sum (T₀ := h₀.lpCLM) (T := fun i ↦ (h₂ i i).lpCLM)
+      (eq_lpCLM_add_sum h₀ (fun i ↦ h₂ i i) hp2 resSymbol_growth (fun i ↦ hessSymbol_growth _ _)
+        resSymbol_add_sum) f
+  filter_upwards [(Lp.ext_iff.1 h5).trans (Lp.coeFn_sub _ _), hR' f,
+    Lp.coeFn_finsetSum Finset.univ fun i ↦ reOp (-(h₂ i i).lpCLM) f,
+    ae_all_iff.2 fun i ↦ hD i i f] with x h6 h7 h8 h9
+  rw [h6, Pi.sub_apply, h7, h8, Finset.sum_apply]
+  simp only [h9]
 
 end Real
 
@@ -516,16 +477,8 @@ theorem exists_resolvent {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)] [E
       (∀ g, ∀ᵐ x, g x = R g x - ∑ i, weakFDeriv volume ⊤ (G i g) x (𝕖 i)) ∧
       ∀ i j f g, ∫ x, f x * weakFDeriv volume ⊤ (G i g) x (𝕖 j) =
         ∫ x, weakFDeriv volume ⊤ (G' i f) x (𝕖 j) * g x := by
-  have hp2 : p ≠ ⊤ := by
-    rintro rfl
-    have h := ENNReal.HolderConjugate.inv_add_inv_eq_one ⊤ q
-    rw [ENNReal.inv_top, zero_add, ENNReal.inv_eq_one] at h
-    exact hq1.ne' h
-  have hq2 : q ≠ ⊤ := by
-    rintro rfl
-    have h := ENNReal.HolderConjugate.inv_add_inv_eq_one p ⊤
-    rw [ENNReal.inv_top, add_zero, ENNReal.inv_eq_one] at h
-    exact hp1.ne' h
+  have hp2 : p ≠ ⊤ := ((ENNReal.HolderConjugate.lt_top_iff_one_lt p q).2 hq1).ne
+  have hq2 : q ≠ ⊤ := ((ENNReal.HolderConjugate.lt_top_iff_one_lt q p).2 hp1).ne
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · obtain ⟨R, hR⟩ := exists_clm_wkp (ContinuousLinearMap.id ℝ (Lp ℝ q
       (volume : Measure (EuclideanSpace ℝ (Fin 0))))) fun f ↦
@@ -544,11 +497,8 @@ theorem exists_resolvent {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)] [E
     obtain ⟨-, G', -, hG'⟩ := exists_ops hp2 h₀' h₁' h₂'
     refine ⟨R, G, G', hRG, fun i j f g ↦ ?_⟩
     have hs := integral_reOp_mul (T := -(h₂' i j).lpCLM) (T' := -(h₂ i j).lpCLM) (fun f g ↦ ?_) f g
-    · refine Eq.trans (integral_congr_ae ?_) (hs.symm.trans (integral_congr_ae ?_))
-      · filter_upwards [hG i j g] with x hx
-        rw [hx]
-      · filter_upwards [hG' i j f] with x hx
-        rw [hx]
+    · exact (integral_congr_ae ((hG i j g).mono fun x hx ↦ congrArg (f x * ·) hx)).trans
+        (hs.symm.trans (integral_congr_ae ((hG' i j f).mono fun x hx ↦ congrArg (· * g x) hx.symm)))
     · exact integral_neg_mul (integral_lpCLM_mul (h₂' i j) (h₂ i j) hp2 hq2
         (hessSymbol_growth _ _) (hessSymbol_neg _ _) f g)
 

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 
 /-!
@@ -21,10 +22,10 @@ continuous bilinear map. It is the first-order step of the Leibniz rule
 
 ## Implementation notes
 
-* For `ψ ∈ C¹(Ω)` the product `φ ψ` of a test function with `ψ` is not a test function, so the
-  identity is proved for the mollifications `ρ_ε ⋆ f` (smooth near `tsupport φ`, with
-  `∂_v (ρ_ε ⋆ f) = ρ_ε ⋆ ∂_v f`), where it is classical integration by parts, and passed to the
-  limit `ε → 0` in `L¹(tsupport φ)`.
+* For `ψ ∈ C¹(Ω)` the product `φ ψ` of a test function with `ψ` is only a `C¹` function with compact
+  support in `Ω`. Such functions are limits in `C¹` of test functions supported in a common compact
+  set (`PDEResLib.exists_seq_testFunction_tendstoUniformly`), so weak derivatives can be tested with
+  them (`PDEResLib.HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_contDiff_one`).
 * The bilinear version is reduced to the scalar one by expanding `c` in a basis of `G`; the
   statement is basis-free.
 -/
@@ -41,147 +42,86 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E} {f g : E → F} {v : E} {ψ : E → ℝ}
 
-/-! ### Passing to the limit in `L¹` of a compact set -/
+/-! ### Testing weak derivatives with `C¹` functions -/
 
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
-  [CompleteSpace F] in
-/-- The pairings `∫ a • b • u n` converge if `u n → u₀` in `L¹(K)`, for `a` bounded and vanishing
-off `K` and `b` bounded on `K` (a case of `tendsto_integral_smul_of_tendsto_lintegral`). -/
-private theorem tendsto_integral_smul_smul {K : Set E} {a b : E → ℝ}
-    (haK : ∀ x ∉ K, a x = 0) {A B : ℝ} (ha : ∀ x, ‖a x‖ ≤ A) (hb : ∀ x ∈ K, ‖b x‖ ≤ B)
-    {u : ℕ → E → F} {u₀ : E → F} (hu : ∀ n, Integrable (fun x ↦ a x • b x • u n x) μ)
-    (hu₀ : AEStronglyMeasurable (fun x ↦ a x • b x • u₀ x) μ)
-    (h : Tendsto (fun n ↦ eLpNorm (u n - u₀) 1 (μ.restrict K)) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ ∫ x, a x • b x • u n x ∂μ) atTop (𝓝 (∫ x, a x • b x • u₀ x ∂μ)) := by
-  simp only [smul_smul] at hu hu₀ ⊢
-  refine tendsto_integral_smul_of_tendsto_lintegral (K := K) (B := A * max B 0)
-    (fun x hx ↦ by rw [haK x hx, zero_mul]) (fun x ↦ ?_) hu₀ (Eventually.of_forall hu) ?_
-  · by_cases hx : x ∈ K
-    · rw [norm_mul]
-      exact mul_le_mul (ha x) ((hb x hx).trans (le_max_left _ _)) (norm_nonneg _)
-        ((norm_nonneg _).trans (ha x))
-    · rw [haK x hx, zero_mul, norm_zero]
-      exact mul_nonneg ((norm_nonneg _).trans (ha x)) (le_max_right _ _)
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
-      (fun _ ↦ bot_le) (fun n ↦ lintegral_eNorm_le_eLpNorm_one (f := u n - u₀))
+omit [CompleteSpace F] in
+/-- **Weak derivatives can be tested with `C¹` functions**: if `g` is a weak derivative of `f` along
+`v` on `Ω`, then `∫ ∂_v φ • f = -∫ φ • g` for every `φ ∈ C¹` with compact support in `Ω`. -/
+theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_contDiff_one
+    (h : HasWeakLineDeriv μ Ω f v g) {φ : E → ℝ} (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ)
+    (hφΩ : tsupport φ ⊆ Ω) : ∫ x, fderiv ℝ φ x v • f x ∂μ = -∫ x, φ x • g x ∂μ := by
+  obtain ⟨K, χ, hK, hKΩ, hχK, hχ, hDχ⟩ := exists_seq_testFunction_tendstoUniformly hφ hφc hφΩ
+  have key {a : ℕ → E → ℝ} {a₀ : E → ℝ} {u : E → F} (ha : TendstoUniformly a a₀ atTop)
+      (hac : ∀ n, Continuous (a n)) (haK : ∀ n, ∀ x ∉ K, a n x = 0) (ha₀ : ∃ C, ∀ x, ‖a₀ x‖ ≤ C)
+      (hu : LocallyIntegrableOn u Ω μ) :
+      Tendsto (fun n ↦ ∫ x, a n x • u x ∂μ) atTop (𝓝 (∫ x, a₀ x • u x ∂μ)) := by
+    have huK : IntegrableOn u K μ := hu.integrableOn_compact_subset hKΩ hK
+    have e (n : ℕ) : ∫ x, a n x • u x ∂μ = ∫ x in K, a n x • u x ∂μ :=
+      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+        rw [haK n x hx, zero_smul]).symm
+    have e₀ : ∫ x, a₀ x • u x ∂μ = ∫ x in K, a₀ x • u x ∂μ :=
+      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+        rw [tendsto_nhds_unique (ha.tendsto_at x) 
+          (tendsto_const_nhds.congr fun n ↦ (haK n x hx).symm), zero_smul]).symm
+    obtain ⟨C, hC⟩ := ha₀
+    simp only [e, e₀]
+    refine tendsto_integral_filter_of_dominated_convergence (fun x ↦ (C + 1) * ‖u x‖)
+      (.of_forall fun n ↦ (hac n).aestronglyMeasurable.smul huK.1) ?_ (huK.norm.const_mul _)
+      (.of_forall fun x ↦ (ha.tendsto_at x).smul_const _)
+    filter_upwards [Metric.tendstoUniformly_iff.1 ha 1 one_pos] with n hn
+    refine .of_forall fun x ↦ ?_
+    rw [norm_smul]
+    gcongr
+    have := hn x
+    rw [dist_comm, dist_eq_norm] at this
+    linarith [hC x, norm_le_norm_add_norm_sub' (a n x) (a₀ x)]
+  have h1 := key (a := fun n x ↦ fderiv ℝ (χ n) x v)
+    ((ContinuousLinearMap.apply ℝ ℝ v).uniformContinuous.comp_tendstoUniformly hDχ)
+    (fun n ↦ ((χ n).contDiff.continuous_fderiv (by simp)).clm_apply continuous_const)
+    (fun n x hx ↦ by rw [fderiv_of_notMem_tsupport ℝ fun h' ↦ hx (hχK n h'), zero_apply])
+    (((hφ.continuous_fderiv one_ne_zero).clm_apply
+      continuous_const).bounded_above_of_compact_support (hφc.fderiv_apply (𝕜 := ℝ) v)) h.1
+  have h2 := key hχ (fun n ↦ (χ n).contDiff.continuous)
+    (fun n x hx ↦ image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hχK n h'))
+    (hφ.continuous.bounded_above_of_compact_support hφc) h.2.1
+  exact tendsto_nhds_unique h1 (h2.neg.congr fun n ↦
+    ((hasWeakLineDeriv_iff_integral.1 h).2.2 (χ n)).symm)
 
 /-! ### The scalar product rule -/
 
-variable [μ.IsAddHaarMeasure]
-
+omit [CompleteSpace F] in
 /-- The integration-by-parts identity of the product rule with a `C¹` multiplier, tested against
 one test function. -/
 private theorem integral_fderiv_smul_smul_eq (hψ : ContDiffOn ℝ 1 ψ Ω)
     (h : HasWeakLineDeriv μ Ω f v g) (φ : 𝓓(Ω, ℝ)) :
     ∫ x, fderiv ℝ φ x v • ψ x • f x ∂μ =
       -(∫ x, φ x • ψ x • g x ∂μ + ∫ x, φ x • fderiv ℝ ψ x v • f x ∂μ) := by
-  set K := tsupport φ
-  have hK : IsCompact K := φ.hasCompactSupport
-  have hKΩ : K ⊆ Ω := φ.tsupport_subset
-  have hs : IsLocallyClosed (Ω : Set E) := Ω.isOpen.isLocallyClosed
-  obtain ⟨V, hVo, hKV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hK Ω.isOpen hKΩ
-  set Ω' : Opens E := ⟨V, hVo⟩
-  have hΩ' : Ω' ≤ Ω := subset_closure.trans hVΩ
-  have h' := h.mono hΩ'
-  have hfV : MemLp f 1 (μ.restrict V) := memLp_one_iff_integrable.2
-    ((h.1.integrableOn_compact_subset hVΩ hVc).mono_set subset_closure)
-  have hgV : MemLp g 1 (μ.restrict V) := memLp_one_iff_integrable.2
-    ((h.2.1.integrableOn_compact_subset hVΩ hVc).mono_set subset_closure)
-  -- the mollifiers, of radii small enough that `K ⊆ Ω'_ε`
-  have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually
-    (hK.eventually_subset_shrinkOpens (Ω := Ω') hKV))
-  set ρ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))
-  have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) :=
-    hmoll.comp (tendsto_add_atTop_nat N)
-  set U : ℕ → Opens E := fun n ↦ shrinkOpens Ω' (ρ n).rOut
-  have hKU : ∀ n, K ⊆ U n := fun n ↦ hN _ (Nat.le_add_left N n)
-  have hUΩ : ∀ n, (U n : Set E) ⊆ Ω := fun n ↦ (shrinkOpens_le (ρ n).rOut_pos.le).trans hΩ'
-  set w : ℕ → E → F := fun n ↦ (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
-  set wg : ℕ → E → F := fun n ↦ (ρ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g
-  have hw : ∀ n, ContDiffOn ℝ ∞ (w n) (U n) := fun n ↦ contDiffOn_normed_convolution _ h'.1
-  have hwg : ∀ n, ContDiffOn ℝ ∞ (wg n) (U n) := fun n ↦ contDiffOn_normed_convolution _ h'.2.1
-  have hwd : ∀ n, ∀ x ∈ U n, fderiv ℝ (w n) x v = wg n x := fun n x hx ↦ by
-    rw [fderiv_normed_convolution_apply _ h'.1 hx]
-    exact h'.convolution_fderiv_apply_eq (ρ n).contDiff_normed
-      (support_normed_subset_closedBall _) hx
-  have hconv_f : Tendsto (fun n ↦ eLpNorm (w n - f) 1 (μ.restrict K)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hρ le_rfl
-      ENNReal.one_ne_top hfV
-  have hconv_g : Tendsto (fun n ↦ eLpNorm (wg n - g) 1 (μ.restrict K)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hρ le_rfl
-      ENNReal.one_ne_top hgV
-  -- continuity of `ψ` and `∂_v ψ` on `Ω`
-  have hψc : ContinuousOn ψ Ω := hψ.continuousOn
-  have hdψ : ContinuousOn (fun x ↦ fderiv ℝ ψ x v) Ω :=
-    (hψ.continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).clm_apply continuousOn_const
-  -- the test function on the smaller open sets
-  set φn : (n : ℕ) → 𝓓(U n, ℝ) := fun n ↦ ⟨φ, φ.contDiff, φ.hasCompactSupport, hKU n⟩
-  have hφn : ∀ n, (φn n : E → ℝ) = φ := fun n ↦ rfl
-  -- the classical identity for the mollified functions
-  have hclass : ∀ n, ∫ x, fderiv ℝ φ x v • ψ x • w n x ∂μ =
-      -(∫ x, φ x • ψ x • wg n x ∂μ + ∫ x, φ x • fderiv ℝ ψ x v • w n x ∂μ) := by
-    intro n
-    have hψw : ContDiffOn ℝ 1 (fun x ↦ ψ x • w n x) (U n) :=
-      (hψ.mono (hUΩ n)).smul ((hw n).of_le (by simp))
-    have hc := integral_fderiv_testFunction_smul_eq_neg (μ := μ) hψw (φn n) v
-    rw [setIntegral_fderiv_testFunction_smul_eq_integral,
-      setIntegral_testFunction_smul_eq_integral, hφn] at hc
-    have hpt : ∀ x, φ x • fderiv ℝ (fun y ↦ ψ y • w n y) x v =
-        φ x • ψ x • wg n x + φ x • fderiv ℝ ψ x v • w n x := by
-      intro x
-      by_cases hx : x ∈ K
-      · have hxU : (U n : Set E) ∈ 𝓝 x := (U n).isOpen.mem_nhds (hKU n hx)
-        rw [fderiv_fun_smul ((hψ.differentiableOn one_ne_zero).differentiableAt
-          (Ω.isOpen.mem_nhds (hKΩ hx))) (((hw n).differentiableOn (by simp)).differentiableAt hxU)]
-        simp only [add_apply, smul_apply,
-          ContinuousLinearMap.smulRight_apply, smul_add, hwd n x (hKU n hx)]
-      · simp [image_eq_zero_of_notMem_tsupport hx]
-    have hi1 : Integrable (fun x ↦ φ x • ψ x • wg n x) μ :=
-      integrable_testFunction_smul (φn n) (((hψc.mono (hUΩ n)).smul
-        (hwg n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet)
-    have hi2 : Integrable (fun x ↦ φ x • fderiv ℝ ψ x v • w n x) μ :=
-      integrable_testFunction_smul (φn n) (((hdψ.mono (hUΩ n)).smul
-        (hw n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet)
-    rw [hc, ← integral_add hi1 hi2]
-    simp only [hpt]
-  -- bounds
-  obtain ⟨A₀, hA₀⟩ := φ.continuous.bounded_above_of_compact_support φ.hasCompactSupport
-  obtain ⟨A₁, hA₁⟩ := ((φ.contDiff.continuous_fderiv (by simp)).clm_apply
-    continuous_const).bounded_above_of_compact_support (φ.hasCompactSupport.fderiv_apply (𝕜 := ℝ) v)
-  obtain ⟨B₀, hB₀⟩ := hK.exists_bound_of_continuousOn (hψc.mono hKΩ)
-  obtain ⟨B₁, hB₁⟩ := hK.exists_bound_of_continuousOn (hdψ.mono hKΩ)
-  have hφK : ∀ x ∉ K, φ x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport hx
-  have hφ'K : ∀ x ∉ K, fderiv ℝ φ x v = 0 := fun x hx ↦ by
-    rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hx (tsupport_fderiv_subset ℝ h)),
-      zero_apply]
-  -- the three limits
-  have hlhs : Tendsto (fun n ↦ ∫ x, fderiv ℝ φ x v • ψ x • w n x ∂μ) atTop
-      (𝓝 (∫ x, fderiv ℝ φ x v • ψ x • f x ∂μ)) :=
-    tendsto_integral_smul_smul hφ'K hA₁ hB₀ (fun n ↦
-      integrable_fderiv_testFunction_smul (φn n) v (f := fun x ↦ ψ x • w n x)
-        (((hψc.mono (hUΩ n)).smul (hw n).continuousOn).locallyIntegrableOn
-          (U n).isOpen.measurableSet))
-      (integrable_fderiv_testFunction_smul φ v (h.1.continuousOn_smul hs hψc)).1 hconv_f
-  have hr1 : Tendsto (fun n ↦ ∫ x, φ x • ψ x • wg n x ∂μ) atTop
-      (𝓝 (∫ x, φ x • ψ x • g x ∂μ)) :=
-    tendsto_integral_smul_smul hφK hA₀ hB₀ (fun n ↦
-      integrable_testFunction_smul (φn n) (((hψc.mono (hUΩ n)).smul
-        (hwg n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet))
-      (integrable_testFunction_smul φ (h.2.1.continuousOn_smul hs hψc)).1 hconv_g
-  have hr2 : Tendsto (fun n ↦ ∫ x, φ x • fderiv ℝ ψ x v • w n x ∂μ) atTop
-      (𝓝 (∫ x, φ x • fderiv ℝ ψ x v • f x ∂μ)) :=
-    tendsto_integral_smul_smul hφK hA₀ hB₁ (fun n ↦
-      integrable_testFunction_smul (φn n) (((hdψ.mono (hUΩ n)).smul
-        (hw n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet))
-      (integrable_testFunction_smul φ (h.1.continuousOn_smul hs hdψ)).1 hconv_f
-  have hlhs' := hlhs
-  simp only [hclass] at hlhs'
-  exact tendsto_nhds_unique hlhs' (hr1.add hr2).neg
+  have hK : ∀ x ∉ tsupport φ, φ x = 0 ∧ fderiv ℝ φ x = 0 := fun x hx ↦
+    ⟨image_eq_zero_of_notMem_tsupport hx, fderiv_of_notMem_tsupport ℝ hx⟩
+  have h0 := contDiff_smul_of_tsupport_subset (φ.contDiff.of_le (by simp)) Ω.isOpen
+    φ.tsupport_subset hψ
+  have h1 := h.integral_fderiv_smul_eq_neg_of_contDiff_one h0 φ.hasCompactSupport.smul_right
+    ((closure_mono (Function.support_smul_subset_left _ _)).trans φ.tsupport_subset)
+  have hs := Ω.isOpen.isLocallyClosed
+  have e (x : E) : fderiv ℝ (fun x ↦ φ x • ψ x) x v • f x =
+      fderiv ℝ φ x v • ψ x • f x + φ x • fderiv ℝ ψ x v • f x := by
+    by_cases hx : x ∈ tsupport φ
+    · rw [fderiv_fun_smul (φ.contDiff.differentiable (by simp) x)
+        ((hψ.differentiableOn one_ne_zero).differentiableAt
+          (Ω.isOpen.mem_nhds (φ.tsupport_subset hx)))]
+      simp [add_smul, mul_smul, add_comm]
+    · have : fderiv ℝ (fun x ↦ φ x • ψ x) x = 0 := fderiv_of_notMem_tsupport ℝ fun h' ↦ hx
+        (closure_mono (Function.support_smul_subset_left _ _) h')
+      rw [this]
+      simp [hK x hx]
+  simp only [e, smul_assoc] at h1
+  rw [integral_add (integrable_fderiv_testFunction_smul φ v
+      (h.1.continuousOn_smul hs hψ.continuousOn))
+    (TestFunction.integrable_smul φ (h.1.continuousOn_smul hs
+      ((hψ.continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).clm_apply continuousOn_const)))] at h1
+  rw [neg_add, ← h1, add_neg_cancel_right]
 
+omit [CompleteSpace F] in
 /-- **Product rule with a `C¹` multiplier**: if `g` is a weak derivative of `f` along `v` on `Ω`
 and `ψ ∈ C¹(Ω)`, then `ψ • g + (∂_v ψ) • f` is a weak derivative of `ψ • f` along `v`. -/
 theorem HasWeakLineDeriv.smul_of_contDiffOn (hψ : ContDiffOn ℝ 1 ψ Ω)
@@ -195,8 +135,8 @@ theorem HasWeakLineDeriv.smul_of_contDiffOn (hψ : ContDiffOn ℝ 1 ψ Ω)
     (h.2.1.continuousOn_smul hs hψc).add (h.1.continuousOn_smul hs hdψ), fun φ ↦ ?_⟩
   rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral]
   simp only [smul_add]
-  rw [integral_add (integrable_testFunction_smul φ (h.2.1.continuousOn_smul hs hψc))
-    (integrable_testFunction_smul φ (h.1.continuousOn_smul hs hdψ))]
+  rw [integral_add (TestFunction.integrable_smul φ (h.2.1.continuousOn_smul hs hψc))
+    (TestFunction.integrable_smul φ (h.1.continuousOn_smul hs hdψ))]
   exact integral_fderiv_smul_smul_eq hψ h φ
 
 /-- **Product rule with a `C¹` multiplier** for weak differentials:
@@ -224,39 +164,25 @@ theorem HasWeakLineDeriv.bilin_of_contDiffOn (Φ : G →L[ℝ] F →L[ℝ] H) {c
     (hc : ContDiffOn ℝ 1 c Ω) (h : HasWeakLineDeriv μ Ω f v g) :
     HasWeakLineDeriv μ Ω (fun x ↦ Φ (c x) (f x)) v
       (fun x ↦ Φ (c x) (g x) + Φ (fderiv ℝ c x v) (f x)) := by
-  classical
   set b := Module.finBasis ℝ G
-  set L : G ≃L[ℝ] (Fin (Module.finrank ℝ G) → ℝ) := b.equivFunL
   set ℓ : Fin (Module.finrank ℝ G) → G →L[ℝ] ℝ := fun i ↦
-    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (Module.finrank ℝ G) ↦ ℝ) i).comp
-      (L : G →L[ℝ] (Fin (Module.finrank ℝ G) → ℝ))
-  set a : Fin (Module.finrank ℝ G) → E → ℝ := fun i x ↦ ℓ i (c x)
-  have hℓ : ∀ i y, ℓ i y = L y i := fun i y ↦ rfl
-  have ha : ∀ i, ContDiffOn ℝ 1 (a i) Ω := fun i ↦ (ℓ i).contDiff.comp_contDiffOn hc
-  have hi : ∀ i ∈ (Finset.univ : Finset (Fin (Module.finrank ℝ G))),
-      HasWeakLineDeriv μ Ω (fun x ↦ a i x • Φ (b i) (f x)) v
-        (fun x ↦ a i x • Φ (b i) (g x) + fderiv ℝ (a i) x v • Φ (b i) (f x)) := fun i _ ↦
-    (h.continuousLinearMap_comp (Φ (b i))).smul_of_contDiffOn (ha i)
-  have hsum := hasWeakLineDeriv_finset_sum Finset.univ hi
-  have hrepr : ∀ y : G, ∑ i, L y i • b i = y := fun y ↦ b.sum_equivFun y
+    LinearMap.toContinuousLinearMap (b.coord i)
+  have hrepr (y : G) : ∑ i, ℓ i y • b i = y := b.sum_repr y
+  have hsum := hasWeakLineDeriv_finset_sum Finset.univ fun i _ ↦
+    (h.continuousLinearMap_comp (Φ (b i))).smul_of_contDiffOn ((ℓ i).contDiff.comp_contDiffOn hc)
   refine hsum.congr_ae (ae_of_all _ fun x ↦ ?_)
     (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_)
-  · simp only [a, hℓ]
+  · change _ = Φ (c x) (f x)
     conv_rhs => rw [← hrepr (c x)]
-    simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
-      FunLike.coe_smul, Pi.smul_apply]
-  · have hcd : DifferentiableAt ℝ c x :=
-      (hc.differentiableOn one_ne_zero).differentiableAt (Ω.isOpen.mem_nhds hx)
-    have hda : ∀ i, fderiv ℝ (a i) x v = L (fderiv ℝ c x v) i := fun i ↦ by
-      have : a i = ℓ i ∘ c := rfl
-      rw [this, fderiv_comp x (ContinuousLinearMap.differentiableAt _) hcd,
-        ContinuousLinearMap.fderiv]
+    simp
+  · have hcd := ((hc.differentiableOn one_ne_zero).differentiableAt
+      (Ω.isOpen.mem_nhds hx)).hasFDerivAt
+    have hda (i) : fderiv ℝ (ℓ i ∘ c) x v = ℓ i (fderiv ℝ c x v) := by
+      rw [((ℓ i).hasFDerivAt.comp x hcd).fderiv]
       rfl
-    simp only [hda]
-    simp only [Finset.sum_add_distrib, a, hℓ]
+    simp only [hda, Finset.sum_add_distrib]
     conv_rhs => rw [← hrepr (c x), ← hrepr (fderiv ℝ c x v)]
-    simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
-      FunLike.coe_smul, Pi.smul_apply]
+    simp
 
 /-- **Product rule for a bilinear map** for weak differentials:
 `D Φ(c, f) = Φ(c, Df) + Φ(Dc, f)` weakly on `Ω`, for `c ∈ C¹(Ω; G)` with `G` finite-dimensional. -/

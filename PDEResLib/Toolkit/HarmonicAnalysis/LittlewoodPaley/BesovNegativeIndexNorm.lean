@@ -76,12 +76,8 @@ theorem norm_convolution_le_integral_mul {f g : V → ℂ} (hf : Integrable f) {
 theorem norm_convolution_le_mul_integral {f g : V → ℂ} {M : ℝ} (hf : ∀ y, ‖f y‖ ≤ M)
     (hg : Integrable g) (x : V) :
     ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x‖ ≤ M * ∫ t, ‖g t‖ := by
-  rw [convolution_def, ← integral_sub_left_eq_self (fun t ↦ ‖g t‖) volume x,
-    ← integral_const_mul]
-  refine norm_integral_le_of_norm_le ((hg.norm.comp_sub_left x).const_mul M)
-    (Filter.Eventually.of_forall fun t ↦ ?_)
-  rw [ContinuousLinearMap.mul_apply', norm_mul]
-  exact mul_le_mul_of_nonneg_right (hf _) (norm_nonneg _)
+  rw [mul_comm, ← MeasureTheory.convolution_flip, ContinuousLinearMap.flip_mul]
+  exact norm_convolution_le_integral_mul hg hf x
 
 /-! ### Disjoint Fourier supports -/
 
@@ -95,12 +91,9 @@ theorem convolution_eq_zero_of_fourier_disjoint (f g : 𝓢(V, ℂ))
     ext ξ
     rw [pairing_apply_apply, ContinuousLinearMap.mul_apply', zero_apply]
     rcases h ξ with h0 | h0 <;> rw [h0] <;> simp
-  have hinv : (𝓕⁻ (𝓕 (SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ) f g) : 𝓢(V, ℂ)) :
-      𝓢(V, ℂ)) = SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ) f g :=
-    FourierTransform.fourierInv_fourier_eq _
-  have hc : SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ) f g = 0 := by
-    rw [← hinv, hF, FourierTransform.fourierInv_zero]
-  rw [← SchwartzMap.convolution_apply, hc, zero_apply]
+  rw [← SchwartzMap.convolution_apply, ← FourierTransform.fourierInv_fourier_eq
+    (F := 𝓢(V, ℂ)) (SchwartzMap.convolution _ f g), hF, FourierTransform.fourierInv_zero,
+    zero_apply]
 
 /-! ### The Besov norm -/
 

@@ -65,19 +65,15 @@ private theorem toReal_eLpNorm_comp_add_sub_le {G : Type*} [NormedAddCommGroup G
     (eLpNorm (fun z ↦ k (z + a) - k' z) 2 volume).toReal ≤
       (eLpNorm (fun z ↦ k z - k' z) 2 volume).toReal +
         (eLpNorm (fun z ↦ k' (z + a) - k' z) 2 volume).toReal := by
-  have h0 : MemLp (fun z ↦ k z - k' z) 2 volume := hk.sub hk'
-  have h1 := eLpNorm_comp_add h0 a
-  have h2 : MemLp (fun z ↦ k' (z + a) - k' z) 2 volume := (eLpNorm_comp_add hk' a).1.sub hk'
-  rw [← ENNReal.toReal_add h0.eLpNorm_ne_top h2.eLpNorm_ne_top]
-  refine ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨h0.eLpNorm_ne_top, h2.eLpNorm_ne_top⟩) ?_
-  refine (le_of_eq ?_).trans ((eLpNorm_add_le (f := fun z ↦ k (z + a) - k' (z + a))
-    (g := fun z ↦ k' (z + a) - k' z) one_le_two).trans_eq (by rw [h1.2]))
-  congr 1
-  funext z
-  simp
+  have h1 := eLpNorm_comp_add (hk.sub hk') a
+  have h2 := (eLpNorm_comp_add hk' a).1.sub hk'
+  refine (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨h1.1.eLpNorm_ne_top, h2.eLpNorm_ne_top⟩)
+    (eLpNorm_sub_le_eLpNorm_sub_add_eLpNorm_sub one_le_two _ (fun z ↦ k' (z + a)) k')).trans_eq ?_
+  rw [ENNReal.toReal_add h1.1.eLpNorm_ne_top h2.eLpNorm_ne_top]
+  exact congrArg (ENNReal.toReal · + _) h1.2
 
 /-- Translations in time are continuous in `L²` at `0`. -/
-private theorem exists_forall_translation_le {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+private theorem exists_forall_translation_le {G : Type*} [NormedAddCommGroup G]
     {W : ℝ × E → G} (hW : MemLp W 2 volume) {η : ℝ} (hη : 0 < η) :
     ∃ r > 0, ∀ s : ℝ, |s| < r →
       (eLpNorm (fun z ↦ W (z + s • 𝐞) - W z) 2 volume).toReal ≤ η := by
@@ -166,17 +162,9 @@ private theorem abs_pairing_sub_le (hP : MemLp P 2 volume) (hR : MemLp R 2 volum
   have hj {k : ℝ × E → E →L[ℝ] ℝ} (hk : MemLp k 2 volume) :
       Integrable fun z ↦ ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ) (k z) (R z) :=
     memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 hk hR)
-  have e1 : (∫ z, ContinuousLinearMap.mul ℝ ℝ (P z) (g z)) -
-      ∫ z, ContinuousLinearMap.mul ℝ ℝ (P z) (g' z) =
-        ∫ z, ContinuousLinearMap.mul ℝ ℝ (P z) (g z - g' z) := by
-    rw [← integral_sub (hi hg) (hi hg')]
-    simp only [map_sub]
-  have e2 : (∫ z, ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ) (Dg z) (R z)) -
-      ∫ z, ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ) (Dg' z) (R z) =
-        ∫ z, ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ) (Dg z - Dg' z) (R z) := by
-    rw [← integral_sub (hj hDg) (hj hDg')]
-    simp only [map_sub, sub_apply]
-  rw [pairing, pairing, add_sub_add_comm, e1, e2]
+  rw [pairing, pairing, add_sub_add_comm, ← integral_sub (hi hg) (hi hg'),
+    ← integral_sub (hj hDg) (hj hDg')]
+  simp only [← map_sub, ← sub_apply]
   refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
   · exact abs_integral_bilin_le _ (ContinuousLinearMap.opNorm_mul_le ℝ ℝ) hP (hg.sub hg')
   · rw [mul_comm]
@@ -211,18 +199,15 @@ private theorem mul_le_increment {U : ℝ × E → ℝ} (hU : MemLp U 2 volume)
       closure_minimal (fun z hz ↦ hsupp s hs z hz) hC.isClosed
     have h1 := heq ⟨fun z ↦ φ (z + s • 𝐞), hφ.comp (contDiff_id.add contDiff_const),
       hC.of_isClosed_subset (isClosed_tsupport _) hcl, hcl.trans hCQ⟩ fun z ↦ hφ0 _
-    have hfd (z : ℝ × E) : fderiv ℝ (fun z ↦ φ (z + s • 𝐞)) z = fderiv ℝ φ (z + s • 𝐞) :=
-      fderiv_comp_add_right _
     change pairing P R (fun z ↦ φ (z + s • 𝐞))
       (fun z ↦ spatialPart (fderiv ℝ (fun z ↦ φ (z + s • 𝐞)) z)) ≤
       ∫ z, U z * fderiv ℝ (fun z ↦ φ (z + s • 𝐞)) z 𝐞 at h1
     have hsp : (fun z ↦ spatialPart (fderiv ℝ (fun z ↦ φ (z + s • 𝐞)) z)) =
         fun z ↦ Dφ (z + s • 𝐞) := by
-      funext z
-      ext v
-      rw [hfd, spatialPart_apply, hDφ]
-    simp only [hsp] at h1
-    simp only [hfd] at h1
+      ext z v
+      rw [fderiv_comp_add_right, spatialPart_apply, hDφ]
+    rw [hsp] at h1
+    simp only [fderiv_comp_add_right] at h1
     refine le_trans ?_ h1
     have h2 := abs_pairing_sub_le hP hR (eLpNorm_comp_add hφL (s • 𝐞)).1 hg
       (eLpNorm_comp_add hDφL (s • 𝐞)).1 hDg
@@ -298,6 +283,92 @@ private theorem mul_le_increment_of_weak {U : ℝ × E → ℝ} (hU : MemLp U 2 
   simp only [add_zero] at hT0
   exact le_of_tendsto_of_tendsto hL ((hT _).sub hT0) hstep
 
+/-- `∫ 1_Q k g = ∫_Q k g`. -/
+private theorem integral_indicator_mul (k g : ℝ × E → ℝ) :
+    ∫ z, (Q : Set (ℝ × E)).indicator k z * g z = ∫ z in Q, k z * g z := by
+  rw [← integral_indicator Q.isOpen.measurableSet]
+  congr with z
+  by_cases hz : z ∈ (Q : Set (ℝ × E)) <;> simp [hz]
+
+/-- The pairing of the extensions by zero is the integral over `Q`. -/
+private theorem pairing_indicator (hP : MemLp P 2 (volume.restrict Q))
+    (hR : MemLp R 2 (volume.restrict Q)) {g : ℝ × E → ℝ} {Dg : ℝ × E → E →L[ℝ] ℝ}
+    (hg : MemLp g 2 volume) (hDg : MemLp Dg 2 volume) :
+    IntegrableOn (fun z ↦ Dg z (R z) + P z * g z) Q ∧
+      pairing ((Q : Set (ℝ × E)).indicator P) ((Q : Set (ℝ × E)).indicator R) g Dg =
+        ∫ z in Q, (Dg z (R z) + P z * g z) := by
+  have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
+  have i1 : Integrable (fun z ↦ P z * g z) (volume.restrict Q) := hP.integrable_mul (hg.restrict _)
+  have i2 := integrable_clm_apply (hDg.restrict Q) hR
+  refine ⟨i2.add i1, ?_⟩
+  rw [pairing, integral_add i2 i1, add_comm, ← integral_indicator hQm, ← integral_indicator hQm]
+  congr 2 <;> ext z <;> by_cases hz : z ∈ (Q : Set (ℝ × E)) <;> simp [hz]
+
+/-- A smooth function with compact support, its time derivative and its spatial differential are in
+every space `Lᵖ`. -/
+theorem memLp_of_contDiff_of_hasCompactSupport {φ : ℝ × E → ℝ} (hφ : ContDiff ℝ ∞ φ)
+    (hφc : HasCompactSupport φ) (p : ℝ≥0∞) : MemLp φ p volume ∧
+      MemLp (fun z ↦ fderiv ℝ φ z 𝐞) p volume ∧
+      MemLp (fun z ↦ spatialPart (fderiv ℝ φ z)) p volume := by
+  have hφD : Continuous (fderiv ℝ φ) := hφ.continuous_fderiv (by simp)
+  exact ⟨hφ.continuous.memLp_of_hasCompactSupport hφc,
+    (hφD.clm_apply continuous_const).memLp_of_hasCompactSupport (hφc.fderiv_apply ℝ 𝐞),
+    (continuous_spatialPart.comp hφD).memLp_of_hasCompactSupport
+      ((hφc.fderiv ℝ).comp_left (g := spatialPart) (by simp [spatialPart]))⟩
+
+/-- The equation on `Q`, for the extensions by zero of `u`, `P` and `R`. -/
+private theorem pairing_testFunction_le (hu : MemLp u 2 (volume.restrict Q))
+    (hP : MemLp P 2 (volume.restrict Q)) (hR : MemLp R 2 (volume.restrict Q)) {φ : 𝓓(Q, ℝ)}
+    (h : ∫ z in Q, (-(u z * fderiv ℝ φ z 𝐞) + fderiv ℝ φ z (0, R z) + P z * φ z) ≤ 0) :
+    pairing ((Q : Set (ℝ × E)).indicator P) ((Q : Set (ℝ × E)).indicator R) φ
+      (fun z ↦ spatialPart (fderiv ℝ φ z)) ≤
+        ∫ z, (Q : Set (ℝ × E)).indicator u z * fderiv ℝ φ z 𝐞 := by
+  obtain ⟨h1, h2, h3⟩ := memLp_of_contDiff_of_hasCompactSupport φ.contDiff φ.hasCompactSupport 2
+  obtain ⟨i, e⟩ := pairing_indicator hP hR h1 h3
+  have i' : Integrable (fun z ↦ u z * fderiv ℝ φ z 𝐞) (volume.restrict Q) :=
+    hu.integrable_mul (h2.restrict _)
+  rw [integral_indicator_mul]
+  refine e.trans_le ?_
+  rw [← sub_nonpos, ← integral_sub i i']
+  refine (integral_congr_ae (.of_forall fun z ↦ ?_)).trans_le h
+  simp only [spatialPart_apply]
+  ring
+
+/-- **The convexity inequality for the difference quotient**: if `w` is a subgradient of `H` at `u`
+and the support of `ψ ≥ 0` translated by `−h e` stays in `Q`, then
+`∫ u (ψ w)(· + h e) − ∫ u ψ w ≤ ∫ H(u) ψ(· + h e) − ∫ H(u) ψ`, all functions extended by zero. -/
+private theorem integral_mul_translation_sub_le (hu : MemLp u 2 (volume.restrict Q))
+    (hg : MemLp (fun z ↦ ψ z * w z) 2 volume) {H : ℝ → ℝ}
+    (hH : ∀ z y, H (u z) + w z * (y - u z) ≤ H y) (hHi : IntegrableOn (fun z ↦ H (u z)) Q)
+    (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) (hψQ : tsupport ψ ⊆ Q) (hψ0 : ∀ z, 0 ≤ ψ z)
+    {a : ℝ × E} (ha : ∀ z ∈ tsupport ψ, z - a ∈ Q) :
+    (∫ z, (Q : Set (ℝ × E)).indicator u z * (ψ (z + a) * w (z + a))) -
+        ∫ z, (Q : Set (ℝ × E)).indicator u z * (ψ z * w z) ≤
+      (∫ z, (Q : Set (ℝ × E)).indicator (fun z ↦ H (u z)) z * ψ (z + a)) -
+        ∫ z, (Q : Set (ℝ × E)).indicator (fun z ↦ H (u z)) z * ψ z := by
+  have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
+  set U : ℝ × E → ℝ := (Q : Set (ℝ × E)).indicator u
+  set V : ℝ × E → ℝ := (Q : Set (ℝ × E)).indicator fun z ↦ H (u z)
+  have hV : Integrable V := (integrable_indicator_iff hQm).2 hHi
+  have hU : MemLp U 2 volume := (memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hu
+  have hUa : MemLp (fun z ↦ U (z - a)) 2 volume := by
+    simpa only [sub_eq_add_neg] using (eLpNorm_comp_add hU (-a)).1
+  obtain ⟨M, hM⟩ := hψc.exists_bound_of_continuous hψ
+  have hVψ {V' : ℝ × E → ℝ} (hV' : Integrable V') : Integrable fun z ↦ V' z * ψ z :=
+    hV'.mul_bdd hψ.aestronglyMeasurable (.of_forall hM)
+  rw [← integral_sub_right_eq_self (μ := volume) (fun z ↦ U z * (ψ (z + a) * w (z + a))) a,
+    ← integral_sub_right_eq_self (μ := volume) (fun z ↦ V z * ψ (z + a)) a]
+  simp only [sub_add_cancel]
+  have j1 : Integrable fun z ↦ U (z - a) * (ψ z * w z) := hUa.integrable_mul hg
+  have j2 : Integrable fun z ↦ U z * (ψ z * w z) := hU.integrable_mul hg
+  rw [← integral_sub j1 j2, ← integral_sub (hVψ (hV.comp_sub_right a)) (hVψ hV)]
+  refine integral_mono (j1.sub j2) ((hVψ (hV.comp_sub_right a)).sub (hVψ hV)) fun z ↦ ?_
+  by_cases hz : z ∈ tsupport ψ
+  · have := mul_le_mul_of_nonneg_left (hH z (u (z - a))) (hψ0 z)
+    simp only [U, V, indicator_of_mem (hψQ hz), indicator_of_mem (ha z hz)]
+    linarith
+  · simp [image_eq_zero_of_notMem_tsupport hz]
+
 /-- **Testing with a convex function of the solution.** Let `∂ₜu + P − ∇·R ≤ 0` weakly on `Q`, with
 `u`, `P`, `R` square integrable, and let `w ≥ 0` be a subgradient of `H` at `u`, that is
 `H(u) + w (y − u) ≤ H(y)` for all `y`, with a square integrable weak spatial differential. Then
@@ -314,134 +385,51 @@ theorem integral_cutoff_convex_le (hu : MemLp u 2 (volume.restrict Q))
     ∫ z in Q, ((ψ z • Dw z + w z • spatialPart (fderiv ℝ ψ z)) (R z) + P z * (ψ z * w z)) ≤
       ∫ z in Q, fderiv ℝ ψ z 𝐞 * H (u z) := by
   have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
-  set U : ℝ × E → ℝ := (Q : Set (ℝ × E)).indicator u
-  set P' : ℝ × E → ℝ := (Q : Set (ℝ × E)).indicator P
-  set R' : ℝ × E → E := (Q : Set (ℝ × E)).indicator R
-  set V : ℝ × E → ℝ := (Q : Set (ℝ × E)).indicator fun z ↦ H (u z)
-  have hV : Integrable V := (integrable_indicator_iff hQm).2 hHi
-  have hU2 : MemLp U 2 volume := (memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hu
-  have hP2 : MemLp P' 2 volume := (memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hP
-  have hR2 : MemLp R' 2 volume := (memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hR
-  have hpair {g : ℝ × E → ℝ} {Dg : ℝ × E → E →L[ℝ] ℝ} (hg : MemLp g 2 volume)
-      (hDg : MemLp Dg 2 volume) : Integrable (fun z ↦ P' z * g z) ∧
-      Integrable (fun z ↦ Dg z (R' z)) ∧
-      pairing P' R' g Dg = ∫ z in Q, (Dg z (R z) + P z * g z) := by
-    have i1 : Integrable fun z ↦ P' z * g z :=
-      memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hP2 hg)
-    have i2 : Integrable fun z ↦ Dg z (R' z) := memLp_one_iff_integrable.1
-      ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 hDg hR2)
-    refine ⟨i1, i2, ?_⟩
-    rw [pairing, add_comm, ← integral_indicator hQm]
-    refine (integral_add i2 i1).symm.trans (integral_congr_ae (.of_forall fun z ↦ ?_))
-    by_cases hz : z ∈ (Q : Set (ℝ × E))
-    · simp only [P', R', indicator_of_mem hz]
-    · simp only [P', R', indicator_of_notMem hz, map_zero, zero_mul, add_zero]
-  have heq' : ∀ φ : 𝓓(Q, ℝ), (∀ z, 0 ≤ φ z) →
-      pairing P' R' φ (fun z ↦ spatialPart (fderiv ℝ φ z)) ≤ ∫ z, U z * fderiv ℝ φ z 𝐞 := by
-    intro φ hφ
-    have hφD : Continuous (fderiv ℝ φ) := φ.contDiff.continuous_fderiv (by simp)
-    have h1 : MemLp φ 2 volume :=
-      φ.contDiff.continuous.memLp_of_hasCompactSupport φ.hasCompactSupport
-    have h2 : MemLp (fun z ↦ spatialPart (fderiv ℝ φ z)) 2 volume :=
-      (continuous_spatialPart.comp hφD).memLp_of_hasCompactSupport
-        ((φ.hasCompactSupport.fderiv ℝ).comp_left (g := spatialPart) (by simp [spatialPart]))
-    have h3 : MemLp (fun z ↦ fderiv ℝ φ z 𝐞) 2 volume :=
-      (hφD.clm_apply continuous_const).memLp_of_hasCompactSupport
-        (φ.hasCompactSupport.fderiv_apply ℝ 𝐞)
-    have i3 : Integrable fun z ↦ U z * fderiv ℝ φ z 𝐞 :=
-      memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hU2 h3)
-    obtain ⟨i1, i2, e⟩ := hpair h1 h2
-    have h4 := heq φ hφ
-    rw [e, ← sub_nonpos, ← integral_indicator hQm]
-    rw [← integral_indicator hQm] at h4
-    have i4 : Integrable ((Q : Set (ℝ × E)).indicator fun z ↦
-        spatialPart (fderiv ℝ φ z) (R z) + P z * φ z) := by
-      refine (i2.add i1).congr (.of_forall fun z ↦ ?_)
-      by_cases hz : z ∈ (Q : Set (ℝ × E))
-      · simp only [P', R', Pi.add_apply, indicator_of_mem hz]
-      · simp only [P', R', Pi.add_apply, indicator_of_notMem hz, map_zero, zero_mul, add_zero]
-    rw [← integral_sub i4 i3]
-    refine (integral_congr_ae (.of_forall fun z ↦ ?_)).trans_le h4
-    by_cases hz : z ∈ (Q : Set (ℝ × E))
-    · simp only [U, indicator_of_mem hz, spatialPart_apply]
-      ring
-    · simp only [U, indicator_of_notMem hz, zero_mul, sub_zero]
-  set g : ℝ × E → ℝ := fun z ↦ ψ z * w z
-  set Dg : ℝ × E → E →L[ℝ] ℝ := fun z ↦ ψ z • Dw z + w z • spatialPart (fderiv ℝ ψ z)
-  have hg : MemLp g 2 volume := memLp_cutoff hw hψ.continuous hψc hψQ
-  have hDg : MemLp Dg 2 volume := memLp_cutoff_deriv hw hDw hψ hψc hψQ
-  rw [← (hpair hg hDg).2.2]
+  have hg : MemLp (fun z ↦ ψ z * w z) 2 volume := memLp_cutoff hw hψ.continuous hψc hψQ
+  have hDg := memLp_cutoff_deriv hw hDw hψ hψc hψQ
+  rw [← (pairing_indicator hP hR hg hDg).2]
   obtain ⟨δ, hδ, hδQ⟩ := hψc.isCompact.exists_cthickening_subset_open Q.isOpen hψQ
-  set N : ℝ → ℝ := fun s ↦ ∫ z, V z * ψ (z + s • 𝐞)
+  set N : ℝ → ℝ := fun s ↦ ∫ z, (Q : Set (ℝ × E)).indicator (fun z ↦ H (u z)) z * ψ (z + s • 𝐞)
   have hN : HasDerivAt N (∫ z in Q, fderiv ℝ ψ z 𝐞 * H (u z)) 0 := by
-    have := hasDerivAt_integral_mul_comp_add hV.locallyIntegrable (hψ.of_le (by simp)) hψc 𝐞 0
-    convert this using 1
-    rw [← integral_indicator hQm]
-    refine integral_congr_ae (.of_forall fun z ↦ ?_)
-    by_cases hz : z ∈ (Q : Set (ℝ × E))
-    · simp only [V, indicator_of_mem hz, zero_smul, add_zero, mul_comm]
-    · simp only [V, indicator_of_notMem hz, zero_mul]
-  -- the convexity inequality for the difference quotient
-  have hconv : ∀ h ∈ Ioc 0 (δ / 2),
-      (∫ z, U z * g (z + h • 𝐞)) - ∫ z, U z * g z ≤ N h - N 0 := by
-    intro h hh
-    obtain ⟨M, hM⟩ := hψc.exists_bound_of_continuous hψ.continuous
-    have t1 : ∫ z, U z * g (z + h • 𝐞) = ∫ z, U (z - h • 𝐞) * g z := by
-      rw [← integral_sub_right_eq_self (μ := volume) _ (h • 𝐞)]
-      simp only [sub_add_cancel]
-    have t2 : N h = ∫ z, V (z - h • 𝐞) * ψ z := by
-      change ∫ z, V z * ψ (z + h • 𝐞) = _
-      rw [← integral_sub_right_eq_self (μ := volume) _ (h • 𝐞)]
-      simp only [sub_add_cancel]
-    have t3 : N 0 = ∫ z, V z * ψ z := by simp only [N, zero_smul, add_zero]
-    have hUh : MemLp (fun z ↦ U (z - h • 𝐞)) 2 volume := by
-      simpa only [sub_eq_add_neg] using (eLpNorm_comp_add hU2 (-(h • 𝐞))).1
-    have j1 : Integrable fun z ↦ U (z - h • 𝐞) * g z :=
-      memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hUh hg)
-    have j2 : Integrable fun z ↦ U z * g z :=
-      memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hU2 hg)
-    have j3 : Integrable fun z ↦ V (z - h • 𝐞) * ψ z :=
-      (hV.comp_sub_right (h • 𝐞)).mul_bdd hψ.continuous.aestronglyMeasurable (.of_forall hM)
-    have j4 : Integrable fun z ↦ V z * ψ z :=
-      hV.mul_bdd hψ.continuous.aestronglyMeasurable (.of_forall hM)
-    rw [t1, t2, t3, ← integral_sub j1 j2, ← integral_sub j3 j4]
-    refine integral_mono (j1.sub j2) (j3.sub j4) fun z ↦ ?_
-    by_cases hz : z ∈ tsupport ψ
-    · have hzQ := hψQ hz
-      have hz' : z - h • 𝐞 ∈ (Q : Set (ℝ × E)) := by
-        refine hδQ (mem_cthickening_of_dist_le _ _ _ _ hz ?_)
-        rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hh.1.le]
-        simpa [Prod.norm_def] using hh.2.trans (half_le_self hδ.le)
-      have := mul_le_mul_of_nonneg_left (hH z (u (z - h • 𝐞))) (hψ0 z)
-      simp only [U, V, indicator_of_mem hzQ, indicator_of_mem hz', g]
-      nlinarith
-    · simp only [g, image_eq_zero_of_notMem_tsupport hz, zero_mul, mul_zero, sub_self, le_refl]
+    have h1 := hasDerivAt_integral_mul_comp_add
+      ((integrable_indicator_iff hQm).2 hHi).locallyIntegrable (hψ.of_le (by simp)) hψc 𝐞 0
+    simpa only [N, zero_smul, add_zero, integral_indicator_mul, mul_comm (fderiv ℝ ψ _ _)]
+      using h1
   -- passage to the limit
-  set C : ℝ := (eLpNorm P' 2 volume).toReal + (eLpNorm R' 2 volume).toReal
+  set C : ℝ := (eLpNorm ((Q : Set (ℝ × E)).indicator P) 2 volume).toReal +
+    (eLpNorm ((Q : Set (ℝ × E)).indicator R) 2 volume).toReal
   have hC : 0 ≤ C := add_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
   have hη : 0 < ε / (C + 1) := by positivity
   obtain ⟨r₁, hr₁, h₁⟩ := exists_forall_translation_le hg hη
   obtain ⟨r₂, hr₂, h₂⟩ := exists_forall_translation_le hDg hη
-  have hslope : ∀ᶠ h in 𝓝[>] (0 : ℝ),
-      pairing P' R' g Dg - C * (ε / (C + 1)) ≤ slope N 0 h := by
-    have hpos : 0 < min (δ / 2) (min r₁ r₂) := by positivity
-    filter_upwards [Ioo_mem_nhdsGT hpos] with h hh
+  have hslope : ∀ᶠ h in 𝓝[>] (0 : ℝ), pairing ((Q : Set (ℝ × E)).indicator P)
+      ((Q : Set (ℝ × E)).indicator R) (fun z ↦ ψ z * w z)
+      (fun z ↦ ψ z • Dw z + w z • spatialPart (fderiv ℝ ψ z)) - C * (ε / (C + 1)) ≤
+        slope N 0 h := by
+    filter_upwards [Ioo_mem_nhdsGT (by positivity : 0 < min (δ / 2) (min r₁ r₂))] with h hh
     have hhδ : h ≤ δ / 2 := hh.2.le.trans (min_le_left _ _)
     have hhr : ∀ s ∈ Icc 0 h, |s| < min r₁ r₂ := fun s hs ↦ by
       rw [abs_of_nonneg hs.1]
       exact hs.2.trans_lt (hh.2.trans_le (min_le_right _ _))
-    have h3 := mul_le_increment_of_weak hU2 hP2 hR2 heq' hg hDg
+    have h3 := mul_le_increment_of_weak
+      ((memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hu)
+      ((memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hP)
+      ((memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hR)
+      (fun φ hφ ↦ pairing_testFunction_le hu hP hR (heq φ hφ)) hg hDg
       (fun z ↦ mul_nonneg (hψ0 z) (hw0 z)) (hasWeakLineDeriv_cutoff hD hψ hψc hψQ) hψc.isCompact
-      (fun z hz ↦ by simp only [g, image_eq_zero_of_notMem_tsupport hz, zero_mul]) hδ hδQ hh.1 hhδ
+      (fun z hz ↦ by simp only [image_eq_zero_of_notMem_tsupport hz, zero_mul]) hδ hδQ hh.1 hhδ
       (c := ε / (C + 1)) fun s hs ↦ ⟨h₁ s ((hhr s hs).trans_le (min_le_left _ _)),
         h₂ s ((hhr s hs).trans_le (min_le_right _ _))⟩
+    have h4 := integral_mul_translation_sub_le hu hg hH hHi hψ.continuous hψc hψQ hψ0
+      (a := h • 𝐞) fun z hz ↦ hδQ (mem_cthickening_of_dist_le _ _ _ _ hz (by
+        rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hh.1.le]
+        simpa [Prod.norm_def] using hhδ.trans (half_le_self hδ.le)))
     rw [slope_def_field, sub_zero, le_div_iff₀ hh.1, mul_comm]
-    exact h3.trans (hconv h ⟨hh.1, hhδ⟩)
-  have hlim := (hasDerivAt_iff_tendsto_slope.1 hN).mono_left
-    (nhdsWithin_mono (s := Ioi 0) 0
-    fun h hh ↦ mem_compl_singleton_iff.2 (ne_of_gt hh))
-  have h4 := ge_of_tendsto hlim hslope
+    refine h3.trans (h4.trans_eq ?_)
+    simp only [N, zero_smul, add_zero]
+  have h4 := ge_of_tendsto ((hasDerivAt_iff_tendsto_slope.1 hN).mono_left
+    (nhdsWithin_mono (s := Ioi 0) 0 fun h hh ↦ (ne_of_gt hh : h ≠ 0))) hslope
   have h5 : C * (ε / (C + 1)) ≤ ε := by
     rw [mul_div_assoc', div_le_iff₀ (by positivity)]
     nlinarith

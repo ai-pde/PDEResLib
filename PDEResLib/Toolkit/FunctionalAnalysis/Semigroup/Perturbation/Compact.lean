@@ -30,8 +30,7 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
     (hK : IsCompactOperator K) (hS : S.generator = addBounded T.generator K) {t : ℝ}
     (ht : 0 ≤ t) : IsCompactOperator (S t - T t) := by
   rcases ht.eq_or_lt with rfl | htpos
-  · rw [S.map_zero, T.map_zero, sub_self]
-    exact isCompactOperator_zero
+  · simpa using isCompactOperator_zero
   -- the perturbed semigroup and its variation-of-constants formula
   obtain ⟨M, ω, -, -, hT⟩ := T.exists_isBound
   obtain ⟨S', hS'gen, -, hS'⟩ := exists_perturbation T hT K
@@ -40,14 +39,11 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
   -- a bound for `S` on `[0, t]`
   obtain ⟨MS, ωS, hMS, hωS, hSb⟩ := S.exists_isBound
   set B : ℝ := MS * Real.exp (ωS * t) with hB
-  have hSB : ∀ s ∈ Icc (0 : ℝ) t, ∀ x : X, ‖x‖ ≤ 1 → ‖S s x‖ ≤ B := by
-    intro s hs x hx
-    calc ‖S s x‖ ≤ MS * Real.exp (ωS * s) * ‖x‖ := hSb.norm_apply_le hs.1 x
-      _ ≤ MS * Real.exp (ωS * t) * 1 := by
-          refine mul_le_mul (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
-            (mul_le_mul_of_nonneg_left hs.2 hωS)) (by linarith)) hx (norm_nonneg _)
-            (mul_nonneg (by linarith) (Real.exp_pos _).le)
-      _ = B := by rw [mul_one]
+  have hSB : ∀ s ∈ Icc (0 : ℝ) t, ∀ x : X, ‖x‖ ≤ 1 → ‖S s x‖ ≤ B := fun s hs x hx ↦ by
+    refine ((S s).le_of_opNorm_le_of_le (hSb s hs.1) hx).trans ?_
+    rw [mul_one, hB]
+    gcongr
+    exact hs.2
   -- the compact set of integrand values
   have hKc : IsCompact (closure ((K : X →L[ℂ] X) '' closedBall 0 B)) :=
     hK.isCompact_closure_image_of_bounded (f := (K : X →ₗ[ℂ] X)) isBounded_closedBall
@@ -66,35 +62,21 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
     Filter.mem_of_superset (closedBall_mem_nhds (0 : X) one_pos) fun x hx ↦ ?_⟩
   have hx1 : ‖x‖ ≤ 1 := by simpa using hx
   set g : ℝ → X := fun s ↦ T (t - s) (K (S s x)) with hg
-  have hgc : ContinuousOn g (Icc 0 t) := by
-    have h1 : ContinuousOn (fun s : ℝ ↦ K (S s x)) (Icc 0 t) :=
-      K.continuous.comp_continuousOn
-        ((S.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici (0 : ℝ)))
-    let f (s : ℝ) : ℝ × X := (t - s, K (S s x))
-    have hf : ContinuousOn f (Icc 0 t) :=
-      (continuousOn_const.sub continuousOn_id).prodMk h1
-    have hmap : MapsTo f (Icc 0 t) (Ici 0 ×ˢ univ) := by
-      intro s hs
-      exact ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
-    change ContinuousOn ((fun p : ℝ × X ↦ T p.1 p.2) ∘ f) (Icc 0 t)
-    exact T.continuousOn_uncurry.comp hf hmap
+  have hgc : ContinuousOn g (Icc 0 t) := T.continuousOn_sub_apply
+    (K.continuous.comp_continuousOn ((S.continuousOn_apply x).mono Icc_subset_Ici_self))
   have hgL : ∀ s ∈ Icc (0 : ℝ) t, g s ∈ L := fun s hs ↦
     ⟨(t - s, K (S s x)), ⟨⟨by linarith [hs.2], by linarith [hs.1]⟩,
       subset_closure ⟨S s x, mem_closedBall_zero_iff.2 (hSB s hs x hx1), rfl⟩⟩, rfl⟩
-  have hvol : (volume (Ioc (0 : ℝ) t)) = ENNReal.ofReal t := by
-    rw [Real.volume_Ioc, sub_zero]
-  have havg : (⨍ s in Ioc (0 : ℝ) t, g s) ∈ C := by
-    refine hCconv.set_average_mem isClosed_closure ?_ ?_ ?_ ?_
-    · rw [hvol]; exact ENNReal.ofReal_ne_zero_iff.2 htpos
-    · rw [hvol]; exact ENNReal.ofReal_ne_top
-    · refine (ae_restrict_iff' measurableSet_Ioc).2 (Filter.Eventually.of_forall fun s hs ↦ ?_)
-      exact subset_closure (subset_convexHull ℝ L (hgL s (Ioc_subset_Icc_self hs)))
-    · exact (hgc.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  have hvol : volume (Ioc (0 : ℝ) t) = ENNReal.ofReal t := by rw [Real.volume_Ioc, sub_zero]
+  have havg : (⨍ s in Ioc (0 : ℝ) t, g s) ∈ C :=
+    hCconv.set_average_mem isClosed_closure (by simpa [hvol] using htpos) (by simp [hvol])
+      (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦
+        subset_closure (subset_convexHull ℝ L (hgL s (Ioc_subset_Icc_self hs))))
+      (hgc.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
   have hint : (S t - T t) x = ∫ s in Ioc (0 : ℝ) t, g s := by
     rw [sub_apply, hSS' t ht, hS' t ht x, add_sub_cancel_left,
       intervalIntegral.integral_of_le ht]
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    simp only [hg, hSS' s hs.1.le]
+    exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by simp only [hg, hSS' s hs.1.le]
   refine ⟨⨍ s in Ioc (0 : ℝ) t, g s, havg, ?_⟩
   dsimp only
   rw [hint, setAverage_eq, smul_smul, measureReal_def, hvol, ENNReal.toReal_ofReal ht,

@@ -71,11 +71,13 @@ theorem HasSymbolBounds.partialSums {b : ℕ → X → F} (hw : ∀ x, 0 ≤ w x
     HasSymbolBounds w p fun K : ℕ ↦ fun x ↦ ∑ j ∈ Finset.range K, b j x := by
   refine ⟨fun K ↦ ContDiff.sum fun j _ ↦ (hb j).contDiff (), fun n ↦ ?_⟩
   choose C hC using fun j ↦ (hb j).bound n
-  have hs : Summable fun j : ℕ ↦ (1 / 2 : ℝ) ^ j := summable_geometric_two
-  refine ⟨∑ j ∈ Finset.range n, |C j| + ∑' j : ℕ, (1 / 2 : ℝ) ^ j, fun K x v ↦ ?_⟩
+  let c : ℕ → ℝ := fun j ↦ (if j < n then |C j| else 0) + (1 / 2 : ℝ) ^ j
+  have hc0 (j) : 0 ≤ c j := by positivity
+  have hcs : Summable c := (summable_of_ne_finset_zero (s := Finset.range n)
+    (by simp +contextual)).add summable_geometric_two
+  refine ⟨∑' j, c j, fun K x v ↦ ?_⟩
   have hP : 0 ≤ w x * ∏ i, p x (v i) :=
     mul_nonneg (hw x) (Finset.prod_nonneg fun i _ ↦ apply_nonneg _ _)
-  let c : ℕ → ℝ := fun j ↦ (if j < n then |C j| else 0) + (1 / 2 : ℝ) ^ j
   have hc (j) : ‖iteratedFDeriv ℝ n (b j) x v‖ ≤ c j * (w x * ∏ i, p x (v i)) := by
     by_cases hj : j < n
     · refine (hC j () x v).trans ?_
@@ -91,14 +93,8 @@ theorem HasSymbolBounds.partialSums {b : ℕ → X → F} (hw : ∀ x, 0 ≤ w x
       ≤ ∑ j ∈ Finset.range K, c j * (w x * ∏ i, p x (v i)) :=
         norm_sum_le_of_le _ fun j _ ↦ hc j
     _ = (∑ j ∈ Finset.range K, c j) * (w x * ∏ i, p x (v i)) := (Finset.sum_mul ..).symm
-    _ ≤ (∑ j ∈ Finset.range n, |C j| + ∑' j : ℕ, (1 / 2 : ℝ) ^ j)
-        * (w x * ∏ i, p x (v i)) := by
-      refine mul_le_mul_of_nonneg_right ?_ hP
-      rw [Finset.sum_add_distrib]
-      refine add_le_add ?_ (hs.sum_le_tsum _ fun j _ ↦ by positivity)
-      rw [← Finset.sum_filter]
-      refine Finset.sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j _ _ ↦ abs_nonneg _
-      exact Finset.mem_range.2 (Finset.mem_filter.1 hj).2
+    _ ≤ (∑' j, c j) * (w x * ∏ i, p x (v i)) :=
+        mul_le_mul_of_nonneg_right (hcs.sum_le_tsum _ fun j _ ↦ hc0 j) hP
     _ = _ := (mul_assoc _ _ _).symm
 
 end Bounds
@@ -122,6 +118,15 @@ def highFreqCutoff (ε : ℝ) (ξ : E) : ℝ := 1 - lowBump E (ε • ξ)
 theorem highFreqCutoff_eq_zero {ε : ℝ} {ξ : E} (h : ‖ε • ξ‖ ≤ 1) : highFreqCutoff ε ξ = 0 := by
   rw [highFreqCutoff, (lowBump E).one_of_mem_closedBall (mem_closedBall_zero_iff.2 h), sub_self]
 
+/-- For every `R` there is a cutoff at high frequencies that vanishes on the closed ball of
+radius `R`. -/
+theorem exists_highFreqCutoff_eq_zero (R : ℝ) :
+    ∃ ε > 0, ∀ ξ : E, ‖ξ‖ ≤ R → highFreqCutoff ε ξ = 0 := by
+  have hR : 0 < max R 1 := zero_lt_one.trans_le (le_max_right _ _)
+  refine ⟨(max R 1)⁻¹, inv_pos.2 hR, fun ξ hξ ↦ highFreqCutoff_eq_zero ?_⟩
+  rw [norm_smul, Real.norm_of_nonneg (inv_pos.2 hR).le, inv_mul_le_iff₀ hR, mul_one]
+  exact hξ.trans (le_max_left _ _)
+
 /-- The cutoff is `1` at high frequencies. -/
 theorem highFreqCutoff_eq_one {ε : ℝ} {ξ : E} (h : 2 ≤ ‖ε • ξ‖) : highFreqCutoff ε ξ = 1 := by
   rw [highFreqCutoff, (lowBump E).zero_of_le_dist (by rwa [dist_zero_right]), sub_zero]
@@ -135,94 +140,48 @@ theorem highFreqCutoff_le_one (ε : ℝ) (ξ : E) : highFreqCutoff ε ξ ≤ 1 :
 theorem hasSymbolBounds_highFreqCutoff :
     HasSymbolBounds (fun ξ : E ↦ bracket ξ) bracketSeminorm
       fun (ε : Set.Ioc (0 : ℝ) 1) ξ ↦ ε.val⁻¹ * highFreqCutoff ε.val ξ := by
-  let φ : E → ℝ := fun η ↦ 1 - lowBump E η
-  have hφ : ContDiff ℝ ∞ φ := contDiff_const.sub (lowBump E).contDiff
-  have hcut (ε : ℝ) : (fun ξ : E ↦ highFreqCutoff ε ξ)
-      = φ ∘ (ε • ContinuousLinearMap.id ℝ E) := rfl
-  have hsm (ε : ℝ) : ContDiff ℝ ∞ fun ξ : E ↦ highFreqCutoff ε ξ :=
-    hφ.comp (ε • ContinuousLinearMap.id ℝ E).contDiff
-  refine ⟨fun ε ↦ contDiff_const.mul (hsm _), fun n ↦ ?_⟩
-  -- The derivatives of `φ` are bounded.
-  obtain ⟨C, hC⟩ : ∃ C, ∀ η, ‖iteratedFDeriv ℝ n φ η‖ ≤ C := by
-    obtain ⟨C, hC⟩ := ((lowBump E).hasCompactSupport.iteratedFDeriv (𝕜 := ℝ) n
-      ).exists_bound_of_continuous ((lowBump E).contDiff.continuous_iteratedFDeriv (m := n)
-        (n := ∞) (by exact_mod_cast le_top))
-    refine ⟨1 + C, fun η ↦ ?_⟩
-    have h1 : iteratedFDeriv ℝ n φ η
-        = iteratedFDeriv ℝ n (fun _ ↦ (1 : ℝ)) η - iteratedFDeriv ℝ n (lowBump E) η :=
-      iteratedFDeriv_sub_apply contDiffAt_const (lowBump E).contDiffAt
-    have h2 : ‖iteratedFDeriv ℝ n (fun _ : E ↦ (1 : ℝ)) η‖ ≤ 1 := by
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · simp
-      · simp [iteratedFDeriv_const_of_ne hn.ne']
-    rw [h1]
-    exact (norm_sub_le _ _).trans (add_le_add h2 (hC η))
-  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
-  refine ⟨C * 4 ^ n, fun ε ξ v ↦ ?_⟩
-  obtain ⟨ε, hε0, hε1⟩ := ε
-  have hb := bracket_pos ξ
-  have hP : 0 ≤ C * 4 ^ n * bracket ξ * ∏ i, bracketSeminorm ξ (v i) :=
-    mul_nonneg (by positivity) (Finset.prod_nonneg fun i _ ↦ apply_nonneg _ _)
-  -- The derivative in terms of the derivative of `φ`.
-  have h1 : iteratedFDeriv ℝ n (fun ξ : E ↦ ε⁻¹ * highFreqCutoff ε ξ) ξ v
-      = ε⁻¹ * iteratedFDeriv ℝ n φ (ε • ξ) fun i ↦ ε • v i := by
-    have h2 := congrArg (fun T ↦ T v) (iteratedFDeriv_const_smul_apply' (a := ε⁻¹)
-      ((hsm ε).contDiffAt (x := ξ).of_le (m := n) (by exact_mod_cast le_top)))
-    have h3 := congrArg (fun T ↦ T v) ((ε • ContinuousLinearMap.id ℝ E).iteratedFDeriv_comp_right
-      hφ ξ (i := n) (by exact_mod_cast le_top))
-    refine h2.trans ?_
-    rw [hcut, smul_apply, smul_eq_mul]
-    exact congrArg (ε⁻¹ * ·) h3
-  change ‖iteratedFDeriv ℝ n (fun ξ : E ↦ ε⁻¹ * highFreqCutoff ε ξ) ξ v‖ ≤ _
-  rw [h1]
-  have hεξ : ‖ε • ξ‖ = ε * ‖ξ‖ := by rw [norm_smul, Real.norm_of_nonneg hε0.le]
-  rcases lt_or_ge ‖ε • ξ‖ 1 with hlow | hlow
-  · -- At low frequencies the function vanishes.
-    have h2 : φ =ᶠ[𝓝 (ε • ξ)] fun _ ↦ 0 := by
-      filter_upwards [Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hlow)] with η hη
-      have h3 := (lowBump E).one_of_mem_closedBall (Metric.ball_subset_closedBall hη)
-      simp only [φ, h3, sub_self]
-    rw [(h2.iteratedFDeriv ℝ n).eq_of_nhds]
-    simpa [show (fun _ : E ↦ (0 : ℝ)) = 0 from rfl] using hP
-  have hξ1 : 1 ≤ ‖ξ‖ := by
-    rw [hεξ] at hlow
-    nlinarith [norm_nonneg ξ]
-  have hinv : ε⁻¹ ≤ bracket ξ := by
-    refine le_trans ?_ (norm_le_bracket ξ)
-    rw [inv_le_iff_one_le_mul₀ hε0, mul_comm]
-    exact hεξ ▸ hlow
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h2 := (iteratedFDeriv ℝ 0 φ (ε • ξ)).le_opNorm fun i ↦ ε • v i
-    rw [norm_mul, Real.norm_of_nonneg (inv_nonneg.2 hε0.le)]
-    simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one, pow_zero] at h2 ⊢
-    rw [mul_comm C]
-    exact mul_le_mul hinv (h2.trans (hC _)) (norm_nonneg _) hb.le
-  rcases lt_or_ge 2 ‖ε • ξ‖ with hhigh | hhigh
-  · -- At high frequencies the function is constant.
-    have h2 : φ =ᶠ[𝓝 (ε • ξ)] fun _ ↦ 1 := by
-      filter_upwards [continuous_norm.continuousAt.eventually (lt_mem_nhds hhigh)] with η hη
-      have h3 := (lowBump E).zero_of_le_dist (x := η) (by rw [dist_zero_right]; exact hη.le)
-      simp only [φ, h3, sub_zero]
-    rw [(h2.iteratedFDeriv ℝ n).eq_of_nhds, iteratedFDeriv_const_of_ne hn.ne']
-    simpa using hP
-  · have h4 : ε ≤ 4 * (bracket ξ)⁻¹ := by
-      rw [← div_eq_mul_inv, le_div_iff₀ hb]
-      have h5 := bracket_le_one_add ξ
-      rw [hεξ] at hhigh
+  have h0 := ((lowBump E).hasCompactSupport.toSchwartzMap (lowBump E).contDiff).hasSymbolBounds 0
+  simp only [Real.rpow_zero] at h0
+  have h1 : HasSymbolBounds (fun _ : E ↦ (1 : ℝ)) bracketSeminorm
+      fun (_ : Unit) η ↦ 1 - lowBump E η :=
+    (hasSymbolBounds_const bracketSeminorm (C := 1) (by simp)).sub h0 fun _ ↦ zero_le_one
+  -- The bounds for `ε ≤ 1` follow by scaling, since `ε ⟨ξ⟩ ≤ ⟨ε ξ⟩`.
+  have h2 : HasSymbolBounds (fun _ : E ↦ (1 : ℝ)) bracketSeminorm
+      fun (ε : Set.Ioc (0 : ℝ) 1) ξ ↦ highFreqCutoff ε.val ξ := by
+    refine (h1.reindex fun _ ↦ ()).comp_clm (w' := fun _ ↦ 1) (fun _ ↦ zero_le_one)
+      (fun ε : Set.Ioc (0 : ℝ) 1 ↦ ε.val • .id ℝ E) (A := 1) (by simp) zero_le_one fun ε ξ v ↦ ?_
+    obtain ⟨ε, hε0, hε1⟩ := ε
+    have h3 : ε * bracket ξ ≤ bracket (ε • ξ) := by
+      refine Real.le_sqrt_of_sq_le ?_
+      rw [mul_pow, bracket_sq, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
       nlinarith
-    have h5 (i) : ‖ε • v i‖ ≤ 4 * bracketSeminorm ξ (v i) := by
-      rw [norm_smul, Real.norm_of_nonneg hε0.le, bracketSeminorm_apply, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
-    rw [norm_mul, Real.norm_of_nonneg (inv_nonneg.2 hε0.le)]
-    calc ε⁻¹ * ‖iteratedFDeriv ℝ n φ (ε • ξ) fun i ↦ ε • v i‖
-        ≤ bracket ξ * (C * ∏ i, 4 * bracketSeminorm ξ (v i)) := by
-          refine mul_le_mul hinv (((iteratedFDeriv ℝ n φ (ε • ξ)).le_opNorm _).trans ?_)
-            (norm_nonneg _) hb.le
-          exact mul_le_mul (hC _) (Finset.prod_le_prod₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ h5 i)
-            (Finset.prod_nonneg fun i _ ↦ norm_nonneg _) hC0
-      _ = C * 4 ^ n * bracket ξ * ∏ i, bracketSeminorm ξ (v i) := by
-          rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-          ring
+    simp only [bracketSeminorm_apply, smul_apply, ContinuousLinearMap.id_apply, norm_smul,
+      Real.norm_of_nonneg hε0.le, one_mul, ← mul_assoc]
+    gcongr
+    rwa [inv_mul_le_iff₀ (bracket_pos _), ← div_eq_mul_inv, le_div_iff₀ (bracket_pos _)]
+  refine ⟨fun ε ↦ contDiff_const.mul (h2.contDiff ε), fun n ↦ ?_⟩
+  obtain ⟨C, hC1, hC⟩ := h2.exists_bound (fun _ ↦ zero_le_one) n
+  refine ⟨C, fun ε ξ v ↦ ?_⟩
+  have hP : 0 ≤ ∏ i, bracketSeminorm ξ (v i) := Finset.prod_nonneg fun i _ ↦ apply_nonneg _ _
+  have hb := bracket_pos ξ
+  have hε := ε.2.1
+  rcases lt_or_ge ‖ε.val • ξ‖ 1 with hlow | hlow
+  · have h3 : (fun ξ : E ↦ ε.val⁻¹ * highFreqCutoff ε.val ξ) =ᶠ[𝓝 ξ] 0 := by
+      filter_upwards [(continuous_const_smul ε.val).norm.continuousAt.eventually
+        (gt_mem_nhds hlow)] with y hy
+      rw [highFreqCutoff_eq_zero hy.le, mul_zero, Pi.zero_apply]
+    rw [(h3.iteratedFDeriv ℝ n).eq_of_nhds]
+    simpa using by positivity
+  · have h3 : iteratedFDeriv ℝ n (fun ξ : E ↦ ε.val⁻¹ * highFreqCutoff ε.val ξ) ξ
+        = ε.val⁻¹ • iteratedFDeriv ℝ n (highFreqCutoff ε.val) ξ :=
+      iteratedFDeriv_const_smul_apply' (i := n) (a := ε.val⁻¹)
+        ((h2.contDiff ε).contDiffAt.of_le (by exact_mod_cast le_top))
+    have h4 : ε.val⁻¹ ≤ bracket ξ := by
+      refine le_trans ?_ (norm_le_bracket ξ)
+      rwa [inv_le_iff_one_le_mul₀' hε, ← Real.norm_of_nonneg hε.le, ← norm_smul]
+    rw [h3, smul_apply, norm_smul, Real.norm_of_nonneg (by positivity), mul_comm C, mul_assoc]
+    gcongr
+    simpa using hC n le_rfl ε ξ v
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ δ m : ℝ} {a : E × E → F}
 
@@ -301,61 +260,61 @@ theorem IsAsymptoticSum.isSmoothingSymbol_sub {b b' : E × E → F} (h : IsAsymp
 
 variable [FiniteDimensional ℝ E]
 
+/-- The high-frequency cutoffs of a symbol `a` of order `m` become small in the class of order
+`m + 1`: for every `j` and `η > 0` there is `ε ∈ (0, η]` such that the derivatives of order `n ≤ j`
+of `χ(εξ) a(x, ξ)` are bounded with the constant `2⁻ʲ`. -/
+theorem IsSymbol.exists_highFreqCutoff_smul_le {m : ℝ} {a : E × E → F} (ha : IsSymbol ρ δ m a)
+    (hρ : ρ ≤ 1) (j : ℕ) {η : ℝ} (hη : 0 < η) :
+    ∃ ε, 0 < ε ∧ ε ≤ η ∧ ∀ n ≤ j, ∀ z : E × E, ∀ v : Fin n → E × E,
+      ‖iteratedFDeriv ℝ n (fun z ↦ highFreqCutoff ε z.2 • a z) z v‖
+        ≤ (1 / 2 : ℝ) ^ j * bracket z.2 ^ (m + 1) * ∏ i, symbolSeminorm ρ δ z (v i) := by
+  have hs := ha.isSymbolFamily_highFreqCutoff hρ
+  obtain ⟨C, hC1, hC⟩ := hs.exists_bound (fun z ↦ bracket_rpow_nonneg _ _) j
+  have hC0 : 0 < C := zero_lt_one.trans_le hC1
+  obtain ⟨ε, hε0, hε⟩ := exists_between (show 0 < min (min η 1) ((1 / 2) ^ j * C⁻¹) by positivity)
+  simp only [lt_min_iff] at hε
+  refine ⟨ε, hε0, hε.1.1.le, fun n hn z v ↦ ?_⟩
+  let ε' : Set.Ioc (0 : ℝ) 1 := ⟨ε, hε0, hε.1.2.le⟩
+  have h1 : (fun z ↦ highFreqCutoff ε z.2 • a z)
+      = fun z ↦ ε • ((ε'.val⁻¹ * highFreqCutoff ε'.val z.2) • a z) := by
+    ext z
+    rw [smul_smul, mul_inv_cancel_left₀ hε0.ne']
+  rw [h1, iteratedFDeriv_const_smul_apply' ((hs.contDiff ε').contDiffAt.of_le
+    (by exact_mod_cast le_top)), smul_apply, norm_smul, Real.norm_of_nonneg hε0.le]
+  refine (mul_le_mul hε.2.le (hC n hn ε' z v) (norm_nonneg _) (by positivity)).trans_eq ?_
+  field_simp
+
 /-- **Asymptotic summation**: for symbols `aⱼ` whose orders `mⱼ` decrease to `−∞` there is a symbol
 `b ∼ ∑ⱼ aⱼ`. -/
 theorem exists_isAsymptoticSum (hρ : ρ ≤ 1) (hδ : 0 ≤ δ) (hm : Antitone m)
     (hm' : Tendsto m atTop atBot) (ha : ∀ j, IsSymbol ρ δ (m j) (a j)) :
     ∃ b : E × E → F, IsAsymptoticSum ρ δ m a b := by
-  -- The choice of the numbers `εⱼ`.
-  choose C hC1 hC using fun j ↦ ((ha j).isSymbolFamily_highFreqCutoff hρ).exists_bound
-    (fun z ↦ bracket_rpow_nonneg _ _) j
-  let ε : ℕ → ℝ := fun j ↦ (1 / 2) ^ j * (C j)⁻¹
-  have hC0 (j) : 0 < C j := zero_lt_one.trans_le (hC1 j)
-  have hε0 (j) : 0 < ε j := mul_pos (by positivity) (inv_pos.2 (hC0 j))
-  have hε (j) : ε j ≤ (1 / 2) ^ j :=
-    mul_le_of_le_one_right (by positivity) (inv_le_one_of_one_le₀ (hC1 j))
-  have hε1 (j) : ε j ≤ 1 := (hε j).trans (pow_le_one₀ (by norm_num) (by norm_num))
+  choose ε hε0 hε hsmall using fun j ↦
+    (ha j).exists_highFreqCutoff_smul_le hρ j (show (0 : ℝ) < (j + 1 : ℝ)⁻¹ by positivity)
   let b : ℕ → E × E → F := fun j z ↦ highFreqCutoff (ε j) z.2 • a j z
   have hb (j) : IsSymbol ρ δ (m j) (b j) := (ha j).highFreqCutoff_smul hρ hδ (hε0 j)
-  have hsmall (j n) (hn : n ≤ j) (z : E × E) (v : Fin n → E × E) :
-      ‖iteratedFDeriv ℝ n (b j) z v‖
-        ≤ (1 / 2 : ℝ) ^ j * bracket z.2 ^ (m j + 1) * ∏ i, symbolSeminorm ρ δ z (v i) := by
-    let ε' : Set.Ioc (0 : ℝ) 1 := ⟨ε j, hε0 j, hε1 j⟩
-    have h1 : b j = fun y ↦ ε j • ((ε'.val⁻¹ * highFreqCutoff ε'.val y.2) • a j y) := by
-      ext y
-      change highFreqCutoff (ε j) y.2 • a j y
-        = ε j • (((ε j)⁻¹ * highFreqCutoff (ε j) y.2) • a j y)
-      rw [smul_smul, mul_inv_cancel_left₀ (hε0 j).ne']
-    have h2 := ((ha j).isSymbolFamily_highFreqCutoff hρ).contDiff ε'
-    have h3 := congrArg (fun T ↦ T v) (iteratedFDeriv_const_smul_apply' (a := ε j)
-      ((h2.contDiffAt (x := z)).of_le (m := n) (by exact_mod_cast le_top)))
-    rw [h1, h3, smul_apply, norm_smul, Real.norm_of_nonneg (hε0 j).le]
-    refine (mul_le_mul_of_nonneg_left (hC j n hn ε' z v) (hε0 j).le).trans_eq ?_
-    simp only [ε]
-    field_simp [(hC0 j).ne']
   -- Near every point only finitely many terms are nonzero.
   have hfin (z : E × E) : ∃ J, ∀ᶠ y in 𝓝 z, ∀ j ≥ J, b j y = 0 := by
-    obtain ⟨J, hJ⟩ := exists_pow_lt_of_lt_one (show 0 < (‖z.2‖ + 1)⁻¹ by positivity)
-      (show (1 / 2 : ℝ) < 1 by norm_num)
+    obtain ⟨J, hJ⟩ := exists_nat_ge (‖z.2‖ + 1)
     refine ⟨J, ?_⟩
-    have h1 : ∀ᶠ y : E × E in 𝓝 z, ‖y.2‖ < ‖z.2‖ + 1 :=
-      (continuous_norm.comp continuous_snd).continuousAt.eventually (gt_mem_nhds (lt_add_one _))
-    filter_upwards [h1] with y hy j hj
+    filter_upwards [(continuous_norm.comp continuous_snd).continuousAt.eventually
+      (gt_mem_nhds (lt_add_one ‖z.2‖))] with y hy j hj
+    have h1 : ‖y.2‖ ≤ j + 1 := by
+      have : (J : ℝ) ≤ j := by exact_mod_cast hj
+      linarith [show ‖y.2‖ < _ from hy]
     have h2 : ‖ε j • y.2‖ ≤ 1 := by
       rw [norm_smul, Real.norm_of_nonneg (hε0 j).le]
-      calc ε j * ‖y.2‖ ≤ (‖z.2‖ + 1)⁻¹ * (‖z.2‖ + 1) := by
-            refine mul_le_mul (((hε j).trans ?_).trans hJ.le) hy.le (norm_nonneg _) (by positivity)
-            exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hj
-        _ = 1 := inv_mul_cancel₀ (by positivity)
+      exact (mul_le_mul (hε j) h1 (norm_nonneg _) (by positivity)).trans_eq
+        (inv_mul_cancel₀ (by positivity))
     simp only [b, highFreqCutoff_eq_zero h2, zero_smul]
   have hsum (z : E × E) : Summable fun j ↦ b j z := by
     obtain ⟨J, hJ⟩ := hfin z
-    refine summable_of_ne_finset_zero (s := Finset.range J) fun j hj ↦ ?_
-    exact hJ.self_of_nhds j (not_lt.1 fun h ↦ hj (Finset.mem_range.2 h))
+    exact summable_of_ne_finset_zero (s := Finset.range J) fun j hj ↦
+      hJ.self_of_nhds j (by simpa using hj)
   -- The tails of the sum.
   have htail (M : ℕ) : IsSymbol ρ δ (m M + 1) fun z ↦ ∑' j, b (j + M) z := by
-    have hw (z : E × E) : 0 ≤ bracket z.2 ^ (m M + 1) := bracket_rpow_nonneg _ _
-    have h1 := HasSymbolBounds.partialSums (b := fun j ↦ b (j + M)) (p := symbolSeminorm ρ δ) hw
+    have h1 := HasSymbolBounds.partialSums (b := fun j ↦ b (j + M)) (p := symbolSeminorm ρ δ)
+      (w := fun z ↦ bracket z.2 ^ (m M + 1)) (fun z ↦ bracket_rpow_nonneg _ _)
       (fun j ↦ isSymbol_iff_family.1 ((hb (j + M)).mono
         ((hm (Nat.le_add_left M j)).trans (by linarith)))) fun j n hn z v ↦ by
           refine (hsmall (j + M) n (hn.trans (Nat.le_add_right j M)) z v).trans ?_
@@ -365,19 +324,16 @@ theorem exists_isAsymptoticSum (hρ : ρ ≤ 1) (hδ : 0 ≤ δ) (hm : Antitone 
           · linarith [hm (Nat.le_add_left M j)]
     refine isSymbol_iff_family.2 (h1.of_eventuallyEq fun z ↦ ?_)
     obtain ⟨J, hJ⟩ := hfin z
-    refine ⟨J, hJ.mono fun y hy ↦ ?_⟩
-    exact tsum_eq_sum fun j hj ↦
-      hy (j + M) ((not_lt.1 fun h ↦ hj (Finset.mem_range.2 h)).trans (Nat.le_add_right j M))
+    exact ⟨J, hJ.mono fun y hy ↦ tsum_eq_sum fun j hj ↦
+      hy (j + M) (le_add_right (by simpa using hj))⟩
   refine ⟨fun z ↦ ∑' j, b j z, fun N ↦ ?_⟩
-  obtain ⟨M, hMN, hM⟩ : ∃ M, N ≤ M ∧ m M + 1 ≤ m N := by
-    obtain ⟨M, h1, h2⟩ := ((eventually_ge_atTop N).and
-      (hm'.eventually (eventually_le_atBot (m N - 1)))).exists
-    exact ⟨M, h1, by linarith⟩
+  obtain ⟨M, hMN, hM⟩ := ((eventually_ge_atTop N).and
+    (hm'.eventually (eventually_le_atBot (m N - 1)))).exists
   have h1 : IsSymbol ρ δ (m N) fun z ↦ ∑ j ∈ Finset.range M, (a j z - b j z) :=
     IsSymbol.sum fun j _ ↦ (ha j).sub_highFreqCutoff hρ hδ (hε0 j) (m N)
   have h2 : IsSymbol ρ δ (m N) fun z ↦ ∑ j ∈ Finset.Ico N M, a j z :=
     IsSymbol.sum fun j hj ↦ (ha j).mono (hm (Finset.mem_Ico.1 hj).1)
-  convert (((htail M).mono hM).sub h1).add h2 using 2 with z
+  convert (((htail M).mono (by linarith)).sub h1).add h2 using 2 with z
   change ∑' j, b j z - _ = _
   rw [← (hsum z).sum_add_tsum_nat_add M, Finset.sum_sub_distrib,
     ← Finset.sum_range_add_sum_Ico (fun j ↦ a j z) hMN]

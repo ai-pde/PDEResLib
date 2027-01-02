@@ -77,6 +77,27 @@ theorem MemW21.memLp_sub_hessianTrace (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ 
     MemLp (fun z ↦ ut z - hessianTrace A₀ (H z)) 2 (volume.restrict (timeCylinder T₀ T₁ Ω)) :=
   h.memLp_timeDeriv.sub (memLp_hessianTrace A₀ h.memLp_hessian)
 
+/-- The bilinear form with a constant matrix and a test function in an orthonormal basis:
+`−∫ u ∂ₜφ + ∑ ∫ ∂_{A₀ eᵢ}φ ∂ᵢu`. -/
+theorem MemL2H1.weakForm_const_eq_sum (h : MemL2H1 T₀ T₁ Ω u Du) (A₀ : E →L[ℝ] E)
+    (φ : 𝓓(timeCylinder T₀ T₁ Ω, ℝ)) :
+    weakForm (timeCylinder T₀ T₁ Ω) (fun _ ↦ A₀) 0 u Du φ =
+      -(∫ z in timeCylinder T₀ T₁ Ω, fderiv ℝ φ z (1, 0) • u z) +
+        ∑ i, ∫ z in timeCylinder T₀ T₁ Ω, fderiv ℝ φ z (0, A₀ (stdOrthonormalBasis ℝ E i)) •
+          Du z (stdOrthonormalBasis ℝ E i) := by
+  have iu := (integrable_fderiv_testFunction_smul φ (1, 0) (h.hasWeakLineDeriv 0).1).integrableOn
+    (s := (timeCylinder T₀ T₁ Ω : Set (ℝ × E)))
+  have iD := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, A₀ (stdOrthonormalBasis ℝ E i))
+    (h.hasWeakLineDeriv (stdOrthonormalBasis ℝ E i)).2.1).integrableOn
+      (s := (timeCylinder T₀ T₁ Ω : Set (ℝ × E)))
+  rw [← integral_finsetSum _ fun i _ ↦ iD i, ← integral_neg,
+    ← integral_add (f := fun z ↦ -(fderiv ℝ φ z (1, 0) • u z)) iu.neg
+      (integrable_finsetSum _ fun i _ ↦ iD i)]
+  refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
+  simp only [Pi.zero_apply, map_zero, zero_mul, add_zero, smul_eq_mul]
+  rw [apply_gradOf_eq_sum, mul_comm (u z)]
+  exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ mul_comm _ _)
+
 /-- **The equation of `u ∈ W^{2,1}_2`** for a constant matrix:
 `∂ₜu − ∇·(A₀ ∇u) = ∂ₜu − tr(A₀ D²u)`. -/
 theorem MemW21.isWeakSolution (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ : E →L[ℝ] E) :
@@ -86,11 +107,8 @@ theorem MemW21.isWeakSolution (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ : E →L
   set Q := timeCylinder T₀ T₁ Ω with hQ
   intro φ
   have hut := h.hasWeakLineDeriv_time
-  have iu := (integrable_fderiv_testFunction_smul φ (1, 0) hut.1).integrableOn (s := (Q : Set _))
-  have iut := (integrable_testFunction_smul φ hut.2.1).integrableOn (s := (Q : Set _))
-  have iD := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, A₀ (b i))
-    (h.memL2H1.hasWeakLineDeriv (b i)).2.1).integrableOn (s := (Q : Set _))
-  have iH := fun i ↦ (integrable_testFunction_smul φ
+  have iut := (TestFunction.integrable_smul φ hut.2.1).integrableOn (s := (Q : Set _))
+  have iH := fun i ↦ (TestFunction.integrable_smul φ
     (h.hasWeakLineDeriv_deriv (b i) (A₀ (b i))).2.1).integrableOn (s := (Q : Set _))
   have h1 : ∀ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • Du z (b i) =
       -∫ z in Q, φ z • H z (b i) (A₀ (b i)) := fun i ↦ by
@@ -99,18 +117,9 @@ theorem MemW21.isWeakSolution (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ : E →L
     refine integral_congr_ae ?_
     filter_upwards [h.ae_hessian_symm (A₀ (b i)) (b i)] with z hz
     rw [hz]
-  calc weakForm Q (fun _ ↦ A₀) 0 u Du φ
-      = ∫ z in Q, (-(fderiv ℝ φ z (1, 0) • u z) +
-          ∑ i, fderiv ℝ φ z (0, A₀ (b i)) • Du z (b i)) := by
-        refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
-        simp only [Pi.zero_apply, map_zero, zero_mul, add_zero, smul_eq_mul]
-        rw [apply_gradOf_eq_sum, mul_comm (u z)]
-        simp only [mul_comm (Du z _), hb]
-    _ = -(∫ z in Q, fderiv ℝ φ z (1, 0) • u z) +
-          ∑ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • Du z (b i) := by
-        rw [integral_add (f := fun z ↦ -(fderiv ℝ φ z (1, 0) • u z)) iu.neg
-          (integrable_finsetSum _ fun i _ ↦ iD i), integral_neg,
-          integral_finsetSum _ fun i _ ↦ iD i]
+  calc weakForm Q (fun _ ↦ A₀) 0 u Du φ = -(∫ z in Q, fderiv ℝ φ z (1, 0) • u z) +
+          ∑ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • Du z (b i) :=
+        h.memL2H1.weakForm_const_eq_sum A₀ φ
     _ = (∫ z in Q, φ z • ut z) - ∑ i, ∫ z in Q, φ z • H z (b i) (A₀ (b i)) := by
         rw [hut.2.2 φ, neg_neg, Finset.sum_congr rfl fun i _ ↦ h1 i, Finset.sum_neg_distrib,
           ← sub_eq_add_neg]
@@ -133,11 +142,8 @@ theorem MemW21.isWeakSolution_deriv (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ : 
   intro φ
   have hut := h.hasWeakLineDeriv_time
   have hDe := h.memL2H1.hasWeakLineDeriv e
-  have iu := (integrable_fderiv_testFunction_smul φ (1, 0) hDe.2.1).integrableOn (s := (Q : Set _))
   have iut := (integrable_fderiv_testFunction_smul φ (0, e) hut.2.1).integrableOn
     (s := (Q : Set _))
-  have iD := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, A₀ (b i))
-    (h.hasWeakLineDeriv_deriv (b i) e).2.1).integrableOn (s := (Q : Set _))
   have iH := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, e)
     (h.hasWeakLineDeriv_deriv (b i) (A₀ (b i))).2.1).integrableOn (s := (Q : Set _))
   have h1 : ∀ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • H z (b i) e =
@@ -151,17 +157,9 @@ theorem MemW21.isWeakSolution_deriv (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ : 
     exact integral_fderiv_smul_weakLineDeriv_comm (h.hasWeakLineDeriv_deriv e (b i))
       (h.hasWeakLineDeriv_deriv (A₀ (b i)) (b i)) φ
   calc weakForm Q (fun _ ↦ A₀) 0 (fun z ↦ Du z e) (fun z ↦ (H z).flip e) φ
-      = ∫ z in Q, (-(fderiv ℝ φ z (1, 0) • Du z e) +
-          ∑ i, fderiv ℝ φ z (0, A₀ (b i)) • H z (b i) e) := by
-        refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
-        simp only [Pi.zero_apply, map_zero, zero_mul, add_zero, smul_eq_mul]
-        rw [apply_gradOf_eq_sum, mul_comm (Du z e)]
-        exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ mul_comm _ _)
-    _ = -(∫ z in Q, fderiv ℝ φ z (1, 0) • Du z e) +
-          ∑ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • H z (b i) e := by
-        rw [integral_add (f := fun z ↦ -(fderiv ℝ φ z (1, 0) • Du z e)) iu.neg
-          (integrable_finsetSum _ fun i _ ↦ iD i), integral_neg,
-          integral_finsetSum _ fun i _ ↦ iD i]
+      = -(∫ z in Q, fderiv ℝ φ z (1, 0) • Du z e) +
+          ∑ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • H z (b i) e :=
+        (h.memL2H1_deriv e).weakForm_const_eq_sum A₀ φ
     _ = -((∫ z in Q, fderiv ℝ φ z (0, e) • ut z) -
           ∑ i, ∫ z in Q, fderiv ℝ φ z (0, e) • H z (b i) (A₀ (b i))) := by
         rw [integral_fderiv_smul_weakLineDeriv_comm hDe hut φ,

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.BoundedLift
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Products.Basic
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
@@ -120,7 +121,6 @@ theorem toDistribution_postcomp_apply (u : BesselPotentialSpace E F s 2) (φ : �
   have hT : (postcomp L u).toDistribution = T := by
     rw [postcomp_apply]
     refine toDistribution_fourierRepₗᵢ_symm fun ψ ↦ ?_
-    rw [TemperedDistribution.fourier_apply]
     change L (u.toDistribution (𝓕 ψ)) = _
     rw [← TemperedDistribution.fourier_apply, fourier_apply_eq_integral,
       ← L.integral_comp_comm (integrable_smul_fourierRep u ψ)]
@@ -142,7 +142,7 @@ theorem toDistribution_postcomp (u : BesselPotentialSpace E F s 2) :
 theorem toZeroAtInfty_postcomp (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) (x : E) :
     toZeroAtInfty G hs (postcomp L u) x = L (toZeroAtInfty F hs u x) := by
-  rw [toZeroAtInfty_apply, toZeroAtInfty_apply, fourierInv_congr_ae (fourierRep_postcomp L u),
+  rw [toZeroAtInfty_apply, toZeroAtInfty_apply, Real.fourierInv_congr_ae (fourierRep_postcomp L u),
     fourierInv_comp_clm L (integrable_fourierRep hs u)]
 
 /-- `postcomp (ContinuousLinearMap.id ℂ F) u` equals `u`. -/
@@ -165,8 +165,7 @@ theorem postcomp_zero (u : BesselPotentialSpace E F s 2) :
   rw [← fourierRepₗᵢ_apply, map_zero]
   filter_upwards [(absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_zero G 2 (hsMeasure E s))]
     with ξ h
-  rw [h]
-  rfl
+  simp
 
 /-- `postcomp (L + L') u` equals `postcomp L u + postcomp L' u`. -/
 theorem postcomp_add (L' : F →L[ℂ] G) (u : BesselPotentialSpace E F s 2) :
@@ -300,9 +299,8 @@ theorem enorm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)
 /-- `‖u‖²_{H^s} = Σᵢ ‖uᵢ‖²_{H^s}`. -/
 theorem norm_sq_eq_sum (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :
     ‖u‖ ^ 2 = ∑ i, ‖component i u‖ ^ 2 := by
-  have h := congrArg ENNReal.toReal (enorm_sq_eq_sum u)
-  rw [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top eNorm_ne_top] at h
-  simpa only [ENNReal.toReal_pow, toReal_eNorm] using h
+  simpa [ENNReal.toReal_sum fun i _ ↦ ENNReal.pow_ne_top eNorm_ne_top] using
+    congrArg ENNReal.toReal (enorm_sq_eq_sum u)
 
 /-- The norm of `component i u` is bounded above by the norm of `u`. -/
 theorem norm_component_le (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) (i : ι) :
@@ -365,11 +363,10 @@ def componentsₗᵢ :
   map_smul' c u := by ext i; simp
   invFun f := ofComponents fun i ↦ f i
   left_inv u := ofComponents_component u
-  right_inv f := by ext i; simp
+  right_inv f := by simp
   norm_map' u := by
     refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-    rw [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum]
-    rfl
+    simp [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum]
 
 /-- `componentsₗᵢ E s ι u i` equals `component i u`. -/
 @[simp]
@@ -505,42 +502,15 @@ theorem tendsto_projSmooth_inclusion (h : t ≤ s) (y : BesselPotentialSpace E F
   simp_rw [projSmooth_inclusion]
   exact tendsto_proj y
 
-/-- **Closed `H^s`-balls are closed in `H^t`**, `t ≤ s` (Fatou on the Fourier side). -/
+/-- **Closed `H^s`-balls are closed in `H^t`**, `t ≤ s`. -/
 theorem isClosed_inclusion_image_closedBall (h : t ≤ s) (R : ℝ) :
     IsClosed (inclusion F h '' Metric.closedBall (0 : BesselPotentialSpace E F s 2) R) := by
   refine IsSeqClosed.isClosed fun x p hx hp ↦ ?_
   choose y hy hyx using hx
-  have hyR : ∀ n, ‖y n‖ ≤ R := fun n ↦ by simpa using hy n
-  -- the Fourier transforms converge in `L²((1 + ‖ξ‖²)^t)`, hence a.e. along a subsequence
-  have hL : Tendsto (fun n ↦ fourierRep (inclusion F h (y n))) atTop (𝓝 (fourierRep p)) := by
-    simp_rw [← fourierRepₗᵢ_apply, hyx]
-    exact ((fourierRepₗᵢ E F t).continuous.tendsto p).comp hp
-  obtain ⟨ns, -, hns⟩ := (tendstoInMeasure_of_tendsto_Lp hL).exists_seq_tendsto_ae
-  have hae : ∀ᵐ ξ ∂hsMeasure E s,
-      Tendsto (fun k ↦ (fourierRep (y (ns k)) : E → F) ξ) atTop (𝓝 (fourierRep p ξ)) := by
-    refine (ae_hsMeasure_iff s).2 ?_
-    filter_upwards [(ae_hsMeasure_iff t).1 hns,
-      ae_all_iff.2 fun k ↦ fourierRep_inclusion h (y (ns k))] with ξ h₁ h₂
-    simpa only [h₂] using h₁
-  have hm : AEStronglyMeasurable (fourierRep p : E → F) (hsMeasure E s) :=
-    (aestronglyMeasurable_fourierRep p).mono_ac (hsMeasure_absolutelyContinuous s)
-  -- Fatou: `𝓕p ∈ L²((1 + ‖ξ‖²)^s)` with norm at most `R`
-  have hR : eLpNorm (fourierRep p : E → F) 2 (hsMeasure E s) ≤ ENNReal.ofReal R :=
-    Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun k ↦ by
-      rw [← Lp.eNorm_def, ← ofReal_norm, norm_fourierRep]
-      exact ENNReal.ofReal_le_ofReal (hyR _))
-      (fun k ↦ Lp.aestronglyMeasurable _) hm hae
-  have hmem : MemLp (fourierRep p : E → F) 2 (hsMeasure E s) :=
-    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hR.trans_lt ENNReal.ofReal_lt_top
-  set z : BesselPotentialSpace E F s 2 := (fourierRepₗᵢ E F s).symm (hmem.toLp _)
-  have hz : (fourierRep z : E → F) =ᵐ[volume] fourierRep p :=
-    coeFn_fourierRep_fourierRepₗᵢ_symm_toLp hmem
-  refine ⟨z, ?_, eq_of_fourierRep_ae_eq ((fourierRep_inclusion h z).trans hz)⟩
-  rw [Metric.mem_closedBall, dist_zero_right, ← norm_fourierRep]
-  change ‖fourierRep ((fourierRepₗᵢ E F s).symm (hmem.toLp _))‖ ≤ R
-  rw [fourierRep_fourierRepₗᵢ_symm, Lp.norm_toLp]
-  exact ENNReal.toReal_le_of_le_ofReal
-    (le_trans (norm_nonneg _) (hyR 0)) hR
+  obtain ⟨z, hz, hzR⟩ := exists_lift_of_tendsto_of_norm_le
+    ((inclusion (E := E) F h).restrictScalars ℝ) (fun n ↦ mem_closedBall_zero_iff.1 (hy n))
+    (hp.congr fun n ↦ (hyx n).symm)
+  exact ⟨z, mem_closedBall_zero_iff.2 hzR, hz⟩
 
 end Truncation
 
@@ -557,7 +527,6 @@ def pair (f : BesselPotentialSpace E F (s - 1) 2) (w : BesselPotentialSpace E F 
 /-- The norm of `pair f w` is bounded above by `‖f‖ * ‖w‖`. -/
 theorem norm_pair_le (f : BesselPotentialSpace E F (s - 1) 2)
     (w : BesselPotentialSpace E F (s + 1) 2) : ‖pair f w‖ ≤ ‖f‖ * ‖w‖ := by
-  rw [pair]
   refine (norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_
   exact mul_le_mul ((norm_inclusion_apply_le _ _).trans_eq (norm_bessel _ _))
     ((norm_inclusion_apply_le _ _).trans_eq (norm_bessel _ _)) (norm_nonneg _) (norm_nonneg _)
@@ -577,7 +546,6 @@ theorem pair_inclusion_left (f : BesselPotentialSpace E F s 2)
     (w : BesselPotentialSpace E F (s + 1) 2) :
     pair (inclusion F (by linarith) f) w = ⟪f, (inclusion F (by linarith) w :
       BesselPotentialSpace E F s 2)⟫_ℂ := by
-  rw [pair]
   refine inner_eq_of_scale (a := fun ξ ↦ ((bracket ξ ^ (-1 : ℝ) : ℝ) : ℂ))
     (b := fun ξ ↦ ((bracket ξ ^ (1 : ℝ) : ℝ) : ℂ)) ?_ ?_ fun ξ ↦ ?_
   · filter_upwards [fourierRep_inclusion (by linarith : s ≤ s - 1 - -1)

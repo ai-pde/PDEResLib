@@ -83,14 +83,8 @@ theorem exists_finset_partition [FiniteDimensional ℝ E] {ι : Type*} {K : Set 
     · exact (f ⟨i, h⟩).contMDiff.contDiff
     · exact contDiff_const
   · simpa only [hi, dite_true] using hf ⟨i, hi⟩
-  · dsimp only
-    split_ifs with h
-    · exact f.nonneg _ _
-    · exact le_rfl
-  · dsimp only
-    split_ifs with h
-    · exact f.le_one _ _
-    · exact zero_le_one
+  · by_cases h : i ∈ t <;> simp [h, f.nonneg]
+  · by_cases h : i ∈ t <;> simp [h, f.le_one]
   · have h1 := f.sum_eq_one hx
     rw [finsum_eq_sum_of_fintype] at h1
     rw [← h1, ← Finset.sum_coe_sort t]
@@ -152,8 +146,7 @@ theorem ofReal_abs_apply_le_mul_functionalMass {Φ : 𝓓(Ω, H)} (hV : tsupport
           rw [← ENNReal.ofReal_mul hC.le, map_smul, smul_eq_mul, mul_inv_cancel_left₀ hC.ne']
       _ ≤ _ := by gcongr
   rcases abs_choice (L Φ) with h | h
-  · rw [h]
-    exact key Φ hV hΦ
+  · simpa [h] using key Φ hV hΦ
   · rw [h, ← map_neg]
     refine key (-Φ) ?_ fun x ↦ by simpa using hΦ x
     rwa [FunLike.coe_neg, tsupport, Function.support_neg]
@@ -194,8 +187,7 @@ theorem ofReal_apply_add_functionalMass_diff_le {Φ : 𝓓(Ω, H)} (hV : tsuppor
     (hΦ : ∀ x, ‖Φ x‖ ≤ 1) :
     ENNReal.ofReal (L Φ) + functionalMass L (V \ tsupport Φ) ≤ functionalMass L V := by
   rcases le_total (L Φ) 0 with h0 | h0
-  · rw [ENNReal.ofReal_of_nonpos h0, zero_add]
-    exact functionalMass_mono sdiff_subset
+  · simpa [ENNReal.ofReal_of_nonpos h0, zero_add] using functionalMass_mono sdiff_subset
   rcases eq_or_ne (functionalMass L V) ∞ with hi | hi
   · simp [hi]
   have hΦi : ENNReal.ofReal (L Φ) ≤ functionalMass L V := ofReal_apply_le_functionalMass hV hΦ
@@ -211,12 +203,9 @@ theorem ofReal_apply_add_functionalMass_diff_le {Φ : 𝓓(Ω, H)} (hV : tsuppor
   · refine (closure_mono (Function.support_add Φ Ψ)).trans ?_
     rw [closure_union]
     exact union_subset hV (hΨV.trans sdiff_subset)
-  · rw [FunLike.coe_add, Pi.add_apply]
-    by_cases hx : x ∈ tsupport Φ
-    · rw [image_eq_zero_of_notMem_tsupport (f := Ψ) fun h ↦ (hΨV h).2 hx, add_zero]
-      exact hΦ x
-    · rw [image_eq_zero_of_notMem_tsupport hx, zero_add]
-      exact hΨ x
+  · by_cases hx : x ∈ tsupport Φ
+    · simpa [image_eq_zero_of_notMem_tsupport (f := Ψ) fun h ↦ (hΨV h).2 hx, add_zero] using hΦ x
+    · simpa [image_eq_zero_of_notMem_tsupport hx, zero_add] using hΨ x
 
 /-! ### The measure -/
 
@@ -299,100 +288,83 @@ theorem ofReal_abs_apply_le_mul_functionalMeasure {Φ : 𝓓(Ω, H)} (hVo : IsOp
   rw [functionalMeasure_apply_of_isOpen hVo]
   exact ofReal_abs_apply_le_mul_functionalMass hV hC hΦ
 
+/-- At most two natural numbers have distance less than `1` from a given real number. -/
+private theorem card_filter_abs_sub_lt_one_le (s : ℝ) (t : Finset ℕ) :
+    (t.filter fun k : ℕ ↦ |s - k| < 1).card ≤ 2 := by
+  refine (Finset.card_le_card (t := {⌊s⌋₊, ⌊s⌋₊ + 1}) fun k hk ↦ ?_).trans Finset.card_le_two
+  have hk' := abs_lt.1 (Finset.mem_filter.1 hk).2
+  have h1 : ⌊s⌋₊ < k + 1 := (Nat.floor_lt' k.succ_ne_zero).2 (by push_cast; linarith)
+  have h2 : k < ⌊s⌋₊ + 2 := by
+    have := Nat.lt_floor_add_one s
+    exact_mod_cast (show (k : ℝ) < ⌊s⌋₊ + 2 by linarith)
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  omega
+
+/-- `|L Φ| ≤ 2 ∫ (|Φ| + 2ε) d|L|`: split `Φ` by a partition of unity subordinate to the level sets
+`{(k - 1)ε < |Φ| < (k + 1)ε}`, at most two of which overlap. -/
+private theorem ofReal_abs_apply_le_two_mul_lintegral_add (Φ : 𝓓(Ω, H)) {ε : ℝ} (hε : 0 < ε) :
+    ENNReal.ofReal |L Φ| ≤ 2 * ∫⁻ x, ENNReal.ofReal (‖Φ x‖ + 2 * ε) ∂functionalMeasure L := by
+  set ν := functionalMeasure L
+  let U (k : ℕ) : Set E := {x | |‖Φ x‖ / ε - k| < 1}
+  have hU (k) : IsOpen (U k) :=
+    isOpen_lt (by fun_prop) continuous_const
+  have hUx {k x} (hx : x ∈ U k) : ‖Φ x‖ ≤ (k + 1) * ε ∧ (k + 1) * ε ≤ ‖Φ x‖ + 2 * ε := by
+    have hx' := abs_lt.1 (show |‖Φ x‖ / ε - k| < 1 from hx)
+    have h1 := mul_lt_mul_of_pos_right hx'.1 hε
+    have h2 := mul_lt_mul_of_pos_right hx'.2 hε
+    rw [sub_mul, div_mul_cancel₀ _ hε.ne'] at h1 h2
+    constructor <;> linarith
+  obtain ⟨t, ζ, hζ, hζU, h0, h1, hsum⟩ := exists_finset_partition Φ.hasCompactSupport hU
+    fun x _ ↦ mem_iUnion.2 ⟨⌊‖Φ x‖ / ε⌋₊, show |‖Φ x‖ / ε - ⌊‖Φ x‖ / ε⌋₊| < 1 from abs_lt.2
+      ⟨by linarith [Nat.floor_le (by positivity : 0 ≤ ‖Φ x‖ / ε)],
+        by linarith [Nat.lt_floor_add_one (‖Φ x‖ / ε)]⟩⟩
+  have hterm (k) (hk : k ∈ t) : ENNReal.ofReal |L (smoothMulTest (ζ k) (hζ k) Φ)| ≤
+      ENNReal.ofReal ((k + 1) * ε) * ν (U k) := by
+    refine ofReal_abs_apply_le_mul_functionalMeasure (hU k)
+      ((tsupport_smoothMulTest_subset _ _ _).trans (hζU k hk)) (by positivity) fun x ↦ ?_
+    rw [smoothMulTest_apply, norm_smul, Real.norm_of_nonneg (h0 k x)]
+    by_cases hx : x ∈ tsupport (ζ k)
+    · exact (mul_le_of_le_one_left (norm_nonneg _) (h1 k x)).trans (hUx (hζU k hk hx)).1
+    · rw [image_eq_zero_of_notMem_tsupport hx, zero_mul]
+      positivity
+  have hpt (x) : ∑ k ∈ t, (U k).indicator (fun _ ↦ ENNReal.ofReal ((k + 1) * ε)) x ≤
+      2 * ENNReal.ofReal (‖Φ x‖ + 2 * ε) := by
+    classical
+    simp only [indicator_apply, ← Finset.sum_filter]
+    refine (Finset.sum_le_card_nsmul _ _ _ fun k hk ↦
+      ENNReal.ofReal_le_ofReal (hUx (Finset.mem_filter.1 hk).2).2).trans ?_
+    rw [nsmul_eq_mul]
+    gcongr
+    exact_mod_cast card_filter_abs_sub_lt_one_le (‖Φ x‖ / ε) t
+  calc ENNReal.ofReal |L Φ|
+      ≤ ∑ k ∈ t, ENNReal.ofReal |L (smoothMulTest (ζ k) (hζ k) Φ)| := by
+        rw [apply_eq_sum_smoothMulTest L Φ t hζ hsum,
+          ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ abs_nonneg _]
+        exact ENNReal.ofReal_le_ofReal (Finset.abs_sum_le_sum_abs _ _)
+    _ ≤ ∑ k ∈ t, ENNReal.ofReal ((k + 1) * ε) * ν (U k) := Finset.sum_le_sum hterm
+    _ = ∫⁻ x, ∑ k ∈ t, (U k).indicator (fun _ ↦ ENNReal.ofReal ((k + 1) * ε)) x ∂ν := by
+        rw [lintegral_finsetSum _ fun k _ ↦ measurable_const.indicator (hU k).measurableSet]
+        simp only [lintegral_indicator_const (hU _).measurableSet]
+    _ ≤ ∫⁻ x, 2 * ENNReal.ofReal (‖Φ x‖ + 2 * ε) ∂ν := lintegral_mono hpt
+    _ = _ := lintegral_const_mul' _ _ ENNReal.ofNat_ne_top
+
 /-- `|L Φ| ≤ 2 ∫ |Φ| d|L|`, if `|L|` is finite. The optimal constant `1` is obtained in
 `RadonMeasures/Representation.lean`. -/
 theorem abs_apply_le_two_mul_integral [IsFiniteMeasure (functionalMeasure L)] (Φ : 𝓓(Ω, H)) :
     |L Φ| ≤ 2 * ∫ x, ‖Φ x‖ ∂functionalMeasure L := by
-  set ν := functionalMeasure L
-  have hΦi : Integrable (fun x ↦ ‖Φ x‖) ν :=
+  have hΦi : Integrable (fun x ↦ ‖Φ x‖) (functionalMeasure L) :=
     (Φ.continuous.integrable_of_hasCompactSupport Φ.hasCompactSupport).norm
-  obtain ⟨M, hM⟩ := Φ.hasCompactSupport.exists_bound_of_continuous Φ.continuous
-  -- the estimate up to an error
-  have key (ε : ℝ) (hε : 0 < ε) : |L Φ| ≤ 2 * ∫ x, ‖Φ x‖ ∂ν + ε * (4 * ν.real univ) := by
-    let U : ℕ → Set E := fun k ↦ {x | |‖Φ x‖ / ε - k| < 1}
-    have hU (k : ℕ) : IsOpen (U k) :=
-      isOpen_lt (by have := Φ.continuous; fun_prop) continuous_const
-    have hcov : tsupport Φ ⊆ ⋃ k, U k := fun x _ ↦ by
-      refine mem_iUnion.2 ⟨⌊‖Φ x‖ / ε⌋₊, ?_⟩
-      have h1 := Nat.floor_le (by positivity : 0 ≤ ‖Φ x‖ / ε)
-      have h2 := Nat.lt_floor_add_one (‖Φ x‖ / ε)
-      change |‖Φ x‖ / ε - (⌊‖Φ x‖ / ε⌋₊ : ℝ)| < 1
-      rw [abs_lt]
-      constructor <;> linarith
-    obtain ⟨t, ζ, hζ, hζU, h0, h1, hsum⟩ := exists_finset_partition Φ.hasCompactSupport hU hcov
-    have hmul (x : E) : ∑ k ∈ t, (U k).indicator (fun _ ↦ (1 : ℝ)) x ≤ 2 := by
-      classical
-      have hsub : t.filter (fun k ↦ x ∈ U k) ⊆ {⌊‖Φ x‖ / ε⌋₊, ⌊‖Φ x‖ / ε⌋₊ + 1} := by
-        intro k hk
-        have hk' : |‖Φ x‖ / ε - k| < 1 := (Finset.mem_filter.1 hk).2
-        rw [abs_lt] at hk'
-        have h1 := Nat.floor_le (by positivity : 0 ≤ ‖Φ x‖ / ε)
-        have h2 := Nat.lt_floor_add_one (‖Φ x‖ / ε)
-        have h3 : (k : ℝ) < (⌊‖Φ x‖ / ε⌋₊ + 2 : ℕ) := by push_cast; linarith
-        have h4 : (⌊‖Φ x‖ / ε⌋₊ : ℝ) < (k + 1 : ℕ) := by push_cast; linarith
-        have h5 := Nat.cast_lt.1 h3
-        have h6 := Nat.cast_lt.1 h4
-        simp only [Finset.mem_insert, Finset.mem_singleton]
-        omega
-      simp only [indicator_apply, Finset.sum_ite, Finset.sum_const_zero, add_zero,
-        Finset.sum_const, nsmul_eq_mul, mul_one]
-      exact_mod_cast (Finset.card_le_card hsub).trans Finset.card_le_two
-    have hterm (k) (hk : k ∈ t) : |L (smoothMulTest (ζ k) (hζ k) Φ)| ≤
-        ∫ x, (U k).indicator (fun x ↦ ‖Φ x‖ + 2 * ε) x ∂ν := by
-      have hle : ∀ x, ‖smoothMulTest (ζ k) (hζ k) Φ x‖ ≤ (k + 1) * ε := fun x ↦ by
-        rw [smoothMulTest_apply, norm_smul, Real.norm_of_nonneg (h0 k x)]
-        by_cases hx : x ∈ tsupport (ζ k)
-        · have hx' : |‖Φ x‖ / ε - k| < 1 := hζU k hk hx
-          rw [abs_lt] at hx'
-          have : ‖Φ x‖ ≤ (k + 1) * ε := by
-            rw [← div_le_iff₀ hε]; linarith
-          exact (mul_le_of_le_one_left (norm_nonneg _) (h1 k x)).trans this
-        · rw [image_eq_zero_of_notMem_tsupport hx, zero_mul]
-          positivity
-      have h2 := ofReal_abs_apply_le_mul_functionalMeasure (L := L) (hU k)
-        ((tsupport_smoothMulTest_subset _ _ _).trans (hζU k hk)) (by positivity) hle
-      have h3 : |L (smoothMulTest (ζ k) (hζ k) Φ)| ≤ (k + 1) * ε * ν.real (U k) := by
-        have := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-          (measure_ne_top ν _)) h2
-        rwa [ENNReal.toReal_ofReal (abs_nonneg _), ENNReal.toReal_mul,
-          ENNReal.toReal_ofReal (by positivity)] at this
-      refine h3.trans ?_
-      rw [integral_indicator (hU k).measurableSet, mul_comm, ← smul_eq_mul, ← setIntegral_const]
-      refine setIntegral_mono_on (integrableOn_const (measure_ne_top ν _))
-        (hΦi.add (integrable_const _)).integrableOn (hU k).measurableSet fun x hx ↦ ?_
-      have hx' : |‖Φ x‖ / ε - k| < 1 := hx
-      rw [abs_lt] at hx'
-      have : (k - 1 : ℝ) * ε ≤ ‖Φ x‖ := by
-        rw [← le_div_iff₀ hε]; linarith
-      linarith
-    have hint (k) : Integrable ((U k).indicator fun x ↦ ‖Φ x‖ + 2 * ε) ν :=
-      (hΦi.add (integrable_const _)).indicator (hU k).measurableSet
-    calc |L Φ| ≤ ∑ k ∈ t, |L (smoothMulTest (ζ k) (hζ k) Φ)| := by
-          rw [apply_eq_sum_smoothMulTest L Φ t hζ hsum]
-          exact Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ k ∈ t, ∫ x, (U k).indicator (fun x ↦ ‖Φ x‖ + 2 * ε) x ∂ν := Finset.sum_le_sum hterm
-      _ = ∫ x, ∑ k ∈ t, (U k).indicator (fun x ↦ ‖Φ x‖ + 2 * ε) x ∂ν :=
-          (integral_finsetSum _ fun k _ ↦ hint k).symm
-      _ ≤ ∫ x, 2 * (‖Φ x‖ + 2 * ε) ∂ν := by
-          refine integral_mono (integrable_finsetSum _ fun k _ ↦ hint k)
-            ((hΦi.add (integrable_const _)).const_mul 2) fun x ↦ ?_
-          have e : ∑ k ∈ t, (U k).indicator (fun x ↦ ‖Φ x‖ + 2 * ε) x =
-              (∑ k ∈ t, (U k).indicator (fun _ ↦ (1 : ℝ)) x) * (‖Φ x‖ + 2 * ε) := by
-            rw [Finset.sum_mul]
-            refine Finset.sum_congr rfl fun k _ ↦ ?_
-            by_cases hx : x ∈ U k <;> simp [hx]
-          dsimp only
-          rw [e]
-          exact mul_le_mul_of_nonneg_right (hmul x) (by positivity)
-      _ = _ := by
-          rw [integral_const_mul, integral_add hΦi (integrable_const _), integral_const,
-            smul_eq_mul]
-          ring
-  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
-  have hN : 0 ≤ ν.real univ := measureReal_nonneg
-  refine (key (δ / (4 * ν.real univ + 1)) (by positivity)).trans ?_
-  gcongr
-  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  nlinarith
+  have key (ε : ℝ) (hε : 0 < ε) : |L Φ| ≤ 2 * (∫ x, ‖Φ x‖ ∂functionalMeasure L +
+      (functionalMeasure L).real univ * (2 * ε)) := by
+    have h := ofReal_abs_apply_le_two_mul_lintegral_add (L := L) Φ hε
+    rw [← ofReal_integral_eq_lintegral_ofReal (f := fun x ↦ ‖Φ x‖ + 2 * ε)
+      (hΦi.add (integrable_const _))
+      (.of_forall fun x ↦ by positivity), ← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul zero_le_two,
+      ENNReal.ofReal_le_ofReal_iff (by positivity), integral_add hΦi (integrable_const _),
+      integral_const, smul_eq_mul] at h
+    exact h
+  refine ge_of_tendsto ?_ (eventually_mem_nhdsWithin.mono key : ∀ᶠ ε in 𝓝[>] (0 : ℝ), _)
+  refine (Continuous.tendsto' (by fun_prop) 0 _ ?_).mono_left nhdsWithin_le_nhds
+  simp
 
 end PDEResLib

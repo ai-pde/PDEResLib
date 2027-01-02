@@ -55,24 +55,21 @@ theorem eqOn_ball_of_le_of_eq {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : 
   have hu_int : IntegrableOn u (ball c r) :=
     (hcont.integrableOn_compact (isCompact_closedBall c r)).mono_set ball_subset_closedBall
   have hmv := subharmonic_le_ball_average hO (ball_subset_closedBall.trans hB) hu hsub hcont hr
-  have hle' : ∀ x ∈ ball c r, u x ≤ M := fun x hx ↦ hle x (hB (ball_subset_closedBall hx))
+  have hle' : ∀ x ∈ ball c r, 0 ≤ M - u x := fun x hx ↦
+    sub_nonneg.2 (hle x (hB (ball_subset_closedBall hx)))
+  have hint := (integrableOn_const (C := M) (measure_ball_lt_top (μ := volume) (x := c)
+    (r := r)).ne).sub hu_int
   have hzero : ∫ x in ball c r, (M - u x) = 0 := by
-    have hge : 0 ≤ ∫ x in ball c r, (M - u x) :=
-      setIntegral_nonneg isOpen_ball.measurableSet fun x hx ↦ sub_nonneg.mpr (hle' x hx)
+    have hge := setIntegral_nonneg (μ := volume) measurableSet_ball hle'
     have h1 := measure_smul_setAverage (μ := volume) u (s := ball c r) measure_ball_lt_top.ne
     rw [integral_sub (integrableOn_const (C := M) measure_ball_lt_top.ne) hu_int, setIntegral_const,
       ← h1, smul_eq_mul, smul_eq_mul] at hge ⊢
-    rw [hc] at hmv
     nlinarith [measureReal_nonneg (μ := (volume : Measure E)) (s := ball c r)]
-  have hae : (fun x ↦ M - u x) =ᵐ[volume.restrict (ball c r)] fun _ ↦ (0 : ℝ) :=
-    (setIntegral_eq_zero_iff_of_nonneg_ae ((ae_restrict_iff' isOpen_ball.measurableSet).mpr
-      (ae_of_all _ fun x hx ↦ sub_nonneg.mpr (hle' x hx)))
-      ((integrableOn_const (C := M) measure_ball_lt_top.ne).sub hu_int)).mp hzero
-  have heq : EqOn (fun x ↦ M - u x) (fun _ ↦ (0 : ℝ)) (ball c r) :=
-    Measure.eqOn_of_ae_eq hae (continuousOn_const.sub (hcont.mono ball_subset_closedBall))
-      continuousOn_const (by rw [isOpen_ball.interior_eq]; exact subset_closure)
-  intro x hx
-  linarith [heq hx]
+  have heq : EqOn (fun x ↦ M - u x) 0 (ball c r) := Measure.eqOn_open_of_ae_eq
+    ((setIntegral_eq_zero_iff_of_nonneg_ae (ae_restrict_of_forall_mem measurableSet_ball hle')
+      hint).1 hzero) isOpen_ball
+    (continuousOn_const.sub (hcont.mono ball_subset_closedBall)) continuousOn_const
+  exact fun x hx ↦ (sub_eq_zero.1 (heq hx)).symm
 
 /-- The set where a subharmonic `u ≤ M` attains `M` is open. -/
 private theorem isOpen_setOf_eq {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
@@ -105,11 +102,8 @@ omit [MeasurableSpace E] [BorelSpace E] in
 /-- `Δ(f²)(x) = 2 ‖∇f(x)‖² + 2 f(x) Δf(x)` for `f` `C²` at `x`. -/
 theorem laplacian_sq {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) :
     Δ (fun y ↦ f y ^ 2) x = 2 * ‖gradient f x‖ ^ 2 + 2 * f x * Δ f x := by
-  rw [PDEResLib.Laplace.laplacian_comp (φ := fun s : ℝ ↦ s ^ 2) (contDiff_id.pow 2).contDiffAt hf]
-  have h1 : deriv (fun s : ℝ ↦ s ^ 2) = fun s ↦ 2 * s := by
-    funext s
-    simp
-  rw [h1]
+  rw [PDEResLib.Laplace.laplacian_comp (φ := fun s : ℝ ↦ s ^ 2) (contDiff_id.pow 2).contDiffAt hf,
+    show deriv (fun s : ℝ ↦ s ^ 2) = fun s ↦ 2 * s by ext; simp]
   simp
 
 omit [MeasurableSpace E] [BorelSpace E] in
@@ -124,8 +118,7 @@ theorem laplacian_norm_sq_gradient {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 
   have hv : (fun y ↦ ‖gradient u y‖ ^ 2) = ∑ i, fun y ↦ (fderiv ℝ u y (e i)) ^ 2 := by
     funext y
     rw [← e.sum_sq_inner_right (gradient u y), Finset.sum_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [real_inner_comm, inner_gradient_left]
+    simp
   have hD2 : ContDiffAt ℝ 2 (fderiv ℝ u) x := hu.fderiv_right (m := 2) (by norm_num)
   have hdi : ∀ i, ContDiffAt ℝ 2 (fun y ↦ fderiv ℝ u y (e i)) x := fun i ↦
     hD2.clm_apply contDiffAt_const
@@ -172,8 +165,6 @@ theorem integral_ball_eq_smul_unitBall (c : E) {r : ℝ} (hr : 0 < r) (f : E →
   have ht : ∫ x in ball c r, f x = ∫ z in ball (0 : E) r, f (c + z) := by
     rw [← (measurePreserving_add_left volume c).setIntegral_preimage_emb
       (measurableEmbedding_addLeft c) f (ball c r)]
-    congr 1
-    ext z
     simp
   rw [ht, Measure.setIntegral_comp_smul_of_pos volume (fun z ↦ f (c + z)) (ball (0 : E) 1) hr,
     smul_unitBall hr.ne', Real.norm_of_nonneg hr.le, smul_eq_mul, ← mul_assoc,
@@ -188,12 +179,9 @@ theorem hasDerivAt_normalized_sphericalMean [Nontrivial E] {O : Set E} (hO : IsO
     HasDerivAt (fun ρ : ℝ ↦ ⨍ z in sphere (0 : E) 1, u (c + ρ • z) ∂μHE[finrank ℝ E - 1])
       ((r / finrank ℝ E) * ⨍ z in ball (0 : E) 1, Δ u (c + r • z)) r := by
   obtain ⟨R, hrR, hBR⟩ := exists_closedBall_subset hO hr.le hB
-  have hn : (finrank ℝ E : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
   have hS : (finrank ℝ E : ℝ) * (volume : Measure E).real (ball 0 1) =
       (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) := by
     simpa using finrank_mul_measureReal_ball (0 : E) one_pos
-  have hvol : (volume : Measure E).real (ball 0 1) ≠ 0 :=
-    (ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne).ne'
   have hpow : r ^ finrank ℝ E = r * r ^ (finrank ℝ E - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel finrank_pos]
   have h := (hasDerivAt_sphericalMean_laplacian hO hBR hu hr hrR).const_mul
@@ -201,7 +189,6 @@ theorem hasDerivAt_normalized_sphericalMean [Nontrivial E] {O : Set E} (hO : IsO
   simp only [setAverage_eq, smul_eq_mul]
   refine h.congr_deriv ?_
   rw [integral_ball_eq_smul_unitBall c hr, ← hS, hpow]
-  have hr' : r ^ (finrank ℝ E - 1) ≠ 0 := pow_ne_zero _ hr.ne'
   field_simp
 
 /-! ### Strict sub-mean-value inequality for strictly subharmonic functions -/

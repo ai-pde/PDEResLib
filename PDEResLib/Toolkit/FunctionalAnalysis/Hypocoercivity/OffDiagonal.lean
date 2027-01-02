@@ -83,8 +83,7 @@ theorem offDiagonal_eq_of_parity
 theorem isClosed_offDiagonal_of_parity (hT : T.IsClosed)
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) :
     ((T.starProjectionComp Uᗮ).compStarProjection U).IsClosed := by
-  rw [offDiagonal_eq_of_parity hpar]
-  exact isClosed_compStarProjection hT
+  simpa [offDiagonal_eq_of_parity hpar] using isClosed_compStarProjection hT
 
 /-- `(1 - P) T P` is closed when `T` is closed and `P T P` is the restriction of a bounded
 operator `N`. -/
@@ -96,30 +95,22 @@ theorem isClosed_offDiagonal (hT : T.IsClosed) (N : H →L[𝕜] H)
   have hc : Continuous fun p : H × H ↦ (p.1, p.2 + N p.1) :=
     continuous_fst.prodMk (continuous_snd.add (N.continuous.comp continuous_fst))
   have hgraph : (B.graph : Set (H × H)) =
-      (fun p : H × H ↦ (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) ∩
-        {p | U.starProjection p.2 = 0} := by
+      (fun p : H × H ↦ (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) := by
     ext ⟨f, h⟩
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, SetLike.mem_coe,
-      mem_graph_iff]
+    simp only [Set.mem_preimage, SetLike.mem_coe, mem_graph_iff]
     constructor
     · rintro ⟨y, rfl, rfl⟩
-      refine ⟨⟨⟨y, y.property⟩, rfl, ?_⟩,
-      starProjection_starProjectionComp_orthogonal ⟨_, y.property⟩⟩
+      refine ⟨⟨y, y.property⟩, rfl, ?_⟩
       rw [hN ⟨y, y.property⟩]
       change _ = Uᗮ.starProjection (T.compStarProjection U ⟨y, y.property⟩) + _
       rw [Submodule.starProjection_orthogonal_val, sub_add_cancel]
-    · rintro ⟨⟨y, hy, hTy⟩, hPh⟩
+    · rintro ⟨y, hy, hTy⟩
       refine ⟨⟨y, y.property⟩, hy, ?_⟩
-      have hNy : N f ∈ U := by rw [← hy, hN y]; exact U.starProjection_apply_mem _
       change Uᗮ.starProjection (T.compStarProjection U y) = h
-      rw [Submodule.starProjection_orthogonal_val, hTy, _root_.map_add, hPh, zero_add,
-        Submodule.starProjection_eq_self_iff.2 hNy, add_sub_cancel_right]
+      rw [Submodule.starProjection_orthogonal_val, ← hN y, hy, hTy, add_sub_cancel_right]
   change _root_.IsClosed (B.graph : Set (H × H))
   rw [hgraph]
-  exact ((isClosed_compStarProjection (U := U) hT).preimage hc).inter
-    (isClosed_eq (U.starProjection.continuous.comp continuous_snd) continuous_const)
-
-/-! ### The compensator of `(1 - P) T P` -/
+  exact (isClosed_compStarProjection (U := U) hT).preimage hc
 
 variable [CompleteSpace H]
 
@@ -181,8 +172,7 @@ private theorem offDiagonal_apply_of_mem (u : T.domain) (hu : (u : H) ∈ U) :
       T u - U.starProjection (T u) := by
   have h : ∀ x : ((T.starProjectionComp Uᗮ).compStarProjection U).domain, (x : H) = u →
       T ⟨U.starProjection x, x.property⟩ = T u := fun x hx ↦ congrArg T (Subtype.ext (by
-    change U.starProjection (x : H) = u
-    rw [hx]; exact Submodule.starProjection_eq_self_iff.2 hu))
+    simpa [hx] using Submodule.starProjection_eq_self_iff.2 hu))
   rw [compStarProjection_apply, starProjectionComp_apply, Submodule.starProjection_orthogonal_val,
     h _ rfl]
 
@@ -229,7 +219,6 @@ theorem norm_sq_le_mul_re_inner_macroscopicCompensator {β : ℝ}
   have h1 := congrArg RCLike.re (inner_compensator_add_inner_eq f y)
   have h2 := norm_sq_compensator_add_norm_sq_eq hB f
   rw [AddMonoidHom.map_add RCLike.re, inner_self_eq_norm_sq] at h1
-  have hre : RCLike.re ⟪z, f⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := inner_re_symm _ _
   -- `‖z‖ ≤ β ‖w‖`, since `z = (1 - P) T w` and `w ∈ U`
   have hz : ‖z‖ ≤ β * ‖w‖ := by
     have hw := hβ ⟨w, macroscopicCompensator_mem_domain hB f⟩ (macroscopicCompensator_mem hB f)
@@ -241,33 +230,18 @@ theorem norm_sq_le_mul_re_inner_macroscopicCompensator {β : ℝ}
     rwa [e] at hw
   have hz2 : ‖z‖ ^ 2 ≤ β ^ 2 * ‖w‖ ^ 2 := by
     rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hz 2
-  have hcs : RCLike.re ⟪f, z⟫_𝕜 ≤ ‖f‖ * ‖z‖ :=
-    (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-  set s := ‖w‖ ^ 2 + ‖z‖ ^ 2
+  set s := ‖w‖ ^ 2 + ‖z‖ ^ 2 with hsdef
+  have hs0 : 0 ≤ s := by positivity
+  have hs2 : s ^ 2 ≤ ‖f‖ ^ 2 * ‖z‖ ^ 2 := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ hs0 (h2 ▸ (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)) 2
   -- `(1 + β²) s ≤ β² ‖f‖²`
   have hs : (1 + β ^ 2) * s ≤ β ^ 2 * ‖f‖ ^ 2 := by
-    have hzs : (1 + β ^ 2) * ‖z‖ ^ 2 ≤ β ^ 2 * s := by nlinarith
-    have hs0 : 0 ≤ s := by positivity
-    have hsf : s ≤ ‖f‖ * ‖z‖ := h2 ▸ hcs
     rcases hs0.eq_or_lt with h0 | h0
     · rw [← h0, mul_zero]; positivity
-    · have h3 : (1 + β ^ 2) * s * s ≤ (1 + β ^ 2) * s * (‖f‖ * ‖z‖) :=
-        mul_le_mul_of_nonneg_left hsf (by positivity)
-      have h4 : (1 + β ^ 2) * (‖f‖ * ‖z‖) ^ 2 ≤ ‖f‖ ^ 2 * (β ^ 2 * s) := by
-        rw [mul_pow, mul_left_comm]
-        exact mul_le_mul_of_nonneg_left hzs (sq_nonneg _)
-      have h5 : ((1 + β ^ 2) * s) ^ 2 ≤ ((1 + β ^ 2) * s) * (β ^ 2 * ‖f‖ ^ 2) := by
-        have h6 : ((1 + β ^ 2) * s) ^ 2 ≤ (1 + β ^ 2) ^ 2 * (‖f‖ * ‖z‖) ^ 2 := by
-          rw [mul_pow]
-          exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs0 hsf 2) (sq_nonneg _)
-        nlinarith
-      exact le_of_mul_le_mul_left (by nlinarith) (by positivity : 0 < (1 + β ^ 2) * s)
-  have hwy : RCLike.re ⟪w, (y : H)⟫_𝕜 = ‖f‖ ^ 2 - s := by
-    have : RCLike.re ⟪z, S y⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := hre
-    simp only [s]
-    linarith
-  rw [hwy]
-  nlinarith
+    nlinarith
+  have : RCLike.re ⟪z, S y⟫_𝕜 = RCLike.re ⟪f, z⟫_𝕜 := inner_re_symm _ _
+  linear_combination hs + (1 + β ^ 2) * (this - h2 - h1)
 
 omit hB in
 /-- Under the parity condition `P T P = 0`, `A` is the [DMS15] compensator of `T P`. -/
@@ -280,21 +254,18 @@ omit [CompleteSpace H] hB in
 /-- `‖x‖² = ‖P x‖² + ‖(1 - P) x‖²`. -/
 private theorem norm_sq_eq_add (x : H) :
     ‖x‖ ^ 2 = ‖U.starProjection x‖ ^ 2 + ‖x - U.starProjection x‖ ^ 2 := by
-  have h := Submodule.norm_sq_eq_add_norm_sq_starProjection x U
-  rwa [Submodule.starProjection_orthogonal_val] at h
+  simpa using Submodule.norm_sq_eq_add_norm_sq_starProjection x U
 
 omit [CompleteSpace H] hB in
 /-- `⟪v, x⟫ = ⟪(1 - P) v, (1 - P) x⟫ + ⟪P v, P x⟫`. -/
 private theorem inner_eq_inner_sub_add_inner_starProjection (v x : H) :
     ⟪v, x⟫_𝕜 = ⟪v - U.starProjection v, x - U.starProjection x⟫_𝕜 +
       ⟪U.starProjection v, U.starProjection x⟫_𝕜 := by
-  have h1 : ⟪U.starProjection v, x⟫_𝕜 = ⟪v, U.starProjection x⟫_𝕜 :=
-    U.inner_starProjection_left_eq_right v x
   have h2 : ⟪U.starProjection v, U.starProjection x⟫_𝕜 = ⟪v, U.starProjection x⟫_𝕜 := by
     rw [U.inner_starProjection_left_eq_right,
       Submodule.starProjection_eq_self_iff.2 (U.starProjection_apply_mem x)]
-  rw [inner_sub_left, inner_sub_right, inner_sub_right, h1, h2]
-  ring
+  simp [inner_sub_left, inner_sub_right, inner_sub_right, U.inner_starProjection_left_eq_right v x,
+    h2]
 
 /-- **The [DMS15] compensator is a hypocoercive compensator**, without parity: for a closed
 off-diagonal transport `(1 - P) T P`, `‖P T u‖ ≤ ν ‖u‖` on `U ∩ D(T)`, any `K = P K P` and the
@@ -312,26 +283,18 @@ theorem isHypocoerciveCompensator_macroscopicCompensator {K : H →L[𝕜] H}
   mem := macroscopicCompensator_mem hB
   mem_domain := macroscopicCompensator_mem_domain hB
   abs_re_inner_add_le f := by
-    set p := ‖U.starProjection f‖
-    set q := ‖f - U.starProjection f‖
-    have hA : ‖T.macroscopicCompensator U f‖ ≤ 1 / 2 * q := norm_macroscopicCompensator_le hB f
-    have h1 : |RCLike.re ⟪T.macroscopicCompensator U f, f⟫_𝕜| ≤ 1 / 2 * q * p := by
+    have h1 : |RCLike.re ⟪T.macroscopicCompensator U f, f⟫_𝕜| ≤
+        1 / 2 * ‖f - U.starProjection f‖ * ‖U.starProjection f‖ := by
       rw [← U.inner_starProjection_eq_of_mem_left (macroscopicCompensator_mem hB f)]
       exact (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans
-        (mul_le_mul_of_nonneg_right hA (norm_nonneg _)))
-    have h2 : |RCLike.re ⟪K f, f⟫_𝕜| ≤ ‖K‖ * p ^ 2 := by
-      rw [← U.inner_starProjection_eq_of_mem_left (hKU f), ← hKP f]
-      refine (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
-      calc ‖K (U.starProjection f)‖ * p ≤ ‖K‖ * p * p :=
-            mul_le_mul_of_nonneg_right (K.le_opNorm _) (norm_nonneg _)
-        _ = ‖K‖ * p ^ 2 := by ring
-    have hf := norm_sq_eq_add (U := U) f
-    have hpq : q * p ≤ 1 / 2 * (p ^ 2 + q ^ 2) := by nlinarith [sq_nonneg (p - q)]
-    have hp : ‖K‖ * p ^ 2 ≤ ‖K‖ * ‖f‖ ^ 2 := by
-      rw [hf]; exact mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg q]) (norm_nonneg _)
+        (mul_le_mul_of_nonneg_right (norm_macroscopicCompensator_le hB f) (norm_nonneg _)))
+    have h2 : |RCLike.re ⟪K f, f⟫_𝕜| ≤ ‖K‖ * ‖f‖ * ‖f‖ :=
+      (RCLike.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (K.le_opNorm _) (norm_nonneg _)))
+    have h3 := norm_sq_eq_add (U := U) f
+    have h4 := sq_nonneg (‖U.starProjection f‖ - ‖f - U.starProjection f‖)
     refine (abs_add_le _ _).trans ?_
-    rw [hf] at hp ⊢
-    nlinarith
+    linear_combination h1 + h2 + h4 / 4 - h3 / 4
   re_inner_apply_le f := by
     rw [Submodule.orthogonalSeminorm_apply]
     set v := T ⟨_, macroscopicCompensator_mem_domain hB f⟩
@@ -341,11 +304,9 @@ theorem isHypocoerciveCompensator_macroscopicCompensator {K : H →L[𝕜] H}
       (hν _ (macroscopicCompensator_mem hB f)).trans (mul_le_mul_of_nonneg_left
         (norm_macroscopicCompensator_le hB f) hν0)
     rw [inner_eq_inner_sub_add_inner_starProjection (U := U), AddMonoidHom.map_add]
-    have hre : ∀ w z : H, RCLike.re ⟪w, z⟫_𝕜 ≤ ‖w‖ * ‖z‖ := fun w z ↦
-      (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-    have f1 := (hre (v - U.starProjection v) (f - U.starProjection f)).trans
+    have f1 := (re_inner_le_norm (𝕜 := 𝕜) (v - U.starProjection v) (f - U.starProjection f)).trans
       (mul_le_mul_of_nonneg_right hv1 (norm_nonneg _))
-    have f2 := (hre (U.starProjection v) (U.starProjection f)).trans
+    have f2 := (re_inner_le_norm (𝕜 := 𝕜) (U.starProjection v) (U.starProjection f)).trans
       (mul_le_mul_of_nonneg_right hv2 (norm_nonneg _))
     nlinarith
   macro_apply_starProjection := hKP

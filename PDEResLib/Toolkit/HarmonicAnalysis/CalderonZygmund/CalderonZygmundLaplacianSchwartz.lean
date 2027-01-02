@@ -54,51 +54,31 @@ theorem sum_sq_nonneg (w : EuclideanSpace ℝ (Fin n)) : 0 ≤ ∑ k, w k ^ 2 :=
 
 /-- If `w ≠ 0`, then `∑ k, w k ^ 2` is positive. -/
 theorem sum_sq_pos {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) : 0 < ∑ k, w k ^ 2 := by
-  rcases lt_or_eq_of_le (sum_sq_nonneg w) with h | h
-  · exact h
-  · exfalso
-    apply hw
-    have h0 : ∀ k ∈ Finset.univ, (w k) ^ 2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).1 h.symm
-    ext k
-    simpa using pow_eq_zero_iff (n := 2) (by norm_num) |>.1 (h0 k (Finset.mem_univ k))
+  refine (sum_sq_nonneg w).lt_of_ne' fun h ↦ hw ?_
+  ext k
+  simpa using (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).1 h k (Finset.mem_univ k)
 
 /-- `|m_{ij}| ≤ 1` (also at the origin). -/
 theorem abs_symbol_le_one (i j : Fin n) (w : EuclideanSpace ℝ (Fin n)) : |symbol i j w| ≤ 1 := by
-  unfold symbol
-  by_cases hw : w = 0
-  · subst hw
-    simp
-  · have hS := sum_sq_pos hw
-    rw [abs_div, abs_of_pos hS, div_le_one hS, abs_mul]
-    have hi : w i ^ 2 ≤ ∑ k, w k ^ 2 :=
-      Finset.single_le_sum (f := fun k ↦ w k ^ 2) (fun k _ ↦ sq_nonneg _) (Finset.mem_univ i)
-    have hj : w j ^ 2 ≤ ∑ k, w k ^ 2 :=
-      Finset.single_le_sum (f := fun k ↦ w k ^ 2) (fun k _ ↦ sq_nonneg _) (Finset.mem_univ j)
-    have h2 := two_mul_le_add_sq |w i| |w j|
-    rw [sq_abs, sq_abs] at h2
-    nlinarith [abs_nonneg (w i), abs_nonneg (w j)]
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [symbol]
+  have hS := sum_sq_pos hw
+  have h (k : Fin n) : w k ^ 2 ≤ ∑ k, w k ^ 2 :=
+    Finset.single_le_sum (f := fun k ↦ w k ^ 2) (fun k _ ↦ sq_nonneg _) (Finset.mem_univ k)
+  rw [symbol, abs_div, abs_of_pos hS, div_le_one hS, abs_mul]
+  linarith [h i, h j, two_mul_le_add_sq |w i| |w j|, sq_abs (w i), sq_abs (w j)]
 
 /-- Homogeneity of degree `0`. -/
 theorem symbol_smul (i j : Fin n) {t : ℝ} (ht : t ≠ 0) (w : EuclideanSpace ℝ (Fin n)) :
     symbol i j (t • w) = symbol i j w := by
-  unfold symbol
-  have h1 : (t • w) i * (t • w) j = t ^ 2 * (w i * w j) := by
-    simp only [PiLp.smul_apply, smul_eq_mul]; ring
-  have h2 : ∑ k, (t • w) k ^ 2 = t ^ 2 * ∑ k, w k ^ 2 := by
-    simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
-  rw [h1, h2, mul_div_mul_left _ _ (pow_ne_zero 2 ht)]
+  simp only [symbol, PiLp.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum,
+    mul_mul_mul_comm t (w i), ← sq]
+  exact mul_div_mul_left _ _ (pow_ne_zero 2 ht)
 
 /-- The symbol is smooth away from the origin. -/
 theorem contDiffAt_symbol (i j : Fin n) {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) :
-    ContDiffAt ℝ ∞ (symbol i j) w := by
-  have hcoord : ∀ k : Fin n, ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ v k) :=
-    fun k ↦ (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) k).contDiff
-  have hnum : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ v i * v j) :=
-    (hcoord i).mul (hcoord j)
-  have hden : ContDiff ℝ ∞ (fun v : EuclideanSpace ℝ (Fin n) ↦ ∑ k, v k ^ 2) :=
-    ContDiff.sum fun k _ ↦ (hcoord k).pow _
-  exact hnum.contDiffAt.div hden.contDiffAt (sum_sq_pos hw).ne'
+    ContDiffAt ℝ ∞ (symbol i j) w :=
+  ContDiffAt.div (by fun_prop) (by fun_prop) (sum_sq_pos hw).ne'
 
 /-- The symbol is smooth away from the origin. -/
 theorem contDiffOn_symbol (i j : Fin n) :
@@ -116,21 +96,14 @@ theorem exists_isSymbolZero_symbol (i j : Fin n) (N : ℕ) :
 theorem symbol_mul_sum_eq (i j : Fin n) (w : EuclideanSpace ℝ (Fin n)) :
     ((symbol i j w : ℝ) : ℂ) * ∑ k, (2 * Real.pi * Complex.I * (w k : ℝ)) ^ 2 =
       (2 * Real.pi * Complex.I * (w i : ℝ)) * (2 * Real.pi * Complex.I * (w j : ℝ)) := by
-  by_cases hw : w = 0
-  · subst hw
-    simp [symbol]
-  · have hS : (∑ k, (w k) ^ 2 : ℝ) ≠ 0 := (sum_sq_pos hw).ne'
-    have h1 : ∑ k, (2 * Real.pi * Complex.I * (w k : ℝ)) ^ 2 =
-        (2 * Real.pi * Complex.I) ^ 2 * ((∑ k, (w k) ^ 2 : ℝ) : ℂ) := by
-      push_cast
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      ring
-    rw [h1]
-    unfold symbol
-    have hS' : ((∑ k, (w k) ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hS
-    rw [Complex.ofReal_div, Complex.ofReal_mul]
-    field_simp
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [symbol]
+  have hS : ((∑ k, w k ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (sum_sq_pos hw).ne'
+  simp_rw [mul_pow, ← Finset.mul_sum, ← Complex.ofReal_pow, ← Complex.ofReal_sum, symbol,
+    Complex.ofReal_div, Complex.ofReal_mul]
+  field_simp
+  push_cast
+  ring
 
 /-! ### The truncated symbols `Ψ_ε m_{ij}` and their kernels -/
 
@@ -170,9 +143,8 @@ theorem norm_truncSymbol_le {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n
   refine ⟨B, hB1, fun ε w ↦ ?_⟩
   unfold truncSymbol
   rw [Complex.norm_real, Real.norm_eq_abs, abs_mul]
-  calc |cutoff η ε w| * |symbol i j w| ≤ B * 1 :=
-        mul_le_mul (hB ε w) (abs_symbol_le_one i j w) (abs_nonneg _) (by linarith)
-    _ = B := mul_one B
+  exact (mul_le_mul (hB ε w) (abs_symbol_le_one i j w) (abs_nonneg _) (by linarith)).trans_eq
+    (mul_one B)
 
 /-- **Kernel bounds, uniform in `ε`**: `K_ε = 𝓕⁻(Ψ_ε m_{ij})` is differentiable with
 `|K_ε(x)| ≤ C|x|^{-n}` and `|∇K_ε(x)| ≤ C|x|^{-n-1}` for `x ≠ 0`, `C = C(n, η)`. -/
@@ -183,25 +155,9 @@ theorem kernelBounds {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) :
         ‖𝓕⁻ (truncSymbol η i j ε) x‖ ≤ C / ‖x‖ ^ n ∧
           ‖fderiv ℝ (𝓕⁻ (truncSymbol η i j ε)) x‖ ≤ C / ‖x‖ ^ (n + 1) := by
   obtain ⟨A, hA⟩ := exists_isSymbolZero_truncSymbol hη i j (n + 2)
-  obtain ⟨C₁, hC₁⟩ :=
-    SymbolZeroKernel.exists_norm_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
-  obtain ⟨C₂, hC₂⟩ :=
-    SymbolZeroKernel.exists_norm_fderiv_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
-  refine ⟨max C₁ C₂, fun ε hε ↦ ⟨?_, fun x hx ↦ ⟨?_, ?_⟩⟩⟩
-  · exact SymbolZeroKernel.differentiable_fourierInv_of_hasCompactSupport
-      (contDiff_truncSymbol hη i j hε).continuous (hasCompactSupport_truncSymbol hη i j hε)
-  · have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-    have h := hC₁ _ (contDiff_truncSymbol hη i j hε) (hasCompactSupport_truncSymbol hη i j hε)
-      ((hA ε hε).of_le (by rw [finrank_euclideanSpace_fin]; omega)) x hx
-    rw [finrank_euclideanSpace_fin] at h
-    rw [le_div_iff₀ (pow_pos hx0 n), mul_comm]
-    exact h.trans (le_max_left _ _)
-  · have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-    have h := hC₂ _ (contDiff_truncSymbol hη i j hε) (hasCompactSupport_truncSymbol hη i j hε)
-      ((hA ε hε).of_le (by rw [finrank_euclideanSpace_fin])) x hx
-    rw [finrank_euclideanSpace_fin] at h
-    rw [le_div_iff₀ (pow_pos hx0 (n + 1)), mul_comm]
-    exact h.trans (le_max_right _ _)
+  obtain ⟨C, hC⟩ := SymbolZeroKernel.exists_differentiable_and_norm_le_div hη A
+  exact ⟨C, fun ε hε ↦ hC _ (contDiff_truncSymbol hη i j hε)
+    (hasCompactSupport_truncSymbol hη i j hε) (hA ε hε)⟩
 
 /-! ### Hessian and Laplacian of Schwartz functions; multiplier identities -/
 
@@ -259,15 +215,9 @@ theorem truncSymbol_mul_fourier_lap (η : ℝ → ℝ) (i j : Fin n) (ε : ℝ)
     (fun w ↦ truncSymbol η i j ε w * 𝓕 (lap u : EuclideanSpace ℝ (Fin n) → ℂ) w) =
       fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (hess i j u : EuclideanSpace ℝ (Fin n) → ℂ) w := by
   funext w
-  rw [fourier_lap, fourier_hess]
-  have h := symbol_mul_sum_eq i j w
-  calc truncSymbol η i j ε w *
-        ((∑ k, (2 * Real.pi * Complex.I * (w k : ℝ)) ^ 2) * 𝓕 (u : EuclideanSpace ℝ (Fin n) → ℂ) w)
-      = ((cutoff η ε w : ℝ) : ℂ) * ((((symbol i j w : ℝ) : ℂ) *
-          ∑ k, (2 * Real.pi * Complex.I * (w k : ℝ)) ^ 2) *
-            𝓕 (u : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
-        unfold truncSymbol; push_cast; ring
-    _ = _ := by rw [h]
+  rw [fourier_lap, fourier_hess, ← symbol_mul_sum_eq i j w, truncSymbol]
+  push_cast
+  ring
 
 /-- For `g` Schwartz, `𝓕⁻(Ψ_ε 𝓕g)` is a Schwartz function (Mathlib's Fourier multiplier). -/
 theorem cutoff_multiplier_eq {η : ℝ → ℝ} (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε)
@@ -275,11 +225,9 @@ theorem cutoff_multiplier_eq {η : ℝ → ℝ} (hη : IsProfile η) {ε : ℝ} 
     𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w) =
       (fourierMultiplierCLM ℂ (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ)) g :
         EuclideanSpace ℝ (Fin n) → ℂ) := by
-  have hm : Function.HasTemperateGrowth
-      (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ)) := by
-    have := hasTemperateGrowth_cutoff_mul (V := EuclideanSpace ℝ (Fin n)) hη hε
-      (g := fun _ ↦ (1 : ℝ)) (fun _ _ ↦ contDiffAt_const)
-    simpa using this
+  have hm := hasTemperateGrowth_cutoff_mul (V := EuclideanSpace ℝ (Fin n)) hη hε
+    (g := fun _ ↦ 1) fun _ _ ↦ contDiffAt_const
+  simp only [mul_one] at hm
   exact (coe_fourierMultiplierCLM hm g).symm
 
 /-! ### The `L^p` estimate -/
@@ -291,45 +239,23 @@ theorem lp_estimate_pair (hn : 0 < n) {η : ℝ → ℝ} (hη : IsProfile η) (i
     ∃ C : ℝ, ∀ u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
       eLpNorm (hess i j u : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
         ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h ↦ ?_⟩⟩
-    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   obtain ⟨A, hA⟩ := kernelBounds hη i j
   obtain ⟨B, -, hB⟩ := norm_truncSymbol_le hη i j
   obtain ⟨C, hC⟩ := CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le n hp1 hp2 A B
   refine ⟨C, fun u ↦ ?_⟩
-  set g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ) := hess i j u with hg
-  have hbound : ∀ ε : ℝ, 0 < ε →
-      eLpNorm (g : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
-        ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
-        eLpNorm (𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w) -
-          (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume := by
-    intro ε hε
-    obtain ⟨hdiff, hker⟩ := hA ε hε
-    have hT := hC (truncSymbol η i j ε) (integrable_truncSymbol hη i j hε) (hB ε) hdiff hker (lap u)
-    rw [truncSymbol_mul_fourier_lap η i j ε u] at hT
-    set F := 𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w)
-      with hF
-    have hFmeas : AEStronglyMeasurable F volume := by
-      rw [hF, cutoff_multiplier_eq hη hε g]
-      exact (SchwartzMap.continuous _).aestronglyMeasurable
-    have hgmeas : AEStronglyMeasurable (g : EuclideanSpace ℝ (Fin n) → ℂ) volume :=
-      (SchwartzMap.continuous _).aestronglyMeasurable
-    calc eLpNorm (g : EuclideanSpace ℝ (Fin n) → ℂ) p volume
-        = eLpNorm (F - (F - (g : EuclideanSpace ℝ (Fin n) → ℂ))) p volume := by
-          congr 1; funext x; simp
-      _ ≤ eLpNorm F p volume + eLpNorm (F - (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume :=
-          eLpNorm_sub_le hp1.le
-      _ ≤ _ := add_le_add hT le_rfl
-  have hlim : Tendsto (fun ε : ℝ ↦
-      ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
-        eLpNorm (𝓕⁻ (fun w ↦ ((cutoff η ε w : ℝ) : ℂ) * 𝓕 (g : EuclideanSpace ℝ (Fin n) → ℂ) w) -
-          (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume) (𝓝[>] 0)
-      (𝓝 (ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume + 0)) :=
-    tendsto_const_nhds.add
-      (FourierCutoffApproxIdentity.tendsto_eLpNorm_fourierInv_cutoff_sub hη hp1 hp2 g)
-  rw [add_zero] at hlim
-  exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε hε ↦ hbound ε hε)
+  obtain ⟨ε, -, hε, hε0⟩ := exists_seq_strictAnti_tendsto' (zero_lt_one' ℝ)
+  have hε' : Tendsto ε atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨hε0, .of_forall fun k ↦ (hε k).1⟩
+  refine PDEResLib.eLpNorm_le_of_tendsto_eLpNorm_sub .rfl (zero_lt_one.trans hp1).ne'
+    (fun k ↦ ?_) (SchwartzMap.continuous _).aestronglyMeasurable
+    ((FourierCutoffApproxIdentity.tendsto_eLpNorm_fourierInv_cutoff_sub hη hp1 hp2
+      (hess i j u)).comp hε') tendsto_const_nhds fun k ↦ ?_
+  · rw [cutoff_multiplier_eq hη (hε k).1]
+    exact (SchwartzMap.continuous _).aestronglyMeasurable
+  · obtain ⟨hdiff, hker⟩ := hA (ε k) (hε k).1
+    rw [← truncSymbol_mul_fourier_lap]
+    exact hC _ (integrable_truncSymbol hη i j (hε k).1) (hB _) hdiff hker (lap u)
 
 /-- A profile for the annular cutoffs: `η(t) = H(2t − 1)` with `H` the smooth transition. -/
 theorem exists_isProfile : ∃ η : ℝ → ℝ, IsProfile η := by
@@ -345,21 +271,13 @@ theorem lp_estimate (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : p ≠ ⊤
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (i j : Fin n) (u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)),
       eLpNorm (hess i j u : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
         ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-  classical
   obtain ⟨η, hη⟩ := exists_isProfile
-  have hall : ∀ ij : Fin n × Fin n, ∃ C : ℝ, ∀ u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
-      eLpNorm (hess ij.1 ij.2 u : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
-        ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume :=
-    fun ij ↦ lp_estimate_pair hn hη ij.1 ij.2 hp1 hp2
-  choose Cf hCf using hall
-  refine ⟨∑ ij : Fin n × Fin n, |Cf ij|, Finset.sum_nonneg fun _ _ ↦ abs_nonneg _, fun i j u ↦ ?_⟩
-  have hle : Cf (i, j) ≤ ∑ ij : Fin n × Fin n, |Cf ij| :=
-    (le_abs_self _).trans (Finset.single_le_sum (f := fun ij : Fin n × Fin n ↦ |Cf ij|)
-      (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ (i, j)))
-  calc eLpNorm (hess i j u : EuclideanSpace ℝ (Fin n) → ℂ) p volume
-      ≤ ENNReal.ofReal (Cf (i, j)) * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume :=
-        hCf (i, j) u
-    _ ≤ _ := by gcongr
+  choose Cf hCf using fun ij : Fin n × Fin n ↦ lp_estimate_pair hn hη ij.1 ij.2 hp1 hp2
+  refine ⟨∑ ij, |Cf ij|, Finset.sum_nonneg fun _ _ ↦ abs_nonneg _, fun i j u ↦
+    (hCf (i, j) u).trans ?_⟩
+  gcongr
+  exact (le_abs_self _).trans (Finset.single_le_sum (f := fun ij ↦ |Cf ij|)
+    (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ (i, j)))
 
 end CZLaplacianSchwartz
 

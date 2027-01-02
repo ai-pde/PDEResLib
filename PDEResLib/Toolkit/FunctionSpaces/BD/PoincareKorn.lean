@@ -49,6 +49,13 @@ theorem measurable_segmentLIntegral (hH : Measurable H) :
     hH.comp (by fun_prop)
   exact h.lintegral_prod_right'
 
+/-- The segment integral of `H` is measurable in the end points. -/
+@[fun_prop]
+private theorem _root_.Measurable.segmentLIntegral {X : Type*} [MeasurableSpace X] {f g : X → E}
+    (hH : Measurable H) (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun x ↦ segmentLIntegral H (f x) (g x) :=
+  (measurable_segmentLIntegral hH).comp (hf.prodMk hg)
+
 variable {μ : Measure E} [μ.IsAddHaarMeasure]
 
 omit [μ.IsAddHaarMeasure] in
@@ -56,10 +63,8 @@ omit [μ.IsAddHaarMeasure] in
 theorem lintegral_segmentLIntegral_add [SigmaFinite μ] [μ.IsAddLeftInvariant]
     (hH : Measurable H) (a a' : E) :
     ∫⁻ z, segmentLIntegral H (z + a) (z + a') ∂μ = ∫⁻ z, H z ∂μ := by
-  have h : Measurable (Function.uncurry fun (z : E) (t : ℝ) ↦
-      H (z + a' + t • (z + a - (z + a')))) := hH.comp (by fun_prop)
   simp only [segmentLIntegral]
-  rw [lintegral_lintegral_swap h.aemeasurable]
+  rw [lintegral_lintegral_swap (by fun_prop)]
   have h1 : ∀ t : ℝ, ∫⁻ z, H (z + a' + t • (z + a - (z + a'))) ∂μ = ∫⁻ z, H z ∂μ := fun t ↦ by
     rw [← lintegral_add_right_eq_self H (a' + t • (a - a'))]
     refine lintegral_congr fun z ↦ congrArg H ?_
@@ -85,42 +90,23 @@ theorem lintegral_lintegral_segmentLIntegral_le (hH : Measurable H) (S : Set E)
     ∫⁻ y in S, ∫⁻ x in S, segmentLIntegral H x y ∂μ ∂μ ≤
       2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ := by
   have : IsFiniteMeasure (μ.restrict S) := ⟨by simpa using hS.lt_top⟩
-  have h3 : Measurable fun z : (E × E) × ℝ ↦ H (z.1.1 + z.2 • (z.1.2 - z.1.1)) :=
-    hH.comp (by fun_prop)
   have hin : ∀ y, ∫⁻ x in S, segmentLIntegral H x y ∂μ =
-      ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ x in S, H (y + t • (x - y)) ∂μ := fun y ↦ by
-    have h : Measurable (Function.uncurry fun (x : E) (t : ℝ) ↦ H (y + t • (x - y))) :=
-      hH.comp (by fun_prop)
-    exact lintegral_lintegral_swap h.aemeasurable
+      ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ x in S, H (y + t • (x - y)) ∂μ := fun y ↦
+    lintegral_lintegral_swap (by fun_prop)
+  have hc : ∀ G : E → E → ℝ≥0∞, (∀ y, ∫⁻ x, G y x ∂μ ≤ 2 ^ finrank ℝ E * ∫⁻ z, H z ∂μ) →
+      ∫⁻ y in S, ∫⁻ x in S, G y x ∂μ ∂μ ≤ 2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ := fun G hG ↦ by
+    refine (lintegral_mono fun y ↦ (setLIntegral_le_lintegral _ _).trans (hG y)).trans_eq ?_
+    rw [setLIntegral_const, mul_right_comm]
   simp only [hin]
-  have h2 : Measurable (Function.uncurry fun (y : E) (t : ℝ) ↦
-      ∫⁻ x in S, H (y + t • (x - y)) ∂μ) := by
-    have h : Measurable fun z : (E × ℝ) × E ↦ H (z.1.1 + z.1.2 • (z.2 - z.1.1)) :=
-      hH.comp (by fun_prop)
-    exact h.lintegral_prod_right'
-  rw [lintegral_lintegral_swap h2.aemeasurable]
-  have key : ∀ t ∈ Ioc (0 : ℝ) 1, ∫⁻ y in S, ∫⁻ x in S, H (y + t • (x - y)) ∂μ ∂μ ≤
-      2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ := fun t ht ↦ by
-    have hc : ∀ G : E → E → ℝ≥0∞, (∀ y, ∫⁻ x, G y x ∂μ ≤ 2 ^ finrank ℝ E * ∫⁻ z, H z ∂μ) →
-        ∫⁻ y in S, ∫⁻ x in S, G y x ∂μ ∂μ ≤ 2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ := fun G hG ↦
-      calc _ ≤ ∫⁻ _ in S, 2 ^ finrank ℝ E * ∫⁻ z, H z ∂μ ∂μ :=
-            lintegral_mono fun y ↦ (setLIntegral_le_lintegral _ _).trans (hG y)
-        _ = _ := by
-            rw [lintegral_const, Measure.restrict_apply_univ]
-            ring
-    rcases le_total (1 / 2) t with h | h
-    · exact hc _ fun y ↦ lintegral_comp_homothety_le H y h
-    · have hs : Measurable (Function.uncurry fun (y x : E) ↦ H (y + t • (x - y))) :=
-        hH.comp (by fun_prop)
-      rw [lintegral_lintegral_swap hs.aemeasurable]
-      refine hc _ fun x ↦ ?_
-      refine (lintegral_congr fun y ↦ congrArg H ?_).trans_le
-        (lintegral_comp_homothety_le H x (t := 1 - t) (by linarith))
-      rw [sub_smul, one_smul, smul_sub, smul_sub]
-      abel
-  calc _ ≤ ∫⁻ _ in Ioc (0 : ℝ) 1, 2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ :=
-        setLIntegral_mono' measurableSet_Ioc key
-    _ = _ := by simp
+  rw [lintegral_lintegral_swap (by fun_prop)]
+  refine (setLIntegral_mono' (g := fun _ ↦ 2 ^ finrank ℝ E * μ S * ∫⁻ z, H z ∂μ) measurableSet_Ioc
+    fun t ht ↦ ?_).trans_eq (by simp)
+  rcases le_total (1 / 2) t with h | h
+  · exact hc _ fun y ↦ lintegral_comp_homothety_le H y h
+  · rw [lintegral_lintegral_swap (by fun_prop)]
+    refine hc _ fun x ↦ (lintegral_congr fun y ↦ congrArg H ?_).trans_le
+      (lintegral_comp_homothety_le H x (t := 1 - t) (by linarith))
+    module
 
 attribute [local irreducible] segmentLIntegral
 
@@ -158,23 +144,12 @@ private theorem setLIntegral_first_le (hH : Measurable H) {B U : Set E} (hB : Me
         ∫⁻ x in U, segmentLIntegral H x (x₀ + 0) ∂μ +
           μ U * segmentLIntegral H (x₀ + q i) (x₀ + 0)) ∂μ ≤
       N * ((2 ^ finrank ℝ E + 2 ^ finrank ℝ E + 1) * (μ U * ∫⁻ z, H z ∂μ)) := by
-  have hJ := measurable_segmentLIntegral hH
   have : IsFiniteMeasure (μ.restrict U) := ⟨by simpa using hUt.lt_top⟩
-  have hA' : Measurable fun y ↦ ∫⁻ x in U, segmentLIntegral H x y ∂μ :=
-    (hJ.comp measurable_swap).lintegral_prod_right'
-  have hA : ∀ a, Measurable fun x₀ ↦ ∫⁻ x in U, segmentLIntegral H x (x₀ + a) ∂μ := fun a ↦
-    hA'.comp (measurable_add_const a)
-  have hP : ∀ a a', Measurable fun x₀ ↦ segmentLIntegral H (x₀ + a) (x₀ + a') := fun a a' ↦
-    hJ.comp ((measurable_add_const a).prodMk (measurable_add_const a'))
-  have hs : ∀ i, Measurable fun x₀ ↦ ∫⁻ x in U, segmentLIntegral H x (x₀ + q i) ∂μ +
-      ∫⁻ x in U, segmentLIntegral H x (x₀ + 0) ∂μ +
-        μ U * segmentLIntegral H (x₀ + q i) (x₀ + 0) := fun i ↦
-    ((hA (q i)).add (hA 0)).add ((hP (q i) 0).const_mul (μ U))
-  rw [lintegral_finsetSum _ fun i _ ↦ hs i]
+  rw [lintegral_finsetSum _ fun i _ ↦ by fun_prop]
   refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_).trans_eq
     (by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
-  rw [lintegral_add_right _ ((hP _ _).const_mul _), lintegral_add_right _ (hA 0),
-    lintegral_const_mul _ (hP _ _), add_mul, add_mul, one_mul]
+  rw [lintegral_add_right _ (by fun_prop), lintegral_add_right _ (by fun_prop),
+    lintegral_const_mul _ (by fun_prop), add_mul, add_mul, one_mul]
   exact add_le_add (add_le_add (setLIntegral_segment_add_le hH hB hU hUt (hq i))
     (setLIntegral_segment_add_le hH hB hU hUt h0))
       (mul_le_mul_right (setLIntegral_segment_add_add_le hH B _ _) _)
@@ -184,19 +159,13 @@ private theorem setLIntegral_second_le (hH : Measurable H) (B : Set E) {N : ℕ}
     ∫⁻ x₀ in B, ∑ i, ∑ j, (segmentLIntegral H (x₀ + q i) (x₀ + q j) +
         segmentLIntegral H (x₀ + q i) (x₀ + 0) + segmentLIntegral H (x₀ + q j) (x₀ + 0)) ∂μ ≤
       N * (N * (3 * ∫⁻ z, H z ∂μ)) := by
-  have hJ := measurable_segmentLIntegral hH
-  have hP : ∀ a a', Measurable fun x₀ ↦ segmentLIntegral H (x₀ + a) (x₀ + a') := fun a a' ↦
-    hJ.comp ((measurable_add_const a).prodMk (measurable_add_const a'))
-  have hs : ∀ i j, Measurable fun x₀ ↦ segmentLIntegral H (x₀ + q i) (x₀ + q j) +
-      segmentLIntegral H (x₀ + q i) (x₀ + 0) + segmentLIntegral H (x₀ + q j) (x₀ + 0) :=
-    fun i j ↦ ((hP _ _).add (hP _ _)).add (hP _ _)
-  rw [lintegral_finsetSum _ fun i _ ↦ Finset.measurable_sum _ fun j _ ↦ hs i j]
+  rw [lintegral_finsetSum _ fun i _ ↦ by fun_prop]
   refine (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_).trans_eq
     (by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
-  rw [lintegral_finsetSum _ fun j _ ↦ hs i j]
+  rw [lintegral_finsetSum _ fun j _ ↦ by fun_prop]
   refine (Finset.sum_le_card_nsmul _ _ _ fun j _ ↦ ?_).trans_eq
     (by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
-  rw [lintegral_add_right _ (hP _ _), lintegral_add_right _ (hP _ _),
+  rw [lintegral_add_right _ (by fun_prop), lintegral_add_right _ (by fun_prop),
     show (3 : ℝ≥0∞) = 1 + 1 + 1 by norm_num, add_mul, add_mul, one_mul]
   exact add_le_add (add_le_add (setLIntegral_segment_add_add_le hH B _ _)
     (setLIntegral_segment_add_add_le hH B _ _)) (setLIntegral_segment_add_add_le hH B _ _)
@@ -213,51 +182,33 @@ private theorem exists_base_point (hH : Measurable H) {B U : Set E} (hB : Measur
           segmentLIntegral H (x₀ + q i) (x₀ + 0) + segmentLIntegral H (x₀ + q j) (x₀ + 0))) ∂μ ≤
       (c₁ * (N * (2 ^ finrank ℝ E + 2 ^ finrank ℝ E + 1)) + c₂ * (N * (N * 3))) * μ U / μ B *
         ∫⁻ z, H z ∂μ := by
-  have hJ := measurable_segmentLIntegral hH
   have : IsFiniteMeasure (μ.restrict U) := ⟨by simpa using hUt.lt_top⟩
-  have hA' : Measurable fun y ↦ ∫⁻ x in U, segmentLIntegral H x y ∂μ :=
-    (hJ.comp measurable_swap).lintegral_prod_right'
-  have hP : ∀ a a', Measurable fun x₀ ↦ segmentLIntegral H (x₀ + a) (x₀ + a') := fun a a' ↦
-    hJ.comp ((measurable_add_const a).prodMk (measurable_add_const a'))
-  have hJx : ∀ y, Measurable fun x ↦ segmentLIntegral H x y := fun y ↦
-    hJ.comp (measurable_id.prodMk measurable_const)
   set g₁ : E → ℝ≥0∞ := fun x₀ ↦ ∑ i, (∫⁻ x in U, segmentLIntegral H x (x₀ + q i) ∂μ +
     ∫⁻ x in U, segmentLIntegral H x (x₀ + 0) ∂μ + μ U * segmentLIntegral H (x₀ + q i) (x₀ + 0))
   set g₂ : E → ℝ≥0∞ := fun x₀ ↦ ∑ i, ∑ j, (segmentLIntegral H (x₀ + q i) (x₀ + q j) +
     segmentLIntegral H (x₀ + q i) (x₀ + 0) + segmentLIntegral H (x₀ + q j) (x₀ + 0))
-  have hg₁ : Measurable g₁ := Finset.measurable_sum _ fun i _ ↦
-    ((hA'.comp (measurable_add_const _)).add (hA'.comp (measurable_add_const _))).add
-      ((hP _ _).const_mul _)
-  have hg₂ : Measurable g₂ := Finset.measurable_sum _ fun i _ ↦ Finset.measurable_sum _ fun j _ ↦
-    ((hP _ _).add (hP _ _)).add (hP _ _)
-  have hg : Measurable fun x₀ ↦ c₁ * g₁ x₀ + c₂ * μ U * g₂ x₀ :=
-    (hg₁.const_mul _).add (hg₂.const_mul _)
-  obtain ⟨x₀, hx₀, h⟩ := exists_le_setLAverage hB0 hBt hg.aemeasurable
+  have hg₁ : Measurable g₁ := by fun_prop
+  have hg₂ : Measurable g₂ := by fun_prop
+  obtain ⟨x₀, hx₀, h⟩ := exists_le_setLAverage hB0 hBt
+    (f := fun x₀ ↦ c₁ * g₁ x₀ + c₂ * μ U * g₂ x₀) (by fun_prop)
   refine ⟨x₀, hx₀, ?_⟩
   have e : ∫⁻ x in U, (c₁ * ∑ i, (segmentLIntegral H x (x₀ + q i) +
           segmentLIntegral H x (x₀ + 0) + segmentLIntegral H (x₀ + q i) (x₀ + 0)) +
         c₂ * g₂ x₀) ∂μ = c₁ * g₁ x₀ + c₂ * μ U * g₂ x₀ := by
-    have hs : ∀ i, Measurable fun x ↦ segmentLIntegral H x (x₀ + q i) +
-        segmentLIntegral H x (x₀ + 0) + segmentLIntegral H (x₀ + q i) (x₀ + 0) := fun i ↦
-      ((hJx _).add (hJx _)).add_const _
-    rw [lintegral_add_right _ measurable_const,
-      lintegral_const_mul _ (Finset.measurable_sum _ fun i _ ↦ hs i),
-      lintegral_finsetSum _ fun i _ ↦ hs i, setLIntegral_const, mul_right_comm]
+    rw [lintegral_add_right _ measurable_const, lintegral_const_mul _ (by fun_prop),
+      lintegral_finsetSum _ fun i _ ↦ by fun_prop, setLIntegral_const, mul_right_comm]
     congr 2
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [lintegral_add_right _ measurable_const, lintegral_add_right _ (hJx _),
+    rw [lintegral_add_right _ measurable_const, lintegral_add_right _ (by fun_prop),
       setLIntegral_const, mul_comm (μ U)]
   refine e.trans_le (h.trans ?_)
   rw [setLAverage_eq, lintegral_add_right _ (hg₂.const_mul _), lintegral_const_mul _ hg₁,
     lintegral_const_mul _ hg₂]
-  calc _ ≤ (c₁ * (N * ((2 ^ finrank ℝ E + 2 ^ finrank ℝ E + 1) * (μ U * ∫⁻ z, H z ∂μ))) +
-        c₂ * μ U * (N * (N * (3 * ∫⁻ z, H z ∂μ)))) / μ B :=
-      ENNReal.div_le_div_right (add_le_add
-        (mul_le_mul_right (setLIntegral_first_le hH hB hU hUt hq h0) _)
-        (mul_le_mul_right (setLIntegral_second_le hH B q) _)) _
-    _ = _ := by
-      simp only [div_eq_mul_inv]
-      ring
+  refine (ENNReal.div_le_div_right (add_le_add
+    (mul_le_mul_right (setLIntegral_first_le hH hB hU hUt hq h0) _)
+    (mul_le_mul_right (setLIntegral_second_le hH B q) _)) _).trans_eq ?_
+  simp only [div_eq_mul_inv]
+  ring
 
 end Segment
 
@@ -274,27 +225,13 @@ theorem enorm_sub_sub_skewFit_le (w : E → E) (x₀ x : E) {δ : ℝ} (hδ : 0 
         ENNReal.ofReal ((2 * δ ^ 2)⁻¹ * ‖x - x₀‖) *
           ∑ i, ∑ j, (I (p i) (p j) + I (p i) x₀ + I (p j) x₀) := by
   intro p I
-  have h := norm_sub_sub_skewFit_le w x₀ x hδ
-  dsimp only at h
   have hI : ∀ y z, I y z = ENNReal.ofReal |⟪w y - w z, y - z⟫| := fun y z ↦
     Real.eNorm_eq_ofReal_abs _
-  simp only [hI]
   rw [← ofReal_norm]
-  refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
-  rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
-    ENNReal.ofReal_mul (by positivity : 0 ≤ (2 * δ ^ 2)⁻¹ * ‖x - x₀‖),
-    ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity,
-    ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
-  congr 2
-  · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [ENNReal.ofReal_add (by positivity) (by positivity),
-      ENNReal.ofReal_add (by positivity) (by positivity)]
-  · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [ENNReal.ofReal_add (by positivity) (by positivity),
-      ENNReal.ofReal_add (by positivity) (by positivity)]
-
+  refine (ENNReal.ofReal_le_ofReal (norm_sub_sub_skewFit_le w x₀ x hδ)).trans_eq ?_
+  simp (disch := intros; positivity) only [hI, ENNReal.ofReal_add, ENNReal.ofReal_mul,
+    ENNReal.ofReal_sum_of_nonneg]
+  rfl
 variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
 
 /-- The norm of the strain of a field, extended by zero outside `U`. -/
@@ -383,19 +320,12 @@ theorem exists_lintegral_sub_rigidMotion_le (c : E) {δ : ℝ} (hδ : 0 < δ) (D
         ENNReal.ofReal ((2 * δ ^ 2)⁻¹ * D) :=
       ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hD x hx x₀ hx₀U) (by positivity))
     simp only [add_zero]
-    refine add_le_add ?_ ?_
-    · rw [mul_assoc, Finset.mul_sum (a := ENNReal.ofReal (D ^ 2))]
-      refine mul_le_mul_right (Finset.sum_le_sum fun i _ ↦ ?_) _
-      rw [mul_add, mul_add]
-      exact add_le_add (add_le_add (hI hx (hqU i x₀ hx₀)) (hI hx hx₀U))
-        (hI (hqU i x₀ hx₀) hx₀U)
-    · rw [mul_assoc, Finset.mul_sum (a := ENNReal.ofReal (D ^ 2))]
-      refine mul_le_mul' hDx (Finset.sum_le_sum fun i _ ↦ ?_)
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun j _ ↦ ?_
-      rw [mul_add, mul_add]
-      exact add_le_add (add_le_add (hI (hqU i x₀ hx₀) (hqU j x₀ hx₀))
-        (hI (hqU i x₀ hx₀) hx₀U)) (hI (hqU j x₀ hx₀) hx₀U)
+    simp only [c₁, c₂, mul_assoc (ENNReal.ofReal _) (ENNReal.ofReal (D ^ 2)),
+      Finset.mul_sum (a := ENNReal.ofReal (D ^ 2)), mul_add (ENNReal.ofReal (D ^ 2))]
+    have hq' (i) := hqU i x₀ hx₀
+    gcongr
+    exacts [hI hx (hq' _), hI hx hx₀U, hI (hq' _) hx₀U, hI (hq' _) (hq' _), hI (hq' _) hx₀U,
+      hI (hq' _) hx₀U]
   · rw [strainInd, lintegral_indicator hUm]
     exact mul_le_mul_left (ENNReal.div_le_div_right (mul_le_mul_right hUM _) _) _
 
@@ -403,27 +333,58 @@ theorem exists_lintegral_sub_rigidMotion_le (c : E) {δ : ℝ} (hδ : 0 < δ) (D
 
 variable {Ω : Opens E} {u : E → E}
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The closed `rOut`-neighborhood of the support of a test function on `shrinkOpens Ω rOut` lies
+in `Ω`. -/
+private theorem cthickening_tsupport_subset (φ : ContDiffBump (0 : E))
+    (Φ : 𝓓(shrinkOpens Ω φ.rOut, HSHom E E)) : cthickening φ.rOut (tsupport Φ) ⊆ Ω := by
+  rw [Φ.hasCompactSupport.isCompact.cthickening_eq_biUnion_closedBall φ.rOut_pos.le]
+  exact iUnion₂_subset fun x hx ↦ Φ.tsupport_subset hx
+
+/-- **Moving a mollification onto the test field**, for a field on `Ω` and a test field on `Ω_ε`:
+`∫_{Ω_ε} ⟪ρ ⋆ u, div Φ⟫ = ∫_Ω ⟪u, div (ρ ⋆ Φ)⟫`. -/
+theorem setIntegral_inner_normed_convolution_fieldDiv (hu : IntegrableOn u Ω μ)
+    (φ : ContDiffBump (0 : E)) (Φ : 𝓓(shrinkOpens Ω φ.rOut, HSHom E E)) :
+    ∫ x in shrinkOpens Ω φ.rOut,
+        ⟪(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) x, fieldDiv Φ x⟫ ∂μ =
+      ∫ x in Ω, ⟪u x, fieldDiv (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Φ) x⟫ ∂μ := by
+  let Φ' : 𝓓(Ω, HSHom E E) := ⟨Φ, Φ.contDiff, Φ.hasCompactSupport,
+    Φ.tsupport_subset.trans (shrinkOpens_le φ.rOut_pos.le)⟩
+  have hmΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
+  have h := integral_inner_normed_convolution_fieldDiv (μ := μ) φ
+    ((integrable_indicator_iff hmΩ).2 hu) Φ' (cthickening_tsupport_subset φ Φ)
+  calc
+    _ = ∫ x in shrinkOpens Ω φ.rOut, ⟪(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
+        (Ω : Set E).indicator u) x, fieldDiv Φ x⟫ ∂μ :=
+      setIntegral_congr_fun (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx ↦ by
+        rw [convolution_eq_of_eqOn (ContinuousLinearMap.lsmul ℝ ℝ)
+          (support_normed_subset_closedBall φ) fun y hy ↦ (indicator_of_mem (hx hy) u).symm]
+    _ = _ := setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [← divTest_apply, image_eq_zero_of_notMem_tsupport fun h ↦
+        hx ((divTest Φ).tsupport_subset h), inner_zero_right]
+    _ = _ := h
+    _ = _ := by
+      rw [← integral_indicator hmΩ]
+      refine integral_congr_ae (.of_forall fun x ↦ ?_)
+      by_cases hx : x ∈ (Ω : Set E)
+      · simp only [indicator_of_mem hx]
+        rfl
+      · simp only [indicator_of_notMem hx, inner_zero_left]
+
 /-- **Mollification does not increase the strain**: `|E(ρ ⋆ u)|(Ω_ε) ≤ |Eu|(Ω)`. -/
 theorem strainVariation_normed_convolution_le (hu : IntegrableOn u Ω μ)
     (φ : ContDiffBump (0 : E)) :
     strainVariation μ (shrinkOpens Ω φ.rOut)
       (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) ≤ strainVariation μ Ω u := by
-  have hmΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hloc : LocallyIntegrableOn u Ω μ := hu.locallyIntegrableOn
-  set f := (Ω : Set E).indicator u
-  have hf : Integrable f μ := (integrable_indicator_iff hmΩ).2 hu
-  have hks := support_normed_subset_closedBall (μ := μ) φ
   have hw : LocallyIntegrableOn (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u)
       (shrinkOpens Ω φ.rOut) μ :=
     (contDiffOn_normed_convolution φ hloc).continuousOn.locallyIntegrableOn
       (shrinkOpens Ω φ.rOut).isOpen.measurableSet
   refine (strainVariation_le_iff hw).2 fun Φ hΦs hΦ1 ↦ ?_
-  have hsub : cthickening φ.rOut (tsupport Φ) ⊆ Ω := by
-    rw [Φ.hasCompactSupport.isCompact.cthickening_eq_biUnion_closedBall φ.rOut_pos.le]
-    exact iUnion₂_subset fun x hx ↦ Φ.tsupport_subset hx
   let Φ' : 𝓓(Ω, HSHom E E) := ⟨Φ, Φ.contDiff, Φ.hasCompactSupport,
     Φ.tsupport_subset.trans (shrinkOpens_le φ.rOut_pos.le)⟩
-  set Ψ := mollifyTest (μ := μ) φ Φ' hsub
+  set Ψ := mollifyTest (μ := μ) φ Φ' (cthickening_tsupport_subset φ Φ)
   have hΨs : ∀ x, HSHom.transpose (Ψ x) = Ψ x := fun x ↦ by
     change HSHom.transpose ((φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Φ) x) =
       (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Φ) x
@@ -435,31 +396,8 @@ theorem strainVariation_normed_convolution_le (hu : IntegrableOn u Ω μ)
     rw [ContinuousLinearMap.lsmul_apply, map_smul, hΦs]
   have hΨ1 : ∀ x, ‖Ψ x‖ ≤ 1 :=
     norm_normed_convolution_le_of_ae_le (μ := μ) φ (.of_forall hΦ1)
-  have h1 := (strainVariation_le_iff hloc).1 le_rfl Ψ hΨs hΨ1
-  have h2 := integral_inner_normed_convolution_fieldDiv (μ := μ) φ hf Φ' hsub
-  have h3 : ∫ x in shrinkOpens Ω φ.rOut,
-      ⟪(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u) x, fieldDiv Φ x⟫ ∂μ =
-        ∫ x in Ω, ⟪u x, fieldDiv Ψ x⟫ ∂μ := by
-    rw [← integral_indicator hmΩ]
-    refine Eq.trans ?_ (h2.trans (integral_congr_ae (.of_forall fun x ↦ ?_)))
-    · rw [← integral_indicator (shrinkOpens Ω φ.rOut).isOpen.measurableSet]
-      refine integral_congr_ae (.of_forall fun x ↦ ?_)
-      by_cases hx : x ∈ (shrinkOpens Ω φ.rOut : Set E)
-      · dsimp only
-        rw [indicator_of_mem hx, convolution_eq_of_eqOn (ContinuousLinearMap.lsmul ℝ ℝ) hks
-          (g := f) fun y hy ↦ (indicator_of_mem (hx hy) u).symm]
-        rfl
-      · have h0 : fieldDiv Φ x = 0 := by
-          rw [← divTest_apply]
-          exact image_eq_zero_of_notMem_tsupport fun h ↦ hx ((divTest Φ).tsupport_subset h)
-        dsimp only
-        rw [indicator_of_notMem hx, show (fieldDiv Φ' x : E) = 0 from h0, inner_zero_right]
-    · dsimp only [f]
-      by_cases hx : x ∈ (Ω : Set E)
-      · rw [indicator_of_mem hx, indicator_of_mem hx]
-      · rw [indicator_of_notMem hx, indicator_of_notMem hx, inner_zero_left]
-  rw [h3]
-  exact h1
+  rw [setIntegral_inner_normed_convolution_fieldDiv hu]
+  exact (strainVariation_le_iff hloc).1 le_rfl Ψ hΨs hΨ1
 
 /-! ### Bounded sequences of rigid motions -/
 
@@ -501,6 +439,47 @@ theorem exists_subseq_tendsto_rigidMotions [μ.IsAddHaarMeasure] {R : ℕ → E 
 
 /-! ### The inequality in `BD` -/
 
+/-- If `u ∈ L¹(Ω)`, `Ω` bounded, is at distance at most `C + ε` in `L¹(K)` from the infinitesimal
+rigid motions for all compact `K ⊆ Ω` and `ε > 0`, then `‖u - R‖_{L¹(Ω)} ≤ C` for some
+infinitesimal rigid motion `R`. -/
+theorem exists_rigidMotion_eLpNorm_sub_le_of_forall_isCompact
+    (hb : Bornology.IsBounded (Ω : Set E)) {c : E} {r : ℝ} (hr : 0 < r) (hB : closedBall c r ⊆ Ω)
+    (hu : MemLp u 1 (μ.restrict Ω)) {C : ℝ≥0∞} (hC : C ≠ ⊤)
+    (h : ∀ K, IsCompact K → K ⊆ (Ω : Set E) → ∀ ε : ℝ≥0∞, 0 < ε →
+      ∃ R ∈ rigidMotions E, eLpNorm (u - R) 1 (μ.restrict K) ≤ C + ε) :
+    ∃ R ∈ rigidMotions E, eLpNorm (u - R) 1 (μ.restrict Ω) ≤ C := by
+  obtain ⟨F, hFc, hFΩ, hFU, hFm⟩ := Ω.isOpen.exists_iUnion_isClosed
+  have hFk (k : ℕ) : IsCompact (F k) :=
+    isCompact_of_isClosed_isBounded (hFc k) (hb.subset (hFΩ k))
+  have hmono {s t : Set E} (hst : s ⊆ t) (f : E → E) :
+      eLpNorm f 1 (μ.restrict s) ≤ eLpNorm f 1 (μ.restrict t) :=
+    eLpNorm_mono_measure f (Measure.restrict_mono hst le_rfl)
+  choose R hR hRe using fun k : ℕ ↦ h _ ((hFk k).union (isCompact_closedBall c r))
+    (union_subset (hFΩ k) hB) ((k + 1 : ℕ) : ℝ≥0∞)⁻¹ (by simp)
+  obtain ⟨R', hR', φ, hφ, hlim⟩ := exists_subseq_tendsto_rigidMotions (μ := μ) hR hr
+    (M := eLpNorm u 1 (μ.restrict Ω) + (C + 1)) (by finiteness [hu.eLpNorm_ne_top]) fun j ↦ by
+      rw [← sub_sub_cancel u (R j)]
+      refine (eLpNorm_sub_le le_rfl).trans (add_le_add (hmono hB u)
+        ((hmono subset_union_right _).trans ((hRe j).trans ?_)))
+      gcongr
+      exact ENNReal.inv_le_one.2 (by simp)
+  refine ⟨R', hR', ?_⟩
+  have hR'm : AEStronglyMeasurable R' μ :=
+    (contDiff_of_mem_rigidMotions (n := 0) hR').continuous.aestronglyMeasurable
+  rw [eLpNorm_one_eq_lintegral_eNorm (hu.aestronglyMeasurable.sub hR'm.restrict), ← hFU,
+    setLIntegral_iUnion_of_directed _ hFm.directed_le]
+  refine iSup_le fun k ↦ ?_
+  rw [← eLpNorm_one_eq_lintegral_eNorm ((hu.aestronglyMeasurable.mono_measure
+    (Measure.restrict_mono (hFΩ k) le_rfl)).sub hR'm.restrict)]
+  have h1 := (((ENNReal.tendsto_inv_nat_nhds_zero.comp (tendsto_add_atTop_nat 1)).comp
+    hφ.tendsto_atTop).const_add C).add (hlim (F k) (hFk k))
+  rw [add_zero, add_zero] at h1
+  refine ge_of_tendsto h1 ?_
+  filter_upwards [eventually_ge_atTop k] with j hj
+  rw [← sub_add_sub_cancel u (R (φ j)) R']
+  exact (eLpNorm_add_le le_rfl).trans (add_le_add ((hmono ((hFm (hj.trans
+    (hφ.le_apply))).trans subset_union_left) _).trans (hRe _)) le_rfl)
+
 /-- **The Poincaré–Korn inequality in `BD`**: on a bounded convex open set `Ω` there is `C < ∞` such
 that every `u ∈ BD(Ω)` has an infinitesimal rigid motion `R x = A x + b`, `A` antisymmetric, with
 `‖u - R‖_{L¹(Ω)} ≤ C |Eu|(Ω)`. -/
@@ -512,91 +491,37 @@ theorem MemBD.exists_eLpNorm_sub_rigidMotion_le (hconv : Convex ℝ (Ω : Set E)
   · exact ⟨0, ENNReal.zero_lt_top, fun u _ ↦ ⟨0, zero_mem _, by simp [hΩe]⟩⟩
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen c hc
   obtain ⟨D, hD⟩ := isBounded_iff.1 hb
-  set δ := r / 4
-  have hδ : 0 < δ := by positivity
-  obtain ⟨C, hC, hmain⟩ := exists_lintegral_sub_rigidMotion_le (μ := μ) c hδ D
-    (hb.measure_lt_top (μ := μ)).ne
-  refine ⟨C, hC, fun u hu ↦ ?_⟩
-  have hui : IntegrableOn u Ω μ := memLp_one_iff_integrable.1 hu.1
-  have hloc : LocallyIntegrableOn u Ω μ := hu.locallyIntegrableOn
-  set V := strainVariation μ Ω u
-  have hV : V ≠ ⊤ := hu.2.ne
-  have hCV : C * V ≠ ⊤ := ENNReal.mul_ne_top hC.ne hV
-  set K₀ := closedBall c (2 * δ)
+  set K₀ := closedBall c (2 * (r / 4))
   have hK₀ : IsCompact K₀ := isCompact_closedBall _ _
-  have hK₀Ω : K₀ ⊆ Ω := (closedBall_subset_ball (by simp only [δ]; linarith)).trans hrΩ
-  set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  set w : ℕ → E → E := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
-  have hconvK : ∀ K, IsCompact K → K ⊆ (Ω : Set E) →
-      Tendsto (fun j ↦ eLpNorm (w j - u) 1 (μ.restrict K)) atTop (𝓝 0) := fun K hK hKΩ ↦
-    tendsto_eLpNorm_restrict_normed_convolution_sub
-      (μ := μ) hK hKΩ hφ le_rfl ENNReal.one_ne_top hu.1
-  have hwm : ∀ j K, IsCompact K → K ⊆ shrinkOpens Ω (φ j).rOut →
-      AEStronglyMeasurable (w j) (μ.restrict K) := fun j K hK hKj ↦
-    ((contDiffOn_normed_convolution (φ j) hloc).continuousOn.mono hKj).aestronglyMeasurable
-      hK.measurableSet
-  obtain ⟨N, hN⟩ := eventually_atTop.1 ((hφ.eventually
-    (hK₀.eventually_subset_shrinkOpens hK₀Ω)).and
-      ((hconvK K₀ hK₀ hK₀Ω).eventually (Iic_mem_nhds zero_lt_one)))
-  -- the inequality for the mollifications
-  have hrig : ∀ j, ∃ R ∈ rigidMotions E,
-      ∫⁻ x in shrinkOpens Ω (φ (j + N)).rOut, ‖w (j + N) x - R x‖ₑ ∂μ ≤ C * V := fun j ↦ by
-    have hj := (hN (j + N) (Nat.le_add_left _ _)).1
-    have hle : shrinkOpens Ω (φ (j + N)).rOut ≤ Ω := shrinkOpens_le (φ (j + N)).rOut_pos.le
-    have hcd : ContDiffOn ℝ 1 (w (j + N)) (shrinkOpens Ω (φ (j + N)).rOut) :=
-      (contDiffOn_normed_convolution (φ (j + N)) hloc).of_le (by simp)
-    obtain ⟨R, hR, h⟩ := hmain _ (shrinkOpens Ω (φ (j + N)).rOut).isOpen
-      (convex_shrinkOpens hconv _) (ball_subset_closedBall.trans hj) (measure_mono hle)
-      (fun x hx y hy ↦ by rw [← dist_eq_norm]; exact hD (hle hx) (hle hy)) _ hcd
-    refine ⟨R, hR, h.trans (mul_le_mul_right ?_ C)⟩
-    rw [← (hasWeakFDeriv_of_contDiffOn hcd).strainVariation_eq]
-    exact strainVariation_normed_convolution_le hui _
-  choose R hR hRe using hrig
-  have hRK : ∀ j K, IsCompact K → K ⊆ shrinkOpens Ω (φ (j + N)).rOut →
-      eLpNorm (w (j + N) - R j) 1 (μ.restrict K) ≤ C * V := fun j K hK hKj ↦ by
-    rw [eLpNorm_one_eq_lintegral_eNorm ((hwm _ K hK hKj).sub
-      (memLp_of_mem_rigidMotions hK (hR j)).aestronglyMeasurable)]
-    exact (lintegral_mono_set hKj).trans (hRe j)
-  -- a limit of the rigid motions
-  have hbd : ∀ j, eLpNorm (R j) 1 (μ.restrict K₀) ≤
-      eLpNorm u 1 (μ.restrict Ω) + 1 + C * V := fun j ↦ by
-    have hj := hN (j + N) (Nat.le_add_left _ _)
-    have e : R j = u + (w (j + N) - u) - (w (j + N) - R j) := by abel
-    calc eLpNorm (R j) 1 (μ.restrict K₀)
-        = eLpNorm (u + (w (j + N) - u) - (w (j + N) - R j)) 1 (μ.restrict K₀) := by rw [← e]
-      _ ≤ _ := (eLpNorm_sub_le le_rfl).trans (add_le_add ((eLpNorm_add_le le_rfl).trans
-          (add_le_add (eLpNorm_mono_measure _ (Measure.restrict_mono hK₀Ω le_rfl)) hj.2))
-            (hRK j K₀ hK₀ hj.1))
-  obtain ⟨R', hR', ψ, hψ, hlim⟩ := exists_subseq_tendsto_rigidMotions (μ := μ) hR
-    (mul_pos two_pos hδ) (by finiteness [hu.1.eLpNorm_ne_top]) hbd
-  refine ⟨R', hR', ?_⟩
-  -- the inequality on compact subsets
-  have hKle : ∀ K, IsCompact K → K ⊆ (Ω : Set E) → eLpNorm (u - R') 1 (μ.restrict K) ≤ C * V := by
-    intro K hK hKΩ
-    have ht : Tendsto (fun j ↦ ψ j + N) atTop atTop :=
-      (tendsto_add_atTop_nat N).comp hψ.tendsto_atTop
-    have h1 := ((hconvK K hK hKΩ).comp ht).add ((hlim K hK).add_const (C * V))
-    rw [zero_add, zero_add] at h1
-    refine ge_of_tendsto h1 ?_
-    filter_upwards [ht.eventually (hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ))] with j hj
-    have e : u - R' = -(w (ψ j + N) - u) + ((R (ψ j) - R') + (w (ψ j + N) - R (ψ j))) := by abel
-    rw [e]
-    refine (eLpNorm_add_le le_rfl).trans (add_le_add (eLpNorm_neg _ _ _).le ?_)
-    exact (eLpNorm_add_le le_rfl).trans (add_le_add le_rfl (hRK (ψ j) K hK hj))
-  -- exhaustion
-  obtain ⟨F, hFc, hFΩ, hFU, hFm⟩ := Ω.isOpen.exists_iUnion_isClosed
-  have hR'm : AEStronglyMeasurable R' μ :=
-    (contDiff_of_mem_rigidMotions (n := 0) hR').continuous.aestronglyMeasurable
-  rw [eLpNorm_one_eq_lintegral_eNorm (hui.aestronglyMeasurable.sub hR'm.restrict), ← hFU,
-    setLIntegral_iUnion_of_directed _ hFm.directed_le]
-  refine iSup_le fun k ↦ ?_
-  have hFk : IsCompact (F k) := isCompact_of_isClosed_isBounded (hFc k) (hb.subset (hFΩ k))
-  rw [← eLpNorm_one_eq_lintegral_eNorm
-    ((hui.mono_set (hFΩ k)).aestronglyMeasurable.sub hR'm.restrict)]
-  exact hKle (F k) hFk (hFΩ k)
+  have hK₀Ω : K₀ ⊆ Ω := (closedBall_subset_ball (by linarith)).trans hrΩ
+  obtain ⟨C, hC, hmain⟩ := exists_lintegral_sub_rigidMotion_le (μ := μ) c
+    (by positivity : 0 < r / 4) D (hb.measure_lt_top (μ := μ)).ne
+  refine ⟨C, hC, fun u hu ↦ exists_rigidMotion_eLpNorm_sub_le_of_forall_isCompact hb
+    (by positivity) hK₀Ω hu.1 (ENNReal.mul_ne_top hC.ne hu.2.ne) fun K hK hKΩ ε hε ↦ ?_⟩
+  have hloc : LocallyIntegrableOn u Ω μ := hu.locallyIntegrableOn
+  -- the inequality for a mollification of `u`
+  have hφ := tendsto_bumpOfRadius_one_div_rOut E
+  obtain ⟨j, ⟨hjK, hjK₀⟩, hjε⟩ := (((hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)).and
+    (hφ.eventually (hK₀.eventually_subset_shrinkOpens hK₀Ω))).and
+      ((tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK hKΩ hφ le_rfl
+        ENNReal.one_ne_top hu.1).eventually (Iic_mem_nhds hε))).exists
+  set φ : ContDiffBump (0 : E) := bumpOfRadius E (1 / ((j : ℝ) + 1))
+  set w : E → E := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
+  have hle : shrinkOpens Ω φ.rOut ≤ Ω := shrinkOpens_le φ.rOut_pos.le
+  have hw : ContDiffOn ℝ ∞ w (shrinkOpens Ω φ.rOut) := contDiffOn_normed_convolution φ hloc
+  have hw1 : ContDiffOn ℝ 1 w (shrinkOpens Ω φ.rOut) := hw.of_le (by simp)
+  obtain ⟨R, hR, h⟩ := hmain _ (shrinkOpens Ω φ.rOut).isOpen
+    (convex_shrinkOpens hconv _) (ball_subset_closedBall.trans hjK₀) (measure_mono hle)
+    (fun x hx y hy ↦ by rw [← dist_eq_norm]; exact hD (hle hx) (hle hy)) _ hw1
+  rw [← (hasWeakFDeriv_of_contDiffOn hw1).strainVariation_eq] at h
+  have hRm := (memLp_of_mem_rigidMotions (μ := μ) hK hR).aestronglyMeasurable
+  have hwR : eLpNorm (w - R) 1 (μ.restrict K) ≤ C * strainVariation μ Ω u := by
+    rw [eLpNorm_one_eq_lintegral_eNorm
+      (((hw.continuousOn.mono hjK).aestronglyMeasurable hK.measurableSet).sub hRm)]
+    exact (lintegral_mono_set hjK).trans (h.trans (mul_le_mul_right
+      (strainVariation_normed_convolution_le (memLp_one_iff_integrable.1 hu.1) φ) C))
+  refine ⟨R, hR, ?_⟩
+  rw [← sub_sub_sub_cancel_left R u w]
+  exact (eLpNorm_sub_le le_rfl).trans (add_le_add hwR hjε)
 
 end PDEResLib

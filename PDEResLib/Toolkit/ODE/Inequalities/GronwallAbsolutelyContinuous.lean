@@ -10,17 +10,58 @@ integrals: `E(t) = E(a) + ∫ₐᵗ e`. If the density obeys the dissipative ine
 
   `E(t) ≤ e^{-κ (t - a)} E(a) + ∫ₐᵗ e^{-κ (t - τ)} σ(τ) dτ`.
 
-This is the Duhamel form of Gronwall's inequality used for decay with a source. The proof applies
-integration by parts for absolutely continuous functions to `e^{κ τ} E(τ)`.
+This is the Duhamel form of Gronwall's inequality used for decay with a source. It is the case
+`β = -κ` of Grönwall's inequality for an absolutely continuous function with `R' ≤ β R + f` almost
+everywhere, which is proved by integrating the derivative of `R(t) e^{-∫ₐᵗ β}`.
 
 ## Main results
 
+* `sub_le_integral_of_ae_hasDerivAt_le`: an absolutely continuous function with `F' ≤ g` a.e.
+  satisfies `F b - F a ≤ ∫ g`.
+* `mul_exp_neg_integral_sub_le_of_ae_deriv_le`: Grönwall's inequality with an integrable coefficient
+  `β` and an integrable source.
 * `le_exp_neg_mul_add_integral_of_ae_le`: the inequality above.
 -/
 
 open MeasureTheory Set Real intervalIntegral
 
 namespace Gronwall
+
+/-- **Integration of a differential inequality**: an absolutely continuous function whose
+derivative is almost everywhere at most `g` increases by at most `∫ g`. -/
+theorem sub_le_integral_of_ae_hasDerivAt_le {F f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hF : AbsolutelyContinuousOnInterval F a b) (hg : IntervalIntegrable g volume a b)
+    (h : ∀ᵐ x ∂volume.restrict (Icc a b), HasDerivAt F (f x) x ∧ f x ≤ g x) :
+    F b - F a ≤ ∫ x in a..b, g x := by
+  rw [← hF.integral_deriv_eq_sub]
+  exact integral_mono_ae_restrict hab hF.intervalIntegrable_deriv hg
+    (h.mono fun x hx ↦ hx.1.deriv.trans_le hx.2)
+
+/-- **Grönwall's inequality for absolutely continuous functions**: if `R' ≤ β R + f` almost
+everywhere on `[a, b]` with `β` and `f` integrable, then
+`R(b) e^{-∫ₐᵇ β} - R(a) ≤ ∫ₐᵇ f(s) e^{-∫ₐˢ β} ds`. No sign of `β` or `f` is assumed. -/
+theorem mul_exp_neg_integral_sub_le_of_ae_deriv_le {R f β : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hR : AbsolutelyContinuousOnInterval R a b) (hβ : IntervalIntegrable β volume a b)
+    (hf : IntervalIntegrable f volume a b)
+    (h : ∀ᵐ x ∂volume.restrict (Icc a b), deriv R x ≤ β x * R x + f x) :
+    R b * rexp (-∫ s in a..b, β s) - R a ≤ ∫ s in a..b, f s * rexp (-∫ r in a..s, β r) := by
+  have hB := hβ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
+  obtain ⟨C, hC⟩ := hB.exists_bound
+  obtain ⟨K, hK⟩ := ((contDiff_exp.comp contDiff_neg).contDiffOn (n := 1)).exists_lipschitzOnWith
+    one_ne_zero (convex_Icc (-C) C) isCompact_Icc
+  have hE : AbsolutelyContinuousOnInterval (fun s ↦ rexp (-∫ r in a..s, β r)) a b :=
+    hK.comp_absolutelyContinuousOnInterval (fun x hx ↦ abs_le.1 (hC x hx)) hB
+  have hbound := sub_le_integral_of_ae_hasDerivAt_le hab (hR.fun_mul hE)
+    (hf.mul_continuousOn hE.continuousOn)
+    (f := fun x ↦ deriv R x * rexp (-∫ r in a..x, β r) +
+      R x * (rexp (-∫ r in a..x, β r) * -β x)) (by
+      filter_upwards [h, ae_restrict_of_ae hR.ae_differentiableAt,
+        ae_restrict_of_ae hβ.ae_hasDerivAt_integral, ae_restrict_mem measurableSet_Icc]
+        with x hx hRx hβx hxI
+      have hxu := Icc_subset_uIcc hxI
+      refine ⟨(hRx hxu).hasDerivAt.mul (hβx hxu a left_mem_uIcc).neg.exp, ?_⟩
+      linarith [mul_le_mul_of_nonneg_right hx (exp_pos (-∫ r in a..x, β r)).le])
+  simpa using hbound
 
 /-- **Gronwall's inequality, Duhamel form, for indefinite integrals.** Let
 `E(t) = E(a) + ∫ₐᵗ e` on `[a, b]` with `e`, `σ` integrable and `e ≤ -κ E + σ` almost everywhere
@@ -30,60 +71,28 @@ theorem le_exp_neg_mul_add_integral_of_ae_le {E e σ : ℝ → ℝ} {κ a b t : 
     (hσ : IntervalIntegrable σ volume a b)
     (hle : ∀ᵐ τ ∂volume.restrict (Ioc a b), e τ ≤ -κ * E τ + σ τ) (ht : t ∈ Icc a b) :
     E t ≤ rexp (-κ * (t - a)) * E a + ∫ τ in a..t, rexp (-κ * (t - τ)) * σ τ := by
-  have hsub : uIcc a t ⊆ uIcc a b := by
-    rw [uIcc_of_le ht.1, uIcc_of_le (ht.1.trans ht.2)]; exact Icc_subset_Icc le_rfl ht.2
-  have he' : IntervalIntegrable e volume a t := he.mono_set hsub
-  have hσ' : IntervalIntegrable σ volume a t := hσ.mono_set hsub
-  -- the indefinite integral and the exponential are absolutely continuous on `[a, t]`
-  set F : ℝ → ℝ := fun s ↦ E a + ∫ τ in a..s, e τ with hFdef
-  have hF : AbsolutelyContinuousOnInterval F a t := by
-    have h1 := he'.absolutelyContinuousOnInterval_intervalIntegral (c := a) (by simp)
-    have h2 := (ContDiffOn.absolutelyContinuousOnInterval (f := fun _ : ℝ ↦ E a) (a := a)
-      (b := t) contDiffOn_const).add h1
-    exact h2
-  have hX : AbsolutelyContinuousOnInterval (fun s ↦ rexp (κ * s)) a t :=
-    ContDiffOn.absolutelyContinuousOnInterval (by fun_prop)
-  have hEF : ∀ s ∈ Icc a t, E s = F s := fun s hs ↦ hE s ⟨hs.1, hs.2.trans ht.2⟩
-  -- integration by parts: `e^{κt} F(t) - e^{κa} F(a) = ∫ₐᵗ (κ e^{κτ} F + e^{κτ} F')`
-  have hparts := hX.integral_deriv_mul_eq_sub hF
-  have hderivF : ∀ᵐ τ, τ ∈ uIoc a t → deriv F τ = e τ := by
-    filter_upwards [he'.ae_hasDerivAt_integral] with τ hτ hmem
-    have h := hτ (uIoc_subset_uIcc hmem) a (by simp)
-    exact (h.const_add (E a)).deriv
-  have hbound : ∫ τ in a..t, (deriv (fun s ↦ rexp (κ * s)) τ * F τ +
-      rexp (κ * τ) * deriv F τ) ≤ ∫ τ in a..t, rexp (κ * τ) * σ τ := by
-    have hint : IntervalIntegrable (fun τ ↦ deriv (fun s ↦ rexp (κ * s)) τ * F τ +
-        rexp (κ * τ) * deriv F τ) volume a t :=
-      (hX.intervalIntegrable_deriv.mul_continuousOn hF.continuousOn).add
-        (hF.intervalIntegrable_deriv.continuousOn_mul hX.continuousOn)
-    refine integral_mono_ae_restrict ht.1 hint
-      (hσ'.continuousOn_mul (by fun_prop : ContinuousOn (fun τ ↦ rexp (κ * τ)) _)) ?_
-    have hdexp : ∀ τ, deriv (fun s ↦ rexp (κ * s)) τ = κ * rexp (κ * τ) := fun τ ↦ by
-      have h := ((hasDerivAt_id τ).const_mul κ).exp
-      simp only [id, mul_one] at h
-      rw [h.deriv]; ring
-    have ha : ∀ᵐ τ : ℝ, τ ≠ a := by
-      rw [ae_iff]; simp
-    have hle'' := (ae_restrict_iff' measurableSet_Ioc).1 hle
-    refine (ae_restrict_iff' measurableSet_Icc).2 ?_
-    filter_upwards [hderivF, hle'', ha] with τ hd hl hτa hτ
-    have hτI : τ ∈ Ioc a t := ⟨lt_of_le_of_ne hτ.1 (Ne.symm hτa), hτ.2⟩
-    have hdτ : deriv F τ = e τ := hd (by rwa [uIoc_of_le ht.1])
-    have hlτ := hl ⟨hτI.1, hτI.2.trans ht.2⟩
-    rw [hdexp, hdτ, ← hEF τ hτ]
-    have hpos := (Real.exp_pos (κ * τ)).le
-    nlinarith [mul_le_mul_of_nonneg_left hlτ hpos]
-  rw [hparts, ← hEF t ⟨ht.1, le_rfl⟩, ← hEF a ⟨le_rfl, ht.1⟩] at hbound
-  have hexp : rexp (-κ * t) * rexp (κ * t) = 1 := by rw [← Real.exp_add]; simp
-  calc E t = rexp (-κ * t) * (rexp (κ * t) * E t) := by rw [← mul_assoc, hexp, one_mul]
-    _ ≤ rexp (-κ * t) * (rexp (κ * a) * E a + ∫ τ in a..t, rexp (κ * τ) * σ τ) := by
-        gcongr; linarith
-    _ = _ := by
-        rw [mul_add, ← mul_assoc, ← Real.exp_add, ← intervalIntegral.integral_const_mul]
-        refine congrArg₂ (· + ·) ?_ (integral_congr fun τ _ ↦ ?_)
-        · congr 2; ring
-        · rw [← mul_assoc, ← Real.exp_add]
-          congr 2
-          ring
+  have hsub : uIcc a t ⊆ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
+  have he' := he.mono_set hsub
+  have h := mul_exp_neg_integral_sub_le_of_ae_deriv_le (β := fun _ ↦ -κ) ht.1
+    ((contDiffOn_const (c := E a)).absolutelyContinuousOnInterval.fun_add
+      (he'.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc))
+    intervalIntegrable_const (hσ.mono_set hsub) (by
+      rw [← restrict_Ioc_eq_restrict_Icc]
+      filter_upwards [ae_restrict_of_ae he'.ae_hasDerivAt_integral,
+        ae_restrict_mem measurableSet_Ioc,
+        ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht.2) hle] with τ hd hτ hl
+      rw [((hd (Icc_subset_uIcc (Ioc_subset_Icc_self hτ)) a left_mem_uIcc).const_add (E a)).deriv,
+        ← hE τ ⟨hτ.1.le, hτ.2.trans ht.2⟩]
+      exact hl)
+  have hI : ∫ τ in a..t, rexp (-κ * (t - τ)) * σ τ =
+      rexp (-κ * (t - a)) * ∫ τ in a..t, σ τ * rexp (κ * (τ - a)) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine integral_congr fun τ _ ↦ ?_
+    rw [show -κ * (t - τ) = -κ * (t - a) + κ * (τ - a) by ring, Real.exp_add]
+    ring
+  simp only [← hE t ht, intervalIntegral.integral_const, integral_same, add_zero, smul_eq_mul,
+    mul_neg, neg_neg, mul_comm _ κ] at h
+  rw [hI, ← mul_add, neg_mul, Real.exp_neg, ← div_eq_inv_mul, le_div_iff₀ (Real.exp_pos _)]
+  linarith
 
 end Gronwall

@@ -40,25 +40,19 @@ theorem fourierMultiplierCLM_eq_sum_window (m : 𝓢(V, ℂ)) (j : ℕ)
     TemperedDistribution.fourierMultiplierCLM ℂ (m : V → ℂ) u =
       TemperedDistribution.fourierMultiplierCLM ℂ (m : V → ℂ)
         (∑ i ∈ window j, χ.blockOp i u) := by
-  have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ
-    (g := fun i ↦ (χ.blockSchwartz i : V → ℂ) * (m : V → ℂ)) (s := window j)
-    fun i _ ↦ (χ.blockSchwartz i).hasTemperateGrowth.mul m.hasTemperateGrowth
-  have hfun : (fun ξ ↦ ∑ i ∈ window j, ((χ.blockSchwartz i : V → ℂ) * (m : V → ℂ)) ξ) =
-      (m : V → ℂ) := by
-    funext ξ
-    simp only [Pi.mul_apply, blockSchwartz_apply]
-    rw [← Finset.sum_mul]
-    by_cases h : χ.block j ξ = 0
-    · rw [hm ξ h, mul_zero]
-    · have h1 := χ.block_mul_sum_window χ j ξ
-      have h2 : ∑ i ∈ window j, χ.block i ξ = 1 := by
-        rw [← mul_right_inj' h, h1, mul_one]
-      rw [← Complex.ofReal_sum, h2, Complex.ofReal_one, one_mul]
-  rw [hfun] at hsum
   rw [map_sum]
   simp_rw [blockOp, TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
     (χ.blockSchwartz _).hasTemperateGrowth m.hasTemperateGrowth]
-  rw [hsum, FunLike.coe_sum, Finset.sum_apply]
+  rw [← _root_.sum_apply, ← TemperedDistribution.fourierMultiplierCLM_sum ℂ fun i _ ↦
+    (χ.blockSchwartz i).hasTemperateGrowth.mul m.hasTemperateGrowth]
+  congr 2
+  funext ξ
+  simp only [Pi.mul_apply, blockSchwartz_apply]
+  rw [← Finset.sum_mul]
+  by_cases h : χ.block j ξ = 0
+  · rw [hm ξ h, mul_zero]
+  · rw [← Complex.ofReal_sum, mul_left_cancel₀ h ((χ.block_mul_sum_window χ j ξ).trans
+      (mul_one _).symm), Complex.ofReal_one, one_mul]
 
 variable {s : ℝ} {p q : ℝ≥0∞} [Fact (1 ≤ p)]
 
@@ -70,56 +64,22 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
     (hq : 1 ≤ q) (u : 𝓢'(V, ℂ)) :
     χ.besovNorm (s - σ) p q (TemperedDistribution.fourierMultiplierCLM ℂ a u) ≤
       3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * C) * χ.besovNorm s p q u := by
-  set C' := ENNReal.ofReal ((2 : ℝ) ^ |s|) * C with hC'
-  have hs1 : (1 + p⁻¹ - p⁻¹)⁻¹ = (1 : ℝ≥0∞) := by
-    rw [ENNReal.add_sub_cancel_right (ENNReal.inv_ne_top.mpr
-      (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'), inv_one]
-  have hblock : ∀ j, χ.blockOp j (TemperedDistribution.fourierMultiplierCLM ℂ a u) =
-      TemperedDistribution.fourierMultiplierCLM ℂ (m j : V → ℂ) u := fun j ↦ by
+  refine χ.besovNorm_le_of_le_sum_window χ hq fun j ↦ ?_
+  have hblock : χ.blockOp j (TemperedDistribution.fourierMultiplierCLM ℂ a u) =
+      TemperedDistribution.fourierMultiplierCLM ℂ (m j : V → ℂ) u := by
     rw [blockOp, TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply ha
       (χ.blockSchwartz j).hasTemperateGrowth]
     congr 2
     funext ξ
     rw [Pi.mul_apply, hm, blockSchwartz_apply, mul_comm]
-  have hpt : ∀ j, χ.besovSeq (s - σ) p (TemperedDistribution.fourierMultiplierCLM ℂ a u) j ≤
-      C' * ∑ i ∈ window j, χ.besovSeq s p u i := by
-    intro j
-    have hvan : ∀ ξ, χ.block j ξ = 0 → m j ξ = 0 := fun ξ h ↦ by simp [hm, h]
-    have hY := distLpNorm_fourierMultiplierCLM_le (q := p) (m j) le_rfl
-      (∑ i ∈ window j, χ.blockOp i u)
-    rw [hs1, ← χ.fourierMultiplierCLM_eq_sum_window (m j) j hvan u] at hY
-    calc χ.besovSeq (s - σ) p (TemperedDistribution.fourierMultiplierCLM ℂ a u) j
-        = weight (s - σ) j * distLpNorm p
-            (TemperedDistribution.fourierMultiplierCLM ℂ (m j : V → ℂ) u) := by
-          rw [besovSeq, hblock]
-      _ ≤ weight (s - σ) j * (C * weight σ j *
-            ∑ i ∈ window j, distLpNorm p (χ.blockOp i u)) := by
-          gcongr
-          exact hY.trans (mul_le_mul' (hC j) (distLpNorm_sum_le _ _))
-      _ = C * ∑ i ∈ window j, weight s j * distLpNorm p (χ.blockOp i u) := by
-          simp only [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          have hw : weight s j = weight (s - σ) j * weight σ j := by
-            rw [← weight_add, sub_add_cancel]
-          rw [hw]
-          ring
-      _ ≤ C * ∑ i ∈ window j,
-            ENNReal.ofReal ((2 : ℝ) ^ |s|) * weight s i * distLpNorm p (χ.blockOp i u) := by
-          gcongr with i hi
-          exact weight_le_of_mem_window hi
-      _ = C' * ∑ i ∈ window j, χ.besovSeq s p u i := by
-          rw [hC', Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          simp only [besovSeq]
-          ring
-  calc χ.besovNorm (s - σ) p q (TemperedDistribution.fourierMultiplierCLM ℂ a u)
-      ≤ eLpNorm (fun j ↦ C' * ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable
-          fun j ↦ by simpa using hpt j
-    _ = C' * eLpNorm (fun j ↦ ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
-        eLpNorm_count_const_mul _ _
-    _ ≤ C' * (3 * χ.besovNorm s p q u) := mul_le_mul_right (eLpNorm_count_window_le _ hq) _
-    _ = 3 * C' * χ.besovNorm s p q u := by ring
+  rw [hblock, χ.fourierMultiplierCLM_eq_sum_window (m j) j (fun ξ h ↦ by simp [hm, h]) u]
+  calc _ ≤ weight (s - σ) j * (C * weight σ j * ∑ i ∈ window j, distLpNorm p (χ.blockOp i u)) := by
+        gcongr
+        exact (distLpNorm_fourierMultiplierCLM_le_one _ _).trans
+          (mul_le_mul' (hC j) (distLpNorm_sum_le _ _))
+    _ = _ := by
+        rw [← sub_add_cancel s σ, weight_add, add_sub_cancel_right]
+        ring
 
 /-! ### Derivatives -/
 

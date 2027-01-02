@@ -82,23 +82,17 @@ theorem tendsto_setIntegral_of_tendstoUniformlyOn {u : ℕ → E → ℝ} {v : E
     (hv : ContinuousOn v (closedBall x r))
     (hlim : TendstoUniformlyOn u v atTop (closedBall x r)) :
     Tendsto (fun k ↦ ∫ y in ball x r, u k y) atTop (𝓝 (∫ y in ball x r, v y)) := by
-  set V := (volume : Measure E).real (ball x r)
-  have hV : 0 < V := measureReal_ball_pos x hr
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨N, hN⟩ := eventually_atTop.mp
-    (Metric.tendstoUniformlyOn_iff.mp hlim (ε / (2 * V)) (by positivity))
-  refine ⟨N, fun k hk ↦ ?_⟩
-  rw [Real.dist_eq, ← integral_sub (integrableOn_ball_of_continuousOn (hu k))
-    (integrableOn_ball_of_continuousOn hv)]
-  have hb : ∀ y ∈ ball x r, ‖u k y - v y‖ ≤ ε / (2 * V) := fun y hy ↦ by
-    rw [Real.norm_eq_abs, abs_sub_comm, ← Real.dist_eq]
-    exact (hN k hk y (ball_subset_closedBall hy)).le
-  have h1 := norm_setIntegral_le_of_norm_le_const (measure_ball_lt_top (μ := volume)) hb
-  rw [Real.norm_eq_abs] at h1
-  calc |∫ y in ball x r, (u k y - v y)| ≤ ε / (2 * V) * V := h1
-    _ = ε / 2 := by field_simp
-    _ < ε := by linarith
+  have _ := hr
+  obtain ⟨C, hC⟩ := (isCompact_closedBall x r).exists_bound_of_continuousOn hv
+  refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ C + 1)
+    (.of_forall fun k ↦ (integrableOn_ball_of_continuousOn (hu k)).aestronglyMeasurable) ?_
+    (integrableOn_const measure_ball_lt_top.ne) (ae_restrict_of_forall_mem measurableSet_ball
+      fun y hy ↦ hlim.tendsto_at (ball_subset_closedBall hy))
+  filter_upwards [Metric.tendstoUniformlyOn_iff.1 hlim 1 one_pos] with k hk
+  refine ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦ ?_
+  have h := hk y (ball_subset_closedBall hy)
+  rw [dist_comm, dist_eq_norm] at h
+  linarith [norm_le_norm_add_norm_sub' (u k y) (v y), hC y (ball_subset_closedBall hy)]
 
 /-- **Locally uniform limits of harmonic functions are harmonic** (and smooth): the ball mean
 value property passes to the limit and the limit is continuous. -/
@@ -115,15 +109,12 @@ theorem harmonic_of_tendstoLocallyUniformlyOn {Ω : Set E} (hΩ : IsOpen Ω) {u 
   refine harmonic_of_ball_mean_value hΩ hcont fun x hx r hr hB ↦ ?_
   have hunif : TendstoUniformlyOn u v atTop (closedBall x r) :=
     (tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ).mp hlim _ hB (isCompact_closedBall x r)
-  have h1 : Tendsto (fun k ↦ u k x) atTop (𝓝 (v x)) :=
-    hunif.tendsto_at (mem_closedBall_self hr.le)
-  have h2 : Tendsto (fun k ↦ u k x) atTop (𝓝 (⨍ y in ball x r, v y)) := by
-    simp only [setAverage_eq, smul_eq_mul]
-    refine ((tendsto_setIntegral_of_tendstoUniformlyOn hr (fun k ↦ (hu k).continuousOn.mono hB)
-      (hcont.mono hB) hunif).const_mul _).congr fun k ↦ ?_
-    rw [mean_value_ball hΩ (ball_subset_closedBall.trans hB) (hu k) (hharm k)
-      ((hu k).continuousOn.mono hB) hr, setAverage_eq, smul_eq_mul]
-  exact tendsto_nhds_unique h1 h2
+  refine tendsto_nhds_unique (hunif.tendsto_at (mem_closedBall_self hr.le)) ?_
+  simp only [setAverage_eq, smul_eq_mul]
+  refine ((tendsto_setIntegral_of_tendstoUniformlyOn hr (fun k ↦ (hu k).continuousOn.mono hB)
+    (hcont.mono hB) hunif).const_mul _).congr fun k ↦ ?_
+  rw [mean_value_ball hΩ (ball_subset_closedBall.trans hB) (hu k) (hharm k)
+    ((hu k).continuousOn.mono hB) hr, setAverage_eq, smul_eq_mul]
 
 /-- **Uniform limits of harmonic functions are harmonic** (and smooth). -/
 theorem harmonic_of_tendstoUniformlyOn {Ω : Set E} (hΩ : IsOpen Ω) {u : ℕ → E → ℝ} {v : E → ℝ}
@@ -160,16 +151,13 @@ theorem tendstoUniformlyOn_gradient {Ω : Set E} (hΩ : IsOpen Ω) {u : ℕ → 
   set n : ℝ := (finrank ℝ E : ℝ)
   have hn1 : n + 1 ≠ 0 := by positivity
   have hε' : 0 < ε * δ / (2 * (n + 1)) := by positivity
-  filter_upwards [hunif _ hε'] with k hk
-  intro x hx
+  filter_upwards [hunif _ hε'] with k hk x hx
   have hxK' : closedBall x δ ⊆ cthickening δ K := closedBall_subset_cthickening hx δ
   have hB : closedBall x δ ⊆ Ω := hxK'.trans hδΩ
   have hxΩ : x ∈ Ω := hB (mem_closedBall_self hδ.le)
   obtain ⟨hw, hwharm⟩ := harmonic_sub hΩ (hu k) (hharm k) hv hvharm
   have hM : ∀ y ∈ closedBall x δ, |u k y - v y| ≤ ε * δ / (2 * (n + 1)) := fun y hy ↦ by
-    have := hk y (hxK' hy)
-    rw [Real.dist_eq, abs_sub_comm] at this
-    exact this.le
+    simpa [Real.dist_eq, abs_sub_comm] using (hk y (hxK' hy)).le
   have hgrad := norm_gradient_le_sup hΩ hδ hB hw hwharm hM
   rw [gradient_sub (((hu k).contDiffAt (hΩ.mem_nhds hxΩ)).differentiableAt (by norm_num))
     ((hv.contDiffAt (hΩ.mem_nhds hxΩ)).differentiableAt (by norm_num))] at hgrad
@@ -189,60 +177,43 @@ theorem exists_forall_apply_le_mul_apply_of_isCompact {Ω : Set E} (hΩ : IsOpen
     (hx₀ : x₀ ∈ Ω) {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : E → ℝ, ContDiffOn ℝ 2 u Ω → (∀ x ∈ Ω, Δ u x = 0) →
       (∀ x ∈ Ω, 0 ≤ u x) → ∀ x ∈ K, u x ≤ C * u x₀ := by
-  -- `P y C`: `u(y) ≤ C u(x₀)` for every nonnegative harmonic `u`
-  set P : E → ℝ → Prop := fun y C ↦ ∀ u : E → ℝ, ContDiffOn ℝ 2 u Ω →
-    (∀ x ∈ Ω, Δ u x = 0) → (∀ x ∈ Ω, 0 ≤ u x) → u y ≤ C * u x₀ with hP_def
-  -- `U`: points with a uniform Harnack constant on a neighbourhood
-  set U : Set E := {y | ∃ ρ : ℝ, 0 < ρ ∧ ∃ C : ℝ, 0 ≤ C ∧ ball y ρ ⊆ Ω ∧
-    ∀ z ∈ ball y ρ, P z C} with hU_def
-  have hUopen : IsOpen U := by
-    rw [Metric.isOpen_iff]
-    rintro y ⟨ρ, hρ, C, hC, hρΩ, hP⟩
-    refine ⟨ρ, hρ, fun z hz ↦ ?_⟩
-    have hd : dist z y < ρ := mem_ball.mp hz
-    refine ⟨ρ - dist z y, by linarith, C, hC, ?_, fun w hw ↦ hP w ?_⟩
-    · exact (ball_subset_ball' (by linarith)).trans hρΩ
-    · exact ball_subset_ball' (by linarith) hw
-  have hx₀U : x₀ ∈ U := by
-    obtain ⟨R, hR, hRΩ⟩ := Metric.isOpen_iff.mp hΩ x₀ hx₀
-    refine ⟨R / 4, by positivity, 2 ^ finrank ℝ E, by positivity,
-      (ball_subset_ball (by linarith)).trans hRΩ, fun z hz u hu hharm hu0 ↦ ?_⟩
+  -- Harnack's inequality on a small ball around each point
+  have hball : ∀ x ∈ Ω, ∃ ρ > 0, ∀ u : E → ℝ, ContDiffOn ℝ 2 u Ω → (∀ x ∈ Ω, Δ u x = 0) →
+      (∀ x ∈ Ω, 0 ≤ u x) → ∀ y ∈ ball x ρ, ∀ z ∈ ball x ρ, u y ≤ 2 ^ finrank ℝ E * u z := by
+    intro x hx
+    obtain ⟨R, hR, hRΩ⟩ := Metric.isOpen_iff.mp hΩ x hx
+    refine ⟨R / 8, by positivity, fun u hu hharm hu0 y hy z hz ↦ ?_⟩
+    rw [mem_ball] at hy hz
     exact apply_le_two_pow_mul_apply_center hΩ (by positivity : 0 < R / 2)
-      ((closedBall_subset_ball (by linarith)).trans hRΩ) hu hharm hu0
-      (by rw [mem_ball] at hz ⊢; linarith)
-  have hclos : closure U ∩ Ω ⊆ U := by
-    rintro y ⟨hyU, hyΩ⟩
-    obtain ⟨R, hR, hRΩ⟩ := Metric.isOpen_iff.mp hΩ y hyΩ
-    obtain ⟨z, hzU, hzy⟩ := Metric.mem_closure_iff.mp hyU (R / 8) (by positivity)
-    obtain ⟨ρ, hρ, C, hC, hρΩ, hP⟩ := hzU
-    refine ⟨R / 8, by positivity, 2 ^ finrank ℝ E * C, by positivity,
-      (ball_subset_ball (by linarith)).trans hRΩ, fun w hw u hu hharm hu0 ↦ ?_⟩
-    have hzB : closedBall z (R / 2) ⊆ Ω := by
-      refine (closedBall_subset_ball' ?_).trans hRΩ
-      rw [dist_comm]
-      linarith
-    have hw' : w ∈ ball z (R / 2 / 2) := by
-      rw [mem_ball] at hw ⊢
-      calc dist w z ≤ dist w y + dist y z := dist_triangle _ _ _
-        _ < R / 2 / 2 := by linarith
-    have h1 : u w ≤ 2 ^ finrank ℝ E * u z :=
-      apply_le_two_pow_mul_apply_center hΩ (by positivity : 0 < R / 2) hzB hu hharm hu0 hw'
-    have h2 : u z ≤ C * u x₀ := hP z (mem_ball_self hρ) u hu hharm hu0
-    calc u w ≤ 2 ^ finrank ℝ E * u z := h1
-      _ ≤ 2 ^ finrank ℝ E * (C * u x₀) := mul_le_mul_of_nonneg_left h2 (by positivity)
-      _ = 2 ^ finrank ℝ E * C * u x₀ := by ring
-  have hΩU : Ω ⊆ U := hconn.subset_of_closure_inter_subset hUopen ⟨x₀, hx₀, hx₀U⟩ hclos
+      ((closedBall_subset_ball' (by linarith)).trans hRΩ) hu hharm hu0
+      (mem_ball.2 (by linarith [dist_triangle_right y z x]))
+  choose! ρ hρ hH using hball
+  -- the relation "`u(x) ≤ C u(y)` with `C` independent of `u`" is transitive and holds locally
+  have hP : ∀ x ∈ Ω, ∃ C : ℝ, 0 ≤ C ∧ ∀ u : E → ℝ, ContDiffOn ℝ 2 u Ω → (∀ x ∈ Ω, Δ u x = 0) →
+      (∀ x ∈ Ω, 0 ≤ u x) → u x ≤ C * u x₀ := fun x hx ↦ by
+    refine hconn.induction₂' (fun x y ↦ ∃ C : ℝ, 0 ≤ C ∧ ∀ u : E → ℝ, ContDiffOn ℝ 2 u Ω →
+      (∀ x ∈ Ω, Δ u x = 0) → (∀ x ∈ Ω, 0 ≤ u x) → u x ≤ C * u y) (fun z hz ↦ ?_) ?_ hx hx₀
+    · filter_upwards [mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z (hρ z hz))] with y hy
+      have hz' : z ∈ ball z (ρ z) := mem_ball_self (hρ z hz)
+      exact ⟨⟨_, by positivity, fun u hu hharm hu0 ↦ hH z hz u hu hharm hu0 z hz' y hy⟩,
+        ⟨_, by positivity, fun u hu hharm hu0 ↦ hH z hz u hu hharm hu0 y hy z hz'⟩⟩
+    · rintro x y z - - - ⟨C, hC, h⟩ ⟨C', hC', h'⟩
+      refine ⟨C * C', by positivity, fun u hu hharm hu0 ↦ (h u hu hharm hu0).trans ?_⟩
+      simpa [mul_assoc] using mul_le_mul_of_nonneg_left (h' u hu hharm hu0) hC
+  choose! C hC hP using hP
   -- finite subcover of `K`
-  choose! ρ hρ C hC hρΩ hP using fun y (hy : y ∈ K) ↦ hΩU (hKΩ hy)
   obtain ⟨t, htK, hcover⟩ := hK.elim_nhds_subcover (fun y ↦ ball y (ρ y))
-    fun y hy ↦ ball_mem_nhds y (hρ y hy)
-  refine ⟨∑ y ∈ t, C y, Finset.sum_nonneg fun y hy ↦ hC y (htK y hy),
-    fun u hu hharm hu0 x hx ↦ ?_⟩
+    fun y hy ↦ ball_mem_nhds y (hρ y (hKΩ hy))
+  have hC' : ∀ y ∈ t, 0 ≤ 2 ^ finrank ℝ E * C y := fun y hy ↦
+    mul_nonneg (by positivity) (hC y (hKΩ (htK y hy)))
+  refine ⟨∑ y ∈ t, 2 ^ finrank ℝ E * C y, Finset.sum_nonneg hC', fun u hu hharm hu0 x hx ↦ ?_⟩
   obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.mp (hcover hx)
-  calc u x ≤ C y * u x₀ := hP y (htK y hyt) x hxy u hu hharm hu0
-    _ ≤ (∑ y ∈ t, C y) * u x₀ :=
-      mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun i hi ↦ hC i (htK i hi)) hyt)
-        (hu0 x₀ hx₀)
+  have hy := hKΩ (htK y hyt)
+  calc u x ≤ 2 ^ finrank ℝ E * u y := hH y hy u hu hharm hu0 x hxy y (mem_ball_self (hρ y hy))
+    _ ≤ 2 ^ finrank ℝ E * (C y * u x₀) := by gcongr; exact hP y hy u hu hharm hu0
+    _ = 2 ^ finrank ℝ E * C y * u x₀ := by ring
+    _ ≤ (∑ y ∈ t, 2 ^ finrank ℝ E * C y) * u x₀ :=
+      mul_le_mul_of_nonneg_right (Finset.single_le_sum hC' hyt) (hu0 x₀ hx₀)
 
 /-! ### Harnack's convergence theorem -/
 
@@ -260,63 +231,32 @@ theorem tendstoLocallyUniformlyOn_iSup_and_harmonic_of_monotone {Ω : Set E} (h�
       ContDiffOn ℝ ∞ (fun x ↦ ⨆ k, u k x) Ω ∧ ∀ x ∈ Ω, Δ (fun x ↦ ⨆ k, u k x) x = 0 := by
   have hmono' : ∀ x ∈ Ω, Monotone fun k ↦ u k x := fun x hx ↦
     monotone_nat_of_le_succ fun k ↦ hmono k x hx
-  -- differences `u k − u n`, `n ≤ k`, are nonnegative harmonic functions: Harnack on compacts
+  -- Harnack's inequality for the nonnegative harmonic functions `u k − u n`, `n ≤ k`
   have hdiff : ∀ K : Set E, IsCompact K → K ⊆ Ω → ∃ C : ℝ, 0 ≤ C ∧
-      ∀ k n : ℕ, n ≤ k → ∀ x ∈ K, u k x - u n x ≤ C * (u k y - u n y) := by
+      ∀ k n : ℕ, n ≤ k → ∀ x ∈ K, u k x - u n x ≤ C * ((⨆ k, u k y) - u n y) := by
     intro K hK hKΩ
     obtain ⟨C, hC, hHarnack⟩ := exists_forall_apply_le_mul_apply_of_isCompact hΩ hconn hy hK hKΩ
     refine ⟨C, hC, fun k n hnk x hx ↦ ?_⟩
     obtain ⟨hw, hwharm⟩ := harmonic_sub hΩ (hu k) (hharm k) (hu n) (hharm n)
-    exact hHarnack (fun z ↦ u k z - u n z) hw hwharm
-      (fun z hz ↦ sub_nonneg.mpr (hmono' z hz hnk)) x hx
-  obtain ⟨M, hM⟩ := hbdd
-  have hMy : ∀ k, u k y ≤ M := fun k ↦ hM (mem_range_self k)
-  -- pointwise bounds
-  have hbddx : ∀ x ∈ Ω, BddAbove (range fun k ↦ u k x) := by
-    intro x hx
-    obtain ⟨C, hC, hCx⟩ := hdiff {x} isCompact_singleton (singleton_subset_iff.mpr hx)
-    refine ⟨u 0 x + C * (M - u 0 y), ?_⟩
-    rintro _ ⟨k, rfl⟩
-    have h1 := hCx k 0 (Nat.zero_le k) x (mem_singleton x)
-    have h2 : C * (u k y - u 0 y) ≤ C * (M - u 0 y) :=
-      mul_le_mul_of_nonneg_left (by linarith [hMy k]) hC
-    change u k x ≤ u 0 x + C * (M - u 0 y)
-    linarith
-  -- pointwise convergence to the supremum
-  have hptw : ∀ x ∈ Ω, Tendsto (fun k ↦ u k x) atTop (𝓝 (⨆ k, u k x)) := fun x hx ↦
-    tendsto_atTop_ciSup (hmono' x hx) (hbddx x hx)
-  have hcauchy_y : CauchySeq fun k ↦ u k y := (hptw y hy).cauchySeq
-  -- uniform convergence on compact subsets (uniform Cauchy criterion)
-  have hunif : ∀ K : Set E, K ⊆ Ω → IsCompact K →
-      TendstoUniformlyOn u (fun x ↦ ⨆ k, u k x) atTop K := by
-    intro K hKΩ hK
-    obtain ⟨C, hC, hCK⟩ := hdiff K hK hKΩ
-    refine UniformCauchySeqOn.tendstoUniformlyOn_of_tendsto ?_ fun x hx ↦ hptw x (hKΩ hx)
-    rw [Metric.uniformCauchySeqOn_iff]
-    intro ε hε
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hcauchy_y _ (by positivity : 0 < ε / (C + 1))
-    have key : ∀ k n : ℕ, N ≤ k → N ≤ n → n ≤ k → ∀ x ∈ K, dist (u k x) (u n x) < ε := by
-      intro k n hk hn hnk x hx
-      have h0 : 0 ≤ u k x - u n x := sub_nonneg.mpr (hmono' x (hKΩ hx) hnk)
-      have h2 : u k y - u n y ≤ dist (u k y) (u n y) := by
-        rw [Real.dist_eq]
-        exact le_abs_self _
-      have h4 : C / (C + 1) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
-      rw [Real.dist_eq, abs_of_nonneg h0]
-      calc u k x - u n x ≤ C * (u k y - u n y) := hCK k n hnk x hx
-        _ ≤ C * (ε / (C + 1)) := mul_le_mul_of_nonneg_left (h2.trans (hN k hk n hn).le) hC
-        _ = ε * (C / (C + 1)) := by ring
-        _ < ε * 1 := mul_lt_mul_of_pos_left h4 hε
-        _ = ε := mul_one ε
-    refine ⟨N, fun k hk n hn x hx ↦ ?_⟩
-    rcases le_total n k with hnk | hkn
-    · exact key k n hk hn hnk x hx
-    · rw [dist_comm]
-      exact key n k hn hk hkn x hx
-  have hloc : TendstoLocallyUniformlyOn u (fun x ↦ ⨆ k, u k x) atTop Ω :=
-    (tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ).mpr hunif
-  obtain ⟨hsmooth, hvharm⟩ := harmonic_of_tendstoLocallyUniformlyOn hΩ hu hharm hloc
-  exact ⟨hbddx, hloc, hsmooth, hvharm⟩
+    refine (hHarnack _ hw hwharm (fun z hz ↦ sub_nonneg.mpr (hmono' z hz hnk)) x hx).trans ?_
+    gcongr
+    exact le_ciSup hbdd k
+  have hbddx : ∀ x ∈ Ω, BddAbove (range fun k ↦ u k x) := fun x hx ↦ by
+    obtain ⟨C, -, hCx⟩ := hdiff {x} isCompact_singleton (singleton_subset_iff.mpr hx)
+    exact ⟨_, forall_mem_range.2 fun k ↦ sub_le_iff_le_add.1 (hCx k 0 (Nat.zero_le k) x rfl)⟩
+  have hloc : TendstoLocallyUniformlyOn u (fun x ↦ ⨆ k, u k x) atTop Ω := by
+    refine (tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ).mpr fun K hKΩ hK ↦ ?_
+    obtain ⟨C, -, hCK⟩ := hdiff K hK hKΩ
+    have h0 : Tendsto (fun n ↦ C * ((⨆ k, u k y) - u n y)) atTop (𝓝 0) := by
+      simpa using ((tendsto_atTop_ciSup (hmono' y hy) hbdd).const_sub (⨆ k, u k y)).const_mul C
+    refine Metric.tendstoUniformlyOn_iff.mpr fun ε hε ↦ ?_
+    filter_upwards [h0.eventually_lt_const hε] with n hn x hx
+    have hx' := hbddx x (hKΩ hx)
+    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (le_ciSup hx' n))]
+    refine (le_of_tendsto ((tendsto_atTop_ciSup (hmono' x (hKΩ hx)) hx').sub_const (u n x))
+      ?_).trans_lt hn
+    filter_upwards [eventually_ge_atTop n] with k hk using hCK k n hk x hx
+  exact ⟨hbddx, hloc, harmonic_of_tendstoLocallyUniformlyOn hΩ hu hharm hloc⟩
 
 /-! ### Equicontinuity and compactness (Arzelà–Ascoli) -/
 
@@ -417,8 +357,6 @@ theorem uniformCauchySeqOn_closure_of_boundary [Nontrivial E] {Ω : Set E} (hΩ_
     (u := fun y ↦ u j y - u k y) hΩ_open hΩ_bdd hΩ_ne ((h_cont j).sub (h_cont k))
     (fun y hy ↦ (h_smooth j y hy).sub (h_smooth k y hy)) h_harm'
     (fun y hy ↦ by
-      show |u j y - u k y| ≤ ε / 2
-      rw [← Real.dist_eq]
       exact (hN j hj k hk y hy).le) hx
   rw [Real.dist_eq]
   linarith

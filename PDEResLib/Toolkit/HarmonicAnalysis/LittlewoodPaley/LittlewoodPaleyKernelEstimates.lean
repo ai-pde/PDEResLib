@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareFunction
 import PDEResLib.Toolkit.Calculus.Series.DyadicGeometricSums
+import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # Kernel estimates for the Littlewood–Paley kernels `ψ_k(x) = 2^{kd} ψ(2^k x)`
@@ -15,8 +16,8 @@ the scalar (ℓ¹-in-`k`) Calderón–Zygmund kernel estimates for the family `(
   `closedBall x ‖y‖`);
 * `tsum_enorm_dilatedKernel_sub_le`: `∑_k ‖ψ_k(x − y) − ψ_k(x)‖ ≤ C ‖y‖ / ‖x‖^{d+1}` for
   `2‖y‖ ≤ ‖x‖` (the dyadic sum `DyadicSums.tsum_zpow_mul_div_one_add_pow_le`);
-* `lintegral_compl_ball_inv_norm_pow_le`: `∫_{‖x‖ > R} ‖x‖^{−d−1} dx ≤ 2^{d+1} |B(0,1)| / R` (dyadic
-  shells);
+* `lintegral_compl_ball_inv_norm_pow_le`: `∫_{‖x‖ > R} ‖x‖^{−d−1} dx ≤ 2^{d+1} |B(0,1)| / R` (polar
+  coordinates);
 * `exists_hormander_bound` (**Hörmander condition**): there is `C < ∞` with
   `∫_{‖x − c‖ > 2r} ∑_k ‖ψ_k(x − y) − ψ_k(x − c)‖ dx ≤ C` whenever `‖y − c‖ ≤ r`.
 
@@ -99,24 +100,15 @@ theorem norm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
   obtain ⟨C, hC0, hC⟩ := norm_fderiv_dilatedKernel_le ψ N
   refine ⟨C, hC0, fun k x y hxy ↦ ?_⟩
   set B : ℝ := C * (2 : ℝ) ^ (k * (Module.finrank ℝ V + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ N
-  have hbound : ∀ z ∈ closedBall x ‖y‖, ‖fderiv ℝ (dilatedKernel ψ k) z‖ ≤ B := by
-    intro z hz
+  have hbound (z : V) (hz : z ∈ closedBall x ‖y‖) : ‖fderiv ℝ (dilatedKernel ψ k) z‖ ≤ B := by
     rw [mem_closedBall, dist_eq_norm] at hz
-    have hz2 : ‖x‖ / 2 ≤ ‖z‖ := by
-      have h1 := norm_sub_norm_le x z
-      rw [norm_sub_rev] at h1
-      linarith
+    have hz2 : ‖x‖ / 2 ≤ ‖z‖ := by linarith [norm_sub_norm_le x z, norm_sub_rev x z]
     refine (hC k z).trans ?_
-    have h2k : (0 : ℝ) < 2 ^ k := zpow_pos two_pos _
-    have h1 : (0 : ℝ) < 1 + 2 ^ k * (‖x‖ / 2) := by positivity
-    have h2 : 1 + 2 ^ k * (‖x‖ / 2) ≤ 1 + 2 ^ k * ‖z‖ := by nlinarith
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_left₀ h1.le h2 N)
-  have hdiff : ∀ z ∈ closedBall x ‖y‖, DifferentiableAt ℝ (dilatedKernel ψ k) z :=
-    fun z _ ↦ (dilatedKernel ψ k).differentiableAt
-  have hmem : x - y ∈ closedBall x ‖y‖ := by
-    rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg]
-  have h := (convex_closedBall x ‖y‖).norm_image_sub_le_of_norm_fderiv_le hdiff hbound
-    (mem_closedBall_self (norm_nonneg y)) hmem
+    dsimp only [B]
+    gcongr
+  have h := (convex_closedBall x ‖y‖).norm_image_sub_le_of_norm_fderiv_le
+    (fun z _ ↦ (dilatedKernel ψ k).differentiableAt) hbound (mem_closedBall_self (norm_nonneg y))
+    (y := x - y) (by rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg])
   rw [sub_sub_cancel_left, norm_neg] at h
   linarith [h]
 
@@ -135,8 +127,7 @@ theorem tsum_enorm_dilatedKernel_sub_le (ψ : 𝓢(V, ℂ)) :
       ≤ ENNReal.ofReal (4 / (‖x‖ / 2) ^ (d + 1)) := by
     have := DyadicSums.tsum_zpow_mul_div_one_add_pow_le (m := d + 1) (N := d + 2)
       (Nat.succ_pos d) (Nat.lt_succ_self _) hρ
-    push_cast at this
-    exact this
+    exact_mod_cast this
   calc ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k x‖ₑ
       ≤ ∑' k : ℤ, ENNReal.ofReal (C * ‖y‖) *
           ENNReal.ofReal ((2 : ℝ) ^ (k * (d + 1)) / (1 + 2 ^ k * (‖x‖ / 2)) ^ (d + 2)) := by
@@ -161,20 +152,15 @@ omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [Bo
 /-- Every `x` with `‖x‖ > R > 0` lies in a dyadic shell `2^m R < ‖x‖ ≤ 2^{m+1} R`. -/
 theorem exists_mem_shell {R : ℝ} (hR : 0 < R) {x : V} (hx : R < ‖x‖) :
     ∃ m : ℕ, 2 ^ m * R < ‖x‖ ∧ ‖x‖ ≤ 2 ^ (m + 1) * R := by
-  obtain ⟨m, hm1, hm2⟩ := exists_nat_pow_near (x := ‖x‖ / R) (y := (2 : ℝ))
-    (by rw [le_div_iff₀ hR, one_mul]; exact hx.le) one_lt_two
+  obtain ⟨m, hm1, hm2⟩ := exists_nat_pow_near ((one_le_div hR).2 hx.le) one_lt_two
   rcases eq_or_lt_of_le hm1 with heq | hlt
   · -- `‖x‖ = 2^m R`: use the shell `m - 1` (and `m ≥ 1` since `‖x‖ > R`)
     rw [eq_div_iff hR.ne'] at heq
     rcases m with _ | m
-    · exfalso
-      rw [pow_zero, one_mul] at heq
-      exact absurd heq hx.ne
-    · refine ⟨m, ?_, ?_⟩
-      · rw [← heq, pow_succ]
-        have : (0 : ℝ) < 2 ^ m * R := by positivity
-        linarith
-      · rw [← heq]
+    · linarith
+    · refine ⟨m, ?_, heq.ge⟩
+      rw [← heq]
+      gcongr <;> simp
   · refine ⟨m, (lt_div_iff₀ hR).mp hlt, ((div_lt_iff₀ hR).mp hm2).le⟩
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
@@ -189,50 +175,26 @@ theorem shell_subset_closedBall (R : ℝ) (m : ℕ) :
 theorem lintegral_compl_ball_inv_norm_pow_le {R : ℝ} (hR : 0 < R) :
     ∫⁻ x in {x : V | R < ‖x‖}, ENNReal.ofReal (1 / ‖x‖ ^ (Module.finrank ℝ V + 1)) ≤
       ENNReal.ofReal (2 ^ (Module.finrank ℝ V + 1) / R) * volume (ball (0 : V) 1) := by
-  set d := Module.finrank ℝ V
-  set S : ℕ → Set V := fun m ↦ {x : V | 2 ^ m * R < ‖x‖ ∧ ‖x‖ ≤ 2 ^ (m + 1) * R}
-  have hcover : {x : V | R < ‖x‖} ⊆ ⋃ m, S m := fun x hx ↦ by
-    obtain ⟨m, h1, h2⟩ := exists_mem_shell hR hx
-    exact Set.mem_iUnion.mpr ⟨m, h1, h2⟩
-  -- the integral over one shell
-  have hshell : ∀ m : ℕ, ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) ≤
-      ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) := by
-    intro m
-    have hRm : (0 : ℝ) < 2 ^ m * R := by positivity
-    calc ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1))
-        ≤ ∫⁻ _ in S m, ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) := by
-          refine setLIntegral_mono measurable_const fun x hx ↦ ?_
-          refine ENNReal.ofReal_le_ofReal ?_
-          exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hRm.le hx.1.le _)
-      _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) * volume (S m) := setLIntegral_const _ _
-      _ ≤ ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) *
-          volume (closedBall (0 : V) (2 ^ (m + 1) * R)) :=
-          by gcongr; exact shell_subset_closedBall R m
-      _ = ENNReal.ofReal (1 / (2 ^ m * R) ^ (d + 1)) *
-            (ENNReal.ofReal ((2 ^ (m + 1) * R) ^ d) * volume (ball (0 : V) 1)) := by
-          rw [Measure.addHaar_closedBall volume 0 (by positivity)]
-      _ = ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          rw [one_div_pow, one_div]
-          field_simp
-          ring
-  calc ∫⁻ x in {x : V | R < ‖x‖}, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1))
-      ≤ ∫⁻ x in ⋃ m, S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_mono_set hcover
-    _ ≤ ∑' m, ∫⁻ x in S m, ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := lintegral_iUnion_le _ _
-    _ ≤ ∑' m, ENNReal.ofReal (2 ^ d / R * (1 / 2) ^ m) * volume (ball (0 : V) 1) :=
-        tsum_le_tsum hshell
-    _ = ENNReal.ofReal (2 ^ d / R) * (∑' m : ℕ, (2⁻¹ : ℝ≥0∞) ^ m) * volume (ball (0 : V) 1) := by
-        rw [ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left]
-        congr 1
-        refine tsum_congr fun m ↦ ?_
-        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
-          DyadicSums.ofReal_half]
-    _ = ENNReal.ofReal (2 ^ (d + 1) / R) * volume (ball (0 : V) 1) := by
-        rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv, ← ENNReal.ofReal_ofNat 2,
-          ← ENNReal.ofReal_mul (by positivity)]
-        congr 2
-        rw [pow_succ]; ring
+  set d := Module.finrank ℝ V with hd
+  rcases subsingleton_or_nontrivial V with hV | hV
+  · have h : {x : V | R < ‖x‖} = ∅ := by
+      ext x
+      simp [Subsingleton.elim x 0, hR.le]
+    simp [h]
+  have hpt (x : V) (hx : x ∈ {x : V | R < ‖x‖}) :
+      ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) = ‖x‖ₑ ^ (-(d + 1 : ℝ)) := by
+    have hx0 : 0 < ‖x‖ := hR.trans hx
+    rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos hx0, Real.rpow_neg hx0.le, one_div]
+    norm_cast
+  rw [setLIntegral_congr_fun (measurableSet_lt measurable_const measurable_norm) hpt]
+  have hsub : {x : V | R < ‖x‖} ⊆ (ball 0 R)ᶜ := fun x (hx : R < ‖x‖) ↦ by simpa using hx.le
+  have hd2 : (d : ℝ) ≤ 2 ^ (d + 1) := by exact_mod_cast (Nat.lt_two_pow_self.trans_le
+    (Nat.pow_le_pow_right two_pos d.le_succ)).le
+  refine (lintegral_mono_set hsub).trans
+    ((PDEResLib.lintegral_compl_ball_norm_rpow volume (by linarith) hR).trans_le ?_)
+  rw [← hd, show (d : ℝ) + -(d + 1) = -1 by ring, Real.rpow_neg_one, neg_neg, div_one,
+    ← div_eq_mul_inv]
+  gcongr
 
 /-! ### The Hörmander condition -/
 
@@ -253,9 +215,7 @@ theorem exists_hormander_bound_zero (ψ : 𝓢(V, ℂ)) :
           ENNReal.ofReal (C * r) * ENNReal.ofReal (1 / ‖x‖ ^ (d + 1)) := by
         refine setLIntegral_mono (by fun_prop) fun x hx ↦ ?_
         have hx : 2 * r < ‖x‖ := hx
-        have hx0 : x ≠ 0 := by
-          intro h0; rw [h0, norm_zero] at hx; linarith
-        refine (hC x y hx0 (by linarith)).trans ?_
+        refine (hC x y (norm_pos_iff.1 (h2r.trans hx)) (by linarith)).trans ?_
         rw [← ENNReal.ofReal_mul (by positivity)]
         refine ENNReal.ofReal_le_ofReal ?_
         rw [mul_one_div, mul_div_assoc, mul_div_assoc]
@@ -282,31 +242,11 @@ theorem exists_hormander_bound (ψ : 𝓢(V, ℂ)) :
         ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ ≤ C := by
   obtain ⟨C, hC, h⟩ := exists_hormander_bound_zero ψ
   refine ⟨C, hC, fun c y r hr hy ↦ ?_⟩
-  set F : V → ℝ≥0∞ := fun z ↦
-    {z : V | 2 * r < ‖z‖}.indicator
-      (fun z ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ) z
-  have hmeas : MeasurableSet {x : V | 2 * r < ‖x - c‖} :=
-    measurableSet_lt measurable_const (by fun_prop)
-  have hmeas' : MeasurableSet {z : V | 2 * r < ‖z‖} :=
-    measurableSet_lt measurable_const (by fun_prop)
-  have heq : ∀ x : V,
-      {x : V | 2 * r < ‖x - c‖}.indicator
-        (fun x ↦ ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ) x =
-      F (x - c) := by
-    intro x
-    simp only [F, Set.indicator, Set.mem_ofPred_eq]
-    have : x - c - (y - c) = x - y := by abel
-    rw [this]
-  calc ∫⁻ x in {x : V | 2 * r < ‖x - c‖},
-        ∑' k : ℤ, ‖dilatedKernel ψ k (x - y) - dilatedKernel ψ k (x - c)‖ₑ
-      = ∫⁻ x, F (x - c) := by
-        rw [← lintegral_indicator hmeas]
-        exact lintegral_congr heq
-    _ = ∫⁻ z, F z := lintegral_sub_right_eq_self F c
-    _ = ∫⁻ z in {z : V | 2 * r < ‖z‖},
-          ∑' k : ℤ, ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ :=
-        lintegral_indicator hmeas' _
-    _ ≤ C := h (y - c) r hr hy
+  have e := (measurePreserving_sub_right (volume : Measure V) c).setLIntegral_comp_preimage_emb
+    (measurableEmbedding_subRight c) (fun z ↦ ∑' k : ℤ,
+      ‖dilatedKernel ψ k (z - (y - c)) - dilatedKernel ψ k z‖ₑ) {z | 2 * r < ‖z‖}
+  simp only [sub_sub_sub_cancel_right] at e
+  exact e.trans_le (h (y - c) r hr hy)
 
 end LittlewoodPaleySquare
 

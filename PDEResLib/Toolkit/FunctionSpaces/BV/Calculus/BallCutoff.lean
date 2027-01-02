@@ -73,8 +73,7 @@ theorem lipschitzWith_radialCutoff (h : r < R) :
   gcongr
   rw [show R - ‖y - x‖ - (R - ‖z - x‖) = ‖z - x‖ - ‖y - x‖ by ring, dist_eq_norm, norm_sub_rev y z]
   refine (abs_norm_sub_norm_le _ _).trans (le_of_eq ?_)
-  congr 1
-  abel
+  simp
 
 /-- The support of the cutoff is contained in the outer closed ball. -/
 theorem tsupport_radialCutoff_subset (h : r < R) :
@@ -93,19 +92,15 @@ theorem norm_fderiv_radialCutoff_le [NormedSpace ℝ E] (h : r < R) (y : E) :
   · rw [indicator_of_mem hy]
     refine (norm_fderiv_le_of_lipschitz ℝ (lipschitzWith_radialCutoff h)).trans_eq ?_
     exact Real.coe_toNNReal _ (inv_nonneg.2 (by linarith))
-  · rw [indicator_of_notMem hy]
-    have h0 : fderiv ℝ (radialCutoff x r R) y = 0 := by
+  · obtain ⟨c, hc⟩ : ∃ c : ℝ, radialCutoff x r R =ᶠ[𝓝 y] fun _ ↦ c := by
       by_cases h1 : y ∈ closedBall x R
-      · have h2 : y ∈ ball x r := not_not.1 fun h2 ↦ hy ⟨h1, h2⟩
-        have h3 : radialCutoff x r R =ᶠ[𝓝 y] fun _ ↦ 1 := by
-          filter_upwards [isOpen_ball.mem_nhds h2] with z hz
-          exact radialCutoff_eq_one h (ball_subset_closedBall hz)
-        rw [h3.fderiv_eq, fderiv_fun_const]
-      · have h3 : radialCutoff x r R =ᶠ[𝓝 y] fun _ ↦ 0 := by
-          filter_upwards [isClosed_closedBall.isOpen_compl.mem_nhds h1] with z hz
-          exact radialCutoff_eq_zero h fun hz' ↦ hz (ball_subset_closedBall hz')
-        rw [h3.fderiv_eq, fderiv_fun_const]
-    rw [h0, norm_zero]
+      · refine ⟨1, ?_⟩
+        filter_upwards [isOpen_ball.mem_nhds (not_not.1 fun h2 ↦ hy ⟨h1, h2⟩)] with z hz
+        exact radialCutoff_eq_one h (ball_subset_closedBall hz)
+      · refine ⟨0, ?_⟩
+        filter_upwards [isClosed_closedBall.isOpen_compl.mem_nhds h1] with z hz
+        exact radialCutoff_eq_zero h fun hz' ↦ hz (ball_subset_closedBall hz')
+    rw [indicator_of_notMem hy, hc.fderiv_eq, fderiv_const_apply, norm_zero]
 
 /-! ### Integration by parts against Lipschitz functions -/
 
@@ -125,21 +120,17 @@ theorem MemBV.integral_mul_inner_gradDensity_eq (hu : MemBV μ Ω u) {L : ℝ≥
     (tsupport_smul_subset_left _ _).trans h3⟩
   have hψ (y : E) : ψ y = η y • c := rfl
   have e1 (y : E) (hy : f y ≠ 0) : fderiv ℝ ψ y v = 0 := by
-    have h5 : (fun z ↦ ψ z) =ᶠ[𝓝 y] fun _ ↦ c := by
+    have h5 : ψ =ᶠ[𝓝 y] fun _ ↦ c := by
       filter_upwards [(hf.continuous.isOpen_support).mem_nhds hy] with z hz
       rw [hψ, h4 (subset_tsupport _ hz), Pi.one_apply, one_smul]
-    have h6 : fderiv ℝ ψ y = 0 := by
-      rw [show (ψ : E → F) = fun z ↦ ψ z from rfl, h5.fderiv_eq, fderiv_fun_const]
-    rw [h6]
+    rw [h5.fderiv_eq, fderiv_fun_const]
     rfl
   have h := hu.setIntegral_inner_smul_fieldDiv hf (tensorTest v ψ)
   have h0 : ∫ y in Ω, ⟪f y • u y, fieldDiv (tensorTest v ψ) y⟫ ∂μ = 0 := by
     refine integral_eq_zero_of_ae (.of_forall fun y ↦ ?_)
-    dsimp only
-    rw [fieldDiv_tensorTest]
     by_cases hy : f y = 0
     · simp [hy]
-    · simp [e1 y hy]
+    · simp [fieldDiv_tensorTest, e1 y hy]
   rw [h0, eq_comm, neg_eq_zero, add_eq_zero_iff_eq_neg] at h
   have e2 : ∀ y, f y * ⟪gradDensity μ Ω u y, HSHom.tensor v c⟫ =
       f y * ⟪gradDensity μ Ω u y, tensorTest v ψ y⟫ := fun y ↦ by
@@ -182,59 +173,57 @@ theorem MemBV.abs_integral_radialCutoff_mul_inner_le (hu : MemBV μ Ω u) (h : r
   have hs := tsupport_radialCutoff_subset (x := x) h
   have hc : HasCompactSupport (radialCutoff x r R) :=
     (isCompact_closedBall x R).of_isClosed_subset (isClosed_tsupport _) hs
-  have hp : 0 < (R - r)⁻¹ := inv_pos.2 (by linarith)
   set f := radialCutoff x r R
-  rw [hu.integral_mul_inner_gradDensity_eq hL hc (hs.trans hR), abs_neg]
-  have hm : MeasurableSet (closedBall x R \ ball x r) :=
-    measurableSet_closedBall.diff measurableSet_ball
-  have hD0 : ∀ y ∉ closedBall x R \ ball x r, fderiv ℝ f y v = 0 := fun y hy ↦ by
-    have h1 := norm_fderiv_radialCutoff_le (x := x) h y
-    rw [indicator_of_notMem hy, norm_le_zero_iff] at h1
-    rw [show fderiv ℝ f y = 0 from h1]
-    rfl
-  -- the integral over `Ω` is the integral over the annulus
-  have hsub : closedBall x R \ ball x r ⊆ (Ω : Set E) := sdiff_subset.trans hR
-  have e1 : ∫ y in Ω, fderiv ℝ f y v * ⟪u y, c⟫ ∂μ =
-      ∫ y in closedBall x R \ ball x r, fderiv ℝ f y v * ⟪u y, c⟫ ∂μ :=
-    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero Ω.isOpen.measurableSet hsub
-      fun y hy ↦ by rw [hD0 y hy.2, zero_mul]
-  have e2 : ∫ y in closedBall x R \ ball x r, fderiv ℝ f y v ∂μ = 0 := by
-    rw [setIntegral_eq_integral_of_forall_compl_eq_zero hD0]
-    exact integral_fderiv_eq_zero_of_lipschitzWith hL hc v
-  have hfin : μ (closedBall x R \ ball x r) ≠ ⊤ :=
-    measure_ne_top_of_subset sdiff_subset measure_closedBall_lt_top.ne
-  have hmeas : AEStronglyMeasurable (fun y ↦ fderiv ℝ f y v)
-      (μ.restrict (closedBall x R \ ball x r)) :=
+  set A := closedBall x R \ ball x r
+  have hA : MeasurableSet A := measurableSet_closedBall.diff measurableSet_ball
+  have hAΩ : A ⊆ (Ω : Set E) := sdiff_subset.trans hR
+  have hAfin : μ A ≠ ⊤ := measure_ne_top_of_subset sdiff_subset measure_closedBall_lt_top.ne
+  have hm (ν : Measure E) : AEStronglyMeasurable (fun y ↦ fderiv ℝ f y v) ν :=
     (measurable_fderiv_apply_const ℝ f v).aestronglyMeasurable
-  have hbd (y : E) : ‖fderiv ℝ f y v‖ ≤ (R - r)⁻¹ * ‖v‖ := by
-    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-    gcongr
-    refine (norm_fderiv_radialCutoff_le h y).trans ?_
-    exact indicator_le_self' (fun _ _ ↦ hp.le) y
-  have hui : IntegrableOn u (closedBall x R \ ball x r) μ :=
-    (memLp_one_iff_integrable.1 hu.1).mono_measure (Measure.restrict_mono hsub le_rfl)
-  have hi1 : IntegrableOn (fun y ↦ fderiv ℝ f y v * ⟪u y, c⟫) (closedBall x R \ ball x r) μ :=
-    (hui.inner_const c).bdd_mul hmeas (.of_forall hbd)
-  have hi2 : IntegrableOn (fun y ↦ fderiv ℝ f y v * ⟪a, c⟫) (closedBall x R \ ball x r) μ :=
-    (integrableOn_const hfin).bdd_mul hmeas (.of_forall hbd)
-  have e3 : ∫ y in Ω, fderiv ℝ f y v * ⟪u y, c⟫ ∂μ =
-      ∫ y in closedBall x R \ ball x r, fderiv ℝ f y v * ⟪u y - a, c⟫ ∂μ := by
-    simp only [inner_sub_left, mul_sub]
-    rw [integral_sub hi1 hi2, integral_mul_const, e2, zero_mul, sub_zero, e1]
-  rw [e3, ← Real.norm_eq_abs]
-  refine (norm_integral_le_integral_norm _).trans ?_
-  rw [← integral_const_mul, ← integral_const_mul]
-  refine integral_mono_of_nonneg (.of_forall fun _ ↦ norm_nonneg _)
-    (((hui.sub (integrableOn_const hfin)).norm.const_mul _).const_mul _) (.of_forall fun y ↦ ?_)
-  dsimp only
-  rw [norm_mul]
-  calc ‖fderiv ℝ f y v‖ * ‖⟪u y - a, c⟫‖ ≤ ((R - r)⁻¹ * ‖v‖) * (‖u y - a‖ * ‖c‖) := by
-        gcongr
-        · exact hbd y
-        · exact norm_inner_le_norm _ _
-    _ = _ := by ring
+  have hbd (y : E) : ‖fderiv ℝ f y v‖ ≤ A.indicator (fun _ ↦ (R - r)⁻¹ * ‖v‖) y := by
+    refine ((fderiv ℝ f y).le_of_opNorm_le (norm_fderiv_radialCutoff_le h y) v).trans_eq ?_
+    by_cases hy : y ∈ A <;> simp [A, hy]
+  have hD : IntegrableOn (fun y ↦ fderiv ℝ f y v) Ω μ :=
+    (((integrable_indicator_iff hA).2 (integrableOn_const hAfin)).mono' (hm _)
+      (.of_forall hbd)).integrableOn
+  -- the constant `a` may be subtracted, and `|∂_v f ⟪u - a, c⟫|` is bounded on the annulus
+  have hb (y : E) : ‖fderiv ℝ f y v * ⟪u y - a, c⟫‖ ≤
+      A.indicator (fun y ↦ (R - r)⁻¹ * (‖v‖ * ‖c‖ * ‖u y - a‖)) y := by
+    rw [norm_mul]
+    refine (mul_le_mul (hbd y) (norm_inner_le_norm _ _) (norm_nonneg _)
+      ((norm_nonneg _).trans (hbd y))).trans_eq ?_
+    by_cases hy : y ∈ A
+    · simp only [indicator_of_mem hy]
+      ring
+    · simp [hy]
+  have hui := memLp_one_iff_integrable.1 hu.1
+  have hi : Integrable (A.indicator fun y ↦ (R - r)⁻¹ * (‖v‖ * ‖c‖ * ‖u y - a‖))
+      (μ.restrict Ω) := ((integrable_indicator_iff hA).2
+    ((((hui.mono_measure (Measure.restrict_mono hAΩ le_rfl)).sub
+      (integrableOn_const hAfin)).norm.const_mul _).const_mul _)).integrableOn
+  have e : ∫ y in Ω, fderiv ℝ f y v * ⟪u y, c⟫ ∂μ =
+      ∫ y in Ω, fderiv ℝ f y v * ⟪u y - a, c⟫ ∂μ := by
+    have h0 : ∫ y in Ω, fderiv ℝ f y v ∂μ = 0 := by
+      rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ ?_]
+      · exact integral_fderiv_eq_zero_of_lipschitzWith hL hc v
+      · simpa [show y ∉ A from fun h ↦ hy (hAΩ h)] using hbd y
+    have h1 := integral_add (hi.mono' ((hm _).mul ((hui.1.sub
+      aestronglyMeasurable_const).inner aestronglyMeasurable_const)) (.of_forall hb))
+        (hD.mul_const ⟪a, c⟫)
+    rw [integral_mul_const, h0, zero_mul, add_zero] at h1
+    exact (integral_congr_ae (.of_forall fun y ↦ by simp [inner_sub_left, mul_sub])).trans h1
+  rw [hu.integral_mul_inner_gradDensity_eq hL hc (hs.trans hR), abs_neg, e, ← integral_const_mul,
+    ← integral_const_mul, ← inter_eq_right.2 hAΩ, ← setIntegral_indicator hA]
+  exact norm_integral_le_of_norm_le hi (.of_forall hb)
 
 /-! ### Passage to the limit -/
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- Open and closed balls of radius `r ≠ 0` agree up to a null set. -/
+theorem ball_ae_eq_closedBall [NormedSpace ℝ E] [FiniteDimensional ℝ E] (x : E) (hr : r ≠ 0) :
+    (ball x r : Set E) =ᵐ[μ] closedBall x r := by
+  rw [← closedBall_sdiff_sphere]
+  exact sdiff_null_ae_eq_self (Measure.addHaar_sphere_of_ne_zero μ x hr)
 
 omit [FiniteDimensional ℝ F] [InnerProductSpace ℝ F] in
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
@@ -252,13 +241,20 @@ theorem tendsto_annulus_of_hasDerivAt [NormedSpace ℝ E] [FiniteDimensional ℝ
   have hi {s : ℝ} (hs : s ≤ ρ) : IntegrableOn (fun y ↦ ‖w y‖) (closedBall x s) μ :=
     (hw.mono_set ((closedBall_subset_closedBall hs).trans hρ)).norm
   have e : (closedBall x R \ ball x r : Set E) =ᵐ[μ] (closedBall x R \ closedBall x r : Set E) :=
-    ae_eq_set_sdiff .rfl (ae_eq_of_subset_of_measure_ge ball_subset_closedBall (by
-      rw [← ball_union_sphere]
-      refine (measure_union_le _ _).trans ?_
-      rw [Measure.addHaar_sphere_of_ne_zero μ x hr.1.ne', add_zero])
-      measurableSet_ball.nullMeasurableSet measure_closedBall_lt_top.ne)
+    ae_eq_set_sdiff .rfl (ball_ae_eq_closedBall x hr.1.ne')
   rw [slope_def_field, setIntegral_congr_set e, setIntegral_sdiff measurableSet_closedBall
     (hi hR.2.le) (closedBall_subset_closedBall hR.1.le), div_eq_inv_mul]
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The cutoffs converge pointwise to the indicator function of the closed ball as `R → r⁺`. -/
+theorem tendsto_radialCutoff (r : ℝ) (y : E) : Tendsto (fun R ↦ radialCutoff x r R y) (𝓝[>] r)
+    (𝓝 ((closedBall x r).indicator (fun _ ↦ 1) y)) := by
+  refine tendsto_const_nhds.congr' ?_
+  by_cases hy : y ∈ closedBall x r
+  · filter_upwards [self_mem_nhdsWithin] with R hR
+    rw [indicator_of_mem hy, radialCutoff_eq_one hR hy]
+  · filter_upwards [Ioo_mem_nhdsGT (not_le.1 hy : r < dist y x)] with R hR
+    rw [indicator_of_notMem hy, radialCutoff_eq_zero hR.1 fun h ↦ (hR.2.trans h).false]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The integrals against the cutoffs tend to the integral over the closed ball. -/
@@ -272,13 +268,33 @@ theorem tendsto_integral_radialCutoff_mul {ν : Measure E} {g : E → ℝ} (hg :
   · refine .of_forall fun R ↦ .of_forall fun y ↦ ?_
     rw [norm_mul, Real.norm_of_nonneg (radialCutoff_nonneg y)]
     exact mul_le_of_le_one_left (norm_nonneg _) (radialCutoff_le_one y)
-  · refine .of_forall fun y ↦ tendsto_const_nhds.congr' ?_
-    by_cases hy : y ∈ closedBall x r
-    · filter_upwards [self_mem_nhdsWithin] with R hR
-      rw [indicator_of_mem hy, radialCutoff_eq_one hR hy, one_mul]
-    · have hy' : r < dist y x := not_le.1 hy
-      filter_upwards [Ioo_mem_nhdsGT hy'] with R hR
-      rw [indicator_of_notMem hy, radialCutoff_eq_zero hR.1 fun h ↦ (hR.2.trans h).false, zero_mul]
+  · refine .of_forall fun y ↦ ?_
+    have h := (tendsto_radialCutoff (x := x) r y).mul_const (g y)
+    by_cases hy : y ∈ closedBall x r <;> simpa [hy] using h
+
+/-- The flux of the gradient through a ball, if `|u - a| ≤ |w|` and `L` is the derivative at `r` of
+`s ↦ ∫_{B_s} |w|`. -/
+private theorem MemBV.abs_setIntegral_inner_gradDensity_le_of_le (hu : MemBV μ Ω u) {ρ L : ℝ}
+    (hρ : closedBall x ρ ⊆ Ω) (hr : r ∈ Ioo 0 ρ) {a : F} {G : Type*} [NormedAddCommGroup G]
+    {w : E → G}
+    (hw : IntegrableOn w (ball x ρ) μ) (hle : ∀ y, ‖u y - a‖ ≤ ‖w y‖)
+    (hL : HasDerivAt (fun s ↦ ∫ y in closedBall x s, ‖w y‖ ∂μ) L r) (v : E) (c : F) :
+    |∫ y in closedBall x r, ⟪gradDensity μ Ω u y, HSHom.tensor v c⟫ ∂variationMeasure μ Ω u| ≤
+      ‖v‖ * ‖c‖ * L := by
+  obtain ⟨ρ', h1, h2⟩ := exists_between hr.2
+  have h3 := tendsto_annulus_of_hasDerivAt (Ω := ⟨ball x ρ, isOpen_ball⟩) hw
+    (closedBall_subset_ball h2) ⟨hr.1, h1⟩ hL
+  refine le_of_tendsto_of_tendsto (tendsto_integral_radialCutoff_mul (x := x)
+    (hu.integrable_gradDensity.inner_const (HSHom.tensor v c)) r).abs
+      (h3.const_mul (‖v‖ * ‖c‖)) ?_
+  filter_upwards [Ioo_mem_nhdsGT hr.2] with R hR
+  have hp : 0 < (R - r)⁻¹ := inv_pos.2 (by linarith [hR.1])
+  rw [mul_left_comm]
+  refine (hu.abs_integral_radialCutoff_mul_inner_le hR.1
+    ((closedBall_subset_closedBall hR.2.le).trans hρ) v a c).trans ?_
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (integral_mono_of_nonneg
+    (.of_forall fun _ ↦ norm_nonneg _) (hw.mono_set (sdiff_subset.trans
+      (closedBall_subset_ball hR.2))).norm (.of_forall hle)) (by positivity)) hp.le
 
 /-- **The flux of the gradient through a ball**: `|⟪D_v u(B_r), c⟫| ≤ |v| |c| L`, where `L` is the
 derivative at `r` of `s ↦ ∫_{B_s} |u - a|`. -/
@@ -287,21 +303,11 @@ theorem MemBV.abs_setIntegral_inner_gradDensity_le (hu : MemBV μ Ω u) {ρ L : 
     (hL : HasDerivAt (fun s ↦ ∫ y in closedBall x s, ‖u y - a‖ ∂μ) L r) (v : E) (c : F) :
     |∫ y in closedBall x r, ⟪gradDensity μ Ω u y, HSHom.tensor v c⟫ ∂variationMeasure μ Ω u| ≤
       ‖v‖ * ‖c‖ * L := by
-  -- replace `Ω` by a ball, on which the constants are integrable
-  have hw : IntegrableOn (fun y ↦ u y - a) (ball x ρ) μ :=
-    ((memLp_one_iff_integrable.1 hu.1).mono_measure
-      (Measure.restrict_mono (ball_subset_closedBall.trans hρ) le_rfl)).sub
+  refine hu.abs_setIntegral_inner_gradDensity_le_of_le hρ hr (w := fun y ↦ u y - a) ?_
+    (fun _ ↦ le_rfl) hL v c
+  exact ((memLp_one_iff_integrable.1 hu.1).mono_measure
+    (Measure.restrict_mono (ball_subset_closedBall.trans hρ) le_rfl)).sub
       (integrableOn_const measure_ball_lt_top.ne)
-  obtain ⟨ρ', h1, h2⟩ := exists_between hr.2
-  have h3 := tendsto_annulus_of_hasDerivAt (Ω := ⟨ball x ρ, isOpen_ball⟩) hw
-    (closedBall_subset_ball h2) ⟨hr.1, h1⟩ hL
-  have h4 := (tendsto_integral_radialCutoff_mul (x := x)
-    (hu.integrable_gradDensity.inner_const (HSHom.tensor v c)) r).abs
-  refine le_of_tendsto_of_tendsto h4 (h3.const_mul (‖v‖ * ‖c‖)) ?_
-  filter_upwards [Ioo_mem_nhdsGT hr.2] with R hR
-  refine (hu.abs_integral_radialCutoff_mul_inner_le hR.1
-    ((closedBall_subset_closedBall hR.2.le).trans hρ) v a c).trans (le_of_eq ?_)
-  ring
 
 /-- **The flux of the gradient of a bounded function through a ball**: if `|u| ≤ M`, then
 `|⟪D_v u(B_r), c⟫| ≤ |v| |c| M n ω r ^ (n - 1)`, where `ω` is the volume of the unit ball. -/
@@ -310,34 +316,36 @@ theorem MemBV.abs_setIntegral_inner_gradDensity_le_of_norm_le (hu : MemBV μ Ω 
     |∫ y in closedBall x r, ⟪gradDensity μ Ω u y, HSHom.tensor v c⟫ ∂variationMeasure μ Ω u| ≤
       ‖v‖ * ‖c‖ * (M * (Module.finrank ℝ E * r ^ (Module.finrank ℝ E - 1) *
         μ.real (ball (0 : E) 1))) := by
-  have hL : HasDerivAt (fun s ↦ ∫ _ in closedBall x s, ‖(1 : ℝ)‖ ∂μ)
-      (Module.finrank ℝ E * r ^ (Module.finrank ℝ E - 1) * μ.real (ball (0 : E) 1)) r := by
-    refine ((hasDerivAt_pow (Module.finrank ℝ E) r).mul_const _).congr_of_eventuallyEq ?_
-    filter_upwards [Ioi_mem_nhds hr.1] with s hs
-    rw [norm_one, setIntegral_const, smul_eq_mul, mul_one,
-      Measure.addHaar_real_closedBall μ x (le_of_lt hs)]
-  obtain ⟨ρ', h1, h2⟩ := exists_between hr.2
-  have h3 := tendsto_annulus_of_hasDerivAt (Ω := ⟨ball x ρ, isOpen_ball⟩)
-    (w := fun _ : E ↦ (1 : ℝ)) (integrableOn_const measure_ball_lt_top.ne)
-    (closedBall_subset_ball h2) ⟨hr.1, h1⟩ hL
-  have h4 := (tendsto_integral_radialCutoff_mul (x := x)
-    (hu.integrable_gradDensity.inner_const (HSHom.tensor v c)) r).abs
-  refine le_of_tendsto_of_tendsto h4 ((h3.const_mul M).const_mul (‖v‖ * ‖c‖)) ?_
-  filter_upwards [Ioo_mem_nhdsGT hr.2] with R hR
-  refine (hu.abs_integral_radialCutoff_mul_inner_le hR.1
-    ((closedBall_subset_closedBall hR.2.le).trans hρ) v 0 c).trans ?_
-  have hp : 0 < (R - r)⁻¹ := inv_pos.2 (by linarith [hR.1])
-  have h5 : ∫ y in closedBall x R \ ball x r, ‖u y - 0‖ ∂μ ≤
-      M * ∫ _ in closedBall x R \ ball x r, ‖(1 : ℝ)‖ ∂μ := by
-    rw [← integral_const_mul]
-    refine integral_mono_of_nonneg (.of_forall fun _ ↦ norm_nonneg _)
-      (integrableOn_const (measure_ne_top_of_subset sdiff_subset measure_closedBall_lt_top.ne))
-      (.of_forall fun y ↦ ?_)
-    simpa using hM y
-  calc (R - r)⁻¹ * (‖v‖ * ‖c‖ * ∫ y in closedBall x R \ ball x r, ‖u y - 0‖ ∂μ)
-      ≤ (R - r)⁻¹ * (‖v‖ * ‖c‖ * (M * ∫ _ in closedBall x R \ ball x r, ‖(1 : ℝ)‖ ∂μ)) := by
-        gcongr
-    _ = _ := by ring
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM x)
+  refine hu.abs_setIntegral_inner_gradDensity_le_of_le hρ hr (a := 0) (w := fun _ ↦ M)
+    (integrableOn_const measure_ball_lt_top.ne)
+    (fun y ↦ by simpa [abs_of_nonneg hM0] using hM y) ?_ v c
+  refine (((hasDerivAt_pow (Module.finrank ℝ E) r).mul_const _).const_mul
+    M).congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hr.1] with s hs
+  rw [setIntegral_const, Real.norm_of_nonneg hM0, smul_eq_mul, mul_comm,
+    Measure.addHaar_real_closedBall μ x (le_of_lt hs)]
+
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [μ.IsAddHaarMeasure] in
+/-- `∫ |Dχ| |u| ≤ (R - r)⁻¹ ∫_{B_R \ B_r} |u|` for the radial cut-off function `χ` of the radii
+`r < R`. -/
+private theorem setLIntegral_eNorm_fderiv_radialCutoff_mul_le {S : Set E} {R : ℝ} (hR : r < R)
+    (hu : IntegrableOn u (closedBall x R \ ball x r) μ) :
+    ∫⁻ y in S, ‖fderiv ℝ (radialCutoff x r R) y‖ₑ * ‖u y‖ₑ ∂μ ≤
+      ENNReal.ofReal ((R - r)⁻¹ * ∫ y in closedBall x R \ ball x r, ‖u y‖ ∂μ) := by
+  rw [ENNReal.ofReal_mul (inv_nonneg.2 (by linarith)), ofReal_integral_norm_eq_lintegral_eNorm hu,
+    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    ← lintegral_indicator (measurableSet_closedBall.diff measurableSet_ball)]
+  refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y ↦ ?_)
+  have h3 := norm_fderiv_radialCutoff_le (x := x) hR y
+  by_cases hy : y ∈ closedBall x R \ ball x r
+  · rw [indicator_of_mem hy] at h3 ⊢
+    gcongr
+    exact (ofReal_norm _).symm.trans_le (ENNReal.ofReal_le_ofReal h3)
+  · rw [indicator_of_notMem hy, norm_le_zero_iff] at h3
+    rw [h3, ← ofReal_norm]
+    simp
 
 /-- **Cutting by a ball**: `|D(1_{B_r} u)|(Ω) ≤ |Du|(B_r) + L`, where `L` is the derivative at `r`
 of `s ↦ ∫_{B_s} |u|`. -/
@@ -348,98 +356,43 @@ theorem MemBV.variation_indicator_closedBall_le (hu : MemBV μ Ω u) {ρ L : ℝ
       variationMeasure μ Ω u (closedBall x r) + ENNReal.ofReal L := by
   have hfin := hu.isFiniteMeasure_variationMeasure
   have hui := memLp_one_iff_integrable.1 hu.1
-  have h3 := tendsto_annulus_of_hasDerivAt hui hρ hr hL
-  have hm (R : ℝ) : MeasurableSet (closedBall x R \ ball x r) :=
-    measurableSet_closedBall.diff measurableSet_ball
-  have hann {R : ℝ} (hR : R < ρ) : ∫⁻ y in closedBall x R \ ball x r, ‖u y‖ₑ ∂μ =
-      ENNReal.ofReal (∫ y in closedBall x R \ ball x r, ‖u y‖ ∂μ) :=
-    (ofReal_integral_norm_eq_lintegral_eNorm (hui.mono_measure (Measure.restrict_mono
-      (sdiff_subset.trans ((closedBall_subset_closedBall hR.le).trans hρ)) le_rfl))).symm
-  -- the integrals over the annuli tend to zero
-  have h0 : Tendsto (fun R ↦ ∫⁻ y in closedBall x R \ ball x r, ‖u y‖ₑ ∂μ) (𝓝[>] r) (𝓝 0) := by
-    have h4 : Tendsto (fun R ↦ R - r) (𝓝[>] r) (𝓝 0) := by
-      have h : Continuous fun R : ℝ ↦ R - r := by fun_prop
-      simpa using (h.tendsto r).mono_left nhdsWithin_le_nhds
-    have h5 := ENNReal.tendsto_ofReal (h4.mul h3)
-    rw [zero_mul, ENNReal.ofReal_zero] at h5
-    refine h5.congr' ?_
-    filter_upwards [Ioo_mem_nhdsGT hr.2] with R hR
-    rw [hann hR.2, ← mul_assoc, mul_inv_cancel₀ (by linarith [hR.1]), one_mul]
-  have hli : LocallyIntegrableOn ((closedBall x r).indicator u) Ω μ :=
-    IntegrableOn.locallyIntegrableOn (hui.indicator measurableSet_closedBall)
-  have h6 : variation μ Ω ((closedBall x r).indicator u) ≤
-      liminf (fun R ↦ variation μ Ω fun y ↦ radialCutoff x r R y • u y) (𝓝[>] r) := by
-    have hli' (R : Ioi r) : LocallyIntegrableOn (fun y ↦ radialCutoff x r R y • u y) Ω μ :=
-      IntegrableOn.locallyIntegrableOn (Integrable.bdd_smul hui 1
-        (lipschitzWith_radialCutoff R.property).continuous.aestronglyMeasurable
-        (.of_forall fun y ↦ by
-          rw [Real.norm_of_nonneg (radialCutoff_nonneg y)]
-          exact radialCutoff_le_one y))
-    have h7 := variation_le_liminf (l := comap ((↑) : Ioi r → ℝ) (𝓝[>] r)) hli' hli fun K hKΩ _ ↦ by
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-        (h0.comp tendsto_comap) (fun _ ↦ zero_le) fun R ↦ ?_
-      have hum : AEStronglyMeasurable u (μ.restrict K) :=
-        hu.1.aestronglyMeasurable.mono_measure (Measure.restrict_mono hKΩ le_rfl)
-      have hfm : AEStronglyMeasurable (fun y ↦ radialCutoff x r R y • u y) (μ.restrict K) :=
-        (lipschitzWith_radialCutoff R.property).continuous.aestronglyMeasurable.smul hum
-      rw [eLpNorm_one_eq_lintegral_eNorm (hfm.sub (hum.indicator measurableSet_closedBall))]
-      rw [Function.comp_apply, ← lintegral_indicator (hm R)]
-      refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y ↦ ?_)
-      dsimp only [Pi.sub_apply]
-      by_cases hy : y ∈ closedBall x r
-      · rw [indicator_of_mem hy, radialCutoff_eq_one R.property hy, one_smul, sub_self, eNorm_zero]
-        exact zero_le
-      rw [indicator_of_notMem hy, sub_zero]
-      by_cases hy' : y ∈ ball x R
-      · rw [indicator_of_mem (show y ∈ closedBall x R \ ball x r from
-            ⟨ball_subset_closedBall hy', fun h ↦ hy (ball_subset_closedBall h)⟩),
-          eNorm_smul, ← ofReal_norm (radialCutoff x r R y),
-          Real.norm_of_nonneg (radialCutoff_nonneg y)]
-        exact mul_le_of_le_one_left' (ENNReal.ofReal_le_one.2 (radialCutoff_le_one y))
-      · rw [radialCutoff_eq_zero R.property hy', zero_smul, eNorm_zero]
-        exact zero_le
-    refine h7.trans (le_of_eq ?_)
-    have h8 : map ((↑) : Ioi r → ℝ) (comap (↑) (𝓝[>] r)) = 𝓝[>] r :=
-      map_comap_of_mem (by rw [Subtype.range_coe]; exact self_mem_nhdsWithin)
-    conv_rhs => rw [← h8]
-    rw [liminf, liminf, map_map]
-    rfl
-  refine h6.trans ?_
-  have h8 : Tendsto (fun R ↦ variationMeasure μ Ω u (closedBall x R) +
-      ENNReal.ofReal ((R - r)⁻¹ * ∫ y in closedBall x R \ ball x r, ‖u y‖ ∂μ)) (𝓝[>] r)
-      (𝓝 (variationMeasure μ Ω u (closedBall x r) + ENNReal.ofReal L)) := by
-    refine Tendsto.add ?_ (ENNReal.tendsto_ofReal h3)
-    have e : closedBall x r = ⋂ R > r, closedBall x R := by
-      ext y
-      simp only [mem_iInter, mem_closedBall]
-      exact ⟨fun h R hR ↦ h.trans (le_of_lt hR), fun h ↦ le_of_forall_gt_imp_ge_of_dense h⟩
-    rw [e]
-    exact tendsto_measure_biInter_gt (fun R _ ↦ measurableSet_closedBall.nullMeasurableSet)
-      (fun i j _ hij ↦ closedBall_subset_closedBall hij) ⟨r + 1, by linarith, measure_ne_top _ _⟩
-  rw [← h8.liminf_eq]
-  refine liminf_le_liminf ?_
-  filter_upwards [Ioo_mem_nhdsGT hr.2] with R hR
-  have hp : 0 < (R - r)⁻¹ := inv_pos.2 (by linarith [hR.1])
-  refine (hu.variation_smul_le (lipschitzWith_radialCutoff hR.1)).trans (add_le_add ?_ ?_)
-  · rw [← lintegral_indicator_one measurableSet_closedBall]
-    refine lintegral_mono fun y ↦ ?_
-    by_cases hy : y ∈ closedBall x R
-    · rw [indicator_of_mem hy, ← ofReal_norm, Real.norm_of_nonneg (radialCutoff_nonneg y)]
-      exact ENNReal.ofReal_le_one.2 (radialCutoff_le_one y)
-    · rw [radialCutoff_eq_zero hR.1 fun h ↦ hy (ball_subset_closedBall h), eNorm_zero]
-      exact zero_le
-  · rw [ENNReal.ofReal_mul hp.le, ← hann hR.2, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-      ← lintegral_indicator (hm R)]
-    refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y ↦ ?_)
-    have h9 := norm_fderiv_radialCutoff_le (x := x) hR.1 y
-    by_cases hy : y ∈ closedBall x R \ ball x r
-    · rw [indicator_of_mem hy] at h9 ⊢
-      gcongr
-      rw [← ofReal_norm]
-      exact ENNReal.ofReal_le_ofReal h9
-    · rw [indicator_of_notMem hy, norm_le_zero_iff] at h9
-      rw [show fderiv ℝ (radialCutoff x r R) y = 0 from h9]
-      exact (show ‖(0 : E →L[ℝ] ℝ)‖ₑ * ‖u y‖ₑ = 0 by
-        rw [← ofReal_norm, norm_zero, ENNReal.ofReal_zero, zero_mul]).trans_le zero_le
+  obtain ⟨R, -, hR, hRl⟩ := exists_seq_strictAnti_tendsto' hr.2
+  have hRr : Tendsto R atTop (𝓝[>] r) :=
+    tendsto_nhdsWithin_iff.2 ⟨hRl, .of_forall fun n ↦ (hR n).1⟩
+  have hc (n : ℕ) {ν : Measure E} : AEStronglyMeasurable (radialCutoff x r (R n)) ν :=
+    (lipschitzWith_radialCutoff (hR n).1).continuous.aestronglyMeasurable
+  have h1 (n : ℕ) (y : E) : ‖radialCutoff x r (R n) y‖ ≤ 1 := by
+    simpa [abs_of_nonneg (radialCutoff_nonneg y)] using radialCutoff_le_one y
+  have hi (n : ℕ) : IntegrableOn (fun y ↦ radialCutoff x r (R n) y • u y) Ω μ :=
+    Integrable.bdd_smul hui 1 (hc n) (.of_forall (h1 n))
+  have hi' : IntegrableOn ((closedBall x r).indicator u) Ω μ :=
+    hui.indicator measurableSet_closedBall
+  have hlim : Tendsto (fun n ↦ eLpNorm ((fun y ↦ radialCutoff x r (R n) y • u y) -
+      (closedBall x r).indicator u) 1 (μ.restrict Ω)) atTop (𝓝 0) := by
+    refine tendsto_eLpNorm_zero_of_dominated (g := fun y ↦ ‖u y‖) ENNReal.one_ne_top
+      (fun n ↦ ((hi n).sub hi').1) (memLp_one_iff_integrable.2 hui.norm)
+      (fun n ↦ .of_forall fun y ↦ ?_) (.of_forall fun y ↦ ?_)
+    · by_cases hy : y ∈ closedBall x r
+      · simp [hy, radialCutoff_eq_one (hR n).1 hy]
+      · simpa [hy, norm_smul] using mul_le_of_le_one_left (norm_nonneg (u y)) (h1 n y)
+    · have h := (((tendsto_radialCutoff (x := x) r y).comp hRr).smul_const (u y)).sub_const
+        ((closedBall x r).indicator u y)
+      by_cases hy : y ∈ closedBall x r <;> simpa [hy] using h
+  refine (variation_le_liminf (fun n ↦ (hi n).locallyIntegrableOn) hi'.locallyIntegrableOn
+    fun K hK _ ↦ tendsto_eLpNorm_restrict_of_subset hlim hK).trans ?_
+  -- the bounds from the product rule converge
+  have h2 := (ENNReal.tendsto_ofReal ((tendsto_integral_radialCutoff_mul (x := x)
+    (integrable_const (1 : ℝ) (μ := variationMeasure μ Ω u)) r).comp hRr)).add
+      (ENNReal.tendsto_ofReal ((tendsto_annulus_of_hasDerivAt hui hρ hr hL).comp hRr))
+  simp only [setIntegral_const, smul_eq_mul, mul_one] at h2
+  rw [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)] at h2
+  rw [← h2.liminf_eq]
+  refine liminf_le_liminf (.of_forall fun n ↦ ?_)
+  refine (hu.variation_smul_le (lipschitzWith_radialCutoff (hR n).1)).trans (add_le_add ?_ ?_)
+  · rw [← ofReal_integral_norm_eq_lintegral_eNorm (.of_bound (hc n) 1 (.of_forall (h1 n)))]
+    simp [abs_of_nonneg (radialCutoff_nonneg _)]
+  · exact setLIntegral_eNorm_fderiv_radialCutoff_mul_le (hR n).1 (hui.mono_measure
+      (Measure.restrict_mono (sdiff_subset.trans ((closedBall_subset_closedBall
+        (hR n).2.le).trans hρ)) le_rfl))
 
 end PDEResLib

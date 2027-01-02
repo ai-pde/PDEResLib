@@ -75,10 +75,7 @@ theorem ae_tendsto_bumpOfRadius_convolution {f : E → G} (hf : LocallyIntegrabl
     ∀ᵐ x ∂μ.restrict Ω, Tendsto (fun n : ℕ ↦
       ((bumpOfRadius E (1 / ((n : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x)
         atTop (𝓝 (f x)) :=
-  ae_tendsto_normed_convolution hf (K := 2) ((tendsto_bumpOfRadius_rOut E).comp
-    (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩))
+  ae_tendsto_normed_convolution hf (K := 2) (tendsto_bumpOfRadius_one_div_rOut E)
     (Eventually.of_forall fun _ ↦ (bumpOfRadius_rOut_eq_two_mul_rIn _).le)
 
 end PDEResLib

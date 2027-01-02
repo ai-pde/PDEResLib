@@ -61,10 +61,8 @@ theorem lt_vanishingExponent (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
   have hpn' : (p : ℝ) < n := by exact_mod_cast hpn
   have hn : (0 : ℝ) < n := hp'.trans hpn'
   rw [coe_sobolevConjugate hpn.le, lt_div_iff₀ (sub_pos.2 hpn')] at hq
-  rw [vanishingExponent, ← sub_pos]
-  have e : (p : ℝ) + p * q / n - q = (n * p - q * (n - p)) / n := by field_simp; ring
-  rw [e]
-  exact div_pos (by linarith) hn
+  rw [vanishingExponent, ← sub_lt_iff_lt_add', lt_div_iff₀ hn]
+  linarith
 
 /-- `p₀ < p*` for `q < p*` (`0 < p < n`). -/
 theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjugate n p) :
@@ -77,7 +75,6 @@ theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
   rw [vanishingExponent, lt_div_iff₀ (sub_pos.2 hpn')]
   have e : ((p : ℝ) + p * q / n) * (n - p) = p * (n - p) + p * (q * (n - p)) / n := by
     field_simp
-  rw [e]
   have h1 : (p : ℝ) * (q * (n - p)) / n < p * (n * p) / n :=
     div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hq hp') hn
   have h2 : (p : ℝ) * (n * p) / n = p * p := by field_simp
@@ -86,7 +83,6 @@ theorem vanishingExponent_lt (hp : 0 < p) (hpn : p < n) (hq : q < sobolevConjuga
 /-- `(p₀ - p)/q = p/n` (`q ≠ 0`, `n ≠ 0`). -/
 theorem vanishingExponent_sub_div (hn : 0 < n) (hq : q ≠ 0) :
     (vanishingExponent n p q - p) / q = p / n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   rw [vanishingExponent]
   field_simp
   ring
@@ -100,7 +96,6 @@ theorem inv_vanishingExponent (hp : 0 < p) (hpn : p < n) (hq : 0 < q) :
   have hn : (0 : ℝ) < n := hp'.trans hpn'
   have hp0 : 0 < vanishingExponent n p q := by rw [vanishingExponent]; positivity
   rw [coe_sobolevConjugate hpn.le]
-  have hnp : (n : ℝ) - p ≠ 0 := (sub_pos.2 hpn').ne'
   unfold vanishingExponent at hp0 ⊢
   field_simp
   ring
@@ -119,54 +114,14 @@ theorem MemWkp.exists_eLpNorm_le_of_le_sobolevConjugate (hp : 1 ≤ p) (hpn : p 
     ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ f : E → F, MemWkp μ ⊤ p 1 f → ∀ r : ℝ≥0∞, (p : ℝ≥0∞) ≤ r →
       r ≤ sobolevConjugate (finrank ℝ E) p →
         eLpNorm f r μ ≤ C * (eLpNorm f p μ + eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ) := by
-  set C₀ : ℝ≥0∞ := (SNormLESNormFDerivOfEqConst F μ p : ℝ≥0∞)
-  have hp0 : (0 : ℝ≥0) < p := zero_lt_one.trans_le hp
-  have hn : 0 < finrank ℝ E := by exact_mod_cast hp0.trans hpn
-  set s := sobolevConjugate (finrank ℝ E) p with hs
-  have hs0 : 0 < s := sobolevConjugate_pos hp0 hpn
-  have hps : p < s := lt_sobolevConjugate hp0 hpn
-  refine ⟨max 1 C₀, max_ne_top ENNReal.one_ne_top ENNReal.coe_ne_top, fun f hf r hpr hrs ↦ ?_⟩
-  have hgns : eLpNorm f s μ ≤ C₀ * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ :=
-    hf.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn (inv_sobolevConjugate hp0 hpn)
-  have hfm : AEStronglyMeasurable f μ := hf.memLp_top.aestronglyMeasurable
-  -- the interpolation parameter
-  have hrt : r ≠ ∞ := ne_top_of_le_ne_top ENNReal.coe_ne_top hrs
-  set R := r.toReal with hR
-  have hP : (0 : ℝ) < p := hp0
-  have hS : (p : ℝ) < s := hps
-  have hPR : (p : ℝ) ≤ R := by
-    have := ENNReal.toReal_mono hrt hpr; simpa using this
-  have hRS : R ≤ s := by have := ENNReal.toReal_mono ENNReal.coe_ne_top hrs; simpa using this
-  have hR0 : 0 < R := hP.trans_le hPR
-  have hden : 0 < 1 / (p : ℝ) - 1 / s := by
-    rw [sub_pos]; exact one_div_lt_one_div_of_lt hP hS
-  set a := (1 / R - 1 / s) / (1 / (p : ℝ) - 1 / s) with ha
-  have ha0 : 0 ≤ a := div_nonneg (by rw [sub_nonneg]; exact one_div_le_one_div_of_le hR0 hRS)
-    hden.le
-  have ha1 : a ≤ 1 := by
-    rw [ha, div_le_one hden]
-    have : 1 / R ≤ 1 / (p : ℝ) := one_div_le_one_div_of_le hP hPR
-    linarith
-  have hrel : r⁻¹ = ENNReal.ofReal a * (p : ℝ≥0∞)⁻¹ + ENNReal.ofReal (1 - a) * (s : ℝ≥0∞)⁻¹ := by
-    rw [← ENNReal.ofReal_toReal hrt, ← hR, show (p : ℝ≥0∞) = ENNReal.ofReal p by simp,
-      show (s : ℝ≥0∞) = ENNReal.ofReal s by simp, ← ENNReal.ofReal_inv_of_pos hR0,
-      ← ENNReal.ofReal_inv_of_pos hP, ← ENNReal.ofReal_inv_of_pos (hP.trans hS),
-      ← ENNReal.ofReal_mul ha0, ← ENNReal.ofReal_mul (by linarith),
-      ← ENNReal.ofReal_add (by positivity) (mul_nonneg (by linarith) (by positivity))]
-    congr 1
-    have hm : a * (1 / (p : ℝ) - 1 / s) = 1 / R - 1 / s := div_mul_cancel₀ _ hden.ne'
-    simp only [one_div] at hm ⊢
-    linarith
-  calc eLpNorm f r μ ≤ eLpNorm f p μ ^ a * eLpNorm f s μ ^ (1 - a) :=
-        Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hfm (by simpa using hp0.ne')
-          (by simpa using hs0.ne') ha0 ha1 hrel
-    _ ≤ eLpNorm f p μ + eLpNorm f s μ := by
-      rw [mul_comm, add_comm]; exact rpow_mul_rpow_le_add _ _ ha0 ha1
-    _ ≤ eLpNorm f p μ + C₀ * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ := by gcongr
-    _ ≤ max 1 C₀ * eLpNorm f p μ + max 1 C₀ * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ := by
-        gcongr
-        · exact le_mul_of_one_le_left zero_le (le_max_left _ _)
-        · exact le_max_right _ _
-    _ = _ := (mul_add _ _ _).symm
+  have hp0 : 0 < p := zero_lt_one.trans_le hp
+  refine ⟨max 1 (SNormLESNormFDerivOfEqConst F μ p), max_ne_top ENNReal.one_ne_top
+    ENNReal.coe_ne_top, fun f hf r hpr hrs ↦ ?_⟩
+  refine (Inequalities.eLpNorm_le_add_of_le_of_le hf.memLp_top.aestronglyMeasurable
+    (by simpa using hp0.ne') hpr hrs).trans ?_
+  rw [mul_add]
+  exact add_le_add (le_mul_of_one_le_left zero_le (le_max_left _ _))
+    ((hf.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp (by exact_mod_cast hp0.trans hpn)
+      (inv_sobolevConjugate hp0 hpn)).trans (mul_le_mul_left (le_max_right _ _) _))
 
 end PDEResLib

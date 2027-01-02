@@ -80,23 +80,17 @@ private theorem hasFTaylorSeriesUpTo_integral (hF : ∀ a, ContDiff ℝ ∞ fun 
     obtain ⟨s, hs, b, hb, h⟩ := hbound (n + 1) x₀
     let L := (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ X) E)
     have hL (a : α) (x : X) : fderiv ℝ (iteratedFDeriv ℝ n fun x ↦ F x a) x
-        = L (iteratedFDeriv ℝ (n + 1) (fun x ↦ F x a) x) := by
-      rw [fderiv_iteratedFDeriv]
-      rfl
+        = L (iteratedFDeriv ℝ (n + 1) (fun x ↦ F x a) x) := rfl
     have h1 := hasFDerivAt_integral_of_dominated_of_fderiv_le (μ := μ) (𝕜 := ℝ) (s := s)
       (F := fun x a ↦ iteratedFDeriv ℝ n (fun x ↦ F x a) x)
       (F' := fun x a ↦ fderiv ℝ (iteratedFDeriv ℝ n fun x ↦ F x a) x) (bound := b) hs
       (Eventually.of_forall fun x ↦ hmeas n x) (hint n x₀)
       (by
-        simp only [hL]
-        exact L.continuous.comp_aestronglyMeasurable (hmeas (n + 1) x₀))
-      (Eventually.of_forall fun a x hx ↦ by
-        rw [hL, L.norm_map]
-        exact h a x hx) hb
+        simpa [hL] using L.continuous.comp_aestronglyMeasurable (hmeas (n + 1) x₀))
+      (Eventually.of_forall fun a x hx ↦ by simpa [hL, L.norm_map] using h a x hx) hb
       (Eventually.of_forall fun a x _ ↦
         ((hF a).differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top n)
           x).hasFDerivAt)
-    simp only [hL] at h1
     have h2 := ContinuousLinearEquiv.integral_comp_comm (μ := μ) (𝕜 := ℝ)
       (E := X [×(n + 1)]→L[ℝ] E) (F := X →L[ℝ] X [×n]→L[ℝ] E) L.toContinuousLinearEquiv
       fun a ↦ iteratedFDeriv ℝ (n + 1) (fun x ↦ F x a) x₀
@@ -104,7 +98,6 @@ private theorem hasFTaylorSeriesUpTo_integral (hF : ∀ a, ContDiff ℝ ∞ fun 
   refine ⟨fun x ↦ ?_, fun n _ x ↦ hd n x, fun n _ ↦ ?_⟩
   · have h := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 0 ↦ X) E 0).integral_comp_comm
       (hint 0 x)
-    rw [ContinuousMultilinearMap.curry0]
     simpa using h.symm
   · exact continuous_iff_continuousAt.2 fun x ↦ (hd n x).continuousAt
 

@@ -127,16 +127,10 @@ def unitaryFT (f : V → E) (ξ : V) : E :=
 /-- Conversion to Mathlib's convention: `∫ e^{-i⟪x,ξ⟫} f = 𝓕 f (ξ/(2π))`. -/
 theorem unnormalizedFT_eq (f : V → E) (ξ : V) :
     unnormalizedFT f ξ = 𝓕 f ((2 * π)⁻¹ • ξ) := by
-  rw [Real.fourier_eq']
-  unfold unnormalizedFT
-  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
-  funext x
-  congr 2
+  rw [Real.fourier_eq', unnormalizedFT]
+  congr! 4 with x
   rw [real_inner_smul_right]
   push_cast
-  have h2π : (2 * (π : ℂ)) ≠ 0 := by
-    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-    exact mul_ne_zero two_ne_zero this
   field_simp
 
 /-- Conversion to Mathlib's convention: `(2π)^{-d/2} ∫ e^{-i⟪x,ξ⟫} f = (2π)^{-d/2} 𝓕 f (ξ/(2π))`. -/
@@ -151,17 +145,10 @@ def unitaryFTInv (g : V → E) (x : V) : E :=
 /-- Conversion to Mathlib's convention: `unitaryFTInv g x = (2π)^{-d/2} 𝓕⁻ g (x/(2π))`. -/
 theorem unitaryFTInv_eq (g : V → E) (x : V) :
     unitaryFTInv g x = unitaryConst V • 𝓕⁻ g ((2 * π)⁻¹ • x) := by
-  rw [Real.fourierInv_eq']
-  unfold unitaryFTInv
-  refine congrArg (unitaryConst V • ·) ?_
-  refine congrArg (fun h : V → E ↦ ∫ ξ, h ξ) ?_
-  funext ξ
-  congr 2
+  rw [Real.fourierInv_eq', unitaryFTInv]
+  congr! 5 with ξ
   rw [real_inner_smul_right]
   push_cast
-  have h2π : (2 * (π : ℂ)) ≠ 0 := by
-    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-    exact mul_ne_zero two_ne_zero this
   field_simp
 
 /-! ### Differentiation rules (Mathlib's convention) -/
@@ -247,9 +234,7 @@ theorem prod_map_multiIndexList {M : Type*} [CommMonoid M] (α : Fin d → ℕ)
     ((multiIndexList α).map g).prod = ∏ j, g (stdBasis j) ^ α j := by
   unfold multiIndexList
   rw [List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn, List.prod_ofFn]
-  congr 1
-  ext j
-  simp [List.map_replicate, List.prod_replicate]
+  simp
 
 /-- `𝓕(D^α f)(ξ) = (2πi ξ)^α 𝓕f(ξ)`, where `(2πi ξ)^α = ∏ⱼ (2πi ξⱼ)^{αⱼ}`. -/
 theorem fourier_monomialDeriv_apply (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E))
@@ -326,9 +311,6 @@ theorem listDeriv_unitaryS_apply (L : List V) (f : 𝓢(V, E)) (ξ : V) :
   refine congrArg (fun h : V → ℂ ↦ (List.map h L).prod • f x) (funext fun v ↦ ?_)
   simp only [Function.comp_apply, real_inner_smul_right]
   push_cast
-  have h2π : (2 * (π : ℂ)) ≠ 0 := by
-    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-    exact mul_ne_zero two_ne_zero this
   field_simp
 
 /-- `(∂_{v₁}⋯∂_{vₙ} f)^(ξ) = ∏ⱼ (i⟪ξ, vⱼ⟫) f̂(ξ)` in the unitary convention. -/
@@ -340,9 +322,6 @@ theorem unitaryFT_listDeriv (L : List V) (f : 𝓢(V, E)) (ξ : V) :
     ((2 * π)⁻¹ • ξ)) (funext fun v ↦ ?_)
   rw [real_inner_smul_left]
   push_cast
-  have h2π : (2 * (π : ℂ)) ≠ 0 := by
-    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-    exact mul_ne_zero two_ne_zero this
   field_simp
 
 /-- The unitary Fourier transform at the origin is `(2π)^{-d/2} ∫ f`
@@ -379,9 +358,6 @@ theorem unitaryFT_monomialDeriv (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace �
   congr 1
   rw [PiLp.smul_apply, smul_eq_mul]
   push_cast
-  have h2π : (2 * (π : ℂ)) ≠ 0 := by
-    have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-    exact mul_ne_zero two_ne_zero this
   field_simp
 
 /-- `D^α f̂(ξ) = ((-ix)^α f)^(ξ)` in the unitary convention, `(-ix)^α = ∏ⱼ (-i xⱼ)^{αⱼ}`. -/
@@ -441,8 +417,7 @@ theorem fourier_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) (ξ : Eu
   congr 2
   field_simp
   ring_nf
-  simp only [Complex.I_sq]
-  ring
+  simp
 
 /-- Integrability of the anisotropic Gaussian `exp(-Σⱼ aⱼ xⱼ²)` on `ℝᵈ` for positive `aⱼ`. -/
 theorem integrable_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) :
@@ -461,12 +436,7 @@ theorem integral_exp_neg_mul_sq_add_mul_I {t : ℝ} (ht : 0 < t) (x : ℝ) :
     ∫ ξ : ℝ, Complex.exp (-(t : ℂ) * (ξ : ℂ) ^ 2 + Complex.I * x * ξ) =
       ((Real.sqrt (π / t) * Real.exp (-x ^ 2 / (4 * t)) : ℝ) : ℂ) := by
   have h := fourierIntegral_gaussian (b := (t : ℂ)) (by simpa using ht) (x : ℂ)
-  have hint : ∀ ξ : ℝ, Complex.exp (Complex.I * (x : ℂ) * (ξ : ℂ)) *
-      Complex.exp (-(t : ℂ) * (ξ : ℂ) ^ 2) =
-      Complex.exp (-(t : ℂ) * (ξ : ℂ) ^ 2 + Complex.I * x * ξ) := by
-    intro ξ
-    rw [← Complex.exp_add, add_comm]
-  simp_rw [hint] at h
+  simp_rw [← Complex.exp_add, add_comm (Complex.I * _ * _)] at h
   rw [h, Complex.ofReal_mul, Complex.ofReal_exp, Real.sqrt_eq_rpow,
     Complex.ofReal_cpow (div_pos pi_pos ht).le]
   push_cast
@@ -548,11 +518,8 @@ theorem fourier_comp_add_apply (f : V → E) (a ξ : V) :
 /-- Modulation: `𝓕 (e^{2πi⟪x,b⟫} f) (ξ) = 𝓕f(ξ - b)`. -/
 theorem fourier_modulation_apply (f : V → E) (b ξ : V) :
     𝓕 (fun x ↦ 𝐞 ⟪x, b⟫ • f x) ξ = 𝓕 f (ξ - b) := by
-  simp only [Real.fourier_eq]
-  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
-  funext x
-  rw [smul_smul, ← AddChar.map_add_eq_mul, inner_sub_right]
-  congr 2
+  simp only [Real.fourier_eq, smul_smul, ← AddChar.map_add_eq_mul, inner_sub_right]
+  congr! 4
   ring
 
 /-- Scaling: `𝓕 (f(c ·)) (ξ) = |c|^{-d} 𝓕f(ξ/c)` for `c ≠ 0`. -/
@@ -583,26 +550,15 @@ theorem fourierInv_comp_smul_apply (g : V → E) {c : ℝ} (hc : c ≠ 0) (x : V
 theorem unitaryFTInv_unitaryFT (f : 𝓢(V, E)) [CompleteSpace E] (x : V) :
     unitaryFTInv (unitaryFT f) x = f x := by
   have h2π : (0 : ℝ) < 2 * π := by positivity
-  have hfun : unitaryFT (f : V → E) = fun ξ ↦ unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) :=
-    funext (unitaryFT_eq f)
-  rw [unitaryFTInv_eq, hfun]
-  have hsm : (fun ξ ↦ unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ)) =
-      fun ξ ↦ (unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) := by
-    funext ξ
-    rw [Complex.coe_smul]
-  rw [hsm]
-  have hlin : 𝓕⁻ (fun ξ : V ↦ ((unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E))
-        ((2 * π)⁻¹ • x)
-      = (unitaryConst V : ℂ) •
-        𝓕⁻ (fun ξ : V ↦ ((𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E)) ((2 * π)⁻¹ • x) := by
-    simp only [Real.fourierInv_eq]
-    rw [← integral_smul]
-    refine congrArg (fun g : V → E ↦ ∫ ξ, g ξ) ?_
-    funext ξ
-    rw [smul_comm]
-  rw [hlin, fourierInv_comp_smul_apply _ (inv_ne_zero h2π.ne'), inv_inv, smul_inv_smul₀ h2π.ne',
-    ← fourier_coe, ← fourierInv_coe, FourierTransform.fourierInv_fourier_eq, inv_pow, inv_inv,
-    abs_of_pos (pow_pos h2π _), Complex.coe_smul, smul_smul, smul_smul, ← sq,
+  have h := fourierInv_comp_smul_apply (⇑((unitaryConst V : ℂ) • 𝓕 f)) (inv_ne_zero h2π.ne')
+    ((2 * π)⁻¹ • x)
+  rw [← fourierInv_coe, FourierTransform.fourierInv_smul, FourierTransform.fourierInv_fourier_eq,
+    inv_inv, smul_inv_smul₀ h2π.ne', inv_pow, inv_inv, abs_of_pos (pow_pos h2π _), smul_apply,
+    Complex.coe_smul] at h
+  have hfun : unitaryFT (f : V → E) =
+      fun ξ ↦ (unitaryConst V • 𝓕 f) ((2 * π)⁻¹ • ξ) := funext fun ξ ↦ by
+    rw [unitaryFT_eq, smul_apply, fourier_coe]
+  rw [unitaryFTInv_eq, hfun, h, Complex.coe_smul, smul_smul, smul_smul, mul_right_comm, ← sq,
     unitaryConst_sq_mul_two_pi_pow, one_smul]
 
 open scoped Convolution in
@@ -639,9 +595,7 @@ def conjMulCLM : ℂ →L[ℝ] ℂ →L[ℝ] ℂ :=
 lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x ↦ conj (g x) * h x) := by
   have := (bilinLeftCLM conjMulCLM h.hasTemperateGrowth g).integrable (μ := volume)
   refine this.congr (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [bilinLeftCLM_apply]
-  change conjMulCLM (g x) (h x) = conj (g x) * h x
-  rfl
+  simp
 
 /-- The square of a Schwartz function is integrable. -/
 lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x ↦ ‖g x‖ ^ 2) :=
@@ -654,8 +608,7 @@ lemma integral_conj_mul_self (f : 𝓢(V, ℂ)) :
   congr 1
   funext x
   rw [Complex.conj_mul']
-  push_cast
-  rfl
+  simp
 
 variable {d : ℕ}
 
@@ -696,21 +649,12 @@ lemma integral_norm_sub_sq_mul_norm_sq (a : EuclideanSpace ℝ (Fin d))
 lemma lineDerivOp_coordMul_apply (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (x : EuclideanSpace ℝ (Fin d)) :
     ∂_{stdBasis j} (coordMul j a f) x = f x + ((x j - a j : ℝ) : ℂ) * ∂_{stdBasis j} f x := by
-  rw [lineDerivOp_apply_eq_fderiv, lineDerivOp_apply_eq_fderiv, coordMul,
-    smulLeftCLM_apply (hasTemperateGrowth_coord_sub j a)]
   have hc : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin d) ↦ x j - a j)
       (EuclideanSpace.proj (𝕜 := ℝ) j) x :=
     (EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt.sub_const (a j)
-  have hf := f.hasFDerivAt x
-  have h2 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin d) ↦ (x j - a j) • f x)
-      ((x j - a j) • fderiv ℝ f x + (EuclideanSpace.proj (𝕜 := ℝ) j).smulRight (f x)) x :=
-    hc.smul hf
-  rw [h2.fderiv]
-  simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, Complex.real_smul]
-  have : EuclideanSpace.proj (𝕜 := ℝ) j (stdBasis j) = 1 := by simp [stdBasis]
-  rw [this]
-  push_cast
-  ring
+  rw [lineDerivOp_apply_eq_fderiv, lineDerivOp_apply_eq_fderiv, coordMul,
+    smulLeftCLM_apply (hasTemperateGrowth_coord_sub j a), (hc.fun_smul (f.hasFDerivAt x)).fderiv]
+  simp [stdBasis, add_comm]
 
 /-- Integration by parts for `(x_j - a_j) f` against `∂_j f`. -/
 lemma integral_conj_coordMul_mul_lineDerivOp (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
@@ -719,36 +663,25 @@ lemma integral_conj_coordMul_mul_lineDerivOp (j : Fin d) (a : EuclideanSpace ℝ
       -∫ x, conj (∂_{stdBasis j} (coordMul j a f) x) * f x :=
   integral_bilinear_lineDerivOp_right_eq_neg_left (coordMul j a f) f conjMulCLM (stdBasis j)
 
+/-- The real part of the `L²` pairing of two Schwartz functions as an integral. -/
+private lemma re_integral_conj_mul (g h : 𝓢(V, ℂ)) :
+    (∫ x, conj (g x) * h x).re = ∫ x, (conj (g x) * h x).re :=
+  (integral_re (integrable_conj_mul g h)).symm
+
 /-- The key integration-by-parts identity: `Re ∫ (xⱼ - aⱼ) conj(f) ∂ⱼf = -(1/2) ∫ |f|²`. -/
 lemma re_integral_conj_coordMul_mul_lineDerivOp (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     (∫ x, conj (coordMul j a f x) * ∂_{stdBasis j} f x).re = -(1 / 2) * ∫ x, ‖f x‖ ^ 2 := by
-  set I := ∫ x, conj (coordMul j a f x) * ∂_{stdBasis j} f x with hI
-  set R : ℝ := ∫ x, ‖f x‖ ^ 2 with hR
-  have h1 : I = -∫ x, conj (∂_{stdBasis j} (coordMul j a f) x) * f x :=
-    integral_conj_coordMul_mul_lineDerivOp j a f
-  have h2 : ∫ x, conj (∂_{stdBasis j} (coordMul j a f) x) * f x = (R : ℂ) + conj I := by
-    have hint : ∀ x, conj (∂_{stdBasis j} (coordMul j a f) x) * f x =
-        conj (f x) * f x + conj (∂_{stdBasis j} f x) * coordMul j a f x := by
-      intro x
-      rw [lineDerivOp_coordMul_apply, coordMul_apply]
-      simp only [map_add, map_mul, Complex.conj_ofReal]
-      ring
-    have hconj : conj I = ∫ x, conj (∂_{stdBasis j} f x) * coordMul j a f x := by
-      rw [hI, ← integral_conj]
-      congr 1
-      funext x
-      rw [map_mul, Complex.conj_conj, mul_comm]
-    simp_rw [hint]
-    rw [integral_add (integrable_conj_mul f f) (integrable_conj_mul _ _), integral_conj_mul_self,
-      hconj]
-  have h3 : I + conj I = -(R : ℂ) := by
-    have : I = -((R : ℂ) + conj I) := by
-      calc I = -∫ x, conj (∂_{stdBasis j} (coordMul j a f) x) * f x := h1
-        _ = -((R : ℂ) + conj I) := by rw [h2]
-    linear_combination this
-  rw [Complex.add_conj] at h3
-  have h5 : (2 * I.re : ℝ) = -R := by exact_mod_cast h3
+  have h := congrArg Complex.re (integral_conj_coordMul_mul_lineDerivOp j a f)
+  have hint (x) : (conj (∂_{stdBasis j} (coordMul j a f) x) * f x).re =
+      ‖f x‖ ^ 2 + (conj (coordMul j a f x) * ∂_{stdBasis j} f x).re := by
+    rw [lineDerivOp_coordMul_apply, coordMul_apply, Complex.sq_norm, Complex.normSq_apply]
+    simp
+    ring
+  rw [Complex.neg_re, re_integral_conj_mul, re_integral_conj_mul] at h
+  simp_rw [hint] at h
+  rw [integral_add (integrable_norm_sq f) (by exact (integrable_conj_mul _ _).re)] at h
+  rw [re_integral_conj_mul]
   linarith
 
 /-- `∂ⱼ f - 2πi bⱼ f`; its Fourier transform is `2πi (ξⱼ - bⱼ) 𝓕 f`. -/
@@ -786,6 +719,18 @@ lemma integral_norm_sq_shiftDeriv (j : Fin d) (b : EuclideanSpace ℝ (Fin d))
   rw [mul_pow, sq_abs]
   ring
 
+/-- **Cauchy–Schwarz** for Schwartz functions: `|∫ conj g · h|² ≤ ∫ |g|² ∫ |h|²`. -/
+lemma norm_integral_conj_mul_sq_le (g h : 𝓢(V, ℂ)) :
+    ‖∫ x, conj (g x) * h x‖ ^ 2 ≤ (∫ x, ‖g x‖ ^ 2) * ∫ x, ‖h x‖ ^ 2 := by
+  have hin (u v : 𝓢(V, ℂ)) : inner ℂ (u.toLp 2) (v.toLp 2) = ∫ x, conj (u x) * v x := by
+    simpa only [RCLike.inner_apply, mul_comm] using inner_toL2_toL2_eq u v volume
+  have hn (u : 𝓢(V, ℂ)) : ‖u.toLp 2‖ ^ 2 = ∫ x, ‖u x‖ ^ 2 := by
+    have h := hin u u
+    rw [integral_conj_mul_self, inner_self_eq_norm_sq_to_K] at h
+    exact Complex.ofReal_injective (by simpa using h)
+  rw [← hin, ← hn, ← hn, ← mul_pow]
+  exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
+
 /-- **Heisenberg uncertainty principle** (Mathlib's convention `𝓕 f ξ = ∫ e^{-2πi⟪x,ξ⟫} f`):
 for complex-valued `f ∈ 𝓢(ℝᵈ)` and any `x₀, η₀ ∈ ℝᵈ`,
 `(d²/4) (∫|f|²)² ≤ (∫ |x - x₀|² |f(x)|² dx) · (4π² ∫ |ξ - η₀|² |𝓕f(ξ)|² dξ)`. -/
@@ -793,89 +738,27 @@ theorem heisenberg_uncertainty (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
     (x₀ η₀ : EuclideanSpace ℝ (Fin d)) :
     (d : ℝ) ^ 2 / 4 * (∫ x, ‖f x‖ ^ 2) ^ 2 ≤
       (∫ x, ‖x - x₀‖ ^ 2 * ‖f x‖ ^ 2) * (4 * π ^ 2 * ∫ ξ, ‖ξ - η₀‖ ^ 2 * ‖𝓕 f ξ‖ ^ 2) := by
-  set R : ℝ := ∫ x, ‖f x‖ ^ 2 with hR
-  set A : ℝ := ∑ j, ∫ x, ‖coordMul j x₀ f x‖ ^ 2 with hA
-  set B : ℝ := ∑ j, ∫ x, ‖shiftDeriv j η₀ f x‖ ^ 2 with hB
-  have hA' : ∫ x, ‖x - x₀‖ ^ 2 * ‖f x‖ ^ 2 = A := integral_norm_sub_sq_mul_norm_sq x₀ f
-  have hB' : 4 * π ^ 2 * ∫ ξ, ‖ξ - η₀‖ ^ 2 * ‖𝓕 f ξ‖ ^ 2 = B := by
-    rw [hB]
-    simp_rw [integral_norm_sq_shiftDeriv]
-    rw [← Finset.mul_sum, integral_norm_sub_sq_mul_norm_sq η₀ (𝓕 f)]
-  rw [hA', hB']
-  have hJ : ∀ j, (∫ x, conj (coordMul j x₀ f x) * shiftDeriv j η₀ f x).re = -(1 / 2) * R := by
-    intro j
-    have hsplit : ∫ x, conj (coordMul j x₀ f x) * shiftDeriv j η₀ f x =
-        (∫ x, conj (coordMul j x₀ f x) * ∂_{stdBasis j} f x) -
-          (2 * π * Complex.I * (η₀ j : ℝ)) * ∫ x, conj (coordMul j x₀ f x) * f x := by
-      rw [← integral_const_mul, ← integral_sub (integrable_conj_mul _ _)
-        ((integrable_conj_mul _ _).const_mul _)]
-      congr 1
-      funext x
-      rw [shiftDeriv_apply]
-      ring
-    have hreal : ∫ x, conj (coordMul j x₀ f x) * f x =
-        ((∫ x, (x j - x₀ j) * ‖f x‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← integral_complex_ofReal]
-      congr 1
-      funext x
-      rw [coordMul_apply, map_mul, Complex.conj_ofReal, mul_assoc, Complex.conj_mul']
-      push_cast
-      ring
-    rw [hsplit, Complex.sub_re, re_integral_conj_coordMul_mul_lineDerivOp, hreal]
-    have : (2 * π * Complex.I * (η₀ j : ℝ) * ((∫ x, (x j - x₀ j) * ‖f x‖ ^ 2 : ℝ) : ℂ)).re = 0 := by
-      simp [Complex.mul_re]
-    rw [this, sub_zero]
-  have hbound : ∀ l : ℝ, 0 < l → l * (d * R) ≤ l ^ 2 * A + B := by
-    intro l hl
-    have h1 : ∀ j, l * R ≤ l ^ 2 * (∫ x, ‖coordMul j x₀ f x‖ ^ 2) +
-        ∫ x, ‖shiftDeriv j η₀ f x‖ ^ 2 := by
-      intro j
-      set J := ∫ x, conj (coordMul j x₀ f x) * shiftDeriv j η₀ f x with hJdef
-      have hre : J.re = -(1 / 2) * R := hJ j
-      have h2 : ‖J‖ ≤ ∫ x, ‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖ := by
-        refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
-        congr 1
-        funext x
-        rw [norm_mul, Complex.norm_conj]
-      have h3 : ∫ x, 2 * l * (‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖) ≤
-          ∫ x, l ^ 2 * ‖coordMul j x₀ f x‖ ^ 2 + ‖shiftDeriv j η₀ f x‖ ^ 2 := by
-        refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x ↦ by positivity)
-          (((integrable_norm_sq _).const_mul _).add (integrable_norm_sq _))
-          (Filter.Eventually.of_forall fun x ↦ ?_)
-        simp only
-        nlinarith [sq_nonneg (l * ‖coordMul j x₀ f x‖ - ‖shiftDeriv j η₀ f x‖)]
-      rw [integral_const_mul, integral_add ((integrable_norm_sq _).const_mul _)
-        (integrable_norm_sq _), integral_const_mul] at h3
-      have h4 : -J.re ≤ ‖J‖ := by
-        have := Complex.abs_re_le_norm J
-        rw [abs_le] at this
-        linarith
-      have h5 : l * R = 2 * l * (-J.re) := by rw [hre]; ring
-      rw [h5]
-      calc 2 * l * (-J.re) ≤ 2 * l * ‖J‖ := by gcongr
-        _ ≤ 2 * l * ∫ x, ‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖ := by gcongr
-        _ ≤ _ := h3
-    have hsum := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h1 j)
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum] at hsum
-    rw [hA, hB]
-    linarith [hsum]
-  have hR0 : 0 ≤ R := integral_nonneg fun x ↦ by positivity
-  have hA0 : 0 ≤ A := Finset.sum_nonneg fun j _ ↦ integral_nonneg fun x ↦ by positivity
-  have hB0 : 0 ≤ B := Finset.sum_nonneg fun j _ ↦ integral_nonneg fun x ↦ by positivity
-  have hdisc : discrim A (-(d * R)) B ≤ 0 := by
-    apply discrim_le_zero
-    intro l
-    rcases lt_or_ge 0 l with hl | hl
-    · have := hbound l hl
-      nlinarith
-    · have h1 : 0 ≤ A * (l * l) := mul_nonneg hA0 (mul_self_nonneg l)
-      have h2 : 0 ≤ -(d * R) * l := by
-        have : 0 ≤ (d : ℝ) * R := by positivity
-        nlinarith
-      linarith
-  rw [discrim] at hdisc
-  nlinarith [hdisc]
+  rw [integral_norm_sub_sq_mul_norm_sq x₀ f, integral_norm_sub_sq_mul_norm_sq η₀ (𝓕 f),
+    Finset.mul_sum]
+  simp_rw [← integral_norm_sq_shiftDeriv]
+  have hJ (j) : (∫ x, conj (coordMul j x₀ f x) * shiftDeriv j η₀ f x).re =
+      -(1 / 2) * ∫ x, ‖f x‖ ^ 2 := by
+    rw [← re_integral_conj_coordMul_mul_lineDerivOp j x₀, re_integral_conj_mul,
+      re_integral_conj_mul]
+    congr 1
+    funext x
+    simp [shiftDeriv_apply, coordMul_apply]
+    ring
+  have h := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
+    (r := fun _ ↦ (∫ x, ‖f x‖ ^ 2) / 2) (fun j _ ↦ integral_nonneg fun x ↦ by positivity)
+    (fun j _ ↦ integral_nonneg fun x ↦ by positivity) fun j _ ↦
+      le_trans (by
+        rw [← neg_sq, ← sq_abs, show -((∫ x, ‖f x‖ ^ 2) / 2) = _ by rw [neg_div', neg_div,
+          ← one_div_mul_eq_div, ← neg_mul, ← hJ j]]
+        exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm _) 2)
+      (norm_integral_conj_mul_sq_le (coordMul j x₀ f) (shiftDeriv j η₀ f))
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
+  exact (by ring : _ = _).trans_le h
 
 /-- **Heisenberg uncertainty principle** in the unitary convention
 `f̂(ξ) = (2π)^{-d/2} ∫ e^{-ix·ξ} f(x) dx`: for complex-valued `f ∈ 𝓢(ℝᵈ)` and `x₀, ξ₀ ∈ ℝᵈ`,
@@ -932,51 +815,24 @@ section IntervalIndicator
 theorem fourier_indicator_Icc {a : ℝ} (ha : 0 ≤ a) (ξ : ℝ) :
     𝓕 (fun x : ℝ ↦ (Set.Icc (-a) a).indicator (fun _ ↦ (1 : ℂ)) x) ξ =
       if ξ = 0 then (2 * a : ℂ) else ((Real.sin (2 * π * a * ξ) / (π * ξ) : ℝ) : ℂ) := by
-  rw [Real.fourier_eq']
   have h1 : (fun x : ℝ ↦ Complex.exp (((-2 * π * ⟪x, ξ⟫ : ℝ) : ℂ) * Complex.I) •
       (Set.Icc (-a) a).indicator (fun _ ↦ (1 : ℂ)) x) =
-      (Set.Icc (-a) a).indicator
-        (fun x : ℝ ↦ Complex.exp (((-2 * π * ξ : ℝ) : ℂ) * Complex.I * (x : ℂ))) := by
+      (Set.Icc (-a) a).indicator fun x : ℝ ↦ Complex.exp (-2 * π * ξ * Complex.I * (x : ℂ)) := by
     funext x
     by_cases hx : x ∈ Set.Icc (-a) a
-    · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, smul_eq_mul, mul_one]
-      congr 1
-      simp only [RCLike.inner_apply, conj_trivial]
-      push_cast
-      ring
-    · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, smul_zero]
-  rw [h1, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
+    · simp [hx]
+      ring_nf
+    · simp [hx]
+  rw [Real.fourier_eq', h1, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le (by linarith : -a ≤ a)]
-  by_cases hξ : ξ = 0
-  · subst hξ
-    simp only [mul_zero, Complex.ofReal_zero, zero_mul, Complex.exp_zero,
-      intervalIntegral.integral_const, ite_true, sub_neg_eq_add, Complex.real_smul, mul_one]
-    push_cast
-    ring
-  · rw [ite_eq_right hξ]
-    have hc : (((-2 * π * ξ : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-      refine mul_ne_zero ?_ Complex.I_ne_zero
-      have : (-2 * π * ξ : ℝ) ≠ 0 := by
-        have hπ : π ≠ 0 := pi_ne_zero
-        exact mul_ne_zero (mul_ne_zero (by norm_num) hπ) hξ
-      exact_mod_cast this
-    rw [integral_exp_mul_complex hc]
-    set θ : ℝ := 2 * π * a * ξ with hθ
-    have e1 : ((-2 * π * ξ : ℝ) : ℂ) * Complex.I * (a : ℂ) = -(θ : ℂ) * Complex.I := by
-      rw [hθ]; push_cast; ring
-    have e2 : ((-2 * π * ξ : ℝ) : ℂ) * Complex.I * ((-a : ℝ) : ℂ) = (θ : ℂ) * Complex.I := by
-      rw [hθ]; push_cast; ring
-    rw [e1, e2]
-    have h2 := Complex.two_sin (θ : ℂ)
-    have h3 : Complex.exp (-(θ : ℂ) * Complex.I) - Complex.exp ((θ : ℂ) * Complex.I) =
-        -2 * Complex.I * Complex.sin θ := by
-      linear_combination Complex.I * h2 +
-        (Complex.exp (-(θ : ℂ) * Complex.I) - Complex.exp ((θ : ℂ) * Complex.I)) * Complex.I_sq
-    rw [h3, ← Complex.ofReal_sin]
-    have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-    have hξ' : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
+  split_ifs with hξ
+  · simp [hξ, two_mul]
+  · have hc : -2 * π * ξ * Complex.I ≠ 0 := by simp [hξ]
+    rw [integral_exp_mul_complex hc, Complex.ofReal_div, Complex.ofReal_sin, Complex.sin]
     push_cast
     field_simp
+    rw [Complex.I_sq]
+    ring
 
 end IntervalIndicator
 

@@ -54,14 +54,12 @@ hb` agrees with the map `fun _ ↦ (1 : ℝ)` almost everywhere with respect to 
 Set (EuclideanSpace ℝ (Fin d)))`. -/
 theorem oneL2_coeFn (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
     ⇑(oneL2 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ ↦ (1 : ℝ) := by
-  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x ↦ ?_)
-  simp
+  exact indicatorConstLp_coeFn.trans (Eventually.of_forall fun x ↦ by simp)
 
 /-- `⟪1, f⟫_{L²} = ∫_Ω f`. -/
 theorem inner_oneL2 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ⟪oneL2 hb, f⟫_ℝ = ∫ x in Ω, f x := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [oneL2_coeFn hb] with x hx
   rw [hx]
@@ -183,14 +181,7 @@ theorem dirichletForm_coercive_on_meanZero
     (hP : ∀ v ∈ meanZero hb, ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v)
     (v : WkpSpace volume Ω 2 1 ℝ) (hv : v ∈ meanZero hb) :
     1 / (1 + Cp) * ‖v‖ ^ 2 ≤ helmholtzBilin (Ω := Ω) 0 v v := by
-  rw [helmholtzBilin_apply, helmholtzForm_self, zero_mul, add_zero]
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  have hn := norm_sq_eq_toLp_add_dirichletEnergy v
-  have hP' := hP v hv
-  have hkey : ‖v‖ ^ 2 ≤ (1 + Cp) * dirichletEnergy v := by rw [hn]; linarith
-  calc 1 / (1 + Cp) * ‖v‖ ^ 2 ≤ 1 / (1 + Cp) * ((1 + Cp) * dirichletEnergy v) :=
-        mul_le_mul_of_nonneg_left hkey (by positivity)
-    _ = dirichletEnergy v := by field_simp
+  simpa [helmholtzForm_self] using one_div_one_add_mul_norm_sq_le_dirichletEnergy hCp (hP v hv)
 
 /-- **Existence and uniqueness of the mean-zero weak solution** of the Neumann problem, under the
 mean-zero Poincaré inequality and the compatibility condition `∫_Ω f + ∫_{∂Ω} g = 0`
@@ -203,7 +194,6 @@ theorem existsUnique_neumannWeakSolution_meanZero
     (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (g : Γ)
     (hcompat : ⟪f, (oneH1 hb).toLp⟫_ℝ + ⟪g, T (oneH1 hb)⟫_ℝ = 0) :
     ∃! u : WkpSpace volume Ω 2 1 ℝ, u ∈ meanZero hb ∧ IsNeumannWeakSolution f T g u := by
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) 0)
     (meanZero hb) (isClosed_meanZero hb) (by positivity : (0 : ℝ) < 1 / (1 + Cp))
     (fun v hv ↦ dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
@@ -246,12 +236,9 @@ theorem IsNeumannWeakSolution.sub_ae_eq_const
     (h₁ : IsNeumannWeakSolution f T g u₁) (h₂ : IsNeumannWeakSolution f T g u₂) :
     ∃ C : ℝ, ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))),
       (u₁ - u₂ : WkpSpace volume Ω 2 1 ℝ) x = C := by
-  set w : WkpSpace volume Ω 2 1 ℝ := u₁ - u₂ with hw
-  have hzero : ∀ v : WkpSpace volume Ω 2 1 ℝ, dirichletForm w v = 0 := by
-    intro v
-    rw [hw, dirichletForm_sub_left, h₁ v, h₂ v, sub_self]
-  have hE : ‖w.derivLp 1 le_rfl‖ ^ 2 = 0 := by
-    rw [← dirichletEnergy_eq_norm_derivLp_sq, ← dirichletForm_self]; exact hzero w
+  have hE : ‖(u₁ - u₂).derivLp 1 le_rfl‖ ^ 2 = 0 := by
+    rw [← dirichletEnergy_eq_norm_derivLp_sq, ← dirichletForm_self, dirichletForm_sub_left,
+      h₁, h₂, sub_self]
   exact WkpSpace.exists_ae_eq_const_of_derivLp_eq_zero hΩc le_rfl
     (norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hE))
 

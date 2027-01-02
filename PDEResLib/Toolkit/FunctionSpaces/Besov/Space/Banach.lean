@@ -63,8 +63,7 @@ instance completeSpace (s : ℝ) : CompleteSpace (χ.BesovSpace s p q) := by
   have hBA : ∀ u, B (A u) = u := fun u ↦ by
     ext
     rw [besselCLM_toDist, besselCLM_toDist, besselPotential_besselPotential_apply]
-    have : s - 1 + (1 - s) = 0 := by ring
-    rw [this, besselPotential_zero, ContinuousLinearMap.id_apply]
+    simp
   refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
   obtain ⟨v, hv⟩ := cauchySeq_tendsto_of_complete (A.uniformContinuous.comp_cauchySeq hu)
   refine ⟨B v, ?_⟩

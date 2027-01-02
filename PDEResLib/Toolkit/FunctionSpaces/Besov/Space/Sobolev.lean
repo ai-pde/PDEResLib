@@ -36,15 +36,9 @@ theorem exists_besovNorm_le_sobolev (s : ℝ) :
   refine ⟨3 * (ENNReal.ofReal ((2 : ℝ) ^ |s - s|) * K) * ENNReal.ofReal (4 * χ.supNorm),
     ENNReal.mul_ne_top (ENNReal.mul_ne_top (by norm_num)
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hK)) ENNReal.ofReal_ne_top, fun u ↦ ?_⟩
-  have h1 := h s 2 2 (by norm_num) u
-  rw [sub_self] at h1
-  calc χ.besovNorm s 2 2 u
-      ≤ 3 * (ENNReal.ofReal ((2 : ℝ) ^ |s - s|) * K) *
-          χ.besovNorm 0 2 2 (besselPotential V ℂ s u) := by rwa [sub_self]
-    _ ≤ 3 * (ENNReal.ofReal ((2 : ℝ) ^ |s - s|) * K) *
-          (ENNReal.ofReal (4 * χ.supNorm) * distLpNorm 2 (besselPotential V ℂ s u)) :=
-        mul_le_mul_right (χ.besovNorm_le_distLpNorm _) _
-    _ = _ := by ring
+  refine (h s 2 2 one_le_two u).trans ?_
+  rw [mul_assoc _ (ENNReal.ofReal (4 * χ.supNorm)), sub_self]
+  exact mul_le_mul_right (χ.besovNorm_le_distLpNorm _) _
 
 /-- `‖J^s u‖_{L²} ≤ C ‖u‖_{B^s_{2,2}}`. -/
 theorem exists_sobolev_le_besovNorm (s : ℝ) :
@@ -56,11 +50,8 @@ theorem exists_sobolev_le_besovNorm (s : ℝ) :
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hK)), fun u ↦ ?_⟩
   have h1 := h s 2 2 (by norm_num) u
   rw [sub_self] at h1
-  calc distLpNorm 2 (besselPotential V ℂ s u)
-      ≤ 2 * χ.besovNorm 0 2 2 (besselPotential V ℂ s u) := χ.distLpNorm_two_le_besovNorm _
-    _ ≤ 2 * (3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * K) * χ.besovNorm s 2 2 u) :=
-        mul_le_mul_right h1 _
-    _ = _ := by ring
+  rw [mul_assoc 2]
+  exact (χ.distLpNorm_two_le_besovNorm _).trans (mul_le_mul_right h1 _)
 
 /-- **`H^s = B^s_{2,2}`**: `u ∈ H^s` iff `‖u‖_{B^s_{2,2}} < ∞`. -/
 theorem memSobolev_two_iff (s : ℝ) (u : 𝓢'(V, ℂ)) :

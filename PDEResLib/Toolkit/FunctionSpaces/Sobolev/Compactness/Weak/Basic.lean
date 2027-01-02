@@ -87,23 +87,18 @@ theorem exists_comp_eq_of_norm_le {T : X →L[ℝ] Y} {C : ℝ} (hT : ∀ x, ‖
     (Λ : X →L[ℝ] ℝ) : ∃ G : Y →L[ℝ] ℝ, G.comp T = Λ := by
   have hinj : Function.Injective T.toLinearMap := by
     refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
-    have h := hT x
-    rw [show T x = 0 from hx, norm_zero, mul_zero] at h
-    exact norm_le_zero_iff.1 h
+    simpa [show T x = 0 from hx, norm_zero, mul_zero] using hT x
   let e : X ≃ₗ[ℝ] LinearMap.range T.toLinearMap := LinearEquiv.ofInjective _ hinj
   have he : ∀ x, ((e x : LinearMap.range T.toLinearMap) : Y) = T x := fun x ↦
     LinearEquiv.ofInjective_apply _ _
   let Λₗ : LinearMap.range T.toLinearMap →ₗ[ℝ] ℝ := Λ.toLinearMap ∘ₗ e.symm.toLinearMap
-  have hΛ : ∀ y, ‖Λₗ y‖ ≤ (‖Λ‖ * C) * ‖y‖ := by
-    intro y
-    have hy : T (e.symm y) = y := by rw [← he, e.apply_symm_apply]
-    calc ‖Λₗ y‖ = ‖Λ (e.symm y)‖ := rfl
-      _ ≤ ‖Λ‖ * ‖e.symm y‖ := Λ.le_opNorm _
-      _ ≤ ‖Λ‖ * (C * ‖T (e.symm y)‖) := mul_le_mul_of_nonneg_left (hT _) (norm_nonneg _)
-      _ = (‖Λ‖ * C) * ‖y‖ := by rw [hy, Submodule.norm_coe]; ring
+  have hΛ : ∀ y, ‖Λₗ y‖ ≤ (‖Λ‖ * C) * ‖y‖ := fun y ↦ by
+    obtain ⟨x, rfl⟩ := e.surjective y
+    rw [← Submodule.norm_coe, he, mul_assoc]
+    simpa [Λₗ] using (Λ.le_opNorm x).trans (mul_le_mul_of_nonneg_left (hT x) (norm_nonneg _))
   obtain ⟨G, hG, -⟩ := exists_extension_norm_eq _ (Λₗ.mkContinuous _ hΛ)
   refine ⟨G, ContinuousLinearMap.ext fun x ↦ ?_⟩
-  have h1 : G (T x) = Λₗ (e x) := by rw [← he]; exact hG (e x)
+  have h1 : G (T x) = Λₗ (e x) := hG (e x)
   rw [ContinuousLinearMap.comp_apply, h1]
   change Λ (e.symm (e x)) = Λ x
   rw [e.symm_apply_apply]
@@ -131,8 +126,7 @@ theorem weakTendsto_pi_iff {x : ℕ → ∀ i, β i} {a : ∀ i, β i} :
   have hdec : ∀ y : ∀ i, β i,
       ℓ y = ∑ i, (ℓ.comp (ContinuousLinearMap.single ℝ β i)) (y i) := fun y ↦ by
     conv_lhs => rw [← Finset.univ_sum_single y]
-    rw [map_sum]
-    rfl
+    simp
   simp only [hdec]
   exact tendsto_finsetSum _ fun i _ ↦ h i _
 

@@ -60,7 +60,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem integrable_test [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) :
     Integrable (fun x ↦ φ x * g x) (μ.restrict Ω) :=
-  (integrable_testFunction_smul φ (hg.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
+  (TestFunction.integrable_smul φ (hg.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `∂_w φ g` is integrable on `Ω` for a test function `φ` and `g` continuous on `Ω`. -/

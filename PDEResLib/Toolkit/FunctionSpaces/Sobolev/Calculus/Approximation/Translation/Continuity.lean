@@ -1,4 +1,5 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShaped
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
+import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
 
 /-!
 # Translations of Sobolev functions: weak differentials and continuity
@@ -43,13 +44,11 @@ theorem MemWkp.weakIteratedFDeriv_comp_add_right_ae_eq [μ.IsAddLeftInvariant]
         (fun x ↦ f (x + a)) =ᵐ[μ.restrict (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω)]
       fun x ↦ weakIteratedFDeriv μ Ω j f (x + a) := by
   have hμ : μ.map (Homeomorph.addRight a) = (1 : ℝ≥0) • μ := by
-    rw [one_smul]
-    exact map_add_right_eq_self μ a
+    simpa using map_add_right_eq_self μ a
   have h := hf.hasWeakFTaylorSeriesUpTo.comp_homeomorph_of_map_eq (Homeomorph.addRight a) hμ
     (fun x ↦ (hasFDerivAt_id x).add_const a) (contDiff_id.add contDiff_const)
   refine (h.weakIteratedFDeriv_ae_eq hj).trans (ae_of_all _ fun x ↦ ?_)
-  ext m
-  simp
+  rfl
 
 /-- **Continuity of translations in `W^{k,p}(E; F)`**: for `f ∈ W^{k,p}(E; F)`, `1 ≤ p < ∞` and
 `j ≤ k`, `‖D^j (f (· + a)) - D^j f‖_{Lᵖ(E)} → 0` as `a → 0`. -/
@@ -63,9 +62,7 @@ theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_comp_add_right_sub (hf : MemWk
     (show Tendsto (fun a : E ↦ -a) (𝓝 0) (𝓝 0) by simpa using (tendsto_neg (0 : E)))
   refine hlim.congr fun a ↦ eLpNorm_congr_ae ?_
   have h := hf.weakIteratedFDeriv_comp_add_right_ae_eq a hj
-  have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by
-    ext x
-    simp
+  have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by simp
   rw [htop] at h
   simp only [Opens.coe_top, Measure.restrict_univ] at h
   filter_upwards [h] with x hx

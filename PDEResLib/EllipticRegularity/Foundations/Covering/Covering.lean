@@ -21,6 +21,12 @@ density arbitrarily close to `1` (Lebesgue differentiation along the system).
 
 The time-shifted ("stacked") version needed for parabolic and kinetic weak Harnack inequalities is
 treated with the Harnack inequality.
+
+## References
+
+* N. V. Krylov, M. V. Safonov, *A property of the solutions of parabolic equations with measurable
+  coefficients*, Mathematics of the USSR-Izvestiya 16 (1981), 151–164.
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Section 4.2.
 -/
 
 open MeasureTheory
@@ -171,6 +177,33 @@ theorem measure_le_mul_sUnion_maximalCubes {E : Set X} (hE : MeasurableSet E) (h
 
 end DyadicSystem
 
+/-- If `A` fills a fraction `c` of `Q` (of finite measure), then the rest of `Q` has at most the
+measure `(1 − c) μ(Q)`. -/
+theorem measure_sdiff_le_of_le_measure_inter {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {Q A : Set X} (hQ : μ Q ≠ ⊤) (hA : MeasurableSet A) {c : ℝ} (hc : 0 ≤ c)
+    (h : ENNReal.ofReal c * μ Q ≤ μ (Q ∩ A)) : μ (Q \ A) ≤ ENNReal.ofReal (1 - c) * μ Q := by
+  rw [ENNReal.ofReal_sub _ hc, ENNReal.ofReal_one, ENNReal.sub_mul fun _ _ ↦ hQ, one_mul,
+    ENNReal.eq_sub_of_add_eq (measure_ne_top_of_subset Set.inter_subset_left hQ)
+      (measure_sdiff_add_inter Q hA)]
+  exact tsub_le_tsub_left h _
+
+/-- **The Krylov–Safonov covering lemma up to null sets.** Let `E ⊆ Q₀` have density `≤ δ < 1` in
+`Q₀`, and let `F` contain almost all of the parent of every cube in which `E` has density `> δ`.
+Then `μ E ≤ δ μ F`. -/
+theorem measure_le_mul_of_dyadic_ae {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    (D : DyadicSystem X μ) {E F : Set X} (hE : MeasurableSet E) (hEtop : E ⊆ D.top) {δ : ℝ}
+    (hδ1 : δ < 1) (hsmall : μ E ≤ ENNReal.ofReal δ * μ D.top)
+    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), ENNReal.ofReal δ * μ Q < μ (E ∩ Q) →
+      D.parent Q ≤ᵐ[μ] F) : μ E ≤ ENNReal.ofReal δ * μ F := by
+  refine (D.measure_le_mul_sUnion_maximalCubes (S := fun P ↦ P ≤ᵐ[μ] F) hE hEtop hδ1 hsmall
+    hpred).trans ?_
+  gcongr 1
+  have h : ∀ P ∈ D.maximalCubes fun P ↦ P ≤ᵐ[μ] F ∧ μ (E ∩ P) ≤ ENNReal.ofReal δ * μ P,
+      ∀ᵐ x ∂μ, x ∈ P → x ∈ F := fun P ⟨_, _, ⟨h, _⟩, _⟩ ↦ h
+  refine measure_mono_ae ?_
+  filter_upwards [(ae_ball_iff (D.countable_maximalCubes _)).2 h] with x hx ⟨P, hP, hxP⟩
+  exact hx P hP hxP
+
 /-- **The Krylov–Safonov covering lemma.** -/
 theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X}
     (D : DyadicSystem X μ) {E F : Set X} (hE : MeasurableSet E)
@@ -178,9 +211,7 @@ theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X
     (hsmall : μ E ≤ ENNReal.ofReal δ * μ D.top)
     (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), ENNReal.ofReal δ * μ Q < μ (E ∩ Q) → D.parent Q ⊆ F) :
     μ E ≤ ENNReal.ofReal δ * μ F :=
-  (D.measure_le_mul_sUnion_maximalCubes (S := fun P ↦ P ⊆ F) hE (hEF.trans hF0) hδ1 hsmall
-    hpred).trans (by
-      gcongr
-      exact Set.sUnion_subset fun P ⟨_, _, ⟨h, _⟩, _⟩ ↦ h)
+  measure_le_mul_of_dyadic_ae D hE (hEF.trans hF0) hδ1 hsmall
+    fun k Q hQ h ↦ .of_forall fun _ hx ↦ hpred k Q hQ h hx
 
 end EllipticRegularity

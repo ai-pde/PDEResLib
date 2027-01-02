@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Neumann.NeumannEnergy
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Robin.RobinUniqueness
 
 /-!
 # The classical Robin problem `Δu = f` in `Ω`, `∂_νu + βu = g` on `∂Ω` in `ℝⁿ`
@@ -84,9 +84,7 @@ theorem IsClassicalSolution.eqOn_closure [Nontrivial E] (hΩ : IsOpen Ω) (hb : 
     EqOn u₁ u₂ (closure Ω) := by
   obtain ⟨O₁, hO₁, hΩO₁, hu₁⟩ := h₁.smooth
   obtain ⟨O₂, hO₂, hΩO₂, hu₂⟩ := h₂.smooth
-  have hO : IsOpen (O₁ ∩ O₂) := hO₁.inter hO₂
-  have hΩO : closure Ω ⊆ O₁ ∩ O₂ := subset_inter hΩO₁ hΩO₂
-  exact IsPoissonRobinSolution.unique hΩ hb hconn hC1 hO hΩO hβ
+  exact IsPoissonRobinSolution.unique hΩ hb hconn hC1 (hO₁.inter hO₂) (subset_inter hΩO₁ hΩO₂) hβ
     (h₁.toPoissonRobin (hu₁.mono inter_subset_left))
     (h₂.toPoissonRobin (hu₂.mono inter_subset_right))
 
@@ -112,19 +110,12 @@ theorem weak_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : PDERes
   have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO hv hu
   -- continuity of the ingredients on `O`
   have hvC : ContinuousOn v O := hv.continuousOn
-  have huC : ContinuousOn u O := hu.continuousOn
-  have hlapC : ContinuousOn (Δ u) O := hu.continuousOn_laplacian hO
-  have hgradu : ContinuousOn (fun y ↦ gradient u y) O :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-      (hu.continuousOn_fderiv_of_isOpen hO (by norm_num))
-  have hgradv : ContinuousOn (fun y ↦ gradient v y) O :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
-      (hv.continuousOn_fderiv_of_isOpen hO le_rfl)
   -- the bulk integral: split and insert `Δu = f`
   have hI₁ : IntegrableOn (fun x ↦ v x * Δ u x) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hvC.mul hlapC)
+    integrableOn_of_continuousOn_closure hb hΩO (hvC.mul (hu.continuousOn_laplacian hO))
   have hI₂ : IntegrableOn (fun x ↦ ⟪gradient v x, gradient u x⟫) Ω :=
-    integrableOn_of_continuousOn_closure hb hΩO (hgradv.inner hgradu)
+    integrableOn_of_continuousOn_closure hb hΩO ((Neumann.continuousOn_gradient hO hv).inner
+      (Neumann.continuousOn_gradient hO (hu.of_le one_le_two)))
   have hL : ∫ x in Ω, (v x * Δ u x + ⟪gradient v x, gradient u x⟫)
       = (∫ x in Ω, f x * v x) + ∫ x in Ω, ⟪gradient u x, gradient v x⟫ := by
     rw [integral_add hI₁ hI₂]
@@ -137,7 +128,7 @@ theorem weak_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : PDERes
     memLp_one_iff_integrable.1 (hLip.memLp_boundaryMeasure hb (hg.mul (hvC.mono hfr)) 1)
   have hJ₂ : Integrable (fun x ↦ β * (u x * v x)) (PDEResLib.boundaryMeasure Ω) :=
     memLp_one_iff_integrable.1 (hLip.memLp_boundaryMeasure hb
-      (continuousOn_const.mul ((huC.mono hfr).mul (hvC.mono hfr))) 1)
+      (continuousOn_const.mul ((hu.continuousOn.mono hfr).mul (hvC.mono hfr))) 1)
   have hR : ∫ x, v x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω
       = (∫ x, g x * v x ∂PDEResLib.boundaryMeasure Ω) -
         β * ∫ x, u x * v x ∂PDEResLib.boundaryMeasure Ω := by
@@ -147,7 +138,6 @@ theorem weak_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω) (hC1 : PDERes
     have : ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x - β * u x := by linarith
     rw [this]
     ring
-  rw [hL, hR] at hG
   linarith
 
 /-! ### The existence statement -/

@@ -53,12 +53,10 @@ section Projection
 variable (hv : ℓ v = 1)
 
 /-- Points of `ker ℓ` are annihilated by `ℓ`. -/
-@[simp]
 theorem apply_coe_ker (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : ℓ (y : E) = 0 :=
   LinearMap.mem_ker.1 y.property
 
 /-- `π (y + t • v) = y` for `y ∈ ker ℓ`. -/
-@[simp]
 theorem kerProjAlong_coe_add_smul (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) (t : ℝ) :
     kerProjAlong ℓ hv ((y : E) + t • v) = y := by
   rw [kerProjAlong_add_smul, kerProjAlong_coe]
@@ -66,8 +64,6 @@ theorem kerProjAlong_coe_add_smul (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) 
 /-- The operator norm bound `‖π‖ ≤ 1 + ‖ℓ‖ ‖v‖`. -/
 theorem norm_kerProjAlong_le : ‖kerProjAlong ℓ hv‖ ≤ 1 + ‖ℓ‖ * ‖v‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
-  change ‖(kerProjAlong ℓ hv x : E)‖ ≤ _
-  rw [coe_kerProjAlong]
   calc ‖x - ℓ x • v‖ ≤ ‖x‖ + ‖ℓ x‖ * ‖v‖ := (norm_sub_le _ _).trans_eq (by rw [norm_smul])
     _ ≤ ‖x‖ + ‖ℓ‖ * ‖x‖ * ‖v‖ := by gcongr; exact ℓ.le_opNorm x
     _ = (1 + ‖ℓ‖ * ‖v‖) * ‖x‖ := by ring
@@ -112,7 +108,6 @@ Haar measure `ν` on `ker ℓ`. -/
 theorem exists_map_kerProdEquivAlong_eq_smul [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
     [ν.IsAddHaarMeasure] :
     ∃ c : ℝ≥0, 0 < c ∧ μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume := by
-  have := (kerProdEquivAlong ℓ hv).isAddHaarMeasure_map μ
   exact ⟨_, Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure _ _,
     Measure.isAddLeftInvariant_eq_smul _ _⟩
 
@@ -122,18 +117,11 @@ variable {μ ν}
 private noncomputable def coordMeas : E ≃ᵐ LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
   (kerProdEquivAlong ℓ hv).toHomeomorph.toMeasurableEquiv
 
-/-- The measurable graph coordinates are the map `kerProdEquivAlong`. -/
-private theorem coe_coordMeas : ⇑(coordMeas hv) = kerProdEquivAlong ℓ hv := rfl
-
-/-- The underlying function of `(coordMeas hv).symm` equals `(kerProdEquivAlong ℓ hv).symm`. -/
-private theorem coe_coordMeas_symm : ⇑(coordMeas hv).symm = (kerProdEquivAlong ℓ hv).symm := rfl
-
 /-- If `μ.map (π, ℓ) = c • ν.prod volume`, the inverse coordinates `(y, t) ↦ y + t • v` push
 `c • ν.prod volume` forward to `μ`. -/
 theorem measurePreserving_kerProdEquivAlong_symm {c : ℝ≥0}
     (h : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) :
     MeasurePreserving (kerProdEquivAlong ℓ hv).symm (c • ν.prod volume) μ := by
-  rw [← coe_coordMeas_symm]
   exact MeasurePreserving.symm _ ⟨(coordMeas hv).measurable, h⟩
 
 /-- **Tonelli in graph coordinates**: if `μ.map (π, ℓ) = c • ν.prod volume`, then

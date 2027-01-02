@@ -67,9 +67,6 @@ theorem weakForm_eq_dataForm_iff {Q : Opens (ℝ × E)} (hA : ContinuousOn A Q)
   have i2 := integrable_fderiv_testFunction_apply hF' φ
   have i3 := integrable_mul_testFunction hf φ
   have i4 := integrable_mul_testFunction (hDu.clm_apply hb) φ
-  have h0 : ∀ z ∉ (Q : Set (ℝ × E)), φ z = 0 ∧ fderiv ℝ φ z = 0 := fun z hz ↦
-    have h3 : z ∉ tsupport φ := fun h ↦ hz (φ.tsupport_subset h)
-    ⟨image_eq_zero_of_notMem_tsupport h3, fderiv_eq_zero_of_notMem_tsupport h3⟩
   have h1 : ∀ z, fderiv ℝ φ z (parabolicFlux A (fun _ ↦ 0) u z) =
       -(u z * fderiv ℝ φ z (1, 0)) + fderiv ℝ φ z (0, A z (gradOf (spaceFDeriv u z))) := fun z ↦ by
     have h2 : parabolicFlux A (fun _ ↦ 0) u z =
@@ -83,11 +80,13 @@ theorem weakForm_eq_dataForm_iff {Q : Opens (ℝ × E)} (hA : ContinuousOn A Q)
   have e1 : weakForm Q A b u (spaceFDeriv u) φ =
       (∫ z, fderiv ℝ φ z (parabolicFlux A (fun _ ↦ 0) u z)) +
         ∫ z, spaceFDeriv u z (b z) * φ z := by
-    rw [weakForm, setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by simp [h0 z hz],
+    rw [weakForm, setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by
+        simp [testFunction_eq_zero φ hz],
       ← integral_add i1 i4]
     simp only [h1]
   have e2 : dataForm Q f F φ = (∫ z, f z * φ z) + ∫ z, fderiv ℝ φ z (0, F z) := by
-    rw [dataForm, setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by simp [h0 z hz],
+    rw [dataForm, setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by
+        simp [testFunction_eq_zero φ hz],
       ← integral_add i3 i2]
   simp only [h2, sub_mul]
   rw [e1, e2, integral_sub i1 i2, integral_sub i3 i4]
@@ -105,30 +104,6 @@ theorem IsWeakSolution.isWeakNegDiv (h : IsWeakSolution T₀ T₁ Ω A b f F u D
     IsWeakNegDiv (timeCylinder T₀ T₁ Ω) (parabolicFlux A F v)
       (fun z ↦ f z - spaceFDeriv v z (b z)) := fun φ ↦
   (weakForm_eq_dataForm_iff hA hb hf hF hv hv1 φ).1 ((h.congr_ae huv hDv).2 φ)
-
-/-- A function which is differentiable in space, and bounded and continuous together with its
-spatial differential, belongs to `L²(H¹)` on bounded cylinders. -/
-theorem memL2H1_of_bound {N N' : ℝ} (hΩ : Bornology.IsBounded (Ω : Set E))
-    (hu : ContinuousOn u (timeCylinder T₀ T₁ Ω))
-    (hd : ∀ z ∈ timeCylinder T₀ T₁ Ω, DifferentiableAt ℝ (fun x ↦ u (z.1, x)) z.2)
-    (hDu : ContinuousOn (spaceFDeriv u) (timeCylinder T₀ T₁ Ω))
-    (h0 : ∀ z ∈ timeCylinder T₀ T₁ Ω, |u z| ≤ N)
-    (h1 : ∀ z ∈ timeCylinder T₀ T₁ Ω, ‖spaceFDeriv u z‖ ≤ N') :
-    MemL2H1 T₀ T₁ Ω u (spaceFDeriv u) := by
-  have hm := (timeCylinder T₀ T₁ Ω).isOpen.measurableSet
-  have hK : IsCompact (Icc T₀ T₁ ×ˢ closure (Ω : Set E)) := isCompact_Icc.prod hΩ.isCompact_closure
-  have hQK : (timeCylinder T₀ T₁ Ω : Set (ℝ × E)) ⊆ Icc T₀ T₁ ×ˢ closure (Ω : Set E) :=
-    Set.prod_mono Ioo_subset_Icc_self subset_closure
-  have : IsFiniteMeasure (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
-    isFiniteMeasure_restrict.2 ((measure_mono hQK).trans_lt hK.measure_lt_top).ne
-  refine ⟨MemLp.of_bound (hu.aestronglyMeasurable hm) N ((ae_restrict_iff' hm).2 (ae_of_all _ h0)),
-    MemLp.of_bound (hDu.aestronglyMeasurable hm) N' ((ae_restrict_iff' hm).2 (ae_of_all _ h1)), ?_⟩
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-  have hmaps : MapsTo (fun x : E ↦ (t, x)) Ω (timeCylinder T₀ T₁ Ω) := fun x hx ↦ ⟨ht, hx⟩
-  have h2 : ContinuousOn (fun x ↦ spaceFDeriv u (t, x)) Ω := hDu.comp (by fun_prop) hmaps
-  exact ⟨h2.locallyIntegrableOn Ω.isOpen.measurableSet, fun v ↦ hasWeakLineDeriv_of_hasLineDerivAt
-    (hu.comp (by fun_prop) hmaps) (h2.clm_apply continuousOn_const) fun x hx ↦
-      (hd (t, x) (hmaps hx)).hasFDerivAt.hasLineDerivAt v⟩
 
 /-- **From the divergence equation to weak solutions.** -/
 theorem isWeakSolution_of_isWeakNegDiv (hu : MemL2H1 T₀ T₁ Ω u (spaceFDeriv u))
@@ -178,8 +153,68 @@ theorem _root_.EllipticRegularity.IsWeakNegDiv.spaceDiffQuot_flux {Q T : Opens (
     · simp only [spaceDiffQuot, diffQuot, parabolicFlux, hadd1, Prod.snd_add, Prod.smul_snd,
         Prod.snd_sub, map_smul, map_sub, smul_sub, smul_apply, sub_apply]
       abel
-  · have h1 : z ∉ tsupport φ := fun h ↦ hz (φ.tsupport_subset h)
-    simp [fderiv_eq_zero_of_notMem_tsupport h1]
+  · simp [testFunction_eq_zero φ hz]
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The divergence in space is continuous if the spatial differential is continuous. -/
+private theorem continuousOn_spaceDiv {S : Set (ℝ × E)} (hDG : ContinuousOn (spaceFDeriv G) S) :
+    ContinuousOn (spaceDiv G) S :=
+  continuousOn_finsetSum Finset.univ fun i _ ↦ (continuousOn_const (c := stdOrthonormalBasis ℝ E i)
+    ).inner (hDG.clm_apply (continuousOn_const (c := stdOrthonormalBasis ℝ E i)))
+
+/-- **The weak derivative in time.** If `∂ₜu − ∇·G = g` in the weak sense, where `G` is
+differentiable in space and all functions are continuous, then `∇·G + g` is the weak derivative of
+`u` in time. -/
+private theorem hasWeakLineDeriv_time_of_isWeakNegDiv {Q : Opens (ℝ × E)}
+    (h : IsWeakNegDiv Q (fun z ↦ (-u z, G z)) g) (hu : ContinuousOn u Q) (hG : ContinuousOn G Q)
+    (hd : ∀ z ∈ Q, DifferentiableAt ℝ (fun x ↦ G (z.1, x)) z.2)
+    (hDG : ContinuousOn (spaceFDeriv G) Q) (hg : ContinuousOn g Q) :
+    HasWeakLineDeriv volume Q u (1, 0) (fun z ↦ spaceDiv G z + g z) := by
+  set e := stdOrthonormalBasis ℝ E with he
+  have hQ := Q.isOpen.measurableSet
+  have hdiv : ∀ z, spaceDiv G z = ∑ i, inner ℝ (e i) (spaceFDeriv G z (e i)) := fun _ ↦ rfl
+  have w1 : ∀ i, HasWeakLineDeriv volume Q (fun z ↦ inner ℝ (e i) (G z)) (0, e i)
+      fun z ↦ inner ℝ (e i) (spaceFDeriv G z (e i)) := fun i ↦ by
+    refine hasWeakLineDeriv_of_hasLineDerivAt (continuousOn_const.inner hG)
+      (continuousOn_const.inner (hDG.clm_apply continuousOn_const)) fun z hz ↦ ?_
+    have h1 := (innerSL ℝ (e i)).hasFDerivAt.comp z.2 (hd z hz).hasFDerivAt
+    refine (hasLineDerivAt_space (u := fun z ↦ inner ℝ (e i) (G z)) h1.differentiableAt
+      (e i)).congr_deriv ?_
+    exact congrArg (fun L : E →L[ℝ] ℝ ↦ L (e i)) h1.fderiv
+  refine ⟨hu.locallyIntegrableOn hQ,
+    ((continuousOn_spaceDiv hDG).add hg).locallyIntegrableOn hQ, fun φ ↦ ?_⟩
+  have h1 : ∫ z in (Q : Set (ℝ × E)), fderiv ℝ φ z (-u z, G z) =
+      ∫ z in (Q : Set (ℝ × E)), g z * φ z := by
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by
+        simp [testFunction_eq_zero φ hz],
+      setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by
+        simp [testFunction_eq_zero φ hz]]
+    exact h φ
+  have h2 : ∀ z, fderiv ℝ φ z (-u z, G z) =
+      ∑ i, fderiv ℝ φ z (0, e i) • inner ℝ (e i) (G z) - fderiv ℝ φ z (1, 0) • u z := fun z ↦ by
+    have h3 : (-u z, G z) =
+        ∑ i, inner ℝ (e i) (G z) • ((0 : ℝ), e i) - u z • ((1 : ℝ), (0 : E)) := by
+      ext1
+      · simp [Prod.fst_sum]
+      · simp [Prod.snd_sum, he, (stdOrthonormalBasis ℝ E).sum_repr' (G z)]
+    rw [h3, map_sub, map_sum]
+    simp only [map_smul, smul_eq_mul, mul_comm]
+  have i1 := (integrable_fderiv_testFunction_smul (μ := volume) φ (1, 0)
+    (hu.locallyIntegrableOn hQ)).restrict (s := (Q : Set (ℝ × E)))
+  have i2 := (TestFunction.integrable_smul (μ := volume) φ
+    (hg.locallyIntegrableOn hQ)).restrict (s := (Q : Set (ℝ × E)))
+  have i3 := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, e i) (w1 i).1).restrict
+    (s := (Q : Set (ℝ × E)))
+  have i4 := fun i ↦ (TestFunction.integrable_smul φ (w1 i).2.1).restrict
+    (s := (Q : Set (ℝ × E)))
+  simp only [h2] at h1
+  rw [integral_sub (integrable_finsetSum _ fun i _ ↦ i3 i) i1,
+    integral_finsetSum _ fun i _ ↦ i3 i, Finset.sum_congr rfl fun i _ ↦ (w1 i).2.2 φ,
+    Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ ↦ i4 i] at h1
+  simp only [hdiv, smul_add, Finset.smul_sum]
+  rw [integral_add (integrable_finsetSum _ fun i _ ↦ i4 i) i2]
+  simp only [smul_eq_mul, mul_comm (g _)] at h1 ⊢
+  linarith
 
 /-- **The equation at every point.** If `∂ₜu − ∇·G = g` in the weak sense, where `G` is
 differentiable in space and all functions are continuous, then `u` is differentiable in time, and
@@ -189,57 +224,8 @@ theorem hasDerivAt_time_of_isWeakNegDiv {Q : Opens (ℝ × E)}
     (hd : ∀ z ∈ Q, DifferentiableAt ℝ (fun x ↦ G (z.1, x)) z.2)
     (hDG : ContinuousOn (spaceFDeriv G) Q) (hg : ContinuousOn g Q) {z : ℝ × E} (hz : z ∈ Q) :
     HasDerivAt (fun s ↦ u (s, z.2)) (spaceDiv G z + g z) z.1 := by
-  set e := stdOrthonormalBasis ℝ E with he
-  have hdiv : ∀ z, spaceDiv G z = ∑ i, inner ℝ (e i) (spaceFDeriv G z (e i)) := fun _ ↦ rfl
-  have hc : ∀ i, ContinuousOn (fun z ↦ inner ℝ (e i) (spaceFDeriv G z (e i))) Q := fun i ↦
-    continuousOn_const.inner (hDG.clm_apply continuousOn_const)
-  have hdivc : ContinuousOn (fun z ↦ spaceDiv G z + g z) Q := by
-    simp only [hdiv]
-    exact (continuousOn_finsetSum _ fun i _ ↦ hc i).add hg
-  have w1 : ∀ i, HasWeakLineDeriv volume Q (fun z ↦ inner ℝ (e i) (G z)) (0, e i)
-      fun z ↦ inner ℝ (e i) (spaceFDeriv G z (e i)) := fun i ↦ by
-    refine hasWeakLineDeriv_of_hasLineDerivAt (continuousOn_const.inner hG) (hc i) fun z hz ↦ ?_
-    have h1 := (innerSL ℝ (e i)).hasFDerivAt.comp z.2 (hd z hz).hasFDerivAt
-    refine (hasLineDerivAt_space (u := fun z ↦ inner ℝ (e i) (G z)) h1.differentiableAt
-      (e i)).congr_deriv ?_
-    exact congrArg (fun L : E →L[ℝ] ℝ ↦ L (e i)) h1.fderiv
-  have w2 : HasWeakLineDeriv volume Q u (1, 0) (fun z ↦ spaceDiv G z + g z) := by
-    refine ⟨hu.locallyIntegrableOn Q.isOpen.measurableSet,
-      hdivc.locallyIntegrableOn Q.isOpen.measurableSet, fun φ ↦ ?_⟩
-    have h0 : ∀ z ∉ (Q : Set (ℝ × E)), φ z = 0 ∧ fderiv ℝ φ z = 0 := fun z hz ↦
-      have h3 : z ∉ tsupport φ := fun h ↦ hz (φ.tsupport_subset h)
-      ⟨image_eq_zero_of_notMem_tsupport h3, fderiv_eq_zero_of_notMem_tsupport h3⟩
-    have h1 : ∫ z in (Q : Set (ℝ × E)), fderiv ℝ φ z (-u z, G z) =
-        ∫ z in (Q : Set (ℝ × E)), g z * φ z := by
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by simp [h0 z hz],
-        setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz ↦ by simp [h0 z hz]]
-      exact h φ
-    have h2 : ∀ z, fderiv ℝ φ z (-u z, G z) =
-        ∑ i, fderiv ℝ φ z (0, e i) • inner ℝ (e i) (G z) - fderiv ℝ φ z (1, 0) • u z := fun z ↦ by
-      have h3 : (-u z, G z) =
-          ∑ i, inner ℝ (e i) (G z) • ((0 : ℝ), e i) - u z • ((1 : ℝ), (0 : E)) := by
-        ext1
-        · simp [Prod.fst_sum]
-        · simp [Prod.snd_sum, he, (stdOrthonormalBasis ℝ E).sum_repr' (G z)]
-      rw [h3, map_sub, map_sum]
-      simp only [map_smul, smul_eq_mul, mul_comm]
-    have i1 := (integrable_fderiv_testFunction_smul (μ := volume) φ (1, 0)
-      (hu.locallyIntegrableOn Q.isOpen.measurableSet)).restrict (s := (Q : Set (ℝ × E)))
-    have i2 := (integrable_testFunction_smul (μ := volume) φ
-      (hg.locallyIntegrableOn Q.isOpen.measurableSet)).restrict (s := (Q : Set (ℝ × E)))
-    have i3 := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, e i) (w1 i).1).restrict
-      (s := (Q : Set (ℝ × E)))
-    have i4 := fun i ↦ (integrable_testFunction_smul φ (w1 i).2.1).restrict
-      (s := (Q : Set (ℝ × E)))
-    simp only [h2] at h1
-    rw [integral_sub (integrable_finsetSum _ fun i _ ↦ i3 i) i1,
-      integral_finsetSum _ fun i _ ↦ i3 i, Finset.sum_congr rfl fun i _ ↦ (w1 i).2.2 φ,
-      Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ ↦ i4 i] at h1
-    simp only [hdiv, smul_add, Finset.smul_sum]
-    rw [integral_add (integrable_finsetSum _ fun i _ ↦ i4 i) i2]
-    simp only [smul_eq_mul, mul_comm (g _)] at h1 ⊢
-    linarith
-  have h1 := w2.hasLineDerivAt hu hdivc hz
+  have h1 := (hasWeakLineDeriv_time_of_isWeakNegDiv h hu hG hd hDG hg).hasLineDerivAt hu
+    ((continuousOn_spaceDiv hDG).add hg) hz
   have h2 : HasDerivAt (fun t : ℝ ↦ u (z + t • ((1 : ℝ), (0 : E)))) (spaceDiv G z + g z)
       (z.1 - z.1) := by
     rw [sub_self]

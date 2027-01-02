@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Product
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Support
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Moments
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Complete
@@ -31,9 +32,8 @@ window sum of `(2^{cs}‖Δ_c g‖_p)_c` and the second an `ℓ¹ ⋆ ℓ^q` con
 
 ## Helper lemmas (namespace `Besov.Commutator`)
 
-* `ℓ^q(ℕ)`: `eLpNorm_count_tsum_le` (Minkowski for series), `eLpNorm_count_le_of_injOn`,
-  `tailSeq`, `eLpNorm_count_window3_le`;
-* functions: `convolutionExists_schwartz`, `blockFn_apply_add/sub/finsetSum`, `ofFun_add/sub/
+* `ℓ^q(ℕ)`: `eLpNorm_count_le_of_injOn`, `tailSeq`, `eLpNorm_count_window3_le`;
+* functions: `convolutionExists_schwartz`, `blockFn_apply_add/sub/finsetSum`, `ofFun_sub/
   finsetSum`, `enorm_le_eLpNorm_top_of_continuous`;
 * spectral: `blockFn_lowFn_mul_lowFn`, `blockFn_lowFn_mul_blockFn`, `blockOp_blockOp_eq_zero`,
   `eLpNorm_blockFn_sub_nearPart`, `eLpNorm_blockFn_lowFn_mul_high`;
@@ -56,59 +56,11 @@ section Seq
 
 variable {q : ℝ≥0∞}
 
-/-- **Minkowski's inequality for series in `ℓ^q`**: `‖∑_d u_d‖_{ℓ^q} ≤ ∑_d ‖u_d‖_{ℓ^q}`. -/
-theorem eLpNorm_count_tsum_le (u : ℕ → ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
-    eLpNorm (fun j ↦ ∑' d, u d j) q Measure.count ≤ ∑' d, eLpNorm (u d) q Measure.count := by
-  set S := ∑' d, eLpNorm (u d) q Measure.count with hSdef
-  rcases eq_or_ne S ∞ with hS | hS
-  · rw [hS]; exact le_top
-  have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
-  have hle : ∀ d j, u d j ≤ eLpNorm (u d) q Measure.count := fun d j ↦ by
-    simpa using eNorm_le_eLpNorm_count (u d) j hq0
-  have hfin : ∀ j, ∑' d, u d j ≠ ∞ := fun j ↦
-    ne_top_of_le_ne_top hS (tsum_le_tsum fun d ↦ hle d j)
-  refine eLpNorm_count_le_of_le_add (b := fun n j ↦ ∑ d ∈ Finset.range n, u d j)
-    (c := fun n j ↦ ∑' d, u (d + n) j) (N := 0) (fun n j ↦ ?_) (fun j ↦ ?_) (fun n _ ↦ ?_)
-  · exact (CompleteLattice.summable.hasSum.sum_range_add.tsum_eq).le
-  · exact ENNReal.tendsto_sum_nat_add (fun d ↦ u d j) (hfin j)
-  · have hfun : (fun j ↦ ∑ d ∈ Finset.range n, u d j) = ∑ d ∈ Finset.range n, u d := by
-      funext j; simp
-    rw [hfun]
-    refine (eLpNorm_sum_le (μ := Measure.count) hq).trans ?_
-    exact sum_le_tsum _
-
 /-- Comparison of `ℓ^q` norms through a map that is injective where `b` lives. -/
 theorem eLpNorm_count_le_of_injOn (a b : ℕ → ℝ≥0∞) (σ : ℕ → ℕ) (P : ℕ → Prop) [DecidablePred P]
     (hσ : ∀ i j, P i → P j → σ i = σ j → i = j) (h : ∀ j, b j ≤ if P j then a (σ j) else 0) :
-    eLpNorm b q Measure.count ≤ eLpNorm a q Measure.count := by
-  rcases eq_or_ne q 0 with rfl | hq0
-  · have ha : AEStronglyMeasurable a Measure.count :=
-      (Measurable.of_discrete (f := a)).aestronglyMeasurable
-    have hb : AEStronglyMeasurable b Measure.count :=
-      (Measurable.of_discrete (f := b)).aestronglyMeasurable
-    rw [eLpNorm_exponent_zero ha, eLpNorm_exponent_zero hb]
-  rcases eq_or_ne q ∞ with rfl | hqt
-  · rw [eLpNorm_count_top, eLpNorm_count_top]
-    refine iSup_le fun j ↦ (h j).trans ?_
-    split_ifs
-    · exact le_iSup a (σ j)
-    · exact bot_le
-  have hr : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
-  rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  calc ∑' j, b j ^ q.toReal
-      ≤ ∑' j, {j | P j}.indicator (fun j ↦ a (σ j) ^ q.toReal) j := by
-        refine tsum_le_tsum fun j ↦ ?_
-        refine (ENNReal.rpow_le_rpow (h j) hr.le).trans ?_
-        by_cases hj : P j
-        · simp [hj]
-        · simp [hj, ENNReal.zero_rpow_of_pos hr]
-    _ = ∑' j : {j | P j}, a (σ j) ^ q.toReal := (tsum_subtype _ _).symm
-    _ ≤ ∑' k, a k ^ q.toReal := by
-        refine tsum_comp_le_tsum_of_injective (f := fun j : {j | P j} ↦ σ j) ?_
-          (fun k ↦ a k ^ q.toReal)
-        intro i j hij
-        exact Subtype.ext (hσ i j i.property j.property hij)
+    eLpNorm b q Measure.count ≤ eLpNorm a q Measure.count :=
+  eLpNorm_count_le_of_reindex a b σ P hσ h
 
 /-- The tail sequence `d ↦ a_{j + d − 2}` (`d ≥ 2 − j`), used for `∑_{k ≥ j − 2} a_k`. -/
 def tailSeq (a : ℕ → ℝ≥0∞) (j d : ℕ) : ℝ≥0∞ := if 2 ≤ j + d then a (j + d - 2) else 0
@@ -143,16 +95,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- The convolution of a Schwartz kernel with an `L^r` function exists everywhere. -/
 theorem convolutionExists_schwartz (φ : 𝓢(V, ℂ)) {h : V → ℂ} (hh : MemLp h r volume) :
-    ConvolutionExists (φ : V → ℂ) h (ContinuousLinearMap.mul ℂ ℂ) volume := by
-  intro x
-  have hr : r⁻¹ ≤ 1 := ENNReal.inv_le_one.2 Fact.out
-  have : ENNReal.HolderTriple (1 - r⁻¹)⁻¹ r 1 :=
-    ⟨by rw [inv_inv, inv_one, tsub_add_cancel_of_le hr]⟩
-  have h1 : MemLp (fun t ↦ h (x - t)) r volume :=
-    hh.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
-  have h2 := (φ.memLp (1 - r⁻¹)⁻¹
-    (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top)) volume).fun_mul (r := 1) h1
-  simpa [ConvolutionExistsAt] using memLp_one_iff_integrable.1 h2
+    ConvolutionExists (φ : V → ℂ) h (ContinuousLinearMap.mul ℂ ℂ) volume :=
+  Cutoff.convolutionExistsAt_schwartz φ hh
 
 /-- Assume `h₁` belongs to $L^{r}$ with respect to `volume` and `h₂` belongs to $L^{r}$ with
 respect to `volume`. Then `χ.blockFn j (fun y ↦ h₁ y + h₂ y) x` equals `χ.blockFn j h₁ x +
@@ -222,49 +166,14 @@ theorem lowPart_add_nearPart (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) (
     show Finset.Icc (j - 2) (j + 2) = Finset.Ico (j - 2) (j + 2 + 1) by ext; simp,
     Finset.sum_range_add_sum_Ico _ (by omega)]
 
-/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.lowPart j h` belongs to $L^{r}$
-with respect to `volume`. -/
-theorem memLp_lowPart (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
-    MemLp (χ.lowPart j h) r volume :=
-  memLp_finsetSum' _ fun i _ ↦ χ.memLp_blockFn i hh
-
-/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.nearPart j h` belongs to $L^{r}$
-with respect to `volume`. -/
-theorem memLp_nearPart (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
-    MemLp (χ.nearPart j h) r volume :=
-  memLp_finsetSum' _ fun i _ ↦ χ.memLp_blockFn i hh
-
 /-- `‖Δ̃_j h‖_{L^r} ≤ 5 C_χ ‖h‖_{L^r}`. -/
 theorem eLpNorm_nearPart_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     eLpNorm (χ.nearPart j h) r volume ≤ 5 * χ.blockConst * eLpNorm h r volume := by
-  refine (eLpNorm_sum_le (μ := volume) Fact.out).trans ?_
-  calc ∑ i ∈ Finset.Icc (j - 2) (j + 2), eLpNorm (χ.blockFn i h) r volume
-      ≤ ∑ i ∈ Finset.Icc (j - 2) (j + 2), χ.blockConst * eLpNorm h r volume :=
-        Finset.sum_le_sum fun i _ ↦ χ.eLpNorm_blockFn_le i hh.aestronglyMeasurable
-    _ = (Finset.Icc (j - 2) (j + 2)).card * (χ.blockConst * eLpNorm h r volume) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ 5 * (χ.blockConst * eLpNorm h r volume) := by
-        gcongr
-        have : (Finset.Icc (j - 2) (j + 2)).card ≤ 5 := by simp; omega
-        exact_mod_cast this
-    _ = 5 * χ.blockConst * eLpNorm h r volume := by ring
-
-omit [Fact (1 ≤ r)] in
-/-- Hölder with an `L^∞` factor on the left. -/
-theorem eLpNorm_mul_le_top_mul {a h : V → ℂ} (ha : AEStronglyMeasurable a volume) :
-    eLpNorm (fun x ↦ a x * h x) r volume ≤
-      eLpNorm a ⊤ volume * eLpNorm h r volume := by
-  simpa using eLpNorm_le_eLpNorm_top_mul_eLpNorm (g := h) r (· * ·) 1 continuous_mul ha
-    (Filter.Eventually.of_forall fun x ↦ by simp)
-
-omit [Fact (1 ≤ r)] in
-/-- Hölder with an `L^∞` factor on the right. -/
-theorem eLpNorm_mul_le_mul_top {a h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
-    eLpNorm (fun x ↦ a x * h x) r volume ≤
-      eLpNorm a r volume * eLpNorm h ⊤ volume := by
-  rw [mul_comm (eLpNorm a r volume), show (fun x ↦ a x * h x) = fun x ↦ h x * a x from
-    funext fun x ↦ mul_comm _ _]
-  exact eLpNorm_mul_le_top_mul hh
+  refine (eLpNorm_sum_le (μ := volume) Fact.out).trans ((Finset.sum_le_card_nsmul _ _ _
+    fun i _ ↦ χ.eLpNorm_blockFn_le i hh.aestronglyMeasurable).trans ?_)
+  rw [nsmul_eq_mul, mul_assoc 5]
+  gcongr
+  exact_mod_cast (by simp; omega : (Finset.Icc (j - 2) (j + 2)).card ≤ 5)
 
 omit [Fact (1 ≤ r)] in
 /-- Assume `a` belongs to $L^\infty$ with respect to `volume` and `h` belongs to $L^{r}$ with
@@ -277,33 +186,12 @@ theorem memLp_mul_top {a h : V → ℂ} (ha : MemLp a ⊤ volume) (hh : MemLp h 
 /-- A continuous function is bounded everywhere by its essential supremum. -/
 theorem enorm_le_eLpNorm_top_of_continuous {E : Type*} [NormedAddCommGroup E] {F : V → E}
     (hF : Continuous F) (x : V) : ‖F x‖ₑ ≤ eLpNorm F ⊤ volume := by
-  set M := eLpNorm F ⊤ volume
-  have hU : IsOpen {x | M < ‖F x‖ₑ} := isOpen_lt continuous_const hF.eNorm
-  have h0 : volume {x | M < ‖F x‖ₑ} = 0 := by
-    have h := eNorm_ae_le_eLpNormEssSup F volume
-    rw [ae_iff] at h
-    simpa only [M, eLpNorm_exponent_top hF.aestronglyMeasurable, not_le] using h
-  have hempty := (hU.measure_eq_zero_iff volume).1 h0
-  by_contra hx
-  have : x ∈ {x | M < ‖F x‖ₑ} := not_le.1 hx
-  rw [hempty] at this
-  exact this
+  have h := eNorm_ae_le_eLpNormEssSup F volume
+  rw [← eLpNorm_exponent_top hF.aestronglyMeasurable] at h
+  exact (isClosed_le hF.eNorm continuous_const).closure_subset_iff.2 subset_rfl
+    (Measure.dense_of_ae h x)
 
 /-! #### `ofFun` calculus -/
-
-/-- Assume `f` belongs to $L^{p}$ with respect to `volume`, `g` belongs to $L^{p}$ with respect to
-`volume`, and `f = g`. Then `ofFun p hf` equals `ofFun p hg`. -/
-theorem ofFun_congr {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volume) (h : f = g) :
-    ofFun p hf = ofFun p hg := by
-  subst h; rfl
-
-/-- If `f` belongs to $L^{p}$ with respect to `volume` and `g` belongs to $L^{p}$ with respect to
-`volume`, then `ofFun p (hf.add hg)` equals `ofFun p hf + ofFun p hg`. -/
-theorem ofFun_add {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volume) :
-    ofFun p (hf.add hg) = ofFun p hf + ofFun p hg := by
-  unfold ofFun
-  rw [MemLp.toLp_add hf hg]
-  exact coe_Lp_add _ _
 
 /-- If `f` belongs to $L^{p}$ with respect to `volume` and `g` belongs to $L^{p}$ with respect to
 `volume`, then `ofFun p (hf.sub hg)` equals `ofFun p hf - ofFun p hg`. -/
@@ -317,16 +205,8 @@ theorem ofFun_sub {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volu
 `volume`, then `ofFun p h` expands as the sum `∑ i ∈ s, ofFun p (hF i)`. -/
 theorem ofFun_finsetSum {ι : Type*} (s : Finset ι) {F : ι → V → ℂ}
     (hF : ∀ i, MemLp (F i) p volume) (h : MemLp (∑ i ∈ s, F i) p volume) :
-    ofFun p h = ∑ i ∈ s, ofFun p (hF i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact coe_Lp_zero
-  | insert a s ha ih =>
-    have hs : MemLp (∑ i ∈ s, F i) p volume := memLp_finsetSum' _ fun i _ ↦ hF i
-    rw [ofFun_congr h ((hF a).add hs) (Finset.sum_insert ha), ofFun_add (hF a) hs, ih hs,
-      Finset.sum_insert ha]
+    ofFun p h = ∑ i ∈ s, ofFun p (hF i) :=
+  ofFun_sum s hF
 
 end Fun
 
@@ -384,16 +264,8 @@ theorem blockFn_lowFn_mul_blockFn (m : ℕ) {i : ℕ} (hi : m + 6 ≤ i) {a b : 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- If `i + 2 ≤ j`, then `χ.block i ξ * χ.block j ξ` vanishes. -/
 theorem block_mul_block_eq_zero {i j : ℕ} (hij : i + 2 ≤ j) (ξ : V) :
-    χ.block i ξ * χ.block j ξ = 0 := by
-  by_cases h1 : χ.block i ξ = 0
-  · simp [h1]
-  by_cases h2 : χ.block j ξ = 0
-  · simp [h2]
-  exfalso
-  have e1 := χ.norm_lt_of_block_ne_zero h1
-  have e2 := χ.lt_norm_of_block_ne_zero (by omega) h2
-  have : (2 : ℝ) ^ (i + 1) ≤ 2 ^ (j - 1) := pow_le_pow_right₀ one_le_two (by omega)
-  linarith
+    χ.block i ξ * χ.block j ξ = 0 :=
+  χ.block_mul_block_eq_zero_of_notMem_window (by rw [Cutoff.mem_window_iff]; omega) ξ
 
 /-- `Δ_j Δ_i = 0` on `𝓢'` for `i ∉ W j`. -/
 theorem blockOp_blockOp_eq_zero {i j : ℕ} (hij : i ∉ Cutoff.window j) (u : 𝓢'(V, ℂ)) :
@@ -402,18 +274,15 @@ theorem blockOp_blockOp_eq_zero {i j : ℕ} (hij : i ∉ Cutoff.window j) (u : �
   have : ((χ.blockSchwartz i : V → ℂ) * (χ.blockSchwartz j : V → ℂ)) = fun _ ↦ (0 : ℂ) := by
     funext ξ
     simp only [Pi.mul_apply, Cutoff.blockSchwartz_apply]
-    rw [Cutoff.mem_window_iff] at hij
-    rw [← Complex.ofReal_mul]
-    rcases (by omega : i + 2 ≤ j ∨ j + 2 ≤ i) with h | h
-    · rw [block_mul_block_eq_zero χ h]; simp
-    · rw [mul_comm, block_mul_block_eq_zero χ h]; simp
+    rw [← Complex.ofReal_mul, mul_comm, χ.block_mul_block_eq_zero_of_notMem_window hij,
+      Complex.ofReal_zero]
   rw [this, TemperedDistribution.fourierMultiplierCLM_const]
   simp
 
 /-- `Δ_j G = Δ_j Δ̃_j G` in `L^p`: `‖Δ_j G − Δ_j Δ̃_j G‖_{L^p} = 0`. -/
 theorem eLpNorm_blockFn_sub_nearPart (j : ℕ) {G : V → ℂ} (hG : MemLp G p volume) :
     eLpNorm (fun x ↦ χ.blockFn j G x - χ.blockFn j (χ.nearPart j G) x) p volume = 0 := by
-  have hH := memLp_nearPart χ j hG
+  have hH := χ.memLp_nearPart j hG
   have hfun : (fun x ↦ χ.blockFn j G x - χ.blockFn j (χ.nearPart j G) x) =
       χ.blockFn j (G - χ.nearPart j G) := by
     funext x; exact (blockFn_apply_sub χ j hG hH x).symm
@@ -466,15 +335,8 @@ theorem eLpNorm_blockFn_lowFn_mul_high (hp : p ≠ ⊤) (m : ℕ) {a G : V → �
     refine (χ.eLpNorm_blockFn_le _ (memLp_mul_top hA hG1).aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
-    have hAm := hA.aestronglyMeasurable
-    have hGm := hG1.aestronglyMeasurable
-    have hprod := eLpNorm_mul_le_top_mul (a := χ.lowFn m a) (r := p)
-      (h := fun x ↦ G x - χ.lowFn N G x) hAm
-    have hprodM : AEStronglyMeasurable (fun x ↦ χ.lowFn m a x * (G x - χ.lowFn N G x))
-        volume := hAm.mul hGm
-    refine hprod.trans_eq ?_
-    congr 1
-    exact eLpNorm_sub_comm G _ p volume
+    exact (eLpNorm_mul_le_top_mul hA.aestronglyMeasurable).trans_eq
+      (congrArg _ (eLpNorm_sub_comm G _ p volume))
   have hfin : χ.blockConst * eLpNorm (χ.lowFn m a) ⊤ volume ≠ ⊤ :=
     ENNReal.mul_ne_top χ.blockConst_ne_top hA.eLpNorm_ne_top
   have ht := ENNReal.Tendsto.const_mul (χ.tendsto_lowFn hp hG) (Or.inr hfin)
@@ -512,6 +374,24 @@ theorem blockFn_lowPart_mul_high_ae (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
     rw [lowPart_eq_lowFn χ hj hfi, show m + 3 - 3 = m by omega]
     exact eLpNorm_blockFn_lowFn_mul_high χ hp m hfi hG hGi
 
+/-- `Δ_j(S_{j−3} f · (G − Δ̃_j G)) = 0` almost everywhere, since
+`G − Δ̃_j G = S_{j−3} G + (G − S_{j+2} G)`. -/
+theorem blockFn_lowPart_mul_sub_nearPart_ae (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
+    (hfi : MemLp f ⊤ volume) (hG : MemLp G p volume) (hGi : MemLp G ⊤ volume) :
+    χ.blockFn j (fun y ↦ χ.lowPart j f y * (G y - χ.nearPart j G y)) =ᵐ[volume] 0 := by
+  have hFl := χ.memLp_lowPart j hfi
+  have e : (fun y ↦ χ.lowPart j f y * (G y - χ.nearPart j G y)) =
+      fun y ↦ χ.lowPart j f y * χ.lowPart j G y +
+        χ.lowPart j f y * (G y - χ.lowFn (j + 2) G y) := by
+    funext y
+    rw [← lowPart_add_nearPart χ j hG y]
+    ring
+  filter_upwards [blockFn_lowPart_mul_high_ae χ hp j hfi hG hGi] with x hx
+  rw [e, blockFn_apply_add χ j (memLp_mul_top hFl (χ.memLp_lowPart j hG))
+    (h₂ := fun y ↦ χ.lowPart j f y * (G y - χ.lowFn (j + 2) G y))
+    (memLp_mul_top hFl (hG.sub (χ.memLp_lowFn _ hG))), hx,
+    blockFn_lowPart_mul_lowPart χ j hfi hGi, Pi.zero_apply, add_zero]
+
 /-- **The commutator at frequency `2^j`.** With `H = Δ̃_j G`:
 `‖Δ_j(fG) − fΔ_jG‖_p ≤ ‖Δ_j(fH) − fΔ_jH‖_p + C_χ ‖f − S_{j−3}f‖_p (1 + 5C_χ) ‖G‖_∞`.
 
@@ -527,81 +407,41 @@ theorem eLpNorm_commutator_le_near (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
         χ.blockConst * eLpNorm (fun x ↦ f x - χ.lowPart j f x) p volume *
           ((1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume) := by
   have hp1 : (1 : ℝ≥0∞) ≤ p := Fact.out
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  set H := χ.nearPart j G with hHdef
-  set Fl := χ.lowPart j f with hFldef
-  set Gl := χ.lowPart j G with hGldef
-  set Gh : V → ℂ := fun y ↦ G y - χ.lowFn (j + 2) G y with hGhdef
-  set Fh : V → ℂ := fun y ↦ f y - Fl y with hFhdef
-  set D : V → ℂ := fun y ↦ G y - H y with hDdef
-  have hH : MemLp H p volume := memLp_nearPart χ j hG
-  have hHi : MemLp H ⊤ volume := memLp_nearPart χ j hGi
-  have hFli : MemLp Fl ⊤ volume := memLp_lowPart χ j hfi
-  have hFl : MemLp Fl p volume := memLp_lowPart χ j hf
-  have hGl : MemLp Gl p volume := memLp_lowPart χ j hG
-  have hGh : MemLp Gh p volume := hG.sub (χ.memLp_lowFn _ hG)
-  have hFh : MemLp Fh p volume := hf.sub hFl
-  have hD : MemLp D p volume := hG.sub hH
-  have hDi : MemLp D ⊤ volume := hGi.sub hHi
-  have hDdec : ∀ y, D y = Gl y + Gh y := fun y ↦ by
-    have := lowPart_add_nearPart χ j hG y
-    simp only [hDdef, hGhdef, ← this]
-    ring
-  -- the three pieces
-  set T1 : V → ℂ := fun x ↦ χ.blockFn j (fun y ↦ f y * H y) x - f x * χ.blockFn j H x
-  set T4 : V → ℂ := χ.blockFn j (fun y ↦ Fh y * D y)
-  set Z : V → ℂ := fun x ↦ χ.blockFn j (fun y ↦ Fl y * Gl y) x +
-    χ.blockFn j (fun y ↦ Fl y * Gh y) x - f x * (χ.blockFn j G x - χ.blockFn j H x)
-  have hR : (fun x ↦ χ.blockFn j (fun y ↦ f y * G y) x - f x * χ.blockFn j G x) =
-      T1 + T4 + Z := by
-    funext x
-    have e1 : (fun y ↦ f y * G y) = fun y ↦ f y * H y + f y * D y := by
-      funext y; simp only [hDdef]; ring
-    have e2 : (fun y ↦ f y * D y) =
-        fun y ↦ (Fl y * Gl y + Fl y * Gh y) + Fh y * D y := by
-      funext y; rw [hDdec y]; simp only [hFhdef]; ring
-    have hfD : MemLp (fun y ↦ f y * D y) p volume := memLp_mul_top hfi hD
-    have hFlGl : MemLp (fun y ↦ Fl y * Gl y) p volume := memLp_mul_top hFli hGl
-    have hFlGh : MemLp (fun y ↦ Fl y * Gh y) p volume := memLp_mul_top hFli hGh
-    have hFhD : MemLp (fun y ↦ Fh y * D y) p volume := hFh.fun_mul hDi
-    rw [e1, blockFn_apply_add χ j (memLp_mul_top hfi hH) hfD x, e2,
-      blockFn_apply_add χ j (h₁ := fun y ↦ Fl y * Gl y + Fl y * Gh y) (hFlGl.add hFlGh) hFhD x,
-      blockFn_apply_add χ j hFlGl hFlGh x]
-    simp only [Pi.add_apply, T1, T4, Z]
-    ring
-  have hZ : Z =ᵐ[volume] 0 := by
-    have h1 : χ.blockFn j (fun y ↦ Fl y * Gl y) = 0 := blockFn_lowPart_mul_lowPart χ j hfi hGi
-    have h2 : χ.blockFn j (fun y ↦ Fl y * Gh y) =ᵐ[volume] 0 :=
-      blockFn_lowPart_mul_high_ae χ hp j hfi hG hGi
-    have h3 : (fun x ↦ χ.blockFn j G x - χ.blockFn j H x) =ᵐ[volume] 0 :=
-      (eLpNorm_eq_zero_iff hp0).1
-        (eLpNorm_blockFn_sub_nearPart χ j hG)
-    filter_upwards [h2, h3] with x hx2 hx3
-    simp only [Z, Pi.zero_apply]
-    rw [show χ.blockFn j G x - χ.blockFn j H x = 0 from hx3,
-      show χ.blockFn j (fun y ↦ Fl y * Gh y) x = 0 from hx2, h1]
-    simp
-  have hFhD : MemLp (fun y ↦ Fh y * D y) p volume := hFh.fun_mul hDi
-  have hT4 : eLpNorm T4 p volume ≤
-      χ.blockConst * eLpNorm Fh p volume * ((1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume) := by
-    refine (χ.eLpNorm_blockFn_le j hFhD.aestronglyMeasurable).trans ?_
-    rw [mul_assoc]
-    gcongr
-    have hm := hFh.aestronglyMeasurable
-    have hDm := hDi.aestronglyMeasurable
-    have hprod := eLpNorm_mul_le_mul_top (a := Fh) (h := D) (r := p) hDm
-    have hprodM : AEStronglyMeasurable (fun x ↦ Fh x * D x) volume := hm.mul hDm
-    refine hprod.trans ?_
-    gcongr
-    calc eLpNorm D ⊤ volume ≤ eLpNorm G ⊤ volume + eLpNorm H ⊤ volume :=
-          eLpNorm_sub_le (f := G) (g := H) (μ := volume) le_top
-      _ ≤ eLpNorm G ⊤ volume + 5 * χ.blockConst * eLpNorm G ⊤ volume := by
-          gcongr; exact eLpNorm_nearPart_le χ j hGi
-      _ = (1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume := by ring
-  have hR' : eLpNorm (T1 + T4 + Z) p volume = eLpNorm (T1 + T4) p volume :=
-    eLpNorm_congr_ae (by simpa using (EventuallyEq.rfl : (T1 + T4) =ᵐ[volume] (T1 + T4)).add hZ)
-  rw [hR, hR']
-  exact (eLpNorm_add_le (f := T1) (g := T4) (μ := volume) hp1).trans (add_le_add le_rfl hT4)
+  set H := χ.nearPart j G
+  set Fl := χ.lowPart j f
+  have hH : MemLp H p volume := χ.memLp_nearPart j hG
+  have hD : MemLp (fun y ↦ G y - H y) p volume := hG.sub hH
+  have hDi : MemLp (fun y ↦ G y - H y) ⊤ volume := hGi.sub (χ.memLp_nearPart j hGi)
+  have hFlD : MemLp (fun y ↦ Fl y * (G y - H y)) p volume :=
+    memLp_mul_top (χ.memLp_lowPart j hfi) hD
+  have hFhD : MemLp (fun y ↦ (f y - Fl y) * (G y - H y)) p volume :=
+    (hf.sub (χ.memLp_lowPart j hf)).fun_mul hDi
+  have hdec : (fun x ↦ χ.blockFn j (fun y ↦ f y * G y) x - f x * χ.blockFn j G x) =ᵐ[volume]
+      (fun x ↦ χ.blockFn j (fun y ↦ f y * H y) x - f x * χ.blockFn j H x) +
+        χ.blockFn j (fun y ↦ (f y - Fl y) * (G y - H y)) := by
+    filter_upwards [blockFn_lowPart_mul_sub_nearPart_ae χ hp j hfi hG hGi,
+      (eLpNorm_eq_zero_iff (zero_lt_one.trans_le hp1).ne').1
+        (eLpNorm_blockFn_sub_nearPart χ j hG)] with x h1 h2
+    have e : (fun y ↦ f y * G y) = fun y ↦ f y * H y +
+        ((f y - Fl y) * (G y - H y) + Fl y * (G y - H y)) := by
+      funext y
+      ring
+    rw [e, blockFn_apply_add χ j (memLp_mul_top hfi hH)
+      (h₂ := fun y ↦ (f y - Fl y) * (G y - H y) + Fl y * (G y - H y)) (hFhD.add hFlD),
+      blockFn_apply_add χ j hFhD hFlD, h1, sub_eq_zero.1 h2, Pi.zero_apply, add_zero,
+      add_sub_right_comm]
+    rfl
+  rw [eLpNorm_congr_ae hdec]
+  refine (eLpNorm_add_le hp1).trans (add_le_add le_rfl
+    ((χ.eLpNorm_blockFn_le j hFhD.aestronglyMeasurable).trans ?_))
+  rw [mul_assoc]
+  gcongr
+  refine (eLpNorm_mul_le_mul_top hDi.aestronglyMeasurable).trans ?_
+  gcongr
+  refine (eLpNorm_sub_le (f := G) (g := H) le_top).trans ?_
+  rw [add_mul, one_mul]
+  gcongr
+  exact eLpNorm_nearPart_le χ j hGi
 
 end Block
 
@@ -672,14 +512,10 @@ theorem weight_mul_le_of_window {s : ℝ} {j a b c : ℕ} (ha : a ∈ Cutoff.win
         ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) ≤
       4 * ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3 * Cutoff.weight s c := by
   have hw : Cutoff.weight s j ≤ ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3 * Cutoff.weight s c := by
-    calc Cutoff.weight s j ≤ ENNReal.ofReal ((2 : ℝ) ^ |s|) * Cutoff.weight s a :=
-          Cutoff.weight_le_of_mem_window ha
-      _ ≤ ENNReal.ofReal ((2 : ℝ) ^ |s|) * (ENNReal.ofReal ((2 : ℝ) ^ |s|) *
-            (ENNReal.ofReal ((2 : ℝ) ^ |s|) * Cutoff.weight s c)) := by
-          gcongr
-          exact (Cutoff.weight_le_of_mem_window hb).trans
-            (mul_le_mul_right (Cutoff.weight_le_of_mem_window hc) _)
-      _ = _ := by ring
+    refine (Cutoff.weight_le_of_mem_window ha).trans ((mul_le_mul_right
+      ((Cutoff.weight_le_of_mem_window hb).trans
+        (mul_le_mul_right (Cutoff.weight_le_of_mem_window hc) _)) _).trans_eq ?_)
+    ring
   have h2 : ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) ≤ 4 := by
     rw [← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos]
     have hjb : (b : ℝ) ≤ j + 2 := by
@@ -693,6 +529,23 @@ theorem weight_mul_le_of_window {s : ℝ} {j a b c : ℕ} (ha : a ∈ Cutoff.win
       = Cutoff.weight s j * (ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
           ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ))) := by ring
     _ ≤ (ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3 * Cutoff.weight s c) * 4 := by gcongr
+    _ = _ := by ring
+
+/-- If `‖Δ_b G‖_p ≤ D 2^b ∑_{c ∈ W b} β_c` for all `b`, then
+`2^{js} 2^{−j} ‖Δ̃_j G‖_p ≤ 4 · 2^{3|s|} D ∑_{a ∈ W j} ∑_{b ∈ W a} ∑_{c ∈ W b} 2^{cs} β_c`. -/
+theorem weight_mul_eLpNorm_nearPart_le (s : ℝ) (j : ℕ) {G : V → ℂ} {D : ℝ≥0∞} {β : ℕ → ℝ≥0∞}
+    (h : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
+      D * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ∑ c ∈ Cutoff.window b, β c) :
+    Cutoff.weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) * eLpNorm (χ.nearPart j G) p volume ≤
+      D * (4 * ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3) * ∑ a ∈ Cutoff.window j, ∑ b ∈ Cutoff.window a,
+        ∑ c ∈ Cutoff.window b, Cutoff.weight s c * β c := by
+  refine (mul_le_mul_right ((eLpNorm_nearPart_le_window χ j).trans (Finset.sum_le_sum fun a _ ↦
+    Finset.sum_le_sum fun b _ ↦ h b)) _).trans ?_
+  simp only [Finset.mul_sum]
+  refine Finset.sum_le_sum fun a ha ↦ Finset.sum_le_sum fun b hb ↦ Finset.sum_le_sum fun c hc ↦ ?_
+  have h1 := mul_le_mul_right (weight_mul_le_of_window (s := s) ha hb hc) (D * β c)
+  calc _ = _ := by ring
+    _ ≤ _ := h1
     _ = _ := by ring
 
 /-- Weights on the tail: `2^{js} a_{j+d−2} = 2^{2s} 2^{−ds} (2^{ks} a_k)_{k = j+d−2}`. -/
@@ -716,6 +569,59 @@ theorem weight_mul_tailSeq (s : ℝ) (α : ℕ → ℝ≥0∞) (j d : ℕ) :
 theorem tsum_weight_neg (s : ℝ) : ∑' d, Cutoff.weight (-s) d = Cutoff.geomConst s 1 := by
   rw [Cutoff.geomConst, eLpNorm_count_eq _ one_ne_zero ENNReal.one_ne_top]
   simp
+
+/-- `‖(∑_d 2^{−ds} a_{j+d−2})_j‖_{ℓ^q} ≤ (∑_d 2^{−ds}) ‖a‖_{ℓ^q}`. -/
+theorem eLpNorm_count_tsum_weight_mul_tailSeq_le (s : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℕ → ℝ≥0∞) :
+    eLpNorm (fun j ↦ ∑' d, Cutoff.weight (-s) d * tailSeq α j d) q Measure.count ≤
+      Cutoff.geomConst s 1 * eLpNorm α q Measure.count := by
+  refine (eLpNorm_count_tsum_le _ hq).trans ?_
+  rw [← tsum_weight_neg, ← ENNReal.tsum_mul_right]
+  refine tsum_le_tsum fun d ↦ ?_
+  dsimp only
+  rw [eLpNorm_count_const_mul]
+  gcongr
+  exact eLpNorm_count_tailSeq_le α d
+
+/-- **The weighted commutator at frequency `2^j`**: if `‖Δ_j(f Δ̃_j G) − f Δ_j Δ̃_j G‖_p ≤
+A 2^{−j} ‖Δ̃_j G‖_p` and `‖Δ_b G‖_p ≤ D 2^b ∑_{c ∈ W b} β_c` for all `b`, then
+`2^{js} ‖Δ_j(f G) − f Δ_j G‖_p` is bounded by a window sum of `2^{cs} β_c` and by the series
+`∑_d 2^{−ds} a_{j+d−2}` of `a_k = 2^{ks} ‖Δ_k f‖_p`. -/
+theorem weight_mul_eLpNorm_commutator_le (hp : p ≠ ⊤) (s : ℝ) (j : ℕ) {f G : V → ℂ}
+    (hfi : MemLp f ⊤ volume) (hf : MemLp f p volume) (hG : MemLp G p volume)
+    (hGi : MemLp G ⊤ volume) {A D : ℝ≥0∞} {β : ℕ → ℝ≥0∞}
+    (hA : eLpNorm (fun x ↦ χ.blockFn j (fun y ↦ f y * χ.nearPart j G y) x -
+        f x * χ.blockFn j (χ.nearPart j G) x) p volume ≤
+      A * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) * eLpNorm (χ.nearPart j G) p volume)
+    (hD : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
+      D * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ∑ c ∈ Cutoff.window b, β c) :
+    Cutoff.weight s j * eLpNorm (fun x ↦ χ.blockFn j (fun y ↦ f y * G y) x -
+        f x * χ.blockFn j G x) p volume ≤
+      A * (D * (4 * ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3)) * ∑ a ∈ Cutoff.window j,
+          ∑ b ∈ Cutoff.window a, ∑ c ∈ Cutoff.window b, Cutoff.weight s c * β c +
+        χ.blockConst * (1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume *
+          ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) * ∑' d, Cutoff.weight (-s) d *
+            tailSeq (fun k ↦ Cutoff.weight s k * eLpNorm (χ.blockFn k f) p volume) j d := by
+  have hsecond : Cutoff.weight s j * ∑' d, tailSeq (fun k ↦ eLpNorm (χ.blockFn k f) p volume) j d =
+      ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) * ∑' d, Cutoff.weight (-s) d *
+        tailSeq (fun k ↦ Cutoff.weight s k * eLpNorm (χ.blockFn k f) p volume) j d := by
+    rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
+    exact tsum_congr fun d ↦ weight_mul_tailSeq s _ j d
+  calc _ ≤ Cutoff.weight s j * (A * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
+          eLpNorm (χ.nearPart j G) p volume + χ.blockConst *
+            (∑' d, tailSeq (fun k ↦ eLpNorm (χ.blockFn k f) p volume) j d) *
+              ((1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume)) := by
+        gcongr
+        refine (eLpNorm_commutator_le_near χ hp j hfi hf hG hGi).trans (add_le_add hA ?_)
+        gcongr
+        exact eLpNorm_sub_lowPart_le χ hp j hf
+    _ = A * (Cutoff.weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
+          eLpNorm (χ.nearPart j G) p volume) +
+        χ.blockConst * (1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume * (Cutoff.weight s j *
+          ∑' d, tailSeq (fun k ↦ eLpNorm (χ.blockFn k f) p volume) j d) := by ring
+    _ ≤ A * (D * (4 * ENNReal.ofReal ((2 : ℝ) ^ |s|) ^ 3) * ∑ a ∈ Cutoff.window j,
+          ∑ b ∈ Cutoff.window a, ∑ c ∈ Cutoff.window b, Cutoff.weight s c * β c) + _ :=
+        add_le_add_left (mul_le_mul_right (weight_mul_eLpNorm_nearPart_le χ s j hD) _) _
+    _ = _ := by rw [hsecond]; ring
 
 end Sum
 
@@ -752,101 +658,33 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   set Lg := eLpNorm (fun x ↦ fderiv ℝ g x) ⊤ volume with hLgdef
   have hGp : MemLp G p volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgp
   have hGi : MemLp G ⊤ volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgi
-  have hGinf : eLpNorm G ⊤ volume ≤ ‖e‖ₑ * Lg := by
-    have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (μ := volume) (f := G)
-      (g := fun x ↦ fderiv ℝ g x) (c := ‖e‖₊) hGi.aestronglyMeasurable (ae_of_all _ fun x ↦ by
-        calc ‖G x‖ ≤ ‖fderiv ℝ g x‖ * ‖e‖ := (fderiv ℝ g x).le_opNorm e
-          _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnNorm, mul_comm]) ⊤
-    exact h.trans_eq (by rw [ENNReal.smul_def, smul_eq_mul, eNorm_eq_nnNorm])
+  have hGinf : eLpNorm G ⊤ volume ≤ ‖e‖ₑ * Lg :=
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hGi.aestronglyMeasurable (c := ‖e‖₊)
+      (ae_of_all _ fun x ↦ ((fderiv ℝ g x).le_opENorm e).trans_eq (mul_comm _ _)) _
   have hpt : ∀ x, ‖fderiv ℝ f x‖ ≤ Lf.toReal := fun x ↦ by
     have h := Commutator.enorm_le_eLpNorm_top_of_continuous (hfC.continuous_fderiv one_ne_zero) x
     have h' := ENNReal.toReal_mono hdf.eLpNorm_ne_top h
     rwa [toReal_eNorm] at h'
   have hfd : Differentiable ℝ f := hfC.differentiable one_ne_zero
-  set α : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k f) p volume with hαdef
-  set β : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k g) p volume with hβdef
-  set Af : ℕ → ℝ≥0∞ := fun k ↦ weight s k * α k with hAfdef
-  set Bg : ℕ → ℝ≥0∞ := fun k ↦ weight s k * β k with hBgdef
-  have hbf : χ.besovNorm s p q (ofFun p hf) = eLpNorm Af q Measure.count := by
-    rw [besovNorm]; congr 1; funext k
-    simp only [besovSeq, χ.distLpNorm_blockOp_ofFun k hf, Af, α]
-  have hbg : χ.besovNorm s p q (ofFun p hg) = eLpNorm Bg q Measure.count := by
-    rw [besovNorm]; congr 1; funext k
-    simp only [besovSeq, χ.distLpNorm_blockOp_ofFun k hg, Bg, β]
-  rw [hbf, hbg]
-  -- the derivative blocks
-  have hblkG : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
-      Cd * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ‖e‖ₑ * ∑ c ∈ window b, β c := by
-    intro b
-    rw [χ.blockFn_fderiv b e (hgC.differentiable one_ne_zero) hg hGp]
-    exact (hder b e hg).2
+  set Af : ℕ → ℝ≥0∞ := fun k ↦ weight s k * eLpNorm (χ.blockFn k f) p volume with hAfdef
+  set Bg : ℕ → ℝ≥0∞ := fun k ↦ weight s k * eLpNorm (χ.blockFn k g) p volume with hBgdef
+  rw [χ.besovNorm_ofFun_eq hf, χ.besovNorm_ofFun_eq hg]
   -- the bound at frequency `2^j`
-  set k₁ := Cc * Cd * (4 * w ^ 3) * ‖e‖ₑ * Lf with hk₁
-  set k₂ := B * (1 + 5 * B) * ‖e‖ₑ * Lg * ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) with hk₂
-  have hj : ∀ j, weight s j * eLpNorm (fun x ↦ χ.blockFn j (fun y ↦ f y * G y) x -
+  set k₁ := Cc * Lf * (Cd * ‖e‖ₑ * (4 * w ^ 3)) with hk₁
+  set k₂ := B * (1 + 5 * B) * (‖e‖ₑ * Lg) * ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) with hk₂
+  have hj (j : ℕ) : weight s j * eLpNorm (fun x ↦ χ.blockFn j (fun y ↦ f y * G y) x -
       f x * χ.blockFn j G x) p volume ≤
         k₁ * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c +
           k₂ * ∑' d, weight (-s) d * Commutator.tailSeq Af j d := by
-    intro j
-    have hcore := Commutator.eLpNorm_commutator_le_near χ hp j hfi hf hGp hGi
-    have hT1 := hcomm j hfd hfi hpt (Commutator.memLp_nearPart χ j hGp)
-    rw [ENNReal.ofReal_toReal hdf.eLpNorm_ne_top] at hT1
-    have hH := Commutator.eLpNorm_nearPart_le_window (p := p) χ j (G := G)
-    have htail := Commutator.eLpNorm_sub_lowPart_le χ hp j hf
-    have hfirst : weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
-        eLpNorm (χ.nearPart j G) p volume ≤
-          Cd * (4 * w ^ 3) * ‖e‖ₑ * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c := by
-      calc _ ≤ weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
-            ∑ a ∈ window j, ∑ b ∈ window a,
-              Cd * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ‖e‖ₑ * ∑ c ∈ window b, β c := by
-            gcongr
-            exact hH.trans (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ hblkG b)
-        _ = ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Cd * ‖e‖ₑ *
-              ((weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
-                ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ))) * β c) := by
-            simp only [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
-              Finset.sum_congr rfl fun c _ ↦ by ring
-        _ ≤ ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Cd * ‖e‖ₑ *
-              ((4 * w ^ 3 * weight s c) * β c) := by
-            refine Finset.sum_le_sum fun a ha ↦ Finset.sum_le_sum fun b hb ↦
-              Finset.sum_le_sum fun c hc ↦ ?_
-            have := Commutator.weight_mul_le_of_window (s := s) ha hb hc
-            gcongr
-        _ = _ := by
-            simp only [Finset.mul_sum, Bg]
-            refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
-              Finset.sum_congr rfl fun c _ ↦ by ring
-    have hsecond : weight s j * ∑' d, Commutator.tailSeq α j d =
-        ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) * ∑' d, weight (-s) d * Commutator.tailSeq Af j d := by
-      rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
-      exact tsum_congr fun d ↦ Commutator.weight_mul_tailSeq s α j d
-    calc _ ≤ weight s j * (Cc * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) * Lf *
-            eLpNorm (χ.nearPart j G) p volume +
-          B * (∑' d, Commutator.tailSeq α j d) * ((1 + 5 * B) * (‖e‖ₑ * Lg))) := by
-          gcongr
-          exact hcore.trans (add_le_add hT1 (by gcongr))
-      _ = Cc * Lf * (weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
-            eLpNorm (χ.nearPart j G) p volume) +
-          B * (1 + 5 * B) * ‖e‖ₑ * Lg * (weight s j * ∑' d, Commutator.tailSeq α j d) := by
-          ring
-      _ ≤ Cc * Lf * (Cd * (4 * w ^ 3) * ‖e‖ₑ *
-            ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c) +
-          B * (1 + 5 * B) * ‖e‖ₑ * Lg * (ENNReal.ofReal ((2 : ℝ) ^ (2 * s)) *
-            ∑' d, weight (-s) d * Commutator.tailSeq Af j d) := by
-          rw [hsecond]; gcongr
-      _ = _ := by ring
+    refine (Commutator.weight_mul_eLpNorm_commutator_le χ hp s j hfi hf hGp hGi (A := Cc * Lf)
+      (D := Cd * ‖e‖ₑ) (β := fun k ↦ eLpNorm (χ.blockFn k g) p volume) ?_ fun b ↦ ?_).trans
+        (add_le_add le_rfl (by rw [hk₂]; gcongr))
+    · have h := hcomm j hfd hfi hpt (χ.memLp_nearPart j hGp)
+      rw [ENNReal.ofReal_toReal hdf.eLpNorm_ne_top] at h
+      exact h.trans_eq (by ring)
+    · rw [χ.blockFn_fderiv b e (hgC.differentiable one_ne_zero) hg hGp]
+      exact (hder b e hg).2.trans_eq (by ring)
   -- summing in `ℓ^q`
-  have htailq : eLpNorm (fun j ↦ ∑' d, weight (-s) d * Commutator.tailSeq Af j d) q
-      Measure.count ≤ geomConst s 1 * eLpNorm Af q Measure.count := by
-    calc _ ≤ ∑' d, eLpNorm (fun j ↦ weight (-s) d * Commutator.tailSeq Af j d) q
-          Measure.count := Commutator.eLpNorm_count_tsum_le _ hq
-      _ = ∑' d, weight (-s) d * eLpNorm (fun j ↦ Commutator.tailSeq Af j d) q Measure.count :=
-          tsum_congr fun d ↦ eLpNorm_count_const_mul _ _
-      _ ≤ ∑' d, weight (-s) d * eLpNorm Af q Measure.count :=
-          tsum_le_tsum fun d ↦ by
-            gcongr; exact Commutator.eLpNorm_count_tailSeq_le Af d
-      _ = _ := by rw [ENNReal.tsum_mul_right, Commutator.tsum_weight_neg]
   calc _ ≤ eLpNorm ((fun j ↦ k₁ * ∑ a ∈ window j, ∑ b ∈ window a, ∑ c ∈ window b, Bg c) +
           fun j ↦ k₂ * ∑' d, weight (-s) d * Commutator.tailSeq Af j d) q Measure.count :=
         eLpNorm_mono_eNorm (Measurable.of_discrete.aestronglyMeasurable)
@@ -859,14 +697,13 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
         k₂ * (geomConst s 1 * eLpNorm Af q Measure.count) := by
         rw [eLpNorm_count_const_mul, eLpNorm_count_const_mul]
         gcongr
-        exact Commutator.eLpNorm_count_window3_le Bg hq
+        exacts [Commutator.eLpNorm_count_window3_le Bg hq,
+          Commutator.eLpNorm_count_tsum_weight_mul_tailSeq_le s hq Af]
     _ = K₁ * ‖e‖ₑ * (Lf * eLpNorm Bg q Measure.count) +
         K₂ * ‖e‖ₑ * (eLpNorm Af q Measure.count * Lg) := by ring
     _ ≤ (K₁ + K₂) * ‖e‖ₑ * (Lf * eLpNorm Bg q Measure.count) +
         (K₁ + K₂) * ‖e‖ₑ * (eLpNorm Af q Measure.count * Lg) := by
-        gcongr
-        · exact le_self_add
-        · exact le_add_self
+        gcongr <;> simp
     _ = _ := by ring
 
 end Cutoff

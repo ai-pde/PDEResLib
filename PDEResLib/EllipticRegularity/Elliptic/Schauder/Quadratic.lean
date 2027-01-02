@@ -18,8 +18,13 @@ average.
 
 * `quadPoly_eq_quadPoly`: change of the center.
 * `mem_quadraticSpace`: the elements of the space are the polynomials `quadPoly z c l B`.
+* `coeff_le_of_abs_quadPoly_le`: the coefficients of a polynomial are bounded by its supremum.
 * `exists_quadratic_coeff_le`: on a ball `B_r(z)`, the numbers `|c|`, `r ‖ℓ‖` and `r² ‖B‖` are
   bounded by the average.
+
+## References
+
+* S. Campanato, *Proprietà di una famiglia di spazi funzionali*, Ann. Scuola Norm. Sup. Pisa, 1964.
 -/
 
 open MeasureTheory Metric Set
@@ -89,22 +94,58 @@ theorem abs_quadPoly_le {r : ℝ} {y : E} (hy : ‖y - z‖ ≤ r) :
         rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
         gcongr
 
+/-- **The coefficients of a polynomial of degree two** are bounded by its supremum over a ball. -/
+theorem coeff_le_of_abs_quadPoly_le {z : E} {c A r : ℝ} {l : E →L[ℝ] ℝ} {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hB : ∀ v w, B v w = B w v) (hr : 0 < r) (h : ∀ y, ‖y - z‖ ≤ r → |quadPoly z c l B y| ≤ A) :
+    |c| ≤ A ∧ r * ‖l‖ ≤ A ∧ r ^ 2 * ‖B‖ ≤ 8 * A := by
+  have h0 : |c| ≤ A := by simpa [quadPoly] using h z (by simpa using hr.le)
+  have hA : 0 ≤ A := (abs_nonneg _).trans h0
+  have h1 : ∀ v : E, ‖v‖ ≤ r → |l v| ≤ A ∧ |B v v| ≤ 4 * A := fun v hv ↦ by
+    have h2 := abs_le.1 (h (z + v) (by simpa using hv))
+    have h3 := abs_le.1 (h (z + -v) (by simpa using hv))
+    have h4 := abs_le.1 h0
+    simp only [quadPoly, add_sub_cancel_left, map_neg, neg_apply, neg_neg] at h2 h3
+    exact ⟨abs_le.2 ⟨by linarith, by linarith⟩, abs_le.2 ⟨by linarith, by linarith⟩⟩
+  refine ⟨h0, ?_, ?_⟩
+  · rw [← le_div_iff₀' hr]
+    refine l.opNorm_le_of_unit_norm (by positivity) fun v hv ↦ ?_
+    have h2 := (h1 (r • v) (by rw [norm_smul, hv, mul_one, Real.norm_of_nonneg hr.le])).1
+    rwa [map_smul, smul_eq_mul, abs_mul, abs_of_pos hr, ← le_div_iff₀' hr] at h2
+  -- polarization
+  · rw [← le_div_iff₀' (by positivity)]
+    refine B.opNorm_le_of_unit_norm (by positivity) fun v hv ↦
+      (B v).opNorm_le_of_unit_norm (by positivity) fun w hw ↦ ?_
+    have h2 : ∀ x : E, ‖x‖ ≤ 1 + 1 → ‖(r / 2) • x‖ ≤ r := fun x hx ↦ by
+      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+      nlinarith
+    have h3 := (h1 _ (h2 _ (norm_add_le_of_le hv.le hw.le))).2
+    have h4 := (h1 _ (h2 _ (norm_sub_le_of_le hv.le hw.le))).2
+    have h5 : r ^ 2 * B v w = B ((r / 2) • (v + w)) ((r / 2) • (v + w)) -
+        B ((r / 2) • (v - w)) ((r / 2) • (v - w)) := by
+      simp only [map_smul, map_add, map_sub, smul_apply, add_apply, sub_apply, smul_eq_mul, hB w v]
+      ring
+    rw [le_div_iff₀' (by positivity), Real.norm_eq_abs, ← abs_of_pos (pow_pos hr 2), ← abs_mul, h5]
+    exact (abs_sub _ _).trans ((add_le_add h3 h4).trans_eq (by ring))
+
+/-- The differential of a polynomial of degree two. -/
+theorem hasFDerivAt_quadPoly (hB : ∀ v w, B v w = B w v) (y : E) :
+    HasFDerivAt (quadPoly z c l B) (l + B (y - z)) y := by
+  have h2 : HasFDerivAt (fun w ↦ w - z) (ContinuousLinearMap.id ℝ E) y :=
+    (hasFDerivAt_id y).sub_const z
+  have h3 := (B.hasFDerivAt.comp y h2).clm_apply h2
+  refine (((l.hasFDerivAt.comp y h2).const_add c).add
+    (h3.const_smul (1 / 2 : ℝ))).congr_fderiv ?_
+  ext v
+  simp only [smul_apply, add_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.flip_apply, ContinuousLinearMap.id_apply, Function.comp_apply,
+    smul_eq_mul]
+  rw [hB v (y - z)]
+  ring
+
 /-- The second differential of a polynomial of degree two. -/
 theorem fderiv_fderiv_quadPoly (hB : ∀ v w, B v w = B w v) (y : E) :
     fderiv ℝ (fderiv ℝ (quadPoly z c l B)) y = B := by
-  have h1 : ∀ y, HasFDerivAt (quadPoly z c l B) (l + B (y - z)) y := fun y ↦ by
-    have h2 : HasFDerivAt (fun w ↦ w - z) (ContinuousLinearMap.id ℝ E) y :=
-      (hasFDerivAt_id y).sub_const z
-    have h3 := (B.hasFDerivAt.comp y h2).clm_apply h2
-    refine (((l.hasFDerivAt.comp y h2).const_add c).add
-      (h3.const_smul (1 / 2 : ℝ))).congr_fderiv ?_
-    ext v
-    simp only [smul_apply, add_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.flip_apply, ContinuousLinearMap.id_apply, Function.comp_apply,
-      smul_eq_mul]
-    rw [hB v (y - z)]
-    ring
-  rw [funext fun y ↦ (h1 y).fderiv]
+  rw [funext fun y ↦ (hasFDerivAt_quadPoly (z := z) (c := c) (l := l) hB y).fderiv]
   exact ((B.hasFDerivAt.comp y ((hasFDerivAt_id y).sub_const z)).const_add l).fderiv.trans
     (by ext; rfl)
 
@@ -161,35 +202,17 @@ theorem eq_zero_of_quadFun_ae_eq_zero (v : QuadCoeff d)
     Measure.eqOn_open_of_ae_eq h1 isOpen_ball (continuous_quadPoly (z := 0)).continuousOn
       continuousOn_const
   obtain ⟨c, l, B, hB⟩ := v
-  have hval : ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, c + l x + 1 / 2 * B x x = 0 :=
-    fun x hx ↦ by simpa [quadFun, quadPoly] using h2 hx
-  have hc : c = 0 := by simpa using hval 0 (mem_ball_self one_pos)
-  have hx : ∀ x, l x = 0 ∧ B x x = 0 := fun x ↦ by
-    set t := (2 * (‖x‖ + 1))⁻¹ with ht
-    have ht0 : 0 < t := by positivity
-    have h3 : ∀ a : ℝ, |a| = 1 → (a * t) • x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 :=
-      fun a ha ↦ by
-        rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_mul, ha, one_mul, abs_of_pos ht0,
-          ht, inv_mul_lt_iff₀ (by positivity)]
-        linarith [norm_nonneg x]
-    have h4 := hval _ (h3 1 (by simp))
-    have h5 := hval _ (h3 (-1) (by simp))
-    simp only [map_smul, smul_apply, smul_eq_mul, hc] at h4 h5
-    constructor
-    · have h6 : t * l x = 0 := by linarith
-      exact (mul_eq_zero.1 h6).resolve_left ht0.ne'
-    · have h6 : t * t * B x x = 0 := by linarith
-      exact (mul_eq_zero.1 h6).resolve_left (by positivity)
-  have hB0 : B = 0 := by
+  obtain ⟨h3, h4, h5⟩ := coeff_le_of_abs_quadPoly_le (z := 0) (A := 0) hB one_half_pos
+    fun y hy ↦ (abs_nonpos_iff.2 (h2 (mem_ball_iff_norm.2 (hy.trans_lt one_half_lt_one))) :
+      |quadPoly 0 c l B y| ≤ 0)
+  obtain rfl : c = 0 := abs_nonpos_iff.1 h3
+  obtain rfl : l = 0 := norm_le_zero_iff.1 (by linarith)
+  obtain rfl : B = 0 := by
     ext v w
-    have h6 := (hx (v + w)).2
-    simp only [map_add, add_apply, (hx v).2, (hx w).2, hB w v] at h6
-    simp only [zero_apply]
-    linarith
-  subst hc hB0
-  have hl : l = 0 := ContinuousLinearMap.ext fun x ↦ (hx x).1
-  subst hl
-  rfl
+    have h6 := B.le_opNorm₂ v w
+    rw [le_antisymm (by linarith) (norm_nonneg B), zero_mul, zero_mul] at h6
+    exact norm_le_zero_iff.1 h6
+  exact Prod.ext rfl (Prod.ext rfl (Subtype.ext rfl))
 
 /-- The composition of a polynomial of degree two with `y ↦ z + r y`. -/
 theorem quadFun_comp_map (v : QuadCoeff d) (z : EuclideanSpace ℝ (Fin d)) (r : ℝ) :

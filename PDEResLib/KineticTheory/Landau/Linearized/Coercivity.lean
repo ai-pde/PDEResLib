@@ -10,11 +10,11 @@ Guo [47, Lemma 5] (proved there by compactness; see the paper's footnote 5 and �
 
 We follow exactly this structure:
 
-* `GuoCoercive d γ δ` is Guo's estimate at the normalized Maxwellian `μ = M_{1,0,1}`, taken as a
+* `SigmaCoercive d γ δ` is Guo's estimate at the normalized Maxwellian `μ = M_{1,0,1}`, taken as a
   **hypothesis**: `δ > 0` and `−∫ (L_μ g) g ≥ δ |(I − P_μ) g|²_σ` for all `g ∈ C²_c(ℝᵈ)`.
   It is a theorem of Guo for `d = 3`, `γ ≥ −3`.
-* `GuoCoercive.coercive_maxwellian` (**proved**): the same estimate, with the same `δ`, for every
-  Maxwellian `M_{ρ,u,θ}` (`ρ ≥ 0`, `θ > 0`), and `GuoCoercive.integral_linOp_mul_self_le` in the
+* `SigmaCoercive.coercive_maxwellian` (**proved**): the same estimate, with the same `δ`, for every
+  Maxwellian `M_{ρ,u,θ}` (`ρ ≥ 0`, `θ > 0`), and `SigmaCoercive.integral_linOp_mul_self_le` in the
   paper's form. The transfer uses the exact scaling identities
   - `linOp_affine`: `L_{M_{ρ,u,θ}} g(u + √θ ξ) = ρ θ^{γ/2} L_μ g̃(ξ)`, `g̃ = g(u + √θ ·)`;
   - `sigmaNormSq_affine`: `|G|²_{σ,M_{ρ,u,θ}} = θ^{d/2} ρ θ^{γ/2} |G̃|²_{σ,μ}`;
@@ -24,7 +24,7 @@ We follow exactly this structure:
   (`KineticTheory/Landau/Operator/Scaling.lean`).
 
 In particular the paper's reference Gaussian `μ = M_{1,0,3/5}` (BCGJVY (2.16)) and its local
-Maxwellians are all covered by one hypothesis `GuoCoercive 3 γ δ`.
+Maxwellians are all covered by one hypothesis `SigmaCoercive 3 γ δ`.
 -/
 
 open MeasureTheory Real Filter
@@ -238,7 +238,7 @@ with `L_μ g = μ^{−1/2}[Q(μ, μ^{1/2} g) + Q(μ^{1/2} g, μ)]` (`linOp γ 1 
 every `γ ≥ −3`, by a compactness argument (non-explicit `δ`; constructive versions: Mouhot,
 Mouhot–Strain, Baranger–Mouhot). Our kernel omits the paper's factor `1/(8π)`, which only
 rescales `δ`. -/
-structure GuoCoercive (d : ℕ) (γ δ : ℝ) : Prop where
+structure SigmaCoercive (d : ℕ) (γ δ : ℝ) : Prop where
   /-- `δ` is positive. -/
   pos : 0 < δ
   /-- For compactly supported $C^2$ tests, the negative linearized collision pairing controls the
@@ -254,7 +254,7 @@ variable {γ δ ρ θ : ℝ}
 for `μ` by the scaling `v = u + √θ ξ`: for `ρ ≥ 0`, `θ > 0`, any `u`, and `g ∈ C²_c`,
 `−∫ (L_M g) g ≥ δ |(I − P_M) g|²_σ` with the *same* `δ` (both sides scale by
 `θ^{d/2} ρ θ^{γ/2}`). -/
-theorem GuoCoercive.coercive_maxwellian (h : GuoCoercive d γ δ) (hρ : 0 ≤ ρ) (hθ : 0 < θ)
+theorem SigmaCoercive.coercive_maxwellian (h : SigmaCoercive d γ δ) (hρ : 0 ≤ ρ) (hθ : 0 < θ)
     (u : Vel d) {g : Vel d → ℝ} (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g) :
     δ * sigmaNormSq γ ρ u θ (fun v ↦ g v - macroProj u θ g v) ≤
       -∫ v, linOp γ ρ u θ g v * g v := by
@@ -282,7 +282,7 @@ theorem GuoCoercive.coercive_maxwellian (h : GuoCoercive d γ δ) (hρ : 0 ≤ �
   nlinarith [mul_le_mul_of_nonneg_left key hc]
 
 /-- BCGJVY Lemma 6.4 in the paper's form: `∫ (L_M g) g ≤ −δ ‖P_m g‖²_σ`. -/
-theorem GuoCoercive.integral_linOp_mul_self_le (h : GuoCoercive d γ δ) (hρ : 0 ≤ ρ)
+theorem SigmaCoercive.integral_linOp_mul_self_le (h : SigmaCoercive d γ δ) (hρ : 0 ≤ ρ)
     (hθ : 0 < θ) (u : Vel d) {g : Vel d → ℝ} (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g) :
     ∫ v, linOp γ ρ u θ g v * g v ≤
       -(δ * sigmaNormSq γ ρ u θ (fun v ↦ g v - macroProj u θ g v)) := by

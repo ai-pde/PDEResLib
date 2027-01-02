@@ -66,11 +66,8 @@ theorem addHaar_image_eq_zero_of_lipschitzOnWith {T : E → E} {s : Set E} {L : 
     (hT : LipschitzOnWith L T s) (hs : μ s = 0) : μ (T '' s) = 0 := by
   have h1 : μH[finrank ℝ E] s = 0 :=
     Measure.absolutelyContinuous_isAddHaarMeasure μH[finrank ℝ E] μ hs
-  have h2 : μH[finrank ℝ E] (T '' s) = 0 := by
-    refine le_antisymm ?_ zero_le
-    calc μH[finrank ℝ E] (T '' s) ≤ (L : ℝ≥0∞) ^ (finrank ℝ E : ℝ) * μH[finrank ℝ E] s :=
-          hT.hausdorffMeasure_image_le (Nat.cast_nonneg _)
-      _ = 0 := by rw [h1, mul_zero]
+  have h2 : μH[finrank ℝ E] (T '' s) = 0 := nonpos_iff_eq_zero.1
+    ((hT.hausdorffMeasure_image_le (Nat.cast_nonneg _)).trans_eq (by rw [h1, mul_zero]))
   exact Measure.absolutelyContinuous_isAddHaarMeasure μ μH[finrank ℝ E] h2
 
 /-- **Rademacher's theorem on an open set**: a map into a finite-dimensional space that is
@@ -89,7 +86,6 @@ theorem addHaar_diff_setOf_differentiableAt_eq_zero {E' : Type*} [NormedAddCommG
     {L : ℝ≥0} (hT : LipschitzOnWith L T U) (hsU : s ⊆ U) :
     μ (s \ {x | DifferentiableAt ℝ T x}) = 0 := by
   have h := hT.ae_differentiableAt_of_isOpen (μ := μ) hU
-  rw [ae_iff] at h
   refine measure_mono_null (fun x hx ↦ ?_) h
   exact fun hx' ↦ hx.2 (hx' (hsU hx.1))
 
@@ -179,17 +175,9 @@ theorem addHaar_image_le_of_lipschitzOnWith (hU : IsOpen U) (hT : LipschitzOnWit
       (measure_mono hAA')
   set D := A' ∩ {x | DifferentiableAt ℝ T x}
   have hD : MeasurableSet D := hA'.inter (measurableSet_of_differentiableAt ℝ T)
-  have hsub : T '' A ⊆ T '' D ∪ T '' (A' \ {x | DifferentiableAt ℝ T x}) := by
-    rintro _ ⟨x, hx, rfl⟩
-    by_cases hd : DifferentiableAt ℝ T x
-    · exact Or.inl ⟨x, ⟨hAA' hx, hd⟩, rfl⟩
-    · exact Or.inr ⟨x, ⟨hAA' hx, hd⟩, rfl⟩
-  have hnull : μ (T '' (A' \ {x | DifferentiableAt ℝ T x})) = 0 :=
-    addHaar_image_eq_zero_of_lipschitzOnWith (hT.mono (sdiff_subset.trans inter_subset_right))
-      (addHaar_diff_setOf_differentiableAt_eq_zero hU hT inter_subset_right)
-  calc μ (T '' A) ≤ μ (T '' D) + μ (T '' (A' \ {x | DifferentiableAt ℝ T x})) :=
-        (measure_mono hsub).trans (measure_union_le _ _)
-    _ = μ (T '' D) := by rw [hnull, add_zero]
+  calc μ (T '' A) ≤ μ (T '' A') := measure_mono (image_mono hAA')
+    _ = μ (T '' D) :=
+        (measure_congr (image_inter_differentiableAt_ae_eq hU hT inter_subset_right)).symm
     _ ≤ ∫⁻ x in D, ENNReal.ofReal |(fderiv ℝ T x).det| ∂μ :=
         addHaar_image_le_lintegral_abs_det_fderiv μ hD
           fun x hx ↦ hx.2.hasFDerivAt.hasFDerivWithinAt

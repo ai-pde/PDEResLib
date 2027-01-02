@@ -152,12 +152,8 @@ theorem of_bounded (hm : AEStronglyMeasurable m volume) (hC : 0 ≤ C) (hb : ∀
 theorem one_add_norm_sq_rpow_mul_norm_sq_le (h : IsMultiplier m s t C) (ξ : E) :
     (1 + ‖ξ‖ ^ 2) ^ t * ‖m ξ‖ ^ 2 ≤ C ^ 2 * (1 + ‖ξ‖ ^ 2) ^ s := by
   have hb := pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (bracket_rpow_nonneg ξ t)) (h.bound ξ) 2
-  have e : ∀ a : ℝ, (bracket ξ ^ a) ^ 2 = (1 + ‖ξ‖ ^ 2) ^ a := fun a ↦ by
-    rw [← Real.rpow_mul_natCast (bracket_pos ξ).le, ← rpow_bracket_two_mul]
-    congr 1
-    push_cast
-    ring
-  rw [mul_pow, mul_pow, e, e] at hb
+  rw [mul_pow, mul_pow, sq_bracket_rpow, sq_bracket_rpow, rpow_bracket_two_mul,
+    rpow_bracket_two_mul] at hb
   linarith
 
 /-- The symbol bound in `ℝ≥0∞`, for the weights of `hsMeasure`. -/
@@ -186,8 +182,7 @@ theorem eLpNorm_smul_le [NormedSpace ℂ F] (h : IsMultiplier m s t C) {G : E �
       ≤ (∫⁻ ξ, ENNReal.ofReal C ^ 2 *
           (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2)) ^ (1 / 2 : ℝ) := by
         refine ENNReal.rpow_le_rpow (lintegral_mono fun ξ ↦ ?_) (by norm_num)
-        rw [eNorm_smul]
-        exact h.ofReal_mul_enorm_sq_le ξ _
+        simpa [eNorm_smul] using h.ofReal_mul_enorm_sq_le ξ _
     _ = _ := by
         rw [lintegral_const_mul' _ _ (by simp), ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
           ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
@@ -198,9 +193,6 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 `hsMeasure E t`. -/
 theorem memLp_smul [NormedSpace ℂ F] (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     MemLp (fun ξ ↦ m ξ • G ξ) 2 (hsMeasure E t) := by
-  have hm : AEStronglyMeasurable (fun ξ ↦ m ξ • G ξ) (hsMeasure E t) :=
-    (h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
-      (absolutelyContinuous_hsMeasure s))).mono_ac (hsMeasure_absolutelyContinuous t)
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   refine (h.eLpNorm_smul_le
     ((Lp.aestronglyMeasurable G).mono_ac (absolutelyContinuous_hsMeasure s))).trans_lt ?_
@@ -445,21 +437,10 @@ theorem toDistribution_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) :
 
 /-- `J^r` is an isometry `H^s → H^{s−r}`. -/
 theorem norm_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) : ‖bessel F r u‖ = ‖u‖ := by
-  have h : ‖bessel F r u‖ₑ ^ 2 = ‖u‖ₑ ^ 2 := by
-    rw [enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_bessel r u), enorm_sq_eq_lintegral]
-    refine lintegral_congr fun ξ ↦ ?_
-    rw [eNorm_smul, ← ofReal_norm, Complex.norm_real,
-      Real.norm_of_nonneg (bracket_rpow_nonneg ξ r), mul_pow, ← mul_assoc,
-      ← ENNReal.ofReal_pow (bracket_rpow_nonneg ξ r), ← ENNReal.ofReal_mul (by positivity),
-      ← rpow_bracket_two_mul, ← rpow_bracket_two_mul, ← Real.rpow_natCast,
-      ← Real.rpow_mul (bracket_pos ξ).le, ← Real.rpow_add (bracket_pos ξ)]
-    congr 3
-    push_cast
-    ring
-  have h' : ‖bessel F r u‖ₑ = ‖u‖ₑ :=
-    le_antisymm ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h.le)
-      ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h.ge)
-  rw [← toReal_eNorm, h', toReal_eNorm]
+  have h : besselLp (bessel F r u) = besselLp u := by
+    rw [besselLp_eq_iff, toDistribution_bessel, besselPotential_besselPotential_apply,
+      add_sub_cancel, besselPotential_toDistribution]
+  rw [norm_def, norm_def, h]
 
 variable (F) in
 /-- `J^r : H^s ≃ₗᵢ[ℂ] H^{s−r}` as a linear isometric equivalence; its inverse has symbol
@@ -506,18 +487,12 @@ theorem isMultiplier_lineDerivCLM (v : E) :
     IsMultiplier (fun ξ : E ↦ (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)) s (s - 1) (2 * π * ‖v‖) := by
   refine ⟨(by fun_prop : Continuous fun ξ : E ↦ (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ))
     |>.aestronglyMeasurable, by positivity, fun ξ ↦ ?_⟩
-  have hn : ‖(2 * π * Complex.I * ⟪ξ, v⟫ : ℂ)‖ = 2 * π * |⟪ξ, v⟫| := by
-    rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-      Real.norm_of_nonneg pi_pos.le, Real.norm_eq_abs, mul_one, Complex.norm_ofNat]
-  rw [hn]
-  conv_rhs => rw [show s = 1 + (s - 1) by ring, Real.rpow_add (bracket_pos ξ), Real.rpow_one]
-  have h1 : |⟪ξ, v⟫| ≤ ‖v‖ * bracket ξ :=
-    (abs_real_inner_le_norm ξ v).trans (by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left (norm_le_bracket ξ) (norm_nonneg v))
-  have h2 := bracket_rpow_nonneg ξ (s - 1)
-  calc 2 * π * |⟪ξ, v⟫| * bracket ξ ^ (s - 1)
-      ≤ 2 * π * (‖v‖ * bracket ξ) * bracket ξ ^ (s - 1) := by gcongr
-    _ = _ := by ring
+  have hb := bracket_pos ξ
+  have h1 : |⟪ξ, v⟫| ≤ bracket ξ * ‖v‖ :=
+    (abs_real_inner_le_norm ξ v).trans (by gcongr; exact norm_le_bracket ξ)
+  calc _ = 2 * π * |⟪ξ, v⟫| * bracket ξ ^ (s - 1) := by simp
+    _ ≤ 2 * π * (bracket ξ * ‖v‖) * bracket ξ ^ (s - 1) := by gcongr
+    _ = _ := by rw [Real.rpow_sub_one hb.ne']; field_simp
 
 variable (F) in
 /-- The **directional derivative** `∂_v : H^s →L[ℂ] H^{s−1}` (symbol `2πi⟪ξ, v⟫`), the restriction
@@ -617,49 +592,23 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
     Tendsto (fun R : ℝ ↦ proj F R u) atTop (𝓝 u) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   set G : Lp F 2 (hsMeasure E s) := fourierRep u
-  have hG : StronglyMeasurable (G : E → F) := Lp.stronglyMeasurable G
-  have key : ∀ R : ℝ, ‖proj F R u - u‖ =
-      (eLpNorm (fun ξ ↦ (Metric.closedBall 0 R).indicator G ξ - G ξ) 2
-        (hsMeasure E s)).toReal := fun R ↦ by
+  have hm (R : ℝ) : MeasurableSet (Metric.closedBall (0 : E) R)ᶜ :=
+    Metric.isClosed_closedBall.measurableSet.compl
+  have key (R : ℝ) : ‖proj F R u - u‖ =
+      (eLpNorm ((Metric.closedBall 0 R)ᶜ.indicator G) 2 (hsMeasure E s)).toReal := by
     rw [← norm_fourierRep, ← fourierRepₗᵢ_apply, map_sub, fourierRepₗᵢ_apply,
       fourierRepₗᵢ_apply, proj, fourierRep_mult_eq, Lp.norm_def]
     congr 1
-    refine eLpNorm_congr_ae ?_
+    refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _)
+      ((Lp.aestronglyMeasurable G).indicator (hm R)) ?_
     filter_upwards [Lp.coeFn_sub (multLp F _ (isMultiplier_proj R) G) G,
       coeFn_multLp _ (isMultiplier_proj R) G] with ξ h1 h2
     rw [h1, Pi.sub_apply, h2, projSymbol_smul]
+    by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]
   simp_rw [key]
-  rw [← ENNReal.toReal_zero]
-  refine (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp ?_
-  have hlim : Tendsto (fun R : ℝ ↦ ∫⁻ ξ,
-      ‖(Metric.closedBall 0 R).indicator G ξ - G ξ‖ₑ ^ (2 : ℝ) ∂hsMeasure E s) atTop (𝓝 0) := by
-    have h := tendsto_lintegral_filter_of_dominated_convergence (μ := hsMeasure E s)
-      (l := atTop) (f := fun _ ↦ 0) (fun ξ ↦ ‖G ξ‖ₑ ^ (2 : ℝ))
-      (F := fun (R : ℝ) ξ ↦ ‖(Metric.closedBall 0 R).indicator G ξ - G ξ‖ₑ ^ (2 : ℝ))
-      ?_ ?_ ?_ ?_
-    · simpa using h
-    · exact Eventually.of_forall fun R ↦ (((hG.indicator
-        Metric.isClosed_closedBall.measurableSet).sub hG).eNorm).pow_const _
-    · refine Eventually.of_forall fun R ↦ ae_of_all _ fun ξ ↦ ?_
-      gcongr
-      by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]
-    · have h2 := Lp.eLpNorm_lt_top G
-      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-        hG.aestronglyMeasurable] at h2
-      simp only [ENNReal.toReal_ofNat] at h2
-      exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).1 h2 |>.ne
-    · refine ae_of_all _ fun ξ ↦ tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop ‖ξ‖] with R hR
-      have hξ : ξ ∈ Metric.closedBall (0 : E) R := by simpa using hR
-      simp [hξ]
-  have h := (ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0 |>.comp hlim
-  rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h
-  refine h.congr fun R ↦ ?_
-  have hm : AEStronglyMeasurable (fun ξ ↦ (Metric.closedBall 0 R).indicator G ξ - G ξ)
-      (hsMeasure E s) :=
-      ((hG.indicator Metric.isClosed_closedBall.measurableSet).sub hG).aestronglyMeasurable
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
-  simp only [ENNReal.toReal_ofNat, Function.comp_apply, one_div]
+  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
+    (tendsto_eLpNorm_indicator_zero (Lp.memLp G) ENNReal.ofNat_ne_top hm
+      (ae_of_all _ fun ξ ↦ (eventually_ge_atTop ‖ξ‖).mono fun R hR ↦ by simpa using hR))
 
 /-- `P_R` commutes with every multiplier. -/
 theorem proj_mult_comm {m : E → ℂ} (hm : IsMultiplier m s t C) (R : ℝ)
@@ -682,9 +631,7 @@ theorem isMultiplier_projSmooth (R : ℝ) (h : s ≤ t) :
       rw [← rpow_bracket_two_mul, ← Real.rpow_add (bracket_pos ξ)]
       ring_nf
     simp only [projSymbol, Set.indicator_of_mem hξ, Pi.one_apply, norm_one, one_mul, e1]
-    refine mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) ?_ (by linarith)) hs
-    have := norm_nonneg ξ
-    nlinarith
+    gcongr
   · simp only [projSymbol, Set.indicator_of_notMem hξ, norm_zero, zero_mul]
     positivity
 

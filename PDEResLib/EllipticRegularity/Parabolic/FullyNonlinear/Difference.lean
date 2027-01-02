@@ -22,6 +22,11 @@ backward cylinder, so that final times are allowed.
   `IsParabolicViscositySub.isParabolicPucciSuper_sub`: the inequalities for the difference.
 * `IsParabolicViscositySolution.isParabolicPucci_increment`: the inequalities for the increments of
   a solution.
+
+## References
+
+* M. G. Crandall, H. Ishii, P.-L. Lions, *User's guide to viscosity solutions of second order
+  partial differential equations*, Bull. Amer. Math. Soc. 27 (1992), Section 8.
 -/
 
 open Matrix Metric Filter Topology PDEResLib Set
@@ -98,45 +103,24 @@ theorem IsParabolicViscositySub.le_of_isPastJet {G : Matrix (Fin d) (Fin d) ℝ 
     {Q : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ} (h : IsPastJet u z a p Q) : a ≤ G (symmMatrix Q) z := by
   obtain ⟨J, hJ⟩ : ∃ J : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ :=
     ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  have key : ∀ ε : ℝ, 0 < ε → a - ε ≤ G (symmMatrix Q) z + Lam * d * (2 * ε) := by
-    intro ε hε
-    have h1 := hu.2 z hz (parabPoly z (u z) p (Q + (2 * ε) • J) (a - ε))
-      contDiff_parabPoly.contDiffAt (by simp [parabPoly, quadPoly]) (by
+  refine le_of_forall_pos_le_add_const_mul (C := 1 + 2 * (Lam * d)) fun ε hε ↦ ?_
+  have h1 := hu.2 z hz (parabPoly z (u z) p (Q + (2 * ε) • J) (a - ε))
+    contDiff_parabPoly.contDiffAt (by simp [parabPoly, quadPoly]) (by
       filter_upwards [h ε hε] with y hy hyz
       have h2 := hy hyz
       simp only [parabPoly, quadPoly, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply,
         smul_eq_mul, hJ, real_inner_self_eq_norm_sq]
       linarith)
-    rw [timeDeriv_parabPoly, spaceHessian_parabPoly, symmMatrix_add_smul hJ] at h1
-    exact h1.trans (hG.add_smul_one_le hlL (isSymm_symmMatrix Q) (by positivity : 0 ≤ 2 * ε))
-  have h1 : Tendsto (fun ε : ℝ ↦ a - ε) (𝓝[>] 0) (𝓝 a) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  have h2 : Tendsto (fun ε : ℝ ↦ G (symmMatrix Q) z + Lam * d * (2 * ε)) (𝓝[>] 0)
-      (𝓝 (G (symmMatrix Q) z)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  exact le_of_tendsto_of_tendsto h1 h2
-    (by filter_upwards [self_mem_nhdsWithin] with ε hε using key ε hε)
-
-/-- Subtraction of a number from a uniformly elliptic operator. -/
-theorem _root_.EllipticRegularity.IsUniformlyElliptic.sub_const
-    (hF : IsUniformlyElliptic lam Lam F) (a : ℝ) : IsUniformlyElliptic lam Lam fun M ↦ F M - a :=
-  fun M N hM hN ↦ by
-    have h1 := hF M N hM hN
-    dsimp only
-    linarith
+  rw [timeDeriv_parabPoly, spaceHessian_parabPoly, symmMatrix_add_smul hJ] at h1
+  linarith [hG.add_smul_one_le hlL (isSymm_symmMatrix Q) (by positivity : 0 ≤ 2 * ε)]
 
 /-- `F(D²u) − ∂ₜu ≤ f` in the viscosity sense means that `−u` satisfies `F̃(D²(−u)) − ∂ₜ(−u) ≥ −f`
 with `F̃ M = −F (−M)`. -/
 theorem IsParabolicViscositySuper.neg
     (hu : IsParabolicViscositySuper (fun M y ↦ F M - f y) U u) :
     IsParabolicViscositySub (fun M y ↦ -F (-M) - -f y) U fun y ↦ -u y := by
-  refine ⟨hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
-  have h1 := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by rw [← he, neg_neg])
-    (hle.mono fun y hy h ↦ by linarith [hy h])
-  have ht : timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := deriv.fun_neg
-  dsimp only at h1 ⊢
-  rw [spaceHessian_neg, ht] at h1
-  linarith
+  simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using
+    isParabolicViscositySuper_iff_neg.1 hu
 
 /-- The Hessian in space is the matrix of the second derivatives in space. -/
 theorem spaceHessian_eq_symmMatrix {φ : ℝ × (𝔼 d) → ℝ} (hφ : ContDiffAt ℝ 2 φ z) :
@@ -149,52 +133,21 @@ theorem IsParabolicViscositySub.isParabolicPucciSub_sub (hF : IsUniformlyEllipti
     (hg : ContinuousOn g U) (hu : IsParabolicViscositySub (fun M y ↦ F M - f y) U u)
     (hv : IsParabolicViscositySuper (fun M y ↦ F M - g y) U v) :
     IsParabolicPucciSub lam Lam (fun y ↦ f y - g y) U fun y ↦ u y - v y := by
-  obtain ⟨J, hJ⟩ : ∃ J : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ :=
-    ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  refine ⟨hu.1.sub hv.1, fun z hz φ hφ he hle ↦ ?_⟩
-  set B := spaceFDeriv (spaceFDeriv φ) z with hB
-  have hv' := hv.neg
-  dsimp only
-  rw [spaceHessian_eq_symmMatrix hφ, ← hB]
-  have key : ∀ η : ℝ, 0 < η → timeDeriv φ z + (f z - g z) - 3 * η ≤
-      pucciPlus lam Lam (symmMatrix B) + Lam * d * η := by
-    intro η hη
-    obtain ⟨r, hr, hrU, hrf⟩ := hU.exists_cylinder hz
-      (((hf z hz).eventually (ball_mem_nhds _ hη)).and ((hg z hz).eventually (ball_mem_nhds _ hη)))
-    obtain ⟨y₁, hy₁, y₂, hy₂, a₁, a₂, p₁, p₂, Q₁, Q₂, h₁, h₂, ha, hQ⟩ :=
-      exists_isPastJet_of_past (v := fun y ↦ -v y) hr (hu.1.mono hrU) (hv'.1.mono hrU) hφ
-        (by rw [← he]; ring) (hle.mono fun y hy h ↦ by linarith [hy h]) hη
-    have a1 := hu.le_of_isPastJet (hF.sub_const _) hlL (hrU hy₁) h₁
-    have a2 := hv'.le_of_isPastJet (hF.neg_comp_neg.sub_const _) hlL (hrU hy₂) h₂
-    have a3 := hF.sub_le_pucciPlus (isSymm_symmMatrix Q₁) (isSymm_symmMatrix Q₂).neg
-    rw [sub_neg_eq_add] at a3
-    have hN : (symmMatrix (B + η • J - (Q₁ + Q₂))).PosSemidef := by
-      refine posSemidef_symmMatrix fun a ↦ ?_
-      have := hQ a
-      simp only [_root_.sub_apply, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
-        hJ, real_inner_self_eq_norm_sq]
-      linarith
-    have a4 := pucciPlus_mono (M := symmMatrix Q₁ + symmMatrix Q₂) hl hlL hN
-    have hsum : Q₁ + Q₂ + (B + η • J - (Q₁ + Q₂)) = B + η • J := by
-      ext a b
-      simp only [_root_.sub_apply, _root_.add_apply]
-      ring
-    rw [← symmMatrix_add, ← symmMatrix_add, hsum, symmMatrix_add_smul hJ, symmMatrix_add] at a4
-    have a5 := (isUniformlyElliptic_pucciPlus hl hlL).add_smul_one_le hlL (isSymm_symmMatrix B)
-      hη.le
-    have b1 := (hrf y₁ hy₁).1
-    have b2 := (hrf y₂ hy₂).2
-    rw [Real.dist_eq] at b1 b2
-    linarith [neg_abs_le (f y₁ - f z), le_abs_self (g y₂ - g z)]
-  have h1 : Tendsto (fun η : ℝ ↦ timeDeriv φ z + (f z - g z) - 3 * η) (𝓝[>] 0)
-      (𝓝 (timeDeriv φ z + (f z - g z))) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  have h2 : Tendsto (fun η : ℝ ↦ pucciPlus lam Lam (symmMatrix B) + Lam * d * η) (𝓝[>] 0)
-      (𝓝 (pucciPlus lam Lam (symmMatrix B))) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  have h3 := le_of_tendsto_of_tendsto h1 h2
-    (by filter_upwards [self_mem_nhdsWithin] with η hη using key η hη)
-  linarith
+  refine ⟨hu.1.sub hv.1, fun z hz φ hφ he hle ↦
+    le_of_forall_pos_le_add_const_mul (C := 3 + Lam * d) fun η hη ↦ ?_⟩
+  obtain ⟨r, hr, hrU, hrf⟩ := hU.exists_cylinder hz
+    (((hf z hz).eventually_const_lt (sub_lt_self (f z) hη)).and
+      ((hg z hz).eventually_lt_const (lt_add_of_pos_right (g z) hη)))
+  obtain ⟨y₁, hy₁, y₂, hy₂, a₁, a₂, p₁, p₂, Q₁, Q₂, h₁, h₂, ha, hQ⟩ :=
+    exists_isPastJet_of_past (v := fun y ↦ -v y) hr (hu.1.mono hrU) (hv.neg.1.mono hrU) hφ
+      (by rw [← he]; ring) (hle.mono fun y hy h ↦ by linarith [hy h]) hη
+  have h3 := hu.le_of_isPastJet (hF.sub_const _) hlL (hrU hy₁) h₁
+  have h4 := hv.neg.le_of_isPastJet (hF.neg_comp_neg.sub_const _) hlL (hrU hy₂) h₂
+  have h5 := hF.sub_le_pucciPlus (isSymm_symmMatrix Q₁) (isSymm_symmMatrix Q₂).neg
+  rw [sub_neg_eq_add, ← symmMatrix_add] at h5
+  have h6 := (isUniformlyElliptic_pucciPlus hl hlL).symmMatrix_le hl hlL hη.le (Q := Q₁ + Q₂) hQ
+  rw [spaceHessian_eq_symmMatrix hφ]
+  linarith [(hrf y₁ hy₁).1, (hrf y₂ hy₂).2]
 
 /-- **The difference of a viscosity supersolution and a subsolution.** -/
 theorem IsParabolicViscositySub.isParabolicPucciSuper_sub (hF : IsUniformlyElliptic lam Lam F)
@@ -220,50 +173,23 @@ theorem IsParabolicViscositySolution.mono (hu : IsParabolicViscositySolution F f
     (h : V ⊆ U) : IsParabolicViscositySolution F f V u :=
   ⟨hu.sub.mono h, hu.super.mono h⟩
 
-/-- Translates of viscosity subsolutions. -/
-theorem IsParabolicViscositySub.comp_add_right
-    (hu : IsParabolicViscositySub (fun M y ↦ F M - f y) U u) (h : ℝ × 𝔼 d) :
-    IsParabolicViscositySub (fun M y ↦ F M - f (y + h)) ((· + h) ⁻¹' U) fun y ↦ u (y + h) := by
-  refine ⟨hu.1.comp (by fun_prop) fun _ hx ↦ hx, fun z hz φ hφ he hle ↦ ?_⟩
-  have hz' : z + h + -h = z := by abel
-  have h1 := hu.2 (z + h) hz (fun y ↦ φ (y + -h))
-    (ContDiffAt.comp (z + h) (by rwa [hz']) (by fun_prop)) (by rw [hz']; exact he) (by
-      have hlim : Tendsto (fun y ↦ y + -h) (𝓝 (z + h)) (𝓝 z) :=
-        Continuous.tendsto' (by fun_prop) _ _ hz'
-      filter_upwards [hlim.eventually hle] with y hy hyz
-      have h2 := hy (by simpa using hyz)
-      simpa only [neg_add_cancel_right] using h2)
-  have h2 : timeDeriv (fun y ↦ φ (y + -h)) (z + h) = timeDeriv φ z := by
-    have h3 := deriv_comp_add_const (fun s ↦ φ (s, z.2)) (-h.1) (z.1 + h.1)
-    rw [add_neg_cancel_right] at h3
-    rw [timeDeriv, timeDeriv, ← h3]
-    congr 1
-    ext s
-    congr 1
-    ext1 <;> simp
-  have h3 : spaceHessian (fun y ↦ φ (y + -h)) (z + h) = spaceHessian φ z := by
-    have h4 := hessian_comp_smul_add (fun x ↦ φ (z.1, x)) 1 (-h.2) (z.2 + h.2)
-    rw [one_pow, one_smul, one_smul, add_neg_cancel_right] at h4
-    rw [spaceHessian, spaceHessian, ← h4]
-    congr 1
-    ext x
-    congr 1
-    ext1 <;> simp
-  dsimp only at h1 ⊢
-  rwa [h2, h3] at h1
-
 /-- Translates of viscosity supersolutions. -/
 theorem IsParabolicViscositySuper.comp_add_right
     (hu : IsParabolicViscositySuper (fun M y ↦ F M - f y) U u) (h : ℝ × 𝔼 d) :
     IsParabolicViscositySuper (fun M y ↦ F M - f (y + h)) ((· + h) ⁻¹' U) fun y ↦ u (y + h) := by
-  have h1 := hu.neg.comp_add_right (F := fun M ↦ -F (-M)) (f := fun y ↦ -f y) h
-  refine ⟨by simpa using h1.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
-  have h2 := h1.2 z hz (fun y ↦ -φ y) hφ.neg (by rw [← he])
-    (hle.mono fun y hy hyz ↦ neg_le_neg (hy hyz))
-  have ht : timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := deriv.fun_neg
-  dsimp only at h2 ⊢
-  rw [spaceHessian_neg, neg_neg, ht] at h2
-  linarith
+  have h1 := IsParabolicViscositySuper.comp_affine hu h one_pos one_pos
+  simpa only [parabolicMap_one, one_pow, mul_one, one_mul, inv_one, one_smul] using h1
+
+/-- Translates of viscosity subsolutions. -/
+theorem IsParabolicViscositySub.comp_add_right
+    (hu : IsParabolicViscositySub (fun M y ↦ F M - f y) U u) (h : ℝ × 𝔼 d) :
+    IsParabolicViscositySub (fun M y ↦ F M - f (y + h)) ((· + h) ⁻¹' U) fun y ↦ u (y + h) := by
+  have h1 : IsParabolicViscositySuper (fun M y ↦ -F (-M) - -f y) U fun y ↦ -u y := by
+    simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using
+      isParabolicViscositySub_iff_neg.1 hu
+  refine isParabolicViscositySub_iff_neg.2 ?_
+  simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using
+    h1.comp_add_right (F := fun M ↦ -F (-M)) (f := fun y ↦ -f y) h
 
 /-- **The increments of a viscosity solution** satisfy the Pucci inequalities. -/
 theorem IsParabolicViscositySolution.isParabolicPucci_increment

@@ -79,13 +79,10 @@ theorem weightInv_ne_zero (s : ℝ) (ξ : E) : weightInv s ξ ≠ 0 := by
 theorem ofReal_mul_enorm_weightInv_sq (s : ℝ) (ξ : E) :
     ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖weightInv s ξ‖ₑ ^ 2 = 1 := by
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
-  have h : (1 + ‖ξ‖ ^ 2) ^ s * ((1 + ‖ξ‖ ^ 2) ^ (-s / 2)) ^ 2 = (1 : ℝ) := by
-    rw [← Real.rpow_mul_natCast hpos.le, ← Real.rpow_add hpos]
-    ring_nf
-    exact Real.rpow_zero _
-  rw [weightInv, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (Real.rpow_pos_of_pos hpos _), ← ENNReal.ofReal_pow (by positivity),
-    ← ENNReal.ofReal_mul (by positivity), h, ENNReal.ofReal_one]
+  rw [weightInv, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity),
+    ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    ← Real.rpow_mul_natCast hpos.le, ← Real.rpow_add hpos]
+  simp
 
 /-- `fun ξ : E ↦ (1 + ‖ξ‖ ^ 2) ^ s` is continuous. -/
 theorem continuous_one_add_norm_sq_rpow (s : ℝ) : Continuous fun ξ : E ↦ (1 + ‖ξ‖ ^ 2) ^ s :=
@@ -98,13 +95,8 @@ theorem one_add_norm_sq_rpow_le_one_add_norm_rpow (s : ℝ) (ξ : E) :
   rcases le_or_gt s 0 with hs | hs
   · rw [max_eq_right hs, mul_zero, Real.rpow_zero]
     exact Real.rpow_le_one_of_one_le_of_nonpos (by nlinarith [sq_nonneg ‖ξ‖]) hs
-  · rw [max_eq_left hs.le]
-    have h1 : 1 + ‖ξ‖ ^ 2 ≤ (1 + ‖ξ‖) ^ (2 : ℕ) := by nlinarith [norm_nonneg ξ]
-    calc (1 + ‖ξ‖ ^ 2) ^ s ≤ ((1 + ‖ξ‖) ^ (2 : ℕ)) ^ s :=
-          Real.rpow_le_rpow (by positivity) h1 hs.le
-      _ = (1 + ‖ξ‖) ^ (2 * s) := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-          norm_num
+  · rw [max_eq_left hs.le, Real.rpow_mul (by positivity), Real.rpow_two]
+    exact Real.rpow_le_rpow (by positivity) (by nlinarith [norm_nonneg ξ]) hs.le
 
 end WeightFun
 
@@ -139,7 +131,6 @@ theorem ae_hsMeasure_iff (s : ℝ) {P : E → Prop} :
 theorem volume_le_hsMeasure {s : ℝ} (hs : 0 ≤ s) : (volume : Measure E) ≤ hsMeasure E s := by
   conv_lhs => rw [← withDensity_one (μ := (volume : Measure E))]
   refine withDensity_mono (ae_of_all _ fun ξ ↦ ?_)
-  rw [Pi.one_apply, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (Real.one_le_rpow (by nlinarith [sq_nonneg ‖ξ‖]) hs)
 
 /-- Integrals for `hsMeasure`: `∫ g d(hsMeasure s) = ∫ (1 + ‖ξ‖²)^s g(ξ) dξ` (no measurability
@@ -214,7 +205,6 @@ theorem lintegral_weightInv_smul [NormedSpace ℂ F]
   rw [hsMeasure, lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop)
     (g := fun ξ ↦ ‖weightInv s ξ • f ξ‖ₑ ^ 2)
     (((continuous_weightInv s).aestronglyMeasurable.smul hf).eNorm.pow_const 2)]
-  refine lintegral_congr fun ξ ↦ ?_
   simp only [Pi.mul_apply, eNorm_smul, mul_pow, ← mul_assoc, ofReal_mul_enorm_weightInv_sq, one_mul]
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] in
@@ -258,23 +248,13 @@ def weightMulₗᵢ (s : ℝ) :
   toFun g := (memLp_weightInv_smul s (Lp.memLp g)).toLp _
   invFun h := (memLp_weightInv_inv_smul s (Lp.memLp h)).toLp _
   map_add' g g' := by
-    refine Lp.ext ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp (g + g'))),
-      MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g)),
-      MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g')),
-      Lp.coeFn_add ((memLp_weightInv_smul s (Lp.memLp g)).toLp _)
-        ((memLp_weightInv_smul s (Lp.memLp g')).toLp _),
-      (hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_add g g')]
-      with ξ h1 h2 h3 h4 h5
-    rw [h1, h4, Pi.add_apply, h2, h3, h5, Pi.add_apply, smul_add]
+    rw [← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
+    filter_upwards [(hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_add g g')] with x h
+    simp only [h, Pi.add_apply, smul_add]
   map_smul' c g := by
-    refine Lp.ext ?_
-    filter_upwards [MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp (c • g))),
-      MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g)),
-      Lp.coeFn_smul c ((memLp_weightInv_smul s (Lp.memLp g)).toLp _),
-      (hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_smul c g)]
-      with ξ h1 h2 h3 h4
-    rw [h1, RingHom.id_apply, h3, Pi.smul_apply, h2, h4, Pi.smul_apply, smul_comm]
+    rw [RingHom.id_apply, ← MemLp.toLp_const_smul, MemLp.toLp_eq_toLp_iff]
+    filter_upwards [(hsMeasure_absolutelyContinuous s).ae_le (Lp.coeFn_smul c g)] with x h
+    rw [h, Pi.smul_apply, Pi.smul_apply, smul_comm]
   left_inv g := by
     refine Lp.ext ?_
     filter_upwards [MemLp.coeFn_toLp (memLp_weightInv_inv_smul s
@@ -401,15 +381,12 @@ theorem fourier_apply_eq_integral (u : BesselPotentialSpace E F s 2) (φ : 𝓢(
 /-- `φ • 𝓕u` is integrable for `u ∈ H^{s'}` and Schwartz `φ`. -/
 theorem integrable_smul_fourierRep {s' : ℝ} (u : BesselPotentialSpace E F s' 2) (φ : 𝓢(E, ℂ)) :
     Integrable (fun ξ ↦ φ ξ • fourierRep u ξ) := by
-  have hc : (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s' / 2) : ℝ) : ℂ)).HasTemperateGrowth := by
-    fun_prop
-  set ψ : 𝓢(E, ℂ) := SchwartzMap.smulLeftCLM ℂ
-    (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s' / 2) : ℝ) : ℂ)) φ
-  have h1 : Integrable (fun ξ ↦ ψ ξ • weightedFourier u ξ) :=
-    memLp_one_iff_integrable.1 ((ψ.memLp 2 two_ne_zero volume).smul (Lp.memLp (weightedFourier u)))
+  have h1 := memLp_one_iff_integrable.1 (((SchwartzMap.smulLeftCLM ℂ
+    (weightInv s' : E → ℂ) φ).memLp 2 two_ne_zero volume).smul (Lp.memLp (weightedFourier u)))
   refine h1.congr ?_
   filter_upwards [coeFn_fourierRep u] with ξ hξ
-  rw [hξ, smul_smul, SchwartzMap.smulLeftCLM_apply_apply hc, smul_eq_mul, weightInv, mul_comm]
+  rw [Pi.smul_apply', hξ, smul_smul, SchwartzMap.smulLeftCLM_apply_apply
+    (by unfold weightInv; fun_prop), smul_eq_mul, mul_comm]
 
 variable (E F s) in
 /-- **Fourier description of `H^s`, weighted form**: `u ↦ 𝓕u` is a linear isometric equivalence
@@ -547,22 +524,19 @@ theorem toDistribution_fourierRepₗᵢ_symm {t : ℝ} {u : 𝓢'(E, F)} {g : Lp
   have hF : 𝓕 v.toDistribution = 𝓕 u := by
     ext φ
     rw [BesselPotentialSpace.fourier_apply_eq_integral, hv, H]
-  calc v.toDistribution = 𝓕⁻ (𝓕 v.toDistribution) := (fourierInv_fourier_eq _).symm
-    _ = 𝓕⁻ (𝓕 u) := by rw [hF]
-    _ = u := fourierInv_fourier_eq _
+  exact (fourierInv_fourier_eq (F := 𝓢'(E, F)) _).symm.trans
+    ((congrArg 𝓕⁻ hF).trans (fourierInv_fourier_eq _))
 
 /-- **Membership in `H^t` from the Fourier side.** If the Fourier transform of a tempered
 distribution `u` is a function `h ∈ L²((1 + ‖ξ‖²)^t dξ)`, then `u ∈ H^t`. -/
 theorem memSobolev_of_fourier_apply_eq_integral {t : ℝ} {u : 𝓢'(E, F)} {h : E → F}
     (hh : MemLp h 2 (hsMeasure E t)) (H : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • h ξ) :
     MemSobolev t 2 u := by
-  have H' : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • (hh.toLp h : E → F) ξ := fun φ ↦ by
-    rw [H]
-    refine integral_congr_ae ?_
-    filter_upwards [(absolutelyContinuous_hsMeasure t).ae_le hh.coeFn_toLp] with ξ hξ
+  rw [← toDistribution_fourierRepₗᵢ_symm (g := hh.toLp h) fun φ ↦
+    (H φ).trans (integral_congr_ae ?_)]
+  · exact BesselPotentialSpace.memSobolev _
+  · filter_upwards [(absolutelyContinuous_hsMeasure t).ae_le hh.coeFn_toLp] with ξ hξ
     rw [hξ]
-  rw [← toDistribution_fourierRepₗᵢ_symm H']
-  exact BesselPotentialSpace.memSobolev _
 
 /-- **Fourier characterization of `H^t`**: a tempered distribution `u` lies in `H^t` iff its
 Fourier transform is a locally integrable function `g` (`𝓕u(φ) = ∫ φ(ξ) • g(ξ) dξ`) with

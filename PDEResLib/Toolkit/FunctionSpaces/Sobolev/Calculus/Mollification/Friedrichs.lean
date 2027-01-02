@@ -131,8 +131,6 @@ theorem _root_.ContDiffBump.apply_eq_apply_smul_of_div_eq (f g : ContDiffBump (0
     (h : f.rOut / f.rIn = g.rOut / g.rIn) (x : E) : f x = g ((g.rOut / f.rOut) • x) := by
   rw [ContDiffBump.apply, ContDiffBump.apply, h, sub_zero, sub_zero, smul_smul]
   congr 2
-  have h1 := f.rIn_pos.ne'
-  have h2 := g.rIn_pos.ne'
   have h3 := f.rOut_pos.ne'
   field_simp at h ⊢
   linarith
@@ -150,8 +148,6 @@ theorem _root_.ContDiffBump.normed_eq_of_div_eq (f g : ContDiffBump (0 : E))
     rw [Measure.integral_comp_smul_of_nonneg μ (fun y ↦ g y) _ (hR := hs.le), smul_eq_mul]
   rw [ContDiffBump.normed_def, ContDiffBump.normed_def, hint,
     ContDiffBump.apply_eq_apply_smul_of_div_eq f g h]
-  have := g.integral_pos (μ := μ)
-  have : 0 < (g.rOut / f.rOut) ^ Module.finrank ℝ E := pow_pos hs _
   field_simp
 
 /-- **Scaling of derivatives of normed bump functions** with the same ratio `rOut / rIn`:
@@ -162,17 +158,10 @@ theorem _root_.ContDiffBump.norm_fderiv_normed_eq_of_div_eq (f g : ContDiffBump 
       ‖fderiv ℝ (g.normed μ) ((g.rOut / f.rOut) • x)‖ := by
   set s := g.rOut / f.rOut
   have hs : 0 < s := div_pos g.rOut_pos f.rOut_pos
-  have hfun : f.normed μ = fun y ↦ s ^ Module.finrank ℝ E * g.normed μ (s • y) :=
-    funext (ContDiffBump.normed_eq_of_div_eq f g h)
-  have hd : HasFDerivAt (fun y ↦ s ^ Module.finrank ℝ E * g.normed μ (s • y))
-      ((s ^ Module.finrank ℝ E) • ((fderiv ℝ (g.normed μ) (s • x)).comp
-        (s • ContinuousLinearMap.id ℝ E))) x :=
-    (((g.contDiff_normed (n := 1)).differentiable one_ne_zero _).hasFDerivAt.comp x
-      ((hasFDerivAt_id x).const_smul s)).const_mul _
-  rw [hfun, hd.fderiv, norm_smul, ContinuousLinearMap.comp_smul, norm_smul,
-    ContinuousLinearMap.comp_id, Real.norm_of_nonneg (pow_pos hs _).le,
-    Real.norm_of_nonneg hs.le, pow_succ]
-  ring
+  rw [show f.normed μ = s ^ Module.finrank ℝ E • fun y ↦ g.normed μ (s • y) from
+      funext (ContDiffBump.normed_eq_of_div_eq f g h), fderiv_const_smul_field, Pi.smul_apply,
+    fderiv_comp_smul, norm_smul, norm_smul, Real.norm_of_nonneg (pow_pos hs _).le,
+    Real.norm_of_nonneg hs.le, pow_succ, mul_assoc]
 
 /-- **Explicit bound for a normed bump function**: `f.normed μ x ≤ K ^ d / μ(B₁) · rOut^{-d}` if
 `rOut ≤ K rIn`, `d = finrank ℝ E`, `B₁ = closedBall 0 1`. -/
@@ -263,8 +252,7 @@ theorem enorm_le_boxKernel {G : Type*} [NormedAddCommGroup G] {g : E → G}
     (hg : ∀ z, ε < ‖z‖ → g z = 0) (hb : ∀ z, ‖g z‖ ≤ K / ε ^ Module.finrank ℝ E) (z : E) :
     ‖g z‖ₑ ≤ boxKernel E K ε z := by
   rcases le_or_gt ‖z‖ ε with hz | hz
-  · rw [boxKernel_of_norm_le hz, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hb z)
+  · simpa [boxKernel_of_norm_le hz] using ENNReal.ofReal_le_ofReal (hb z)
   · simp [hg z hz]
 
 /-- **Young's inequality for the box kernel**: if `‖F x‖ ≤ ∫ boxKernel E K ε (x - y) ‖g y‖ dμ(y)`
@@ -293,8 +281,7 @@ theorem _root_.ContDiffBump.enorm_normed_le_boxKernel (f : ContDiffBump (0 : E))
   · exact notMem_support.mp fun h ↦ by
       rw [f.support_normed_eq, mem_ball, dist_zero_right] at h
       linarith
-  · rw [Real.norm_of_nonneg (f.nonneg_normed z)]
-    exact f.normed_le_div_rOut_pow hK z
+  · simpa [Real.norm_of_nonneg (f.nonneg_normed z)] using f.normed_le_div_rOut_pow hK z
 
 variable (μ) in
 /-- **The derivative of a normed bump function is dominated by a box kernel**: for every `R`
@@ -309,7 +296,6 @@ theorem exists_enorm_smul_fderiv_normed_le_boxKernel (R : ℝ) :
   · rw [f.fderiv_normed_eq_zero hz, smul_zero]
   · rw [norm_smul, Real.norm_of_nonneg f.rOut_pos.le]
     have h1 := hM f hf z
-    have h2 : 0 < f.rOut ^ Module.finrank ℝ E := pow_pos f.rOut_pos _
     calc f.rOut * ‖fderiv ℝ (f.normed μ) z‖
         ≤ f.rOut * (M / f.rOut ^ (Module.finrank ℝ E + 1)) :=
           mul_le_mul_of_nonneg_left h1 f.rOut_pos.le

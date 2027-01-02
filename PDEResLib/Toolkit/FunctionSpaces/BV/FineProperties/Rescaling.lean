@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Slicing
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ReducedBoundary
+import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
 
 /-!
 # Rescaling a set of finite perimeter around a point of its reduced boundary
@@ -73,9 +74,7 @@ theorem exists_testField_rescale {V : Opens E} (Φ : 𝓓(V, HSHom E F)) (x : E)
       (((hasFDerivAt_id y).sub_const x).const_smul r⁻¹)
   rw [fieldDiv_eq_sum (stdOrthonormalBasis ℝ E), fieldDiv_eq_sum (stdOrthonormalBasis ℝ E),
     hd.fderiv, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [ContinuousLinearMap.comp_apply, show (r⁻¹ • ContinuousLinearMap.id ℝ E)
-    (stdOrthonormalBasis ℝ E i) = r⁻¹ • stdOrthonormalBasis ℝ E i from rfl, map_smul, map_smul]
+  simp
 
 /-- **Rescaling the gradient**: the distributional gradient of `z ↦ u(x + r z)`. -/
 theorem MemBV.setIntegral_inner_fieldDiv_rescale {u : E → F} (hu : MemBV μ Ω u) {V : Opens E}
@@ -106,6 +105,13 @@ theorem MemBV.setIntegral_inner_fieldDiv_rescale {u : E → F} (hu : MemBV μ Ω
 end Field
 
 /-! ### The normal is almost constant near a point of the reduced boundary -/
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
+/-- The map `z ↦ x + r z` takes `B_2` to `B_{2r}(x)`. -/
+private theorem add_smul_mem_ball [NormedSpace ℝ E] {r : ℝ} (hr : 0 < r) {z : E}
+    (hz : z ∈ ball 0 2) : x + r • z ∈ ball x (2 * r) := by
+  rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le, mul_comm]
+  exact mul_lt_mul_of_pos_right (mem_ball_zero_iff.1 hz) hr
 
 /-- A unit vector field whose average is almost the unit vector `e` is close to `e` in mean. -/
 theorem setIntegral_norm_sub_le_of_le_setIntegral_inner {X H : Type*} [MeasurableSpace X]
@@ -207,12 +213,9 @@ theorem perimeter_preimage_add_smul_le (hu : MemBV μ Ω (A.indicator fun _ ↦ 
   have hfin : IsFiniteMeasure (perimeterMeasure μ Ω A) := hu.isFiniteMeasure_variationMeasure
   have hfin' := hu.isFiniteMeasure_variationMeasure
   refine variation_le_iff.2 fun Φ hΦ ↦ ENNReal.ofReal_le_ofReal ?_
-  have hV : ∀ z ∈ (⟨ball 0 2, isOpen_ball⟩ : Opens E), x + r • z ∈ Ω := fun z hz ↦ hrΩ (by
-    have hz' : ‖z‖ < 2 := mem_ball_zero_iff.1 hz
-    rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    nlinarith)
   simp only [indicator_preimage_add_smul]
-  rw [hu.setIntegral_inner_fieldDiv_rescale Φ hr hV, ← mul_neg]
+  rw [hu.setIntegral_inner_fieldDiv_rescale Φ hr fun z hz ↦ hrΩ (add_smul_mem_ball hr hz),
+    ← mul_neg]
   gcongr
   refine (neg_le_abs _).trans ((abs_integral_le_of_eq_zero (M := 1)
     (S := closedBall x (2 * r)) (fun y hy ↦ ?_) ?_).trans_eq (one_mul _))
@@ -254,11 +257,8 @@ theorem setIntegral_fderiv_mul_preimage_le (hu : MemBV μ Ω (A.indicator fun _ 
           ∂perimeterMeasure μ Ω A) := by
   have hfin : IsFiniteMeasure (perimeterMeasure μ Ω A) := hu.isFiniteMeasure_variationMeasure
   have hfin' := hu.isFiniteMeasure_variationMeasure
-  have hV : ∀ z ∈ (⟨ball 0 2, isOpen_ball⟩ : Opens E), x + r • z ∈ Ω := fun z hz ↦ hrΩ (by
-    have hz' : ‖z‖ < 2 := mem_ball_zero_iff.1 hz
-    rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    nlinarith)
-  have h := hu.setIntegral_inner_fieldDiv_rescale (tensorTest w φ) hr hV
+  have h := hu.setIntegral_inner_fieldDiv_rescale (tensorTest w φ) hr
+    fun z hz ↦ hrΩ (add_smul_mem_ball hr hz)
   have e (z : E) : fderiv ℝ φ z w * ((fun z ↦ x + r • z) ⁻¹' A).indicator (fun _ ↦ (1 : ℝ)) z =
       ⟪A.indicator (fun _ ↦ (1 : ℝ)) (x + r • z), fieldDiv (tensorTest w φ) z⟫ := by
     rw [fieldDiv_tensorTest, indicator_preimage_add_smul]
@@ -280,14 +280,10 @@ theorem setIntegral_fderiv_mul_preimage_le (hu : MemBV μ Ω (A.indicator fun _ 
       HSHom.tensor ν (1 : ℝ)‖) (perimeterMeasure μ Ω A) :=
     (hu.integrable_gradDensity.sub (integrable_const _)).norm
   rw [← integral_neg, ← integral_const_mul, ← integral_indicator measurableSet_closedBall]
-  have hr0 : 0 ≤ ∫ y, (closedBall x (2 * r)).indicator (fun y ↦ M * ‖w‖ *
-      ‖gradDensity μ Ω (A.indicator fun _ ↦ (1 : ℝ)) y - HSHom.tensor ν (1 : ℝ)‖) y
-        ∂perimeterMeasure μ Ω A := by
-    have hM0 : 0 ≤ M := (hφ 0).trans (hM 0)
-    exact integral_nonneg fun y ↦ indicator_nonneg (fun _ _ ↦ by positivity) y
-  by_cases hint : Integrable (fun y ↦ -⟪gradDensity μ Ω (A.indicator fun _ ↦ (1 : ℝ)) y,
-      tensorTest w φ (r⁻¹ • (y - x))⟫) (perimeterMeasure μ Ω A)
-  · exact integral_mono hint ((hi.const_mul _).indicator measurableSet_closedBall) hpt
-  · exact (integral_undef hint).trans_le hr0
+  obtain ⟨C, hC⟩ := (tensorTest w φ).hasCompactSupport.exists_bound_of_continuous
+    (tensorTest w φ).continuous
+  exact integral_mono (integrable_inner_of_norm_le hu.integrable_gradDensity
+    ((tensorTest w φ).continuous.comp (by fun_prop)).aestronglyMeasurable
+      (.of_forall fun y ↦ hC _)).neg ((hi.const_mul _).indicator measurableSet_closedBall) hpt
 
 end PDEResLib

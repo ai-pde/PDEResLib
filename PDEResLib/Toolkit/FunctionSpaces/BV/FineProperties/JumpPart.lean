@@ -166,15 +166,40 @@ theorem hasProfile_of_tendsto_nhdsNE {w : ℝ → F}
   have h2 := eventually_nhdsWithin_iff.1 (ENNReal.tendsto_nhds_zero.1 h1 ε hε)
   obtain ⟨δ, hδ, h3⟩ := Metric.eventually_nhds_iff_ball.1 h2
   filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
-  calc ⨍⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ≤ ⨍⁻ _ in closedBall x r, ε := by
-        rw [setLAverage_eq, setLAverage_eq]
-        gcongr 1
-        refine lintegral_mono_ae ?_
-        filter_upwards [ae_restrict_mem measurableSet_closedBall,
-          ae_restrict_of_ae (Measure.ae_ne volume x)] with y hy hne
-        exact h3 y (closedBall_subset_ball hr.2 hy) hne
-    _ = ε := setLAverage_const (measure_closedBall_pos volume x hr.1).ne'
-        measure_closedBall_lt_top.ne ε
+  refine (laverage_le_essSup _).trans (essSup_le_of_ae_le _ ?_)
+  filter_upwards [ae_restrict_mem measurableSet_closedBall,
+    ae_restrict_of_ae (Measure.ae_ne volume x)] with y hy hne
+  exact h3 y (closedBall_subset_ball hr.2 hy) hne
+
+omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] in
+/-- The one-sided limits `a` from the right and `b` from the left give the step profile. -/
+theorem hasProfile_stepProfile_of_tendsto {a b : F} (ha : Tendsto u (𝓝[>] x) (𝓝 a))
+    (hb : Tendsto u (𝓝[<] x) (𝓝 b)) : HasProfile volume u x (stepProfile 1 a b) := by
+  refine hasProfile_of_tendsto_nhdsNE ?_
+  rw [← nhdsLT_sup_nhdsGT, tendsto_sup]
+  refine ⟨(tendsto_iff_norm_sub_tendsto_zero.1 hb).congr' ?_,
+    (tendsto_iff_norm_sub_tendsto_zero.1 ha).congr' ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with y hy
+    rw [stepProfile, ite_eq_right (by simpa using le_of_lt hy)]
+  · filter_upwards [self_mem_nhdsWithin] with y hy
+    rw [stepProfile, ite_eq_left (by simpa using hy)]
+
+omit [FiniteDimensional ℝ F] in
+/-- If `v z - v y = ∫_{(y, z]} g dm`, then `v` has the left limit `v x - ∫_{x} g dm` at `x`. -/
+theorem tendsto_nhdsLT_of_sub_eq_setIntegral {m : Measure ℝ} {g : ℝ → F} (hg : Integrable g m)
+    (hv : ∀ y z, y ≤ z → v z - v y = ∫ t in Ioc y z, g t ∂m) (x : ℝ) :
+    Tendsto v (𝓝[<] x) (𝓝 (v x - ∫ t in {x}, g t ∂m)) := by
+  have h1 : Tendsto (fun y ↦ ∫ z in Ioc y x, g z ∂m) (𝓝[<] x) (𝓝 (∫ t in {x}, g t ∂m)) := by
+    refine tendsto_setIntegral_of_eventually_mem_iff hg (fun _ ↦ measurableSet_Ioc)
+      (measurableSet_singleton x) (.of_forall fun z ↦ ?_)
+    rcases lt_trichotomy z x with hz | rfl | hz
+    · filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hz)] with y hy
+      exact iff_of_false (fun h ↦ (lt_asymm h.1 hy).elim) hz.ne
+    · filter_upwards [self_mem_nhdsWithin] with y hy using iff_of_true ⟨hy, le_rfl⟩ rfl
+    · exact .of_forall fun y ↦ iff_of_false (fun h ↦ not_le.2 hz h.2) hz.ne'
+  refine (h1.const_sub (v x)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with y hy
+  rw [← hv y x (le_of_lt hy), sub_sub_cancel]
 
 omit [FiniteDimensional ℝ F] in
 /-- The norm of a linear map on `ℝ` is the norm of its value at `1`. -/
@@ -201,7 +226,7 @@ theorem MemBV.exists_hasProfile_stepProfile (hu : MemBV volume Ω u) (hx : x ∈
     change IsPreconnected (ball x δ)
     rw [Real.ball_eq_Ioo]
     exact isPreconnected_Ioo
-  obtain ⟨v, huv, -, hv, -, -⟩ := hB.exists_goodRepresentative hBc
+  obtain ⟨v, huv, -, hv, hvc, -⟩ := hB.exists_goodRepresentative hBc
   set m := variationMeasure volume B u
   set g : ℝ → F := fun z ↦ HSHom.eval 1 (gradDensity volume B u z)
   have hg : Integrable g m := hB.integrable_eval_gradDensity
@@ -212,55 +237,14 @@ theorem MemBV.exists_hasProfile_stepProfile (hu : MemBV volume Ω u) (hx : x ∈
     simp only [D, integral_singleton, eNorm_smul]
     by_cases h0 : m {x} = 0
     · simp [measureReal_def, h0]
-    · have h1 : ‖g x‖ = 1 := by
-        by_contra hcon
-        exact h0 (measure_mono_null (singleton_subset_iff.2 hcon) (ae_iff.1 hg1))
+    · obtain ⟨y, hy, h1⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae h0 (ae_restrict_of_ae hg1)
+      rw [mem_singleton_iff.1 hy] at h1
       rw [← ofReal_norm (g x), h1, ENNReal.ofReal_one, mul_one, measureReal_def,
         Real.eNorm_eq_ofReal ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (measure_ne_top _ _)]
   refine ⟨v x, v x - D, by rw [sub_sub_cancel, hD, hat], ?_⟩
-  -- the measure without its atom
-  set m' := m.restrict {x}ᶜ
-  have hbd {s : Set ℝ} (hs : MeasurableSet s) (hxs : x ∉ s) {t : Set ℝ} (hst : s ⊆ t) :
-      ‖∫ z in s, g z ∂m‖ ≤ m'.real t := by
-    have e : m.real s = m'.real s := by
-      rw [measureReal_restrict_apply hs, inter_eq_left.2 fun z hz ↦ ne_of_mem_of_not_mem hz hxs]
-    refine le_trans ?_ (e.trans_le (measureReal_mono hst))
-    refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
-    rw [integral_congr_ae (ae_restrict_of_ae hg1)]
-    simp
-  have h0 : Tendsto (fun y ↦ m'.real (Icc (x - |y - x|) (x + |y - x|))) (𝓝 x) (𝓝 0) := by
-    have h1 := tendsto_measure_Icc_nhdsWithin_right m' x
-    rw [show m' {x} = 0 by simp [m']] at h1
-    have h3 : Tendsto (fun y ↦ |y - x|) (𝓝 x) (𝓝[≥] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall fun y ↦ mem_Ici.2 (abs_nonneg _)⟩
-      have h : Continuous fun y : ℝ ↦ |y - x| := by fun_prop
-      simpa using h.tendsto x
-    exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h1.comp h3)
-  have hprof : HasProfile volume v x (stepProfile 1 (v x) (v x - D)) := by
-    refine hasProfile_of_tendsto_nhdsNE (squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _) ?_
-      (h0.mono_left nhdsWithin_le_nhds))
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    rcases lt_or_gt_of_ne (show y ≠ x from hy) with hyx | hyx
-    · have e1 : stepProfile (1 : ℝ) (v x) (v x - D) (y - x) = v x - D :=
-        ite_eq_right (by simpa using hyx.le)
-      have e2 : ∫ z in Ioc y x, g z ∂m = ∫ z in Ioo y x, g z ∂m + D := by
-        rw [← Ioo_union_right hyx, setIntegral_union (by simp) (measurableSet_singleton x)
-          hg.integrableOn hg.integrableOn]
-      have e3 : v y - (v x - D) = -∫ z in Ioo y x, g z ∂m := by
-        have := hv y x hyx.le
-        rw [e2] at this
-        rw [eq_sub_of_add_eq this.symm]
-        abel
-      rw [e1, e3, norm_neg]
-      refine hbd measurableSet_Ioo (by simp) fun z hz ↦ ?_
-      rw [abs_of_nonpos (by linarith)]
-      exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
-    · have e1 : stepProfile (1 : ℝ) (v x) (v x - D) (y - x) = v x :=
-        ite_eq_left (by simpa using hyx)
-      rw [e1, hv x y hyx.le]
-      refine hbd measurableSet_Ioc (by simp) fun z hz ↦ ?_
-      rw [abs_of_nonneg (by linarith)]
-      exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
+  have hprof : HasProfile volume v x (stepProfile 1 (v x) (v x - D)) :=
+    hasProfile_stepProfile_of_tendsto ((hvc x).tendsto.mono_left
+      (nhdsWithin_mono x Ioi_subset_Ici_self)) (tendsto_nhdsLT_of_sub_eq_setIntegral hg hv x)
   -- back to `u`
   have h1 : (B : Set ℝ).indicator v =ᵐ[volume] (B : Set ℝ).indicator u :=
     (ae_eq_restrict_iff_indicator_ae_eq B.isOpen.measurableSet).1 huv.symm
@@ -273,18 +257,16 @@ theorem MemBV.mem_jumpSet_iff (hu : MemBV volume Ω u) (hx : x ∈ Ω) :
   obtain ⟨a, b, hab, h⟩ := hu.exists_hasProfile_stepProfile hx
   rw [← hab, ne_eq, eNorm_eq_zero, sub_eq_zero]
   refine ⟨fun hJ e ↦ ?_, fun hne ↦ ⟨a, b, 1, by simp, hne, h⟩⟩
-  refine (jumpSet_inter_subset hu.1.aestronglyMeasurable ⟨hJ, hx⟩).1 ⟨a, ?_⟩
-  have he : stepProfile (1 : ℝ) a b = fun _ ↦ a := funext fun z ↦ by simp [stepProfile, ← e]
-  rwa [he] at h
+  exact (jumpSet_inter_subset hu.1.aestronglyMeasurable ⟨hJ, hx⟩).1
+    ⟨a, by simpa [HasApproxLimit, HasProfile, stepProfile, ← e] using h⟩
 
 /-- In dimension one, every approximate discontinuity point is a jump point. -/
 theorem MemBV.approxDiscontinuitySet_inter_eq (hu : MemBV volume Ω u) :
     approxDiscontinuitySet volume u ∩ Ω = jumpSet volume u ∩ Ω := by
   refine Subset.antisymm (fun x hx ↦ ⟨?_, hx.2⟩) (jumpSet_inter_subset hu.1.aestronglyMeasurable)
   obtain ⟨a, b, -, h⟩ := hu.exists_hasProfile_stepProfile hx.2
-  refine ⟨a, b, 1, by simp, fun e ↦ hx.1 ⟨a, ?_⟩, h⟩
-  have he : stepProfile (1 : ℝ) a b = fun _ ↦ a := funext fun z ↦ by simp [stepProfile, ← e]
-  rwa [he] at h
+  exact ⟨a, b, 1, by simp, fun e ↦ hx.1
+    ⟨a, by simpa [HasApproxLimit, HasProfile, stepProfile, ← e] using h⟩, h⟩
 
 /-- The jump set of a `BV` function of one variable is countable. -/
 theorem MemBV.countable_jumpSet_inter (hu : MemBV volume Ω u) :

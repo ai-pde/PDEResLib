@@ -115,9 +115,7 @@ theorem hasDerivAt_subordinationIntegral (hs : 0 < s) (hs1 : s < 1) (ha : 0 < a)
     (integrableOn_subordination hs ha.le) (aestronglyMeasurable_subordination (s - 1) a _).neg
     ((ae_restrict_iff' measurableSet_Ioi).2 (.of_forall fun t ht b hb ↦ ?_)) hbi
     ((ae_restrict_iff' measurableSet_Ioi).2 (.of_forall fun t ht b _ ↦ ?_))
-  · have := h.2
-    rw [integral_neg] at this
-    exact this
+  · exact h.2.congr_deriv (integral_neg _)
   · have ht : 0 < t := ht
     rw [norm_neg, Real.norm_of_nonneg (by positivity)]
     have hb : a / 2 < b := hb
@@ -125,12 +123,9 @@ theorem hasDerivAt_subordinationIntegral (hs : 0 < s) (hs1 : s < 1) (ha : 0 < a)
   · have ht : 0 < t := ht
     have h1 : HasDerivAt (fun b : ℝ ↦ -(t + b / t)) (-(1 / t)) b :=
       (((hasDerivAt_id b).div_const t).const_add t).neg
-    have h2 := (h1.exp).const_mul (t ^ (s - 1))
-    have e : t ^ (s - 1) * (Real.exp (-(t + b / t)) * -(1 / t)) =
-        -(t ^ (s - 1 - 1) * Real.exp (-(t + b / t))) := by
-      rw [Real.rpow_sub_one ht.ne' (s - 1)]
-      ring
-    rwa [e] at h2
+    refine (h1.exp.const_mul (t ^ (s - 1))).congr_deriv ?_
+    rw [Real.rpow_sub_one ht.ne' (s - 1)]
+    ring
 
 /-! ### The profile -/
 
@@ -205,10 +200,8 @@ theorem extensionProfile_le_exp (hs : 0 < s) (r : ℝ) :
     extensionProfile s r ≤ 2 ^ s * Real.exp (-(r / 2)) := by
   have hG := Real.Gamma_pos_of_pos hs
   have h1 := Real.integral_rpow_mul_exp_neg_mul_Ioi hs one_half_pos
-  have hi : IntegrableOn (fun t : ℝ ↦ t ^ (s - 1) * Real.exp (-(1 / 2 * t))) (Ioi 0) := by
-    by_contra h
-    rw [integral_undef h] at h1
-    exact absurd h1 (by positivity)
+  have hi : IntegrableOn (fun t : ℝ ↦ t ^ (s - 1) * Real.exp (-(1 / 2 * t))) (Ioi 0) :=
+    .of_integral_ne_zero (h1 ▸ by positivity)
   have h2 : subordinationIntegral s (r ^ 2 / 4) ≤
       ∫ t in Ioi (0 : ℝ), Real.exp (-(r / 2)) * (t ^ (s - 1) * Real.exp (-(1 / 2 * t))) := by
     refine setIntegral_mono_on (integrableOn_subordination hs (by positivity)) (hi.const_mul _)
@@ -243,11 +236,8 @@ theorem hasDerivAt_extensionProfile (hs : 0 < s) (hs1 : s < 1) (hr : 0 < r) :
     HasDerivAt (extensionProfile s)
       (-(extensionConst s * r ^ (2 * s - 1) * extensionProfile (1 - s) r)) r := by
   have ha : 0 < r ^ 2 / 4 := by positivity
-  have h1 : HasDerivAt (fun r : ℝ ↦ r ^ 2 / 4) (r / 2) r := by
-    have := (hasDerivAt_pow 2 r).div_const 4
-    convert this using 1
-    push_cast
-    ring
+  have h1 : HasDerivAt (fun r : ℝ ↦ r ^ 2 / 4) (r / 2) r :=
+    ((hasDerivAt_pow 2 r).div_const 4).congr_deriv (by ring)
   have h2 := ((hasDerivAt_subordinationIntegral hs hs1 ha).comp r h1).const_mul (Real.Gamma s)⁻¹
   have h3 : subordinationIntegral (s - 1) (r ^ 2 / 4) =
       (r ^ 2 / 4) ^ (s - 1) * subordinationIntegral (1 - s) (r ^ 2 / 4) := by
@@ -260,15 +250,13 @@ theorem hasDerivAt_extensionProfile (hs : 0 < s) (hs1 : s < 1) (hr : 0 < r) :
       show 2 * (s - 1) + 1 = 2 * s - 1 by ring, Real.div_rpow hr.le zero_le_two, div_eq_mul_inv,
       ← Real.rpow_neg zero_le_two, neg_sub, mul_comm]
   have h5 := (Real.Gamma_pos_of_pos (sub_pos.2 hs1)).ne'
-  have e : (Real.Gamma s)⁻¹ * (-subordinationIntegral (s - 1) (r ^ 2 / 4) * (r / 2)) =
-      -(extensionConst s * r ^ (2 * s - 1) * extensionProfile (1 - s) r) := by
-    rw [h3, extensionConst, extensionProfile]
-    calc _ = -((Real.Gamma s)⁻¹ * ((r ^ 2 / 4) ^ (s - 1) * (r / 2)) *
-          subordinationIntegral (1 - s) (r ^ 2 / 4)) := by ring
-      _ = _ := by
-        rw [h4]
-        field_simp
-  rwa [e] at h2
+  refine h2.congr_deriv ?_
+  rw [h3, extensionConst, extensionProfile]
+  calc _ = -((Real.Gamma s)⁻¹ * ((r ^ 2 / 4) ^ (s - 1) * (r / 2)) *
+        subordinationIntegral (1 - s) (r ^ 2 / 4)) := by ring
+    _ = _ := by
+      rw [h4]
+      field_simp
 
 /-- **The weighted derivative of the profile**: `r^{1−2s} Φ_s'(r) = −c_s Φ_{1−s}(r)` for `r > 0`. -/
 theorem rpow_mul_deriv_extensionProfile (hs : 0 < s) (hs1 : s < 1) (hr : 0 < r) :
@@ -287,12 +275,8 @@ theorem hasDerivAt_rpow_mul_deriv_extensionProfile (hs : 0 < s) (hs1 : s < 1) (h
     (extensionConst s)).neg
   have h2 := extensionConst_mul hs hs1
   rw [sub_sub_cancel, show 2 * (1 - s) - 1 = 1 - 2 * s by ring] at h1
-  have e : -(extensionConst s *
-      -(extensionConst (1 - s) * r ^ (1 - 2 * s) * extensionProfile s r)) =
-      r ^ (1 - 2 * s) * extensionProfile s r := by
-    linear_combination r ^ (1 - 2 * s) * extensionProfile s r * h2
-  rw [e] at h1
-  exact h1.congr_of_eventuallyEq (eventually_of_mem (Ioi_mem_nhds hr) fun t ht ↦
-    rpow_mul_deriv_extensionProfile hs hs1 ht)
+  refine (h1.congr_of_eventuallyEq (eventually_of_mem (Ioi_mem_nhds hr) fun t ht ↦
+    rpow_mul_deriv_extensionProfile hs hs1 ht)).congr_deriv ?_
+  linear_combination r ^ (1 - 2 * s) * extensionProfile s r * h2
 
 end PDEResLib

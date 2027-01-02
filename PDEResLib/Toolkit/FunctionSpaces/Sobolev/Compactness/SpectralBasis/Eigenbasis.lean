@@ -74,8 +74,7 @@ theorem solutionOperatorL2_eigenvalue_pos {c : ℝ}
       (solutionOperatorL2 μ Ω k F : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] Lp F 2 (μ.restrict Ω)) c) :
     0 < c := by
   have hnn : 0 ≤ c := eigenvalue_nonneg_of_nonneg hc fun g ↦ by
-    rw [RCLike.re_to_real, real_inner_comm]
-    exact inner_solutionOperatorL2_self_nonneg g
+    simpa [RCLike.re_to_real, real_inner_comm] using inner_solutionOperatorL2_self_nonneg g
   refine hnn.lt_of_ne fun h ↦ ?_
   obtain ⟨g, hg, hg0⟩ := hc.exists_hasEigenvector
   rw [Module.End.mem_genEigenspace_one, ← h, zero_smul] at hg
@@ -144,9 +143,7 @@ theorem orthonormal_eigenGalerkinNormalized (hc : ∀ n, 0 < c n)
     orthonormal_iff_ite.1 hon m n]
   split_ifs with h
   · subst h
-    have h1 : Real.sqrt (c m) * Real.sqrt (c m) = c m := Real.mul_self_sqrt (hc m).le
-    field_simp [(hc m).ne']
-    nlinarith [h1]
+    rw [mul_one, ← mul_assoc, Real.mul_self_sqrt (hc m).le, mul_inv_cancel₀ (hc m).ne']
   · simp
 
 /-- **The projection bound**: the `L²`-orthogonal projection onto `span {w 0, …, w (m - 1)}` is
@@ -163,7 +160,6 @@ theorem norm_sum_inner_smul_eigenGalerkin_le (hc : ∀ n, 0 < c n)
   have hterm : ∀ n : ℕ, ⟪HkZero.toLpCLM ℝ μ Ω k F v,
       HkZero.toLpCLM ℝ μ Ω k F (eigenGalerkin (k := k) φ c n)⟫ • eigenGalerkin (k := k) φ c n =
       ⟪u n, v⟫ • u n := fun n ↦ by
-    have hs : Real.sqrt (c n) * Real.sqrt (c n) = c n := Real.mul_self_sqrt (hc n).le
     simp only [u, eigenGalerkinNormalized, real_inner_smul_left, inner_eigenGalerkin,
       toLpCLM_eigenGalerkin hc hφ, smul_smul]
     congr 1
@@ -171,12 +167,9 @@ theorem norm_sum_inner_smul_eigenGalerkin_le (hc : ∀ n, 0 < c n)
     field_simp [(hc n).ne']
     rw [Real.sq_sqrt (hc n).le]
   simp only [hterm]
-  have h2 : ‖∑ n : Fin m, ⟪u n, v⟫ • u n‖ ^ 2 ≤ ‖v‖ ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, hu.inner_sum]
-    refine le_trans (le_of_eq ?_) (hu.sum_inner_products_le (s := Finset.univ) v)
-    refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [conj_trivial, Real.norm_eq_abs, sq_abs, sq]
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h2
+  refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
+  rw [← real_inner_self_eq_norm_sq, hu.inner_sum]
+  simpa [sq] using hu.sum_inner_products_le (s := Finset.univ) v
 
 /-- If the span of the `φ n` is dense in `L²`, the span of the `w n` is dense in `H^k₀`: a vector
 orthogonal to every `w n` has `L²` class orthogonal to every `φ n`, hence `0`. -/
@@ -189,16 +182,14 @@ theorem dense_eigenGalerkin (hc : ∀ n, 0 < c n)
     have := (Submodule.mem_orthogonal _ v).1 hv _ (Submodule.subset_span ⟨n, rfl⟩)
     rw [inner_eigenGalerkin] at this
     exact (mul_eq_zero.1 this).resolve_left (inv_ne_zero (hc n).ne')
-  have h2 : HkZero.toLpCLM ℝ μ Ω k F v ∈ (Submodule.span ℝ (Set.range φ))ᗮ := by
-    rw [Submodule.mem_orthogonal]
-    intro g hg
-    induction hg using Submodule.span_induction with
-    | mem y hy => obtain ⟨n, rfl⟩ := hy; exact h1 n
-    | zero => exact inner_zero_left _
-    | add y z _ _ hy hz => rw [inner_add_left, hy, hz, add_zero]
-    | smul a y _ hy => rw [real_inner_smul_left, hy, mul_zero]
-  rw [Submodule.topologicalClosure_eq_top_iff.1 hdense] at h2
-  have h3 : HkZero.toLpCLM ℝ μ Ω k F v = 0 := h2
+  have h2 : Submodule.span ℝ (Set.range φ) ≤ (ℝ ∙ HkZero.toLpCLM ℝ μ Ω k F v)ᗮ :=
+    Submodule.span_le.2 <| by
+      rintro _ ⟨n, rfl⟩
+      exact Submodule.mem_orthogonal_singleton_iff_inner_left.2 (h1 n)
+  have h3 : HkZero.toLpCLM ℝ μ Ω k F v = 0 := inner_self_eq_zero.1 <|
+    Submodule.mem_orthogonal_singleton_iff_inner_left.1 <|
+      Submodule.topologicalClosure_minimal _ h2 (Submodule.isClosed_orthogonal _)
+        (hdense ▸ Submodule.mem_top)
   refine Subtype.ext (WkpSpace.ext ?_)
   simpa using h3
 
@@ -228,12 +219,8 @@ theorem exists_galerkinBasis [Nontrivial E] [Nontrivial F] [FiniteDimensional �
 /-- **`H^k₀(Ω; F)` is separable** when it has a Galerkin basis. -/
 theorem GalerkinBasis.separableSpace (G : GalerkinBasis μ Ω k F) :
     SeparableSpace (HkZero μ Ω k F) := by
-  rw [← isSeparable_univ_iff]
-  have hcl : closure ((Submodule.span ℝ (Set.range G.w) : Submodule ℝ (HkZero μ Ω k F)) :
-      Set (HkZero μ Ω k F)) = Set.univ := by
-    rw [← Submodule.topologicalClosure_coe, G.dense, Submodule.top_coe]
-  rw [← hcl]
-  exact ((Set.countable_range G.w).isSeparable.span).closure
+  have h := ((Set.countable_range G.w).isSeparable.span (R := ℝ)).closure
+  rwa [← Submodule.topologicalClosure_coe, G.dense, Submodule.top_coe, isSeparable_univ_iff] at h
 
 /-- **`H^{-k}(Ω; F)` is separable** when `H^k₀(Ω; F)` has a Galerkin basis (Riesz isometry). -/
 theorem GalerkinBasis.separableSpace_dual (G : GalerkinBasis μ Ω k F) :

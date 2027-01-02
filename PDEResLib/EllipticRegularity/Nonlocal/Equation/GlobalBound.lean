@@ -67,32 +67,21 @@ theorem exists_integral_sq_le_volume_rpow_mul_gagliardoSq (hd : 0 < d) (hs : 0 <
     exact hx (by simp [hφ.zero x hxS])
   set c := C * (volume S).toReal ^ (2 * s / d)
   have hc : 0 ≤ c := by positivity
-  have key : ∀ n : ℕ, ∫ x, φ x ^ 2 ≤
-      c * (gagliardoSq s φ + ((n : ℝ) + 1) ^ (-(2 * s)) * ∫ x, φ x ^ 2) := fun n ↦ by
-    have hn : (0 : ℝ) < n + 1 := by positivity
-    have h1 := h 0 hr (by linarith : r < r + (n + 1)) φ S hS
+  have key (t : ℝ) (ht : 0 < t) :
+      ∫ x, φ x ^ 2 ≤ c * (gagliardoSq s φ + t ^ (-(2 * s)) * ∫ x, φ x ^ 2) := by
+    have h1 := h 0 hr (by linarith : r < r + t) φ S hS
       (hSr.trans (ball_subset_ball (by linarith))) fun y _ hy ↦ hφ.zero y hy
     rw [hball, add_sub_cancel_left] at h1
-    have h2 : ENNReal.ofReal (∫ x, φ x ^ 2) ≤ ENNReal.ofReal
-        (c * (gagliardoSq s φ + ((n : ℝ) + 1) ^ (-(2 * s)) * ∫ x, φ x ^ 2)) := by
-      refine h1.trans ?_
-      rw [ENNReal.ofReal_mul hc, ENNReal.ofReal_mul hC.le, ENNReal.ofReal_add hG0 (by positivity),
-        ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ ((n : ℝ) + 1) ^ (-(2 * s))),
-        ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity),
-        ENNReal.ofReal_toReal hSt, ← hφ.toHasGlobalEnergy.lintegral_eq, ← hI]
-      gcongr
-      · exact Measure.restrict_le_self
-      · exact Measure.restrict_le_self
-      · exact Measure.restrict_le_self
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h2
-  have hlim : Tendsto (fun n : ℕ ↦ c * (gagliardoSq s φ + ((n : ℝ) + 1) ^ (-(2 * s)) *
-      ∫ x, φ x ^ 2)) atTop (𝓝 (c * (gagliardoSq s φ + 0 * ∫ x, φ x ^ 2))) := by
-    have h1 : Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1) ^ (-(2 * s))) atTop (𝓝 0) :=
-      (tendsto_rpow_neg_atTop (by positivity)).comp
-        (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-    exact ((h1.mul_const _).const_add _).const_mul _
+    refine (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 (h1.trans ?_)
+    rw [ENNReal.ofReal_mul hc, ENNReal.ofReal_mul hC.le, ENNReal.ofReal_add hG0 (by positivity),
+      ENNReal.ofReal_mul (by positivity : 0 ≤ t ^ (-(2 * s))),
+      ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity),
+      ENNReal.ofReal_toReal hSt, ← hφ.toHasGlobalEnergy.lintegral_eq, ← hI]
+    gcongr <;> exact Measure.restrict_le_self
+  have hlim := (((tendsto_rpow_neg_atTop (by positivity : 0 < 2 * s)).mul_const
+    (∫ x, φ x ^ 2)).const_add (gagliardoSq s φ)).const_mul c
   rw [zero_mul, add_zero] at hlim
-  exact ge_of_tendsto' hlim key
+  exact ge_of_tendsto hlim ((eventually_gt_atTop 0).mono key)
 
 /-- **Decay of the level sets**: the `L²` norm of `(u − k)₊` for a subsolution. -/
 private theorem sqrt_integral_sq_max_sub_le {C₁ F θ R : ℝ} (hs : 0 < s)
@@ -113,95 +102,63 @@ private theorem sqrt_integral_sq_max_sub_le {C₁ F θ R : ℝ} (hs : 0 < s)
   have hΩb : Bornology.IsBounded Ω := isBounded_ball.subset hΩ
   set S : Set E := {x | k < u x}
   have hSm : MeasurableSet S := measurableSet_lt measurable_const hum
-  have hSΩ : S ⊆ Ω := fun x hx ↦ by
+  have hSΩ : S ⊆ Ω := fun x (hx : k < u x) ↦ by
     by_contra hxΩ
-    have : k < u x := hx
-    rw [hu.zero x hxΩ] at this
+    rw [hu.zero x hxΩ] at hx
     linarith
   set w : E → ℝ := fun x ↦ max (u x - k) 0
-  have hwS : ∀ x ∉ S, w x = 0 := fun x hx ↦ by
-    have h0 : u x ≤ k := not_lt.1 hx
-    exact max_eq_right (by linarith)
+  have hwS : ∀ x ∉ S, w x = 0 := fun x hx ↦ max_eq_right (sub_nonpos.2 (not_lt.1 hx))
   have hul := hu.toHasGlobalEnergy.hasLocalEnergy hs univ
   have hw : IsDirichletTest s Ω w := hul.isDirichletTest_max_sub hs hΩb isOpen_univ
     (subset_univ _) (fun x hx ↦ (hu.zero x hx).le) hk
-  have hwS' : IsDirichletTest s S w := ⟨hw.toHasGlobalEnergy, hwS⟩
   set a := (volume S).toReal
   set W := √(∫ x, w x ^ 2)
   have hW0 : 0 ≤ W := Real.sqrt_nonneg _
   have hW : W ^ 2 = ∫ x, w x ^ 2 := Real.sq_sqrt (integral_nonneg fun x ↦ sq_nonneg _)
-  have haR : a ≤ (volume (ball x₀ R)).toReal :=
-    ENNReal.toReal_mono measure_ball_lt_top.ne (measure_mono (hSΩ.trans hΩ))
   have ha0 : 0 ≤ a := ENNReal.toReal_nonneg
   -- the right side
   have h1 : ∫ x, f x * w x ≤ F * a ^ θ * W := by
-    have e : ∫ x, f x * w x = ∫ x in S, f x * w x :=
-      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by rw [hwS x hx, mul_zero]).symm
-    have h2 := integral_mul_norm_le_Lp_mul_Lq (μ := volume.restrict S) (f := f) (g := w)
-      Real.HolderConjugate.two_two (by
-        simpa using hf.mono_measure (Measure.restrict_mono hSΩ le_rfl))
-      (by simpa using hw.memLp.restrict S)
-    simp only [Real.norm_eq_abs, Real.rpow_two, sq_abs, ← Real.sqrt_eq_rpow] at h2
-    have h3 : √(∫ x in S, w x ^ 2) = W := by
-      congr 1
-      exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
-        rw [hwS x hx, zero_pow two_ne_zero]
-    rw [h3] at h2
-    rw [e]
-    have h5 : ∫ x in S, f x * w x ≤ ∫ x in S, |f x| * |w x| := by
-      refine (Real.le_norm_self _).trans ((norm_integral_le_integral_norm _).trans_eq ?_)
-      simp only [Real.norm_eq_abs, abs_mul]
-    refine h5.trans ?_
-    exact h2.trans (mul_le_mul_of_nonneg_right (hfF S hSΩ hSm) hW0)
+    have hfS := hf.mono_measure (Measure.restrict_mono hSΩ le_rfl)
+    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := S) fun x hx ↦ by
+      rw [hwS x hx, mul_zero]]
+    refine (le_abs_self _).trans ((L2Convergence.abs_integral_mul_le hfS
+      (hw.memLp.restrict S)).trans ?_)
+    rw [L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hfS,
+      L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq (hw.memLp.restrict S)]
+    simp only [Real.norm_eq_abs, sq_abs]
+    exact mul_le_mul (hfF S hSΩ hSm) (Real.sqrt_le_sqrt (setIntegral_le_integral
+      hw.memLp.integrable_sq (.of_forall fun x ↦ sq_nonneg _))) (Real.sqrt_nonneg _) (by positivity)
   -- the energy inequality
-  have h2 := gagliardoSq_max_sub_le hs hK hum hul isOpen_univ
-    (hw.isNonlocalTest hΩb (subset_univ _))
-  have h3 : ∫ z : E × E, w z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) ≤ A * W ^ 2 := by
-    rw [hW]
-    refine le_trans (integral_mono (integrable_sq_mul_activeDrift hK hum _ hw.memLp)
-      (integrable_sq_mul_kernelDrift hK hw.memLp) fun z ↦ ?_)
-      (integral_sq_mul_kernelDrift_le hK hw.memLp)
-    exact mul_le_mul_of_nonneg_left (activeDrift_mem s K u k z).2 (sq_nonneg _)
   have h4 : gagliardoSq s w ≤ 4 / lam * (F * a ^ θ * W) + 4 / lam ^ 2 * (A * W ^ 2) := by
-    refine h2.trans (add_le_add (mul_le_mul_of_nonneg_left
-      ((h w hw fun x ↦ le_max_right _ _).trans h1) (by positivity))
-      (mul_le_mul_of_nonneg_left h3 (by positivity)))
+    have h3 : ∫ z : E × E, w z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) ≤ A * W ^ 2 :=
+      hW ▸ integral_sq_mul_activeDrift_le hK hum k hw.memLp
+    refine (gagliardoSq_max_sub_le hs hK hum hul isOpen_univ
+      (hw.isNonlocalTest hΩb (subset_univ _))).trans (add_le_add (mul_le_mul_of_nonneg_left
+        ((h w hw fun x ↦ le_max_right _ _).trans h1) (by positivity))
+          (mul_le_mul_of_nonneg_left h3 (by positivity)))
   -- absorption
-  have h5 := hFK S w hSm (hΩb.subset hSΩ) hwS'
+  have h5 := hFK S w hSm (hΩb.subset hSΩ) ⟨hw.toHasGlobalEnergy, hwS⟩
   rw [← hW] at h5
   have hA0 := hK.drift_nonneg
-  set b := C₁ * a ^ (2 * s / d)
-  have hb0 : 0 ≤ b := by positivity
-  have hb : b * (4 / lam ^ 2 * A) ≤ 1 / 2 := by
+  set b := C₁ * a ^ (2 * s / d) with hb
+  have hb' : b * (4 / lam ^ 2 * A) ≤ 1 / 2 := by
     refine le_trans ?_ hA
-    simp only [b]
+    rw [hb]
     gcongr
-  have h6 : W ^ 2 ≤ 8 * C₁ / lam * F * (a ^ θ * a ^ (2 * s / d)) * W := by
-    have h7 := h5.trans (mul_le_mul_of_nonneg_left h4 hb0)
-    have h8 := mul_le_mul_of_nonneg_right hb (sq_nonneg W)
+    exact ENNReal.toReal_mono measure_ball_lt_top.ne (measure_mono (hSΩ.trans hΩ))
+  have h6 : W * W ≤ 8 * C₁ / lam * F * (a ^ θ * a ^ (2 * s / d)) * W := by
+    have h7 := h5.trans (mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ b))
+    have h8 := mul_le_mul_of_nonneg_right hb' (sq_nonneg W)
     have h9 : b * (4 / lam * (F * a ^ θ * W) + 4 / lam ^ 2 * (A * W ^ 2)) =
         1 / 2 * (8 * C₁ / lam * F * (a ^ θ * a ^ (2 * s / d)) * W) +
           b * (4 / lam ^ 2 * A) * W ^ 2 := by
-      simp only [b]
+      rw [hb]
       ring
     linarith
-  rcases ha0.eq_or_lt with ha | ha
-  · have h7 : W = 0 := by
-      have : volume S = 0 := by
-        rcases (ENNReal.toReal_eq_zero_iff _).1 ha.symm with h | h
-        · exact h
-        · exact absurd h (hΩb.subset hSΩ).measure_lt_top.ne
-      rw [show W = √(∫ x, w x ^ 2) from rfl, integral_eq_zero_of_ae, Real.sqrt_zero]
-      filter_upwards [measure_eq_zero_iff_ae_notMem.1 this] with x hx
-      simp [hwS x hx]
-    rw [h7]
-    positivity
-  · rw [Real.rpow_add ha]
-    rcases hW0.eq_or_lt with h0 | h0
-    · rw [← h0]
-      positivity
-    · rw [sq] at h6
-      exact le_of_mul_le_mul_right h6 h0
+  have h7 : W ≤ 8 * C₁ / lam * F * (a ^ θ * a ^ (2 * s / d)) := by
+    by_contra! h0
+    exact h6.not_gt (mul_lt_mul_of_pos_right h0 (h0.trans_le' (by positivity)))
+  exact h7.trans (mul_le_mul_of_nonneg_left (Real.le_rpow_add ha0 _ _) (by positivity))
 
 /-- The bound for measurable subsolutions and data with `F > 0`. -/
 private theorem exists_ae_le_of_nonlocalForm_le_aux (hd : 0 < d) (hs : 0 < s) (hlam : 0 < lam)
@@ -227,7 +184,8 @@ private theorem exists_ae_le_of_nonlocalForm_le_aux (hd : 0 < d) (hs : 0 < s) (h
     fun Lam A K hK Ω x₀ R hR hΩm hΩ hA f u F hF hf hfF hum hu h ↦ ?_⟩
   have hBR : (volume (ball x₀ R)).toReal = R ^ d * ω := by
     rw [volume_ball_eq x₀ hR, ENNReal.toReal_ofReal (by positivity)]
-  have hΩt : volume Ω ≠ ⊤ := ((measure_mono hΩ).trans_lt measure_ball_lt_top).ne
+  have : IsFiniteMeasure (volume.restrict Ω) :=
+    isFiniteMeasure_restrict.2 ((measure_mono hΩ).trans_lt measure_ball_lt_top).ne
   have hA' : C₁ * (volume (ball x₀ R)).toReal ^ (2 * s / d) * (4 / lam ^ 2 * A) ≤ 1 / 2 := by
     have h1 : (R ^ d * ω) ^ (2 * s / d) = R ^ (2 * s) * ω ^ (2 * s / d) := by
       rw [Real.mul_rpow (by positivity) hω.le, ← Real.rpow_natCast, ← Real.rpow_mul hR.le]
@@ -240,15 +198,13 @@ private theorem exists_ae_le_of_nonlocalForm_le_aux (hd : 0 < d) (hs : 0 < s) (h
       _ ≤ lam ^ 2 / lam ^ 2 / 2 := by gcongr
       _ = 1 / 2 := by rw [div_self (by positivity)]
   -- the measure of the level sets
-  set U : ℝ → ℝ → ℝ := fun k _ ↦ (volume ({x | F * k < u x} ∩ Ω)).toReal
-  have hUt : ∀ k, volume ({x | F * k < u x} ∩ Ω) ≠ ⊤ := fun k ↦
-    ne_top_of_le_ne_top hΩt (measure_mono inter_subset_right)
-  have hUk : ∀ {k}, 0 ≤ k → {x | F * k < u x} ∩ Ω = {x | F * k < u x} := fun {k} hk ↦
-    inter_eq_left.2 fun x hx ↦ by
+  set U : ℝ → ℝ → ℝ := fun k _ ↦ (volume.restrict Ω).real {x | F * k < u x}
+  have hUk {k : ℝ} (hk : 0 ≤ k) :
+      (volume.restrict Ω) {x | F * k < u x} = volume {x | F * k < u x} :=
+    Measure.restrict_eq_self _ fun x (hx : F * k < u x) ↦ by
       by_contra hxΩ
-      have h1 : F * k < u x := hx
-      rw [hu.zero x hxΩ] at h1
-      exact h1.not_ge (by positivity)
+      rw [hu.zero x hxΩ] at hx
+      exact hx.not_ge (by positivity)
   have hdec : ∀ k l ρ r : ℝ, 0 ≤ k → k < l → l ≤ 0 + C₂ * (R ^ d * ω) ^ (e - 1 / 2) → 1 / 2 ≤ ρ →
       ρ < r → r ≤ 1 → U l ρ ≤ c ^ 2 * (r - ρ) ^ (-(0 : ℝ)) * (l - k) ^ (-(2 : ℝ)) *
         U k r ^ (1 + (2 * e - 1)) := by
@@ -261,46 +217,36 @@ private theorem exists_ae_le_of_nonlocalForm_le_aux (hd : 0 < d) (hs : 0 < s) (h
     have hw := hu.toHasGlobalEnergy.hasLocalEnergy hs univ |>.isDirichletTest_max_sub hs
       (isBounded_ball.subset hΩ) isOpen_univ (subset_univ _) (fun x hx ↦ (hu.zero x hx).le)
       (mul_nonneg hF.le hk)
-    have h2 := mul_meas_ge_le_integral_of_nonneg (μ := (volume : Measure E))
+    have h2 := mul_meas_ge_le_integral_of_nonneg (μ := volume.restrict Ω)
       (f := fun x ↦ max (u x - F * k) 0 ^ 2) (.of_forall fun x ↦ sq_nonneg _)
-      hw.memLp.integrable_sq ((F * (l - k)) ^ 2)
-    have h3 : U l ρ ≤ volume.real {x | (F * (l - k)) ^ 2 ≤ max (u x - F * k) 0 ^ 2} := by
-      refine ENNReal.toReal_mono ?_ (measure_mono fun x hx ↦ ?_)
-      · refine ne_top_of_le_ne_top (hUt k) (measure_mono fun x hx ↦ ?_)
-        rw [hUk hk]
-        by_contra hx'
-        have h4 : u x ≤ F * k := not_lt.1 hx'
-        have h5 : (F * (l - k)) ^ 2 ≤ max (u x - F * k) 0 ^ 2 := hx
-        rw [max_eq_right (by linarith), zero_pow two_ne_zero] at h5
-        exact h5.not_gt (by positivity)
-      · have h4 : F * l < u x := hx.1
-        exact pow_le_pow_left₀ hFkl.le (le_max_of_le_left (by linarith)) 2
-    have h4 : (F * (l - k)) ^ 2 * U l ρ ≤ (c * F * a ^ e) ^ 2 := by
-      refine (mul_le_mul_of_nonneg_left h3 (sq_nonneg _)).trans (h2.trans ?_)
-      rw [← Real.sq_sqrt (integral_nonneg fun x ↦ sq_nonneg (max (u x - F * k) 0))]
-      exact pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
-    have h5 : U k r = a := by simp only [U, hUk hk, a]
+      hw.memLp.integrable_sq.integrableOn ((F * (l - k)) ^ 2)
+    have h3 : U l ρ ≤ (volume.restrict Ω).real
+        {x | (F * (l - k)) ^ 2 ≤ max (u x - F * k) 0 ^ 2} :=
+      measureReal_mono fun x (hx : F * l < u x) ↦
+        pow_le_pow_left₀ hFkl.le (le_max_of_le_left (by linarith)) 2
+    have h4 : (F * (l - k)) ^ 2 * U l ρ ≤ (c * F * a ^ e) ^ 2 :=
+      (mul_le_mul_of_nonneg_left h3 (sq_nonneg _)).trans (h2.trans ((setIntegral_le_integral
+        hw.memLp.integrable_sq (.of_forall fun x ↦ sq_nonneg _)).trans
+          ((Real.sqrt_le_left (by positivity)).1 h1)))
+    have h5 : U k r = a := by simp only [U, measureReal_def, hUk hk, a]
     rw [h5, neg_zero, Real.rpow_zero, mul_one, Real.rpow_neg (sub_pos.2 hkl).le, Real.rpow_two,
       add_sub_cancel, mul_comm (2 : ℝ) e, Real.rpow_mul ha, Real.rpow_two]
-    have h6 : (F * (l - k)) ^ 2 * U l ρ ≤
-        (F * (l - k)) ^ 2 * (c ^ 2 * ((l - k) ^ 2)⁻¹ * (a ^ e) ^ 2) := by
-      refine h4.trans_eq ?_
-      have := (sub_pos.2 hkl).ne'
-      field_simp
-    exact le_of_mul_le_mul_left h6 (by positivity)
+    refine le_of_mul_le_mul_left (h4.trans_eq ?_) (by positivity : 0 < (F * (l - k)) ^ 2)
+    have := (sub_pos.2 hkl).ne'
+    field_simp
   have h0 := hlev U 0 1 (C₂ * (R ^ d * ω) ^ (e - 1 / 2)) one_pos (by positivity)
-    (fun _ _ ↦ ENNReal.toReal_nonneg)
-    (fun ρ k l hkl ↦ ENNReal.toReal_mono (hUt k) (measure_mono (inter_subset_inter_left _
-      fun x hx ↦ (mul_le_mul_of_nonneg_left hkl hF.le).trans_lt hx)))
+    (fun _ _ ↦ measureReal_nonneg)
+    (fun ρ k l hkl ↦ measureReal_mono fun x hx ↦
+      (mul_le_mul_of_nonneg_left hkl hF.le).trans_lt hx)
     (fun _ _ _ _ ↦ le_rfl) hdec (by
       rw [Real.one_rpow, mul_one, show (2 * e - 1) / 2 = e - 1 / 2 by ring]
-      refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow ENNReal.toReal_nonneg ?_ (by linarith))
+      refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow measureReal_nonneg ?_ (by linarith))
         hC₂.le
       rw [← hBR]
-      exact ENNReal.toReal_mono measure_ball_lt_top.ne (measure_mono (inter_subset_right.trans hΩ)))
+      exact ENNReal.toReal_mono measure_ball_lt_top.ne ((measure_mono (subset_univ _)).trans
+        ((Measure.restrict_apply_univ Ω).trans_le (measure_mono hΩ))))
   rw [zero_add] at h0
-  have h1 : volume ({x | F * (C₂ * (R ^ d * ω) ^ (e - 1 / 2)) < u x} ∩ Ω) = 0 :=
-    ((ENNReal.toReal_eq_zero_iff _).1 h0).resolve_right (hUt _)
+  have h1 := (measureReal_eq_zero_iff).1 h0
   rw [hUk (by positivity)] at h1
   have h2 : F * (C₂ * (R ^ d * ω) ^ (e - 1 / 2)) =
       C₂ * ω ^ (e - 1 / 2) * F * R ^ (d * θ + 2 * s - d / 2) := by
@@ -330,10 +276,8 @@ theorem exists_ae_le_of_nonlocalForm_le (hd : 0 < d) (hs : 0 < s) (hlam : 0 < la
   have he : u =ᵐ[volume] u₁ := by
     filter_upwards [hm.ae_eq_mk] with x hx
     by_cases hxΩ : x ∈ Ω
-    · rw [hx]
-      exact (indicator_of_mem hxΩ _).symm
-    · rw [hu.zero x hxΩ]
-      exact (indicator_of_notMem hxΩ _).symm
+    · simp [u₁, hxΩ, hx]
+    · simp [u₁, hxΩ, hu.zero x hxΩ]
   have key : ∀ n : ℕ, ∀ᵐ x : E, u₁ x ≤
       C * (F + 1 / ((n : ℝ) + 1)) * R ^ (d * θ + 2 * s - d / 2) := fun n ↦ by
     have hn := Nat.one_div_pos_of_nat (α := ℝ) (n := n)

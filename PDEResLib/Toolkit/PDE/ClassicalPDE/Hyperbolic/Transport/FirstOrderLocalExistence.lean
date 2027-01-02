@@ -109,15 +109,11 @@ theorem data_deriv_eq {u : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × ℝ} {h : �
     (hu : DifferentiableAt ℝ u (γ s₀)) {γ' : ℝ × ℝ} (hγ : HasDerivAt γ γ' s₀)
     {h' : ℝ} (hh : HasDerivAt h h' s₀) (hdata : CauchyDataOnCurve u γ h s₀) :
     γ'.1 * fderiv ℝ u (γ s₀) (1, 0) + γ'.2 * fderiv ℝ u (γ s₀) (0, 1) = h' := by
-  have hX : HasDerivAt (fun s ↦ (γ s).1) γ'.1 s₀ := hγ.fst
-  have hY : HasDerivAt (fun s ↦ (γ s).2) γ'.2 s₀ := hγ.snd
   have hc := hasDerivAt_comp_curve (X := fun s ↦ (γ s).1) (Y := fun s ↦ (γ s).2)
-    (by simpa using hu) hX hY
+    (by simpa using hu) hγ.fst hγ.snd
   have hc' : HasDerivAt (fun s ↦ u (γ s))
       (γ'.1 * fderiv ℝ u (γ s₀) (1, 0) + γ'.2 * fderiv ℝ u (γ s₀) (0, 1)) s₀ := by
     simpa using hc
-  have hc'' : HasDerivAt (fun s ↦ u (γ s)) h' s₀ :=
-    hh.congr_of_eventuallyEq (hdata.mono fun s hs ↦ hs)
-  exact hc'.unique hc''
+  exact hc'.unique (hh.congr_of_eventuallyEq (hdata.mono fun s hs ↦ hs))
 
 end Characteristics.QuasilinearFirstOrder2D

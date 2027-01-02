@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.Semigroup
+import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.WholeSpaceDecay
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
@@ -94,22 +95,14 @@ theorem norm_apply_le_of_hypocoercive_compensator_of_sq_le (S : C0Semigroup 𝕜
   set C' := CM + γ
   have hC' : 0 ≤ C' := by positivity
   set δ := √(lM / c) / 2
-  have hs : 0 < √(lM / c) := Real.sqrt_pos.2 (div_pos hlM hc)
-  have hδ : 0 < δ := by positivity
-  have hs2 : √(lM / c) ^ 2 = lM / c := Real.sq_sqrt (div_pos hlM hc).le
+  have hδ : 0 < δ := half_pos (Real.sqrt_pos.2 (div_pos hlM hc))
+  have hδ2 : 4 * c * δ ^ 2 = lM := by
+    rw [div_pow, Real.sq_sqrt (div_pos hlM hc).le]; field_simp; norm_num
   -- `Z δ ≤ λM/2` and `Z ≤ 2 c δ` for `Z = C'`, `C₁`
-  have hbd : ∀ Z : ℝ, 0 ≤ Z → Z ^ 2 ≤ c * lM → Z * δ ≤ lM / 2 ∧ Z ≤ 2 * c * δ := by
-    intro Z hZ hZc
-    have hcs : c * √(lM / c) ^ 2 = lM := by rw [hs2]; field_simp
-    constructor
-    · refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).1 ?_
-      have : (Z * δ) ^ 2 = Z ^ 2 * √(lM / c) ^ 2 / 4 := by simp only [δ]; ring
-      rw [this, div_pow]
-      nlinarith [mul_le_mul_of_nonneg_right hZc (sq_nonneg (√(lM / c)))]
-    · refine (pow_le_pow_iff_left₀ hZ (by positivity) two_ne_zero).1 ?_
-      have : (2 * c * δ) ^ 2 = c * (c * √(lM / c) ^ 2) := by simp only [δ]; ring
-      rw [this, hcs]
-      exact hZc
+  have hbd (Z : ℝ) (hZ : 0 ≤ Z) (hZc : Z ^ 2 ≤ c * lM) : Z * δ ≤ lM / 2 ∧ Z ≤ 2 * c * δ := by
+    have h : Z ≤ 2 * c * δ := (pow_le_pow_iff_left₀ hZ (by positivity) two_ne_zero).1
+      (hZc.trans_eq (by rw [← hδ2]; ring))
+    exact ⟨by linear_combination δ * h + hδ2 / 2, h⟩
   obtain ⟨h1, h2⟩ := hbd C' hC' hCc
   obtain ⟨h1', h2'⟩ := hbd C₁ hC₁ hC₁c
   have hlm : 0 ≤ lm := le_trans (by positivity) hε₁
@@ -118,18 +111,13 @@ theorem norm_apply_le_of_hypocoercive_compensator_of_sq_le (S : C0Semigroup 𝕜
     rw [mul_div_assoc]
     exact mul_le_mul_of_nonneg_left (by rw [div_le_iff₀ (by positivity)]; linarith) hε.le
   have hεC₁ : ε * C₁ ≤ 2 * δ := by
-    have := mul_le_mul_of_nonneg_left h2' hε.le
     nlinarith
   set m := min lm (ε * lM)
   have hm0 : 0 ≤ m := le_min hlm (by positivity)
   have hκ₁ : m / 2 ≤ lm * (1 - ε * C₁ / (2 * δ)) - ε * (β + C' / (2 * δ)) := by
-    have e1 := mul_le_mul_of_nonneg_left hq hε.le
-    have e2 := mul_le_mul_of_nonneg_left hq' hlm
-    have := min_le_left lm (ε * lM)
-    nlinarith
+    nlinarith [min_le_left lm (ε * lM)]
   have hκ₂ : m / 2 ≤ ε * (lM - C' * δ / 2 - C₁ * δ / 2) := by
-    have := min_le_right lm (ε * lM)
-    nlinarith
+    nlinarith [min_le_right lm (ε * lM)]
   have h := S.norm_apply_le_of_hypocoercive_compensator hC hA hskew hCL hCT hCP hgen hPL D hdiss
     hmicro hγ hC₁ hCM haux hk hlm hε.le (by linarith) hδ hδ hεC₁ (by positivity) hκ₁ hκ₂ ht f
   refine h.trans (mul_le_mul_of_nonneg_right (mul_le_mul ?_ ?_ (Real.exp_pos _).le
@@ -154,8 +142,7 @@ variable {ι 𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [NormedSpace �
 /-- `‖x‖² = Σᵢ ‖xᵢ‖²` in `ℓ²(ι; H)`. -/
 private theorem hasSum_sq_norm_lp (x : lp (fun _ : ι ↦ H) 2) :
     HasSum (fun i ↦ ‖x i‖ ^ 2) (‖x‖ ^ 2) := by
-  have h := lp.hasSum_norm (p := 2) (by norm_num) x
-  simpa [Real.rpow_two] using h
+  simpa [Real.rpow_two] using (lp.hasSum_norm (p := 2) (by norm_num) x)
 
 /-- Mode-wise bounds give bounds in `ℓ²(ι; H)`. -/
 private theorem norm_le_of_forall_norm_le {x y : lp (fun _ : ι ↦ H) 2} {c : ℝ} (hc : 0 ≤ c)
@@ -186,12 +173,10 @@ noncomputable def lp.diagonal (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ 
     { toFun := fun x ↦ ⟨fun i ↦ A i (x i), memℓp_diag A hA x⟩
       map_add' := fun x y ↦ by
         ext i
-        change A i ((x + y : lp (fun _ : ι ↦ H) 2) i) = A i (x i) + A i (y i)
-        rw [FunLike.coe_add, Pi.add_apply, map_add]
+        simp
       map_smul' := fun c x ↦ by
         ext i
-        change A i ((c • x : lp (fun _ : ι ↦ H) 2) i) = c • A i (x i)
-        rw [FunLike.coe_smul, Pi.smul_apply, map_smul] }
+        simp}
     C fun x ↦ norm_le_of_forall_norm_le hC fun i ↦
       ((A i).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg _))
 
@@ -237,7 +222,6 @@ private theorem continuousOn_diagonalOp (x : lp (fun _ : ι ↦ H) 2) :
   intro t₀ ht₀
   rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
   set b := max 0 (M * Real.exp (|ω| * (t₀ + 1)))
-  have hb : 0 ≤ b := le_max_left _ _
   have hx : Summable fun i ↦ ‖x i‖ ^ 2 := (hasSum_sq_norm_lp x).summable
   -- `‖S t x - S t₀ x‖² = Σᵢ ‖S i t xᵢ - S i t₀ xᵢ‖²` tends to `0` by dominated convergence
   have hT : Tendsto (fun t ↦ ∑' i, ‖S i t (x i) - S i t₀ (x i)‖ ^ 2) (𝓝[Ici 0] t₀)
@@ -255,17 +239,13 @@ private theorem continuousOn_diagonalOp (x : lp (fun _ : ι ↦ H) 2) :
         refine ((S i s).le_opNorm _).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
         refine (hS i s hs).trans (le_max_of_le_right (mul_le_mul_of_nonneg_left
           (Real.exp_le_exp.2 ?_) (hS i).nonneg))
-        calc ω * s ≤ |ω| * s := mul_le_mul_of_nonneg_right (le_abs_self ω) hs
-          _ ≤ |ω| * (t₀ + 1) := mul_le_mul_of_nonneg_left hs1 (abs_nonneg ω)
-      have e1 := hle t ht ht1.le
-      have e2 := hle t₀ ht₀ (by linarith)
-      linarith
+        exact mul_le_mul (le_abs_self ω) hs1 hs (abs_nonneg ω)
+      linarith [hle t ht ht1.le, hle t₀ ht₀ (by linarith)]
   rw [tsum_zero] at hT
   have hsq : Tendsto (fun t ↦ ‖diagonalOp S hS t x - diagonalOp S hS t₀ x‖ ^ 2) (𝓝[Ici 0] t₀)
       (𝓝 0) := by
-    refine hT.congr' (eventually_nhdsWithin_of_forall fun t (ht : 0 ≤ t) ↦ ?_)
-    refine ((hasSum_sq_norm_lp (diagonalOp S hS t x - diagonalOp S hS t₀ x)).tsum_eq.symm.trans
-      ?_).symm
+    refine hT.congr' (eventually_nhdsWithin_of_forall fun t (ht : 0 ≤ t) ↦
+      ((hasSum_sq_norm_lp (diagonalOp S hS t x - diagonalOp S hS t₀ x)).tsum_eq.symm.trans ?_).symm)
     congr 1
     ext1 i
     rw [FunLike.coe_sub, Pi.sub_apply, diagonalOp_apply S hS ht, diagonalOp_apply S hS ht₀]
@@ -277,8 +257,7 @@ noncomputable def diagonal : C0Semigroup 𝕜 (lp (fun _ : ι ↦ H) 2) where
   toFun := diagonalOp S hS
   map_zero' := by
     ext x i
-    rw [diagonalOp_apply S hS le_rfl, (S i).map_zero_apply]
-    rfl
+    simp [diagonalOp_apply S hS le_rfl]
   map_add' s t hs ht := by
     ext x i
     change diagonalOp S hS (s + t) x i = diagonalOp S hS s (diagonalOp S hS t x) i
@@ -319,6 +298,24 @@ open MeasureTheory
 variable {V E F : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V] [NormedAddCommGroup E] [NormedAddCommGroup F]
 
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The square of `e^{-s |ξ|²/(1 + |ξ|²)} a`, `s = c t`, is at most `e^{-s |ξ|²} M² + e^{-s} a²` if
+`a ≤ M` for `|ξ| ≤ 1`. -/
+private theorem sq_exp_mul_le_gaussian_add {c t a M : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t) (ha : 0 ≤ a)
+    {ξ : V} (haM : ‖ξ‖ ≤ 1 → a ≤ M) :
+    (Real.exp (-(c * t * (‖ξ‖ ^ 2 / (1 + ‖ξ‖ ^ 2)))) * a) ^ 2 ≤
+      Real.exp (-(c * t) * ‖ξ‖ ^ 2) * M ^ 2 + Real.exp (-(c * t)) * a ^ 2 := by
+  rw [mul_pow, ← Real.exp_natCast_mul, Nat.cast_ofNat, mul_neg]
+  refine (mul_le_mul_of_nonneg_right (Hypocoercivity.exp_lowRate_le hc ht ξ) (sq_nonneg a)).trans ?_
+  rw [add_mul]
+  refine add_le_add ?_ le_rfl
+  by_cases hξ : ‖ξ‖ ≤ 1
+  · rw [indicator_of_mem (mem_closedBall_zero_iff.2 hξ)]
+    gcongr
+    exact haM hξ
+  · rw [indicator_of_notMem (mt mem_closedBall_zero_iff.1 hξ), zero_mul]
+    positivity
+
 /-- **Algebraic decay from mode-wise decay on `ℝ^d`.** If `‖g ξ‖ ≤ C e^{-c t |ξ|²/(1 + |ξ|²)} ‖f ξ‖`
 for every frequency `ξ` (the per-mode hypocoercive estimate with `λM(ξ) ≍ |ξ|²/(1 + |ξ|²)`, `g`
 the evolved and `f` the initial Fourier transform) and `‖f ξ‖ ≤ M` for `|ξ| ≤ 1`, then
@@ -334,68 +331,18 @@ theorem lintegral_enorm_sq_le_of_le_exp {f : V → E} {g : V → F} {C c M t : �
         (Module.finrank ℝ V / 2 : ℝ)) +
       ENNReal.ofReal (C ^ 2 * Real.exp (-(c * t))) * ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
   have hct : 0 < c * t := mul_pos hc ht
-  -- the pointwise bound
-  have hpt : ∀ ξ, ‖g ξ‖ₑ ^ 2 ≤ ENNReal.ofReal (C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2)) +
+  have hpt (ξ : V) : ‖g ξ‖ₑ ^ 2 ≤ ENNReal.ofReal (C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2)) +
       ENNReal.ofReal (C ^ 2 * Real.exp (-(c * t))) * ‖f ξ‖ₑ ^ 2 := by
-    intro ξ
-    set r := ‖ξ‖
-    set ρ := r ^ 2 / (1 + r ^ 2)
-    have h1r : 0 < 1 + r ^ 2 := by positivity
-    have hg2 : ‖g ξ‖ ^ 2 ≤ C ^ 2 * Real.exp (-(2 * (c * t * ρ))) * ‖f ξ‖ ^ 2 := by
-      have h := pow_le_pow_left₀ (norm_nonneg _) (hg ξ) 2
-      have he : Real.exp (-(c * t * ρ)) ^ 2 = Real.exp (-(2 * (c * t * ρ))) := by
-        rw [← Real.exp_natCast_mul]; ring_nf
-      calc ‖g ξ‖ ^ 2 ≤ (C * Real.exp (-(c * t * ρ)) * ‖f ξ‖) ^ 2 := h
-        _ = C ^ 2 * Real.exp (-(2 * (c * t * ρ))) * ‖f ξ‖ ^ 2 := by rw [← he]; ring
-    have hreal : ‖g ξ‖ ^ 2 ≤ C ^ 2 * M ^ 2 * Real.exp (-(c * t) * r ^ 2) +
-        C ^ 2 * Real.exp (-(c * t)) * ‖f ξ‖ ^ 2 := by
-      have hA : 0 ≤ C ^ 2 * M ^ 2 * Real.exp (-(c * t) * r ^ 2) := by positivity
-      have hB : 0 ≤ C ^ 2 * Real.exp (-(c * t)) * ‖f ξ‖ ^ 2 := by positivity
-      rcases le_or_gt r 1 with hr | hr
-      · -- low frequencies: `ρ ≥ r²/2`
-        have hr0 : 0 ≤ r := norm_nonneg _
-        have hr2 : r ^ 2 ≤ 1 := by nlinarith
-        have hρ : r ^ 2 / 2 ≤ ρ := by
-          rw [div_le_div_iff₀ two_pos h1r]
-          nlinarith [mul_le_mul_of_nonneg_left hr2 (sq_nonneg r)]
-        have hf : ‖f ξ‖ ^ 2 ≤ M ^ 2 :=
-          pow_le_pow_left₀ (norm_nonneg _) (hM ξ hr) 2
-        have he : Real.exp (-(2 * (c * t * ρ))) ≤ Real.exp (-(c * t) * r ^ 2) :=
-          Real.exp_le_exp.2 (by nlinarith)
-        calc ‖g ξ‖ ^ 2 ≤ C ^ 2 * Real.exp (-(2 * (c * t * ρ))) * ‖f ξ‖ ^ 2 := hg2
-          _ ≤ C ^ 2 * Real.exp (-(c * t) * r ^ 2) * M ^ 2 := by gcongr
-          _ ≤ _ := by linarith
-      · -- high frequencies: `ρ ≥ ½`
-        have hρ : 1 / 2 ≤ ρ := by
-          rw [div_le_div_iff₀ two_pos h1r]; nlinarith
-        have he : Real.exp (-(2 * (c * t * ρ))) ≤ Real.exp (-(c * t)) :=
-          Real.exp_le_exp.2 (by nlinarith)
-        calc ‖g ξ‖ ^ 2 ≤ C ^ 2 * Real.exp (-(2 * (c * t * ρ))) * ‖f ξ‖ ^ 2 := hg2
-          _ ≤ C ^ 2 * Real.exp (-(c * t)) * ‖f ξ‖ ^ 2 := by gcongr
-          _ ≤ _ := by linarith
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
-    exact ENNReal.ofReal_le_ofReal hreal
-  -- integrate
-  have hmeas : Measurable fun ξ : V ↦
-      ENNReal.ofReal (C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2)) := by fun_prop
-  have hgauss : ∫ ξ : V, C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2) =
-      C ^ 2 * M ^ 2 * (Real.pi / (c * t)) ^ (Module.finrank ℝ V / 2 : ℝ) := by
-    rw [integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm hct]
-  have hint : Integrable fun ξ : V ↦ Real.exp (-(c * t) * ‖ξ‖ ^ 2) := by
-    refine Integrable.of_integral_ne_zero ?_
-    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hct]
-    exact (Real.rpow_pos_of_pos (div_pos Real.pi_pos hct) _).ne'
-  have hfirst : ∫⁻ ξ : V, ENNReal.ofReal (C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2)) =
-      ENNReal.ofReal (C ^ 2 * M ^ 2 * (Real.pi / (c * t)) ^ (Module.finrank ℝ V / 2 : ℝ)) := by
-    rw [← hgauss]
-    exact (ofReal_integral_eq_lintegral_ofReal (hint.const_mul _)
-      (Filter.Eventually.of_forall fun ξ ↦ by positivity)).symm
-  calc ∫⁻ ξ, ‖g ξ‖ₑ ^ 2 ≤ ∫⁻ ξ, (ENNReal.ofReal (C ^ 2 * M ^ 2 *
-        Real.exp (-(c * t) * ‖ξ‖ ^ 2)) + ENNReal.ofReal (C ^ 2 * Real.exp (-(c * t))) *
-          ‖f ξ‖ₑ ^ 2) := lintegral_mono hpt
-    _ = _ := by
-      rw [lintegral_add_left hmeas, hfirst, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine ENNReal.ofReal_le_ofReal ((pow_le_pow_left₀ (norm_nonneg _) (hg ξ) 2).trans ?_)
+    linear_combination C ^ 2 * sq_exp_mul_le_gaussian_add hc.le ht.le (norm_nonneg _) (hM ξ)
+  have hint : Integrable fun ξ : V ↦ Real.exp (-(c * t) * ‖ξ‖ ^ 2) := .of_integral_ne_zero (by
+    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hct]; positivity)
+  refine (lintegral_mono hpt).trans_eq ?_
+  rw [lintegral_add_left (by fun_prop), lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    ← ofReal_integral_eq_lintegral_ofReal (hint.const_mul _) (.of_forall fun ξ ↦ by positivity),
+    integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm hct]
 
 end WholeSpace

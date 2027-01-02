@@ -72,7 +72,6 @@ theorem fracDiffENorm_comp_measurableEquiv (T : E ≃ᵐ E) {c : ℝ≥0∞} (hc
     ext z
     simp only [fracDiffQuot, Function.comp_apply, Prod.map_fst, Prod.map_snd, Pi.smul_apply,
       smul_smul, hT]
-    congr 1
     rw [Real.mul_rpow hr.le (norm_nonneg _), ← mul_assoc, ← Real.rpow_add hr, add_neg_cancel,
       Real.rpow_zero, one_mul]
   have hemb : MeasurableEmbedding (Prod.map T T) := (T.prodCongr T).measurableEmbedding
@@ -119,14 +118,12 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
   have hm := hg.stronglyMeasurable_mk
   set g₀ := hg.mk g
   have hNN : ∀ᵐ z ∂(μ.restrict N).prod (μ.restrict N), z ∈ N ×ˢ N := by
-    rw [Measure.prod_restrict]
-    exact ae_restrict_mem (hN.prod hN)
+    simpa [Measure.prod_restrict] using ae_restrict_mem (hN.prod hN)
   have h₁ : fracDiffENorm μ N p s (g₀ ∘ Φ) ≤ ((L ^ e : ℝ≥0) : ℝ≥0∞) *
       eLpNorm (fracDiffQuot p s g₀ ∘ Prod.map Φ Φ) p ((μ.restrict N).prod (μ.restrict N)) := by
     refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
       ((hm.comp_measurable hΦ).aestronglyMeasurable.fracDiffQuot p s) ?_ p
     filter_upwards [hNN] with z hz
-    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, NNReal.coe_rpow]
     exact norm_fracDiffQuot_comp_le he g₀ z (hlip.norm_sub_le hz.1 hz.2)
   have hmap : ((μ.restrict N).prod (μ.restrict N)).map (Prod.map Φ Φ) ≤
       (C * C) • ((μ.restrict U).prod (μ.restrict U)) := by
@@ -170,20 +167,28 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
-/-- **Scaling under dilations**: for `t ≠ 0`, every `g` and every set `Ω`,
-`[g(t ·)]_{W^{s,p}(t⁻¹ Ω)} = |t|^{s - n/p} [g]_{W^{s,p}(Ω)}`. -/
-theorem fracDiffENorm_comp_smul {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
-    fracDiffENorm μ ((t • ·) ⁻¹' Ω) p s (fun x ↦ g (t • x)) =
+/-- The affine map `x ↦ b + t x`, `t ≠ 0`, pushes `μ` forward to `|tⁿ|⁻¹ μ`. -/
+private theorem map_addHaar_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) :
+    μ.map ((Homeomorph.smulOfNeZero t ht).trans (Homeomorph.addLeft b)).toMeasurableEquiv =
+      ENNReal.ofReal |(t ^ Module.finrank ℝ E)⁻¹| • μ := by
+  have h := Measure.map_map (μ := μ) (measurable_const_add b) (measurable_const_smul t)
+  rw [Measure.map_addHaar_smul μ ht, Measure.map_smul _ (by fun_prop), map_add_left_eq_self] at h
+  exact h.symm
+
+/-- `|tⁿ|⁻¹ ≠ 0` in `[0, ∞]` for `t ≠ 0`. -/
+private theorem ofReal_abs_inv_pow_ne_zero {t : ℝ} (ht : t ≠ 0) (m : ℕ) :
+    ENNReal.ofReal |(t ^ m)⁻¹| ≠ 0 :=
+  (ENNReal.ofReal_pos.2 (by positivity)).ne'
+
+/-- **Scaling under affine maps** `x ↦ b + t x`, `t ≠ 0`, for every `g` and every set `Ω`:
+`[g(b + t ·)]_{W^{s,p}(T⁻¹ Ω)} = |t|^{s - n/p} [g]_{W^{s,p}(Ω)}`. -/
+theorem fracDiffENorm_comp_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
+    fracDiffENorm μ ((fun x ↦ b + t • x) ⁻¹' Ω) p s (fun x ↦ g (b + t • x)) =
       ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ Ω p s g := by
   have htt : 0 < |t| := abs_pos.2 ht
-  have hc : ENNReal.ofReal |(t ^ Module.finrank ℝ E)⁻¹| ≠ 0 := by
-    rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
-    positivity
-  have h := fracDiffENorm_comp_measurableEquiv (μ := μ) (p := p) (s := s)
-    (Homeomorph.smulOfNeZero t ht).toMeasurableEquiv hc
-    (by rw [Homeomorph.toMeasurableEquiv_coe]; exact Measure.map_addHaar_smul μ ht) htt
-    (fun x y ↦ by simp [← smul_sub, norm_smul]) Ω g
-  refine h.trans ?_
+  refine (fracDiffENorm_comp_measurableEquiv (μ := μ) (p := p) (s := s) _
+    (ofReal_abs_inv_pow_ne_zero ht _) (map_addHaar_add_smul b ht) htt
+    (fun x y ↦ by simp [← smul_sub, norm_smul]) Ω g).trans ?_
   congr 1
   rw [← ENNReal.ofReal_mul (by positivity),
     ENNReal.ofReal_rpow_of_nonneg (by positivity) ENNReal.toReal_nonneg,
@@ -194,26 +199,18 @@ theorem fracDiffENorm_comp_smul {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E →
   congr 1
   ring
 
+/-- **Scaling under dilations**: for `t ≠ 0`, every `g` and every set `Ω`,
+`[g(t ·)]_{W^{s,p}(t⁻¹ Ω)} = |t|^{s - n/p} [g]_{W^{s,p}(Ω)}`. -/
+theorem fracDiffENorm_comp_smul {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
+    fracDiffENorm μ ((t • ·) ⁻¹' Ω) p s (fun x ↦ g (t • x)) =
+      ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ Ω p s g := by
+  simpa using fracDiffENorm_comp_add_smul (μ := μ) (p := p) (s := s) 0 ht Ω g
+
 /-- Scaling of the seminorm on the whole space: `[g(t ·)]_{W^{s,p}(E)} = |t|^{s - n/p} [g]`. -/
 theorem fracDiffENorm_univ_comp_smul {t : ℝ} (ht : t ≠ 0) (g : E → G) :
     fracDiffENorm μ univ p s (fun x ↦ g (t • x)) =
       ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ univ p s g := by
   simpa using fracDiffENorm_comp_smul (μ := μ) (p := p) (s := s) ht univ g
-
-/-- **Scaling under affine maps** `x ↦ b + t x`, `t ≠ 0`, for every `g` and every set `Ω`:
-`[g(b + t ·)]_{W^{s,p}(T⁻¹ Ω)} = |t|^{s - n/p} [g]_{W^{s,p}(Ω)}`. -/
-theorem fracDiffENorm_comp_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g : E → G) :
-    fracDiffENorm μ ((fun x ↦ b + t • x) ⁻¹' Ω) p s (fun x ↦ g (b + t • x)) =
-      ENNReal.ofReal (|t| ^ (s - n * p⁻¹.toReal)) * fracDiffENorm μ Ω p s g := by
-  have e₁ : (fun x : E ↦ b + t • x) ⁻¹' Ω = (t • ·) ⁻¹' ((· + b) ⁻¹' Ω) := by
-    ext x
-    simp [add_comm]
-  have e₂ : (fun x ↦ g (b + t • x)) = fun x ↦ (fun y ↦ g (y + b)) (t • x) := by
-    ext x
-    simp [add_comm]
-  rw [e₁, e₂]
-  exact (fracDiffENorm_comp_smul ht _ fun y ↦ g (y + b)).trans
-    (by rw [fracDiffENorm_comp_add_right])
 
 omit [NormedSpace ℝ G] in
 /-- **`Lᵖ` norms under affine maps** `x ↦ b + t x`, `t ≠ 0`, for every `g`, every set `Ω` and every
@@ -222,32 +219,11 @@ theorem eLpNorm_comp_add_smul (b : E) {t : ℝ} (ht : t ≠ 0) (Ω : Set E) (g :
     eLpNorm (fun x ↦ g (b + t • x)) p (μ.restrict ((fun x ↦ b + t • x) ⁻¹' Ω)) =
       ENNReal.ofReal (|t| ^ (-(n * p⁻¹.toReal))) * eLpNorm g p (μ.restrict Ω) := by
   have htt : 0 < |t| := abs_pos.2 ht
-  have hc : ENNReal.ofReal |(t ^ Module.finrank ℝ E)⁻¹| ≠ 0 := by
-    rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
-    positivity
-  have e₁ : (fun x : E ↦ b + t • x) ⁻¹' Ω = (t • ·) ⁻¹' ((· + b) ⁻¹' Ω) := by
-    ext x
-    simp [add_comm]
-  have e₂ : (fun x ↦ g (b + t • x)) = (fun y ↦ g (y + b)) ∘ fun x ↦ t • x := by
-    ext x
-    simp [add_comm]
-  have h₁ := eLpNorm_comp_measurableEquiv_of_map_eq (μ := μ) (ν := μ)
-    (Homeomorph.smulOfNeZero t ht).toMeasurableEquiv hc
-    (by rw [Homeomorph.toMeasurableEquiv_coe]; exact Measure.map_addHaar_smul μ ht) p
-    ((· + b) ⁻¹' Ω) fun y ↦ g (y + b)
-  have h₂ : eLpNorm (fun y ↦ g (y + b)) p (μ.restrict ((· + b) ⁻¹' Ω)) =
-      eLpNorm g p (μ.restrict Ω) := by
-    have h := eLpNorm_comp_measurableEquiv_of_map_eq (μ := μ) (ν := μ)
-      (MeasurableEquiv.addRight b) one_ne_zero
-      (by rw [MeasurableEquiv.coe_addRight, one_smul]; exact map_add_right_eq_self μ b) p Ω g
-    rw [MeasurableEquiv.coe_addRight, ENNReal.one_rpow, one_mul] at h
-    exact h
-  rw [e₁, e₂]
-  refine h₁.trans ?_
-  rw [h₂, ENNReal.ofReal_rpow_of_nonneg (by positivity) ENNReal.toReal_nonneg, abs_inv,
+  refine (eLpNorm_comp_measurableEquiv_of_map_eq _ (ofReal_abs_inv_pow_ne_zero ht _)
+    (map_addHaar_add_smul b ht) p Ω g).trans ?_
+  rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) ENNReal.toReal_nonneg, abs_inv,
     abs_pow, ← Real.rpow_natCast, ← Real.rpow_neg htt.le, ← Real.rpow_mul htt.le, one_div]
-  congr 3
-  ring
+  simp
 
 /-- A linear isometry equivalence of a finite-dimensional normed space preserves every additive
 Haar measure (no inner product is needed: it maps the unit ball onto itself). -/
@@ -272,8 +248,7 @@ theorem fracDiffENorm_comp_linearIsometryEquiv (L : E ≃ₗᵢ[ℝ] E) (Ω : Se
     fracDiffENorm μ (L ⁻¹' Ω) p s (g ∘ L) = fracDiffENorm μ Ω p s g := by
   have h := fracDiffENorm_comp_measurableEquiv (μ := μ) (p := p) (s := s)
     L.toHomeomorph.toMeasurableEquiv one_ne_zero
-    (by rw [Homeomorph.toMeasurableEquiv_coe, one_smul]
-        exact map_linearIsometryEquiv_eq_self_of_normed L) one_pos
+    (by simpa using map_linearIsometryEquiv_eq_self_of_normed L) one_pos
     (fun x y ↦ by
       simp only [Homeomorph.toMeasurableEquiv_coe, LinearIsometryEquiv.coe_toHomeomorph]
       rw [← map_sub, L.norm_map, one_mul]) Ω g

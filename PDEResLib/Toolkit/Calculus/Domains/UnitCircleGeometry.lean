@@ -58,11 +58,7 @@ theorem Metric.infDist_sphere_zero {E : Type*} [NormedAddCommGroup E] [NormedSpa
   have hne : (Metric.sphere (0 : E) r).Nonempty := ⟨x, hxs⟩
   apply le_antisymm
   · by_cases hp : p = 0
-    · subst hp
-      calc Metric.infDist (0 : E) (Metric.sphere 0 r) ≤ dist 0 x :=
-      Metric.infDist_le_dist_of_mem hxs
-        _ = |‖(0 : E)‖ - r| := by rw [dist_comm, dist_zero_right, hx, norm_zero, zero_sub, abs_neg,
-            abs_of_nonneg hr]
+    · simpa [hp, hx, abs_of_nonneg hr] using Metric.infDist_le_dist_of_mem (x := (0 : E)) hxs
     · have hp0 : 0 < ‖p‖ := norm_pos_iff.2 hp
       have hq : (r / ‖p‖) • p ∈ Metric.sphere (0 : E) r := by
         rw [mem_sphere_iff_norm, sub_zero, norm_smul, Real.norm_eq_abs,
@@ -74,7 +70,6 @@ theorem Metric.infDist_sphere_zero {E : Type*} [NormedAddCommGroup E] [NormedSpa
           rw [dist_eq_norm, show p - (r / ‖p‖) • p = (1 - r / ‖p‖) • p by rw [sub_smul, one_smul],
             norm_smul, Real.norm_eq_abs, show |1 - r / ‖p‖| * ‖p‖ = |(1 - r / ‖p‖) * ‖p‖| by
               rw [abs_mul, abs_of_pos hp0]]
-          congr 1
           field_simp
   · rw [Metric.le_infDist hne]
     intro y hy

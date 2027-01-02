@@ -116,19 +116,13 @@ theorem hasDerivAt_fourierInv_extensionProfile (hs : 0 < s) (hs1 : s < 1) {h : E
     HasDerivAt (fun z ↦ 𝓕⁻ (fun ξ ↦ extensionProfile s (2 * π * ‖ξ‖ * z) • h ξ) x)
       (-(extensionConst s * z ^ (2 * s - 1)) • 𝓕⁻ (fun ξ ↦ ((2 * π * ‖ξ‖) ^ (2 * s) *
         extensionProfile (1 - s) (2 * π * ‖ξ‖ * z)) • h ξ) x) z := by
-  have hs1' : 0 < 1 - s := sub_pos.2 hs1
   have hc := extensionConst_pos hs hs1
-  have hchar : ∀ {k : E → F}, Integrable k → Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • k ξ := fun hk ↦ by
-    simpa using (Real.fourierIntegral_convergent_iff (-x)).2 hk
+  have hp := extensionProfile_nonneg (sub_pos.2 hs1)
+  have hchar {k : E → F} (hk : Integrable k) := integrable_fourierChar_inner_smul hk x
   -- a bound of the power of `z` near `z`
-  obtain ⟨B, hB⟩ : ∃ B : ℝ, ∀ t ∈ Icc (z / 2) (2 * z), t ^ (2 * s - 1) ≤ B := by
-    have hcont : ContinuousOn (fun t : ℝ ↦ t ^ (2 * s - 1)) (Icc (z / 2) (2 * z)) := fun t ht ↦
+  obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (s := Icc (z / 2) (2 * z)) (f := fun t : ℝ ↦ t ^ (2 * s - 1)) fun t ht ↦
       (Real.continuousAt_rpow_const t _ (.inl ((half_pos hz).trans_le ht.1).ne')).continuousWithinAt
-    obtain ⟨B, hB⟩ := isCompact_Icc.bddAbove_image hcont
-    exact ⟨B, fun t ht ↦ hB (mem_image_of_mem _ ht)⟩
-  have hH : Integrable fun ξ ↦ (extensionConst s * B) * ‖((2 * π * ‖ξ‖) ^ (2 * s) *
-      extensionProfile (1 - s) (2 * π * ‖ξ‖ * (z / 2))) • h ξ‖ :=
-    (hh' (z / 2) (half_pos hz)).norm.const_mul _
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := (volume : Measure E))
     (x₀ := z) (s := Ioo (z / 2) (2 * z))
     (F := fun z ξ ↦ 𝐞 ⟪ξ, x⟫ • (extensionProfile s (2 * π * ‖ξ‖ * z) • h ξ))
@@ -136,41 +130,33 @@ theorem hasDerivAt_fourierInv_extensionProfile (hs : 0 < s) (hs1 : s < 1) {h : E
       ((2 * π * ‖ξ‖) ^ (2 * s) * extensionProfile (1 - s) (2 * π * ‖ξ‖ * z))) • h ξ))
     (Ioo_mem_nhds (half_lt_self hz) (by linarith))
     (eventually_of_mem (Ioi_mem_nhds hz) fun t ht ↦ (hchar (hh t ht)).aestronglyMeasurable)
-    (hchar (hh z hz)) ?_ (.of_forall fun ξ t ht ↦ ?_) hH (.of_forall fun ξ t ht ↦ ?_)
-  · have h2 := key.2
-    simp only [Real.fourierInv_eq]
-    refine h2.congr_deriv ?_
+    (hchar (hh z hz)) ?_ (.of_forall fun ξ t ht ↦ ?_)
+    ((hh' (z / 2) (half_pos hz)).norm.const_mul (extensionConst s * B))
+    (.of_forall fun ξ t ht ↦ ?_)
+  · simp only [Real.fourierInv_eq]
+    refine key.2.congr_deriv ?_
     rw [← integral_smul]
-    refine integral_congr_ae (.of_forall fun ξ ↦ ?_)
-    simp only
-    rw [mul_smul, smul_comm]
-  · have h1 := (hh' z hz).smul (-(extensionConst s * z ^ (2 * s - 1)))
-    refine (hchar (h1.congr (.of_forall fun ξ ↦ ?_))).aestronglyMeasurable
+    exact integral_congr_ae (.of_forall fun ξ ↦ by
+      simp only [mul_smul]; exact smul_comm (𝐞 ⟪ξ, x⟫) (-_ : ℝ) _)
+  · refine (hchar (((hh' z hz).smul (-(extensionConst s * z ^ (2 * s - 1)))).congr
+      (.of_forall fun ξ ↦ ?_))).aestronglyMeasurable
     simp only [Pi.smul_apply, smul_smul]
   · have ht0 : 0 < t := (half_pos hz).trans ht.1
-    have hp := extensionProfile_nonneg hs1'
-    have hr : 0 ≤ 2 * π * ‖ξ‖ := by positivity
     have h1 : extensionProfile (1 - s) (2 * π * ‖ξ‖ * t) ≤
         extensionProfile (1 - s) (2 * π * ‖ξ‖ * (z / 2)) := by
-      refine extensionProfile_anti hs1' ?_
+      refine extensionProfile_anti (sub_pos.2 hs1) ?_
       rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_left ht.1.le hr
+      exact mul_le_mul_of_nonneg_left ht.1.le (by positivity)
     have h2 := hB t (Ioo_subset_Icc_self ht)
-    have h3 : 0 ≤ t ^ (2 * s - 1) := by positivity
-    have h4 := hp (2 * π * ‖ξ‖ * t)
-    rw [Circle.norm_smul, norm_smul, norm_smul, norm_mul, norm_neg,
-      Real.norm_of_nonneg (mul_nonneg hc.le h3),
-      Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg hr _) (hp _)),
-      Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg hr _) (hp _)),
-      ← mul_assoc (extensionConst s * B) (_ * _) ‖h ξ‖]
-    refine mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_left h2 hc.le)
-      (mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hr _))
-      (mul_nonneg (Real.rpow_nonneg hr _) h4)
-      (mul_nonneg hc.le (h3.trans h2))) (norm_nonneg (h ξ))
+    rw [Circle.norm_smul, norm_smul, norm_smul, norm_mul, norm_mul, norm_mul, norm_neg, norm_mul,
+      Real.norm_of_nonneg hc.le, Real.norm_of_nonneg (hp _), Real.norm_of_nonneg (hp _),
+      ← mul_assoc (extensionConst s * B)]
+    have := (norm_nonneg _).trans h2
+    gcongr
+    exact mul_nonneg (norm_nonneg _) (hp _)
   · have ht0 : 0 < t := (half_pos hz).trans ht.1
-    have h1 := (hasDerivAt_extensionProfile_mul hs hs1 (r := 2 * π * ‖ξ‖) (by positivity) ht0)
-    have h2 := h1.smul_const (h ξ)
-    exact HasDerivAt.fun_const_smul (𝐞 ⟪ξ, x⟫) h2
+    exact ((hasDerivAt_extensionProfile_mul hs hs1 (r := 2 * π * ‖ξ‖) (by positivity)
+      ht0).smul_const (h ξ)).fun_const_smul (𝐞 ⟪ξ, x⟫)
 
 variable [CompleteSpace F]
 
@@ -216,17 +202,14 @@ theorem tendsto_rpow_mul_deriv_fracExtension (hs : 0 < s) (hs1 : s < 1) (hg : In
       (fun ξ ↦ ‖(2 * π * ‖ξ‖) ^ (2 * s) • g ξ‖)
       (eventually_of_mem self_mem_nhdsWithin fun z hz ↦ ?_)
       (.of_forall fun z ↦ .of_forall fun ξ ↦ ?_) hg''.norm (.of_forall fun ξ ↦ ?_)
-    · have h1 := integrable_rpow_mul_extensionProfile_smul hs.le hs1.le hs1' hz hg
-      exact (show Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • _ by
-        simpa using (Real.fourierIntegral_convergent_iff (-x)).2 h1).aestronglyMeasurable
+    · exact (integrable_fourierChar_inner_smul (integrable_rpow_mul_extensionProfile_smul
+        hs.le hs1.le hs1' hz hg) x).aestronglyMeasurable
     · rw [Circle.norm_smul, mul_comm, mul_smul, norm_smul,
         Real.norm_of_nonneg (extensionProfile_nonneg hs1' _)]
       exact mul_le_of_le_one_left (norm_nonneg _) (extensionProfile_le_one hs1' _)
-    · have h1 : Tendsto (fun z ↦ extensionProfile (1 - s) (2 * π * ‖ξ‖ * z)) (𝓝[>] 0) (𝓝 1) := by
-        have := ((continuous_extensionProfile hs1').comp
-          (by fun_prop : Continuous fun z : ℝ ↦ 2 * π * ‖ξ‖ * z)).tendsto 0
-        simp only [Function.comp_def, mul_zero, extensionProfile_zero hs1'] at this
-        exact this.mono_left nhdsWithin_le_nhds
+    · have h1 : Tendsto (fun z ↦ extensionProfile (1 - s) (2 * π * ‖ξ‖ * z)) (𝓝[>] 0) (𝓝 1) :=
+        ((continuous_extensionProfile hs1').comp (continuous_const_mul (2 * π * ‖ξ‖))).tendsto'
+          0 1 (by simp [extensionProfile_zero hs1']) |>.mono_left nhdsWithin_le_nhds
       simpa using ((h1.const_mul ((2 * π * ‖ξ‖) ^ (2 * s))).smul_const (g ξ)).const_smul (𝐞 ⟪ξ, x⟫)
   exact (hlim.const_smul (extensionConst s)).neg.congr' (eventually_of_mem self_mem_nhdsWithin
     fun z hz ↦ (rpow_mul_deriv_fracExtension hs hs1 hg hz x).symm)
@@ -280,50 +263,41 @@ theorem laplacian_fourierInv {h : E → F} (hh : Integrable h)
   have hk1 : Integrable k := hh.comp_neg
   have hk2 : Integrable fun ξ ↦ ‖ξ‖ ^ 2 * ‖k ξ‖ := by simpa using hh'.comp_neg
   have hn : ∀ n : ℕ, n ≤ (2 : ℕ∞) → Integrable fun ξ ↦ ‖ξ‖ ^ n * ‖k ξ‖ := fun n hn ↦ by
-    have hn : n ≤ 2 := by exact_mod_cast hn
     refine (hk1.norm.add hk2).mono' (by fun_prop) (.of_forall fun ξ ↦ ?_)
-    rw [Real.norm_of_nonneg (by positivity), Pi.add_apply]
-    have h1 : ‖ξ‖ ^ n ≤ 1 + ‖ξ‖ ^ 2 := by
-      rcases le_total ‖ξ‖ 1 with h | h
-      · linarith [pow_le_one₀ (n := n) (norm_nonneg ξ) h, sq_nonneg ‖ξ‖]
-      · linarith [pow_le_pow_right₀ h hn]
-    linarith [mul_le_mul_of_nonneg_right h1 (norm_nonneg (k ξ))]
+    rw [Real.norm_of_nonneg (by positivity), Pi.add_apply, ← one_add_mul]
+    gcongr
+    rcases le_total ‖ξ‖ 1 with h | h
+    · linarith [pow_le_one₀ (n := n) (norm_nonneg ξ) h, sq_nonneg ‖ξ‖]
+    · linarith [pow_le_pow_right₀ h (show n ≤ 2 by exact_mod_cast hn)]
   have e : 𝓕⁻ h = 𝓕 k := Real.fourierInv_eq_fourier_comp_neg h
   refine ⟨e ▸ Real.contDiff_fourier hn, ?_⟩
-  have hd := Real.iteratedFDeriv_fourier hn hk1.aestronglyMeasurable le_rfl (n := 2)
   set G : E → ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ E) F :=
     fun v ↦ VectorFourier.fourierPowSMulRight (innerSL ℝ) k v 2 with hG
   have hGi : Integrable G := VectorFourier.integrable_fourierPowSMulRight (innerSL ℝ)
     (hn 2 le_rfl) hk1.aestronglyMeasurable
-  set b := stdOrthonormalBasis ℝ E with hb
-  have hGv : ∀ v : E, ∑ i, G v ![b i, b i] = -((2 * π * ‖v‖) ^ 2 • k v) := fun v ↦ by
-    have h1 : ∀ i, G v ![b i, b i] = -((2 * π) ^ 2 * ⟪v, b i⟫ ^ 2) • k v := fun i ↦ by
+  set b := stdOrthonormalBasis ℝ E
+  have hGv (v : E) : ∑ i, G v ![b i, b i] = -((2 * π * ‖v‖) ^ 2 • k v) := by
+    have h1 (i) : G v ![b i, b i] = -((2 * π) ^ 2 * ⟪v, b i⟫ ^ 2) • k v := by
       simp only [hG, VectorFourier.fourierPowSMulRight_apply, Fin.prod_univ_two,
         Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [show innerSL ℝ v (b i) = ⟪v, b i⟫ from rfl]
-      rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul]
+      rw [show innerSL ℝ v (b i) = ⟪v, b i⟫ from rfl, ← Complex.coe_smul, ← Complex.coe_smul,
+        smul_smul]
       congr 1
       push_cast
       linear_combination (4 * π ^ 2 * (⟪v, b i⟫ : ℂ) ^ 2) * Complex.I_sq
     simp only [h1]
-    rw [← Finset.sum_smul, ← neg_smul, Finset.sum_neg_distrib, ← Finset.mul_sum, mul_pow]
-    have h2 : ∑ i, ⟪v, b i⟫ ^ 2 = ‖v‖ ^ 2 := by simpa using b.sum_sq_norm_inner_left v
-    rw [h2, mul_pow, mul_pow]
-  have hint : ∀ i, Integrable fun v ↦ G v ![b i, b i] := fun i ↦
+    rw [← Finset.sum_smul, ← neg_smul, Finset.sum_neg_distrib, ← Finset.mul_sum,
+      b.sum_sq_inner_left, mul_pow _ ‖v‖]
+  have hint (i) : Integrable fun v ↦ G v ![b i, b i] :=
     (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) F ![b i, b i]).integrable_comp hGi
-  have e2 : 𝓕⁻ (fun ξ ↦ (2 * π * ‖ξ‖) ^ 2 • h ξ) = 𝓕 fun ξ ↦ (2 * π * ‖ξ‖) ^ 2 • k ξ := by
-    rw [Real.fourierInv_eq_fourier_comp_neg]
-    simp only [norm_neg, hk]
-  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _ b, e2, e]
-  simp only [hd]
-  calc ∑ i, 𝓕 G x ![b i, b i] = ∑ i, 𝓕 (fun v ↦ G v ![b i, b i]) x :=
-        Finset.sum_congr rfl fun i _ ↦ Real.fourier_continuousMultilinearMap_apply hGi
-    _ = 𝓕 (fun v ↦ ∑ i, G v ![b i, b i]) x := by
-        simp only [Real.fourier_eq, Finset.smul_sum]
-        exact (integral_finsetSum _ fun i _ ↦
-          (Real.fourierIntegral_convergent_iff x).2 (hint i)).symm
-    _ = _ := by
-        simp only [hGv, Real.fourier_eq, smul_neg, integral_neg]
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _ b,
+    e, Real.fourierInv_eq_fourier_comp_neg,
+    Real.iteratedFDeriv_fourier hn hk1.aestronglyMeasurable le_rfl (n := 2)]
+  change ∑ i, 𝓕 G x ![b i, b i] = _
+  simp only [fun i ↦ Real.fourier_continuousMultilinearMap_apply (v := x) (m := ![b i, b i]) hGi]
+  simp only [Real.fourier_eq]
+  rw [← integral_finsetSum _ fun i _ ↦ (Real.fourierIntegral_convergent_iff x).2 (hint i)]
+  simp only [← Finset.smul_sum, hGv, smul_neg, integral_neg, norm_neg, hk]
 
 /-- **The degenerate elliptic equation of the extension**:
 `∂_z (z^{1−2s} ∂_z U) + z^{1−2s} Δ_x U = 0` for `z > 0`. -/

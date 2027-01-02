@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
 
 /-!
@@ -33,33 +34,22 @@ theorem integral_fderiv_mul_fderiv_comm [NormedSpace ℝ E] [FiniteDimensional �
     {f g : E → ℝ} (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
     (hfc : HasCompactSupport f) (v w : E) :
     ∫ x, fderiv ℝ f x v * fderiv ℝ g x w ∂μ = ∫ x, fderiv ℝ f x w * fderiv ℝ g x v ∂μ := by
-  have hg1 : ContDiff ℝ 1 (fderiv ℝ g) := hg.fderiv_right (by norm_num)
   have hf1 : Continuous (fderiv ℝ f) := hf.continuous_fderiv (by norm_num)
   have key (v w : E) : ∫ x, fderiv ℝ f x v * fderiv ℝ g x w ∂μ =
-      -∫ x, f x * fderiv ℝ (fderiv ℝ g) x v w ∂μ := by
-    have hd : Differentiable ℝ fun x ↦ fderiv ℝ g x w :=
-      (hg1.clm_apply contDiff_const).differentiable one_ne_zero
-    have e (x : E) : fderiv ℝ (fun y ↦ fderiv ℝ g y w) x v = fderiv ℝ (fderiv ℝ g) x v w := by
-      rw [fderiv_clm_apply (hg1.differentiable one_ne_zero x) (differentiableAt_const _)]
-      simp
-    have h2 : Continuous fun x ↦ fderiv ℝ (fderiv ℝ g) x v w :=
-      ((hg1.continuous_fderiv one_ne_zero).clm_apply continuous_const).clm_apply continuous_const
-    have h3 : Continuous fun x ↦ fderiv ℝ g x w := hd.continuous
-    have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := μ) (f := f)
-      (g := fun x ↦ fderiv ℝ g x w) (v := v)
-      (((hf1.clm_apply continuous_const).mul h3).integrable_of_hasCompactSupport
-        ((hfc.fderiv_apply ℝ v).mul_right))
-      (by
-        simp only [e]
-        exact (hf.continuous.mul h2).integrable_of_hasCompactSupport hfc.mul_right)
-      ((hf.continuous.mul h3).integrable_of_hasCompactSupport hfc.mul_right)
-      (fun x _ ↦ hf.differentiable (by norm_num) x) (fun x _ ↦ hd x)
-    simp only [e] at h
-    rw [h, neg_neg]
+      -∫ x, f x * fderiv ℝ (fun y ↦ fderiv ℝ g y w) x v ∂μ := by
+    have hd : ContDiff ℝ 1 fun x ↦ fderiv ℝ g x w :=
+      (hg.fderiv_right (by norm_num)).clm_apply contDiff_const
+    rw [integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (f := f)
+      (g := fun x ↦ fderiv ℝ g x w)
+      (((hf1.clm_apply continuous_const).mul hd.continuous).integrable_of_hasCompactSupport
+        (hfc.fderiv_apply ℝ v).mul_right)
+      ((hf.continuous.mul ((hd.continuous_fderiv one_ne_zero).clm_apply
+        continuous_const)).integrable_of_hasCompactSupport hfc.mul_right)
+      ((hf.continuous.mul hd.continuous).integrable_of_hasCompactSupport hfc.mul_right)
+      (fun x _ ↦ hf.differentiable (by norm_num) x)
+      (fun x _ ↦ hd.differentiable one_ne_zero x), neg_neg]
   rw [key v w, key w v]
-  refine congrArg Neg.neg (integral_congr_ae (.of_forall fun x ↦ ?_))
-  have hs : IsSymmSndFDerivAt ℝ g x := hg.contDiffAt.isSymmSndFDerivAt (by simp)
-  exact congrArg (f x * ·) (hs v w)
+  simp only [fderiv_fderiv_apply_comm hg.contDiffAt v w]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The square of the norm of a continuous function with compact support is integrable. -/
@@ -82,10 +72,7 @@ private theorem inner_transpose_fderiv_eq (hφ : Differentiable ℝ φ) (x : E) 
       ∑ i, ∑ j, fderiv ℝ (fun y ↦ ⟪stdOrthonormalBasis ℝ E j, φ y⟫) x (stdOrthonormalBasis ℝ E i) *
         fderiv ℝ (fun y ↦ ⟪stdOrthonormalBasis ℝ E i, φ y⟫) x (stdOrthonormalBasis ℝ E j) := by
   have e (a v : E) : fderiv ℝ (fun y ↦ ⟪a, φ y⟫) x v = ⟪a, fderiv ℝ φ x v⟫ := by
-    have h : HasFDerivAt (fun y ↦ ⟪a, φ y⟫) ((innerSL ℝ a) ∘L fderiv ℝ φ x) x :=
-      (innerSL ℝ a).hasFDerivAt.comp x (hφ x).hasFDerivAt
-    rw [h.fderiv]
-    rfl
+    simp [fderiv_inner_apply ℝ (differentiableAt_const a) (hφ x)]
   rw [HSHom.inner_eq_sum_sum (stdOrthonormalBasis ℝ E)]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [HSHom.inner_eval_transpose, HSHom.eval_ofCLM, HSHom.eval_ofCLM, e, e, real_inner_comm]
@@ -109,10 +96,7 @@ theorem integral_inner_transpose_fderiv (hφ : ContDiff ℝ 2 φ) (hφc : HasCom
   have e (x : E) : HSHom.trace (HSHom.ofCLM E E (fderiv ℝ φ x)) ^ 2 =
       ∑ i, ∑ j, fderiv ℝ (f j) x (b j) * fderiv ℝ (f i) x (b i) := by
     have h (i) : fderiv ℝ (f i) x (b i) = ⟪b i, fderiv ℝ φ x (b i)⟫ := by
-      have h : HasFDerivAt (f i) ((innerSL ℝ (b i)) ∘L fderiv ℝ φ x) x :=
-        (innerSL ℝ (b i)).hasFDerivAt.comp x (hd x).hasFDerivAt
-      rw [h.fderiv]
-      rfl
+      simp [f, fderiv_inner_apply ℝ (differentiableAt_const (b i)) (hd x)]
     rw [HSHom.trace_apply, sq, Finset.sum_mul_sum, Finset.sum_comm]
     simp only [HSHom.eval_ofCLM, h]
     rfl
@@ -182,12 +166,10 @@ theorem eLpNorm_fderiv_testFunction_le (φ : 𝓓(Ω, E)) :
     have hi : Integrable (fun x ↦ ‖g x‖ ^ 2) μ := integrable_norm_sq_of_hasCompactSupport hg hgs
     rw [eLpNorm_two_sq hg.aestronglyMeasurable,
       ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun x ↦ sq_nonneg _)]
-    refine lintegral_congr fun x ↦ ?_
-    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+    simp
   refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_
   rw [mul_pow, e hc hs, e hc' hs', ← ENNReal.coe_pow, NNReal.sq_sqrt]
   refine (ENNReal.ofReal_le_ofReal (integral_norm_sq_fderiv_le hφ φ.hasCompactSupport)).trans ?_
-  rw [ENNReal.ofReal_mul (by norm_num)]
   simp
 
 /-- **Korn's first inequality**: for `u ∈ W₀^{1,2}(Ω; E)` with weak differential `Du`,

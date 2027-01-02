@@ -29,7 +29,7 @@ norm. For `p = 2` the field is `∇u`, its divergence is `Δu`, and the inequali
 
 * `∫ |Du|^p = ∫ Du(F) = -∫ u g` (integration by parts on `W₀^{1,p}(Ω)`,
   `MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg`), then the three-factor Hölder inequality with
-  exponents `(p, p/(p-2), p)` (`integral_prod_rpow_le`) and the algebraic step
+  exponents `(p, p/(p-2), p)` (`integrable_and_integral_mul_rpow_mul_le`) and the algebraic step
   `X ≤ C X^{(p-2)/p} ⇒ X^{1/p} ≤ C^{1/2}` (`rpow_one_div_le_of_le_mul_rpow`).
 * The chain rule for the non-Lipschitz map `z ↦ |z|^{p-2} z` (`2 < p`) is not available, so the
   divergence of `F` is a hypothesis, stated for the given `u` only.
@@ -71,144 +71,62 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence [IsFiniteMe
     ∫ x in Ω, ‖weakFDeriv μ Ω u x‖ ^ p.toReal ∂μ ≤
       K ^ (p.toReal / 2) * (∫ x in Ω, |u x| ^ p.toReal ∂μ) ^ (1 / 2 : ℝ) *
         (∫ x in Ω, |h x| ^ p.toReal ∂μ) ^ (1 / 2 : ℝ) := by
-  set r := p.toReal with hr_def
-  have hr : 2 ≤ r := by simpa using ENNReal.toReal_mono hpt hp2
-  have hr0 : 0 < r := by linarith
-  have hp0 : p ≠ 0 := (lt_of_lt_of_le (by norm_num) hp2).ne'
-  set q := ENNReal.ofReal (r / (r - 1))
-  have : p.HolderConjugate q := holderConjugate_ofReal_div_sub_one hp2 hpt
-  set ν := μ.restrict Ω
+  have hr : 2 ≤ p.toReal := by simpa using ENNReal.toReal_mono hpt hp2
+  have hp0 : p ≠ 0 := (two_pos.trans_le hp2).ne'
+  have := holderConjugate_ofReal_div_sub_one hp2 hpt
+  have huL := hu.memWkp.memLp
+  have hDu := hu.memWkp.memLp_weakFDeriv le_rfl
+  set r := p.toReal
   set Du := weakFDeriv μ Ω u
-  set G : E → E := fun x ↦ (InnerProductSpace.toDual ℝ E).symm (Du x)
-  set F : E → E := fun x ↦ ‖Du x‖ ^ (r - 2) • G x
-  have huL : MemLp u p ν := hu.memWkp.memLp
-  have hDu : MemLp Du p ν := hu.memWkp.memLp_weakFDeriv le_rfl
-  have hGm : AEStronglyMeasurable G ν :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable
-      hDu.aestronglyMeasurable
-  have hnG : ∀ x, ‖G x‖ = ‖Du x‖ := fun x ↦ LinearIsometryEquiv.norm_map _ _
-  -- `F ∈ L^{p'}(Ω)`
-  have hF : MemLp F q ν := by
-    have hpow : MemLp (fun x ↦ ‖Du x‖ ^ (r - 1)) q ν := by
-      refine (memLp_iff_eLpNorm_of_ne_zero
-        (ENNReal.ofReal_pos.2 (div_pos hr0 (by linarith))).ne').2 ?_
-      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du hDu.aestronglyMeasurable
-        (show 0 < r - 1 by linarith)
-      have hq : q * ENNReal.ofReal (r - 1) = p := by
-        rw [← ENNReal.ofReal_mul (div_nonneg hr0.le (by linarith)),
-          div_mul_cancel₀ _ (by linarith),
-          hr_def, ENNReal.ofReal_toReal hpt]
-      rw [show (fun x ↦ ‖Du x‖ ^ (r - 1)) = fun x ↦ ‖Du x‖ ^ (r - 1) from rfl]
-      have e' : eLpNorm (fun x ↦ ‖Du x‖ ^ (r - 1)) q ν = eLpNorm Du p ν ^ (r - 1) := by
-        rw [← hq]
-        simpa [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using e
-      rw [e']
-      exact ENNReal.rpow_lt_top_of_nonneg (by linarith) hDu.eLpNorm_ne_top
-    refine hpow.of_le ((Real.continuous_rpow_const (by linarith) |>.comp_aestronglyMeasurable
-      hDu.aestronglyMeasurable.norm).smul hGm) (Eventually.of_forall fun x ↦ ?_)
-    rw [norm_smul, hnG, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
-      Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    rcases (norm_nonneg (Du x)).eq_or_lt with h0 | h0
-    · rw [← h0, mul_zero]; exact Real.rpow_nonneg le_rfl _
-    · rw [← Real.rpow_add_one h0.ne']; ring_nf; rfl
-  -- `∫ |Du|^p = -∫ u g`
-  have hibp := hu.setIntegral_weakFDeriv_apply_eq_neg hF hg hdiv
-  have hDF : ∀ x, Du x (F x) = ‖Du x‖ ^ r := fun x ↦ by
-    simp only [F, G, map_smul, smul_eq_mul]
-    have : Du x ((InnerProductSpace.toDual ℝ E).symm (Du x)) = ‖Du x‖ ^ 2 := by
-      rw [← InnerProductSpace.toDual_symm_apply, real_inner_self_eq_norm_sq,
-        LinearIsometryEquiv.norm_map]
-    rw [this]
-    rcases (norm_nonneg (Du x)).eq_or_lt with h0 | h0
-    · rw [← h0, Real.zero_rpow hr0.ne']; simp
-    · rw [← Real.rpow_natCast, ← Real.rpow_add h0]; norm_num
+  set J := (InnerProductSpace.toDual ℝ E).symm
+  have hr0 : 0 < r := by linarith
+  -- the field is in `L^{p'}(Ω)`
+  have hF : MemLp (fun x ↦ ‖Du x‖ ^ (r - 2) • J (Du x)) (.ofReal (r / (r - 1)))
+      (μ.restrict Ω) := by
+    have hpow := hDu.norm_rpow_div (q := ENNReal.ofReal (r - 1)) (.inl hp0) ENNReal.ofReal_ne_top
+    rw [ENNReal.toReal_ofReal (by linarith), ← ENNReal.ofReal_toReal hpt,
+      ← ENNReal.ofReal_div_of_pos (by linarith)] at hpow
+    refine hpow.of_le
+      ((hDu.aestronglyMeasurable.norm.aemeasurable.pow_const _).aestronglyMeasurable.smul
+      (J.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable)) (ae_of_all _ fun x ↦ ?_)
+    rw [norm_smul, J.norm_map, Real.norm_of_nonneg (by positivity),
+      Real.norm_of_nonneg (by positivity), ← Real.rpow_add_one' (norm_nonneg _) (by linarith)]
+    ring_nf; rfl
+  have hDF (x : E) : Du x (‖Du x‖ ^ (r - 2) • J (Du x)) = ‖Du x‖ ^ r := by
+    rw [map_smul, smul_eq_mul, ← InnerProductSpace.toDual_symm_apply, real_inner_self_eq_norm_sq,
+      J.norm_map, ← Real.rpow_add_natCast' (norm_nonneg _) (by push_cast; linarith)]
+    norm_num
+  obtain ⟨hprod, hH⟩ := integrable_and_integral_mul_rpow_mul_le (μ := μ.restrict Ω) hr
+    (fun x ↦ abs_nonneg (u x)) (fun x ↦ norm_nonneg (Du x)) (fun x ↦ abs_nonneg (h x))
+    (huL.integrable_norm_rpow hp0 hpt)
+    (hDu.integrable_norm_rpow hp0 hpt) (hh.integrable_norm_rpow hp0 hpt)
   set X := ∫ x in Ω, ‖Du x‖ ^ r ∂μ
   set A := ∫ x in Ω, |u x| ^ r ∂μ
   set B := ∫ x in Ω, |h x| ^ r ∂μ
-  have hX : X = -∫ x in Ω, u x * g x ∂μ := by
-    rw [← hibp]
-    exact integral_congr_ae (Eventually.of_forall fun x ↦ (hDF x).symm)
-  -- integrability of the three powers and of the Hölder product
-  have hi1 : Integrable (fun x ↦ |u x| ^ r) ν := by
-    simpa [Real.norm_eq_abs] using huL.integrable_norm_rpow hp0 hpt
-  have hi2 : Integrable (fun x ↦ ‖Du x‖ ^ r) ν := hDu.integrable_norm_rpow hp0 hpt
-  have hi3 : Integrable (fun x ↦ |h x| ^ r) ν := by
-    simpa [Real.norm_eq_abs] using hh.integrable_norm_rpow hp0 hpt
-  have e : ∀ x, (|u x| ^ r) ^ (1 / r) * (‖Du x‖ ^ r) ^ ((r - 2) / r) * (|h x| ^ r) ^ (1 / r) =
-      |u x| * (‖Du x‖ ^ (r - 2) * |h x|) := fun x ↦ by
-    have h2 : r * ((r - 2) / r) = r - 2 := by field_simp
-    rw [← Real.rpow_mul (abs_nonneg _), mul_one_div_cancel hr0.ne', Real.rpow_one,
-      ← Real.rpow_mul (norm_nonneg (Du x)), h2, ← Real.rpow_mul (abs_nonneg _),
-      mul_one_div_cancel hr0.ne', Real.rpow_one]
-    ring
-  have hprod : Integrable (fun x ↦ |u x| * (‖Du x‖ ^ (r - 2) * |h x|)) ν := by
-    refine Integrable.mono' (((hi1.const_mul (1 / r)).add (hi2.const_mul ((r - 2) / r))).add
-      (hi3.const_mul (1 / r))) ?_ (Eventually.of_forall fun x ↦ ?_)
-    · exact (huL.aestronglyMeasurable.norm.mul
-        ((hDu.aestronglyMeasurable.norm.aemeasurable.pow_const (r - 2)).aestronglyMeasurable.mul
-        hh.aestronglyMeasurable.norm)).congr (Eventually.of_forall fun x ↦ by
-        simp [Real.norm_eq_abs])
-    · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), ← e]
-      exact Real.geom_mean_le_arith_mean3_weighted (by positivity) (by
-        have : (0 : ℝ) ≤ r - 2 := by linarith
-        positivity) (by positivity) (by positivity) (by positivity) (by positivity)
-        (by field_simp; ring)
-  -- the main chain
-  have hH := integral_prod_rpow_le (μ := ν) (Finset.univ : Finset (Fin 3))
-    (f := ![fun x ↦ |u x| ^ r, fun x ↦ ‖Du x‖ ^ r, fun x ↦ |h x| ^ r])
-    (fun i _ x ↦ by fin_cases i <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val',
-      Matrix.cons_val_fin_one, Matrix.cons_val_zero, Fin.mk_one, Matrix.cons_val_one,
-      Fin.reduceFinMk, Matrix.cons_val] <;> positivity)
-    (fun i _ ↦ by fin_cases i <;> simp [hi1, hi2, hi3])
-    (a := ![1 / r, (r - 2) / r, 1 / r]) (by simp [Fin.sum_univ_three]; field_simp; ring)
-    (fun i _ ↦ by
-      fin_cases i <;> simp only [one_div, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero,
-        inv_nonneg, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk, Matrix.cons_val]
-      · positivity
-      · have : (0 : ℝ) ≤ r - 2 := by linarith
-        positivity
-      · positivity)
-  simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at hH
-  simp_rw [e] at hH
-  have hmain : X ≤ (K * A ^ (1 / r) * B ^ (1 / r)) * X ^ ((r - 2) / r) := by
-    have hug : Integrable (fun x ↦ u x * g x) ν := by
-      have := MemLp.fun_mul (p := p) (q := q) (r := 1) huL hg
-      exact memLp_one_iff_integrable.1 this
-    calc X = -∫ x in Ω, u x * g x ∂μ := hX
-      _ ≤ ∫ x in Ω, |u x| * |g x| ∂μ := by
-          rw [← integral_neg]
-          refine integral_mono hug.neg (hug.norm.congr (Eventually.of_forall fun x ↦ by
-            simp)) fun x ↦ ?_
-          have := neg_abs_le (u x * g x)
-          rw [abs_mul] at this
-          simp only
-          linarith
-      _ ≤ ∫ x in Ω, K * (|u x| * (‖Du x‖ ^ (r - 2) * |h x|)) ∂μ := by
-          refine integral_mono_ae (hug.norm.congr (Eventually.of_forall fun x ↦ by
-            simp)) (hprod.const_mul K) ?_
-          filter_upwards [hbound] with x hx
-          calc |u x| * |g x| ≤ |u x| * (K * (‖Du x‖ ^ (r - 2) * |h x|)) :=
-                mul_le_mul_of_nonneg_left hx (abs_nonneg _)
-            _ = K * (|u x| * (‖Du x‖ ^ (r - 2) * |h x|)) := by ring
-      _ = K * ∫ x in Ω, |u x| * (‖Du x‖ ^ (r - 2) * |h x|) ∂μ := integral_const_mul _ _
-      _ ≤ K * (A ^ (1 / r) * X ^ ((r - 2) / r) * B ^ (1 / r)) :=
-          mul_le_mul_of_nonneg_left hH hK
-      _ = (K * A ^ (1 / r) * B ^ (1 / r)) * X ^ ((r - 2) / r) := by ring
   have hX0 : 0 ≤ X := integral_nonneg fun x ↦ by positivity
   have hA : 0 ≤ A := integral_nonneg fun x ↦ by positivity
   have hB : 0 ≤ B := integral_nonneg fun x ↦ by positivity
-  have h1 := rpow_one_div_le_of_le_mul_rpow hr hX0 (by positivity) hmain
+  have hmain : X ≤ (K * A ^ (1 / r) * B ^ (1 / r)) * X ^ ((r - 2) / r) := by
+    calc X = -∫ x in Ω, u x * g x ∂μ := by
+          rw [← hu.setIntegral_weakFDeriv_apply_eq_neg hF hg hdiv]
+          exact integral_congr_ae (ae_of_all _ fun x ↦ (hDF x).symm)
+      _ ≤ ∫ x in Ω, K * (|u x| * (‖Du x‖ ^ (r - 2) * |h x|)) ∂μ := by
+          rw [← integral_neg]
+          refine integral_mono_ae (memLp_one_iff_integrable.1 (huL.fun_mul hg)).neg
+            (hprod.const_mul K) (hbound.mono fun x hx ↦ (neg_le_abs _).trans ?_)
+          simpa using (mul_le_mul_of_nonneg_left hx (abs_nonneg _)).trans_eq (mul_left_comm _ _ _)
+      _ = K * ∫ x in Ω, |u x| * (‖Du x‖ ^ (r - 2) * |h x|) ∂μ := integral_const_mul _ _
+      _ ≤ K * (A ^ (1 / r) * X ^ ((r - 2) / r) * B ^ (1 / r)) := by gcongr
+      _ = _ := by ring
   calc X = (X ^ (1 / r)) ^ r := by
         rw [← Real.rpow_mul hX0, one_div_mul_cancel hr0.ne', Real.rpow_one]
     _ ≤ ((K * A ^ (1 / r) * B ^ (1 / r)) ^ (1 / 2 : ℝ)) ^ r :=
-        Real.rpow_le_rpow (by positivity) h1 hr0.le
-    _ = K ^ (r / 2) * A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ) := by
+        Real.rpow_le_rpow (by positivity)
+          (rpow_one_div_le_of_le_mul_rpow hr hX0 (by positivity) hmain) hr0.le
+    _ = _ := by
         rw [← Real.rpow_mul (by positivity), Real.mul_rpow (by positivity) (by positivity),
-          Real.mul_rpow hK (by positivity), ← Real.rpow_mul hA, ← Real.rpow_mul hB]
-        have e1 : 1 / r * (1 / 2 * r) = 1 / 2 := by field_simp
-        have e2 : (1 / 2 : ℝ) * r = r / 2 := by ring
-        rw [e1, e2]
+          Real.mul_rpow hK (by positivity), ← Real.rpow_mul hA, ← Real.rpow_mul hB,
+          show 1 / r * (1 / 2 * r) = 1 / 2 by field_simp, one_div_mul_eq_div]
 
 /-- **Gradient interpolation in `W^{2,p}(Ω) ∩ W₀^{1,p}(Ω)`, `2 ≤ p < ∞`**, given the chain-rule
 input for `F = |Du|^{p-2} ∇u`: if `F` has a weak divergence `g ∈ L^{p'}(Ω)` with
@@ -234,8 +152,7 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥0∞
       (E [×2]→L[ℝ] ℝ) →L[ℝ] FrobeniusMultilinear E ℝ 2).comp_memLp'
         (hu.memLp_weakIteratedFDeriv le_rfl)).norm
   have := hu0.setIntegral_norm_weakFDeriv_rpow_le_of_divergence hp2 hpt hg hdiv hh
-    (K := (p.toReal - 1) * finrank ℝ E) (by have : (0 : ℝ) ≤ p.toReal - 1 := by linarith
-                                            positivity)
+    (K := (p.toReal - 1) * finrank ℝ E) (mul_nonneg (by linarith) (Nat.cast_nonneg _))
     (hbound.mono fun x hx ↦ by rwa [abs_norm])
   simpa only [abs_norm] using this
 

@@ -62,19 +62,6 @@ theorem iteratedFDeriv_apply_single_eq_of_multiIndexOf_eq {φ : EuclideanSpace �
   obtain ⟨σ, rfl⟩ := exists_perm_of_multiIndexOf_eq hs
   exact (iteratedFDeriv_comp_perm_of_contDiff (hφ.contDiffAt.of_le (mod_cast le_top)) _ σ).symm
 
-/-- `D^j (∂_v φ) x t = D^{j+1} φ x (t, v)` for a test function `φ`. -/
-theorem iteratedFDeriv_testFunction_lineDerivOp_apply {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {Ω : Opens E} (φ : 𝓓(Ω, ℝ)) (v : E) {j : ℕ} (t : Fin j → E) (x : E) :
-    iteratedFDeriv ℝ j (∂_{v} φ : 𝓓(Ω, ℝ)) x t =
-      iteratedFDeriv ℝ (j + 1) φ x (Fin.snoc t v) := by
-  have e : ((∂_{v} φ : 𝓓(Ω, ℝ)) : E → ℝ) =
-      (ContinuousLinearMap.apply ℝ ℝ v) ∘ fderiv ℝ (φ : E → ℝ) :=
-    funext fun y ↦ testFunction_lineDerivOp_apply φ v y
-  rw [e, (ContinuousLinearMap.apply ℝ ℝ v).iteratedFDeriv_comp_left
-    (φ.contDiff.fderiv_right (m := ∞) le_rfl).contDiffAt (by exact_mod_cast le_top),
-    iteratedFDeriv_succ_apply_right]
-  simp
-
 /-- `∂^α (∂ᵢ φ) = ∂^{α + eᵢ} φ` for a test function `φ` on `ℝⁿ`. -/
 theorem iteratedFDeriv_testFunction_lineDerivOp_single {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (φ : 𝓓(Ω, ℝ)) (α : Fin n → ℕ) (i : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
@@ -122,12 +109,8 @@ theorem hasWeakLineDeriv_of_forall_setIntegral_eq {g : (Fin n → ℕ) → Eucli
   simp only [iteratedFDeriv_testFunction_lineDerivOp_single, hB,
     testFunction_lineDerivOp_apply] at hA
   -- `hA : -(-1)^a • ∫ φ • g (α + eᵢ) = (-1)^a • ∫ ∂ᵢφ • g α`
-  have h1 : ((-1 : ℝ) ^ a) * (-1) ^ a = 1 := by rw [← pow_add, ← two_mul, pow_mul]; simp
-  calc ∫ x in Ω, fderiv ℝ φ x (EuclideanSpace.single i 1) • g α x ∂μ
-      = ((-1 : ℝ) ^ a * (-1) ^ a) • ∫ x in Ω, fderiv ℝ φ x (EuclideanSpace.single i 1) • g α x ∂μ
-        := by rw [h1, one_smul]
-    _ = -∫ x in Ω, φ x • g (α + Pi.single i 1) x ∂μ := by
-        rw [mul_smul, ← hA, neg_smul, smul_neg, smul_smul, h1, one_smul]
+  exact smul_right_injective F (pow_ne_zero a (neg_ne_zero.2 one_ne_zero))
+    (by simpa only [neg_smul, smul_neg] using hA.symm)
 
 /-- **The converse of Evans' characterization of `W^{k,p}(Ω)`** (`n ≥ 1`): let `g α`
 (`α : Fin n → ℕ`, `|α| ≤ k`) be locally integrable on `Ω` and in `Lᵖ(Ω)`, with `g 0 = u`, such that
@@ -147,8 +130,7 @@ theorem memWkp_of_forall_setIntegral_eq [NeZero n]
       (EuclideanSpace.single i 1) (g (α + Pi.single i 1)) := by
     intro α hα i
     have hαi : ∑ m, (α + Pi.single i 1 : Fin n → ℕ) m ≤ k := by
-      simp only [Pi.add_apply, sum_add_distrib, Finset.sum_pi_single', mem_univ, ite_true]
-      omega
+      simpa [Pi.add_apply, sum_add_distrib, Finset.sum_pi_single', mem_univ, ite_true] using hα
     refine hasWeakLineDeriv_of_forall_setIntegral_eq (u := u) (hloc α hα.le) (hloc _ hαi) ?_
     rintro β (rfl | rfl)
     exacts [hg _ hα.le, hg _ hαi]
@@ -156,9 +138,8 @@ theorem memWkp_of_forall_setIntegral_eq [NeZero n]
   refine ⟨h, fun α hα ↦ ?_⟩
   have key := h.hasWeakFTaylorSeriesUpTo.ae_eq_apply_single_of_partials
     (g := fun j s ↦ g (multiIndexOf s)) (fun s ↦ by simpa using hg₀)
-    (fun j hj i s ↦ by
-      rw [multiIndexOf_cons]
-      exact hline _ (by rwa [sum_multiIndexOf]) i) hα (multiIndexTuple α)
+    (fun j hj i s ↦ by simpa [multiIndexOf_cons] using hline _ (by rwa [sum_multiIndexOf]) i) hα
+    (multiIndexTuple α)
   simp only [multiIndexOf_multiIndexTuple] at key
   exact key.symm
 

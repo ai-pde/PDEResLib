@@ -97,7 +97,6 @@ theorem GraphChart.comp_fold_ae_eq_babichPiece_one (c : GraphChart R (Ω : Set E
   have hnull := addHaar_graph_eq_zero c.hv μ c.continuous_g.measurable
   filter_upwards [ae_restrict_mem c.openCylinder.isOpen.measurableSet,
     ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hnull)] with x hxc hxg
-  have hxg : c.ℓ x ≠ c.g (π x) := hxg
   simp only [GraphChart.babichPiece, babichExtension_one, Function.comp_apply]
   by_cases hxΩ : x ∈ (Ω : Set E)
   · have hlt : c.g (π x) < c.ℓ x :=
@@ -134,27 +133,12 @@ every `f ∈ W^{1,p}(Ω; F)`. It agrees a.e. with the higher-order extension of 
 theorem GraphAtlas.memWkp_extension (A : GraphAtlas R (Ω : Set E))
     (hA : ∀ i, ContDiff ℝ 1 (A.chart i).g) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemWkp μ Ω p 1 f) : MemWkp μ ⊤ p 1 (A.extension F f) := by
-  refine (A.memWkp_babichExtension (k := 1) (fun i ↦ by exact_mod_cast hA i) le_rfl hp
-    hf).congr_ae ?_
-  have h : ∀ i, ∀ᵐ x ∂μ, x ∈ A.foldDomain (some i) →
-      (A.chart i).babichPiece 1 f x = f ((A.chart i).fold x) := fun i ↦ by
-    have h := (A.chart i).comp_fold_ae_eq_babichPiece_one (μ := μ) f
-    rw [EventuallyEq, ae_restrict_iff' (A.chart i).openCylinder.isOpen.measurableSet] at h
-    filter_upwards [h] with x hx hxc
-    refine (hx ?_).symm
-    change x ∈ (A.chart i).cylinder A.r A.h at hxc
-    rwa [← A.chart_r i, ← A.chart_h i] at hxc
-  rw [restrict_top_eq]
-  filter_upwards [ae_all_iff.2 h] with x hx
-  rw [A.babichExtension_apply, A.extension_apply]
-  refine Finset.sum_congr rfl fun o _ ↦ ?_
+  refine A.memWkp_atlasOperator fun o ↦ ?_
   cases o with
-  | none => rfl
+  | none => exact hf.mono_set (show A.foldDomainOpens none ≤ Ω from fun x hx ↦ interior_subset hx)
   | some i =>
-    by_cases hxc : x ∈ A.foldDomain (some i)
-    · rw [GraphAtlas.babichPieceMap, hx i hxc]
-      rfl
-    · rw [A.partition_eq_zero_of_notMem _ hxc, zero_smul, zero_smul]
+    rw [A.foldDomainOpens_some]
+    exact (A.chart i).memWkp_comp_fold (hA i) hp (hf.mono_set inf_le_left)
 
 end Atlas
 

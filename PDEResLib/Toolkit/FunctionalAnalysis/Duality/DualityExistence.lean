@@ -1,5 +1,6 @@
 import Mathlib.Analysis.LocallyConvex.HahnBanach
 import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Existence by duality (Hahn–Banach, Lions)
@@ -47,24 +48,12 @@ with `u ∘ A = ℓ` and `‖u x‖ ≤ p x` for all `x`. -/
 theorem exists_dual_comp_eq_of_norm_le_seminorm (A : V →ₗ[𝕜] E) (ℓ : V →ₗ[𝕜] 𝕜)
     (p : Seminorm 𝕜 E) (h : ∀ φ, ‖ℓ φ‖ ≤ p (A φ)) :
     ∃ u : Module.Dual 𝕜 E, u ∘ₗ A = ℓ ∧ ∀ x, ‖u x‖ ≤ p x := by
-  have hker : LinearMap.ker A ≤ LinearMap.ker ℓ := fun φ hφ ↦ by
-    have := h φ
-    rw [LinearMap.mem_ker.mp hφ, map_zero] at this
-    exact LinearMap.mem_ker.mpr (norm_le_zero_iff.mp this)
-  let f : Module.Dual 𝕜 (LinearMap.range A) :=
-    ((LinearMap.ker A).liftQ ℓ hker) ∘ₗ A.quotKerEquivRange.symm.toLinearMap
-  have hf : ∀ φ, f ⟨A φ, LinearMap.mem_range_self A φ⟩ = ℓ φ := fun φ ↦ by
-    have : A.quotKerEquivRange.symm ⟨A φ, LinearMap.mem_range_self A φ⟩ =
-        Submodule.Quotient.mk φ := by
-      rw [LinearEquiv.symm_apply_eq]; rfl
-    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this, Submodule.liftQ_apply]
-  have hfp : ∀ x : LinearMap.range A, ‖f x‖ ≤ p x := by
-    rintro ⟨_, φ, rfl⟩
-    rw [hf]; exact h φ
-  obtain ⟨u, hu, hup⟩ := Module.Dual.exists_extension_of_le_seminorm _ f hfp
-  refine ⟨u, LinearMap.ext fun φ ↦ ?_, hup⟩
-  rw [LinearMap.comp_apply, ← hf φ]
-  exact hu ⟨A φ, LinearMap.mem_range_self A φ⟩
+  obtain ⟨f, rfl⟩ : ℓ ∈ LinearMap.range A.dualMap := by
+    rw [LinearMap.range_dualMap_eq_dualAnnihilator_ker, Submodule.mem_dualAnnihilator]
+    exact fun φ hφ ↦ by simpa [LinearMap.mem_ker.1 hφ] using h φ
+  obtain ⟨u, hu, hup⟩ := Module.Dual.exists_extension_of_le_seminorm (LinearMap.range A)
+    (f.domRestrict _) (by rintro ⟨_, φ, rfl⟩; exact h φ)
+  exact ⟨u, LinearMap.ext fun φ ↦ hu ⟨A φ, LinearMap.mem_range_self A φ⟩, hup⟩
 
 end Seminorm
 
@@ -84,9 +73,8 @@ theorem exists_strongDual_comp_eq_of_norm_le (A : V →ₗ[𝕜] E) (ℓ : V →
     rw [Real.coe_toNNReal _ hC]
   obtain ⟨u, hu, hup⟩ := exists_dual_comp_eq_of_norm_le_seminorm A ℓ p
     (fun φ ↦ (h φ).trans_eq (hp _).symm)
-  refine ⟨LinearMap.mkContinuous u C fun x ↦ (hup x).trans_eq (hp x), fun φ ↦ ?_,
-    LinearMap.mkContinuous_norm_le _ hC _⟩
-  simpa using LinearMap.congr_fun hu φ
+  exact ⟨LinearMap.mkContinuous u C fun x ↦ (hup x).trans_eq (hp x), fun φ ↦
+    by simpa using LinearMap.congr_fun hu φ, LinearMap.mkContinuous_norm_le _ hC _⟩
 
 end Normed
 
@@ -102,9 +90,8 @@ theorem exists_inner_eq_of_norm_le (A : V →ₗ[ℝ] H) (ℓ : V →ₗ[ℝ] �
     ∃ u : H, (∀ φ, ⟪u, A φ⟫_ℝ = ℓ φ) ∧ ‖u‖ ≤ C := by
   obtain ⟨w, hw, hwC⟩ := exists_strongDual_comp_eq_of_norm_le A ℓ hC
     (fun φ ↦ by simpa [Real.norm_eq_abs] using h φ)
-  refine ⟨(InnerProductSpace.toDual ℝ H).symm w, fun φ ↦ ?_, ?_⟩
-  · rw [InnerProductSpace.toDual_symm_apply, hw]
-  · rwa [LinearIsometryEquiv.norm_map]
+  refine ⟨(InnerProductSpace.toDual ℝ H).symm w, fun φ ↦ ?_, by rwa [LinearIsometryEquiv.norm_map]⟩
+  rw [InnerProductSpace.toDual_symm_apply, hw]
 
 /-- **Duality existence principle**, weak-form version: the adjoint is given as a family of
 continuous functionals `a φ = B(·, φ)` on the solution space `H`. If `|ℓ φ| ≤ C ‖a φ‖` (dual norm),

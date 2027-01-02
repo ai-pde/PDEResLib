@@ -101,8 +101,53 @@ private theorem exists_subseq_weak {X : Type*} [MeasurableSpace X]
       WeakTendsto (fun n ↦ (hf (φ n)).toLp (f (φ n))) f₀ := by
   refine exists_subseq_weakTendsto_Lp (by exact_mod_cast hr) ENNReal.coe_ne_top
     (fun n ↦ (hf n).toLp (f n)) (M := M.toReal) fun n ↦ ?_
-  rw [Lp.norm_toLp]
-  exact ENNReal.toReal_mono hM (hfM n)
+  simpa using ENNReal.toReal_mono hM (hfM n)
+
+/-- **Strong convergence on balls**: if `(uₙ)` is bounded in `D^{1,p}`, `1 ≤ p ≤ q < ∞`, and the
+integrals of `uₙ` over sets converge weakly to those of `U ∈ L^q`, then `uₙ → U` in `Lᵖ` on
+balls. -/
+theorem MemD1.tendsto_eLpNorm_ball_of_tendstoSetIntegral (hp : 1 ≤ p) (hpq : p ≤ q)
+    {u : ℕ → E → F} (hu : ∀ n, MemD1 μ p q (u n)) {M : ℝ≥0∞} (hM : M ≠ ⊤)
+    (huM : ∀ n, eLpNorm (u n) q μ ≤ M) (hDM : ∀ n, eLpNorm (weakFDeriv μ ⊤ (u n)) p μ ≤ M)
+    {U : E → F} (hU : TendstoSetIntegral u U μ) (R : ℝ) :
+    Tendsto (fun n ↦ eLpNorm (u n - U) p (μ.restrict (ball 0 R))) atTop (𝓝 0) := by
+  have hp1 : Fact (1 ≤ (p : ℝ≥0∞)) := ⟨by exact_mod_cast hp⟩
+  have hpq' : (p : ℝ≥0∞) ≤ q := by exact_mod_cast hpq
+  have hfin : IsFiniteMeasure (μ.restrict (ball (0 : E) R)) := ⟨by
+    rw [Measure.restrict_apply_univ]; exact measure_ball_lt_top⟩
+  let B : Opens E := ⟨ball (0 : E) R, isOpen_ball⟩
+  have hup (n : ℕ) : MemLp (u n) p (μ.restrict (ball 0 R)) :=
+    ((hu n).memLp.restrict _).mono_exponent hpq'
+  obtain ⟨C, hC, hCu⟩ : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧
+      ∀ n, eLpNorm (u n) p (μ.restrict (ball 0 R)) ≤ C := by
+    have he : 0 ≤ 1 / (p : ℝ≥0∞).toReal - 1 / (q : ℝ≥0∞).toReal := by
+      rw [sub_nonneg, ENNReal.coe_toReal, ENNReal.coe_toReal]
+      exact one_div_le_one_div_of_le (by exact_mod_cast one_pos.trans_le hp) (by exact_mod_cast hpq)
+    refine ⟨_, ENNReal.mul_ne_top hM (ENNReal.rpow_ne_top_of_nonneg he
+      (measure_ne_top (μ.restrict (ball (0 : E) R)) univ)),
+      fun n ↦ (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq'
+        (hu n).memLp.aestronglyMeasurable.restrict).trans ?_⟩
+    gcongr
+    exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (huM n)
+  have hA : ENNReal.ofReal (C + M).toReal = C + M :=
+    ENNReal.ofReal_toReal (ENNReal.add_ne_top.2 ⟨hC, hM⟩)
+  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  obtain ⟨g, ψ, hψ, hg, hlim⟩ := MemWkp.exists_subseq_tendsto_eLpNorm_of_convex (Ω := B)
+    ENNReal.coe_ne_top (convex_ball 0 _) isBounded_ball (f := fun n ↦ u (ns n))
+    (fun n ↦ memWkp_one_iff.2 ⟨hup _, _, (hu _).hasWeakFDeriv.mono le_top,
+      (hu _).memLp_weakFDeriv.restrict _⟩) (M := (C + M).toReal)
+    (fun n ↦ by rw [hA]; exact (hCu _).trans le_self_add) fun n ↦ by
+      rw [hA, ← eLpNorm_weakFDeriv, eLpNorm_congr_ae
+        ((hu _).hasWeakFDeriv.mono (Ω' := B) le_top).weakFDeriv_ae_eq]
+      exact ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hDM _)).trans le_add_self
+  refine ⟨ψ, hlim.congr fun n ↦ eLpNorm_congr_ae ?_⟩
+  -- the strong limit is the weak limit
+  have h3 := (tendstoSetIntegral_of_weakTendsto_Lp fun ℓ ↦ (ℓ.continuous.tendsto _).comp
+    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun n ↦ hup (ns (ψ n))) g hg).2 hlim)).congr_ae
+      (fun n ↦ (hup (ns (ψ n))).coeFn_toLp) hg.coeFn_toLp
+  filter_upwards [h3.ae_eq ((hU.comp_tendsto (hns.comp hψ.tendsto_atTop)).restrict
+    measurableSet_ball)] with x hx
+  simp only [Pi.sub_apply, hx]
 
 /-- **Compactness in `D^{1,p}`**, `1 < p ≤ q < ∞`: if `‖uₙ‖_{L^q} ≤ M` and `‖Duₙ‖_{Lᵖ} ≤ M`, then
 there are `u ∈ D^{1,p}` and a subsequence with `uₙ → u` a.e. and in `Lᵖ` on compact sets, and with
@@ -115,7 +160,6 @@ theorem MemD1.exists_subseq_tendsto (hp : 1 < p) (hpq : p ≤ q) {u : ℕ → E 
       (∀ K, IsCompact K → Tendsto (fun n ↦ eLpNorm (fun x ↦ u (φ n) x - u₀ x) p (μ.restrict K))
         atTop (𝓝 0)) ∧
       TendstoSetIntegral (fun n ↦ weakFDeriv μ ⊤ (u (φ n))) (weakFDeriv μ ⊤ u₀) μ := by
-  have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have hp1 : Fact (1 ≤ (p : ℝ≥0∞)) := ⟨by exact_mod_cast hp.le⟩
   have hq1 : Fact (1 ≤ (q : ℝ≥0∞)) := ⟨by exact_mod_cast hp.le.trans hpq⟩
   have hp0 : (p : ℝ≥0∞) ≠ 0 := by exact_mod_cast (one_pos.trans hp).ne'
@@ -133,9 +177,8 @@ theorem MemD1.exists_subseq_tendsto (hp : 1 < p) (hpq : p ≤ q) {u : ℕ → E 
   have hθm : StrictMono θ := hφ₁.comp hφ₂
   have hUD : HasWeakFDeriv μ ⊤ U D := hasWeakFDeriv_of_weakTendsto hU2 hD fun n ↦
     (hu (θ n)).hasWeakFDeriv.congr_ae (hu' (θ n)).coeFn_toLp.symm (hD' (θ n)).coeFn_toLp.symm
-  have hUq : MemLp U q μ := memLp_of_restrict_top (Lp.memLp U)
   have hDp : MemLp D p μ := memLp_of_restrict_top (Lp.memLp D)
-  have hU₀ : MemD1 μ p q U := ⟨hUq, D, hUD, hDp⟩
+  have hU₀ : MemD1 μ p q U := ⟨memLp_of_restrict_top (Lp.memLp U), D, hUD, hDp⟩
   have hsetU : TendstoSetIntegral (fun n ↦ u (θ n)) U μ :=
     tendstoSetIntegral_of_restrict_top ((tendstoSetIntegral_of_weakTendsto_Lp hU2).congr_ae
       (fun n ↦ (hu' (θ n)).coeFn_toLp) (EventuallyEq.refl _ _))
@@ -144,55 +187,9 @@ theorem MemD1.exists_subseq_tendsto (hp : 1 < p) (hpq : p ≤ q) {u : ℕ → E 
       (fun n ↦ (hD' (θ n)).coeFn_toLp) hUD.weakFDeriv_ae_eq.symm)
   -- strong convergence on balls
   have hball (k : ℕ) : Tendsto (fun n ↦ eLpNorm (u (θ n) - ⇑U) p (μ.restrict (ball 0 k))) atTop
-      (𝓝 0) := by
-    have hfin : IsFiniteMeasure (μ.restrict (ball (0 : E) k)) := ⟨by
-      rw [Measure.restrict_apply_univ]; exact measure_ball_lt_top⟩
-    have hpk (w : E → F) (hw : MemLp w q μ) : MemLp w p (μ.restrict (ball 0 k)) :=
-      (hw.restrict _).mono_exponent (by exact_mod_cast hpq)
-    set e := 1 / (p : ℝ≥0∞).toReal - 1 / (q : ℝ≥0∞).toReal with he
-    have he0 : 0 ≤ e := by
-      rw [he, sub_nonneg, ENNReal.coe_toReal, ENNReal.coe_toReal]
-      exact one_div_le_one_div_of_le (by exact_mod_cast one_pos.trans hp) (by exact_mod_cast hpq)
-    set A : ℝ≥0∞ := M * μ.restrict (ball (0 : E) k) univ ^ e + M with hA
-    have hAt : A ≠ ⊤ := ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top hM
-      (ENNReal.rpow_ne_top_of_nonneg he0 (measure_ne_top _ _)), hM⟩
-    have hAo : ENNReal.ofReal A.toReal = A := ENNReal.ofReal_toReal hAt
-    have hW (n : ℕ) : MemWkp μ ⟨ball 0 k, isOpen_ball⟩ p 1 (u n) :=
-      memWkp_one_iff.2 ⟨hpk _ (hu n).memLp, _, (hu n).hasWeakFDeriv.mono le_top,
-        (hu n).memLp_weakFDeriv.restrict _⟩
-    refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
-    obtain ⟨g, ψ, hψ, hg, hlim⟩ := MemWkp.exists_subseq_tendsto_eLpNorm_of_convex
-      (Ω := ⟨ball (0 : E) k, isOpen_ball⟩) ENNReal.coe_ne_top (convex_ball 0 _) isBounded_ball
-      (fun n ↦ hW (θ (ns n))) (M := A.toReal)
-      (fun n ↦ by
-        rw [hAo]
-        refine le_trans ?_ (le_self_add : _ ≤ A)
-        refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (q := q) (by exact_mod_cast hpq)
-          (hu _).memLp.aestronglyMeasurable.restrict).trans ?_
-        gcongr
-        · exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (huM _)
-        · exact Subset.rfl)
-      (fun n ↦ by
-        rw [hAo]
-        refine le_trans ?_ (le_add_self : _ ≤ A)
-        rw [← eLpNorm_weakFDeriv, eLpNorm_congr_ae
-          (((hu _).hasWeakFDeriv).mono (Ω' := ⟨ball (0 : E) k, isOpen_ball⟩)
-            le_top).weakFDeriv_ae_eq]
-        exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hDM _))
-    refine ⟨ψ, ?_⟩
-    have hgU : g =ᵐ[μ.restrict (ball 0 k)] U := by
-      have h1 : TendstoSetIntegral (fun n ↦ u (θ (ns (ψ n)))) U (μ.restrict (ball 0 k)) :=
-        (hsetU.comp_tendsto (hns.comp hψ.tendsto_atTop)).restrict measurableSet_ball
-      have h2 : Tendsto (fun n ↦ (hpk _ (hu (θ (ns (ψ n)))).memLp).toLp _) atTop
-          (𝓝 (hg.toLp g)) :=
-        (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ _ _ _).2 hlim
-      have h3 := (tendstoSetIntegral_of_weakTendsto_Lp
-        (fun ℓ ↦ (ℓ.continuous.tendsto _).comp h2)).congr_ae
-        (fun n ↦ (hpk _ (hu (θ (ns (ψ n)))).memLp).coeFn_toLp) hg.coeFn_toLp
-      exact h3.ae_eq h1
-    refine hlim.congr fun n ↦ eLpNorm_congr_ae ?_
-    filter_upwards [hgU] with x hx
-    simp only [Pi.sub_apply, hx]
+      (𝓝 0) :=
+    MemD1.tendsto_eLpNorm_ball_of_tendstoSetIntegral hp.le hpq (fun n ↦ hu _) hM
+      (fun n ↦ huM _) (fun n ↦ hDM _) hsetU k
   -- almost everywhere convergence
   obtain ⟨ψ, hψ, hψae⟩ := exists_strictMono_forall (P := fun k σ ↦
       ∀ᵐ x ∂μ.restrict (ball (0 : E) k), Tendsto (fun n ↦ u (θ (σ n)) x) atTop (𝓝 (U x)))
@@ -214,11 +211,7 @@ theorem MemD1.exists_subseq_tendsto (hp : 1 < p) (hpq : p ≤ q) {u : ℕ → E 
 theorem lintegral_rpow_le_of_eLpNorm_le {X G : Type*} [MeasurableSpace X] {ν : Measure X}
     [NormedAddCommGroup G] {r : ℝ≥0} (hr : r ≠ 0) {f : X → G} (hf : AEStronglyMeasurable f ν)
     {M : ℝ≥0∞} (h : eLpNorm f r ν ≤ M) : ∫⁻ x, ‖f x‖ₑ ^ (r : ℝ) ∂ν ≤ M ^ (r : ℝ) := by
-  have h1 : eLpNorm f r ν ^ (r : ℝ) = ∫⁻ x, ‖f x‖ₑ ^ (r : ℝ) ∂ν := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hr) ENNReal.coe_ne_top hf,
-      ENNReal.coe_toReal, ← ENNReal.rpow_mul, one_div_mul_cancel (by exact_mod_cast hr),
-      ENNReal.rpow_one]
-  rw [← h1]
+  rw [← eLpNorm_nnreal_pow_eq_lintegral hr hf]
   gcongr
 
 /-- **Concentration–compactness for subsequences**, in `D^{1,p}`, `1 < p < q`, with a constant `S`
@@ -249,7 +242,6 @@ theorem MemD1.exists_subseq_concentration_compactness (hp : 1 < p) (hpq : p < q)
         Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : E)} • Measure.dirac (x : E)) ≤ m ∧
       ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ S * m {x} ^ (1 / (p : ℝ)) := by
   have hp0 : 0 < p := one_pos.trans hp
-  have hq0 : 0 < q := hp0.trans hpq
   obtain ⟨φ₁, u₀, hφ₁, hu₀, hae, hloc, hD⟩ :=
     MemD1.exists_subseq_tendsto hp hpq.le hu hM huM hDM
   have hum (n : ℕ) := (hu n).memLp.aestronglyMeasurable
@@ -261,7 +253,7 @@ theorem MemD1.exists_subseq_concentration_compactness (hp : 1 < p) (hpq : p < q)
   obtain ⟨φ₃, ν, hφ₃, hν, hνv⟩ := exists_subseq_tendstoVague (μ := μ)
     (g := fun n x ↦ ‖u (φ₁ (φ₂ n)) x‖ₑ ^ (q : ℝ)) (C := M ^ (q : ℝ))
     (fun n ↦ (hum _).eNorm.pow_const _) (by finiteness)
-    fun n ↦ lintegral_rpow_le_of_eLpNorm_le hq0.ne' (hum _) (huM _)
+    fun n ↦ lintegral_rpow_le_of_eLpNorm_le (hp0.trans hpq).ne' (hum _) (huM _)
   have hmf : IsFiniteMeasure m := ⟨hm.trans_lt (by finiteness)⟩
   have hνf : IsFiniteMeasure ν := ⟨hν.trans_lt (by finiteness)⟩
   have h23 : Tendsto (φ₂ ∘ φ₃) atTop atTop := (hφ₂.comp hφ₃).tendsto_atTop
@@ -304,8 +296,7 @@ theorem exists_subseq_concentration_compactness (hp : 1 < p) (hn : 0 < finrank �
       ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ SNormLESNormFDerivOfEqConst F μ p * m {x} ^ (1 / (p : ℝ)) := by
   set S : ℝ≥0∞ := ((SNormLESNormFDerivOfEqConst F μ p : ℝ≥0) : ℝ≥0∞)
   have hum (n : ℕ) : AEStronglyMeasurable (u n) μ := by
-    have := (hu n).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
+    simpa using (hu n).aestronglyMeasurable
   obtain ⟨φ, u₀, m, ν, hφ, hu₀, hm, hν, hae, h⟩ := MemD1.exists_subseq_concentration_compactness hp
     (lt_of_inv_eq_sub hp.le hn hq0 hq) hn (S := S) ENNReal.coe_ne_top
     (fun _ hw ↦ hw.eLpNorm_le_weakFDeriv hp.le hn hq) (fun n ↦ (hu n).memD1 hp.le hn hq0.ne' hq)
@@ -318,7 +309,6 @@ theorem exists_subseq_concentration_compactness (hp : 1 < p) (hn : 0 < finrank �
     refine ((Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n ↦ hum (φ n)) u₀
       hu₀.memLp.aestronglyMeasurable hae).trans ?_).trans_lt hM.lt_top
     exact liminf_le_of_frequently_le' (.of_forall fun n ↦ huM _)
-  · rw [Opens.coe_top, Measure.restrict_univ]
-    exact hu₀.memLp_weakFDeriv
+  · simpa using hu₀.memLp_weakFDeriv
 
 end PDEResLib

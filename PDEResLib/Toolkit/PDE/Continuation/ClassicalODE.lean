@@ -8,7 +8,7 @@ For a time-dependent vector field `F : ℝ → E → E` on a normed space, a cla
 `IsClassicalSegment F a b x u y` is a trajectory `u` on `[a, b]` (`a ≤ b`) with `u a = x`,
 `u b = y` and `u' = F t u` on `[a, b]` (one-sided derivatives at the end points). These segments
 form a segment family (`isSegmentFamily_isClassicalSegment`): locality is the congruence of
-derivatives within `[a, b]`, and concatenation is `ODEContinuation.glue_Icc`.
+derivatives within `[a, b]`, and concatenation is `ODE.glue_Icc`.
 
 ## Main definitions and results
 
@@ -37,7 +37,7 @@ theorem isSegmentFamily_isClassicalSegment (F : ℝ → E → E) :
     rw [← huv ht]
     exact (hd t ht).congr (fun s hs ↦ (huv hs).symm) (huv ht).symm
   glue a b c x y z u v hab hbc h₁ h₂ := by
-    obtain ⟨γ, hγu, hγv, hγ⟩ := ODEContinuation.glue_Icc hab.le hbc.le h₁.2.2.2 h₂.2.2.2
+    obtain ⟨γ, hγu, hγv, hγ⟩ := ODE.glue_Icc hab.le hbc.le h₁.2.2.2 h₂.2.2.2
       (h₁.2.2.1.trans h₂.2.1.symm)
     have heq : EqOn ((Iic b).piecewise u v) γ (Icc a c) := fun t ht ↦ by
       by_cases htb : t ≤ b
@@ -45,10 +45,8 @@ theorem isSegmentFamily_isClassicalSegment (F : ℝ → E → E) :
       · have hbt := not_le.1 htb
         rw [piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 hbt), hγv ⟨hbt.le, ht.2⟩]
     have hac : a ≤ c := (hab.trans hbc).le
-    refine ⟨hac, ?_, ?_, fun t ht ↦ ?_⟩
+    refine ⟨hac, ?_, ?_, fun t ht ↦ by simpa [heq ht] using (hγ t ht).congr heq (heq ht)⟩
     · rw [heq ⟨le_rfl, hac⟩, hγu ⟨le_rfl, hab.le⟩, h₁.2.1]
     · rw [heq ⟨hac, le_rfl⟩, hγv ⟨hbc.le, le_rfl⟩, h₂.2.2.1]
-    · rw [heq ht]
-      exact (hγ t ht).congr heq (heq ht)
 
 end PDEResLib

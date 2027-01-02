@@ -71,12 +71,10 @@ theorem measurableSet_czSet : MeasurableSet (czSet f l) :=
 /-- Two distinct Calderón–Zygmund cubes are disjoint (ordered case). -/
 theorem disjoint_of_mem_czCubes_of_le {Q Q' : DyadicCube n} (hQ : Q ∈ czCubes f l)
     (hQ' : Q' ∈ czCubes f l) (hne : Q ≠ Q') (hj : Q.j ≤ Q'.j) : Disjoint Q.set Q'.set := by
-  rcases DyadicCube.subset_or_disjoint hj with hsub | hdisj
-  · exfalso
-    rcases lt_or_eq_of_le hj with hlt | heq
-    · exact absurd (hQ.2 Q' hlt hsub) (not_le.mpr hQ'.1)
-    · exact hne (DyadicCube.eq_of_mem_of_mem heq Q.corner_mem_set (hsub Q.corner_mem_set))
-  · exact hdisj
+  refine (DyadicCube.subset_or_disjoint hj).resolve_left fun hsub ↦ ?_
+  rcases hj.lt_or_eq with hlt | heq
+  · exact (hQ.2 Q' hlt hsub).not_gt hQ'.1
+  · exact hne (DyadicCube.eq_of_mem_of_mem heq Q.corner_mem_set (hsub Q.corner_mem_set))
 
 /-- **Disjointness**: the Calderón–Zygmund cubes are pairwise disjoint. -/
 theorem czCubes_pairwiseDisjoint : (czCubes f l).PairwiseDisjoint DyadicCube.set := by
@@ -122,9 +120,9 @@ theorem tsum_volume_czCubes_le (hl : 0 < l) :
   calc ∑' Q : czCubes f l, volume (Q : DyadicCube n).set
       ≤ ∑' Q : czCubes f l, (∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l :=
         tsum_le_tsum fun Q ↦ volume_le_of_mem_czCubes hl Q.property
-    _ = (∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l := by
-        simp only [div_eq_mul_inv]; exact ENNReal.tsum_mul_right
-    _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by rw [lintegral_czSet]
+    _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by
+        rw [lintegral_czSet]
+        exact ENNReal.tsum_mul_right
     _ ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l :=
         ENNReal.div_le_div_right (setLIntegral_le_lintegral _ _) _
 
@@ -156,9 +154,7 @@ theorem j_le_of_lt (hn : n ≠ 0) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCu
     ENNReal.toReal_pos (lt_of_lt_of_le (lt_of_le_of_lt bot_le hQ) hQI).ne' hI
   -- `2^j > I.toReal / l` and `2^j ≥ 1`, so `l (2^j)^n ≥ l 2^j > I.toReal`
   have h2 : I.toReal / l < (2 : ℝ) ^ Q.j := by
-    have := (Int.lt_zpow_iff_log_lt one_lt_two (by positivity : 0 < I.toReal / l)).mpr hjlog
-    push_cast at this
-    exact this
+    simpa using (Int.lt_zpow_iff_log_lt one_lt_two (by positivity : 0 < I.toReal / l)).mpr hjlog
   have h3 : (1 : ℝ) ≤ 2 ^ Q.j := one_le_zpow₀ (by norm_num) hj0.le
   have h4 : (2 : ℝ) ^ Q.j ≤ (2 ^ Q.j) ^ n := le_self_pow₀ h3 hn
   rw [div_lt_iff₀ hl] at h2
@@ -214,17 +210,9 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
   have hr : 0 < r := hr
   rw [Measure.addHaar_closedBall volume x (by positivity),
     Measure.addHaar_closedBall volume x hr.le,
-    finrank_euclideanSpace_fin, mul_pow, ENNReal.ofReal_mul (by positivity)]
-  calc ENNReal.ofReal ((3 : ℝ) ^ n) * ENNReal.ofReal (r ^ n) *
-        volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
-      = ENNReal.ofReal ((3 : ℝ) ^ n) *
-          (ENNReal.ofReal (r ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)) := by ring
-    _ ≤ (vitaliConst n : ℝ≥0∞) *
-          (ENNReal.ofReal (r ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)) := by
-        gcongr
-        simp only [vitaliConst, ENNReal.coe_add, ENNReal.coe_pow, ENNReal.coe_ofNat]
-        rw [← ENNReal.ofReal_ofNat 3, ← ENNReal.ofReal_pow (by norm_num)]
-        exact le_add_self
+    finrank_euclideanSpace_fin, mul_pow, ENNReal.ofReal_mul (by positivity), mul_assoc]
+  gcongr
+  simp [vitaliConst, ENNReal.coe_add, ENNReal.coe_pow, ENNReal.coe_ofNat]
 
 /-- The Vitali family of closed sets comparable to balls in `ℝⁿ`. -/
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
@@ -241,45 +229,26 @@ theorem mem_vitaliFamily_setsAt_iff {x : EuclideanSpace ℝ (Fin n)}
 /-- The closed dyadic cube of generation `j` containing `x` belongs to the Vitali family at `x`. -/
 theorem closedSet_cubeAt_mem_setsAt (x : EuclideanSpace ℝ (Fin n)) (j : ℤ) :
     (DyadicCube.cubeAt j x).closedSet ∈ (vitaliFamily n).setsAt x := by
-  rw [mem_vitaliFamily_setsAt_iff]
   refine ⟨DyadicCube.isClosed_closedSet _, DyadicCube.interior_closedSet_nonempty _,
     n * 2 ^ j, DyadicCube.closedSet_subset_closedBall (DyadicCube.mem_cubeAt j x), ?_⟩
   have hj := DyadicCube.two_zpow_pos j
   rw [DyadicCube.volume_closedSet, DyadicCube.volume_set, DyadicCube.cubeAt_j,
-    Measure.addHaar_closedBall volume x (by positivity), finrank_euclideanSpace_fin]
-  calc ENNReal.ofReal ((3 * (n * 2 ^ j)) ^ n) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
-      = ENNReal.ofReal ((3 * n : ℝ) ^ n) * ENNReal.ofReal ((2 : ℝ) ^ j) ^ n *
-          volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
-        rw [← ENNReal.ofReal_pow hj.le, ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-        congr 2; ring
-    _ = (((3 * n : ℝ) ^ n).toNNReal * (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toNNReal :
-          ℝ≥0∞) * ENNReal.ofReal ((2 : ℝ) ^ j) ^ n := by
-        rw [ENNReal.coe_toNNReal measure_ball_lt_top.ne]
-        simp only [ENNReal.ofReal]
-        ring
-    _ ≤ (vitaliConst n : ℝ≥0∞) * ENNReal.ofReal ((2 : ℝ) ^ j) ^ n := by
-        gcongr
-        simp only [vitaliConst, ENNReal.coe_add]
-        exact le_self_add
+    Measure.addHaar_closedBall volume x (by positivity), finrank_euclideanSpace_fin, ← mul_assoc,
+    mul_pow, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow hj.le, mul_right_comm]
+  gcongr
+  rw [vitaliConst, ENNReal.coe_add, ENNReal.coe_mul, ENNReal.coe_toNNReal measure_ball_lt_top.ne]
+  exact le_self_add
 
 /-- `n 2^{-j} → 0`: the closed cubes of generation `-j` containing `x` shrink to `x`. -/
 theorem eventually_closedSet_cubeAt_subset (x : EuclideanSpace ℝ (Fin n)) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ j : ℕ in atTop, (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet ⊆ closedBall x ε := by
-  obtain ⟨J, hJ⟩ : ∃ J : ℕ, (n : ℝ) * (1 / 2) ^ J ≤ ε := by
-    rcases Nat.eq_zero_or_pos n with h0 | hpos
-    · exact ⟨0, by rw [h0]; simpa using hε.le⟩
-    · obtain ⟨J, hJ⟩ := exists_pow_lt_of_lt_one (x := ε / n) (y := (1 / 2 : ℝ)) (by positivity)
-        (by norm_num)
-      exact ⟨J, by rw [lt_div_iff₀ (by exact_mod_cast hpos)] at hJ; linarith⟩
-  rw [Filter.eventually_atTop]
-  refine ⟨J, fun j hj ↦ ?_⟩
+  have h : Tendsto (fun j : ℕ ↦ (n : ℝ) * (1 / 2) ^ j) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
+      (by norm_num)).const_mul (n : ℝ)
+  filter_upwards [h.eventually_le_const hε] with j hj
   refine (DyadicCube.closedSet_subset_closedBall (DyadicCube.mem_cubeAt _ x)).trans
     (closedBall_subset_closedBall ?_)
-  rw [DyadicCube.cubeAt_j, zpow_neg, zpow_natCast, inv_eq_one_div, ← one_div_pow]
-  calc (n : ℝ) * (1 / 2) ^ j ≤ n * (1 / 2) ^ J :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) hj)
-          (Nat.cast_nonneg n)
-    _ ≤ ε := hJ
+  rwa [DyadicCube.cubeAt_j, zpow_neg, zpow_natCast, inv_eq_one_div, ← one_div_pow]
 
 /-- The closed dyadic cubes of generation `-j` containing `x` converge to `x` in the Vitali family.
 -/

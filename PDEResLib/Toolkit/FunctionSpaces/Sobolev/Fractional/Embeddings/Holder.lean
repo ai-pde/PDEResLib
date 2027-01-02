@@ -1,5 +1,8 @@
+import Mathlib.Topology.MetricSpace.Snowflaking
 import Mathlib.MeasureTheory.Measure.Support
+import Mathlib.Topology.MetricSpace.Snowflaking
 import Mathlib.Topology.MetricSpace.HolderNorm
+import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderExtension
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 
 /-!
@@ -49,6 +52,7 @@ Hölder exponents are `r : ℝ≥0` as in Mathlib, and the seminorm is evaluated
 -/
 
 open MeasureTheory Filter Set Topology
+open Metric.Snowflaking (ofSnowflaking toSnowflaking)
 open scoped ENNReal NNReal
 
 noncomputable section
@@ -88,6 +92,25 @@ theorem fracDiffENorm_top_le_iff {C : ℝ≥0∞}
     (h.mono fun z hz ↦ (enorm_fracDiffQuot_top_le_iff z).2 hz)⟩
   filter_upwards [ENNReal.ae_le_essSup fun z ↦ ‖fracDiffQuot ⊤ s g z‖ₑ] with z hz
   exact (enorm_fracDiffQuot_top_le_iff z).1 (hz.trans h)
+
+/-- A Hölder bound `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for `x, y ∈ Ω` off a null set gives
+`[g]_{W^{s,∞}(Ω)} ≤ C`. The set `Ω` need not be measurable. -/
+theorem fracDiffENorm_top_le_of_forall_mem_diff [OpensMeasurableSpace E]
+    [SecondCountableTopology E] [SFinite μ] {C : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω))
+    {N : Set E} (hN : μ N = 0)
+    (h : ∀ x ∈ Ω \ N, ∀ y ∈ Ω \ N, ‖g x - g y‖ₑ ≤ C * ‖x - y‖ₑ ^ s) :
+    fracDiffENorm μ Ω ⊤ s g ≤ C := by
+  have hN' := measure_eq_zero_iff_ae_notMem.1 hN
+  have hm : NullMeasurableSet {z : E × E | ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s}
+      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
+    nullMeasurableSet_le (hg.comp_fst.sub hg.comp_snd).eNorm
+      (((continuous_fst.sub continuous_snd).eNorm.measurable.pow_const s).const_mul C).aemeasurable
+  rw [fracDiffENorm_top_le_iff (hg.fracDiffQuot _ _)]
+  rw [Measure.prod_restrict] at hm ⊢
+  refine (ae_restrict_iff₀ hm).2 ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae hN',
+    Measure.quasiMeasurePreserving_snd.ae hN'] with z h₁ h₂ hz
+  exact h z.1 ⟨hz.1, h₁⟩ z.2 ⟨hz.2, h₂⟩
 
 /-- `[g]_{W^{s,∞}(Ω)} ≤ C` gives `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for a.e. `(x, y) ∈ Ω × Ω`, for every
 `g`, every set `Ω` and every order `s`. -/
@@ -177,7 +200,6 @@ theorem exists_holderOnWith_of_ae_prod {ν : Measure X} [SFinite ν] {f : X → 
     exact ⟨hx₁, hx₂.mono fun y hy ↦ edist_le_mul_edist_rpow_iff.1 hy⟩
   rw [holderOnWith_iff_dist_le]
   rintro x ⟨hxs, hx⟩ y ⟨-, hy⟩
-  have hr' : (0 : ℝ) < r := hr
   have key : ∀ ε : ℝ, 0 < ε → dist (f x) (f y) ≤ C * (ε ^ (r : ℝ) + (dist x y + ε) ^ (r : ℝ)) := by
     intro ε hε
     have hpos : 0 < ν (Metric.ball x ε) :=
@@ -199,14 +221,9 @@ theorem exists_holderOnWith_of_ae_prod {ν : Measure X} [SFinite ν] {f : X → 
       _ = C * (ε ^ (r : ℝ) + (dist x y + ε) ^ (r : ℝ)) := by ring
   have hlim : Tendsto (fun ε : ℝ ↦ (C : ℝ) * (ε ^ (r : ℝ) + (dist x y + ε) ^ (r : ℝ)))
       (𝓝[>] 0) (𝓝 (C * dist x y ^ (r : ℝ))) := by
-    have h1 : Tendsto (fun ε : ℝ ↦ (C : ℝ) * (ε ^ (r : ℝ) + (dist x y + ε) ^ (r : ℝ))) (𝓝 0)
-        (𝓝 (C * ((0 : ℝ) ^ (r : ℝ) + (dist x y + 0) ^ (r : ℝ)))) := by
-      refine Tendsto.const_mul _ (Tendsto.add ?_ ?_)
-      · exact (Real.continuousAt_rpow_const 0 _ (Or.inr r.val_nonneg)).tendsto
-      · exact (Real.continuousAt_rpow_const _ _ (Or.inr r.val_nonneg)).tendsto.comp
-          (tendsto_const_nhds.add tendsto_id)
-    rw [Real.zero_rpow hr'.ne', zero_add, add_zero] at h1
-    exact h1.mono_left nhdsWithin_le_nhds
+    have hc := Real.continuous_rpow_const r.val_nonneg
+    exact ((continuous_const.mul (hc.add (hc.comp (continuous_const.add continuous_id)))).tendsto'
+      0 _ (by simp [hr.ne'])).mono_left nhdsWithin_le_nhds
   exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε hε ↦ key ε hε)
 
 omit [MeasurableSpace X] [HereditarilyLindelofSpace X] in
@@ -215,46 +232,9 @@ values in a complete space, agrees on `S` with a function which is `HolderOnWith
 `closure S`. -/
 theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Set X} (hr : 0 < r)
     (hf : HolderOnWith C r f S) :
-    ∃ f' : X → Y, EqOn f' f S ∧ HolderOnWith C r f' (closure S) := by
-  classical
-  have hT : ∀ x ∈ closure S, ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) := by
-    intro x hx
-    have := mem_closure_iff_nhdsWithin_neBot.1 hx
-    have hc : Cauchy (map f (𝓝[S] x)) := by
-      refine Metric.cauchy_iff.2 ⟨inferInstance, fun ε hε ↦ ?_⟩
-      obtain ⟨δ, hδ, hδf⟩ := Metric.uniformContinuousOn_iff.1 (hf.uniformContinuousOn hr) ε hε
-      refine ⟨f '' (S ∩ Metric.ball x (δ / 2)),
-        image_mem_map (inter_mem_nhdsWithin S (Metric.ball_mem_nhds x (half_pos hδ))), ?_⟩
-      rintro _ ⟨a, ⟨haS, ha⟩, rfl⟩ _ ⟨b, ⟨hbS, hb⟩, rfl⟩
-      refine hδf a haS b hbS ?_
-      calc dist a b ≤ dist a x + dist b x := dist_triangle_right _ _ _
-        _ < δ / 2 + δ / 2 := add_lt_add ha hb
-        _ = δ := add_halves δ
-    exact CompleteSpace.complete hc
-  set f' : X → Y := fun x ↦
-    if x ∈ S then f x else if h : ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) then h.choose else f x
-  have hf'S : EqOn f' f S := fun x hx ↦ ite_eq_left hx
-  have hlim : ∀ x ∈ closure S, Tendsto f (𝓝[S] x) (𝓝 (f' x)) := by
-    intro x hx
-    by_cases hxS : x ∈ S
-    · rw [hf'S hxS]
-      exact hf.continuousOn hr x hxS
-    · simp only [f', ite_eq_right hxS, dite_eq_left (hT x hx)]
-      exact (hT x hx).choose_spec
-  refine ⟨f', hf'S, holderOnWith_iff_dist_le.2 fun x hx y hy ↦ ?_⟩
-  have := mem_closure_iff_nhdsWithin_neBot.1 hx
-  have := mem_closure_iff_nhdsWithin_neBot.1 hy
-  have h₁ : Tendsto (fun q : X × X ↦ dist (f q.1) (f q.2)) (𝓝[S] x ×ˢ 𝓝[S] y)
-      (𝓝 (dist (f' x) (f' y))) :=
-    ((hlim x hx).comp tendsto_fst).dist ((hlim y hy).comp tendsto_snd)
-  have h₂ : Tendsto (fun q : X × X ↦ (C : ℝ) * dist q.1 q.2 ^ (r : ℝ)) (𝓝[S] x ×ˢ 𝓝[S] y)
-      (𝓝 (C * dist x y ^ (r : ℝ))) := by
-    refine Tendsto.const_mul _ (Tendsto.rpow_const ?_ (Or.inr r.val_nonneg))
-    exact (tendsto_fst.mono_right nhdsWithin_le_nhds).dist
-      (tendsto_snd.mono_right nhdsWithin_le_nhds)
-  exact le_of_tendsto_of_tendsto h₁ h₂ (Filter.mem_of_superset
-    (prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin)
-    fun q hq ↦ (holderOnWith_iff_dist_le.1 hf) q.1 hq.1 q.2 hq.2)
+    ∃ f' : X → Y, EqOn f' f S ∧ HolderOnWith C r f' (closure S) :=
+  let ⟨g, hgf, hg, _⟩ := hf.exists_extension_closure hr
+  ⟨g, hgf, hg⟩
 
 omit [MeasurableSpace X] [HereditarilyLindelofSpace X] in
 /-- **Hölder extension** (real values, `0 < r ≤ 1`): a function which is `HolderOnWith C r` on a
@@ -262,51 +242,13 @@ set `S` agrees on `S` with a function which is `HolderWith C r` on all of `X`, n
 `x ↦ inf_{y ∈ S} (f y + C dist(x, y)ʳ)` (`r = 1` is `LipschitzOnWith.extend_real`). -/
 theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr₀ : 0 < r)
     (hr₁ : r ≤ 1) (hf : HolderOnWith C r f S) : ∃ F : X → ℝ, HolderWith C r F ∧ EqOn F f S := by
-  rw [holderOnWith_iff_dist_le] at hf
-  rcases S.eq_empty_or_nonempty with hS | ⟨s₀, hs₀⟩
-  · exact ⟨fun _ ↦ 0, HolderWith.const, by simp [hS]⟩
-  have : Nonempty S := ⟨⟨s₀, hs₀⟩⟩
-  have hr' : (0 : ℝ) < r := hr₀
-  have hsub : ∀ x y z : X, dist x z ^ (r : ℝ) ≤ dist x y ^ (r : ℝ) + dist y z ^ (r : ℝ) :=
-    fun x y z ↦ (Real.rpow_le_rpow dist_nonneg (dist_triangle x y z) r.val_nonneg).trans
-      (Real.rpow_add_le_add_rpow dist_nonneg dist_nonneg r.val_nonneg (by exact_mod_cast hr₁))
-  have hbdd : ∀ x : X, BddBelow (range fun y : S ↦ f y + C * dist x y ^ (r : ℝ)) := by
-    intro x
-    refine ⟨f s₀ - C * dist x s₀ ^ (r : ℝ), ?_⟩
-    rintro _ ⟨y, rfl⟩
-    have h₂ : f s₀ - f y ≤ C * dist s₀ y ^ (r : ℝ) := (le_abs_self _).trans (hf s₀ hs₀ y y.property)
-    have h₄ := mul_le_mul_of_nonneg_left (hsub s₀ x y) C.coe_nonneg
-    rw [dist_comm s₀ x, mul_add] at h₄
-    change f s₀ - C * dist x s₀ ^ (r : ℝ) ≤ f y + C * dist x y ^ (r : ℝ)
-    linarith
-  refine ⟨fun x ↦ ⨅ y : S, (f y + C * dist x y ^ (r : ℝ)), ?_, ?_⟩
-  · have hle : ∀ a b : X, (⨅ y : S, (f y + C * dist a y ^ (r : ℝ))) ≤
-        (⨅ y : S, (f y + C * dist b y ^ (r : ℝ))) + C * dist a b ^ (r : ℝ) := by
-      intro a b
-      rw [← sub_le_iff_le_add]
-      refine le_ciInf fun y ↦ ?_
-      rw [sub_le_iff_le_add]
-      refine (ciInf_le (hbdd a) y).trans ?_
-      have := mul_le_mul_of_nonneg_left (hsub a b y) C.coe_nonneg
-      rw [mul_add] at this
-      linarith
-    rw [← holderOnWith_univ, holderOnWith_iff_dist_le]
-    intro x _ x' _
-    rw [Real.dist_eq, abs_sub_le_iff]
-    constructor
-    · linarith [hle x x']
-    · have := hle x' x
-      rw [dist_comm x' x] at this
-      linarith
-  · intro x hx
-    apply le_antisymm
-    · refine (ciInf_le (hbdd x) ⟨x, hx⟩).trans ?_
-      change f x + C * dist x x ^ (r : ℝ) ≤ f x
-      rw [dist_self, Real.zero_rpow hr'.ne', mul_zero, add_zero]
-    · refine le_ciInf fun y ↦ ?_
-      have := (le_abs_self _).trans ((Real.dist_eq _ _).symm.trans_le (hf x hx y y.property))
-      change f x ≤ f y + C * dist x y ^ (r : ℝ)
-      linarith
+  have h₀ : (0 : ℝ) < r := hr₀
+  have h₁ : (r : ℝ) ≤ 1 := hr₁
+  have hf' : LipschitzOnWith C (f ∘ ofSnowflaking (hα₀ := h₀) (hα₁ := h₁)) (ofSnowflaking ⁻¹' S) :=
+    fun x hx y hy ↦ hf _ hx _ hy
+  obtain ⟨F, hF, hFf⟩ := hf'.extend_real
+  exact ⟨F ∘ toSnowflaking, fun x y ↦ hF (toSnowflaking x) (toSnowflaking y),
+    fun x hx ↦ (hFf (x := toSnowflaking x) hx).symm⟩
 
 end Metric
 

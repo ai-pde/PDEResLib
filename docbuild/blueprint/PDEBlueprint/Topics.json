@@ -176,7 +176,7 @@
             "label": "Fourier",
             "description": "Use the Fourier transform to analyze oscillation.",
             "declarations": [
-              "FourierL2.norm_fourier_le"
+              "FourierL2.norm_fourierInv_le"
             ]
           },
           {

@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.Taylor
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Second-order Taylor formula along a segment
@@ -16,42 +17,21 @@ theorem sub_sub_fderiv_eq_integral_fderiv_fderiv {f : E → F} (hf : ContDiff �
     (x u : E) :
     f (x + u) - f x - fderiv ℝ f x u =
       ∫ t in (0 : ℝ)..1, (1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u := by
-  let z (t : ℝ) := x + t • u
-  let g : ℝ → F := f ∘ z
-  have hz (t : ℝ) : HasDerivAt z u t := by
-    simpa [z] using ((hasDerivAt_id t).smul_const u).const_add x
-  have hgd : ContDiff ℝ 2 g := hf.comp (by unfold z; fun_prop)
   have hf' : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
-  have hderiv (t : ℝ) : deriv g t = fderiv ℝ f (z t) u :=
-    (((hf.differentiable (by norm_num)) (z t)).hasFDerivAt.comp_hasDerivAt t (hz t)).deriv
-  have hderiv₂ (t : ℝ) : iteratedDeriv 2 g t = fderiv ℝ (fderiv ℝ f) (z t) u u := by
-    rw [show (2 : ℕ) = 1 + 1 by norm_num, iteratedDeriv_succ, iteratedDeriv_one]
-    rw [funext hderiv]
-    exact (((hf'.differentiable (by norm_num) (z t)).hasFDerivAt.comp_hasDerivAt t (hz t)
-      ).clm_apply (hasDerivAt_const t u)).deriv.trans (by simp)
-  have hS : UniqueDiffOn ℝ (Icc (0 : ℝ) 1) := uniqueDiffOn_Icc zero_lt_one
-  have htaylor := taylor_integral_remainder (f := g) (n := 1) (x₀ := 0) (x := 1)
-    (hgd.contDiffOn)
-  rw [uIcc_of_le zero_le_one] at htaylor
-  have hpoly : taylorWithinEval g 1 (Icc (0 : ℝ) 1) 0 1 =
-      f x + fderiv ℝ f x u := by
-    have h := iteratedDerivWithin_eq_iteratedDeriv (n := 1)
-      hS ((hgd.of_le (by norm_num)).contDiffAt (x := 0))
-      (show (0 : ℝ) ∈ Icc 0 1 from ⟨le_rfl, zero_le_one⟩)
-    rw [iteratedDeriv_one, hderiv] at h
-    rw [show (1 : ℕ) = 0 + 1 by norm_num, taylorWithinEval_succ, taylor_within_zero_eval]
-    norm_num [h, g, z]
-  rw [hpoly, ← sub_sub] at htaylor
-  calc
-    _ = ∫ t in (0 : ℝ)..1, ((1 - t) ^ (1 : ℕ) / ↑(Nat.factorial 1)) •
-        iteratedDerivWithin 2 g (Icc (0 : ℝ) 1) t := by simpa [g, z] using htaylor
-    _ = _ := by
-      apply intervalIntegral.integral_congr
-      intro t ht
-      rw [uIcc_of_le zero_le_one] at ht
-      dsimp only
-      rw [iteratedDerivWithin_eq_iteratedDeriv hS hgd.contDiffAt ht, hderiv₂]
-      simp [z]
+  have h1 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ f (x + t • u)) (fderiv ℝ f (x + t • u) u) t :=
+    (hf.differentiable two_ne_zero _).hasFDerivAt.comp_add_smul
+  have h2 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ fderiv ℝ f (x + t • u) u)
+      (fderiv ℝ (fderiv ℝ f) (x + t • u) u u) t := by
+    simpa using (hf'.differentiable one_ne_zero _).hasFDerivAt.comp_add_smul.clm_apply
+      (hasDerivAt_const t u)
+  -- `(1 - t) D²f(x + tu)(u, u)` is the derivative of `(1 - t) Df(x + tu) u + f(x + tu)`
+  have h3 (t : ℝ) : HasDerivAt (fun t : ℝ ↦ (1 - t) • fderiv ℝ f (x + t • u) u + f (x + t • u))
+      ((1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u) t := by
+    simpa [Pi.add_def, Pi.smul_def'] using (((hasDerivAt_id t).const_sub 1).smul (h2 t)).add (h1 t)
+  have hc : Continuous fun t : ℝ ↦ (1 - t) • fderiv ℝ (fderiv ℝ f) (x + t • u) u u := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ h3 t) (hc.intervalIntegrable _ _)]
+  simp only [sub_self, zero_smul, one_smul, sub_zero, add_zero, zero_add]
+  abel
 
 
 /-- The absolute first-order Taylor remainder is bounded by the squared
@@ -64,8 +44,7 @@ theorem enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv {f : E → F} (hf : Cont
     (hf.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)
   have hseg : Continuous (fun t : ℝ ↦ x + t • u) := by fun_prop
   have hm : Measurable (fun t : ℝ ↦ ‖fderiv ℝ (fderiv ℝ f) (x + t • u)‖ₑ) := by
-    simp only [← ofReal_norm]
-    exact (hC.comp hseg).norm.measurable.ennreal_ofReal
+    simpa using (hC.comp hseg).norm.measurable.ennreal_ofReal
   rw [sub_sub_fderiv_eq_integral_fderiv_fderiv hf x u,
     intervalIntegral.integral_of_le zero_le_one, ← lintegral_const_mul _ hm]
   refine (eNorm_integral_le_lintegral_eNorm _).trans
@@ -80,8 +59,4 @@ theorem enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv {f : E → F} (hf : Cont
       mul_le_mul_of_nonneg_right (sub_le_self _ ht.1.le) (norm_nonneg _)
     _ ≤ ‖u‖ ^ 2 * ‖D‖ := by
       rw [one_mul]
-      calc
-        _ ≤ ‖D u‖ * ‖u‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ (‖D‖ * ‖u‖) * ‖u‖ :=
-          mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-        _ = _ := by ring
+      exact (D.le_opNorm₂ u u).trans_eq (by ring)

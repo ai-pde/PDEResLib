@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Chebyshev
+import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.CaccioppoliInequality
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
 
@@ -57,7 +58,7 @@ noncomputable def pd (i : Fin d) (f : E → ℝ) (x : E) : ℝ :=
 
 /-- The topological support of `pd i f` is contained in the topological support of `f`. -/
 theorem tsupport_pd_subset (i : Fin d) (f : E → ℝ) : tsupport (pd i f) ⊆ tsupport f :=
-  tsupport_dirDeriv_subset f _
+  tsupport_fderiv_apply_subset ℝ _
 
 /-- If `x` lies outside the topological support of `f`, then `pd i f x` vanishes. -/
 theorem pd_eq_zero_of_notMem_tsupport {i : Fin d} {f : E → ℝ} {x : E} (hx : x ∉ tsupport f) :
@@ -68,7 +69,7 @@ theorem pd_eq_zero_of_notMem_tsupport {i : Fin d} {f : E → ℝ} {x : E} (hx : 
 support. -/
 theorem hasCompactSupport_pd {f : E → ℝ} (hf : HasCompactSupport f) (i : Fin d) :
     HasCompactSupport (pd i f) :=
-  hasCompactSupport_dirDeriv hf _
+  hf.fderiv_apply ℝ _
 
 /-- If `f` is of differentiability order `n + 1`, then the partial derivative of `f` in direction
 `i` is of differentiability order `n`. -/
@@ -118,56 +119,27 @@ theorem exists_cutoff_family {r R : ℝ} (hr : 0 < r) (hrR : r < R) :
       (∀ x, η y x ∈ Icc (0 : ℝ) 1) ∧ (∀ x ∈ Metric.closedBall y r, η y x = 1) ∧
       ∀ x, ∑ i, pd i (η y) x ^ 2 ≤ C₀ ^ 2 := by
   let f : ContDiffBump (0 : E) := ⟨r, (r + R) / 2, hr, by linarith⟩
-  have hf : ContDiff ℝ ∞ f := f.contDiff
-  have hf1 : ContDiff ℝ 1 f := contDiff_infty.mp hf 1
-  have hfc : HasCompactSupport f := f.hasCompactSupport
-  obtain ⟨C, hC⟩ := (hf1.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
-    (hfc.fderiv ℝ)
-  refine ⟨Real.sqrt d * max C 0, fun y x ↦ f (x - y), by positivity, fun y ↦ ?_⟩
-  have hsupp : Function.support (fun x ↦ f (x - y)) ⊆ Metric.closedBall y f.rOut := by
-    intro x hx
-    have h1 : x - y ∈ Metric.ball (0 : E) f.rOut := f.support_eq ▸ hx
-    rw [mem_ball_zero_iff] at h1
-    rw [Metric.mem_closedBall, dist_eq_norm]
-    exact h1.le
-  have hrOut : f.rOut = (r + R) / 2 := rfl
-  refine ⟨hf.comp (contDiff_id.sub contDiff_const),
-    HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _) hsupp, ?_,
-    fun x ↦ ⟨f.nonneg, f.le_one⟩, fun x hx ↦ ?_, fun x ↦ ?_⟩
-  · refine (closure_minimal hsupp Metric.isClosed_closedBall).trans
-      (Metric.closedBall_subset_ball ?_)
-    rw [hrOut]; linarith
-  · apply f.one_of_mem_closedBall
-    rw [Metric.mem_closedBall, dist_zero_right, ← dist_eq_norm]
-    exact hx
-  · -- the gradient bound, transported by translation
-    have hder : ∀ i,
-        pd i (fun x ↦ f (x - y)) x = fderiv ℝ f (x - y) (EuclideanSpace.single i 1) := by
-      intro i
-      unfold pd
-      have h := ((hf1.differentiable one_ne_zero) (x - y)).hasFDerivAt.comp x
-        ((hasFDerivAt_id x).sub_const y)
-      have h' : HasFDerivAt (fun x ↦ f (x - y))
-          ((fderiv ℝ f (x - y)).comp (ContinuousLinearMap.id ℝ E)) x := h
-      rw [h'.fderiv]
-      simp
-    have hbound : ∀ i, pd i (fun x ↦ f (x - y)) x ^ 2 ≤ (max C 0) ^ 2 := by
-      intro i
-      rw [hder i]
-      have h1 : ‖fderiv ℝ f (x - y) (EuclideanSpace.single i 1)‖ ≤
-          ‖fderiv ℝ f (x - y)‖ * ‖(EuclideanSpace.single i (1 : ℝ) : E)‖ :=
-        ContinuousLinearMap.le_opNorm _ _
-      rw [PiLp.norm_single, norm_one, mul_one, Real.norm_eq_abs] at h1
-      have h2 : |fderiv ℝ f (x - y) (EuclideanSpace.single i 1)| ≤ max C 0 :=
-        h1.trans ((hC (x - y)).trans (le_max_left _ _))
-      calc fderiv ℝ f (x - y) (EuclideanSpace.single i 1) ^ 2
-          = |fderiv ℝ f (x - y) (EuclideanSpace.single i 1)| ^ 2 := (sq_abs _).symm
-        _ ≤ (max C 0) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h2 2
-    calc ∑ i, pd i (fun x ↦ f (x - y)) x ^ 2 ≤ ∑ _i : Fin d, (max C 0) ^ 2 :=
-          Finset.sum_le_sum fun i _ ↦ hbound i
-      _ = d * (max C 0) ^ 2 := by simp
-      _ = (Real.sqrt d * max C 0) ^ 2 := by
-          rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
+  obtain ⟨C, hC⟩ := (f.contDiff.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
+    (f.hasCompactSupport.fderiv ℝ)
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
+  refine ⟨√d * C, fun y x ↦ f (x - y), by positivity, fun y ↦ ?_⟩
+  have hsupp : Function.support (fun x ↦ f (x - y)) ⊆ Metric.closedBall y ((r + R) / 2) :=
+    fun x hx ↦ by
+      have h : x - y ∈ Metric.ball (0 : E) f.rOut := f.support_eq ▸ hx
+      exact Metric.ball_subset_closedBall (by simpa [dist_eq_norm] using h)
+  refine ⟨f.contDiff.comp (contDiff_id.sub contDiff_const),
+    HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _) hsupp,
+    (closure_minimal hsupp Metric.isClosed_closedBall).trans
+      (Metric.closedBall_subset_ball (by linarith)), fun x ↦ ⟨f.nonneg, f.le_one⟩,
+    fun x hx ↦ f.one_of_mem_closedBall (by simpa [dist_eq_norm, f] using hx), fun x ↦ ?_⟩
+  have hb (i : Fin d) : pd i (fun x ↦ f (x - y)) x ^ 2 ≤ C ^ 2 := by
+    rw [pd, fderiv_comp_sub, ← sq_abs]
+    have h := (fderiv ℝ f (x - y)).le_of_opNorm_le (hC _) (EuclideanSpace.single i 1)
+    rw [PiLp.norm_single, norm_one, mul_one] at h
+    gcongr
+    exact h
+  calc _ ≤ ∑ _i : Fin d, C ^ 2 := Finset.sum_le_sum fun i _ ↦ hb i
+    _ = _ := by simp [mul_pow]
 
 /-! ## The product rule for `η² w` -/
 
@@ -177,22 +149,16 @@ theorem pd_cutoff_mul {U : Set E} (hU : IsOpen U) {η w : E → ℝ} (hη : Diff
     (hηU : tsupport η ⊆ U) (hw : ContDiffOn ℝ 1 w U) (j : Fin d) (x : E) :
     pd j (fun z ↦ η z ^ 2 * w z) x = 2 * η x * pd j η x * w x + η x ^ 2 * pd j w x := by
   by_cases hx : x ∈ U
-  · have hηd : DifferentiableAt ℝ η x := hη x
-    have hwd : DifferentiableAt ℝ w x :=
-      (hw.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds hx)
-    unfold pd
-    have h1 : fderiv ℝ (fun z ↦ η z ^ 2 * w z) x = fderiv ℝ (η ^ 2 * w) x := rfl
-    rw [h1, fderiv_mul (hηd.pow 2) hwd, fderiv_pow 2 hηd]
+  · have h := ((hη x).hasFDerivAt.pow 2).mul
+      ((hw.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds hx)).hasFDerivAt
+    simp only [pd]
+    rw [HasFDerivAt.fderiv (f := fun z ↦ η z ^ 2 * w z) h]
     simp
     ring
   · have hx' : x ∉ tsupport η := fun h ↦ hx (hηU h)
-    have hη0 : η x = 0 := image_eq_zero_of_notMem_tsupport hx'
-    have hev : (fun z ↦ η z ^ 2 * w z) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx'] with z hz
-      simp [hz]
-    unfold pd
-    rw [hev.fderiv_eq, fderiv_fun_const]
-    simp [hη0]
+    have h : tsupport (fun z ↦ η z ^ 2 * w z) ⊆ tsupport η :=
+      closure_mono fun z hz h0 ↦ hz (by simp [h0])
+    simp [pd_eq_zero_of_notMem_tsupport fun hz ↦ hx' (h hz), image_eq_zero_of_notMem_tsupport hx']
 
 /-! ## Differentiating the equation -/
 
@@ -207,27 +173,16 @@ theorem pd_flux_eq {U : Set E} (hU : IsOpen U) {a : E → Fin d → Fin d → �
     (ha : ∀ i j, ContDiffOn ℝ 1 (fun x ↦ a x i j) U) (hu : ContDiffOn ℝ 2 u U) (k j : Fin d)
     {x : E} (hx : x ∈ U) :
     pd k (fun z ↦ ∑ i, a z i j * pd i u z) x = diffFlux a u k x j := by
-  have hmul : ∀ i, HasFDerivAt (fun z ↦ a z i j * pd i u z)
-      (a x i j • fderiv ℝ (pd i u) x + pd i u x • fderiv ℝ (fun z ↦ a z i j) x) x := by
-    intro i
-    have h1 : DifferentiableAt ℝ (fun z ↦ a z i j) x :=
-      ((ha i j).differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds hx)
-    have h2 : DifferentiableAt ℝ (pd i u) x :=
-      ((contDiffOn_pd_of_isOpen (n := 1) hU hu i).differentiableOn one_ne_zero).differentiableAt
-        (hU.mem_nhds hx)
-    exact h1.hasFDerivAt.mul h2.hasFDerivAt
-  have hF : HasFDerivAt (fun z ↦ ∑ i, a z i j * pd i u z)
-      (∑ i, (a x i j • fderiv ℝ (pd i u) x + pd i u x • fderiv ℝ (fun z ↦ a z i j) x)) x :=
-    HasFDerivAt.fun_sum (fun i _ ↦ hmul i)
-  have hsym : ∀ i, fderiv ℝ (pd i u) x (EuclideanSpace.single k 1) =
-      fderiv ℝ (pd k u) x (EuclideanSpace.single i 1) := fun i ↦
-    pd_comm_of_contDiffAt ((hu x hx).contDiffAt (hU.mem_nhds hx)) k i
-  change fderiv ℝ (fun z ↦ ∑ i, a z i j * pd i u z) x (EuclideanSpace.single k 1) = _
-  rw [hF.fderiv]
-  simp only [diffFlux, sum_apply, add_apply, smul_apply, smul_eq_mul, Finset.sum_add_distrib]
-  congr 1
-  · exact Finset.sum_congr rfl fun i _ ↦ by rw [hsym i]; rfl
-  · exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+  have h1 (i) : DifferentiableAt ℝ (fun z ↦ a z i j) x :=
+    ((ha i j).contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero
+  have h2 (i) : DifferentiableAt ℝ (pd i u) x := ((contDiffOn_pd_of_isOpen (n := 1) hU hu
+    i).contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero
+  have hsym (i) := pd_comm_of_contDiffAt (hu.contDiffAt (hU.mem_nhds hx)) k i
+  rw [diffFlux, ← Finset.sum_add_distrib, pd, fderiv_fun_sum fun i _ ↦ (h1 i).fun_mul (h2 i),
+    sum_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [fderiv_fun_mul (h1 i) (h2 i), ← hsym i]
+  simp [pd, mul_comm]
 
 /-- **The differentiated equation in weak form (smooth test functions).**  If `u ∈ C²(U)` solves
 `Σⱼ ∂ⱼ(Σᵢ aⁱʲ ∂ᵢu) = 0` on the open set `U` with `C¹` coefficients, then for every `C²` test
@@ -247,13 +202,11 @@ theorem weak_differentiated_equation {U : Set E} (hU : IsOpen U) {a : E → Fin 
   have h1 : ∫ x, ∑ j, pd j φ x * diffFlux a u k x j =
       ∑ j, ∫ x, pd k (fun z ↦ ∑ i, a z i j * pd i u z) x * pd j φ x := by
     rw [← integral_finsetSum]
-    · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
+    · refine integral_congr_ae (Eventually.of_forall fun x ↦ Finset.sum_congr rfl fun j _ ↦ ?_)
       by_cases hx : x ∈ U
       · rw [pd_flux_eq hU ha hu k j hx, mul_comm]
       · rw [pd_eq_zero_of_notMem_tsupport (fun h ↦ hx (hφU h)), zero_mul, mul_zero]
-    · intro j _
-      exact integrable_mul_of_continuousOn_of_tsupport_subset hU
+    · exact fun j _ ↦ integrable_mul_of_continuousOn_of_tsupport_subset hU
         (continuousOn_pd_of_isOpen hU (hFl j) k) (hpdφ j).continuous (hpdφc j) (hpdφU j)
   -- Step 2: integrate by parts in direction `k`, use symmetry, integrate by parts in direction `j`
   have h2 : ∀ j, ∫ x, pd k (fun z ↦ ∑ i, a z i j * pd i u z) x * pd j φ x =
@@ -283,25 +236,53 @@ theorem weak_differentiated_equation {U : Set E} (hU : IsOpen U) {a : E → Fin 
 theorem sum_sq_flux_le {L : ℝ} (b : Fin d → Fin d → ℝ) (v : Fin d → ℝ)
     (hb : ∀ i j, |b i j| ≤ L) :
     ∑ j, (∑ i, b i j * v i) ^ 2 ≤ (d : ℝ) ^ 2 * L ^ 2 * ∑ i, v i ^ 2 := by
-  have hj : ∀ j, (∑ i, b i j * v i) ^ 2 ≤ (d : ℝ) * L ^ 2 * ∑ i, v i ^ 2 := by
-    intro j
-    have h1 : |∑ i, b i j * v i| ≤ L * ∑ i, |v i| := by
-      calc |∑ i, b i j * v i| ≤ ∑ i, |b i j * v i| := Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ i, |b i j| * |v i| := by simp_rw [abs_mul]
-        _ ≤ ∑ i, L * |v i| := Finset.sum_le_sum fun i _ ↦
-            mul_le_mul_of_nonneg_right (hb i j) (abs_nonneg _)
-        _ = L * ∑ i, |v i| := by rw [Finset.mul_sum]
-    have h2 : (∑ i, |v i|) ^ 2 ≤ (d : ℝ) * ∑ i, v i ^ 2 := by
-      have := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i ↦ |v i|)
-      simpa [sq_abs] using this
-    calc (∑ i, b i j * v i) ^ 2 = |∑ i, b i j * v i| ^ 2 := (sq_abs _).symm
-      _ ≤ (L * ∑ i, |v i|) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h1 2
-      _ = L ^ 2 * (∑ i, |v i|) ^ 2 := by ring
-      _ ≤ L ^ 2 * ((d : ℝ) * ∑ i, v i ^ 2) := mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
-      _ = (d : ℝ) * L ^ 2 * ∑ i, v i ^ 2 := by ring
-  calc ∑ j, (∑ i, b i j * v i) ^ 2 ≤ ∑ _j : Fin d, (d : ℝ) * L ^ 2 * ∑ i, v i ^ 2 :=
-        Finset.sum_le_sum fun j _ ↦ hj j
-    _ = (d : ℝ) ^ 2 * L ^ 2 * ∑ i, v i ^ 2 := by simp; ring
+  have hj (j) : (∑ i, b i j * v i) ^ 2 ≤ (d : ℝ) * L ^ 2 * ∑ i, v i ^ 2 := by
+    refine (Finset.sum_mul_sq_le_sq_mul_sq _ _ _).trans ?_
+    gcongr
+    calc ∑ i, b i j ^ 2 ≤ ∑ _i : Fin d, L ^ 2 :=
+          Finset.sum_le_sum fun i _ ↦ sq_le_sq' (abs_le.1 (hb i j)).1 (abs_le.1 (hb i j)).2
+      _ = _ := by simp
+  calc _ ≤ ∑ _j : Fin d, (d : ℝ) * L ^ 2 * ∑ i, v i ^ 2 := Finset.sum_le_sum fun j _ ↦ hj j
+    _ = _ := by simp; ring
+
+/-- **Caccioppoli inequality with a source term, continuous data**: in
+`setIntegral_ball_sum_sq_le_of_tested_source` all integrability hypotheses hold if `a`, `w`, `p`,
+`G`, `η`, `Dη` are continuous on `closedBall y R`. -/
+theorem setIntegral_ball_sum_sq_le_of_continuousOn {y : E} {r R : ℝ} (hrR : r ≤ R)
+    {a : E → Fin d → Fin d → ℝ} (hsymm : ∀ x ∈ Metric.ball y R, ∀ i j, a x i j = a x j i)
+    {lam Lam : ℝ} (hlam : 0 < lam) (hLam : 0 ≤ Lam)
+    (hlow : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,
+      lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
+    (hup : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,
+      ∑ i, ∑ j, a x i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
+    {w η : E → ℝ} {p G Dη : E → Fin d → ℝ}
+    (ha : ∀ i j, ContinuousOn (fun x ↦ a x i j) (Metric.closedBall y R))
+    (hw : ContinuousOn w (Metric.closedBall y R))
+    (hp : ∀ i, ContinuousOn (fun x ↦ p x i) (Metric.closedBall y R))
+    (hG : ∀ j, ContinuousOn (fun x ↦ G x j) (Metric.closedBall y R))
+    (hη : ContinuousOn η (Metric.closedBall y R))
+    (hDη : ∀ j, ContinuousOn (fun x ↦ Dη x j) (Metric.closedBall y R)) {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
+    (hη01 : ∀ x, η x ∈ Icc (0 : ℝ) 1) (hη1 : ∀ x ∈ Metric.ball y r, η x = 1)
+    (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2)
+    (htested : ∫ x in Metric.ball y R,
+      ∑ j, (2 * η x * Dη x j * w x + η x ^ 2 * p x j) * (∑ i, a x i j * p x i + G x j) = 0) :
+    ∫ x in Metric.ball y r, ∑ i, p x i ^ 2 ≤
+      2 / lam * ((4 * Lam ^ 2 * C₀ ^ 2 / lam + C₀) * (∫ x in Metric.ball y R, w x ^ 2) +
+        (C₀ + 1 / lam) * (∫ x in Metric.ball y R, ∑ j, G x j ^ 2)) := by
+  have h {f : E → ℝ} (hf : ContinuousOn f (Metric.closedBall y R)) :
+      IntegrableOn f (Metric.ball y R) :=
+    (hf.integrableOn_compact (isCompact_closedBall y R)).mono_set Metric.ball_subset_closedBall
+  have hap (i j) := (ha i j).mul (hp i)
+  have h1 (j) : ContinuousOn (fun x ↦ 2 * η x * Dη x j * w x) (Metric.closedBall y R) :=
+    ((continuousOn_const.mul hη).mul (hDη j)).mul hw
+  have h2 (j) := (hη.pow 2).mul (hp j)
+  exact setIntegral_ball_sum_sq_le_of_tested_source y hrR a hsymm lam Lam hlam hLam hlow hup w p G
+    (h (hw.pow 2)) (h (continuousOn_finsetSum _ fun j _ ↦ (hG j).pow 2)) η Dη C₀ hC₀ hη01 hη1 hDη_bd
+    (h (continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun j _ ↦ (hap i j).mul (h2 j)))
+    (h (continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun j _ ↦ (hap i j).mul (h1 j)))
+    (h (continuousOn_finsetSum _ fun j _ ↦ (hG j).mul (h1 j)))
+    (h (continuousOn_finsetSum _ fun j _ ↦ (hG j).mul (h2 j)))
+    (h ((hη.pow 2).mul (continuousOn_finsetSum _ fun i _ ↦ (hp i).pow 2))) htested
 
 /-- **Interior `H²` estimate** (uniform constant).  For every dimension `d`, ellipticity constant
 `μ > 0` and coefficient-derivative bound `L` there is `C > 0` such that: whenever `U ⊆ ℝ^d`
@@ -334,174 +315,74 @@ theorem interior_H2_estimate_of_dens {μ L : ℝ} (hμ : 0 < μ) :
       ∫ x in Metric.ball y 1, ∑ i, ∑ k, pd i (pd k u) x ^ 2 ≤
         C * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by
   obtain ⟨C₀, η, hC₀, hη⟩ := exists_cutoff_family (d := d) (r := 1) (R := 2) one_pos (by norm_num)
-  -- the constants of the Caccioppoli estimate with source
-  set A : ℝ := 4 * μ⁻¹ ^ 2 * C₀ ^ 2 / μ + C₀ with hA_def
-  set B : ℝ := C₀ + 1 / μ with hB_def
-  set C' : ℝ := 2 / μ * (A + B * ((d : ℝ) ^ 2 * L ^ 2)) with hC'_def
-  have hA : 0 ≤ A := by positivity
-  have hB : 0 ≤ B := by positivity
-  have hC' : 0 ≤ C' := by positivity
+  set A : ℝ := 4 * μ⁻¹ ^ 2 * C₀ ^ 2 / μ + C₀
+  set B : ℝ := C₀ + 1 / μ
+  set C' : ℝ := 2 / μ * (A + B * ((d : ℝ) ^ 2 * L ^ 2))
   refine ⟨d * C' + 1, by positivity, ?_⟩
   intro U hU y hB2 a u hsymm hell_lower hell_upper ha haL hu heq hdens
   obtain ⟨hηs, hηc, hηsupp, hη01, hη1, hDη⟩ := hη y
   have hB2U : Metric.ball y 2 ⊆ U := Metric.ball_subset_closedBall.trans hB2
-  have hB1U : Metric.closedBall y 1 ⊆ U :=
-    (Metric.closedBall_subset_closedBall (by norm_num)).trans hB2
-  set K := tsupport (η y) with hK_def
-  have hK : IsCompact K := hηc
-  have hKU : K ⊆ U := hηsupp.trans hB2U
+  have hKU : tsupport (η y) ⊆ U := hηsupp.trans hB2U
   have hη1' : ContDiff ℝ 1 (η y) := contDiff_infty.mp hηs 1
-  have hηcont : Continuous (η y) := hηs.continuous
-  have hDηcont : ∀ j, Continuous (pd j (η y)) := fun j ↦ (contDiff_pd (n := 0) hη1' j).continuous
-  have hη0 : ∀ x, x ∉ K → η y x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport hx
-  have hDη0 : ∀ x, x ∉ K → ∀ j, pd j (η y) x = 0 := fun x hx j ↦ pd_eq_zero_of_notMem_tsupport hx
-  -- continuity toolkit on `U`
-  have hu1 : ContDiffOn ℝ 1 u U := hu.of_le (by norm_num)
-  have hcont_a : ∀ i j, ContinuousOn (fun x ↦ a x i j) U := fun i j ↦ (ha i j).continuousOn
-  have hcont_Du : ∀ i, ContinuousOn (pd i u) U := fun i ↦ continuousOn_pd_of_isOpen hU hu1 i
-  have hcont_Da : ∀ i j k, ContinuousOn (pd k (fun z ↦ a z i j)) U := fun i j k ↦
-    continuousOn_pd_of_isOpen hU (ha i j) k
-  -- integrability of `|Du|²` on the big ball
-  have hDu2_int : IntegrableOn (fun x ↦ ∑ i, pd i u x ^ 2) (Metric.ball y 2) :=
-    ((continuousOn_finsetSum _ fun i _ ↦ (hcont_Du i).pow 2).mono hB2).integrableOn_compact
-      (isCompact_closedBall y 2) |>.mono_set Metric.ball_subset_closedBall
-  have hI_nn : 0 ≤ ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 :=
-    setIntegral_nonneg Metric.isOpen_ball.measurableSet fun x _ ↦
-      Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  /- the estimate for a fixed `k` -/
-  have hk : ∀ k : Fin d, ∫ x in Metric.ball y 1, ∑ i, pd i (pd k u) x ^ 2 ≤
+  have hca (i j) := (ha i j).continuousOn.mono hB2
+  have hcDu (i) := (continuousOn_pd_of_isOpen hU (hu.of_le one_le_two) i).mono hB2
+  have hcDa (i j k) := (continuousOn_pd_of_isOpen hU (ha i j) k).mono hB2
+  have hDu (k) : ContDiffOn ℝ 1 (pd k u) U := contDiffOn_pd_of_isOpen (n := 1) hU hu k
+  have hcD2u (i k) := (continuousOn_pd_of_isOpen hU (hDu k) i).mono hB2
+  have hint {f : E → ℝ} (hf : ContinuousOn f (Metric.closedBall y 2)) :
+      IntegrableOn f (Metric.ball y 2) :=
+    (hf.integrableOn_compact (isCompact_closedBall y 2)).mono_set Metric.ball_subset_closedBall
+  have hsq {p : Fin d → E → ℝ} (hp : ∀ i, ContinuousOn (p i) (Metric.closedBall y 2)) :
+      IntegrableOn (fun x ↦ ∑ i, p i x ^ 2) (Metric.ball y 2) :=
+    hint (continuousOn_finsetSum _ fun i _ ↦ (hp i).pow 2)
+  -- the estimate for a fixed `k`, by the Caccioppoli inequality for `∂ₖu`
+  have hk (k : Fin d) : ∫ x in Metric.ball y 1, ∑ i, pd i (pd k u) x ^ 2 ≤
       C' * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by
-    intro k
-    set w : E → ℝ := pd k u with hw_def
-    have hw : ContDiffOn ℝ 1 w U := contDiffOn_pd_of_isOpen (n := 1) hU hu k
-    have hcont_w : ContinuousOn w U := hw.continuousOn
-    have hcont_p : ∀ i, ContinuousOn (pd i w) U := fun i ↦ continuousOn_pd_of_isOpen hU hw i
-    set G : E → Fin d → ℝ := fun x j ↦ ∑ i, pd k (fun z ↦ a z i j) x * pd i u x with hG_def
-    have hcont_G : ∀ j, ContinuousOn (fun x ↦ G x j) U := fun j ↦
-      continuousOn_finsetSum _ fun i _ ↦ (hcont_Da i j k).mul (hcont_Du i)
-    -- the test function `φ = η² w`
-    set φ : E → ℝ := fun z ↦ η y z ^ 2 * w z with hφ_def
-    have hφ1 : ContDiff ℝ 1 φ := by
-      rw [contDiff_iff_contDiffAt]
-      intro x
-      by_cases hx : x ∈ U
-      · exact (hη1'.contDiffAt.pow 2).mul ((hw x hx).contDiffAt (hU.mem_nhds hx))
-      · have hx' : x ∉ K := fun h ↦ hx (hKU h)
-        have hev : (fun _ : E ↦ (0 : ℝ)) =ᶠ[𝓝 x] φ := by
-          filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx'] with z hz
-          simp [hφ_def, hz]
-        exact contDiffAt_const.congr_of_eventuallyEq hev.symm
-    have hφsupp : Function.support φ ⊆ K := by
-      intro z hz
-      apply subset_tsupport
-      intro h0
-      apply hz
-      simp [hφ_def, h0]
-    have hφc : HasCompactSupport φ := HasCompactSupport.of_support_subset_isCompact hK hφsupp
-    have hφU : tsupport φ ⊆ Metric.ball y 2 :=
-      (closure_minimal hφsupp (isClosed_tsupport _)).trans hηsupp
-    -- the differentiated weak equation, tested against `φ` (via the density hypothesis)
-    have hFcont : ∀ j, ContinuousOn (fun x ↦ diffFlux a u k x j) U := fun j ↦
-      (continuousOn_finsetSum _ fun i _ ↦ (hcont_a i j).mul (hcont_p i)).add
-        (continuousOn_finsetSum _ fun i _ ↦ (hcont_Da i j k).mul (hcont_Du i))
-    have hweak := hdens (fun x j ↦ diffFlux a u k x j) hFcont
+    set G : E → Fin d → ℝ := fun x j ↦ ∑ i, pd k (fun z ↦ a z i j) x * pd i u x
+    have hcG (j) : ContinuousOn (fun x ↦ G x j) (Metric.closedBall y 2) :=
+      continuousOn_finsetSum _ fun i _ ↦ (hcDa i j k).mul (hcDu i)
+    have hφK : tsupport (fun z ↦ η y z ^ 2 * pd k u z) ⊆ tsupport (η y) :=
+      closure_mono fun z hz h0 ↦ hz (by simp [h0])
+    have hη2 : tsupport (fun z ↦ η y z ^ 2) ⊆ tsupport (η y) :=
+      closure_mono fun z hz h0 ↦ hz (by simp [h0])
+    have hweak := hdens (fun x j ↦ diffFlux a u k x j) (fun j ↦ (continuousOn_finsetSum _
+        fun i _ ↦ (ha i j).continuousOn.mul (continuousOn_pd_of_isOpen hU (hDu k) i)).add
+        (continuousOn_finsetSum _ fun i _ ↦ (continuousOn_pd_of_isOpen hU (ha i j) k).mul
+          (continuousOn_pd_of_isOpen hU (hu.of_le one_le_two) i)))
       (fun ψ hψ hψc hψU ↦ weak_differentiated_equation hU ha hu heq k hψ hψc (hψU.trans hB2U))
-      φ hφ1 hφc hφU
-    -- rewrite it into the tested Caccioppoli identity
-    have hpdφ : ∀ j x, pd j φ x = 2 * η y x * pd j (η y) x * w x + η y x ^ 2 * pd j w x :=
-      fun j x ↦ pd_cutoff_mul hU (hη1'.differentiable one_ne_zero) hKU hw j x
-    have htested : ∫ x in Metric.ball y 2, ∑ j, (2 * η y x * pd j (η y) x * w x +
-        η y x ^ 2 * pd j w x) * (∑ i, a x i j * pd i w x + G x j) = 0 := by
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero]
-      · rw [← hweak]
-        refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [hpdφ j x]
-        rfl
-      · intro x hx
-        have hx' : x ∉ K := fun h ↦ hx (hηsupp h)
-        simp [hη0 x hx', hDη0 x hx']
-    -- integrability of the pieces
-    have hint : ∀ f : E → ℝ, ContinuousOn f U → (∀ x, x ∉ K → f x = 0) →
-        IntegrableOn f (Metric.ball y 2) := fun f hf hf0 ↦
-      (integrable_of_continuousOn_of_eq_zero_outside hU hK hKU hf hf0).integrableOn
-    have hw2 : IntegrableOn (fun x ↦ w x ^ 2) (Metric.ball y 2) :=
-      ((hcont_w.pow 2).mono hB2).integrableOn_compact (isCompact_closedBall y 2)
-        |>.mono_set Metric.ball_subset_closedBall
-    have hG2 : IntegrableOn (fun x ↦ ∑ j, G x j ^ 2) (Metric.ball y 2) :=
-      ((continuousOn_finsetSum _ fun j _ ↦ (hcont_G j).pow 2).mono hB2).integrableOn_compact
-        (isCompact_closedBall y 2) |>.mono_set Metric.ball_subset_closedBall
-    have hcont_η : ContinuousOn (η y) U := hηcont.continuousOn
-    have hcont_Dη : ∀ j, ContinuousOn (pd j (η y)) U := fun j ↦ (hDηcont j).continuousOn
-    have hint_quad : IntegrableOn
-        (fun x ↦ ∑ i, ∑ j, a x i j * pd i w x * (η y x ^ 2 * pd j w x)) (Metric.ball y 2) :=
-      hint _ (continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun j _ ↦
-          ((hcont_a i j).mul (hcont_p i)).mul ((hcont_η.pow 2).mul (hcont_p j)))
-        (fun x hx ↦ by simp [hη0 x hx])
-    have hint_cross : IntegrableOn
-        (fun x ↦ ∑ i, ∑ j, a x i j * pd i w x * (2 * η y x * pd j (η y) x * w x))
-        (Metric.ball y 2) :=
-      hint _ (continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun j _ ↦
-          ((hcont_a i j).mul (hcont_p i)).mul
-            (((continuousOn_const.mul hcont_η).mul (hcont_Dη j)).mul hcont_w))
-        (fun x hx ↦ by simp [hη0 x hx])
-    have hint_Gcross : IntegrableOn
-        (fun x ↦ ∑ j, G x j * (2 * η y x * pd j (η y) x * w x)) (Metric.ball y 2) :=
-      hint _ (continuousOn_finsetSum _ fun j _ ↦
-          (hcont_G j).mul (((continuousOn_const.mul hcont_η).mul (hcont_Dη j)).mul hcont_w))
-        (fun x hx ↦ by simp [hη0 x hx])
-    have hint_Gquad : IntegrableOn
-        (fun x ↦ ∑ j, G x j * (η y x ^ 2 * pd j w x)) (Metric.ball y 2) :=
-      hint _ (continuousOn_finsetSum _ fun j _ ↦ (hcont_G j).mul ((hcont_η.pow 2).mul (hcont_p j)))
-        (fun x hx ↦ by simp [hη0 x hx])
-    have hint_eta2p2 : IntegrableOn
-        (fun x ↦ η y x ^ 2 * ∑ i, pd i w x ^ 2) (Metric.ball y 2) :=
-      hint _ ((hcont_η.pow 2).mul (continuousOn_finsetSum _ fun i _ ↦ (hcont_p i).pow 2))
-        (fun x hx ↦ by simp [hη0 x hx])
-    -- the Caccioppoli inequality with source
-    have hcacc := setIntegral_ball_sum_sq_le_of_tested_source (d := d) y (r := 1) (R := 2)
-        (by norm_num) a
-      (fun x hx ↦ hsymm x (hB2U hx)) μ μ⁻¹ hμ (inv_pos.mpr hμ).le
-      (fun x hx ↦ hell_lower x (hB2U hx)) (fun x hx ↦ hell_upper x (hB2U hx))
-      w (fun x i ↦ pd i w x) G hw2 hG2 (η y) (fun x j ↦ pd j (η y) x) C₀ hC₀ hη01
-      (fun x hx ↦ hη1 x (Metric.ball_subset_closedBall hx)) hDη
-      hint_quad hint_cross hint_Gcross hint_Gquad hint_eta2p2 htested
-    -- bound `∫ w²` and `∫ |G|²` by `∫ |Du|²`
-    have hw_le : ∫ x in Metric.ball y 2, w x ^ 2 ≤ ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 :=
-      setIntegral_mono_on hw2 hDu2_int Metric.isOpen_ball.measurableSet fun x _ ↦
-        Finset.single_le_sum (f := fun i ↦ pd i u x ^ 2) (fun i _ ↦ sq_nonneg _)
-          (Finset.mem_univ k)
+      _ (PDEResLib.contDiff_cutoff_mul_of_contDiffOn hU (hη1'.pow 2) (hη2.trans hKU) (hDu k))
+      (hηc.of_isClosed_subset (isClosed_tsupport _) hφK) (hφK.trans hηsupp)
+    simp only [pd_cutoff_mul hU (hη1'.differentiable one_ne_zero) hKU (hDu k)] at hweak
+    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Metric.ball y 2) fun x hx ↦ by
+      simp [image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hηsupp h))]] at hweak
+    have hw_le : ∫ x in Metric.ball y 2, pd k u x ^ 2 ≤
+        ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 :=
+      setIntegral_mono (hint ((hcDu k).pow 2)) (hsq hcDu) fun x ↦ Finset.single_le_sum
+        (f := fun i ↦ pd i u x ^ 2) (fun i _ ↦ sq_nonneg _) (Finset.mem_univ k)
     have hG_le : ∫ x in Metric.ball y 2, ∑ j, G x j ^ 2 ≤
         (d : ℝ) ^ 2 * L ^ 2 * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by
       rw [← integral_const_mul]
-      refine setIntegral_mono_on hG2 (hDu2_int.const_mul _) Metric.isOpen_ball.measurableSet
-        fun x hx ↦ ?_
-      exact sum_sq_flux_le (fun i j ↦ pd k (fun z ↦ a z i j) x) (fun i ↦ pd i u x)
-        fun i j ↦ haL x hx i j k
-    calc ∫ x in Metric.ball y 1, ∑ i, pd i (pd k u) x ^ 2
-        ≤ 2 / μ * (A * (∫ x in Metric.ball y 2, w x ^ 2) +
-            B * (∫ x in Metric.ball y 2, ∑ j, G x j ^ 2)) := hcacc
+      exact setIntegral_mono_on (hsq hcG) ((hsq hcDu).const_mul _)
+        Metric.isOpen_ball.measurableSet fun x hx ↦ sum_sq_flux_le _ _ fun i j ↦ haL x hx i j k
+    calc _ ≤ 2 / μ * (A * (∫ x in Metric.ball y 2, pd k u x ^ 2) +
+            B * (∫ x in Metric.ball y 2, ∑ j, G x j ^ 2)) :=
+          setIntegral_ball_sum_sq_le_of_continuousOn one_le_two (fun x hx ↦ hsymm x (hB2U hx))
+            hμ (by positivity) (fun x hx ↦ hell_lower x (hB2U hx))
+            (fun x hx ↦ hell_upper x (hB2U hx)) hca (hcDu k) (fun i ↦ hcD2u i k) hcG
+            hηs.continuous.continuousOn
+            (fun j ↦ (contDiff_pd (n := 0) hη1' j).continuous.continuousOn) hC₀ hη01
+            (fun x hx ↦ hη1 x (Metric.ball_subset_closedBall hx)) hDη hweak
       _ ≤ 2 / μ * (A * (∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2) +
             B * ((d : ℝ) ^ 2 * L ^ 2 * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2)) := by
           gcongr
-      _ = C' * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by rw [hC'_def]; ring
-  /- sum over `k` -/
-  have hint_k : ∀ k : Fin d, IntegrableOn (fun x ↦ ∑ i, pd i (pd k u) x ^ 2) (Metric.ball y 1) :=
-    fun k ↦ ((continuousOn_finsetSum _ fun i _ ↦
-      (continuousOn_pd_of_isOpen hU (contDiffOn_pd_of_isOpen (n := 1) hU hu k) i).pow 2).mono
-        hB1U).integrableOn_compact (isCompact_closedBall y 1)
-      |>.mono_set Metric.ball_subset_closedBall
-  have hswap : ∀ x, ∑ i, ∑ k, pd i (pd k u) x ^ 2 = ∑ k, ∑ i, pd i (pd k u) x ^ 2 := fun x ↦
-    Finset.sum_comm
-  calc ∫ x in Metric.ball y 1, ∑ i, ∑ k, pd i (pd k u) x ^ 2
-      = ∑ k, ∫ x in Metric.ball y 1, ∑ i, pd i (pd k u) x ^ 2 := by
-        simp_rw [hswap]
-        exact integral_finsetSum _ fun k _ ↦ hint_k k
-    _ ≤ ∑ _k : Fin d, C' * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 :=
+      _ = _ := by ring
+  simp_rw [Finset.sum_comm (f := fun i k ↦ pd i (pd k u) _ ^ 2)]
+  rw [integral_finsetSum _ fun k _ ↦ (hsq fun i ↦ hcD2u i k).mono_set
+    (Metric.ball_subset_ball one_le_two)]
+  calc _ ≤ ∑ _k : Fin d, C' * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 :=
         Finset.sum_le_sum fun k _ ↦ hk k
     _ = d * C' * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by simp; ring
-    _ ≤ (d * C' + 1) * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by
-        gcongr; linarith
+    _ ≤ _ := by gcongr; linarith
 
 /-- **The weak divergence-form identity for `C¹` test functions.**  If the continuous flux `F`
 on the open set `U` satisfies `∫ Σⱼ ∂ⱼφ Fⱼ = 0` for all `C²` test functions compactly supported

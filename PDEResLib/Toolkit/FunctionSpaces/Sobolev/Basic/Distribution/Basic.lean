@@ -94,8 +94,7 @@ theorem norm_toDistribution_apply_le (hf : LocallyIntegrableOn f Ω μ) (φ : �
     fun x hx ↦ by rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (hK h), zero_smul],
     ← integral_const_mul]
   refine norm_integral_le_of_norm_le (hfK.norm.const_mul C) (Eventually.of_forall fun x ↦ ?_)
-  rw [norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
+  simpa [norm_smul, Real.norm_eq_abs] using mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
 
 /-! ### Linearity -/
 
@@ -114,8 +113,7 @@ theorem toDistribution_congr_ae {f₁ f₂ : E → F} (h : f₁ =ᵐ[μ.restrict
 @[simp]
 theorem toDistribution_zero : (toDistribution μ Ω (0 : E → F) : 𝓓'^{n}(Ω, F)) = 0 := by
   ext φ
-  rw [toDistribution_apply (f := (0 : E → F)) (integrableOn_zero.locallyIntegrableOn)]
-  simp
+  simp [toDistribution_apply (f := (0 : E → F)) (integrableOn_zero.locallyIntegrableOn)]
 
 /-- `f ↦ T_f` is additive on functions locally integrable on `Ω`. -/
 theorem toDistribution_add {f₁ f₂ : E → F} (hf₁ : LocallyIntegrableOn f₁ Ω μ)
@@ -125,7 +123,7 @@ theorem toDistribution_add {f₁ f₂ : E → F} (hf₁ : LocallyIntegrableOn f�
   ext φ
   rw [add_apply, toDistribution_apply_eq_integral (hf₁.add hf₂),
     toDistribution_apply_eq_integral hf₁, toDistribution_apply_eq_integral hf₂,
-    ← integral_add (integrable_testFunction_smul φ hf₁) (integrable_testFunction_smul φ hf₂)]
+    ← integral_add (TestFunction.integrable_smul φ hf₁) (TestFunction.integrable_smul φ hf₂)]
   simp only [Pi.add_apply, smul_add]
 
 /-- `f ↦ T_f` commutes with multiplication by scalars (for all `f`, since `c • f` is locally
@@ -165,7 +163,7 @@ theorem mapCLM_toDistribution [CompleteSpace F] [CompleteSpace G] (A : F →L[�
   ext φ
   rw [Distribution.mapCLM_apply, toDistribution_apply_eq_integral hf,
     toDistribution_apply_eq_integral (f := fun x ↦ A (f x)) (A.locallyIntegrableOn_comp hf),
-    ← A.integral_comp_comm (integrable_testFunction_smul φ hf)]
+    ← A.integral_comp_comm (TestFunction.integrable_smul φ hf)]
   simp only [map_smul]
 
 /-! ### Injectivity -/
@@ -275,13 +273,8 @@ theorem exists_hasWeakFDeriv_iff_forall_exists_hasWeakLineDeriv [FiniteDimension
   have hDf : ∀ x j, Df x (b j) = g (b j) x := fun x j ↦ by
     simp [Df, c, Module.Basis.coord_apply, Finsupp.single_apply]
   refine ⟨Df, (hasWeakFDeriv_iff_basis b).2 ⟨(hg 0).1, ?_, fun j ↦ ?_⟩⟩
-  · have : Df = ∑ i, fun x ↦ StrongDual.smulRightL ℝ E F (c i) (g (b i) x) := by
-      ext x : 1
-      simp [Df]
-    rw [this]
-    exact Finset.sum_induction _ (fun D ↦ LocallyIntegrableOn D Ω μ) (fun _ _ h₁ h₂ ↦ h₁.add h₂)
-      (by exact integrableOn_zero.locallyIntegrableOn) fun i _ ↦
-        (StrongDual.smulRightL ℝ E F (c i)).locallyIntegrableOn_comp (hg (b i)).2.1
+  · exact locallyIntegrableOn_finset_sum _ fun i _ ↦
+      (StrongDual.smulRightL ℝ E F (c i)).locallyIntegrableOn_comp (hg (b i)).2.1
   · simpa only [hDf] using hg (b j)
 
 /-- **Weak differentiability is distributional differentiability with locally integrable

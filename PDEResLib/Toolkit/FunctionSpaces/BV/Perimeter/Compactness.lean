@@ -50,6 +50,21 @@ private theorem ae_eq_zero_or_one_of_tendsto {X : Type*} [MeasurableSpace X] {ν
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- If `μ(Ω) < ∞` and `P(S; Ω) ≤ M < ∞`, then `1_S ∈ BV(Ω)`, and `‖1_S‖_{L¹(Ω)}` and `|D1_S|(Ω)` are
+at most `max (μ(Ω)) M`. -/
+private theorem memBV_indicator_and_le_max (hΩ : μ Ω ≠ ⊤) {S : Set E}
+    (hS : NullMeasurableSet S (μ.restrict Ω)) {M : ℝ≥0∞} (hM : M ≠ ⊤) (hP : perimeter μ Ω S ≤ M) :
+    MemBV μ Ω (S.indicator fun _ ↦ (1 : ℝ)) ∧
+      eLpNorm (S.indicator fun _ ↦ (1 : ℝ)) 1 (μ.restrict Ω) ≤
+        ENNReal.ofReal (max (μ Ω).toReal M.toReal) ∧
+      variation μ Ω (S.indicator fun _ ↦ (1 : ℝ)) ≤ ENNReal.ofReal (max (μ Ω).toReal M.toReal) := by
+  have hSle : μ.restrict Ω S ≤ μ Ω := (measure_mono (subset_univ _)).trans (by simp)
+  have hBV := (memBV_indicator_iff hS).2 ⟨hSle.trans_lt hΩ.lt_top, hP.trans_lt hM.lt_top⟩
+  rw [ENNReal.ofReal_max, ENNReal.ofReal_toReal hΩ, ENNReal.ofReal_toReal hM,
+    eLpNorm_one_eq_lintegral_eNorm hBV.memLp.aestronglyMeasurable, lintegral_eNorm_indicator_one hS]
+  exact ⟨hBV, hSle.trans (le_max_left _ _), hP.trans (le_max_right _ _)⟩
+
 /-- **Compactness of sets of finite perimeter on bounded Lipschitz domains**: if `P(S n; Ω) ≤ M`
 for all `n`, a subsequence converges in measure on `Ω` to a measurable set `A` with
 `P(A; Ω) ≤ M`. -/
@@ -59,19 +74,9 @@ theorem exists_subseq_tendsto_measure_symmDiff_of_hasLipschitzBoundary
     (hP : ∀ n, perimeter μ Ω (S n) ≤ M) :
     ∃ (A : Set E) (φ : ℕ → ℕ), StrictMono φ ∧ MeasurableSet A ∧ perimeter μ Ω A ≤ M ∧
       Tendsto (fun n ↦ μ.restrict Ω (S (φ n) ∆ A)) atTop (𝓝 0) := by
-  have hΩt : μ Ω ≠ ⊤ := hΩb.measure_lt_top.ne
-  have hSle : ∀ n, μ.restrict Ω (S n) ≤ μ Ω := fun n ↦
-    (measure_mono (subset_univ _)).trans (by simp)
-  have hBV : ∀ n, MemBV μ Ω ((S n).indicator fun _ ↦ (1 : ℝ)) := fun n ↦
-    (memBV_indicator_iff (hS n)).2 ⟨(hSle n).trans_lt hΩt.lt_top, (hP n).trans_lt hM.lt_top⟩
-  have hR : ENNReal.ofReal (max (μ Ω).toReal M.toReal) = max (μ Ω) M := by
-    rw [ENNReal.ofReal_max, ENNReal.ofReal_toReal hΩt, ENNReal.ofReal_toReal hM]
-  obtain ⟨u, φ, hφ, hu, -, hlim⟩ := MemBV.exists_subseq_tendsto_of_hasLipschitzBoundary hL hΩb hBV
-    (M := max (μ Ω).toReal M.toReal) (fun n ↦ by
-      rw [hR, eLpNorm_one_eq_lintegral_eNorm (hBV n).memLp.aestronglyMeasurable,
-        lintegral_eNorm_indicator_one (hS n)]
-      exact (hSle n).trans (le_max_left _ _))
-    fun n ↦ by rw [hR]; exact (hP n).trans (le_max_right _ _)
+  have hb := fun n ↦ memBV_indicator_and_le_max hΩb.measure_lt_top.ne (hS n) hM (hP n)
+  obtain ⟨u, φ, hφ, hu, -, hlim⟩ := MemBV.exists_subseq_tendsto_of_hasLipschitzBoundary hL hΩb
+    (fun n ↦ (hb n).1) (fun n ↦ (hb n).2.1) fun n ↦ (hb n).2.2
   obtain ⟨A, hA, huA⟩ := exists_measurableSet_ae_eq_indicator hu.memLp.aestronglyMeasurable
     (ae_eq_zero_or_one_of_tendsto (S := fun n ↦ S (φ n)) hlim)
   have hlim' : Tendsto (fun n ↦ μ.restrict Ω (S (φ n) ∆ A)) atTop (𝓝 0) := hlim.congr fun n ↦ by
@@ -80,8 +85,7 @@ theorem exists_subseq_tendsto_measure_symmDiff_of_hasLipschitzBoundary
   refine ⟨A, φ, hφ, hA, ?_, hlim'⟩
   refine (perimeter_le_liminf (l := atTop) (fun n ↦ hS (φ n)) hA.nullMeasurableSet
     fun K hK _ ↦ ?_).trans (liminf_le_of_frequently_le' (.of_forall fun n ↦ hP (φ n)))
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim' (fun _ ↦ zero_le)
-    fun n ↦ Measure.restrict_mono hK le_rfl _
+  exact tendsto_nhds_bot_mono' hlim' fun n ↦ Measure.restrict_mono hK le_rfl _
 
 /-- **Compactness of sets of locally finite perimeter**, on an arbitrary open set `Ω`: if the
 perimeters `P(S n; V)` are bounded for each open `V` relatively compact in `Ω`, a subsequence
@@ -100,22 +104,9 @@ theorem exists_subseq_tendsto_measure_symmDiff {S : ℕ → Set E}
   obtain ⟨u, φ, hφ, hu, hlim, hV⟩ := exists_subseq_tendsto_of_forall_variation_le (μ := μ) (Ω := Ω)
     (w := fun n ↦ (S n).indicator fun _ ↦ (1 : ℝ)) fun V hVc hVΩ ↦ by
       obtain ⟨M, hM, hMP⟩ := hP V hVc hVΩ
-      have hSV : ∀ n, NullMeasurableSet (S n) (μ.restrict V) := fun n ↦
-        (hS n).mono_ac (hac (subset_closure.trans hVΩ))
-      have hVt : μ V ≠ ⊤ := ((measure_mono subset_closure).trans_lt hVc.measure_lt_top).ne
-      have hSle : ∀ n, μ.restrict V (S n) ≤ μ V := fun n ↦
-        (measure_mono (subset_univ _)).trans (by simp)
-      have hR : ENNReal.ofReal (max (μ V).toReal M.toReal) = max (μ V) M := by
-        rw [ENNReal.ofReal_max, ENNReal.ofReal_toReal hVt, ENNReal.ofReal_toReal hM]
-      have hBV : ∀ n, MemBV μ V ((S n).indicator fun _ ↦ (1 : ℝ)) := fun n ↦
-        (memBV_indicator_iff (hSV n)).2
-          ⟨(hSle n).trans_lt hVt.lt_top, (hMP n).trans_lt hM.lt_top⟩
-      refine ⟨max (μ V).toReal M.toReal, fun n ↦ ⟨hBV n, ?_, ?_⟩⟩
-      · rw [hR, eLpNorm_one_eq_lintegral_eNorm (hBV n).memLp.aestronglyMeasurable,
-          lintegral_eNorm_indicator_one (hSV n)]
-        exact (hSle n).trans (le_max_left _ _)
-      · rw [hR]
-        exact (hMP n).trans (le_max_right _ _)
+      exact ⟨_, fun n ↦ memBV_indicator_and_le_max
+        ((measure_mono subset_closure).trans_lt hVc.measure_lt_top).ne
+        ((hS n).mono_ac (hac (subset_closure.trans hVΩ))) hM (hMP n)⟩
   obtain ⟨U, -, hUc, hUΩ, hUK⟩ := exists_opens_exhaustion Ω
   have hUu : (Ω : Set E) ⊆ ⋃ k, closure (U k : Set E) := fun x hx ↦ by
     obtain ⟨k, hk⟩ := hUK {x} (singleton_subset_iff.2 hx) isCompact_singleton

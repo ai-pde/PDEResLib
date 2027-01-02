@@ -99,14 +99,10 @@ private theorem tendsto_eLpNorm_sub_zero {w z : ι → E → F} {u : E → F}
     (hw : Tendsto (fun i ↦ eLpNorm (w i - u) 1 (μ.restrict Ω)) l (𝓝 0))
     (hz : Tendsto (fun i ↦ eLpNorm (z i - u) 1 (μ.restrict Ω)) l (𝓝 0)) :
     Tendsto (fun i ↦ eLpNorm (w i - z i) 1 (μ.restrict Ω)) l (𝓝 0) := by
-  have h := hw.add hz
-  rw [add_zero] at h
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-    fun i ↦ ?_
+  refine tendsto_nhds_bot_mono' (by simpa using hw.add hz) fun i ↦ ?_
   dsimp only
-  rw [← eLpNorm_neg (z i - u), neg_sub]
-  refine le_trans (le_of_eq ?_) (eLpNorm_add_le le_rfl)
-  rw [sub_add_sub_cancel]
+  rw [eLpNorm_sub_comm (z i) u]
+  exact eLpNorm_sub_le_eLpNorm_sub_add_eLpNorm_sub le_rfl _ _ _
 
 /-- It suffices to know the limit of the traces along **one** approximating sequence. -/
 theorem isBVTrace_of_tendsto (hΩ : HasLipschitzBoundary (Ω : Set E))
@@ -137,8 +133,7 @@ theorem exists_isBVTrace (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBound
 /-- The trace of a function in `W^{1,1}(Ω; F)` is its Sobolev trace. -/
 theorem isBVTrace_wkpSpace (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded (Ω : Set E))
     (w : WkpSpace μ Ω 1 1 F) : IsBVTrace μ Ω w (trace μ Ω 1 F w) := by
-  refine isBVTrace_of_tendsto hΩ hb (g := fun _ ↦ w) (by simp) ?_ tendsto_const_nhds
-  exact boundaryTight_of_tendsto_variation (fun _ ↦ w.memWkp.memBV) w.memWkp.memBV (by simp)
+  exact isBVTrace_of_tendsto hΩ hb (g := fun _ ↦ w) (by simp) w.memWkp.memBV.boundaryTight
     tendsto_const_nhds
 
 /-- Traces are additive. -/
@@ -149,13 +144,9 @@ theorem IsBVTrace.add (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded 
   obtain ⟨g, h1, -, h2⟩ := hu.exists_wkpSpace_approx
   obtain ⟨g', h1', -, h2'⟩ := hv.exists_wkpSpace_approx
   refine isBVTrace_of_tendsto hΩ hb (g := fun n ↦ g n + g' n) ?_ ?_ ?_
-  · have h3 := h1.add h1'
-    rw [add_zero] at h3
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ ↦ zero_le)
-      fun n ↦ ?_
-    refine le_trans (le_of_eq ?_) (eLpNorm_add_le le_rfl)
-    refine eLpNorm_congr_ae (((WkpSpace.coeFn_add (g n) (g' n)).sub (ae_eq_refl _)).trans ?_)
-    exact .of_forall fun x ↦ by simp only [Pi.sub_apply, Pi.add_apply]; abel
+  · refine tendsto_nhds_bot_mono' (by simpa using h1.add h1') fun n ↦ ?_
+    rw [eLpNorm_congr_ae ((WkpSpace.coeFn_add (g n) (g' n)).sub (ae_eq_refl _)), add_sub_add_comm]
+    exact eLpNorm_add_le le_rfl
   · exact (h2.add h2' (fun n ↦ (g n).memWkp.memBV) fun n ↦ (g' n).memWkp.memBV).congr_ae
       fun n ↦ (WkpSpace.coeFn_add (g n) (g' n)).symm
   · simpa only [map_add] using (h g h1 h2).add (h' g' h1' h2')
@@ -195,11 +186,7 @@ theorem exists_enorm_isBVTrace_le (hΩ : HasLipschitzBoundary (Ω : Set E))
   refine (hM (g n)).trans ?_
   rw [compl_empty, variationMeasure_univ (g n).memWkp.memBV.locallyIntegrableOn, mul_add]
   gcongr
-  · exact le_max_left _ _
-  · calc eLpNorm (g n) 1 (μ.restrict Ω) = eLpNorm ((⇑(g n) - u) + u) 1 (μ.restrict Ω) := by
-          rw [sub_add_cancel]
-      _ ≤ _ := eLpNorm_add_le le_rfl
-  · exact le_max_right _ _
+  exacts [le_max_left _ _, eLpNorm_le_eLpNorm_sub_add le_rfl, le_max_right _ _]
 
 /-- The trace inequality near the boundary for `BV(Ω; F)`: there is `C` such that for every compact
 `K ⊆ Ω` there is `M` with `‖T‖_{L¹(∂Ω)} ≤ M ‖z‖_{L¹(Ω)} + C a` if `T` is the trace of `z` and
@@ -226,9 +213,7 @@ theorem exists_enorm_isBVTrace_le_of_isCompact (hΩ : HasLipschitzBoundary (Ω :
   filter_upwards [hev] with n hn
   refine (hM (g n)).trans ?_
   gcongr
-  · calc eLpNorm (g n) 1 (μ.restrict Ω) = eLpNorm ((⇑(g n) - z) + z) 1 (μ.restrict Ω) := by
-          rw [sub_add_cancel]
-      _ ≤ _ := eLpNorm_add_le le_rfl
+  · exact eLpNorm_le_eLpNorm_sub_add le_rfl
   · exact (measure_mono (compl_subset_compl.2 interior_subset)).trans hn.le
 
 /-- On a bounded Lipschitz domain there is a continuous linear trace operator. -/
@@ -295,10 +280,8 @@ theorem tendsto_bvTrace_of_boundaryTight (hΩ : HasLipschitzBoundary (Ω : Set E
   have hsub (i) : IsBVTrace μ Ω (w i + (-1 : ℝ) • u) (T i + (-1 : ℝ) • T₀) :=
     (hT i).add hΩ hb (hw i) (hu.const_smul _) (hT₀.const_smul hΩ hb hu _)
   have hsub' (i) : MemBV μ Ω (w i + (-1 : ℝ) • u) := (hw i).add (hu.const_smul _)
-  have htu : BoundaryTight μ Ω l fun _ ↦ u := boundaryTight_of_tendsto_variation
-    (fun _ ↦ hu) hu (by simp [tendsto_const_nhds]) tendsto_const_nhds
   have ht' : BoundaryTight μ Ω l fun i ↦ w i + (-1 : ℝ) • u :=
-    ht.add (htu.const_smul (fun _ ↦ hu) (-1)) hw fun _ ↦ hu.const_smul _
+    ht.add (hu.boundaryTight.const_smul (fun _ ↦ hu) (-1)) hw fun _ ↦ hu.const_smul _
   obtain ⟨C, hC⟩ := exists_enorm_isBVTrace_le_of_isCompact (F := F) hΩ hb μ
   rw [← tendsto_sub_nhds_zero_iff, tendsto_zero_iff_eNorm_tendsto_zero, ENNReal.tendsto_nhds_zero]
   intro ε hε
@@ -307,8 +290,8 @@ theorem tendsto_bvTrace_of_boundaryTight (hΩ : HasLipschitzBoundary (Ω : Set E
   obtain ⟨K₀, hK₀, hK₀c, h1⟩ := ht' δ hδ0
   obtain ⟨K, hK, hK₀K, hKΩ⟩ := exists_compact_between hK₀c Ω.isOpen hK₀
   obtain ⟨M, hM⟩ := hC K hKΩ hK
-  have h2 : Tendsto (fun i ↦ (M : ℝ≥0∞) * eLpNorm (w i - u) 1 (μ.restrict Ω)) l (𝓝 0) := by
-    simpa using ENNReal.Tendsto.const_mul h (.inr (ENNReal.coe_ne_top (r := M)))
+  have h2 := tendsto_zero_of_le_const_mul (ENNReal.coe_ne_top (r := M)) h
+    (.of_forall fun _ ↦ le_rfl)
   filter_upwards [h1, ENNReal.tendsto_nhds_zero.1 h2 _ hε2] with i hi1 hi2
   have h3 := hM _ _ (hsub' i) (hsub i) (ε / 2 / C)
     (((measure_mono (compl_subset_compl.2 hK₀K)).trans hi1).trans_lt hδ)

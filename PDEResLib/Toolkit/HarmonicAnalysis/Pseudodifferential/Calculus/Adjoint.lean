@@ -65,8 +65,7 @@ private theorem paramCrossDeriv_add (hc : ContDiff ℝ ∞ c) :
       hasFDerivAt_fst.add hasFDerivAt_snd
     have h2 : HasFDerivAt f (fderiv ℝ f (z.1 + z.2)) (z.1 + z.2) :=
       (hf.differentiable (by simp) _).hasFDerivAt
-    have h3 := congrArg (fun T ↦ T (0, u)) (h2.comp z h1).fderiv
-    refine h3.trans ?_
+    refine (congrArg (fun T ↦ T (0, u)) (h2.comp z h1).fderiv).trans ?_
     simp
   ext z : 1
   simp only [paramCrossDeriv, crossDeriv, h hc, h (contDiff_fderiv_apply_const hc _)]
@@ -74,12 +73,10 @@ private theorem paramCrossDeriv_add (hc : ContDiff ℝ ∞ c) :
 /-- The iterates of `T` applied to `c(x + y, ξ + η)`. -/
 private theorem paramCrossDeriv_iterate_add (hc : ContDiff ℝ ∞ c) (k : ℕ) :
     paramCrossDeriv^[k] (fun z : (E × E) × (E × E) ↦ c (z.1 + z.2))
-      = fun z ↦ crossDeriv^[k] c (z.1 + z.2) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, paramCrossDeriv_add (contDiff_crossDeriv_iterate hc k)]
-    simp only [Function.iterate_succ_apply']
+      = fun z ↦ crossDeriv^[k] c (z.1 + z.2) :=
+  iterate_apply_eq_of_invariant
+    (f := fun (c : E × E → F →L[ℂ] G) (z : (E × E) × (E × E)) ↦ c (z.1 + z.2))
+    (P := ContDiff ℝ ∞) (fun _ ↦ contDiff_crossDeriv) (fun _ ↦ paramCrossDeriv_add) hc k
 
 variable [MeasurableSpace E] [BorelSpace E]
 
@@ -189,9 +186,7 @@ def adjointRCLM (F G : Type*) [NormedAddCommGroup F] [InnerProductSpace ℂ F] [
       map_add' := fun S T ↦ map_add _ S T
       map_smul' := fun r T ↦ by
         rw [← Complex.coe_smul r T, map_smulₛₗ, Complex.conj_ofReal, Complex.coe_smul]
-        rfl } 1 fun T ↦ by
-      rw [one_mul]
-      exact (ContinuousLinearMap.adjoint.norm_map T).le
+        rfl } 1 fun T ↦ by simp
 
 /-- The value of `adjointRCLM`. -/
 theorem adjointRCLM_apply (T : F →L[ℂ] G) :
@@ -246,8 +241,7 @@ theorem integral_inner_pseudodiffOp (ha : IsSymbol 1 0 m a) (f : 𝓢(E, F)) (g 
     rw [dualQuantizeCLM_apply hc, ← integral_inner_const (hc.integrable_dualQuantize g ξ)]
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
     simp only [inner_smul_left, inner_smul_right, ContinuousLinearMap.adjoint_inner_left]
-    congr 1
-    rw [AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj, Complex.conj_conj]
+    simp
   rw [h2]
   simp only [h3, h4]
   refine integral_integral_swap ?_

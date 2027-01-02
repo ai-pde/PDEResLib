@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Lift
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 
 /-!
 # First-order weak derivatives of periodic lifts
@@ -66,10 +66,7 @@ private theorem mFourier_toTorus_eq (n : d → ℤ) (x : EuclideanSpace ℝ d) :
   simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, toTorus_apply,
     AddCircle.fourier_coe_apply,
     ← Complex.exp_sum, phase_apply]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  push_cast
-  ring
+  simp
 
 /-- The lift of the Fourier mode `e_n` is `x ↦ e^{2πi n·x}`. -/
 theorem mFourier_toTorus (n : d → ℤ) (x : EuclideanSpace ℝ d) :
@@ -81,8 +78,7 @@ theorem mFourier_toTorus (n : d → ℤ) (x : EuclideanSpace ℝ d) :
 • phase n`. -/
 private theorem hasFDerivAt_mFourier_toTorus (n : d → ℤ) (x : EuclideanSpace ℝ d) :
     HasFDerivAt (fun y ↦ mFourier n (toTorus y)) (mFourier n (toTorus x) • phase n) x := by
-  simp only [mFourier_toTorus_eq]
-  exact (phase n).hasFDerivAt.cexp
+  simpa [mFourier_toTorus_eq] using (phase n).hasFDerivAt.cexp
 
 /-- The lift of a Fourier mode is smooth. -/
 theorem contDiff_mFourier_toTorus (n : d → ℤ) :
@@ -148,8 +144,7 @@ private theorem sum_bump (hε : 0 < ε) (hε' : ε ≤ 1 / 2) {t : ℝ}
     simp only [bump, Int.cast_neg, Int.cast_one, Int.cast_zero, add_zero]
     rw [show t + -1 - 1 = t - 2 by ring, show t + -1 = t - 1 by ring, show t + 1 - 1 = t by ring]
     ring
-  rw [e, step_of_ge hε (by linarith : ε ≤ t + 1), step_of_le hε (by linarith : t - 2 ≤ -ε)]
-  ring
+  simp [e, step_of_ge hε (by linarith : ε ≤ t + 1), step_of_le hε (by linarith : t - 2 ≤ -ε)]
 
 /-- The cells meeting the support of `χ`. -/
 private def cutoffCells : Finset (d → ℤ) := by
@@ -163,15 +158,10 @@ omit [Fintype d] in
 /-- Closed boxes are compact. -/
 private theorem isCompact_box (a b : ℝ) :
     IsCompact {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc a b} := by
-  have h := (isCompact_univ_pi fun _ : d ↦ isCompact_Icc (a := a) (b := b)).image
-    (PiLp.continuous_toLp 2 fun _ : d ↦ ℝ)
-  convert h using 1
+  convert (PiLp.homeomorph 2 fun _ : d ↦ ℝ).isCompact_preimage.2
+    (isCompact_univ_pi fun _ : d ↦ isCompact_Icc (a := a) (b := b)) using 1
   ext x
-  constructor
-  · intro hx
-    exact ⟨x.ofLp, fun i _ ↦ hx i, rfl⟩
-  · rintro ⟨y, hy, rfl⟩ i
-    exact hy i (mem_univ i)
+  exact ⟨fun hx i _ ↦ hx i, fun hx i ↦ hx i (mem_univ i)⟩
 
 omit [Fintype d] in
 /-- `{x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc a b}` is closed. -/
@@ -252,8 +242,7 @@ private theorem sum_fderiv_cutoff_cellRep (hε : 0 < ε) (hε' : ε ≤ 1 / 2) (
   have h := hev.fderiv_eq (𝕜 := ℝ)
   rw [fderiv_fun_sum hd, fderiv_fun_const] at h
   simp only [fderiv_comp_add_right] at h
-  have := congrArg (fun L : EuclideanSpace ℝ d →L[ℝ] ℝ ↦ L v) h
-  simpa using this
+  simpa using congrArg (fun L : EuclideanSpace ℝ d →L[ℝ] ℝ ↦ L v) h
 
 /-- `χ` as a test function on an open set containing `[-ε, 1 + ε]ᵈ`. -/
 private def cutoffTest (hε : 0 < ε) {Ω : Opens (EuclideanSpace ℝ d)}
@@ -267,42 +256,20 @@ private theorem exists_box_subset [Finite d] {Ω : Set (EuclideanSpace ℝ d)} (
     (h : {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc (0 : ℝ) 1} ⊆ Ω) :
     ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 2 ∧ {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc (-ε) (1 + ε)} ⊆ Ω := by
   have := Fintype.ofFinite d
-  obtain ⟨δ, hδ, hsub⟩ := (isCompact_box (d := d) 0 1).exists_thickening_subset_open hΩ h
-  set c : ℝ := Fintype.card d + 1
-  have hc : 0 < c := by positivity
-  refine ⟨min (1 / 2) (δ / (2 * c)), by positivity, min_le_left _ _, fun x hx ↦ hsub ?_⟩
-  set ε := min (1 / 2) (δ / (2 * c))
-  have hεδ : ε ≤ δ / (2 * c) := min_le_right _ _
-  set y : EuclideanSpace ℝ d := WithLp.toLp 2 fun i ↦ max 0 (min 1 (x i))
-  have hy : y ∈ {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc (0 : ℝ) 1} := fun i ↦
-    ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
-  refine Metric.mem_thickening_iff.2 ⟨y, hy, ?_⟩
-  have hcoord : ∀ i, ‖(x - y) i‖ ≤ ε := fun i ↦ by
-    have := hx i
-    rw [mem_Icc] at this
-    simp only [PiLp.sub_apply, y, Real.norm_eq_abs, abs_le]
-    constructor
-    · rcases le_total (x i) 1 with h1 | h1
-      · rw [min_eq_right h1]; rcases le_total 0 (x i) with h0 | h0
-        · rw [max_eq_right h0]; linarith [(show 0 ≤ ε by positivity)]
-        · rw [max_eq_left h0]; linarith
-      · rw [min_eq_left h1, max_eq_right zero_le_one]; linarith [(show 0 ≤ ε by positivity)]
-    · rcases le_total (x i) 1 with h1 | h1
-      · rw [min_eq_right h1]; rcases le_total 0 (x i) with h0 | h0
-        · rw [max_eq_right h0]; linarith [(show 0 ≤ ε by positivity)]
-        · rw [max_eq_left h0]; linarith [(show 0 ≤ ε by positivity)]
-      · rw [min_eq_left h1, max_eq_right zero_le_one]; linarith
-  rw [dist_eq_norm]
-  calc ‖x - y‖ ≤ ∑ i, ‖(x - y) i‖ := by
-        rw [EuclideanSpace.norm_eq]
-        refine Real.sqrt_le_iff.2 ⟨Finset.sum_nonneg fun _ _ ↦ norm_nonneg _, ?_⟩
-        exact Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ ↦ norm_nonneg _
-    _ ≤ ∑ _i : d, ε := Finset.sum_le_sum fun i _ ↦ hcoord i
-    _ = Fintype.card d * ε := by simp
-    _ ≤ c * (δ / (2 * c)) := by
-        gcongr
-        · linarith
-    _ < δ := by field_simp; linarith
+  -- in the supremum norm, `[-ε, 1 + ε]ᵈ` is the closed ball of radius `ε + 1/2` about `1/2`
+  have hbox {r : ℝ} (hr : 0 ≤ r) (x : d → ℝ) : x ∈ Metric.closedBall (fun _ ↦ 1 / 2) (r + 1 / 2) ↔
+      ∀ i, x i ∈ Icc (-r) (1 + r) := by
+    rw [Metric.mem_closedBall, dist_pi_le_iff (by positivity)]
+    refine forall_congr' fun i ↦ ?_
+    rw [Real.dist_eq, abs_le, mem_Icc]
+    constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+  obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall (fun _ : d ↦ (1 / 2 : ℝ)) (0 + 1 / 2)
+    ).exists_cthickening_subset_open (hΩ.preimage (PiLp.continuous_toLp 2 fun _ : d ↦ ℝ))
+    fun x hx ↦ h (by simpa using (hbox le_rfl x).1 hx)
+  rw [zero_add, cthickening_closedBall hδ.le (by positivity)] at hsub
+  refine ⟨min (1 / 2) δ, by positivity, min_le_left _ _, fun x hx ↦ hsub (a := x.ofLp) ?_⟩
+  exact Metric.closedBall_subset_closedBall (by gcongr; exact min_le_right _ _)
+    ((hbox (by positivity) _).2 hx)
 
 end Cutoff
 
@@ -310,6 +277,12 @@ end Cutoff
 
 /-- `L²(𝕋ᵈ)` for the normalised Haar measure. -/
 local notation "L²(𝕋)" => Lp ℂ 2 (volume : Measure (UnitAddTorus d))
+
+/-- A character times an integrable function is integrable. -/
+private theorem integrable_mFourier_mul {G : UnitAddTorus d → ℂ} (hG : Integrable G) (m : d → ℤ) :
+    Integrable fun θ ↦ mFourier m θ * G θ :=
+  hG.bdd_mul (mFourier m).continuous.aestronglyMeasurable
+    (Eventually.of_forall fun θ ↦ ((mFourier m).norm_coe_le_norm θ).trans_eq mFourier_norm)
 
 /-- `fun θ ↦ mFourier m θ` is integrable with respect to `volume`. -/
 private theorem integrable_mFourier (m : d → ℤ) : Integrable (fun θ ↦ mFourier m θ) volume :=
@@ -359,7 +332,6 @@ private theorem integral_smul_comp_toTorus_eq_tsum {ρ : EuclideanSpace ℝ d �
   rw [integral_smul_comp_toTorus (hint _ hf) hS']
   have h1 : ∫ θ, (∑ z ∈ S, ρ (cellRep θ + PoissonSummation.latticePt z)) • f θ =
       ⟪hP.toLp P, f⟫_ℂ := by
-    rw [L2.inner_def]
     refine integral_congr_ae ((hP.coeFn_toLp).mono fun θ hθ ↦ ?_)
     simp only [hθ, P, RCLike.inner_apply, Complex.conj_ofReal, Complex.real_smul]
     ring
@@ -367,7 +339,6 @@ private theorem integral_smul_comp_toTorus_eq_tsum {ρ : EuclideanSpace ℝ d �
   refine tsum_congr fun m ↦ ?_
   congr 2
   rw [integral_smul_comp_toTorus (hint _ (integrable_mFourier (-m))) hS']
-  unfold mFourierCoeff
   refine integral_congr_ae ((hP.coeFn_toLp).mono fun θ hθ ↦ ?_)
   simp only [hθ, P, Complex.real_smul, smul_eq_mul]
   ring
@@ -376,7 +347,7 @@ private theorem integral_smul_comp_toTorus_eq_tsum {ρ : EuclideanSpace ℝ d �
 private theorem hint_testFunction {Ω : Opens (EuclideanSpace ℝ d)} (φ : 𝓓(Ω, ℝ))
     (F : UnitAddTorus d → ℂ) (hF : Integrable F) :
     Integrable fun x ↦ φ x • F (toTorus x) :=
-  integrable_testFunction_smul φ (locallyIntegrableOn_comp_toTorus hF _)
+  TestFunction.integrable_smul φ (locallyIntegrableOn_comp_toTorus hF _)
 
 /-- If `F` is integrable, then `fun x ↦ fderiv ℝ φ x v • F (toTorus x)` is integrable. -/
 private theorem hint_fderiv_testFunction {Ω : Opens (EuclideanSpace ℝ d)} (φ : 𝓓(Ω, ℝ))
@@ -443,28 +414,25 @@ omit [DecidableEq d] in
 private theorem hasWeakLineDeriv_mul {Ω : Opens (EuclideanSpace ℝ d)} {μ : Measure _}
     {f h e : EuclideanSpace ℝ d → ℂ} {v : EuclideanSpace ℝ d} (he : ContDiff ℝ ∞ e)
     (hf : HasWeakLineDeriv μ Ω f v h) :
-    HasWeakLineDeriv μ Ω (fun x ↦ e x * f x) v (fun x ↦ e x * h x + fderiv ℝ e x v * f x) := by
-  have hre : ContDiff ℝ ∞ fun x ↦ (e x).re := Complex.reCLM.contDiff.comp he
-  have him : ContDiff ℝ ∞ fun x ↦ (e x).im := Complex.imCLM.contDiff.comp he
-  have h3 := (hf.contDiff_smul hre).add ((hf.contDiff_smul him).const_smul Complex.I)
-  have hd : ∀ (L : ℂ →L[ℝ] ℝ) x, fderiv ℝ (fun y ↦ L (e y)) x v = L (fderiv ℝ e x v) := by
-    intro L x
-    have := (L.hasFDerivAt.comp x ((he.differentiable (by simp)) x).hasFDerivAt).fderiv
-    rw [show (fun y ↦ L (e y)) = ⇑L ∘ e from rfl, this]
-    rfl
-  have key : ∀ z w : ℂ, (z.re : ℂ) * w + Complex.I * ((z.im : ℂ) * w) = z * w := fun z w ↦ by
-    conv_rhs => rw [← Complex.re_add_im z]
-    ring
-  convert h3 using 1
-  · funext x
-    simp only [Pi.add_apply, Pi.smul_apply, Complex.real_smul, smul_eq_mul, key]
-  · funext x
-    have h1 := hd Complex.reCLM x
-    have h2 := hd Complex.imCLM x
-    simp only [Complex.reCLM_apply, Complex.imCLM_apply] at h1 h2
-    simp only [Pi.add_apply, Pi.smul_apply, Complex.real_smul, smul_eq_mul, h1, h2]
-    rw [← key (e x) (h x), ← key (fderiv ℝ e x v) (f x)]
-    ring
+    HasWeakLineDeriv μ Ω (fun x ↦ e x * f x) v (fun x ↦ e x * h x + fderiv ℝ e x v * f x) :=
+  hf.bilin_of_contDiffOn (ContinuousLinearMap.mul ℝ ℂ)
+    (he.of_le (by exact_mod_cast le_top)).contDiffOn
+
+omit [DecidableEq d] in
+/-- The cutoff reproduces Fourier coefficients of lifts. -/
+private theorem mFourierCoeff_aux {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) {G : UnitAddTorus d → ℂ}
+    (hG : Integrable G)
+    (m : d → ℤ) : ∫ x, cutoff ε x • (mFourier (-m) (toTorus x) * G (toTorus x)) =
+      mFourierCoeff G m := by
+  set H : UnitAddTorus d → ℂ := fun θ ↦ mFourier (-m) θ * G θ
+  have hH : Integrable H := integrable_mFourier_mul hG (-m)
+  have hint : Integrable fun x ↦ cutoff ε x • H (toTorus x) :=
+    TestFunction.integrable_smul (cutoffTest (Ω := ⊤) hε (subset_univ _))
+      (locallyIntegrableOn_comp_toTorus hH _)
+  rw [integral_smul_comp_toTorus hint (S := cutoffCells) fun x hx ↦
+    cellIndex_mem_cutoffCells hε hε' (subset_tsupport _ hx)]
+  simp only [sum_cutoff_cellRep hε hε', one_smul, H]
+  rfl
 
 /-- Testing a weak derivative of a lift against `χ e^{-2πi m·x}`. -/
 private theorem mul_mFourierCoeff_eq_integral {F : UnitAddTorus d → ℂ} (hF : Integrable F)
@@ -482,24 +450,16 @@ private theorem mul_mFourierCoeff_eq_integral {F : UnitAddTorus d → ℂ} (hF :
   rw [setIntegral_fderiv_testFunction_smul_eq_integral,
     setIntegral_testFunction_smul_eq_integral] at hp
   set H : UnitAddTorus d → ℂ := fun θ ↦ mFourier (-m) θ * F θ
-  have hH : Integrable H := hF.bdd_mul (mFourier (-m)).continuous.aestronglyMeasurable
-    (Eventually.of_forall fun θ ↦ ((mFourier (-m)).norm_coe_le_norm θ).trans_eq mFourier_norm)
-  have hS : ∀ x, x ∈ tsupport (cutoff (d := d) ε) → cellIndex x ∈ cutoffCells :=
-    fun x hx ↦ cellIndex_mem_cutoffCells hε hε' hx
+  have hH : Integrable H := integrable_mFourier_mul hF (-m)
   -- the left side vanishes
   have hL : ∫ x, fderiv ℝ χ x v • (mFourier (-m) (toTorus x) * (F ∘ toTorus) x) = 0 := by
     have := integral_smul_comp_toTorus (H := H) (hint_fderiv_testFunction χ v H hH)
-      (S := cutoffCells) fun x hx ↦ hS x (by
+      (S := cutoffCells) fun x hx ↦ cellIndex_mem_cutoffCells hε hε' (by
         by_contra hx'
         exact hx (by rw [hχd, fderiv_of_notMem_tsupport ℝ hx']; rfl))
-    simp only [hχd, sum_fderiv_cutoff_cellRep hε hε', zero_smul, integral_zero] at this
-    exact this
+    simpa [hχd, sum_fderiv_cutoff_cellRep hε hε', zero_smul, integral_zero] using this
   -- the cutoff reproduces the Fourier coefficient
-  have hC : ∫ x, χ x • H (toTorus x) = mFourierCoeff F m := by
-    rw [integral_smul_comp_toTorus (hint_testFunction χ H hH) (S := cutoffCells) fun x hx ↦
-      hS x (subset_tsupport _ hx)]
-    simp only [hχ, sum_cutoff_cellRep hε hε', one_smul, H]
-    rfl
+  have hC : ∫ x, χ x • H (toTorus x) = mFourierCoeff F m := mFourierCoeff_aux hε hε' hF m
   have hloc : LocallyIntegrableOn (fun x ↦ mFourier (-m) (toTorus x) * h x) Ω volume :=
     hh.2.1.continuousOn_mul (contDiff_mFourier_toTorus (-m)).continuous.continuousOn
       Ω.isOpen.isLocallyClosed
@@ -511,28 +471,10 @@ private theorem mul_mFourierCoeff_eq_integral {F : UnitAddTorus d → ℂ} (hF :
     simp only [v, fderiv_mFourier_toTorus_single, Pi.neg_apply, Int.cast_neg, Function.comp_apply,
       H, smul_add, mul_smul_comm]
     ring_nf
-  rw [hL, e2, integral_add (integrable_testFunction_smul χ hloc)
+  rw [hL, e2, integral_add (TestFunction.integrable_smul χ hloc)
     ((hint_testFunction χ H hH).const_mul _), integral_const_mul, hC] at hp
   simp only [hχ] at hp
   linear_combination -hp
-
-omit [DecidableEq d] in
-/-- The cutoff reproduces Fourier coefficients of lifts. -/
-private theorem mFourierCoeff_aux {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2) {G : UnitAddTorus d → ℂ}
-    (hG : Integrable G)
-    (m : d → ℤ) : ∫ x, cutoff ε x • (mFourier (-m) (toTorus x) * G (toTorus x)) =
-      mFourierCoeff G m := by
-  set H : UnitAddTorus d → ℂ := fun θ ↦ mFourier (-m) θ * G θ
-  have hH : Integrable H := hG.bdd_mul (mFourier (-m)).continuous.aestronglyMeasurable
-    (Eventually.of_forall fun θ ↦ ((mFourier (-m)).norm_coe_le_norm θ).trans_eq mFourier_norm)
-  have hint : Integrable fun x ↦ cutoff ε x • H (toTorus x) :=
-    integrable_testFunction_smul (cutoffTest (Ω := ⊤) hε (subset_univ _))
-      (locallyIntegrableOn_comp_toTorus hH _)
-  change ∫ x, cutoff ε x • H (toTorus x) = _
-  rw [integral_smul_comp_toTorus hint (S := cutoffCells) fun x hx ↦
-    cellIndex_mem_cutoffCells hε hε' (subset_tsupport _ hx)]
-  simp only [sum_cutoff_cellRep hε hε', one_smul, H]
-  rfl
 
 /-- **Weak derivatives of lifts are Fourier derivatives**: if the lift `g̃` of an integrable `g` is
 the weak derivative `∂ⱼ f̃` of the lift of an integrable `f`, on an open set containing the closed
@@ -544,8 +486,7 @@ theorem mFourierCoeff_eq_of_hasWeakLineDeriv {F G : UnitAddTorus d → ℂ} (hF 
     (m : d → ℤ) :
     mFourierCoeff G m = 2 * Real.pi * Complex.I * (m j : ℂ) * mFourierCoeff F m := by
   obtain ⟨ε, hε, hε', hΩε⟩ := exists_box_subset Ω.isOpen hΩ
-  rw [mul_mFourierCoeff_eq_integral hF hε hε' hΩε h m]
-  exact (mFourierCoeff_aux hε hε' hG m).symm
+  simpa [mul_mFourierCoeff_eq_integral hF hε hε' hΩε h m] using (mFourierCoeff_aux hε hε' hG m).symm
 
 /-- **The first-order bridge**: for `f, g ∈ L²(𝕋ᵈ)` and an open `Ω ⊆ ℝᵈ` containing the closed unit
 cube, `g̃ = ∂ⱼ f̃` weakly on `Ω` iff `ĝ(k) = 2πi kⱼ f̂(k)` for all `k`. -/
@@ -574,15 +515,11 @@ theorem exists_eq_comp_toTorus_of_hasWeakLineDeriv {f : L²(𝕋)} {Ω : Opens (
   set K : EuclideanSpace ℝ d → ℂ := fun x ↦ cutoff ε x • h x
   obtain ⟨C, hC⟩ := (contDiff_cutoff (d := d) (ε := ε)).continuous.bounded_above_of_compact_support
     (hasCompactSupport_cutoff hε)
-  have hsupp : ∀ x, K x ≠ 0 → x ∈ (Ω : Set (EuclideanSpace ℝ d)) := fun x hx ↦
+  have hsupp : Function.support K ⊆ (Ω : Set (EuclideanSpace ℝ d)) := fun x hx ↦
     hΩε (tsupport_cutoff_subset hε (subset_tsupport _ (left_ne_zero_of_smul hx)))
   have hK : MemLp K 2 volume := by
-    have hKΩ : K = (Ω : Set (EuclideanSpace ℝ d)).indicator K := by
-      funext x
-      by_cases hx : K x = 0
-      · rw [hx]; exact (indicator_apply_eq_zero.2 fun _ ↦ hx).symm
-      · rw [indicator_of_mem (hsupp x hx)]
-    rw [hKΩ, memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet]
+    rw [← indicator_eq_self.2 hsupp,
+      memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet]
     exact h2.of_le_mul
       (contDiff_cutoff.continuous.aestronglyMeasurable.smul h2.aestronglyMeasurable)
       (Eventually.of_forall fun x ↦ by rw [norm_smul]; gcongr; exact hC x)

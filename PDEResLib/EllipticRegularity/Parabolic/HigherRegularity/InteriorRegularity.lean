@@ -91,40 +91,14 @@ private theorem IsClassicalSolution.exists_spaceFDeriv_apply (h : IsClassicalSol
       (((hu.locParabolicHolderOn_spaceFDeriv hU hα1.le).eventually_bound hα hz₀).and
         (hu2.eventually_bound hα hz₀)))))))))))).exists
   have hTR := parabolicBall_subset z₀ (half_pos hR).le (half_le_self hR.le)
-  -- the steps of the difference quotients
-  set δ := R / (2 * (‖v‖ + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδv : δ * ‖v‖ ≤ R / 2 := by
-    rw [hδ, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith [norm_nonneg v]
-  have hTS : ∀ z ∈ parabolicBall z₀ (R / 2), ∀ w : 𝔼 d, ‖w‖ ≤ δ * ‖v‖ →
-      (z.1, z.2 + w) ∈ parabolicBall z₀ R := by
-    refine fun z hz w hw ↦ ⟨(hTR hz).1, ?_⟩
-    have h1 := hz.2
-    rw [mem_ball, dist_eq_norm] at h1 ⊢
-    calc ‖z.2 + w - z₀.2‖ = ‖(z.2 - z₀.2) + w‖ := by congr 1; abel
-      _ ≤ ‖z.2 - z₀.2‖ + ‖w‖ := norm_add_le _ _
-      _ < R := by linarith
-  set a : ℕ → ℝ := fun n ↦ δ * (1 / ((n : ℝ) + 1)) with ha
-  have ha1 : ∀ n, a n ≠ 0 := fun n ↦ by positivity
-  have haδ : ∀ n, |a n| ≤ δ := fun n ↦ by
-    rw [abs_of_nonneg (by positivity)]
-    exact mul_le_of_le_one_right hδ0.le (div_le_one_of_le₀ (by simp) (by positivity))
-  have ha0 : Tendsto a atTop (𝓝 0) := by
-    simpa only [mul_zero] using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ
-  have hseg : ∀ n, ∀ z ∈ parabolicBall z₀ (R / 2), ∀ t ∈ Icc (0 : ℝ) 1,
-      (z.1, z.2 + t • a n • v) ∈ parabolicBall z₀ R := fun n z hz t ht ↦ hTS z hz _ (by
-    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1]
-    calc t * (|a n| * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-          gcongr
-          exacts [ht.2, haδ n]
-      _ = _ := one_mul _)
+  obtain ⟨a, ha1, ha0, hseg⟩ := exists_space_steps hR z₀ v
+  have hd {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G] {g : ℝ × (𝔼 d) → G}
+      (hg : ParabolicHolderOn α 1 g U) :
+      ∀ z ∈ parabolicBall z₀ R, DifferentiableAt ℝ (fun y ↦ g (z.1, y)) z.2 :=
+    fun z hz ↦ hg.differentiableAt_space z (hRU hz)
   -- the uniform estimate
-  obtain ⟨N, hN⟩ := exists_holderBound_spaceDiffQuot_data hTS
-    (fun z hz ↦ hA.differentiableAt_space z (hRU hz))
-    (fun z hz ↦ hb.differentiableAt_space z (hRU hz))
-    (fun z hz ↦ hc.differentiableAt_space z (hRU hz))
-    (fun z hz ↦ hf.differentiableAt_space z (hRU hz)) hA1 hb1 hc1 hf1 hu0 hu1 hu2
+  obtain ⟨N, hN⟩ := exists_holderBound_spaceDiffQuot_data_of_segment (a := v)
+    (T := parabolicBall z₀ (R / 2)) (hd hA) (hd hb) (hd hc) (hd hf) hA1 hb1 hc1 hf1 hu0 hu1 hu2
   set M := max M₁ (max M₂ M₃)
   obtain ⟨C, hC0, hC⟩ := exists_holderBound_of_isClassicalSolution hα hα1 (half_pos hlam)
     (half_pos hR) ((half_le_self hR.le).trans hR1) (fun z hz ↦ hlow z (hTR hz))
@@ -135,37 +109,34 @@ private theorem IsClassicalSolution.exists_spaceFDeriv_apply (h : IsClassicalSol
       (Parabolic.spaceDiffQuot (a n) v u) := fun n ↦
     (h.mono hRU).spaceDiffQuot (isOpen_parabolicBall _ _) hTR fun z hz ↦ by
       simpa using hseg n z hz 1 (by simp)
-  have hdu : ∀ z ∈ parabolicBall z₀ R, DifferentiableAt ℝ (fun y ↦ u (z.1, y)) z.2 :=
-    fun z hz ↦ hu.differentiableAt_space z (hRU hz)
+  have hdu := fun z hz ↦ hu.differentiableAt_space z (hRU hz)
   have hest := fun n ↦ hC _ _ (max N (N₆ * ‖v‖)) (hsol n)
-    ((hN (a n) (ha1 n) (haδ n)).mono subset_rfl (le_max_left _ _)) fun z hz ↦
+    ((hN (a n) (ha1 n) (hseg n)).mono subset_rfl (le_max_left _ _)) fun z hz ↦
       ((ParabolicHolderBound.spaceDiffQuot (ha1 n) hdu hu1 (hseg n)).norm_le z hz).trans
         (le_max_right _ _)
   -- the limit
+  have hlim {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G] {g : ℝ × (𝔼 d) → G} {K : ℝ}
+      (hg : ∀ z ∈ parabolicBall z₀ R, DifferentiableAt ℝ (fun y ↦ g (z.1, y)) z.2)
+      (hg1 : ParabolicHolderBound α K (spaceFDeriv g) (parabolicBall z₀ R)) :=
+    tendstoUniformlyOn_spaceDiffQuot hα hg hg1 ha1 ha0 hseg
   have hq := parabolicBall_subset z₀ (by positivity) (by linarith : R / 2 / 4 ≤ R / 2)
   have hs := parabolicBall_subset z₀ (by positivity) (by linarith : R / 2 / 4 / 2 ≤ R / 2)
   obtain ⟨h1, h2⟩ := isC21On_of_tendstoUniformlyOn hα (by positivity : 0 < R / 2 / 4)
     (fun n ↦ (hsol n).isC21On.mono hq) (fun n ↦ (hest n).2) (fun n ↦ (hest n).1)
-    ((tendstoUniformlyOn_spaceDiffQuot hα hdu hu1 ha1 ha0 hseg).mono hq)
+    ((hlim hdu hu1).mono hq)
   refine ⟨_, isOpen_parabolicBall z₀ (R / 2 / 4 / 2), mem_parabolicBall_self z₀ (by positivity),
     hs.trans (hTR.trans hRU), h1, fun z hz ↦ ?_⟩
   have hzU : U ∈ 𝓝 z := hU.mem_nhds (hRU (hTR (hs hz)))
   obtain ⟨h3, h4, h5⟩ := h2 z hz
   refine tendsto_nhds_unique h3 (Tendsto.congr (fun n ↦ ((hsol n).equation z (hs hz)).symm) ?_)
-  refine (((tendsto_hessianTrace tendsto_const_nhds h5).add
+  exact (((tendsto_hessianTrace tendsto_const_nhds h5).add
     (tendsto_apply_apply h4 tendsto_const_nhds)).add (tendsto_const_nhds.mul
-      ((tendstoUniformlyOn_spaceDiffQuot hα hdu hu1 ha1 ha0 hseg).tendsto_at (hs hz)))).add
-    (tendsto_spaceDiffQuot_data ha0 ?_ ?_ ?_ ?_ (hu.continuousOn.continuousAt hzU)
+      ((hlim hdu hu1).tendsto_at (hs hz)))).add
+    (tendsto_spaceDiffQuot_data ha0 ((hlim (hd hA) hA1).tendsto_at (hs hz))
+      ((hlim (hd hb) hb1).tendsto_at (hs hz)) ((hlim (hd hc) hc1).tendsto_at (hs hz))
+      ((hlim (hd hf) hf1).tendsto_at (hs hz)) (hu.continuousOn.continuousAt hzU)
       (hu.continuousOn_spaceFDeriv.continuousAt hzU)
       (hu.continuousOn_spaceFDeriv_two.continuousAt hzU))
-  · exact (tendstoUniformlyOn_spaceDiffQuot hα (fun z hz ↦ hA.differentiableAt_space z (hRU hz))
-      hA1 ha1 ha0 hseg).tendsto_at (hs hz)
-  · exact (tendstoUniformlyOn_spaceDiffQuot hα (fun z hz ↦ hb.differentiableAt_space z (hRU hz))
-      hb1 ha1 ha0 hseg).tendsto_at (hs hz)
-  · exact (tendstoUniformlyOn_spaceDiffQuot hα (fun z hz ↦ hc.differentiableAt_space z (hRU hz))
-      hc1 ha1 ha0 hseg).tendsto_at (hs hz)
-  · exact (tendstoUniformlyOn_spaceDiffQuot hα (fun z hz ↦ hf.differentiableAt_space z (hRU hz))
-      hf1 ha1 ha0 hseg).tendsto_at (hs hz)
 
 /-- **Differentiation of the equation in space.** If the coefficients and the data have locally
 Hölder spatial derivatives, then the directional derivatives in space of a classical solution are

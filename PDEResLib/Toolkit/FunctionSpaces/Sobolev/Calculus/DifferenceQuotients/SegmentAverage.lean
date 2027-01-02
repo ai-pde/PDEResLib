@@ -48,8 +48,7 @@ theorem aestronglyMeasurable_segmentAverage (hS : MeasurableSet S) (hT : Measura
     hG.comp_measurable (measurable_fst.add (measurable_snd.smul measurable_const))
   have h2 : segmentAverage w G = fun x ↦ ∫ t in Ioc (0 : ℝ) 1, G (x + t • w) :=
     funext fun x ↦ intervalIntegral.integral_of_le zero_le_one
-  rw [h2]
-  exact h1.integral_prod_right
+  simpa [h2] using h1.integral_prod_right
 
 /-- **Averages along segments in `Lᵖ`**: `‖∫₀¹ g(· + t w) dt‖_{Lᵖ(T)} ≤ ‖g‖_{Lᵖ(S)}` for
 `1 ≤ p < ∞`, if the segments from the points of `T` stay in `S`. -/

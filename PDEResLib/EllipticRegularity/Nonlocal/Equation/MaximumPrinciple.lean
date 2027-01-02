@@ -20,6 +20,11 @@ The truncations `w = (u − k)₊` satisfy `E(w, w) ≤ 0`. The antisymmetric pa
 acts on pairs of points where both values of `u` are above `k` and are different. As `k` increases
 to the essential supremum of `u` there are no such pairs in the limit, and the normalized
 truncations have a limit in `L²` by compactness, which contradicts the Poincaré inequality.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib
@@ -43,58 +48,27 @@ theorem exists_levels (hu : ¬ ∀ᵐ x : E, u x ≤ 0) :
     ∃ k : ℕ → ℝ, (∀ j, 0 ≤ k j) ∧ (∀ j, ¬ ∀ᵐ x : E, u x ≤ k j) ∧
       ∀ᵐ z : E × E ∂volume.prod volume, ∀ᶠ j in atTop,
         ¬ (k j < u z.1 ∧ k j < u z.2 ∧ u z.1 ≠ u z.2) := by
-  set S : Set ℝ := {c | ∀ᵐ x : E, Real.arctan (u x) ≤ c}
-  have hS1 : Real.pi / 2 ∈ S := by
-    change ∀ᵐ x : E, Real.arctan (u x) ≤ Real.pi / 2
-    exact .of_forall fun x ↦ (Real.arctan_lt_pi_div_two (u x)).le
-  have hS0 : ∀ c ∈ S, 0 < c := fun c hc ↦ by
-    by_contra h
-    refine hu (hc.mono fun x hx ↦ ?_)
-    rw [← Real.arctan_le_arctan_iff, Real.arctan_zero]
-    exact hx.trans (not_lt.1 h)
-  have hbdd : BddBelow S := ⟨0, fun c hc ↦ (hS0 c hc).le⟩
-  set M := sInf S
-  have hMπ : M ≤ Real.pi / 2 := csInf_le hbdd hS1
-  have hM : ∀ᵐ x : E, Real.arctan (u x) ≤ M := by
-    have h : ∀ n : ℕ, ∀ᵐ x : E, Real.arctan (u x) ≤ M + 1 / ((n : ℝ) + 1) := fun n ↦ by
-      obtain ⟨c, hc, hcM⟩ := exists_lt_of_csInf_lt ⟨_, hS1⟩
-        (show M < M + 1 / ((n : ℝ) + 1) by linarith [Nat.one_div_pos_of_nat (α := ℝ) (n := n)])
-      exact hc.mono fun x hx ↦ hx.trans hcM.le
-    filter_upwards [ae_all_iff.2 h] with x hx
-    have hlim : Tendsto (fun n : ℕ ↦ M + 1 / ((n : ℝ) + 1)) atTop (𝓝 (M + 0)) :=
-      tendsto_const_nhds.add tendsto_one_div_add_atTop_nhds_zero_nat
-    rw [add_zero] at hlim
-    exact ge_of_tendsto' hlim hx
-  have hM0 : 0 < M := hS0 M hM
-  set c : ℕ → ℝ := fun j ↦ M * (1 - 1 / ((j : ℝ) + 1))
-  have hc0 : ∀ j, 0 ≤ c j := fun j ↦ by
-    have : 1 / ((j : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      linarith [Nat.cast_nonneg (α := ℝ) j]
-    exact mul_nonneg hM0.le (by linarith)
-  have hcM : ∀ j, c j < M := fun j ↦ by
-    have := Nat.one_div_pos_of_nat (α := ℝ) (n := j)
-    simp only [c]
-    nlinarith
-  have hclim : Tendsto c atTop (𝓝 M) := by
-    have : Tendsto (fun j : ℕ ↦ M * (1 - 1 / ((j : ℝ) + 1))) atTop (𝓝 (M * (1 - 0))) :=
-      (tendsto_const_nhds.sub tendsto_one_div_add_atTop_nhds_zero_nat).const_mul M
-    rwa [sub_zero, mul_one] at this
-  have hle : ∀ j t, t ≤ Real.tan (c j) ↔ Real.arctan t ≤ c j := fun j t ↦ by
-    rw [← Real.arctan_le_arctan_iff, Real.arctan_tan (by linarith [hc0 j, Real.pi_pos])
-      ((hcM j).trans_le hMπ)]
-  refine ⟨fun j ↦ Real.tan (c j), fun j ↦ Real.tan_nonneg_of_nonneg_of_le_pi_div_two (hc0 j)
-    ((hcM j).le.trans hMπ), fun j h ↦ ?_, ?_⟩
-  · exact (hcM j).not_ge (csInf_le hbdd (h.mono fun x hx ↦ (hle j _).1 hx))
+  set M := essSup (fun x : E ↦ (u x : EReal)) volume
+  have hM : ∀ᵐ x : E, (u x : EReal) ≤ M := ae_le_essSup
+  have hM0 : 0 < M := not_le.1 fun h ↦ hu (hM.mono fun x hx ↦ by exact_mod_cast hx.trans h)
+  obtain ⟨c, -, hc, hlim⟩ := exists_seq_strictMono_tendsto' hM0
+  have hcr (j : ℕ) : ((c j).toReal : EReal) = c j :=
+    EReal.coe_toReal (hc j).2.ne_top (EReal.bot_lt_zero.trans (hc j).1).ne'
+  have key {t : ℝ} (ht : (t : EReal) < M) : ∀ᶠ j in atTop, t ≤ (c j).toReal :=
+    (hlim.eventually (lt_mem_nhds ht)).mono fun j hj ↦ by
+      rw [← hcr] at hj
+      exact_mod_cast hj.le
+  refine ⟨fun j ↦ (c j).toReal, fun j ↦ EReal.toReal_nonneg (hc j).1.le, fun j h ↦
+    (hc j).2.not_ge (essSup_le_of_ae_le _ (h.mono fun x hx ↦ ?_)), ?_⟩
+  · rw [← hcr j]
+    exact EReal.coe_le_coe_iff.2 hx
   · filter_upwards [Measure.quasiMeasurePreserving_fst.ae hM,
       Measure.quasiMeasurePreserving_snd.ae hM] with z h1 h2
     rcases h1.lt_or_eq with h3 | h3
-    · filter_upwards [hclim.eventually (lt_mem_nhds h3)] with j hj h
-      exact h.1.not_ge ((hle j _).2 hj.le)
+    · exact (key h3).mono fun j hj h ↦ h.1.not_ge hj
     rcases h2.lt_or_eq with h4 | h4
-    · filter_upwards [hclim.eventually (lt_mem_nhds h4)] with j hj h
-      exact h.2.1.not_ge ((hle j _).2 hj.le)
-    · exact .of_forall fun j h ↦ h.2.2 (Real.arctan_injective (h3.trans h4.symm))
+    · exact (key h4).mono fun j hj h ↦ h.2.1.not_ge hj
+    · exact .of_forall fun j h ↦ h.2.2 (by exact_mod_cast h3.trans h4.symm)
 
 /-- **The pointwise inequality for truncations**. The antisymmetric part of the kernel only enters
 where both values are above the level `k` and are different. -/
@@ -104,37 +78,34 @@ theorem mul_sq_max_sub_le {κ T a b k K₁ K₂ : ℝ} (hlam : 0 < lam) (hκ : 0
       (a - b) * (max (a - k) 0 * K₁ - max (b - k) 0 * K₂) +
         lam⁻¹ * ((max (a - k) 0 ^ 2 + max (b - k) 0 ^ 2) *
           if k < a ∧ k < b ∧ a ≠ b then T else 0) := by
-  have hK₁ : 0 ≤ K₁ := (by positivity : 0 ≤ lam * κ).trans h1
-  have hK₂ : 0 ≤ K₂ := (by positivity : 0 ≤ lam * κ).trans h2
-  have hone : ∀ {p q K₀ : ℝ}, k < p → q ≤ k → lam * κ ≤ K₀ →
-      lam / 2 * ((p - k) ^ 2 * κ) ≤ (p - q) * ((p - k) * K₀) := fun {p q K₀} hp hq hK₀ ↦ by
-    have h3 : (p - k) * (p - k) ≤ (p - q) * (p - k) :=
-      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    have h4 : (p - k) * (p - k) * (lam * κ) ≤ (p - q) * (p - k) * K₀ :=
-      mul_le_mul h3 hK₀ (by positivity) (mul_nonneg (by linarith) (by linarith))
-    have h5 : 0 ≤ (p - k) ^ 2 * (lam * κ) := by positivity
-    nlinarith
-  rcases lt_or_ge k a with ha | ha
-  · rcases lt_or_ge k b with hb | hb
-    · rw [max_eq_left (by linarith), max_eq_left (by linarith)]
-      by_cases hab : a = b
-      · subst hab
-        simp
-      · rw [ite_eq_left ⟨ha, hb, hab⟩]
-        have := mul_sq_sub_le_nonlocalIntegrand (a := a - k) (b := b - k) hlam hκ h1 h2 hT hD
-        rw [show a - k - (b - k) = a - b by ring] at this ⊢
-        rwa [inv_mul_eq_div]
-    · rw [max_eq_left (by linarith), max_eq_right (by linarith),
-        ite_eq_right fun h ↦ hb.not_gt h.2.1, zero_mul, sub_zero, sub_zero, mul_zero, mul_zero,
-        add_zero]
-      exact hone ha hb h1
-  · rcases lt_or_ge k b with hb | hb
-    · rw [max_eq_right (by linarith), max_eq_left (by linarith), ite_eq_right fun h ↦ ha.not_gt h.1,
-        zero_mul, zero_sub, zero_sub, mul_zero, mul_zero, add_zero, neg_sq]
-      have := hone hb ha h2
-      linarith
-    · rw [max_eq_right (by linarith), max_eq_right (by linarith)]
-      simp
+  by_cases h : k < a ∧ k < b ∧ a ≠ b
+  · rw [ite_eq_left h, max_eq_left (by linarith [h.1]), max_eq_left (by linarith [h.2.1])]
+    have := mul_sq_sub_le_nonlocalIntegrand (a := a - k) (b := b - k) hlam hκ h1 h2 hT hD
+    rw [sub_sub_sub_cancel_right] at this ⊢
+    rwa [inv_mul_eq_div]
+  rw [ite_eq_right h, mul_zero, mul_zero, add_zero]
+  rcases eq_or_ne a b with rfl | hab
+  · simp
+  set p := max (a - k) 0
+  set q := max (b - k) 0
+  have hp : 0 ≤ p := le_max_right _ _
+  have hq : 0 ≤ q := le_max_right _ _
+  have hpq : p * q = 0 := by
+    rcases le_or_gt a k with ha | ha
+    · simp [p, ha]
+    · simp [q, not_lt.1 fun hb ↦ h ⟨ha, hb, hab⟩]
+  have hp' : p * (a - k - p) = 0 := by
+    rcases le_total a k with ha | ha <;> simp [p, ha]
+  have hq' : q * (b - k - q) = 0 := by
+    rcases le_total b k with hb | hb <;> simp [q, hb]
+  have h3 : p ^ 2 ≤ (a - b) * p := by nlinarith [le_max_left (b - k) 0]
+  have h4 : q ^ 2 ≤ (b - a) * q := by nlinarith [le_max_left (a - k) 0]
+  have hκ' := mul_nonneg hlam.le hκ
+  have h5 := mul_le_mul h3 h1 hκ' ((sq_nonneg p).trans h3)
+  have h6 := mul_le_mul h4 h2 hκ' ((sq_nonneg q).trans h4)
+  have h7 : (p - q) ^ 2 = p ^ 2 + q ^ 2 := by linear_combination -2 * hpq
+  rw [h7]
+  linarith [mul_nonneg (sq_nonneg p) hκ', mul_nonneg (sq_nonneg q) hκ']
 
 /-- The part of the relative antisymmetric part of the kernel which acts on the truncation at the
 level `k`. -/
@@ -176,6 +147,14 @@ theorem integrable_sq_mul_activeDrift (hK : IsNonlocalKernel s lam Lam A K) (hu 
   rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) h1)]
   exact mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
 
+/-- The integral of `g(x)²` against the active part is at most `A ∫ g²`. -/
+theorem integral_sq_mul_activeDrift_le (hK : IsNonlocalKernel s lam Lam A K) (hu : Measurable u)
+    (k : ℝ) {g : E → ℝ} (hg : MemLp g 2 volume) :
+    ∫ z : E × E, g z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) ≤ A * ∫ x, g x ^ 2 :=
+  (integral_mono (integrable_sq_mul_activeDrift hK hu k hg) (integrable_sq_mul_kernelDrift hK hg)
+    fun z ↦ mul_le_mul_of_nonneg_left (activeDrift_mem s K u k z).2 (sq_nonneg _)).trans
+      (integral_sq_mul_kernelDrift_le hK hg)
+
 /-- **The energy of truncations** is controlled by `E(u, (u − k)₊)` and the active part of the
 kernel. -/
 theorem gagliardoSq_max_sub_le (hs : 0 < s) (hK : IsNonlocalKernel s lam Lam A K)
@@ -185,48 +164,15 @@ theorem gagliardoSq_max_sub_le (hs : 0 < s) (hK : IsNonlocalKernel s lam Lam A K
       4 / lam * nonlocalForm K u (fun x ↦ max (u x - k) 0) + 4 / lam ^ 2 *
         ∫ z : E × E, max (u z.1 - k) 0 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) := by
   have hlam := hK.lam_pos
-  set w : E → ℝ := fun x ↦ max (u x - k) 0
-  have h1 := integrable_sq_mul_activeDrift hK hum k hw.memLp
-  have e : (fun z : E × E ↦ w z.2 ^ 2 * activeDrift s K u k z) =
-      (fun z : E × E ↦ w z.1 ^ 2 * activeDrift s K u k z) ∘ Prod.swap := by
-    funext z
-    simp only [Function.comp_apply, activeDrift_swap, Prod.fst_swap]
-  have h2 : Integrable (fun z : E × E ↦ w z.2 ^ 2 * activeDrift s K u k z)
-      (volume.prod volume) := by
-    rw [e]
-    exact h1.swap
-  have h3 : ∫ z : E × E, w z.2 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) =
-      ∫ z : E × E, w z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) := by
-    rw [e]
-    exact integral_prod_swap (μ := (volume : Measure E)) (ν := (volume : Measure E))
-      fun z : E × E ↦ w z.1 ^ 2 * activeDrift s K u k z
-  have h4 : Integrable (fun z : E × E ↦ (w z.1 ^ 2 + w z.2 ^ 2) * activeDrift s K u k z)
-      (volume.prod volume) := by
-    simp only [add_mul]
-    exact h1.add h2
-  have hi := integrable_nonlocalIntegrand hs hK hu hΩ' hw
-  have h5 : ∫ z : E × E, lam / 2 * ((w z.1 - w z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)))
-      ∂(volume.prod volume) ≤ ∫ z : E × E, (nonlocalIntegrand K u w z +
-        lam⁻¹ * ((w z.1 ^ 2 + w z.2 ^ 2) * activeDrift s K u k z)) ∂(volume.prod volume) := by
-    refine integral_mono_ae (hw.integrable_sq_sub.const_mul _) (hi.add (h4.const_mul _)) ?_
-    filter_upwards [hK.ae_bounds] with z hz
-    exact mul_sq_max_sub_le hlam (by positivity) hz.1 hz.2.1 (kernelDrift_nonneg s K z)
-      (sq_sub_eq_kernelDrift_mul s K z).le
-  rw [integral_const_mul, integral_add hi (h4.const_mul _), integral_const_mul] at h5
-  have h6 : ∫ z : E × E, (w z.1 ^ 2 + w z.2 ^ 2) * activeDrift s K u k z ∂(volume.prod volume) =
-      2 * ∫ z : E × E, w z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume) := by
-    simp only [add_mul]
-    rw [integral_add h1 h2, h3]
-    ring
-  rw [h6] at h5
-  have h7 : lam / 2 * gagliardoSq s w ≤ 2 * nonlocalForm K u w +
-      lam⁻¹ * (2 * ∫ z : E × E, w z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume)) := by
-    rw [gagliardoSq, nonlocalForm]
-    linarith
-  calc gagliardoSq s w = 2 / lam * (lam / 2 * gagliardoSq s w) := by field_simp
-    _ ≤ 2 / lam * (2 * nonlocalForm K u w + lam⁻¹ * (2 *
-        ∫ z : E × E, w z.1 ^ 2 * activeDrift s K u k z ∂(volume.prod volume))) := by gcongr
-    _ = _ := by field_simp; ring
+  have h := mul_gagliardoSq_le_of_ae_le (integrable_nonlocalIntegrand hs hK hu hΩ' hw)
+    hw.integrable_sq_sub (activeDrift_swap s K u k)
+      (integrable_sq_mul_activeDrift hK hum k hw.memLp)
+    (hK.ae_bounds.mono fun z hz ↦ mul_sq_max_sub_le hlam (by positivity) hz.1 hz.2.1
+      (kernelDrift_nonneg s K z) (sq_sub_eq_kernelDrift_mul s K z).le)
+  refine (le_of_eq ?_).trans
+    ((mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ 4 / lam)).trans_eq ?_)
+  · field_simp
+  · field_simp
 
 /-- Truncations at nonnegative levels are test functions of the Dirichlet problem, for `u ≤ 0`
 outside `Ω`. -/
@@ -243,15 +189,6 @@ theorem HasLocalEnergy.isDirichletTest_max_sub (hs : 0 < s) (hΩ : Bornology.IsB
     (hΩ.isCompact_closure.of_isClosed_subset (isClosed_tsupport _) hsub) (hsub.trans hcl)
     hw.memLp hw.energy
   exact ⟨⟨h.memLp, h.energy⟩, hz⟩
-
-/-- The energy is quadratic. -/
-theorem gagliardoSq_const_mul (s a : ℝ) (φ : E → ℝ) :
-    gagliardoSq s (fun x ↦ a * φ x) = a ^ 2 * gagliardoSq s φ := by
-  unfold gagliardoSq
-  rw [← integral_const_mul]
-  refine integral_congr_ae (.of_forall fun z ↦ ?_)
-  dsimp only
-  ring
 
 /-- **The active part vanishes in the limit**: if `vⱼ → g` in `L²` and the levels increase to the
 essential supremum of `u`, the integrals of `vⱼ(x)²` against the active parts tend to `0`. -/
@@ -279,29 +216,24 @@ theorem tendsto_integral_sq_mul_activeDrift (hK : IsNonlocalKernel s lam Lam A K
       simp only [activeDrift]
       rw [ite_eq_right hj, mul_zero]
   have h2 : Tendsto (fun j ↦ ∫ x, (v j - g) x ^ 2) atTop (𝓝 0) := by
-    have h := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim).pow 2
-    simp only [ENNReal.toReal_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at h
-    exact h.congr fun j ↦ toReal_eLpNorm_sq_eq_integral ((hv j).sub hg)
+    simpa using L2Convergence.tendsto_integral_sq (f₀ := 0) (fun j ↦ (hv j).sub hg) MemLp.zero
+      (by simpa using hlim)
   have h3 : Tendsto (fun j ↦ 2 * (A * ∫ x, (v j - g) x ^ 2) + 2 * ∫ z : E × E,
       g z.1 ^ 2 * activeDrift s K u (k j) z ∂(volume.prod volume)) atTop (𝓝 0) := by
     simpa using ((h2.const_mul A).const_mul 2).add (h1.const_mul 2)
   refine squeeze_zero (fun j ↦ integral_nonneg fun z ↦
     mul_nonneg (sq_nonneg _) (activeDrift_mem s K u (k j) z).1) (fun j ↦ ?_) h3
   have hd := (hv j).sub hg
-  have h4 := integrable_sq_mul_kernelDrift hK hd
+  have h4 := integrable_sq_mul_activeDrift hK hu (k j) hd
   have h5 := integrable_sq_mul_activeDrift hK hu (k j) hg
   refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left
-    (integral_sq_mul_kernelDrift_le hK hd) two_pos.le) le_rfl)
+    (integral_sq_mul_activeDrift_le hK hu (k j) hd) two_pos.le) le_rfl)
   rw [← integral_const_mul, ← integral_const_mul, ← integral_add (h4.const_mul 2) (h5.const_mul 2)]
   refine integral_mono (integrable_sq_mul_activeDrift hK hu (k j) (hv j))
     ((h4.const_mul 2).add (h5.const_mul 2)) fun z ↦ ?_
-  obtain ⟨h6, h7⟩ := activeDrift_mem s K u (k j) z
-  have h8 : v j z.1 ^ 2 ≤ 2 * (v j z.1 - g z.1) ^ 2 + 2 * g z.1 ^ 2 := by
-    nlinarith [sq_nonneg (v j z.1 - 2 * g z.1)]
-  have h9 := mul_le_mul_of_nonneg_right h8 h6
-  have h10 := mul_le_mul_of_nonneg_left h7 (sq_nonneg (v j z.1 - g z.1))
-  simp only [Pi.sub_apply]
-  linarith
+  have h8 : v j z.1 ^ 2 ≤ 2 * ((v j - g) z.1 ^ 2 + g z.1 ^ 2) := by
+    simpa using add_sq_le (a := (v j - g) z.1) (b := g z.1)
+  exact (mul_le_mul_of_nonneg_right h8 (activeDrift_mem s K u (k j) z).1).trans_eq (by ring)
 
 /-- The maximum principle for measurable functions which are nonpositive outside `Ω`. -/
 private theorem ae_nonpos_aux (hd : 0 < d) (hs : 0 < s) (hΩ : Bornology.IsBounded Ω)
@@ -348,19 +280,14 @@ private theorem ae_nonpos_aux (hd : 0 < d) (hs : 0 < s) (hΩ : Bornology.IsBound
     ring
   have hI : ∀ j, ∫ z : E × E, v j z.1 ^ 2 * activeDrift s K u (k j) z ∂(volume.prod volume) ≤
       A := fun j ↦ by
-    have h1 := integral_sq_mul_kernelDrift_le hK (hv j).memLp
-    rw [hv1, mul_one] at h1
-    refine le_trans (integral_mono (integrable_sq_mul_activeDrift hK hum _ (hv j).memLp)
-      (integrable_sq_mul_kernelDrift hK (hv j).memLp) fun z ↦ ?_) h1
-    exact mul_le_mul_of_nonneg_left (activeDrift_mem s K u (k j) z).2 (sq_nonneg _)
+    simpa [hv1] using integral_sq_mul_activeDrift_le hK hum (k j) (hv j).memLp
   -- compactness
   set M : ℝ := 1 + 4 / lam ^ 2 * A
   have hM : 0 ≤ 4 / lam ^ 2 * A := by positivity
-  have hle : ∀ {t : ℝ≥0∞}, t ≠ ⊤ → t.toReal ^ 2 ≤ 1 + 4 / lam ^ 2 * A → t ≤ ENNReal.ofReal M :=
-    fun {t} ht h1 ↦ by
-      rw [← ENNReal.ofReal_toReal ht]
-      refine ENNReal.ofReal_le_ofReal ?_
-      nlinarith [ENNReal.toReal_nonneg (a := t)]
+  have hle {t : ℝ≥0∞} (ht : t ≠ ⊤) (h1 : t.toReal ^ 2 ≤ 1 + 4 / lam ^ 2 * A) :
+      t ≤ ENNReal.ofReal M :=
+    (ENNReal.le_ofReal_iff_toReal_le ht (by positivity)).2
+      (by nlinarith [ENNReal.toReal_nonneg (a := t)])
   obtain ⟨g, θ, hθ, hg, -, hlim⟩ := exists_subseq_tendsto_of_isDirichletTest hs hΩ hΩm hv
     (M := M) (fun j ↦ hle (hv j).memLp.eLpNorm_ne_top (by
       rw [toReal_eLpNorm_sq_eq_integral (hv j).memLp, hv1]
@@ -394,11 +321,7 @@ theorem ae_nonpos_of_nonlocalForm_nonpos (hd : 0 < d) (hs : 0 < s) (hΩ : Bornol
   set u₂ : E → ℝ := Ω.piecewise u₁ fun x ↦ min (u₁ x) 0
   have he : u =ᵐ[volume] u₂ := by
     filter_upwards [h0, hm.ae_eq_mk] with x hx hx'
-    by_cases hxΩ : x ∈ Ω
-    · exact hx'.trans (piecewise_eq_of_mem Ω u₁ _ hxΩ).symm
-    · refine Eq.trans ?_ (piecewise_eq_of_notMem Ω u₁ _ hxΩ).symm
-      change u x = min (hm.mk u x) 0
-      rw [← hx', min_eq_left (hx hxΩ)]
+    by_cases hxΩ : x ∈ Ω <;> simp [u₂, u₁, hxΩ, ← hx', hx]
   have h2 := ae_nonpos_aux hd hs hΩ hΩm hΩ' hcl hK
     (hu₁.piecewise hΩm (hu₁.min measurable_const)) (hu.congr_ae he)
     (fun x hx ↦ by
@@ -434,15 +357,9 @@ theorem ae_le_of_nonlocalForm_le (hd : 0 < d) (hs : 0 < s) (hΩ : Bornology.IsBo
     (h0.mono fun x hx hxΩ ↦ sub_nonpos.2 (hx hxΩ)) fun φ hφ hφ0 ↦ ?_
   · exact h1.mono fun x hx ↦ sub_nonpos.1 hx
   · have hφ' := hφ.isNonlocalTest hΩ hcl
-    have e : nonlocalForm K (u - v) φ = nonlocalForm K u φ - nonlocalForm K v φ := by
-      unfold nonlocalForm
-      rw [← mul_sub, ← integral_sub (integrable_nonlocalIntegrand hs hK hu hΩ' hφ')
-        (integrable_nonlocalIntegrand hs hK hv hΩ' hφ')]
-      congr 2
-      funext z
-      simp only [nonlocalIntegrand, Pi.sub_apply]
-      ring
-    rw [e]
-    exact sub_nonpos.2 (h φ hφ hφ0)
+    have e := nonlocalForm_add_left_of_integrable (integrable_nonlocalIntegrand hs hK (hu.sub hv)
+      hΩ' hφ') (integrable_nonlocalIntegrand hs hK hv hΩ' hφ')
+    rw [sub_add_cancel] at e
+    linarith [h φ hφ hφ0]
 
 end EllipticRegularity

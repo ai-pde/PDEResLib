@@ -52,7 +52,7 @@ variable (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1)
 @[simp] theorem coe_kerProjAlong (x : E) : (kerProjAlong ℓ hv x : E) = x - ℓ x • v := rfl
 
 /-- `ℓ` vanishes on the image of the projection. -/
-@[simp] theorem apply_coe_kerProjAlong (x : E) : ℓ (kerProjAlong ℓ hv x : E) = 0 :=
+theorem apply_coe_kerProjAlong (x : E) : ℓ (kerProjAlong ℓ hv x : E) = 0 :=
   (kerProjAlong ℓ hv x).property
 
 /-- The projection along `v` kills `v`. -/
@@ -104,8 +104,13 @@ private theorem tendsto_add_smul_nhdsGT (x w : E) :
     Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[>] 0) (𝓝 x) := by
   have : Tendsto (fun t : ℝ ↦ x + t • w) (𝓝 0) (𝓝 (x + (0 : ℝ) • w)) :=
     (continuous_const.add (continuous_id.smul continuous_const)).tendsto 0
-  rw [zero_smul, add_zero] at this
-  exact this.mono_left nhdsWithin_le_nhds
+  simpa using this.mono_left nhdsWithin_le_nhds
+
+/-- `a t < ε` for all small `t > 0`, if `ε > 0`. -/
+theorem eventually_nhdsGT_zero_mul_lt (a : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t : ℝ in 𝓝[>] 0, a * t < ε :=
+  (((continuous_const_mul a).tendsto' 0 0 (mul_zero a)).mono_left nhdsWithin_le_nhds
+    ).eventually_lt_const hε
 
 /-- A neighbourhood of `x` contains `x + t • w` for some `t > 0`. -/
 private theorem exists_pos_add_smul_mem {W : Set E} {x : E} (hW : W ∈ 𝓝 x) (w : E) :
@@ -156,17 +161,12 @@ theorem frontier_inter_eq (hg : Continuous g) (hU : IsOpen U)
     (hsub : {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x} ⊆ Ω)
     (hsup : Ω ∩ U ⊆ {x | g (kerProjAlong ℓ hv x) ≤ ℓ x}) :
     frontier Ω ∩ U = {x ∈ U | g (kerProjAlong ℓ hv x) = ℓ x} := by
-  have hi := interior_inter_eq_setOf_lt hg hU hsub hsup
-  have hc := closure_inter_eq_setOf_le hg hU hsub hsup
   ext x
-  constructor
-  · rintro ⟨⟨hxc, hxi⟩, hxU⟩
-    have h1 : g (kerProjAlong ℓ hv x) ≤ ℓ x := (hc.subset ⟨hxc, hxU⟩).2
-    have h2 : ¬ g (kerProjAlong ℓ hv x) < ℓ x := fun h ↦ hxi (hi.superset ⟨hxU, h⟩).1
-    exact ⟨hxU, le_antisymm h1 (not_lt.1 h2)⟩
-  · rintro ⟨hxU, hx⟩
-    refine ⟨⟨(hc.superset ⟨hxU, hx.le⟩).1, fun hxi ↦ ?_⟩, hxU⟩
-    exact (hi.subset ⟨hxi, hxU⟩).2.ne hx
+  have hi := Set.ext_iff.1 (interior_inter_eq_setOf_lt hg hU hsub hsup) x
+  have hc := Set.ext_iff.1 (closure_inter_eq_setOf_le hg hU hsub hsup) x
+  simp only [frontier, mem_inter_iff, Set.mem_sdiff, mem_ofPred_eq, lt_iff_le_and_ne] at hi hc ⊢
+  have := @le_of_eq ℝ _ (g (kerProjAlong ℓ hv x)) (ℓ x)
+  tauto
 
 /-- For open `Ω`, a sandwich on `U` is the equation `Ω ∩ U = {x ∈ U | g (π x) < ℓ x}`. -/
 theorem inter_eq_setOf_lt_of_isOpen (hΩ : IsOpen Ω) (hg : Continuous g) (hU : IsOpen U)
@@ -389,8 +389,7 @@ theorem IsLocalSupergraph.image_continuousLinearEquiv
     fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · simp only [hφ, hℓ'] at hx
     exact hsub ⟨hxU, hx⟩
-  · simp only [mem_ofPred_eq, hφ, hℓ']
-    exact hsup ⟨hxΩ, hxU⟩
+  · simpa [mem_ofPred_eq, hφ, hℓ'] using hsup ⟨hxΩ, hxU⟩
 
 /-- A graph boundary is carried to a graph boundary by a continuous linear equivalence. -/
 theorem HasGraphBoundary.image_continuousLinearEquiv
@@ -414,7 +413,6 @@ theorem IsLocalSupergraph.image_add_right
   have key : ∀ x, (g (π x - π a) + ℓ a < ℓ x ↔ g (π (x - a)) < ℓ (x - a)) ∧
       (g (π x - π a) + ℓ a ≤ ℓ x ↔ g (π (x - a)) ≤ ℓ (x - a)) := fun x ↦ by
     simp only [map_sub]; constructor <;> constructor <;> intro <;> linarith
-  rw [Set.image_add_right]
   refine ⟨ℓ, v, hv, fun y ↦ g (y - π a) + ℓ a, (· - a) ⁻¹' U,
     (hg.comp (continuous_id.sub continuous_const)).add continuous_const, hR _ (π a) (ℓ a) g hgR,
     hU.preimage (continuous_id.sub continuous_const), by simpa using hx₀,
@@ -454,8 +452,7 @@ theorem HasGraphBoundary.image_continuousAffineEquiv
     (e : E ≃ᴬ[ℝ] E') (h : HasGraphBoundary R Ω) : HasGraphBoundary R' (e '' Ω) := by
   have : e '' Ω = (· + e 0) '' (linearPart e '' Ω) := by
     rw [image_image]; simp only [linearPart_add]
-  rw [this]
-  exact (h.image_continuousLinearEquiv hR _).image_add_right hR' _
+  simpa [this] using (h.image_continuousLinearEquiv hR _).image_add_right hR' _
 
 /-- The Lipschitz class is stable under composition with continuous linear maps. -/
 private theorem lipschitz_comp {H : Type*} {H' : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]

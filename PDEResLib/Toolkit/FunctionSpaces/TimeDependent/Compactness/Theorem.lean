@@ -47,10 +47,8 @@ private theorem exists_ne_zero_rpow_mul_le {q : ℝ} (hq : 0 < q) {K : ℝ≥0�
     (hK : K ≠ ∞) {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, N ≠ 0 ∧ ENNReal.ofReal ((b - a) / N) ^ q⁻¹ * K ≤ ENNReal.ofReal ε := by
   have h1 : Tendsto (fun N : ℕ ↦ ENNReal.ofReal ((b - a) / N) ^ q⁻¹ * K) atTop (𝓝 0) := by
-    have h2 : Tendsto (fun N : ℕ ↦ (b - a) / (N : ℝ)) atTop (𝓝 0) :=
-      tendsto_const_div_atTop_nhds_zero_nat (b - a)
     have h3 := ((ENNReal.continuous_rpow_const (y := q⁻¹)).tendsto _).comp
-      (ENNReal.tendsto_ofReal h2)
+      (ENNReal.tendsto_ofReal (tendsto_const_div_atTop_nhds_zero_nat (b - a)))
     rw [ENNReal.ofReal_zero, ENNReal.zero_rpow_of_pos (inv_pos.2 hq)] at h3
     simpa using ENNReal.Tendsto.mul_const h3 (Or.inr hK)
   obtain ⟨N, hN1, hN2⟩ :=
@@ -68,25 +66,20 @@ theorem exists_eLpNorm_sub_cellAverage_le {E : Type*} [NormedAddCommGroup E] [No
       eLpNorm (u k - cellAverage a b N (u k)) p (volume.restrict (Ioo a b)) ≤
         ENNReal.ofReal ε := by
   intro ε hε
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hr' : 0 ≤ 1 - r.toReal⁻¹ := by
-    rcases eq_or_ne r ∞ with rfl | hrt
-    · simp
-    · exact sub_nonneg.2 (inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hrt hr))
+  have hr' : 0 ≤ 1 - r.toReal⁻¹ := sub_nonneg.2
+    (by simpa using ENNReal.toReal_mono ENNReal.one_ne_top (ENNReal.inv_le_one.2 hr))
   set K : ℝ≥0∞ := C * ENNReal.ofReal (b - a) ^ (1 - r.toReal⁻¹)
-  have hK : K ≠ ∞ := ENNReal.mul_ne_top ENNReal.coe_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg hr' ENNReal.ofReal_ne_top)
-  obtain ⟨N, hN, hNε⟩ :=
-    exists_ne_zero_rpow_mul_le (a := a) (b := b) (ENNReal.toReal_pos hp0 hp) hK hε
+  have hK : K ≠ ∞ := by finiteness
+  obtain ⟨N, hN, hNε⟩ := exists_ne_zero_rpow_mul_le (a := a) (b := b)
+    (ENNReal.toReal_pos ((zero_lt_one.trans_le hp1).ne') hp) hK hε
   refine ⟨N, hN, fun k ↦ ?_⟩
-  have hgm : AEStronglyMeasurable (g k) (volume.restrict (Ioo a b)) :=
-    (hu k).2.1.aestronglyMeasurable
   have hgi : IntegrableOn (g k) (Ioo a b) :=
     (MemLp.integrable hr ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hr).ne').2
       ((hgC k).trans_lt ENNReal.coe_lt_top)))
   refine (eLpNorm_sub_cellAverage_le hab hN hp1 hp (hu k) hgi).trans (le_trans ?_ hNε)
   gcongr
-  exact (lintegral_enorm_le_eLpNorm hr hgm).trans (mul_le_mul_left (hgC k) _)
+  exact (lintegral_enorm_le_eLpNorm hr ((hu k).2.1.aestronglyMeasurable)).trans
+    (mul_le_mul_left (hgC k) _)
 
 variable {X B Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup B] [NormedSpace ℝ B] [CompleteSpace B]

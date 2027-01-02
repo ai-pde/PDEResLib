@@ -97,7 +97,7 @@ theorem hasWeakLineDeriv_of_forall_apply_orthonormalBasis {E : Type*} [NormedAdd
     HasWeakLineDeriv μ Ω H v K := by
   refine ⟨hH, hK, fun φ ↦ continuousMultilinearMap_ext_orthonormalBasis b fun t ↦ ?_⟩
   have h1 := (integrable_fderiv_testFunction_smul φ v hH).integrableOn (s := (Ω : Set E))
-  have h2 := (integrable_testFunction_smul φ hK).integrableOn (s := (Ω : Set E))
+  have h2 := (TestFunction.integrable_smul φ hK).integrableOn (s := (Ω : Set E))
   have e1 := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F
     fun i ↦ b (t i)).integral_comp_comm h1
   have e2 := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F
@@ -183,8 +183,7 @@ theorem HasWeakFTaylorSeriesUpTo.fourier_apply_ae_eq (hD : HasWeakFTaylorSeriesU
   | 0, _, m => by
     have h0 : (memLp_apply_const (hDp 0 (Nat.zero_le k)) m).toLp _ = hf.toLp f :=
       MemLp.toLp_congr _ _ (ae_of_all _ fun x ↦ by simp [hD.1 x])
-    simp only [h0, Finset.univ_eq_empty, Finset.prod_empty, one_smul]
-    rfl
+    simp [h0, Finset.univ_eq_empty, Finset.prod_empty, one_smul]
   | j + 1, hj, m => by
     have h1 := (hasWeakLineDeriv_iff_fourier (memLp_apply_const (hDp j (by omega)) (Fin.tail m))
       (memLp_apply_const (hDp (j + 1) hj) m)).1 (hD.hasWeakLineDeriv_apply_tail (by omega) m)
@@ -205,16 +204,12 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 /-- The squared norm of `(2 * π * Complex.I * t : ℂ)` equals `(2 * π * t) ^ 2`. -/
 private theorem norm_fourierSymbol_sq (t : ℝ) :
     ‖(2 * π * Complex.I * t : ℂ)‖ ^ 2 = (2 * π * t) ^ 2 := by
-  rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
-    Complex.norm_two, Real.norm_of_nonneg Real.pi_pos.le, mul_one, Real.norm_eq_abs, mul_pow,
-    sq_abs]
-  ring
+  simp [mul_pow]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
-/-- `‖∏ i, (2 * π * Complex.I * ⟪ξ, m i⟫ : ℂ)‖ₑ ^ 2` equals the nonnegative extended-real value of
-`(∏ i, (2 * π * ⟪ξ, m i⟫) ^ 2)`. -/
-private theorem enorm_prod_fourierSymbol_sq {j : ℕ} (ξ : E) (m : Fin j → E) :
+/-- `|∏ᵢ 2πi⟪ξ, mᵢ⟫|² = ∏ᵢ (2π⟪ξ, mᵢ⟫)²`. -/
+theorem enorm_prod_fourierSymbol_sq {j : ℕ} (ξ : E) (m : Fin j → E) :
     ‖∏ i, (2 * π * Complex.I * ⟪ξ, m i⟫ : ℂ)‖ₑ ^ 2 =
       ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, m i⟫) ^ 2) := by
   rw [enorm_sq_eq_ofReal_norm_sq, norm_prod, ← Finset.prod_pow]
@@ -232,7 +227,7 @@ theorem sum_inner_sq {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) (
 
 omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F] [CompleteSpace F] in
 /-- `Σ_s ∏ᵢ (2π⟪ξ, b_{sᵢ}⟫)² = (2π‖ξ‖)^{2j}` for an orthonormal basis `b`. -/
-private theorem sum_prod_inner_sq (ξ : E) (j : ℕ) :
+theorem sum_prod_inner_sq (ξ : E) (j : ℕ) :
     ∑ s : Fin j → Fin (Module.finrank ℝ E),
       ∏ i, (2 * π * ⟪ξ, stdOrthonormalBasis ℝ E (s i)⟫) ^ 2 = (2 * π * ‖ξ‖) ^ (2 * j) := by
   rw [← Fintype.prod_sum (fun (_ : Fin j) (l : Fin (Module.finrank ℝ E)) ↦
@@ -247,7 +242,6 @@ theorem MemWkp.lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) {j :
       ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * j)) *
         ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
   set b := stdOrthonormalBasis ℝ E
-  have hD := h.hasWeakFTaylorSeriesUpTo
   have hDp : ∀ i ≤ k, MemLp (weakIteratedFDeriv volume ⊤ i f) 2 :=
     fun _ hi ↦ h.memLp_weakIteratedFDeriv_top hi
   have hm : ∀ s : Fin j → Fin (Module.finrank ℝ E),
@@ -258,29 +252,16 @@ theorem MemWkp.lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) {j :
         ∫⁻ ξ, ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ 2) *
           ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
     intro s
-    have e : ∫⁻ x, ‖(hm s).toLp _ x‖ₑ ^ 2 =
-        ∫⁻ x, ‖weakIteratedFDeriv volume ⊤ j f x fun i ↦ b (s i)‖ₑ ^ 2 :=
-      lintegral_congr_ae ((hm s).coeFn_toLp.mono fun x hx ↦ by simp only [hx])
-    rw [← e, ← lintegral_enorm_fourier_sq]
-    refine lintegral_congr_ae ((hD.fourier_apply_ae_eq hDp h.memLp_top hj
+    rw [← lintegral_congr_ae ((hm s).coeFn_toLp.mono fun x hx ↦ congrArg (‖·‖ₑ ^ 2) hx),
+      ← lintegral_enorm_fourier_sq]
+    refine lintegral_congr_ae ((h.hasWeakFTaylorSeriesUpTo.fourier_apply_ae_eq hDp h.memLp_top hj
       fun i ↦ b (s i)).mono fun ξ hξ ↦ ?_)
     dsimp only at hξ ⊢
     rw [hξ, eNorm_smul, mul_pow, enorm_prod_fourierSymbol_sq]
   simp_rw [enorm_toFrobenius_sq]
   rw [lintegral_finsetSum' _ fun s _ ↦ ((hm s).aestronglyMeasurable.eNorm.pow_const 2)]
   simp_rw [key]
-  have hsum : ∫⁻ ξ, ∑ s : Fin j → Fin (Module.finrank ℝ E),
-      ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ 2) *
-        ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 =
-      ∑ s : Fin j → Fin (Module.finrank ℝ E), ∫⁻ ξ,
-        ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ 2) *
-          ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun s _ ↦ by
-      have hm : Continuous (fun ξ : E ↦ ∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ (2 : ℕ)) := by
-        fun_prop
-      exact hm.measurable.ennreal_ofReal.aemeasurable.mul
-        ((Lp.aestronglyMeasurable (𝓕 (h.memLp_top.toLp f))).eNorm.pow_const 2)
-  rw [← hsum]
+  rw [← lintegral_finsetSum' _ fun s _ ↦ by fun_prop]
   refine lintegral_congr fun ξ ↦ ?_
   rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity,
     sum_prod_inner_sq]
@@ -292,16 +273,8 @@ theorem MemWkp.sum_lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) 
       ∫⁻ x, ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv volume ⊤ j f x)‖ₑ ^ 2 =
       ∫⁻ ξ, ENNReal.ofReal (∑ j ∈ Finset.range (k + 1), (2 * π * ‖ξ‖) ^ (2 * j)) *
         ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
-  have hsum : ∫⁻ ξ, ∑ j ∈ Finset.range (k + 1), ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * j)) *
-        ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 =
-      ∑ j ∈ Finset.range (k + 1), ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * j)) *
-        ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun j _ ↦ by
-      have hm : Continuous (fun ξ : E ↦ (2 * π * ‖ξ‖) ^ (2 * j)) := by fun_prop
-      exact hm.measurable.ennreal_ofReal.aemeasurable.mul
-        ((Lp.aestronglyMeasurable (𝓕 (h.memLp_top.toLp f))).eNorm.pow_const 2)
   rw [Finset.sum_congr rfl fun j hj ↦ h.lintegral_enorm_toFrobenius_sq
-    (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)), ← hsum]
+    (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)), ← lintegral_finsetSum' _ fun j _ ↦ by fun_prop]
   refine lintegral_congr fun ξ ↦ ?_
   rw [← Finset.sum_mul, ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity]
 
@@ -366,14 +339,9 @@ theorem sum_le_two_pi_pow_mul (k : ℕ) (r : ℝ) :
   rw [add_comm (1 : ℝ), add_pow, Finset.mul_sum]
   refine Finset.sum_le_sum fun j hj ↦ ?_
   have hjk : j ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
-  have e : (2 * π * r) ^ (2 * j) = ((2 * π) ^ 2) ^ j * (r ^ 2) ^ j := by
-    rw [pow_mul, mul_pow, mul_pow]
-  have h1 : ((2 * π) ^ 2) ^ j ≤ ((2 * π) ^ 2) ^ k := pow_le_pow_right₀ one_le_two_pi_sq hjk
-  have h2 : (1 : ℝ) ≤ (k.choose j : ℕ) := by exact_mod_cast Nat.choose_pos hjk
-  rw [e, one_pow, mul_one, pow_mul (2 * π) 2 k]
-  calc ((2 * π) ^ 2) ^ j * (r ^ 2) ^ j ≤ ((2 * π) ^ 2) ^ k * ((r ^ 2) ^ j * 1) := by
-        rw [mul_one]; gcongr
-    _ ≤ ((2 * π) ^ 2) ^ k * ((r ^ 2) ^ j * (k.choose j : ℕ)) := by gcongr
+  rw [one_pow, mul_one, mul_pow, pow_mul r, pow_mul (2 * π), pow_mul (2 * π)]
+  exact mul_le_mul (pow_le_pow_right₀ one_le_two_pi_sq hjk) (le_mul_of_one_le_right (by positivity)
+    (by exact_mod_cast Nat.choose_pos hjk)) (by positivity) (by positivity)
 
 /-! ### `W^{k,2} ⊆ H^k` -/
 
@@ -382,24 +350,18 @@ theorem sum_le_two_pi_pow_mul (k : ℕ) (r : ℝ) :
 theorem MemWkp.lintegral_fourier_lt_top (h : MemWkp volume ⊤ 2 k f) :
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (k : ℝ)) *
       ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
-  have hfin : ∀ j ≤ k,
-      ∫⁻ x, ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv volume ⊤ j f x)‖ₑ ^ 2 < ⊤ :=
-    fun j hj ↦ lintegral_enorm_sq_lt_top_of_memLp <|
-      ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
-        (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j).comp_memLp'
-          (h.memLp_weakIteratedFDeriv_top hj)
-  calc _ ≤ ∫⁻ ξ, ENNReal.ofReal (2 ^ k) *
-        (ENNReal.ofReal (∑ j ∈ Finset.range (k + 1), (2 * π * ‖ξ‖) ^ (2 * j)) *
-          ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2) := by
-        refine lintegral_mono fun ξ ↦ ?_
-        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), Real.rpow_natCast]
-        gcongr
-        exact one_add_sq_pow_le k ‖ξ‖
-    _ < ⊤ := by
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-          ← h.sum_lintegral_enorm_toFrobenius_sq]
-        exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun j hj ↦
-          hfin j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)))
+  refine (lintegral_mono fun ξ ↦ ?_).trans_lt (?_ : ∫⁻ ξ, ENNReal.ofReal (2 ^ k) *
+    (ENNReal.ofReal (∑ j ∈ Finset.range (k + 1), (2 * π * ‖ξ‖) ^ (2 * j)) *
+      ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2) < ⊤)
+  · rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), Real.rpow_natCast]
+    gcongr
+    exact one_add_sq_pow_le k ‖ξ‖
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← h.sum_lintegral_enorm_toFrobenius_sq]
+  refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun j hj ↦ ?_)
+  exact lintegral_enorm_sq_lt_top_of_memLp <|
+    ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
+      (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j).comp_memLp'
+        (h.memLp_weakIteratedFDeriv_top (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)))
 
 /-- **`W^{k,2} ⊆ H^k`**: a function in `W^{k,2}(E; F)` is in Mathlib's `H^k = H^{k,2}`. -/
 theorem MemWkp.memSobolev (h : MemWkp volume ⊤ 2 k f) :
@@ -434,8 +396,7 @@ private theorem fourier_basisDeriv {j : ℕ} {s : Fin j → ι}
     (h : MemLp (fun ξ ↦ basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2) :
     ⇑(𝓕 (basisDeriv u s) : Lp F 2 (volume : Measure E)) =ᵐ[volume]
       fun ξ ↦ basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
-  rw [basisDeriv, dite_eq_left h, fourier_fourierInv_eq]
-  exact h.coeFn_toLp
+  simpa [basisDeriv, dite_eq_left h, fourier_fourierInv_eq] using h.coeFn_toLp
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The norm of `basisSymbol s ξ` is bounded above by `(2 * π * ‖ξ‖) ^ j`. -/
@@ -444,12 +405,10 @@ private theorem norm_basisSymbol_le {j : ℕ} (s : Fin j → ι) (ξ : E) :
   rw [basisSymbol, norm_prod]
   refine (Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦ ?_).trans_eq
     (by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
+  have hi : |⟪ξ, bE (s i)⟫| ≤ ‖ξ‖ := by simpa using abs_real_inner_le_norm ξ (bE (s i))
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
-  have hi : |⟪ξ, bE (s i)⟫| ≤ ‖ξ‖ :=
-    (abs_real_inner_le_norm _ _).trans (by rw [OrthonormalBasis.norm_eq_one, mul_one])
-  obtain ⟨h1, h2⟩ := abs_le.1 hi
-  rw [norm_fourierSymbol_sq]
-  exact sq_le_sq' (by nlinarith [Real.pi_pos]) (by nlinarith [Real.pi_pos])
+  rw [norm_fourierSymbol_sq, mul_pow, mul_pow _ ‖ξ‖, ← sq_abs ⟪ξ, _⟫]
+  gcongr
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `basisSymbol (Fin.cons l t : Fin (j + 1) → ι) ξ` equals `(2 * π * Complex.I * ⟪ξ, bE l⟫ : ℂ) *
@@ -467,18 +426,11 @@ private theorem memLp_basisSymbol_smul {k j : ℕ} (hjk : j ≤ k)
   refine hv.of_le_mul (c := (2 * π) ^ j) ?_ (ae_of_all _ fun ξ ↦ ?_)
   · exact (continuous_finsetProd _ fun i _ ↦ by fun_prop).aestronglyMeasurable.smul
       (Lp.aestronglyMeasurable _)
-  have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
   have h1 : ‖ξ‖ ^ j ≤ (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) / 2) := by
-    calc ‖ξ‖ ^ j = ‖ξ‖ ^ (((2 : ℕ) : ℝ) * ((j : ℝ) / 2)) := by
-          rw [← Real.rpow_natCast]; congr 1; push_cast; ring
-      _ = (‖ξ‖ ^ 2) ^ ((j : ℝ) / 2) := Real.rpow_natCast_mul (norm_nonneg _) 2 _
-      _ ≤ (1 + ‖ξ‖ ^ 2) ^ ((j : ℝ) / 2) := by gcongr; linarith
-      _ ≤ (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) / 2) := by
-          refine Real.rpow_le_rpow_of_exponent_le (by nlinarith [sq_nonneg ‖ξ‖]) ?_
-          have : (j : ℝ) ≤ k := by exact_mod_cast hjk
-          linarith
-  rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _),
-    ← mul_assoc]
+    rw [Real.rpow_div_two_eq_sqrt _ (by positivity), Real.rpow_natCast]
+    exact (pow_le_pow_left₀ (norm_nonneg ξ) (Real.le_sqrt_of_sq_le (by linarith)) j).trans
+      (pow_le_pow_right₀ (Real.one_le_sqrt.2 (by nlinarith [sq_nonneg ‖ξ‖])) hjk)
+  rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity), ← mul_assoc]
   gcongr
   exact (norm_basisSymbol_le s ξ).trans (by rw [mul_pow]; gcongr)
 
@@ -522,7 +474,6 @@ private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ 
     (b : Module.Basis κ ℝ E') (hg : MemLp g 2 μ) (hh : MemLp h 2 μ)
     (H : ∀ l, HasWeakLineDeriv μ ⊤ g (b l) (fun x ↦ L (h x) (b l))) :
     HasWeakFDeriv μ ⊤ g (fun x ↦ L (h x)) := by
-  have := Fintype.ofFinite κ
   exact (hasWeakFDeriv_iff_basis b).2 ⟨(hg.locallyIntegrable one_le_two).locallyIntegrableOn _,
       ((L.toLinearIsometry.toContinuousLinearMap.comp_memLp' hh).locallyIntegrable
         one_le_two).locallyIntegrableOn _, H⟩
@@ -615,8 +566,7 @@ theorem memWkp_of_memLp_fourier {k : ℕ}
     simp
   rw [← hu]
   refine ⟨assembledDeriv u, hD0, fun j _ ↦ ?_, fun j hj ↦ hasWeakFDeriv_assembledDeriv u hj hv⟩
-  rw [restrict_top_eq]
-  exact memLp_assembledDeriv u j
+  simpa using memLp_assembledDeriv u j
 
 end Construction
 
@@ -672,33 +622,21 @@ private theorem exists_hasWeakFDeriv_of_lintegral_lt_top [NormedSpace ℂ F]
     hFf.aestronglyMeasurable.eNorm.pow_const 2
   have h1 : MemWkp volume ⊤ 2 1 f := by
     rw [hiff]
-    calc _ ≤ ∫⁻ ξ, ENNReal.ofReal 2 * (‖Ff ξ‖ₑ ^ 2 +
-          ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2) := by
+    calc _ ≤ ∫⁻ ξ, (‖Ff ξ‖ₑ ^ 2 + ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2) := by
           refine lintegral_mono fun ξ ↦ ?_
-          have h := one_add_sq_pow_le 1 ‖ξ‖
-          simp only [pow_one, Finset.sum_range_succ, Finset.range_one,
-            Finset.sum_singleton, mul_zero, pow_zero, mul_one] at h
-          rw [Nat.cast_one, Real.rpow_one, ← one_add_mul, ← mul_assoc, ← ENNReal.ofReal_one,
-            ← ENNReal.ofReal_add zero_le_one (by positivity),
-            ← ENNReal.ofReal_mul zero_le_two]
+          rw [Nat.cast_one, Real.rpow_one, ← one_add_mul, ← ENNReal.ofReal_one,
+            ← ENNReal.ofReal_add zero_le_one (by positivity), mul_pow]
           gcongr
+          exact le_mul_of_one_le_left (sq_nonneg _) one_le_two_pi_sq
       _ < ⊤ := by
-          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left' hm]
-          refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨?_, h⟩)
-          exact lintegral_enorm_sq_lt_top_of_memLp hFf
+          rw [lintegral_add_left' hm]
+          exact ENNReal.add_lt_top.2 ⟨lintegral_enorm_sq_lt_top_of_memLp hFf, h⟩
   obtain ⟨-, Df, hDf, hDp⟩ := memWkp_one_iff.1 h1
   rw [restrict_top_eq] at hDp
   refine ⟨Df, hDf, hDp, ?_⟩
-  have key : ∀ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 =
-      ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 := fun i ↦
-    hPl (hDf.hasWeakLineDeriv (b i))
-      ((ContinuousLinearMap.apply ℝ F (b i)).comp_memLp' hDp)
-  have hsum : ∫⁻ ξ, ∑ i, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 =
-      ∑ i, ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun i _ ↦ AEMeasurable.mul
-      (f := fun ξ ↦ ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2)) (by fun_prop) hm
-  simp_rw [key]
-  rw [← hsum]
+  simp_rw [fun i ↦ hPl (hDf.hasWeakLineDeriv (b i))
+    ((ContinuousLinearMap.apply ℝ F (b i)).comp_memLp' hDp)]
+  rw [← lintegral_finsetSum' _ fun i _ ↦ by fun_prop]
   refine lintegral_congr fun ξ ↦ ?_
   rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ sq_nonneg _, sum_inner_sq]
 
@@ -790,10 +728,7 @@ private def equivₗ : WkpSpace (volume : Measure E) ⊤ 2 k F ≃ₗ[ℝ] Besse
       BesselPotentialSpace.toDistribution_ofMemSobolev,
       BesselPotentialSpace.toDistribution_ofMemSobolev, map_add, coe_lp_add]
   map_smul' c u := BesselPotentialSpace.ext <| by
-    have h2 : (c • toL2ₗ u : Lp F 2 (volume : Measure E)) = (c : ℂ) • toL2ₗ u := by
-      refine Lp.ext ?_
-      filter_upwards [Lp.coeFn_smul c (toL2ₗ u), Lp.coeFn_smul (c : ℂ) (toL2ₗ u)] with x h1 h2
-      rw [h1, h2, Pi.smul_apply, Pi.smul_apply, Complex.coe_smul]
+    have h2 : (c • toL2ₗ u : Lp F 2 (volume : Measure E)) = (c : ℂ) • toL2ₗ u := rfl
     rw [RingHom.id_apply, ← Complex.coe_smul, BesselPotentialSpace.toDistribution_smul,
       BesselPotentialSpace.toDistribution_ofMemSobolev,
       BesselPotentialSpace.toDistribution_ofMemSobolev, map_smul, h2, coe_lp_smul]
@@ -825,33 +760,34 @@ private theorem ofReal_norm_equivₗ_sq (u : WkpSpace (volume : Measure E) ⊤ 2
   simp_rw [← Real.rpow_natCast (1 + ‖_‖ ^ 2) k]
   exact BesselPotentialSpace.enorm_sq_ofMemSobolev_lp _
 
+/-- If `x² = ∫ a g`, `y² = ∫ b g` and `a ≤ c² b`, then `x ≤ c y`. -/
+private theorem le_mul_of_ofReal_sq_eq_lintegral {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {x y c : ℝ} (hy : 0 ≤ y) (hc : 0 ≤ c) {a b : α → ℝ} {g : α → ℝ≥0∞}
+    (ha : ENNReal.ofReal (x ^ 2) = ∫⁻ ξ, ENNReal.ofReal (a ξ) * g ξ ∂μ)
+    (hb : ENNReal.ofReal (y ^ 2) = ∫⁻ ξ, ENNReal.ofReal (b ξ) * g ξ ∂μ)
+    (hab : ∀ ξ, a ξ ≤ c ^ 2 * b ξ) : x ≤ c * y := by
+  refine le_of_abs_le (abs_le_of_sq_le_sq ?_ (mul_nonneg hc hy))
+  rw [mul_pow, ← ENNReal.ofReal_le_ofReal_iff (by positivity), ENNReal.ofReal_mul (by positivity),
+    ha, hb, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono fun ξ ↦ ?_
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+  exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (hab ξ)) _
+
 /-- The norm of `equivₗ u` is bounded above by `√2 ^ k * ‖u‖`. -/
 private theorem norm_equivₗ_le (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
-    ‖equivₗ u‖ ≤ √2 ^ k * ‖u‖ := by
-  have h : ENNReal.ofReal (‖equivₗ u‖ ^ 2) ≤ ENNReal.ofReal (2 ^ k * ‖u‖ ^ 2) := by
-    rw [ofReal_norm_equivₗ_sq, ENNReal.ofReal_mul (by positivity),
-      WkpSpace.ofReal_norm_sq_eq_lintegral, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun ξ ↦ ?_
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-    gcongr
-    exact one_add_sq_pow_le k ‖ξ‖
-  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
-  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
-  rwa [mul_pow, ← pow_mul, mul_comm k, pow_mul, Real.sq_sqrt zero_le_two]
+    ‖equivₗ u‖ ≤ √2 ^ k * ‖u‖ :=
+  le_mul_of_ofReal_sq_eq_lintegral (norm_nonneg _) (by positivity) (ofReal_norm_equivₗ_sq u)
+    (WkpSpace.ofReal_norm_sq_eq_lintegral u) fun ξ ↦ by
+      rw [← pow_mul, mul_comm k, pow_mul, Real.sq_sqrt zero_le_two]
+      exact one_add_sq_pow_le k ‖ξ‖
 
 /-- The norm of `u` is bounded above by `(2 * π) ^ k * ‖equivₗ u‖`. -/
 private theorem norm_le_norm_equivₗ (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
-    ‖u‖ ≤ (2 * π) ^ k * ‖equivₗ u‖ := by
-  have h : ENNReal.ofReal (‖u‖ ^ 2) ≤ ENNReal.ofReal ((2 * π) ^ (2 * k) * ‖equivₗ u‖ ^ 2) := by
-    rw [WkpSpace.ofReal_norm_sq_eq_lintegral, ENNReal.ofReal_mul (by positivity),
-      ofReal_norm_equivₗ_sq, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun ξ ↦ ?_
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-    gcongr
-    exact sum_le_two_pi_pow_mul k ‖ξ‖
-  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
-  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
-  rwa [mul_pow, ← pow_mul, mul_comm k]
+    ‖u‖ ≤ (2 * π) ^ k * ‖equivₗ u‖ :=
+  le_mul_of_ofReal_sq_eq_lintegral (norm_nonneg _) (by positivity)
+    (WkpSpace.ofReal_norm_sq_eq_lintegral u) (ofReal_norm_equivₗ_sq u) fun ξ ↦ by
+      rw [← pow_mul, mul_comm k]
+      exact sum_le_two_pi_pow_mul k ‖ξ‖
 
 namespace WkpSpace
 

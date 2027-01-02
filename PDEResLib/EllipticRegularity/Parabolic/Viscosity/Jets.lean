@@ -88,81 +88,123 @@ def spaceIncl (T : (ℝ × E) ≃L[ℝ] W) : E →L[ℝ] W :=
 /-- The value of the inclusion. -/
 theorem spaceIncl_apply (T : (ℝ × E) ≃L[ℝ] W) (a : E) : spaceIncl T a = T (0, a) := rfl
 
+/-- **Jets from expansions in space and time.** A function `u` which lies near `z`, at the times
+`t ≤ z.1`, below `Φ - c`, with equality at `z`, where `Φ` has a second-order expansion at `z` in all
+variables, has a past jet given by the time derivative and the second derivatives in space. The
+terms of the quadratic form which contain the time are of higher order. -/
+theorem isPastJet_of_hasTaylorTwoAt_prod {u Φ : ℝ × E → ℝ} {c : ℝ} {z : ℝ × E}
+    {L : (ℝ × E) →L[ℝ] ℝ} {Q : (ℝ × E) →L[ℝ] (ℝ × E) →L[ℝ] ℝ} (h : HasTaylorTwoAt Φ L Q z)
+    (hc : u z = Φ z - c) (hle : ∀ᶠ y in 𝓝 z, y.1 ≤ z.1 → u y ≤ Φ y - c) :
+    IsPastJet u z (L (1, 0)) (L.comp (ContinuousLinearMap.inr ℝ ℝ E))
+      (Q.bilinearComp (ContinuousLinearMap.inr ℝ ℝ E) (ContinuousLinearMap.inr ℝ ℝ E)) := by
+  intro ε hε
+  obtain ⟨C, hC, hQ⟩ := Q.isBoundedBilinearMap.bound
+  simp only [Real.norm_eq_abs] at hQ
+  have hη : 0 < min 1 (ε / (2 * C)) := by positivity
+  filter_upwards [hle, Asymptotics.isLittleO_iff.1 h (half_pos hε), ball_mem_nhds z hη]
+    with y h1 h2 h3 ht
+  rw [mem_ball, dist_eq_norm, lt_min_iff, lt_div_iff₀ (by positivity)] at h3
+  rw [norm_pow, norm_norm, Real.norm_eq_abs] at h2
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.bilinearComp_apply,
+    ContinuousLinearMap.inr_apply]
+  obtain ⟨t, htd⟩ : ∃ t, t = z.1 - y.1 := ⟨_, rfl⟩
+  obtain ⟨x, hx⟩ : ∃ x, x = y.2 - z.2 := ⟨_, rfl⟩
+  have ht0 : 0 ≤ t := by linarith
+  have hyz : y - z = (0, x) - t • ((1, 0) : ℝ × E) := by ext1 <;> simp [htd, hx]
+  have hn : ‖y - z‖ = max t ‖x‖ := by
+    rw [hx, Prod.norm_def, Prod.fst_sub, Real.norm_eq_abs, abs_sub_comm, ← htd, abs_of_nonneg ht0,
+      Prod.snd_sub]
+  have h4 : L (y - z) = L (0, x) - t * L (1, 0) := by
+    rw [hyz, map_sub, map_smul, smul_eq_mul]
+  have h5 : Q (y - z) (y - z) = Q (0, x) (0, x) - t * (Q (1, 0) (y - z) + Q (0, x) (1, 0)) := by
+    have h6 : Q (y - z) (y - z) = Q (0, x) (y - z) - t * Q (1, 0) (y - z) := by
+      conv_lhs => rw [show Q (y - z) = Q (0, x) - t • Q (1, 0) by rw [← map_smul, ← map_sub, ← hyz]]
+      rfl
+    have h7 : Q (0, x) (y - z) = Q (0, x) (0, x) - t * Q (0, x) (1, 0) := by
+      rw [hyz, map_sub, map_smul, smul_eq_mul]
+    linarith
+  -- the terms which contain the time
+  have h6 : -(Q (1, 0) (y - z) + Q (0, x) (1, 0)) ≤ ε := by
+    have h7 := hQ (1, 0) (y - z)
+    have h8 := hQ (0, x) (1, 0)
+    have h9 : C * ‖x‖ ≤ C * ‖y - z‖ := by
+      gcongr
+      exact hn ▸ le_max_right _ _
+    simp only [Prod.norm_mk, norm_zero, norm_one, max_eq_left zero_le_one, mul_one,
+      max_eq_right (norm_nonneg x)] at h7 h8
+    linarith [neg_le_abs (Q (1, 0) (y - z)), neg_le_abs (Q (0, x) (1, 0))]
+  have h7 : ‖y - z‖ ^ 2 ≤ t + ‖x‖ ^ 2 := by
+    rw [hn] at h3 ⊢
+    rcases max_cases t ‖x‖ with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] at h3 ⊢
+    · nlinarith [sq_nonneg ‖x‖]
+    · linarith
+  have h8 := mul_le_mul_of_nonneg_left h7 (half_pos hε).le
+  have h9 := mul_le_mul_of_nonneg_left h6 ht0
+  have h10 : 0 ≤ ε * ‖x‖ ^ 2 := by positivity
+  rw [← hx, ← htd, show y.1 - z.1 = -t by rw [htd]; ring]
+  linarith [h1 ht, (le_abs_self _).trans h2]
+
 /-- **Jets from expansions.** A function which lies, after a translation in space-time, below a
 function with a second-order expansion in all variables, with equality at one point, has a past
 jet given by the time derivative and the second derivatives in space. -/
-theorem isPastJet_of_hasTaylorTwoAt (hT : ∀ y, ‖T y‖ ^ 2 = y.1 ^ 2 + ‖y.2‖ ^ 2)
+theorem isPastJet_of_hasTaylorTwoAt (_hT : ∀ y, ‖T y‖ ^ 2 = y.1 ^ 2 + ‖y.2‖ ^ 2)
     {u : ℝ × E → ℝ} {U : W → ℝ} {c : ℝ} {x : W} {z : ℝ × E} {L : W →L[ℝ] ℝ}
     {Q : W →L[ℝ] W →L[ℝ] ℝ} (h : HasTaylorTwoAt U L Q x)
     (hc : u z = U x - c) (hle : ∀ᶠ y in 𝓝 z, u y ≤ U (T (y - z) + x) - c) :
     IsPastJet u z (L (T (1, 0))) (L.comp (spaceIncl T))
       (Q.bilinearComp (spaceIncl T) (spaceIncl T)) := by
-  intro ε hε
   have hlim : Tendsto (fun y ↦ T (y - z) + x) (𝓝 z) (𝓝 x) :=
     Continuous.tendsto' (by fun_prop) _ _ (by simp)
-  have hq : 0 < ε / (4 * (‖Q‖ + 1)) := by positivity
-  have hε4 : 0 < min (ε / 4) 1 := by positivity
-  have hs : ∀ᶠ y in 𝓝 z, |y.1 - z.1| < min (ε / (4 * (‖Q‖ + 1))) 1 :=
-    (Continuous.tendsto' (by fun_prop) _ _ (by simp) :
-      Tendsto (fun y : ℝ × E ↦ |y.1 - z.1|) (𝓝 z) (𝓝 0)).eventually (gt_mem_nhds (by positivity))
-  have hx : ∀ᶠ y in 𝓝 z, ‖y.2 - z.2‖ < ε / (4 * (‖Q‖ + 1)) :=
-    (Continuous.tendsto' (by fun_prop) _ _ (by simp) :
-      Tendsto (fun y : ℝ × E ↦ ‖y.2 - z.2‖) (𝓝 z) (𝓝 0)).eventually (gt_mem_nhds hq)
-  filter_upwards [hle, hlim.eventually (Asymptotics.isLittleO_iff.1 h (by positivity :
-    0 < ε / 4)), hs, hx] with y h1 h2 h3 h4 hy
-  set τ := y.1 - z.1 with hτ
-  set ξ := y.2 - z.2 with hξ
-  have hsplit : T (y - z) = τ • T (1, 0) + spaceIncl T ξ := by
-    rw [spaceIncl_apply, ← map_smul, ← map_add]
-    congr 1
-    ext1 <;> simp [hτ, hξ]
-  have hτ0 : τ ≤ 0 := sub_nonpos.2 hy
-  have hτa : |τ| = z.1 - y.1 := by rw [abs_of_nonpos hτ0, hτ]; ring
-  rw [add_sub_cancel_right, norm_pow, norm_norm, hT] at h2
-  have h5 := (le_abs_self _).trans h2
-  rw [hsplit] at h1 h5
-  have h6 : τ ^ 2 ≤ |τ| := by
-    rw [← sq_abs]
-    have : |τ| < 1 := h3.trans_le (min_le_right _ _)
-    nlinarith [abs_nonneg τ]
-  -- the terms of the quadratic form which contain the time
-  have h7 : Q (τ • T (1, 0) + spaceIncl T ξ) (τ • T (1, 0) + spaceIncl T ξ) ≤
-      Q (spaceIncl T ξ) (spaceIncl T ξ) + ε * |τ| := by
-    have e1 : |Q (T (1, 0)) (T (1, 0))| ≤ ‖Q‖ := by
-      have := Q.le_opNorm₂ (T (1, 0)) (T (1, 0))
-      rwa [norm_time_of_pairNorm hT, mul_one, mul_one] at this
-    have e2 : |Q (T (1, 0)) (spaceIncl T ξ)| ≤ ‖Q‖ * ‖ξ‖ := by
-      have := Q.le_opNorm₂ (T (1, 0)) (spaceIncl T ξ)
-      rwa [norm_time_of_pairNorm hT, mul_one, spaceIncl_apply, norm_space_of_pairNorm hT] at this
-    have e3 : |Q (spaceIncl T ξ) (T (1, 0))| ≤ ‖Q‖ * ‖ξ‖ := by
-      have := Q.le_opNorm₂ (spaceIncl T ξ) (T (1, 0))
-      rwa [norm_time_of_pairNorm hT, mul_one, spaceIncl_apply, norm_space_of_pairNorm hT] at this
-    simp only [map_add, map_smul, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
-    have e4 : ∀ s : ℝ, τ * s ≤ |τ| * |s| := fun s ↦ (le_abs_self _).trans_eq (abs_mul _ _)
-    have e5 : ‖Q‖ * (|τ| + 2 * ‖ξ‖) ≤ ε := by
-      have e6 : |τ| + 2 * ‖ξ‖ ≤ 3 * (ε / (4 * (‖Q‖ + 1))) := by
-        linarith [h3.trans_le (min_le_left _ _)]
-      calc ‖Q‖ * (|τ| + 2 * ‖ξ‖) ≤ (‖Q‖ + 1) * (3 * (ε / (4 * (‖Q‖ + 1)))) := by
-            gcongr
-            linarith
-        _ = 3 / 4 * ε := by field_simp
-        _ ≤ ε := by linarith
-    have e6 := mul_le_mul_of_nonneg_left e5 (abs_nonneg τ)
-    have e7 := e4 (τ * Q (T (1, 0)) (T (1, 0)))
-    rw [abs_mul] at e7
-    have e8 : |τ| * (|τ| * |Q (T (1, 0)) (T (1, 0))|) ≤ |τ| * (|τ| * ‖Q‖) := by gcongr
-    have e9 : |τ| * |Q (T (1, 0)) (spaceIncl T ξ)| ≤ |τ| * (‖Q‖ * ‖ξ‖) := by gcongr
-    have e10 : |τ| * |Q (spaceIncl T ξ) (T (1, 0))| ≤ |τ| * (‖Q‖ * ‖ξ‖) := by gcongr
-    linarith [e4 (Q (T (1, 0)) (spaceIncl T ξ)), e4 (Q (spaceIncl T ξ) (T (1, 0)))]
-  rw [map_add, map_smul, smul_eq_mul] at h5
-  have h8 : ε / 4 * (τ ^ 2 + ‖ξ‖ ^ 2) ≤ ε / 4 * (|τ| + ‖ξ‖ ^ 2) := by gcongr
-  have h9 : 0 ≤ ε * |τ| := by positivity
-  have h10 : 0 ≤ ε * ‖ξ‖ ^ 2 := by positivity
-  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.bilinearComp_apply, ← hτa]
-  have h11 : (y - z).1 = τ := rfl
-  have h12 : (y - z).2 = ξ := rfl
-  rw [h11, h12] at h5
+  have hT' : HasTaylorTwoAt (fun y ↦ U (T (y - z) + x)) (L.comp (T : (ℝ × E) →L[ℝ] W))
+      (Q.bilinearComp (T : (ℝ × E) →L[ℝ] W) (T : (ℝ × E) →L[ℝ] W)) z := by
+    have h1 : (fun y ↦ ‖T (y - z) + x - x‖ ^ 2) =O[𝓝 z] fun y ↦ ‖y - z‖ ^ 2 := by
+      simp only [add_sub_cancel_right]
+      exact (T.isBigO_comp (fun y ↦ y - z) (𝓝 z)).norm_norm.pow 2
+    refine ((h.comp_tendsto hlim).congr_left fun y ↦ ?_).trans_isBigO h1
+    simp only [Function.comp_apply, add_sub_cancel_right, sub_self, map_zero, zero_add,
+      ContinuousLinearMap.comp_apply, ContinuousLinearMap.bilinearComp_apply,
+      ContinuousLinearEquiv.coe_coe]
+  intro ε hε
+  exact isPastJet_of_hasTaylorTwoAt_prod hT' (by simpa using hc) (hle.mono fun y hy _ ↦ hy) ε hε
+
+/-- **Jets from sup-convolutions.** If the sup-convolution of `g` in the coordinates of `W` has a
+second-order expansion at `x`, and the supremum is attained at an interior point `y` of `K`, then
+the coefficients give a past jet of `g` at the point with the coordinates `y`. -/
+private theorem isPastJet_of_supConvolution (hT : ∀ y, ‖T y‖ ^ 2 = y.1 ^ 2 + ‖y.2‖ ^ 2)
+    {g : ℝ × E → ℝ} {K : Set W} (hK : IsCompact K) (hg : ContinuousOn (g ∘ T.symm) K) {ε : ℝ}
+    {x y : W} (hy : K ∈ 𝓝 y)
+    (hm : supConvolution K ε (g ∘ T.symm) x = (g ∘ T.symm) y - ‖x - y‖ ^ 2 / (2 * ε))
+    {L : W →L[ℝ] ℝ} {Q : W →L[ℝ] W →L[ℝ] ℝ}
+    (h : HasTaylorTwoAt (supConvolution K ε (g ∘ T.symm)) L Q x) :
+    IsPastJet g (T.symm y) (L (T (1, 0))) (L.comp (spaceIncl T))
+      (Q.bilinearComp (spaceIncl T) (spaceIncl T)) := by
+  refine isPastJet_of_hasTaylorTwoAt hT (c := -(‖x - y‖ ^ 2 / (2 * ε))) h
+    (by rw [hm, Function.comp_apply]; ring) ?_
+  filter_upwards [(T.continuous.tendsto' (T.symm y) y (T.apply_symm_apply y)).eventually hy]
+    with q hq
+  have h2 := le_supConvolution hK hg ε (T (q - T.symm y) + x) hq
+  rw [Function.comp_apply, T.symm_apply_apply, map_sub, T.apply_symm_apply,
+    show T q - y + x - T q = x - y by abel] at h2
+  rw [map_sub, T.apply_symm_apply]
   linarith
+
+/-- The time derivative in the coordinates of `W`. -/
+private theorem timeDeriv_eq_fderiv_comp_symm (T : (ℝ × E) ≃L[ℝ] W) {ψ : ℝ × E → ℝ} {z : ℝ × E}
+    (hψ : ContDiffAt ℝ 2 ψ z) :
+    timeDeriv ψ z = fderiv ℝ (ψ ∘ T.symm) (T z) (T (1, 0)) := by
+  rw [T.symm.comp_right_fderiv, T.symm_apply_apply,
+    timeDeriv_eq_fderiv (hψ.differentiableAt two_ne_zero)]
+  simp
+
+/-- The second derivatives in space in the coordinates of `W`. -/
+private theorem spaceFDeriv_spaceFDeriv_eq_fderiv_comp_symm (T : (ℝ × E) ≃L[ℝ] W)
+    {ψ : ℝ × E → ℝ} {z : ℝ × E} (hψ : ContDiffAt ℝ 2 ψ z) (b : E) :
+    spaceFDeriv (spaceFDeriv ψ) z b b =
+      fderiv ℝ (fderiv ℝ (ψ ∘ T.symm)) (T z) (T (0, b)) (T (0, b)) := by
+  have h1 : fderiv ℝ T.symm = fun _ ↦ (T.symm : W →L[ℝ] ℝ × E) := funext fun _ ↦ T.symm.fderiv
+  rw [spaceFDeriv_spaceFDeriv_apply hψ, fderiv_fderiv_comp_apply (by rwa [T.symm_apply_apply])
+    T.symm.contDiff.contDiffAt, h1]
+  simp
 
 end PairNorm
 
@@ -177,119 +219,77 @@ theorem exists_isPastJet_of_eventually_le {V : Set (ℝ × E)} (hV : V ∈ 𝓝 
       ∀ b, Q₁ b b + Q₂ b b ≤ spaceFDeriv (spaceFDeriv ψ) z b b + η * ‖b‖ ^ 2 := by
   obtain ⟨W, _, _, T, hT⟩ := exists_innerProductSpace_prod E
   have : FiniteDimensional ℝ W := T.toLinearEquiv.finiteDimensional
-  have hTs : ContDiff ℝ 2 T.symm := T.symm.contDiff
-  set Ψ : W → ℝ := ψ ∘ T.symm with hΨ
-  have hΨ2 : ContDiffAt ℝ 2 Ψ (T z) :=
-    ContDiffAt.comp (T z) (by rwa [T.symm_apply_apply]) hTs.contDiffAt
+  have hΨ : ContDiffAt ℝ 2 (ψ ∘ T.symm) (T z) :=
+    ContDiffAt.comp (T z) (by rwa [T.symm_apply_apply]) T.symm.contDiff.contDiffAt
   obtain ⟨J, hJ⟩ : ∃ J : W →L[ℝ] W →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ :=
     ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  set L := fderiv ℝ Ψ (T z) with hL
-  set B := fderiv ℝ (fderiv ℝ Ψ) (T z) with hB
-  set Q := B + η • J with hQ
   have hlim : Tendsto T.symm (𝓝 (T z)) (𝓝 z) :=
     T.symm.continuous.tendsto' _ _ (T.symm_apply_apply z)
   have hη4 : 0 < η / 4 := by positivity
-  obtain ⟨R₀, hR₀, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
-    (((Asymptotics.isLittleO_iff.1 (isLittleO_taylor_two hΨ2) hη4).and (hlim.eventually hle)).and
-      (hlim.eventually hV))
-  set R := min R₀ (η / (2 * (‖Q‖ + 1))) with hR
-  have hR0 : 0 < R := by positivity
-  have hRQ : ‖Q‖ * R ≤ η / 2 := by
-    calc ‖Q‖ * R ≤ (‖Q‖ + 1) * (η / (2 * (‖Q‖ + 1))) := by
-          gcongr
-          · linarith
-          · exact min_le_right _ _
-      _ = η / 2 := by field_simp
-  have hball' : ∀ y ∈ closedBall (T z) R, y ∈ closedBall (T z) R₀ := fun y hy ↦
-    closedBall_subset_closedBall (min_le_left _ _) hy
-  have hmaps : MapsTo T.symm (closedBall (T z) R) V := fun y hy ↦ (hball (hball' y hy)).2
+  have hmaj := eventually_add_sq_le_quadratic hΨ hJ hη4
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = fderiv ℝ (fderiv ℝ (ψ ∘ T.symm)) (T z) + (4 * (η / 4)) • J :=
+    ⟨_, rfl⟩
+  rw [← hQ] at hmaj
+  have hQs : ∀ᶠ y in 𝓝 (T z), ‖Q‖ * ‖y - T z‖ < η / 2 :=
+    (Continuous.tendsto' (by fun_prop) _ _ (by simp) :
+      Tendsto (fun y ↦ ‖Q‖ * ‖y - T z‖) _ (𝓝 0)).eventually_lt_const (by positivity)
+  obtain ⟨R, hR, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
+    ((hmaj.and (hlim.eventually hle)).and ((hlim.eventually hV).and hQs))
+  have hmaps : MapsTo T.symm (closedBall (T z) R) V := fun y hy ↦ (hball hy).2.1
+  have hu' := hu.comp T.symm.continuous.continuousOn hmaps
+  have hv' := hv.comp T.symm.continuous.continuousOn hmaps
   obtain ⟨ε, x, y₁, y₂, L₁, L₂, Q₁, Q₂, hx, hy₁, hy₂, hm₁, hm₂, h₁, h₂, hQQ, hLL⟩ :=
-    exists_supConvolution_contact (u := u ∘ T.symm) (v := v ∘ T.symm) (L := L) (Q := Q)
-      (c := ψ z) (δ := η / 2) hR0 hη4 (by positivity)
-      (hu.comp T.symm.continuous.continuousOn hmaps) (hv.comp T.symm.continuous.continuousOn hmaps)
-      (by simpa using h0) (by
-        intro y hy
-        have h1 := (hball (hball' y hy)).1.1
-        have h2 := (hball (hball' y hy)).1.2
-        rw [norm_pow, norm_norm, Real.norm_eq_abs] at h1
-        have h3 : Ψ (T z) = ψ z := by simp [hΨ]
-        rw [h3] at h1
-        simp only [hQ, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
-          real_inner_self_eq_norm_sq, Function.comp_apply]
-        have h4 : Ψ y = ψ (T.symm y) := rfl
-        rw [h4] at h1
-        linarith [(le_abs_self _).trans h1])
+    exists_supConvolution_contact (L := fderiv ℝ (ψ ∘ T.symm) (T z)) (Q := Q) (c := ψ z)
+      (δ := η / 2) hR hη4 (by positivity) hu' hv' (by simpa using h0) fun y hy ↦ by
+        have h1 := (hball hy).1.1
+        rw [Function.comp_apply, Function.comp_apply, T.symm_apply_apply] at h1
+        have h2 := (hball hy).1.2
+        simp only [Function.comp_apply]
+        linarith
   have hK : IsCompact (closedBall (T z) R) := isCompact_closedBall _ _
-  -- the jets at the two points
-  have hjet : ∀ (g : ℝ × E → ℝ) (y : W) (L' : W →L[ℝ] ℝ)
-      (Q' : W →L[ℝ] W →L[ℝ] ℝ), ContinuousOn g V →
-      y ∈ ball (T z) R →
-      supConvolution (closedBall (T z) R) ε (g ∘ T.symm) x =
-        (g ∘ T.symm) y - ‖x - y‖ ^ 2 / (2 * ε) →
-      HasTaylorTwoAt (supConvolution (closedBall (T z) R) ε (g ∘ T.symm)) L' Q' x →
-      IsPastJet g (T.symm y) (L' (T (1, 0))) (L'.comp (spaceIncl T))
-        (Q'.bilinearComp (spaceIncl T) (spaceIncl T)) := by
-    intro g y L' Q' hg hy hm ht
-    refine isPastJet_of_hasTaylorTwoAt hT (c := -(‖x - y‖ ^ 2 / (2 * ε))) ht (by
-      rw [hm, Function.comp_apply]
-      ring) ?_
-    have h1 : Tendsto T (𝓝 (T.symm y)) (𝓝 y) := T.continuous.tendsto' _ _ (T.apply_symm_apply y)
-    filter_upwards [h1.eventually (isOpen_ball.mem_nhds hy)] with q hq
-    have h2 := le_supConvolution hK (hg.comp T.symm.continuous.continuousOn hmaps) ε
-      (T (q - T.symm y) + x) (ball_subset_closedBall hq)
-    rw [Function.comp_apply, T.symm_apply_apply, map_sub, T.apply_symm_apply,
-      show T q - y + x - T q = x - y by abel] at h2
-    rw [map_sub, T.apply_symm_apply]
-    linarith
   refine ⟨T.symm y₁, hmaps (ball_subset_closedBall hy₁), T.symm y₂,
-    hmaps (ball_subset_closedBall hy₂), _, _, _, _, _, _, hjet u y₁ L₁ Q₁ hu hy₁ hm₁ h₁,
-    hjet v y₂ L₂ Q₂ hv hy₂ hm₂ h₂, ?_, fun b ↦ ?_⟩
+    hmaps (ball_subset_closedBall hy₂), _, _, _, _, _, _,
+    isPastJet_of_supConvolution hT hK hu' (closedBall_mem_nhds_of_mem hy₁) hm₁ h₁,
+    isPastJet_of_supConvolution hT hK hv' (closedBall_mem_nhds_of_mem hy₂) hm₂ h₂, ?_, fun b ↦ ?_⟩
   · -- the time derivatives
-    have h3 : timeDeriv ψ z = L (T (1, 0)) := by
-      have h4 : ψ = Ψ ∘ T := by
-        ext y
-        simp [hΨ]
-      have h5 := (hΨ2.differentiableAt two_ne_zero).hasFDerivAt.comp z T.hasFDerivAt
-      rw [← h4] at h5
-      rw [timeDeriv_eq_fderiv h5.differentiableAt, h5.fderiv]
-      rfl
-    have h4 := (L₁ + L₂ - (L + (1 / 2 : ℝ) • (Q (x - T z) + Q.flip (x - T z)))).le_opNorm
-      (T (1, 0))
-    rw [norm_time_of_pairNorm hT, mul_one] at h4
-    have h5 := neg_le_of_abs_le (h4.trans hLL)
-    have h6 : ‖x - T z‖ ≤ R := by
-      rw [← dist_eq_norm]
-      exact (mem_ball.1 hx).le
-    have h7 : ∀ s : ℝ, |s| ≤ ‖Q‖ * ‖x - T z‖ → -(η / 2) ≤ s := fun s hs ↦
-      neg_le_of_abs_le (hs.trans ((by gcongr : ‖Q‖ * ‖x - T z‖ ≤ ‖Q‖ * R).trans hRQ))
-    have h8 := h7 (Q (x - T z) (T (1, 0))) (by
-      have := Q.le_opNorm₂ (x - T z) (T (1, 0))
-      rwa [norm_time_of_pairNorm hT, mul_one] at this)
-    have h9 := h7 (Q (T (1, 0)) (x - T z)) (by
-      have := Q.le_opNorm₂ (T (1, 0)) (x - T z)
-      rwa [norm_time_of_pairNorm hT, mul_one] at this)
+    have he := norm_time_of_pairNorm hT
+    have h3 := ((L₁ + L₂ - (fderiv ℝ (ψ ∘ T.symm) (T z) +
+      (1 / 2 : ℝ) • (Q (x - T z) + Q.flip (x - T z)))).le_opNorm (T (1, 0)))
+    rw [he, mul_one] at h3
+    have h4 := neg_le_of_abs_le (h3.trans hLL)
+    have hζ := (hball (ball_subset_closedBall hx)).2.2.le
+    have h5 := (Q.le_opNorm₂ (x - T z) (T (1, 0))).trans (by rw [he, mul_one])
+    have h6 := (Q.le_opNorm₂ (T (1, 0)) (x - T z)).trans (by rw [he, mul_one])
     simp only [_root_.sub_apply, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
-      ContinuousLinearMap.flip_apply] at h5
-    rw [h3]
-    linarith
+      ContinuousLinearMap.flip_apply] at h4
+    rw [timeDeriv_eq_fderiv_comp_symm T hψ]
+    linarith [neg_le_of_abs_le h5, neg_le_of_abs_le h6]
   · -- the second derivatives in space
-    have h3 : spaceFDeriv (spaceFDeriv ψ) z b b = B (spaceIncl T b) (spaceIncl T b) := by
-      have h4 : ψ = Ψ ∘ T := by
-        ext y
-        simp [hΨ]
-      rw [spaceFDeriv_spaceFDeriv_apply hψ, h4,
-        fderiv_fderiv_comp_apply hΨ2 T.contDiff.contDiffAt]
-      have h5 : fderiv ℝ T = fun _ ↦ (T : (ℝ × E) →L[ℝ] W) := by
-        ext1 y
-        exact T.fderiv
-      rw [h5]
-      simp [hB, spaceIncl_apply]
-    have h4 := hQQ (spaceIncl T b)
-    rw [h3]
-    simp only [ContinuousLinearMap.bilinearComp_apply]
-    simp only [hQ, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
-      real_inner_self_eq_norm_sq, spaceIncl_apply, norm_space_of_pairNorm hT] at h4 ⊢
-    exact h4
+    have h3 := hQQ (T (0, b))
+    rw [hQ] at h3
+    simp only [_root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
+      real_inner_self_eq_norm_sq, norm_space_of_pairNorm hT] at h3
+    rw [spaceFDeriv_spaceFDeriv_eq_fderiv_comp_symm T hψ]
+    simp only [ContinuousLinearMap.bilinearComp_apply, spaceIncl_apply]
+    linarith
+
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
+/-- If `g`, which is continuous in a backward cylinder with the top center `z₀`, vanishes at `z₀`,
+then `-c < g(z₀.1 - s, z₀.2)` for some `s ∈ (0, δ)`. -/
+private theorem exists_neg_lt_apply_sub_time {g : ℝ × E → ℝ} {ρ c δ : ℝ} (hρ : 0 < ρ) (hc : 0 < c)
+    (hδ : 0 < δ) (hg : ContinuousOn g (Icc (z₀.1 - ρ ^ 2) z₀.1 ×ˢ closedBall z₀.2 ρ))
+    (h0 : g z₀ = 0) : ∃ s ∈ Ioo 0 δ, -c < g (z₀.1 - s, z₀.2) := by
+  have hρ2 : 0 < ρ ^ 2 := by positivity
+  have h1 : Tendsto (fun s : ℝ ↦ ((z₀.1 - s, z₀.2) : ℝ × E)) (𝓝[>] 0)
+      (𝓝[Icc (z₀.1 - ρ ^ 2) z₀.1 ×ˢ closedBall z₀.2 ρ] z₀) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨tendsto_nhdsWithin_of_tendsto_nhds
+      (Continuous.tendsto' (by fun_prop) _ _ (by simp)), ?_⟩
+    filter_upwards [Ioc_mem_nhdsGT hρ2] with s hs
+    exact ⟨⟨by linarith [hs.2], by linarith [hs.1]⟩, mem_closedBall_self hρ.le⟩
+  have h2 := (hg z₀ ⟨⟨by linarith, le_rfl⟩, mem_closedBall_self hρ.le⟩).tendsto.comp h1
+  rw [h0] at h2
+  obtain ⟨s, h3, h4⟩ := ((h2.eventually_const_lt (neg_lt_zero.2 hc)).and (Ioo_mem_nhdsGT hδ)).exists
+  exact ⟨s, h4, h3⟩
 
 /-- **Maximum points at earlier times.** Let `g ≤ 0` in the closed cylinder with the top center
 `z₀`, with equality at `z₀` and `g ≤ -m < 0` at the bottom and on the lateral boundary. Then, for a
@@ -302,60 +302,44 @@ theorem exists_isLocalMax_sub_div_time {g : ℝ × E → ℝ} {ρ m : ℝ} (hρ 
       (y.1 = z₀.1 - ρ ^ 2 ∨ dist y.2 z₀.2 = ρ) → g y ≤ -m) :
     ∃ γ > 0, ∃ z ∈ Ioo (z₀.1 - ρ ^ 2) z₀.1 ×ˢ ball z₀.2 ρ,
       ∀ᶠ y in 𝓝 z, g y - γ / (z₀.1 - y.1) ≤ g z - γ / (z₀.1 - z.1) := by
-  set N : Set (ℝ × E) := Icc (z₀.1 - ρ ^ 2) z₀.1 ×ˢ closedBall z₀.2 ρ with hN
-  have hρ2 : 0 < ρ ^ 2 := by positivity
-  have hz₀N : z₀ ∈ N := ⟨⟨by linarith, le_rfl⟩, mem_closedBall_self hρ.le⟩
   -- a point just before the final time with a value close to the maximum
-  obtain ⟨s, hs0, hsm, hsρ, hgs⟩ : ∃ s : ℝ, 0 < s ∧ s ≤ m / 4 ∧ s < ρ ^ 2 ∧
-      -(m / 4) < g (z₀.1 - s, z₀.2) := by
-    have h1 : Tendsto (fun s : ℝ ↦ ((z₀.1 - s, z₀.2) : ℝ × E)) (𝓝[>] 0) (𝓝[N] z₀) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨tendsto_nhdsWithin_of_tendsto_nhds
-        (Continuous.tendsto' (by fun_prop) _ _ (by simp)), ?_⟩
-      filter_upwards [Ioc_mem_nhdsGT hρ2] with s hs
-      exact ⟨⟨by linarith [hs.2], by linarith [hs.1]⟩, mem_closedBall_self hρ.le⟩
-    have h2 := (hg z₀ hz₀N).tendsto.comp h1
-    rw [h0] at h2
-    obtain ⟨s, h3, h4⟩ := ((h2.eventually (lt_mem_nhds (by linarith : -(m / 4) < 0))).and
-      (Ioo_mem_nhdsGT (by positivity : 0 < min (m / 4) (ρ ^ 2)))).exists
-    exact ⟨s, h4.1, (h4.2.trans_le (min_le_left _ _)).le, h4.2.trans_le (min_le_right _ _), h3⟩
-  set γ : ℝ := s ^ 2 with hγ
-  have hγ0 : 0 < γ := by positivity
-  set s₁ : ℝ := γ / m with hs₁
-  have hs₁0 : 0 < s₁ := by positivity
-  have hs₁s : s₁ < s := by
-    rw [hs₁, div_lt_iff₀ hm, hγ]
+  obtain ⟨s, ⟨hs0, hs⟩, hgs⟩ := exists_neg_lt_apply_sub_time hρ (by positivity : 0 < m / 4)
+    (by positivity : 0 < min (m / 4) (ρ ^ 2)) hg h0
+  obtain ⟨hsm, hsρ⟩ := lt_min_iff.1 hs
+  have hs₁s : s ^ 2 / m < s := by
+    rw [div_lt_iff₀ hm]
     nlinarith
-  set N' : Set (ℝ × E) := Icc (z₀.1 - ρ ^ 2) (z₀.1 - s₁) ×ˢ closedBall z₀.2 ρ with hN'
-  have hN'N : N' ⊆ N := Set.prod_mono (Icc_subset_Icc le_rfl (by linarith)) subset_rfl
-  have hN'0 : ∀ y ∈ N', 0 < z₀.1 - y.1 := fun y hy ↦ by linarith [hy.1.2]
-  have hθc : ContinuousOn (fun y ↦ g y - γ / (z₀.1 - y.1)) N' :=
-    (hg.mono hN'N).sub (continuousOn_const.div (continuousOn_const.sub continuousOn_fst)
-      fun y hy ↦ (hN'0 y hy).ne')
-  have hsN' : ((z₀.1 - s, z₀.2) : ℝ × E) ∈ N' :=
+  obtain ⟨s₁, hs₁⟩ : ∃ s₁, s₁ = s ^ 2 / m := ⟨_, rfl⟩
+  have hs₁0 : 0 < s₁ := by rw [hs₁]; positivity
+  rw [← hs₁] at hs₁s
+  have hN : Icc (z₀.1 - ρ ^ 2) (z₀.1 - s₁) ×ˢ closedBall z₀.2 ρ ⊆
+      Icc (z₀.1 - ρ ^ 2) z₀.1 ×ˢ closedBall z₀.2 ρ :=
+    Set.prod_mono (Icc_subset_Icc le_rfl (by linarith)) subset_rfl
+  have hsN : ((z₀.1 - s, z₀.2) : ℝ × E) ∈
+      Icc (z₀.1 - ρ ^ 2) (z₀.1 - s₁) ×ˢ closedBall z₀.2 ρ :=
     ⟨⟨by linarith, by linarith⟩, mem_closedBall_self hρ.le⟩
-  obtain ⟨z, hzN', hmax⟩ := (isCompact_Icc.prod (isCompact_closedBall z₀.2 ρ)).exists_isMaxOn
-    ⟨_, hsN'⟩ hθc
-  have hzN := hN'N hzN'
-  have hz0 := hN'0 z hzN'
-  have hval : -(m / 2) < g z - γ / (z₀.1 - z.1) := by
-    refine lt_of_lt_of_le ?_ (hmax hsN')
-    have h1 : γ / (z₀.1 - (z₀.1 - s)) = s := by
-      rw [sub_sub_cancel, hγ]
-      field_simp
-    simp only [h1]
+  obtain ⟨z, hz, hmax⟩ := (isCompact_Icc.prod (isCompact_closedBall z₀.2 ρ)).exists_isMaxOn
+    ⟨_, hsN⟩ ((hg.mono hN).sub (continuousOn_const.div (continuousOn_const.sub continuousOn_fst)
+      fun y hy ↦ (by linarith [hy.1.2] : 0 < z₀.1 - y.1).ne') :
+        ContinuousOn (fun y ↦ g y - s ^ 2 / (z₀.1 - y.1)) _)
+  have hz0 : 0 < z₀.1 - z.1 := by linarith [hz.1.2]
+  have hval : -(m / 2) < g z - s ^ 2 / (z₀.1 - z.1) := by
+    have h1 : g (z₀.1 - s, z₀.2) - s ^ 2 / (z₀.1 - (z₀.1 - s)) ≤ g z - s ^ 2 / (z₀.1 - z.1) :=
+      hmax hsN
+    rw [sub_sub_cancel, sq, mul_self_div_self] at h1
+    rw [sq]
     linarith
-  have hγz : 0 < γ / (z₀.1 - z.1) := by positivity
-  have h1 : z.1 ≠ z₀.1 - ρ ^ 2 := fun h ↦ by linarith [hside z hzN (Or.inl h)]
-  have h2 : dist z.2 z₀.2 ≠ ρ := fun h ↦ by linarith [hside z hzN (Or.inr h)]
+  have hγz : 0 < s ^ 2 / (z₀.1 - z.1) := by positivity
+  -- the maximum is not attained on the boundary
+  have h1 : z.1 ≠ z₀.1 - ρ ^ 2 := fun h ↦ by linarith [hside z (hN hz) (Or.inl h)]
+  have h2 : dist z.2 z₀.2 ≠ ρ := fun h ↦ by linarith [hside z (hN hz) (Or.inr h)]
   have h3 : z.1 ≠ z₀.1 - s₁ := fun h ↦ by
-    have h4 : γ / (z₀.1 - z.1) = m := by
-      rw [h, sub_sub_cancel, hs₁]
-      field_simp
-    linarith [hle z hzN]
+    rw [h, sub_sub_cancel, hs₁, div_div_cancel₀ (by positivity)] at hval
+    linarith [hle z (hN hz)]
   have hzt : z.1 ∈ Ioo (z₀.1 - ρ ^ 2) (z₀.1 - s₁) :=
-    ⟨hzN'.1.1.lt_of_ne h1.symm, hzN'.1.2.lt_of_ne h3⟩
-  have hzx : z.2 ∈ ball z₀.2 ρ := (mem_closedBall.1 hzN'.2).lt_of_ne h2
-  refine ⟨γ, hγ0, z, ⟨⟨hzt.1, by linarith⟩, hzx⟩, ?_⟩
+    ⟨hz.1.1.lt_of_ne h1.symm, hz.1.2.lt_of_ne h3⟩
+  have hzx : z.2 ∈ ball z₀.2 ρ := (mem_closedBall.1 hz.2).lt_of_ne h2
+  refine ⟨s ^ 2, by positivity, z, ⟨⟨hzt.1, by linarith⟩, hzx⟩, ?_⟩
   filter_upwards [(isOpen_Ioo.prod isOpen_ball).mem_nhds ⟨hzt, hzx⟩] with y hy
   exact hmax (Set.prod_mono Ioo_subset_Icc_self ball_subset_closedBall hy)
 
@@ -388,6 +372,41 @@ theorem spaceFDeriv_spaceFDeriv_add_sq (hφ : ContDiffAt ℝ 2 φ z) (c : ℝ) (
   rw [e6, ← mul_assoc, mul_comm c 2]
   rfl
 
+omit [FiniteDimensional ℝ E] in
+/-- The function `φ(t, x) + (c |x - x₀|² + (c (t - t₀)² + (γ / (t₀ - t) + κ)))` is of class `C²` at
+`z`, and its time derivative is `∂ₜφ + 2c (t - t₀) + γ / (t₀ - t)²`, if `t ≠ t₀` at `z`. -/
+private theorem contDiffAt_and_timeDeriv_add_div (hφ : ContDiffAt ℝ 2 φ z) (c γ κ t₀ : ℝ) (x₀ : E)
+    (hz : t₀ - z.1 ≠ 0) :
+    ContDiffAt ℝ 2 (fun y ↦ φ y +
+      (c * ‖y.2 - x₀‖ ^ 2 + (c * (y.1 - t₀) ^ 2 + (γ / (t₀ - y.1) + κ)))) z ∧
+    timeDeriv (fun y ↦ φ y +
+      (c * ‖y.2 - x₀‖ ^ 2 + (c * (y.1 - t₀) ^ 2 + (γ / (t₀ - y.1) + κ)))) z =
+        timeDeriv φ z + (c * (2 * (z.1 - t₀)) + γ / (t₀ - z.1) ^ 2) := by
+  refine ⟨hφ.add ((contDiff_const.mul ((contDiff_snd.sub contDiff_const).norm_sq ℝ)).contDiffAt.add
+    ((contDiffAt_const.mul ((contDiffAt_fst.sub contDiffAt_const).pow 2)).add
+      ((contDiffAt_const.div (contDiffAt_const.sub contDiffAt_fst) hz).add contDiffAt_const))), ?_⟩
+  have h1 : HasDerivAt (fun t : ℝ ↦ (t - t₀) ^ 2) (2 * (z.1 - t₀)) z.1 := by
+    simpa using ((hasDerivAt_id z.1).sub_const t₀).fun_pow 2
+  have h2 : HasDerivAt (fun t : ℝ ↦ γ / (t₀ - t)) (γ / (t₀ - z.1) ^ 2) z.1 := by
+    simpa using (hasDerivAt_const z.1 γ).fun_div ((hasDerivAt_id z.1).const_sub t₀) hz
+  exact (((contDiffAt_slice_time hφ).differentiableAt two_ne_zero).hasDerivAt.fun_add
+    (((h1.const_mul c).fun_add (h2.add_const κ)).const_add (c * ‖z.2 - x₀‖ ^ 2))).deriv
+
+/-- A property which holds near `z` holds in a small closed backward cylinder with the top center
+`z`, whose radius is at most `R`. -/
+private theorem exists_forall_mem_closed_cylinder {X : Type*} [PseudoMetricSpace X]
+    {P : ℝ × X → Prop} {z : ℝ × X} (hP : ∀ᶠ y in 𝓝 z, P y) {R : ℝ} (hR : 0 < R) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 1 ∧ ρ ≤ R ∧ ∀ y ∈ Icc (z.1 - ρ ^ 2) z.1 ×ˢ closedBall z.2 ρ, P y := by
+  obtain ⟨ρ₀, hρ₀, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1 hP
+  have hρ0 : 0 < min (min ρ₀ R) 1 := by positivity
+  have hρ1 := min_le_right (min ρ₀ R) 1
+  have hρρ : min (min ρ₀ R) 1 ≤ min ρ₀ R := min_le_left _ _
+  refine ⟨_, hρ0, hρ1, hρρ.trans (min_le_right _ _), fun y hy ↦ hball ?_⟩
+  have h1 := hρρ.trans (min_le_left _ _)
+  rw [mem_closedBall, Prod.dist_eq, Real.dist_eq]
+  exact max_le (abs_le.2 ⟨by nlinarith [hy.1.1], by linarith [hy.1.2]⟩)
+    ((mem_closedBall.1 hy.2).trans h1)
+
 /-- **Contact points at earlier times.** Let `w` be continuous in a backward cylinder with the top
 center `z₀`, and let `w` be touched from above at `z₀`, at the times `t ≤ z₀.1`, by a function `φ`
 of class `C²`. Then there is a point of the cylinder, at an earlier time, at which `w` is touched
@@ -405,99 +424,58 @@ theorem exists_interior_contact {r : ℝ} (hr : 0 < r) (hw : ContinuousOn w (cyl
     (ball_mem_nhds _ (by positivity : 0 < η / 2))
   have hs := ((contDiffAt_spaceFDeriv (contDiffAt_spaceFDeriv hφ (m := 1) (by norm_num))
     (m := 0) (by norm_num)).continuousAt).eventually (ball_mem_nhds _ (by positivity : 0 < η / 2))
-  obtain ⟨ρ₀, hρ₀, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.1
-    ((hC2.and hle).and (ht.and hs))
-  obtain ⟨ρ, hρ0, hρ1, hρr, hρρ⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 1 ∧ ρ ≤ r / 2 ∧ ρ ≤ ρ₀ :=
-    ⟨min (min ρ₀ (r / 2)) 1, by positivity, min_le_right _ _,
-      (min_le_left _ _).trans (min_le_right _ _), (min_le_left _ _).trans (min_le_left _ _)⟩
-  have hρ2 : ρ ^ 2 ≤ ρ := by nlinarith
+  obtain ⟨ρ, hρ0, hρ1, hρr, hN⟩ := exists_forall_mem_closed_cylinder
+    ((hC2.and hle).and (ht.and hs)) (half_pos hr)
   have hρ2r : ρ ^ 2 < r ^ 2 := by nlinarith
-  set N : Set (ℝ × E) := Icc (z₀.1 - ρ ^ 2) z₀.1 ×ˢ closedBall z₀.2 ρ with hN
-  have hNb : ∀ y ∈ N, y ∈ closedBall z₀ ρ₀ := fun y hy ↦ by
-    rw [mem_closedBall, Prod.dist_eq]
-    refine max_le ?_ ((mem_closedBall.1 hy.2).trans hρρ)
-    rw [Real.dist_eq, abs_of_nonpos (by linarith [hy.1.2])]
-    linarith [hy.1.1]
+  set N : Set (ℝ × E) := Icc (z₀.1 - ρ ^ 2) z₀.1 ×ˢ closedBall z₀.2 ρ
   have hNc : N ⊆ cylinder z₀ r := fun y hy ↦
     ⟨⟨by linarith [hy.1.1], hy.1.2⟩, closedBall_subset_ball (by linarith) hy.2⟩
+  have hφc : ContinuousOn φ N := fun y hy ↦ (hN y hy).1.1.continuousAt.continuousWithinAt
   -- a strict maximum
-  set q : ℝ × E → ℝ := fun y ↦ η / 4 * ‖y.2 - z₀.2‖ ^ 2 + η / 4 * (y.1 - z₀.1) ^ 2 with hq
-  have hqc : ContDiff ℝ 2 q :=
-    (contDiff_const.mul ((contDiff_snd.sub contDiff_const).norm_sq ℝ)).add
-      (contDiff_const.mul ((contDiff_fst.sub contDiff_const).pow 2))
-  have hφc : ContinuousOn φ N := fun y hy ↦
-    (hball (hNb y hy)).1.1.continuousAt.continuousWithinAt
-  have hq0 : ∀ y, 0 ≤ q y := fun y ↦ by positivity
-  have hgq : ∀ y ∈ N, w y - (φ y + q y) ≤ -q y := fun y hy ↦ by
-    linarith [(hball (hNb y hy)).1.2 hy.1.2]
-  obtain ⟨γ, hγ, z, hz, hmax⟩ := exists_isLocalMax_sub_div_time (z₀ := z₀)
-    (g := fun y ↦ w y - (φ y + q y)) (m := η / 4 * ρ ^ 4) hρ0 (by positivity)
-    ((hw.mono hNc).sub (hφc.add hqc.continuous.continuousOn)) (by simp [hq, h0])
-    (fun y hy ↦ (hgq y hy).trans (neg_nonpos.2 (hq0 y))) (fun y hy h ↦ by
-      refine (hgq y hy).trans (neg_le_neg ?_)
-      rcases h with h | h
-      · have h1 : q y = η / 4 * ‖y.2 - z₀.2‖ ^ 2 + η / 4 * ρ ^ 4 := by
-          simp only [hq, h]
-          ring
-        rw [h1]
-        exact le_add_of_nonneg_left (by positivity)
-      · rw [dist_eq_norm] at h
-        have h2 : η / 4 * ρ ^ 4 ≤ η / 4 * ρ ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hρ0.le hρ1 (by norm_num)) (by positivity)
-        have h3 : 0 ≤ η / 4 * (y.1 - z₀.1) ^ 2 := by positivity
-        simp only [hq, h]
-        linarith)
-  have hzN : z ∈ N := Set.prod_mono Ioo_subset_Icc_self ball_subset_closedBall hz
+  have hqc : Continuous fun y : ℝ × E ↦ η / 4 * ‖y.2 - z₀.2‖ ^ 2 + η / 4 * (y.1 - z₀.1) ^ 2 := by
+    fun_prop
+  have hwφ : ∀ y ∈ N, w y ≤ φ y := fun y hy ↦ (hN y hy).1.2 hy.1.2
+  have h1 (y : ℝ × E) : 0 ≤ η / 4 * ‖y.2 - z₀.2‖ ^ 2 := by positivity
+  have h2 (y : ℝ × E) : 0 ≤ η / 4 * (y.1 - z₀.1) ^ 2 := by positivity
+  have hside : ∀ y ∈ N, (y.1 = z₀.1 - ρ ^ 2 ∨ dist y.2 z₀.2 = ρ) →
+      w y - (φ y + (η / 4 * ‖y.2 - z₀.2‖ ^ 2 + η / 4 * (y.1 - z₀.1) ^ 2)) ≤ -(η / 4 * ρ ^ 4) := by
+    rintro y hy (h | h)
+    · rw [h]
+      linarith [hwφ y hy, h1 y]
+    · rw [← dist_eq_norm, h]
+      have h4 : η / 4 * ρ ^ 4 ≤ η / 4 * ρ ^ 2 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hρ0.le hρ1 (by norm_num)) (by positivity)
+      linarith [hwφ y hy, h2 y]
+  have hgc : ContinuousOn (fun y ↦ w y -
+      (φ y + (η / 4 * ‖y.2 - z₀.2‖ ^ 2 + η / 4 * (y.1 - z₀.1) ^ 2))) N :=
+    (hw.mono hNc).sub (hφc.add hqc.continuousOn)
+  obtain ⟨γ, hγ, z, hz, hmax⟩ := exists_isLocalMax_sub_div_time hρ0
+    (by positivity : 0 < η / 4 * ρ ^ 4) hgc (by simp [h0])
+    (fun y hy ↦ by linarith [hwφ y hy, h1 y, h2 y]) hside
+  have hzN := hN z (Set.prod_mono Ioo_subset_Icc_self ball_subset_closedBall hz)
   have hz0 : 0 < z₀.1 - z.1 := by linarith [hz.1.2]
-  have hφz := (hball (hNb z hzN)).1.1
-  set κ : ℝ := w z - (φ z + q z) - γ / (z₀.1 - z.1) with hκ
-  set k : ℝ → ℝ := fun t ↦ η / 4 * (t - z₀.1) ^ 2 + (γ / (z₀.1 - t) + κ) with hk
-  have hkc : ContDiffAt ℝ 2 k z.1 :=
-    (contDiffAt_const.mul ((contDiffAt_id.sub contDiffAt_const).pow 2)).add
-      ((contDiffAt_const.div (contDiffAt_const.sub contDiffAt_id) hz0.ne').add contDiffAt_const)
-  have hhc : ContDiffAt ℝ 2 (fun y : ℝ × E ↦ η / 4 * ‖y.2 - z₀.2‖ ^ 2 + k y.1) z :=
-    (contDiff_const.mul ((contDiff_snd.sub contDiff_const).norm_sq ℝ)).contDiffAt.add
-      (hkc.comp z contDiffAt_fst)
-  refine ⟨z, ⟨⟨by linarith [hz.1.1], hz.1.2⟩, ball_subset_ball (by linarith) hz.2⟩,
-    fun y ↦ φ y + (η / 4 * ‖y.2 - z₀.2‖ ^ 2 + k y.1), hφz.add hhc, ?_, ?_, ?_, fun b ↦ ?_⟩
-  · simp only [hk, hκ, hq]
-    ring
-  · filter_upwards [hmax] with y hy
-    simp only [hq] at hy
-    simp only [hk]
-    linarith
+  obtain ⟨κ, hκ⟩ : ∃ κ, κ = w z - (φ z + (η / 4 * ‖z.2 - z₀.2‖ ^ 2 + η / 4 * (z.1 - z₀.1) ^ 2)) -
+    γ / (z₀.1 - z.1) := ⟨_, rfl⟩
+  obtain ⟨h1, h2⟩ := contDiffAt_and_timeDeriv_add_div hzN.1.1 (η / 4) γ κ z₀.1 z₀.2 hz0.ne'
+  refine ⟨z, ⟨⟨by linarith [hz.1.1], hz.1.2⟩, ball_subset_ball (by linarith) hz.2⟩, _, h1,
+    by rw [hκ]; ring, hmax.mono fun y hy ↦ by linarith, ?_, fun b ↦ ?_⟩
   · -- the time derivative
-    have h4 : timeDeriv (fun y ↦ φ y + (η / 4 * ‖y.2 - z₀.2‖ ^ 2 + k y.1)) z =
-        timeDeriv φ z + timeDeriv (fun y : ℝ × E ↦ η / 4 * ‖y.2 - z₀.2‖ ^ 2 + k y.1) z :=
-      deriv_fun_add ((contDiffAt_slice_time hφz).differentiableAt two_ne_zero)
-        ((contDiffAt_slice_time hhc).differentiableAt two_ne_zero)
-    have h5 : timeDeriv (fun y : ℝ × E ↦ η / 4 * ‖y.2 - z₀.2‖ ^ 2 + k y.1) z =
-        η / 4 * (2 * (z.1 - z₀.1)) + γ / (z₀.1 - z.1) ^ 2 := by
-      have e1 : HasDerivAt (fun t : ℝ ↦ (t - z₀.1) ^ 2) (2 * (z.1 - z₀.1)) z.1 := by
-        have := ((hasDerivAt_id z.1).sub_const z₀.1).fun_pow 2
-        simpa using this
-      have e2 : HasDerivAt (fun t : ℝ ↦ γ / (z₀.1 - t)) (γ / (z₀.1 - z.1) ^ 2) z.1 := by
-        have := (hasDerivAt_const z.1 γ).fun_div ((hasDerivAt_id z.1).const_sub z₀.1) hz0.ne'
-        simpa using this
-      have e3 : HasDerivAt k (η / 4 * (2 * (z.1 - z₀.1)) + γ / (z₀.1 - z.1) ^ 2) z.1 :=
-        (e1.const_mul (η / 4)).fun_add (e2.add_const κ)
-      exact (e3.const_add (η / 4 * ‖z.2 - z₀.2‖ ^ 2)).deriv
-    have h6 := (hball (hNb z hzN)).2.1
-    rw [Real.dist_eq] at h6
-    have h7 := neg_le_of_abs_le h6.le
-    have h8 : 0 < γ / (z₀.1 - z.1) ^ 2 := by positivity
-    have h9 : -1 ≤ z.1 - z₀.1 := by linarith [hz.1.1]
-    rw [h4, h5]
-    nlinarith
+    have h3 := hzN.2.1
+    rw [Real.dist_eq] at h3
+    have h4 : 0 < γ / (z₀.1 - z.1) ^ 2 := by positivity
+    have h5 : -1 ≤ z.1 - z₀.1 := by linarith [hz.1.1, pow_le_one₀ hρ0.le hρ1 (n := 2)]
+    rw [h2]
+    nlinarith [neg_le_of_abs_le h3.le]
   · -- the second derivatives in space
-    rw [spaceFDeriv_spaceFDeriv_add_sq hφz]
-    have h5 := (hball (hNb z hzN)).2.2
-    rw [dist_eq_norm] at h5
-    have h6 := (spaceFDeriv (spaceFDeriv φ) z - spaceFDeriv (spaceFDeriv φ) z₀).le_opNorm₂ b b
-    have h7 : ‖spaceFDeriv (spaceFDeriv φ) z - spaceFDeriv (spaceFDeriv φ) z₀‖ * ‖b‖ * ‖b‖ ≤
+    refine (spaceFDeriv_spaceFDeriv_add_sq hzN.1.1 (η / 4) z₀.2
+      (fun t ↦ η / 4 * (t - z₀.1) ^ 2 + (γ / (z₀.1 - t) + κ)) b).trans_le ?_
+    have h3 := hzN.2.2
+    rw [dist_eq_norm] at h3
+    have h4 := (spaceFDeriv (spaceFDeriv φ) z - spaceFDeriv (spaceFDeriv φ) z₀).le_opNorm₂ b b
+    have h5 : ‖spaceFDeriv (spaceFDeriv φ) z - spaceFDeriv (spaceFDeriv φ) z₀‖ * ‖b‖ * ‖b‖ ≤
         η / 2 * ‖b‖ * ‖b‖ := by gcongr
-    have h8 := (le_abs_self _).trans (h6.trans h7)
-    simp only [_root_.sub_apply] at h8
+    have h6 := (le_abs_self _).trans (h4.trans h5)
+    simp only [_root_.sub_apply] at h6
     linarith
 
 /-- **The theorem on sums.** Let `u + v` be touched from above at `z₀`, at the times `t ≤ z₀.1`, by

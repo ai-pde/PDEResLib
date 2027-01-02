@@ -16,7 +16,7 @@ imported; their content enters as the two hypotheses `LandauCoercive γ`, `Landa
 **Theorem 1.1 is proved**: `landau_implosion` (`Statement.lean`) and
 `landau_implosion_of_assumptions` (`Bridge/Main/Package.lean`) depend only on `propext`,
 `Classical.choice`, `Quot.sound`. The three assumptions enter as hypotheses: the Euler profile
-`P : ImplodingProfile`, Guo's coercivity `hguo`, and Theorem 10.1 `hlwp : BridgeLocalWellPosed γ P`
+`P : ImplodingProfile`, Guo's coercivity `hcoer`, and Theorem 10.1 `hlwp : BridgeLocalWellPosed γ P`
 (local well-posedness, assumed by user decision). The only `sorry` left in this folder is
 `deltaW_inner_k_pos` (`LocalExistence/Lemma104.lean`, §10, on hold; not used by Theorem 1.1).
 The per-file tables below are a snapshot of 2026-11-16 and are superseded (their `sorry` counts

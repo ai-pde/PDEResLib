@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.LocallyConvex.SeparatingDual
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
@@ -48,16 +49,9 @@ def smoothRestrict (K : Set E) : Subalgebra ℝ C(K, ℝ) where
 /-- Restrictions of smooth functions to the compact set separate its points. -/
 theorem smoothRestrict_separatesPoints (K : Set E) : (smoothRestrict K).SeparatesPoints := by
   intro x y hxy
-  have hne : ‖(x : E) - y‖ ≠ 0 := by
-    rw [norm_ne_zero_iff, sub_ne_zero]
-    exact fun h ↦ hxy (Subtype.ext h)
-  obtain ⟨g, -, hg⟩ := exists_dual_vector ℝ ((x : E) - y) hne
-  refine ⟨fun z ↦ g z, ⟨⟨fun z : K ↦ g z, by fun_prop⟩, ⟨fun z ↦ g z, g.contDiff,
-    fun z ↦ rfl⟩, rfl⟩, ?_⟩
-  intro h
-  simp only at h
-  rw [← sub_eq_zero, ← map_sub, hg] at h
-  exact hne (by exact_mod_cast h)
+  obtain ⟨g, hg⟩ := SeparatingDual.exists_separating_of_ne (R := ℝ) (Subtype.coe_ne_coe.2 hxy)
+  exact ⟨fun z ↦ g z, ⟨⟨fun z : K ↦ g z, by fun_prop⟩, ⟨fun z ↦ g z, g.contDiff,
+    fun z ↦ rfl⟩, rfl⟩, hg⟩
 
 /-- **Scalar smooth approximation.** -/
 theorem exists_contDiff_near_real {K : Set E} (hK : IsCompact K) {f : E → ℝ}
@@ -84,7 +78,6 @@ theorem exists_contDiff_near {K : Set E} (hK : IsCompact K) {f : E → F}
   classical
   set b := Module.finBasis ℝ F
   set S : ℝ := ∑ i, ‖b i‖ with hS
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
   set η : ℝ := ε / (S + 1) with hη
   have hη0 : 0 < η := by positivity
   have hcoord : ∀ i, ContinuousOn (fun x ↦ b.coord i (f x)) K := fun i ↦
@@ -92,16 +85,13 @@ theorem exists_contDiff_near {K : Set E} (hK : IsCompact K) {f : E → F}
   choose G hG hGK using fun i ↦ exists_contDiff_near_real hK (hcoord i) hη0
   refine ⟨fun x ↦ ∑ i, G i x • b i, ContDiff.sum fun i _ ↦ (hG i).smul contDiff_const,
     fun x hx ↦ ?_⟩
-  have hfx : f x = ∑ i, b.coord i (f x) • b i := by
-    simp only [Module.Basis.coord_apply]
-    exact (b.sum_repr (f x)).symm
+  have hfx : f x = ∑ i, b.coord i (f x) • b i := by simp
   rw [hfx, ← Finset.sum_sub_distrib]
   simp_rw [← sub_smul]
   calc ‖∑ i, (G i x - b.coord i (f x)) • b i‖
       ≤ ∑ i, ‖(G i x - b.coord i (f x)) • b i‖ := norm_sum_le _ _
     _ ≤ ∑ i, η * ‖b i‖ := Finset.sum_le_sum fun i _ ↦ by
-        rw [norm_smul]
-        exact mul_le_mul_of_nonneg_right (hGK i x hx).le (norm_nonneg _)
+        simpa [norm_smul] using mul_le_mul_of_nonneg_right (hGK i x hx).le (norm_nonneg _)
     _ = η * S := by rw [hS, Finset.mul_sum]
     _ < ε := by
         rw [hη, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]

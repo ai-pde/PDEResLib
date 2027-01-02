@@ -64,12 +64,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem integral_rexp_neg_mul_one_add_norm_sq {t : ℝ} (ht : 0 < t) :
     ∫ x : V, Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
       Real.exp (-t) * (π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) := by
-  have h : ∀ x : V, Real.exp (-((1 + ‖x‖ ^ 2) * t)) = Real.exp (-t) * Real.exp (-t * ‖x‖ ^ 2) := by
-    intro x
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  simp_rw [h]
+  simp_rw [show ∀ x : V, Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
+    Real.exp (-t) * Real.exp (-t * ‖x‖ ^ 2) from fun x ↦ by rw [← Real.exp_add]; ring_nf]
   rw [integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm ht]
 
 /-- The joint integrand `t^{s−1} e^{−t(1+|x|²)}` is integrable on `(0,∞) × V` when `s > d/2`. -/
@@ -81,9 +77,7 @@ theorem integrable_uncurry_rpow_mul_exp {s : ℝ} (hs : (Module.finrank ℝ V : 
   have hmeas : AEStronglyMeasurable
       (Function.uncurry fun (t : ℝ) (x : V) ↦ t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
-    refine Measurable.aestronglyMeasurable ?_
-    exact (measurable_fst.pow_const _).mul
-      (((measurable_const.add (measurable_snd.norm.pow_const 2)).mul measurable_fst).neg.exp)
+    fun_prop
   rw [integrable_prod_iff' hmeas]
   refine ⟨Filter.Eventually.of_forall fun x ↦ ?_, ?_⟩
   · simp only [Function.uncurry_apply_pair]
@@ -121,18 +115,11 @@ theorem integral_rpow_neg_one_add_norm_sq {s : ℝ} (hs : (Module.finrank ℝ V 
   have h3 : ∫ t in Ioi (0 : ℝ), ∫ x : V, t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
       ∫ t in Ioi (0 : ℝ), π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-(1 * t))) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
-    have ht : (0 : ℝ) < t := ht
     rw [integral_const_mul, integral_rexp_neg_mul_one_add_norm_sq ht,
       Real.div_rpow Real.pi_pos.le ht.le,
       div_eq_mul_inv, ← Real.rpow_neg ht.le, one_mul]
-    have e : t ^ (s - 1) * (π ^ (d / 2) * (t ^ (-(d / 2)))) =
-        π ^ (d / 2) * t ^ (s - d / 2 - 1) := by
-      rw [← mul_assoc, mul_comm (t ^ (s - 1)), mul_assoc, ← Real.rpow_add ht]
-      congr 2
-      ring
-    calc t ^ (s - 1) * (Real.exp (-t) * (π ^ (d / 2) * t ^ (-(d / 2))))
-        = (t ^ (s - 1) * (π ^ (d / 2) * t ^ (-(d / 2)))) * Real.exp (-t) := by ring
-      _ = π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-t)) := by rw [e]; ring
+    rw [show s - d / 2 - 1 = s - 1 + -(d / 2) by ring, Real.rpow_add ht]
+    ring
   -- the remaining Gamma integral
   have h4 : ∫ t in Ioi (0 : ℝ), π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-(1 * t))) =
       π ^ (d / 2) * Real.Gamma (s - d / 2) := by

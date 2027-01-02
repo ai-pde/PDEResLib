@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.MetricSpace.Holder
 import PDEResLib.Toolkit.FunctionSpaces.Holder.LocalHolder
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Uniform Hölder bounds and difference quotients
@@ -95,6 +96,13 @@ theorem HolderBound.clm_comp [NormedSpace ℝ F] [NormedSpace ℝ G] (L : F →L
     rw [← map_sub, mul_assoc]
     exact L.le_opNorm_of_le (hf.norm_sub_le x hx y hy)
 
+/-- The bound of a multiple. -/
+theorem HolderBound.const_smul [NormedSpace ℝ F] {f : X → F} (hf : HolderBound α M f S) (c : ℝ) :
+    HolderBound α (|c| * M) (fun x ↦ c • f x) S :=
+  (hf.clm_comp (c • ContinuousLinearMap.id ℝ F)).mono Subset.rfl
+    (mul_le_mul_of_nonneg_right (ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg c)
+      fun v ↦ (norm_smul c v).le) hf.nonneg)
+
 /-- A Hölder bound in terms of Mathlib's predicate. -/
 theorem HolderBound.holderOnWith {β : NNReal} (hf : HolderBound β M f S) :
     HolderOnWith M.toNNReal β f S := fun x hx y hy ↦ by
@@ -119,6 +127,16 @@ theorem HolderBound.bilin [NormedSpace ℝ F] [NormedSpace ℝ G] [NormedSpace �
     refine (norm_add_le _ _).trans ((add_le_add (h1 (hf.norm_le x hx) (hg.norm_sub_le x hx y hy))
       (h1 (hf.norm_sub_le x hx y hy) (hg.norm_le y hy))).trans_eq ?_)
     ring
+
+/-- The bound of a product with respect to a bilinear map of norm at most `1`. -/
+theorem HolderBound.bilin_of_opNorm_le_one [NormedSpace ℝ F] [NormedSpace ℝ G] [NormedSpace ℝ H]
+    {B : F →L[ℝ] G →L[ℝ] H} (hB : ‖B‖ ≤ 1) {f : X → F} {g : X → G} (hf : HolderBound α M f S)
+    (hg : HolderBound α N g S) : HolderBound α (2 * (M * N)) (fun x ↦ B (f x) (g x)) S := by
+  have hM := hf.nonneg
+  have hN := hg.nonneg
+  refine (hf.bilin B hg).mono Subset.rfl ?_
+  gcongr
+  exact mul_le_of_le_one_left hM hB
 
 /-- The bound of a constant function. -/
 theorem holderBound_const (v : F) : HolderBound α ‖v‖ (fun _ : X ↦ v) S :=
@@ -172,25 +190,17 @@ bound if its values at every vector have one. -/
 theorem exists_holderBound_of_clm_apply [NormedSpace ℝ F] [NormedSpace ℝ G]
     [FiniteDimensional ℝ G] {L : X → G →L[ℝ] F}
     (h : ∀ v, ∃ N, HolderBound α N (fun x ↦ L x v) S) : ∃ N, HolderBound α N L S := by
-  set b := Module.finBasis ℝ G
-  set c : Fin (Module.finrank ℝ G) → G →L[ℝ] ℝ := fun i ↦
-    LinearMap.toContinuousLinearMap (b.coord i)
+  obtain ⟨n, v, T, hT⟩ := exists_clm_eq_sum_apply G F
   choose N hN using h
-  refine ⟨_, (HolderBound.sum Finset.univ fun i _ ↦ (hN (b i)).clm_comp
-    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ G F (c i))).congr fun z _ ↦ ?_⟩
-  ext a
-  have h1 : L z a = ∑ i, b.repr a i • L z (b i) := by
-    conv_lhs => rw [← b.sum_repr a]
-    simp only [map_sum, map_smul]
-  simpa [c, sum_apply] using h1
+  exact ⟨_, (HolderBound.sum Finset.univ fun i _ ↦ (hN (v i)).clm_comp (T i)).congr
+    fun x _ ↦ hT (L x)⟩
 
 /-- A locally Hölder function has a uniform Hölder bound on small balls. -/
 theorem LocHolderOn.exists_holderBound {U : Set X} (h : LocHolderOn α f U) (hα : 0 < α) {x : X}
     (hx : x ∈ U) : ∃ r, 0 < r ∧ ∃ M, HolderBound α M f (ball x r) := by
   obtain ⟨C, hC0, N, hN, hC⟩ := h x hx
-  have h1 : ∀ᶠ y in 𝓝 x, ‖f y‖ ≤ ‖f x‖ + 1 :=
-    ((h.continuousAt hα hx).norm.eventually_lt_const (lt_add_one _)).mono fun _ h ↦ h.le
-  obtain ⟨r, hr, hrN⟩ := Metric.mem_nhds_iff.1 (inter_mem hN h1)
+  obtain ⟨r, hr, hrN⟩ := Metric.mem_nhds_iff.1
+    (inter_mem hN ((h.continuousAt hα hx).norm.eventually_le_const (lt_add_one _)))
   refine ⟨r, hr, max C (‖f x‖ + 1), ⟨by positivity, fun y hy ↦ (hrN hy).2.trans (le_max_right _ _),
     fun y hy z hz ↦ (hC y (hrN hy).1 z (hrN hz).1).trans ?_⟩⟩
   gcongr
@@ -231,10 +241,8 @@ theorem norm_diffQuot_le_of_segment {k : E → F} {x : E} {C : ℝ} (hh : h ≠ 
     (hk : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ k (x + t • h • v))
     (hC : ∀ t ∈ Icc (0 : ℝ) 1, ‖fderiv ℝ k (x + t • h • v) v‖ ≤ C) : ‖diffQuot h v k x‖ ≤ C := by
   have h1 : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (fun t : ℝ ↦ k (x + t • h • v))
-      (fderiv ℝ k (x + t • h • v) (h • v)) (Icc 0 1) t := fun t ht ↦ by
-    have h2 : HasDerivAt (fun t : ℝ ↦ x + t • h • v) (h • v) t := by
-      simpa using ((hasDerivAt_id t).smul_const (h • v)).const_add x
-    exact ((hk t ht).hasFDerivAt.comp_hasDerivAt t h2).hasDerivWithinAt
+      (fderiv ℝ k (x + t • h • v) (h • v)) (Icc 0 1) t := fun t ht ↦
+    (hk t ht).hasFDerivAt.comp_add_smul.hasDerivWithinAt
   have h3 := norm_image_sub_le_of_norm_deriv_le_segment_01' h1 (C := |h| * C) fun t ht ↦ by
     rw [map_smul, norm_smul, Real.norm_eq_abs]
     gcongr
@@ -243,6 +251,15 @@ theorem norm_diffQuot_le_of_segment {k : E → F} {x : E} {C : ℝ} (hh : h ≠ 
   rw [diffQuot, norm_smul, norm_inv, Real.norm_eq_abs, inv_mul_le_iff₀ (abs_pos.2 hh)]
   exact h3
 
+/-- The difference quotient is at most `C ‖v‖` if the differential is at most `C` on the
+segment. -/
+theorem norm_diffQuot_le_mul_norm_of_segment {k : E → F} {k' : ℝ → E →L[ℝ] F} {x : E} {C : ℝ}
+    (hh : h ≠ 0) (hk : ∀ t ∈ Icc (0 : ℝ) 1, HasFDerivAt k (k' t) (x + t • h • v))
+    (hC : ∀ t ∈ Icc (0 : ℝ) 1, ‖k' t‖ ≤ C) : ‖diffQuot h v k x‖ ≤ C * ‖v‖ :=
+  norm_diffQuot_le_of_segment hh (fun t ht ↦ (hk t ht).differentiableAt) fun t ht ↦ by
+    rw [(hk t ht).fderiv]
+    exact (k' t).le_of_opNorm_le (hC t ht) v
+
 /-- **Difference quotients inherit the Hölder bound of the differential.** -/
 theorem HolderBound.diffQuot (hh : h ≠ 0) (hd : ∀ x ∈ S, DifferentiableAt ℝ f x)
     (hf : HolderBound α M (fderiv ℝ f) S)
@@ -250,8 +267,8 @@ theorem HolderBound.diffQuot (hh : h ≠ 0) (hd : ∀ x ∈ S, DifferentiableAt 
     HolderBound α (M * ‖v‖) (diffQuot h v f) T := by
   have hM := hf.nonneg
   refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-  · refine norm_diffQuot_le_of_segment hh (fun t ht ↦ hd _ (hT x hx t ht)) fun t ht ↦ ?_
-    exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr; exact hf.norm_le _ (hT x hx t ht))
+  · exact norm_diffQuot_le_mul_norm_of_segment hh (fun t ht ↦ (hd _ (hT x hx t ht)).hasFDerivAt)
+      fun t ht ↦ hf.norm_le _ (hT x hx t ht)
   · have h1 : PDEResLib.diffQuot h v f x - PDEResLib.diffQuot h v f y =
         PDEResLib.diffQuot h v (fun z ↦ f (z + x) - f (z + y)) 0 := by
       simp only [PDEResLib.diffQuot, ← smul_sub, zero_add, add_comm (h • v)]
@@ -262,17 +279,10 @@ theorem HolderBound.diffQuot (hh : h ≠ 0) (hd : ∀ x ∈ S, DifferentiableAt 
       have h3 := (hd _ (hT z hz t ht)).hasFDerivAt
       rw [show z + t • h • v = 0 + t • h • v + z by abel] at h3 ⊢
       exact (hasFDerivAt_comp_add_right z).2 h3
-    have h5 : ∀ t ∈ Icc (0 : ℝ) 1, HasFDerivAt (fun z ↦ f (z + x) - f (z + y))
-        (fderiv ℝ f (x + t • h • v) - fderiv ℝ f (y + t • h • v)) (0 + t • h • v) :=
-      fun t ht ↦ (h2 x hx t ht).sub (h2 y hy t ht)
-    rw [h1]
-    refine norm_diffQuot_le_of_segment hh (fun t ht ↦ (h5 t ht).differentiableAt) fun t ht ↦ ?_
-    rw [(h5 t ht).fderiv]
-    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-    have h4 := hf.norm_sub_le _ (hT x hx t ht) _ (hT y hy t ht)
-    rw [dist_add_right] at h4
-    calc _ ≤ M * dist x y ^ α * ‖v‖ := by gcongr
-      _ = _ := by ring
+    rw [h1, mul_right_comm]
+    refine norm_diffQuot_le_mul_norm_of_segment hh
+      (fun t ht ↦ (h2 x hx t ht).sub (h2 y hy t ht)) fun t ht ↦ ?_
+    simpa only [dist_add_right] using hf.norm_sub_le _ (hT x hx t ht) _ (hT y hy t ht)
 
 /-- **The error of the difference quotient**, by the Hölder bound of the differential. -/
 theorem norm_diffQuot_sub_le (hα : 0 ≤ α) (hh : h ≠ 0) (hd : ∀ x ∈ S, DifferentiableAt ℝ f x)
@@ -280,24 +290,18 @@ theorem norm_diffQuot_sub_le (hα : 0 ≤ α) (hh : h ≠ 0) (hd : ∀ x ∈ S, 
     (hx : ∀ t ∈ Icc (0 : ℝ) 1, x + t • h • v ∈ S) :
     ‖diffQuot h v f x - fderiv ℝ f x v‖ ≤ M * (|h| * ‖v‖) ^ α * ‖v‖ := by
   have hM := hf.nonneg
-  have hxS : x ∈ S := by simpa using hx 0 (by simp)
   set L := fderiv ℝ f x with hL
   have h1 : diffQuot h v f x - L v = diffQuot h v (fun z ↦ f z - L z) x := by
     simp only [diffQuot, map_add, map_smul, smul_sub, smul_add, inv_smul_smul₀ hh]
     abel
-  have h3 : ∀ t ∈ Icc (0 : ℝ) 1, HasFDerivAt (fun z ↦ f z - L z)
-      (fderiv ℝ f (x + t • h • v) - L) (x + t • h • v) := fun t ht ↦
-    (hd _ (hx t ht)).hasFDerivAt.sub L.hasFDerivAt
   rw [h1]
-  refine norm_diffQuot_le_of_segment hh (fun t ht ↦ (h3 t ht).differentiableAt) fun t ht ↦ ?_
-  rw [(h3 t ht).fderiv]
-  refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+  refine norm_diffQuot_le_mul_norm_of_segment hh
+    (fun t ht ↦ (hd _ (hx t ht)).hasFDerivAt.sub L.hasFDerivAt) fun t ht ↦ ?_
   have h2 : dist (x + t • h • v) x ≤ |h| * ‖v‖ := by
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, norm_smul, Real.norm_of_nonneg ht.1,
       Real.norm_eq_abs]
     exact mul_le_of_le_one_left (by positivity) ht.2
-  gcongr
-  refine (hf.norm_sub_le _ (hx t ht) _ hxS).trans ?_
+  refine (hf.norm_sub_le _ (hx t ht) _ (by simpa using hx 0 (by simp))).trans ?_
   gcongr
 
 /-- Difference quotients converge uniformly to the directional derivative. -/

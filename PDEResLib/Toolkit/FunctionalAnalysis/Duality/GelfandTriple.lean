@@ -72,8 +72,8 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
 def j : H →L[ℝ] StrongDual ℝ V :=
   LinearMap.mkContinuous
     { toFun := fun h ↦ (innerSL ℝ h).comp G.ι
-      map_add' := fun h k ↦ by ext v; simp
-      map_smul' := fun c h ↦ by ext v; simp }
+      map_add' := fun h k ↦ by simp
+      map_smul' := fun c h ↦ by simp }
     ‖G.ι‖ fun h ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ by
       calc ‖⟪h, G.ι v⟫‖ ≤ ‖h‖ * ‖G.ι v‖ := norm_inner_le_norm _ _
         _ ≤ ‖h‖ * (‖G.ι‖ * ‖v‖) := by gcongr; exact G.ι.le_opNorm v
@@ -146,24 +146,17 @@ theorem refl_ι : (refl H).ι = ContinuousLinearMap.id ℝ H :=
 
 /-- The map `j` of the trivial triple is the Riesz map `InnerProductSpace.toDual`. -/
 theorem refl_j_apply (h : H) : (refl H).j h = InnerProductSpace.toDual ℝ H h := by
-  ext v
-  simp
+  rfl
 
 include G in
 /-- If `H` is infinite-dimensional, so is `V`: otherwise `ι(V)` would be a finite-dimensional,
 hence closed, dense subspace, i.e. all of `H`. -/
 theorem not_finiteDimensional (hH : ¬FiniteDimensional ℝ H) : ¬FiniteDimensional ℝ V := by
   intro hV
-  apply hH
-  have hcl : IsClosed (LinearMap.range (G.ι : V →ₗ[ℝ] H) : Set H) :=
-    Submodule.isClosed_of_finiteDimensional _
-  rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hcl
-  have hrange : Set.range G.ι = Set.univ := by
-    rw [← hcl.closure_eq, G.denseRange.closure_range]
-  exact Module.Finite.of_surjective (G.ι : V →ₗ[ℝ] H) fun h ↦
-    (Set.ext_iff.1 hrange h).2 (Set.mem_univ h)
-
-/-! ### Hilbert spaces `V` -/
+  have hcl : IsClosed (Set.range G.ι) :=
+    Submodule.isClosed_of_finiteDimensional (LinearMap.range (G.ι : V →ₗ[ℝ] H))
+  exact hH (Module.Finite.of_surjective (G.ι : V →ₗ[ℝ] H)
+    (Set.range_eq_univ.1 (hcl.closure_eq.symm.trans G.denseRange.closure_range)))
 
 section Hilbert
 
@@ -172,14 +165,11 @@ variable {V₁ : Type*} [NormedAddCommGroup V₁] [InnerProductSpace ℝ V₁] [
 
 /-- For a Hilbert space `V`, the adjoint `ι† : H → V` has dense range, because `ι` is injective. -/
 theorem denseRange_adjoint : DenseRange (ContinuousLinearMap.adjoint G₁.ι) := by
-  have h := ContinuousLinearMap.orthogonal_range (ContinuousLinearMap.adjoint G₁.ι)
-  rw [ContinuousLinearMap.adjoint_adjoint, LinearMap.ker_eq_bot.2 G₁.injective] at h
-  have hcl : ((ContinuousLinearMap.adjoint G₁.ι).range).topologicalClosure = ⊤ := by
-    rw [← Submodule.orthogonal_orthogonal_eq_closure, h, Submodule.bot_orthogonal_eq_top]
-  intro x
-  have hx : x ∈ ((ContinuousLinearMap.adjoint G₁.ι).range).topologicalClosure := hcl ▸ trivial
-  rwa [← SetLike.mem_coe, Submodule.topologicalClosure_coe, LinearMap.coe_range,
-    ContinuousLinearMap.coe_coe] at hx
+  refine Submodule.dense_iff_topologicalClosure_eq_top
+    (s := (ContinuousLinearMap.adjoint G₁.ι).range).2 ?_
+  rw [← Submodule.orthogonal_orthogonal_eq_closure, ContinuousLinearMap.orthogonal_range,
+    ContinuousLinearMap.adjoint_adjoint, LinearMap.ker_eq_bot.2 G₁.injective,
+    Submodule.bot_orthogonal_eq_top]
 
 include G₁ in
 /-- For a Hilbert space `V`: if `H` is separable, so is `V` (the adjoint `ι† : H → V` has dense

@@ -72,28 +72,20 @@ open set `Ω`. -/
 theorem denseRange_testFunction_toLp_two [CompleteSpace H] (ν : Measure E) [IsFiniteMeasure ν]
     (hν : ν (Ω : Set E)ᶜ = 0) : DenseRange (testToL2 ν Ω H) := by
   have hres : ν.restrict Ω = ν := Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2 hν)
-  have h : (LinearMap.range (testToL2 ν Ω H)).topologicalClosure = ⊤ := by
-    rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
-    intro g hg
-    have hgi : Integrable g ν := (Lp.memLp g).integrable one_le_two
-    have h0 : ∫⁻ x in Ω, ‖g x‖ₑ ∂ν ≤ 0 := by
-      refine lintegral_eNorm_le_of_forall_testFunction (hgi.locallyIntegrable.locallyIntegrableOn _)
-        fun Φ _ ↦ ?_
-      have h1 := (Submodule.mem_orthogonal' _ _).1 hg _ (LinearMap.mem_range_self _ Φ)
-      rw [L2.inner_def] at h1
-      have h2 : ∫ x in Ω, ⟪g x, Φ x⟫ ∂ν = 0 := by
-        rw [hres, ← h1]
-        refine integral_congr_ae ?_
-        filter_upwards [coeFn_testToL2 ν Φ] with x hx
-        rw [hx]
-      rw [h2, ENNReal.ofReal_zero]
-    rw [hres, nonpos_iff_eq_zero, lintegral_eq_zero_iff' hgi.aestronglyMeasurable.eNorm] at h0
-    refine (Lp.eq_zero_iff_ae_eq_zero).2 ?_
-    filter_upwards [h0] with x hx
-    simpa using hx
-  have h' := congrArg (fun S : Submodule ℝ (Lp H 2 ν) ↦ (S : Set (Lp H 2 ν))) h
-  rw [DenseRange, dense_iff_closure_eq]
-  simpa only [Submodule.topologicalClosure_coe, LinearMap.coe_range, Submodule.top_coe] using h'
+  rw [DenseRange, ← LinearMap.coe_range, Submodule.dense_iff_topologicalClosure_eq_top,
+    Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
+  intro g hg
+  have hgi : Integrable g ν := (Lp.memLp g).integrable one_le_two
+  have h0 : ∫⁻ x in Ω, ‖g x‖ₑ ∂ν ≤ 0 := by
+    refine lintegral_eNorm_le_of_forall_testFunction (hgi.locallyIntegrable.locallyIntegrableOn _)
+      fun Φ _ ↦ ?_
+    have h1 := (Submodule.mem_orthogonal' _ _).1 hg _ (LinearMap.mem_range_self _ Φ)
+    have h2 : ∫ x in Ω, ⟪g x, Φ x⟫ ∂ν = 0 := by
+      rw [hres, ← h1]
+      exact integral_congr_ae ((coeFn_testToL2 ν Φ).mono fun x hx ↦ by simp only [hx])
+    rw [h2, ENNReal.ofReal_zero]
+  rw [hres, nonpos_iff_eq_zero, lintegral_eq_zero_iff' hgi.aestronglyMeasurable.eNorm] at h0
+  exact (Lp.eq_zero_iff_ae_eq_zero).2 (h0.mono fun x hx ↦ by simpa using hx)
 
 /-! ### Functionals given by a density -/
 
@@ -107,8 +99,7 @@ theorem functionalMass_eq_setLIntegral {m : Measure E} [IsFiniteMeasureOnCompact
     setIntegral_eq_of_subset_of_forall_sdiff_eq_zero Ω.isOpen.measurableSet hV fun x hx ↦ by
       rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (h h'), inner_zero_right]
   refine le_antisymm (functionalMass_le_iff.2 fun Φ hΦV hΦ ↦ ?_) ?_
-  · rw [hL, hint Φ hΦV]
-    exact ofReal_integral_inner_le_lintegral_eNorm hΦ
+  · simpa [hL, hint Φ hΦV] using ofReal_integral_inner_le_lintegral_eNorm hΦ
   · refine lintegral_eNorm_le_of_forall_testFunction (hg.mono_set hV) fun Ψ hΨ ↦ ?_
     let Φ : 𝓓(Ω, H) := ⟨Ψ, Ψ.contDiff, Ψ.hasCompactSupport, Ψ.tsupport_subset.trans hV⟩
     have h := ofReal_apply_le_functionalMass (L := L) (Φ := Φ) (V := V) Ψ.tsupport_subset hΨ
@@ -145,26 +136,19 @@ theorem exists_functionalDensity (L : 𝓓(Ω, H) →ₗ[ℝ] ℝ) [IsFiniteMeas
   have hdense := denseRange_testFunction_toLp_two (H := H) ν (functionalMeasure_compl L)
   -- continuity of `L` for the `L²` norm
   have hbound : ∃ C, ∀ Φ, ‖L Φ‖ ≤ C * ‖testToL2 ν Ω H Φ‖ := by
-    refine ⟨2 * ‖(memLp_const (1 : ℝ) : MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).toLp _‖, fun Φ ↦ ?_⟩
-    have h1 := abs_apply_le_two_mul_integral (L := L) Φ
-    have hn : MemLp (fun x ↦ ‖Φ x‖) 2 ν := (memLp_two_testFunction Φ).norm
-    have h2 := real_inner_le_norm (hn.toLp _)
-      ((memLp_const (1 : ℝ) : MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).toLp _)
-    have h3 : ⟪hn.toLp _, (memLp_const (1 : ℝ) : MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).toLp _⟫ =
-        ∫ x, ‖Φ x‖ ∂ν := by
-      rw [L2.inner_def]
-      refine integral_congr_ae ?_
-      filter_upwards [hn.coeFn_toLp, (memLp_const (1 : ℝ) :
-        MemLp (fun _ : E ↦ (1 : ℝ)) 2 ν).coeFn_toLp] with x h1 h2
-      rw [h1, h2]
-      simp
-    have h4 : ‖hn.toLp _‖ = ‖testToL2 ν Ω H Φ‖ := by
-      change _ = ‖(memLp_two_testFunction Φ).toLp Φ‖
-      rw [Lp.norm_toLp, Lp.norm_toLp, eLpNorm_norm _
-        (memLp_two_testFunction Φ).aestronglyMeasurable]
-    rw [h3, h4] at h2
-    rw [Real.norm_eq_abs]
-    linarith
+    refine ⟨2 * ν.real univ ^ (1 / 2 : ℝ), fun Φ ↦ (abs_apply_le_two_mul_integral Φ).trans ?_⟩
+    have hΦ := memLp_two_testFunction (ν := ν) Φ
+    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top hΦ.eLpNorm_ne_top
+      (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top ν _)))
+      (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (one_le_two (α := ℝ≥0∞)) hΦ.aestronglyMeasurable)
+    rw [eLpNorm_one_eq_lintegral_eNorm hΦ.aestronglyMeasurable,
+      ← integral_norm_eq_lintegral_eNorm hΦ.aestronglyMeasurable, ENNReal.toReal_mul,
+      ← ENNReal.toReal_rpow] at h
+    change _ ≤ _ * ‖hΦ.toLp Φ‖
+    rw [Lp.norm_toLp, mul_assoc, mul_comm (_ ^ _)]
+    norm_num at h
+    gcongr
+    exact h
   set Λ : Lp H 2 ν →L[ℝ] ℝ := LinearMap.extendOfNorm L (testToL2 ν Ω H)
   have hΛ (Φ) : Λ (testToL2 ν Ω H Φ) = L Φ := LinearMap.extendOfNorm_eq hdense hbound Φ
   set s : Lp H 2 ν := (InnerProductSpace.toDual ℝ _).symm Λ
@@ -208,14 +192,12 @@ variable [hfin : IsFiniteMeasure (functionalMeasure L)]
 
 /-- The polar density has norm `1` almost everywhere for `|L|`. -/
 theorem norm_functionalDensity : ∀ᵐ x ∂functionalMeasure L, ‖functionalDensity L x‖ = 1 := by
-  rw [functionalDensity, dite_eq_left hfin]
-  exact (exists_functionalDensity L).choose_spec.2.1
+  simpa [functionalDensity, dite_eq_left hfin] using (exists_functionalDensity L).choose_spec.2.1
 
 /-- **Riesz representation**: `L Φ = ∫ ⟪σ, Φ⟫ d|L|`. -/
 theorem apply_eq_integral_functionalDensity (Φ : 𝓓(Ω, H)) :
     L Φ = ∫ x, ⟪functionalDensity L x, Φ x⟫ ∂functionalMeasure L := by
-  rw [functionalDensity, dite_eq_left hfin]
-  exact (exists_functionalDensity L).choose_spec.2.2 Φ
+  simpa [functionalDensity, dite_eq_left hfin] using (exists_functionalDensity L).choose_spec.2.2 Φ
 
 /-- The polar density is integrable. -/
 theorem integrable_functionalDensity :

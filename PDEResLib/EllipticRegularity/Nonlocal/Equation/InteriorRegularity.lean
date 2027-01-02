@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Holder
 import PDEResLib.EllipticRegularity.Nonlocal.Equation.Caccioppoli
+import PDEResLib.EllipticRegularity.Nonlocal.Equation.LongRange
 
 /-!
 # Interior regularity of weak solutions of nonlocal equations
@@ -15,6 +16,13 @@ symmetric.
 * `IsNonlocalWeakSol.exists_ae_eq_mem_fdgClass`: weak solutions are in the De Giorgi class.
 * `exists_ae_abs_le_of_isNonlocalWeakSol`: local boundedness.
 * `exists_holder_representative_of_isNonlocalWeakSol`: Hölder continuity.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory Metric
@@ -33,20 +41,10 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- Functions of local energy have finite tails. -/
 theorem HasLocalEnergy.fractionalTail_lt_top (hs : 0 < s) (hu : HasLocalEnergy s Ω u) (z : E)
-    {r : ℝ} (hr : 0 < r) : fractionalTail d s u z r < ⊤ := by
-  obtain ⟨M, hM0, hM⟩ := exists_kernel_le_weight (d := d) hs (isCompact_singleton (x := z)) hr
-  refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
-  calc ∫⁻ y in (ball z r)ᶜ, ‖u y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s)))
-      ≤ ∫⁻ y in (ball z r)ᶜ, ENNReal.ofReal M * ‖u y * (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s))‖ₑ := by
-        refine setLIntegral_mono' measurableSet_ball.compl fun y hy ↦ ?_
-        have hy' : r ≤ ‖z - y‖ := by simpa [dist_eq_norm, norm_sub_rev] using hy
-        rw [eNorm_mul, mul_left_comm, Real.eNorm_of_nonneg (r := (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s)))
-          (by positivity), ← ENNReal.ofReal_mul hM0, norm_sub_rev]
-        exact mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal (hM z rfl y hy'))
-    _ ≤ ENNReal.ofReal M * ∫⁻ y, ‖u y * (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s))‖ₑ := by
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        exact mul_le_mul' le_rfl (setLIntegral_le_lintegral _ _)
-    _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hu.weighted.integrable.2
+    {r : ℝ} (hr : 0 < r) : fractionalTail d s u z r < ⊤ :=
+  ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((lintegral_congr fun y ↦ by
+    rw [eNorm_mul, Real.eNorm_abs, Real.eNorm_of_nonneg (r := _ ^ _) (by positivity)]).trans_lt
+      (hu.weighted.integrableOn_compl_ball_mul_rpow hs z hr).2)
 
 /-- Functions of local energy are square integrable on balls whose closure is in `Ω`. -/
 theorem HasLocalEnergy.setLIntegral_sq_lt_top (hu : HasLocalEnergy s Ω u) {z : E} {R : ℝ}
@@ -100,16 +98,11 @@ theorem IsNonlocalWeakSol.exists_ae_eq_mem_fdgClass (hd : 0 < d) (hs : 0 < s) (h
 /-- The norm in the interior estimates depends only on the a.e. class. -/
 theorem localNonlocalNorm_congr_ae {w : E → ℝ} (h : u =ᵐ[volume] w) (s : ℝ) (z : E) (R : ℝ) :
     localNonlocalNorm s u z R = localNonlocalNorm s w z R := by
-  have h1 : ⨍⁻ x in ball z R, ENNReal.ofReal (u x ^ 2) ∂volume =
-      ⨍⁻ x in ball z R, ENNReal.ofReal (w x ^ 2) ∂volume := by
-    rw [setLAverage_eq, setLAverage_eq]
-    congr 1
-    exact lintegral_congr_ae (ae_restrict_of_ae (h.mono fun x hx ↦ by simp only [hx]))
-  have h2 : fractionalTail d s u z (R / 2) = fractionalTail d s w z (R / 2) := by
-    unfold fractionalTail
-    congr 1
-    exact lintegral_congr_ae (ae_restrict_of_ae (h.mono fun x hx ↦ by simp only [hx]))
-  rw [localNonlocalNorm, localNonlocalNorm, h1, h2]
+  rw [localNonlocalNorm, localNonlocalNorm, fractionalTail, fractionalTail,
+    laverage_congr (ae_restrict_of_ae
+      (h.mono fun x hx ↦ congrArg (fun t ↦ ENNReal.ofReal (t ^ 2)) hx)),
+    lintegral_congr_ae (ae_restrict_of_ae (h.mono fun y hy ↦ congrArg (fun t ↦
+      ‖t‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s)))) hy))]
 
 /-- **Local boundedness of weak solutions** of `L_K u = 0`:
 `|u| ≤ C ((⨍_{B_R} u²)^{1/2} + Tail(u; z, R/2))` a.e. on `B_{R/2}(z)`, for all balls of radius

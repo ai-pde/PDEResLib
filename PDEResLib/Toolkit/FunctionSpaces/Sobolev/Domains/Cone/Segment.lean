@@ -78,7 +78,6 @@ theorem HasGraphBoundary.hasSegmentCondition {R : ∀ H : Submodule ℝ E, (H �
   obtain ⟨ℓ, v, hv, g, U, hg, -, hU, hx₀U, hsub, hsup⟩ := h x₀ hx₀
   obtain ⟨δ, hδ, hδU⟩ := Metric.isOpen_iff.1 hU x₀ hx₀U
   set s : ℝ := δ / (2 * (‖v‖ + 1)) with hs_def
-  have hv1 : 0 < ‖v‖ + 1 := by positivity
   have hs : 0 < s := by positivity
   have hsv : s * ‖v‖ < δ / 2 := by
     rw [hs_def, div_mul_eq_mul_div, div_lt_div_iff₀ (by positivity) two_pos]
@@ -97,8 +96,7 @@ theorem HasGraphBoundary.hasSegmentCondition {R : ∀ H : Submodule ℝ E, (H �
           rw [norm_smul, Real.norm_of_nonneg (by positivity)]
       _ < δ / 2 + δ / 2 := by
           refine add_lt_add_of_lt_of_le (by rwa [mem_ball, dist_eq_norm] at hzb) ?_
-          rw [mul_assoc]
-          exact (mul_le_of_le_one_left (by positivity) ht1.le).trans hsv.le
+          simpa [mul_assoc] using (mul_le_of_le_one_left (by positivity) ht1.le).trans hsv.le
       _ = δ := add_halves δ
   · simp only [map_add, map_smul, hv, smul_eq_mul, mul_one, kerProjAlong_self, smul_zero,
       add_zero]
@@ -137,8 +135,6 @@ theorem HasSegmentCondition.image_continuousAffineEquiv {E' : Type*} [NormedAddC
   have hz : z ∈ closure Ω := f.injective.mem_set_image.1 hzc
   refine ⟨z + t • y, hseg z ⟨hz, hzU⟩ t ht, ?_⟩
   have := f.toAffineEquiv.map_vadd z (t • y)
-  simp only [vadd_eq_add] at this
-  rw [add_comm z]
-  exact this.trans (by rw [map_smul, add_comm]; rfl)
+  simpa [vadd_eq_add, add_comm z] using this.trans (by rw [map_smul, add_comm]; rfl)
 
 end PDEResLib

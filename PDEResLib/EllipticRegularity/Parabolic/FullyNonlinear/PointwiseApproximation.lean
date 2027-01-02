@@ -29,6 +29,24 @@ local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 variable {d : ℕ} {α M ρ : ℝ} {S : Set (ℝ × 𝔼 d)} {u c a : ℝ × (𝔼 d) → ℝ}
   {l : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] ℝ} {B : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ}
 
+/-- **The coefficients are bounded by the supremum.** If a polynomial of parabolic degree two is
+bounded by `A` in the closed cylinder with the radius `r` and the vertex `z`, its coefficients at
+`z` are bounded by multiples of `A`. -/
+theorem coeff_le_of_abs_parabPoly_le {z : ℝ × 𝔼 d} {c a A r : ℝ} {l : (𝔼 d) →L[ℝ] ℝ}
+    {B : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ} (hB : ∀ v w, B v w = B w v) (hr : 0 < r)
+    (h : ∀ y ∈ closedCylinder z r, |parabPoly z c l B a y| ≤ A) :
+    |c| ≤ A ∧ r * ‖l‖ ≤ A ∧ r ^ 2 * ‖B‖ ≤ 8 * A ∧ r ^ 2 * |a| ≤ 2 * A := by
+  obtain ⟨h1, h2, h3⟩ := coeff_le_of_abs_quadPoly_le (z := z.2) (c := c) (l := l) hB hr
+    fun x hx ↦ by
+      simpa [parabPoly] using
+        h (z.1, x) ⟨⟨by linarith [sq_nonneg r], le_rfl⟩, mem_closedBall_iff_norm.2 hx⟩
+  refine ⟨h1, h2, h3, ?_⟩
+  have h4 := h (z.1 - r ^ 2, z.2) ⟨⟨le_rfl, by linarith [sq_nonneg r]⟩, mem_closedBall_self hr.le⟩
+  simp only [parabPoly, quadPoly, sub_self, map_zero, mul_zero, add_zero] at h4
+  rw [← abs_of_nonneg (sq_nonneg r), ← abs_mul]
+  rw [abs_le] at h1 h4 ⊢
+  constructor <;> linarith
+
 /-- **Comparison of the approximating polynomials** at two points, of which `w` is the earlier one.
 -/
 theorem compare_of_parabolic_approx (hα : 0 ≤ α) (hα1 : α ≤ 1) (hM : 0 ≤ M)
@@ -38,28 +56,26 @@ theorem compare_of_parabolic_approx (hα : 0 ≤ α) (hα1 : α ≤ 1) (hM : 0 �
     {z w : ℝ × 𝔼 d} (hz : z ∈ S) (hw : w ∈ S) (ht : w.1 ≤ z.1) (hzw : parabolicDist w z ≤ ρ / 2) :
     ‖B z - B w‖ ≤ 72 * M * parabolicDist w z ^ α ∧
       |a z - a w| ≤ 18 * M * parabolicDist w z ^ α := by
+  rcases (parabolicDist_nonneg w z).eq_or_lt with h0 | hr0
+  · obtain rfl := eq_of_parabolicDist_eq_zero h0.symm
+    rw [sub_self (a w), abs_zero, parabolicDist_self]
+    exact ⟨((congrArg _ (sub_self (B w))).trans ContinuousLinearMap.opNorm_zero).trans_le
+      (by positivity), by positivity⟩
   set r := parabolicDist w z with hr
-  have hr0 : 0 ≤ r := parabolicDist_nonneg w z
-  rcases hr0.eq_or_lt with h0 | hr0
-  · have h1 : w ∈ closedCylinder z 0 := mem_closedCylinder_of_parabolicDist_le ht h0.symm.le
-    have h2 : w = z := by
-      refine Prod.ext (le_antisymm ht ?_) (dist_le_zero.1 (mem_closedBall.1 h1.2))
-      have := h1.1.1
-      rwa [zero_pow two_ne_zero, sub_zero] at this
-    have h3 : B z - B w = 0 := by
-      rw [h2]
-      ext
-      simp
-    rw [h3, h2, sub_self, abs_zero]
-    exact ⟨ContinuousLinearMap.opNorm_zero.trans_le (by positivity), by positivity⟩
   have hzr := mem_closedCylinder_of_parabolicDist_le ht hr.symm.le
-  have hsub : closedCylinder w r ⊆ closedCylinder z (2 * r) := fun y hy ↦ by
-    refine ⟨⟨?_, hy.1.2.trans ht⟩, ?_⟩
-    · nlinarith [hy.1.1, hzr.1.1]
-    · have h1 := mem_closedBall.1 hy.2
-      have h2 := mem_closedBall.1 hzr.2
-      rw [mem_closedBall]
-      linarith [dist_triangle y.2 w.2 z.2]
+  have hsub : closedCylinder w r ⊆ closedCylinder z (2 * r) := by
+    refine prod_mono (Icc_subset_Icc ?_ ht) (closedBall_subset_closedBall' ?_)
+    · nlinarith [hzr.1.1]
+    · linarith [mem_closedBall.1 hzr.2]
+  have hpow : ∀ s, 0 ≤ s → s ≤ 2 * r → M * s ^ (2 + α) ≤ M * (8 * r ^ (2 + α)) := fun s h0 hs ↦ by
+    gcongr
+    calc s ^ (2 + α) ≤ (2 * r) ^ (2 + α) := by gcongr
+      _ = 2 ^ (2 + α) * r ^ (2 + α) := Real.mul_rpow zero_le_two hr0.le
+      _ ≤ 2 ^ (3 : ℝ) * r ^ (2 + α) := by
+        gcongr
+        · exact one_le_two
+        · linarith
+      _ = _ := by norm_num
   have key : ∀ y ∈ closedCylinder w r,
       |parabPoly w (parabPoly z (c z) (l z) (B z) (a z) w - c w)
         (l z + B z (w.2 - z.2) - l w) (B z - B w) (a z - a w) y| ≤ 9 * M * r ^ (2 + α) :=
@@ -67,47 +83,21 @@ theorem compare_of_parabolic_approx (hα : 0 ≤ α) (hα1 : α ≤ 1) (hM : 0 �
     have h2 := h z hz y (closedCylinder_subset_closedCylinder z (by positivity) (by linarith)
       (hsub hy))
     have h3 := h w hw y (closedCylinder_subset_closedCylinder w hr0.le (by linarith) hy)
-    have h4 : M * parabolicDist y z ^ (2 + α) ≤ M * (8 * r ^ (2 + α)) := by
-      have h1 := parabolicDist_le_of_mem_closedCylinder (by positivity) (hsub hy)
-      have h0 := parabolicDist_nonneg y z
-      gcongr
-      calc parabolicDist y z ^ (2 + α) ≤ (2 * r) ^ (2 + α) := by gcongr
-        _ = 2 ^ (2 + α) * r ^ (2 + α) := Real.mul_rpow zero_le_two hr0.le
-        _ ≤ 2 ^ (3 : ℝ) * r ^ (2 + α) := by
-          gcongr
-          · exact one_le_two
-          · linarith
-        _ = _ := by norm_num
+    have h4 := hpow _ (parabolicDist_nonneg y z)
+      (parabolicDist_le_of_mem_closedCylinder (by positivity) (hsub hy))
     have h5 : M * parabolicDist y w ^ (2 + α) ≤ M * r ^ (2 + α) := by
-      have h1 := parabolicDist_le_of_mem_closedCylinder hr0.le hy
       have h0 := parabolicDist_nonneg y w
       gcongr
+      exact parabolicDist_le_of_mem_closedCylinder hr0.le hy
     rw [← parabPoly_sub, ← parabPoly_eq_parabPoly (hB z hz) w, Pi.sub_apply]
     rw [abs_le] at h2 h3 ⊢
     constructor <;> linarith
+  obtain ⟨-, -, h1, h2⟩ := coeff_le_of_abs_parabPoly_le (fun v v' ↦ by
+    simp only [_root_.sub_apply, hB z hz v v', hB w hw v v']) hr0 key
   have h4 : r ^ (2 + α) = r ^ 2 * r ^ α := by rw [Real.rpow_add hr0, Real.rpow_two]
-  have hslice : ∀ x : 𝔼 d, ‖x - w.2‖ ≤ r →
-      |quadPoly w.2 (parabPoly z (c z) (l z) (B z) (a z) w - c w)
-        (l z + B z (w.2 - z.2) - l w) (B z - B w) x| ≤ 9 * M * r ^ (2 + α) := fun x hx ↦ by
-    have h1 := key (w.1, x) ⟨⟨by linarith [sq_nonneg r], le_rfl⟩, mem_closedBall_iff_norm.2 hx⟩
-    simpa [parabPoly] using h1
-  obtain ⟨h1, -, h2⟩ := coeff_le_of_abs_quadPoly_le (fun v v' ↦ by
-    simp only [_root_.sub_apply, hB z hz v v', hB w hw v v']) hr0 hslice
-  constructor
-  · refine le_of_mul_le_mul_left (h2.trans_eq ?_) (pow_pos hr0 2)
-    rw [h4]
-    ring
-  · have h3 := key (w.1 - r ^ 2, w.2)
-      ⟨⟨le_rfl, by linarith [sq_nonneg r]⟩, mem_closedBall_self hr0.le⟩
-    have h5 : |r ^ 2 * (a z - a w)| ≤ 2 * (9 * M * r ^ (2 + α)) := by
-      generalize parabPoly z (c z) (l z) (B z) (a z) w - c w = C at h1 h3
-      simp only [parabPoly, quadPoly, sub_self, map_zero, mul_zero, add_zero] at h3
-      rw [abs_le] at h1 h3 ⊢
-      constructor <;> linarith
-    rw [abs_mul, abs_of_nonneg (sq_nonneg r)] at h5
-    refine le_of_mul_le_mul_left (h5.trans_eq ?_) (pow_pos hr0 2)
-    rw [h4]
-    ring
+  rw [h4] at h1 h2
+  exact ⟨le_of_mul_le_mul_left (h1.trans_eq (by ring)) (pow_pos hr0 2),
+    le_of_mul_le_mul_left (h2.trans_eq (by ring)) (pow_pos hr0 2)⟩
 
 /-- The constant coefficient is the value of the function. -/
 theorem eq_of_parabolic_approx (hα : 0 ≤ α) (hρ : 0 ≤ ρ)
@@ -137,11 +127,10 @@ theorem hasDerivAt_time_of_parabolic_approx (hS : IsOpen S) (hα : 0 < α) (hα1
     simp only [parabPoly, quadPoly, sub_self, map_zero, mul_zero, add_zero] at h1
     rwa [sub_sub]
   have hnear : ∀ᶠ s in 𝓝 z.1, (s, z.2) ∈ S ∧ √|s - z.1| ≤ ρ / 2 := by
-    refine Filter.Eventually.and ?_ ?_
-    · have h1 : Continuous fun s : ℝ ↦ (s, z.2) := by fun_prop
-      exact h1.continuousAt.eventually (hS.mem_nhds hz)
-    · have h1 : Continuous fun s : ℝ ↦ √|s - z.1| := by fun_prop
-      exact (h1.tendsto' z.1 0 (by simp)).eventually (Iic_mem_nhds (half_pos hρ))
+    have h1 : Continuous fun s : ℝ ↦ (s, z.2) := by fun_prop
+    have h2 : Continuous fun s : ℝ ↦ √|s - z.1| := by fun_prop
+    exact (h1.continuousAt.eventually (hS.mem_nhds hz)).and
+      ((h2.tendsto' z.1 0 (by simp)).eventually (Iic_mem_nhds (half_pos hρ)))
   rw [hasDerivAt_iff_hasFDerivAt]
   refine hasFDerivAt_of_norm_sub_le_rpow (K := 19 * M) (half_pos hα) ?_
   filter_upwards [hnear] with s ⟨hsS, hsρ⟩
@@ -217,18 +206,10 @@ theorem parabolicHolderBound_of_parabolic_approx {A : ℝ} (hS : IsOpen S) (hα 
     · obtain ⟨h1, h2⟩ := compare_of_parabolic_approx hα.le hα1 hM hB h hw hz ht hzw.le
       rw [norm_bilin_sub_rev, abs_sub_comm]
       exact ⟨h1, h2.trans (by linarith)⟩
-  refine ⟨fun z hz ↦ ⟨(hspace z hz).1, (hspace z hz).2, htime z hz⟩, ?_, ?_⟩
-  · refine parabolicHolderBound_of_local hα.le hA (by positivity) (half_pos hρ) (fun z hz ↦ ?_)
-      fun z hz w hw hzw ↦ ?_
-    · rw [(hspace z hz).2]
-      exact hBA z hz
-    · rw [(hspace z hz).2, (hspace w hw).2]
-      exact (hcomp z hz w hw hzw).1
-  · refine parabolicHolderBound_of_local hα.le hA (by positivity) (half_pos hρ) (fun z hz ↦ ?_)
-      fun z hz w hw hzw ↦ ?_
-    · rw [timeDeriv, (htime z hz).deriv]
-      exact haA z hz
-    · rw [timeDeriv, timeDeriv, (htime z hz).deriv, (htime w hw).deriv]
-      exact (hcomp z hz w hw hzw).2
+  exact ⟨fun z hz ↦ ⟨(hspace z hz).1, (hspace z hz).2, htime z hz⟩,
+    (parabolicHolderBound_of_local hα.le hA (by positivity) (half_pos hρ) hBA
+      fun z hz w hw hzw ↦ (hcomp z hz w hw hzw).1).congr fun z hz ↦ (hspace z hz).2,
+    (parabolicHolderBound_of_local hα.le hA (by positivity) (half_pos hρ) haA
+      fun z hz w hw hzw ↦ (hcomp z hz w hw hzw).2).congr fun z hz ↦ (htime z hz).deriv⟩
 
 end EllipticRegularity.Parabolic

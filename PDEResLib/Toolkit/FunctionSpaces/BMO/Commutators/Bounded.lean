@@ -45,20 +45,7 @@ theorem commutator_eq_sub {K b f : EuclideanSpace ℝ (Fin n) → ℂ} (hKc : Co
       (conv K ({y | ‖y - c‖ ≤ 2 * ρ}.indicator fun y ↦ (b y - l) * f y) x +
         conv K ({y | 2 * ρ < ‖y - c‖}.indicator fun y ↦ (b y - l) * f y) x) := by
   set β : EuclideanSpace ℝ (Fin n) → ℂ := fun y ↦ (b y - l) * f y
-  have hβ : Integrable β := (hbf.sub (hf.const_mul l)).congr (ae_of_all _ fun y ↦ by
-    simp only [β, Pi.sub_apply]; ring)
-  set near : Set (EuclideanSpace ℝ (Fin n)) := {y | ‖y - c‖ ≤ 2 * ρ}
-  set far : Set (EuclideanSpace ℝ (Fin n)) := {y | 2 * ρ < ‖y - c‖}
-  have hnear : MeasurableSet near := measurableSet_le (by fun_prop) measurable_const
-  have hfar : MeasurableSet far := measurableSet_lt measurable_const (by fun_prop)
-  have h1 : conv K (near.indicator β) + conv K (far.indicator β) = conv K β := by
-    rw [← CZKernel.conv_add hKc.aestronglyMeasurable hKb (hβ.indicator hnear)
-      (hβ.indicator hfar)]
-    congr 1
-    funext y
-    by_cases hy : ‖y - c‖ ≤ 2 * ρ
-    · simp [near, far, hy, not_lt.mpr hy]
-    · simp [near, far, hy, not_le.mp hy]
+  have hβ : Integrable β := by simpa only [β, sub_mul, Pi.sub_def] using hbf.sub (hf.const_mul l)
   have h2 : conv K β x = conv K (fun y ↦ b y * f y) x - l * conv K f x := by
     unfold conv
     rw [← integral_const_mul, ← integral_sub
@@ -67,7 +54,7 @@ theorem commutator_eq_sub {K b f : EuclideanSpace ℝ (Fin n) → ℂ} (hKc : Co
     refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
     simp only [β]
     ring
-  rw [← Pi.add_apply (conv K (near.indicator β)), h1, h2, commutator]
+  rw [← Pi.add_apply, conv_indicator_add_conv_indicator hKc hKb hβ, h2, commutator]
   ring
 
 /-- Jensen's inequality in the form `∫_Q u ≤ (∫_Q uᵗ)^{1/t} |Q|^{1 - 1/t}`. -/
@@ -78,6 +65,23 @@ theorem setLIntegral_le_rpow_mul {Q : Set (EuclideanSpace ℝ (Fin n))}
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict Q) hpq hu
     (aemeasurable_const (b := (1 : ℝ≥0∞)))
   simpa only [Pi.mul_apply, mul_one, ENNReal.one_rpow, setLIntegral_const, one_mul] using h
+
+/-- If `∫_Q uᵗ ≤ C σᵗ |Q|`, `t > 1`, then `∫_Q u ≤ C^{1/t} σ |Q|`. -/
+theorem setLIntegral_le_of_rpow_le {Q : Set (EuclideanSpace ℝ (Fin n))}
+    {u : EuclideanSpace ℝ (Fin n) → ℝ≥0∞} (hu : AEMeasurable u (volume.restrict Q)) {t : ℝ}
+    (ht : 1 < t) {C σ : ℝ≥0∞} (h : ∫⁻ x in Q, u x ^ t ≤ C * σ ^ t * volume Q) :
+    ∫⁻ x in Q, u x ≤ C ^ (1 / t) * σ * volume Q := by
+  have hpq : t.HolderConjugate t.conjExponent := .conjExponent ht
+  have h1 : (1 : ℝ) = 1 / t + 1 / t.conjExponent := by
+    simpa only [one_div] using hpq.inv_add_inv_eq_one.symm
+  refine (setLIntegral_le_rpow_mul hu hpq).trans ?_
+  calc _ ≤ (C * σ ^ t * volume Q) ^ (1 / t) * volume Q ^ (1 / t.conjExponent) := by gcongr
+    _ = C ^ (1 / t) * σ * volume Q ^ (1 / t + 1 / t.conjExponent) := by
+        rw [ENNReal.rpow_add_of_nonneg _ _ hpq.one_div_pos.le hpq.symm.one_div_pos.le,
+          ENNReal.mul_rpow_of_nonneg _ _ hpq.one_div_pos.le,
+          ENNReal.mul_rpow_of_nonneg _ _ hpq.one_div_pos.le, ← ENNReal.rpow_mul,
+          mul_one_div_cancel hpq.pos.ne', ENNReal.rpow_one, mul_assoc _ (volume Q ^ _)]
+    _ = _ := by rw [← h1, ENNReal.rpow_one]
 
 /-- **The near part** of the commutator, on the cube `Q = cube c (8ρ)`. -/
 theorem exists_lintegral_near_le (hn : 0 < n) {s : ℝ} (hs : 1 < s) (A C₀ : ℝ) :
@@ -101,52 +105,28 @@ theorem exists_lintegral_near_le (hn : 0 < n) {s : ℝ} (hs : 1 < s) (A C₀ : �
   refine ⟨(ENNReal.ofReal C₄ * C₂) ^ (1 / t), ENNReal.rpow_ne_top_of_nonneg (by positivity)
     (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC₂),
     fun m hm hC₀ hK hA b f hb hf hbf c x₀ ρ hρ hx₀ ↦ ?_⟩
-  have hR : 0 < 8 * ρ := by positivity
   set l := ⨍ z in cube c (8 * ρ), b z
-  have h5' := h₂ b hb (fun y ↦ ‖f y‖ₑ) hf.aestronglyMeasurable.eNorm c x₀ (8 * ρ) hR hx₀ 0
-  simp only [pow_zero, one_mul, Nat.cast_zero, zero_add] at h5'
-  generalize seminorm b * powMaximal s (fun y ↦ ‖f y‖ₑ) x₀ = σ at h5' ⊢
   set β : EuclideanSpace ℝ (Fin n) → ℂ := fun y ↦ (b y - l) * f y
-  have hβ : Integrable β := (hbf.sub (hf.const_mul l)).congr (ae_of_all _ fun y ↦ by
-    simp only [β, Pi.sub_apply]; ring)
+  have hβ : Integrable β := by simpa only [β, sub_mul, Pi.sub_def] using hbf.sub (hf.const_mul l)
   set near : Set (EuclideanSpace ℝ (Fin n)) := {y | ‖y - c‖ ≤ 2 * ρ}
   have hnear : MeasurableSet near := measurableSet_le (by fun_prop) measurable_const
-  have hc₁ : Continuous (conv (𝓕⁻ m) (near.indicator β)) :=
-    CZKernel.continuous_conv_fourierInv hm (hβ.indicator hnear)
-  have h5 : ∫⁻ y, ‖near.indicator β y‖ₑ ^ t ≤ C₂ * σ ^ t * volume (cube c (8 * ρ)) := by
-    calc ∫⁻ y, ‖near.indicator β y‖ₑ ^ t = ∫⁻ y in near, (‖b y - l‖ₑ * ‖f y‖ₑ) ^ t := by
-          rw [← lintegral_indicator hnear]
-          refine lintegral_congr fun y ↦ ?_
-          by_cases hy : y ∈ near
-          · rw [indicator_of_mem hy, indicator_of_mem hy, eNorm_mul]
-          · rw [indicator_of_notMem hy, indicator_of_notMem hy, eNorm_zero,
-              ENNReal.zero_rpow_of_pos ht0]
-      _ ≤ ∫⁻ y in cube c (8 * ρ), (‖b y - l‖ₑ * ‖f y‖ₑ) ^ t := by
-          refine lintegral_mono_set fun y hy ↦ ball_subset_cube c _ ?_
-          rw [mem_ball_iff_norm]
-          exact lt_of_le_of_lt (show ‖y - c‖ ≤ 2 * ρ from hy) (by linarith)
-      _ ≤ _ := h5'
-  have h6 := h₄ m hm hC₀ hK hA _ (hβ.indicator hnear)
-  have hpq : t.HolderConjugate (t / (t - 1)) := Real.HolderConjugate.conjExponent ht1
-  have h7 := setLIntegral_le_rpow_mul (Q := cube c (8 * ρ))
-    hc₁.measurable.eNorm.aemeasurable hpq
-  have hsum : 1 / t + 1 / (t / (t - 1)) = 1 := by
-    simpa only [one_div] using (Real.holderConjugate_iff.1 hpq).2
-  have ht' : 0 < t / (t - 1) := hpq.symm.pos
-  generalize t / (t - 1) = t' at h7 hsum ht'
-  generalize volume (cube c (8 * ρ)) = V at h5 h7 ⊢
-  refine h7.trans ?_
-  calc _ ≤ (ENNReal.ofReal C₄ * (C₂ * σ ^ t * V)) ^ (1 / t) * V ^ (1 / t') := by
-        gcongr
-        exact (setLIntegral_le_lintegral _ _).trans (h6.trans (by gcongr))
-    _ = (ENNReal.ofReal C₄ * C₂) ^ (1 / t) * σ * (V ^ (1 / t) * V ^ (1 / t')) := by
-        rw [show ENNReal.ofReal C₄ * (C₂ * σ ^ t * V) = ENNReal.ofReal C₄ * C₂ * σ ^ t * V by ring,
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ 1 / t),
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ 1 / t), ← ENNReal.rpow_mul σ,
-          mul_one_div_cancel ht0.ne', ENNReal.rpow_one, mul_assoc]
-    _ = _ := by
-        rw [← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity), hsum,
-          ENNReal.rpow_one]
+  refine setLIntegral_le_of_rpow_le (CZKernel.continuous_conv_fourierInv hm
+    (hβ.indicator hnear)).measurable.eNorm.aemeasurable ht1 ?_
+  rw [mul_assoc, mul_assoc]
+  refine (setLIntegral_le_lintegral _ _).trans
+    ((h₄ m hm hC₀ hK hA _ (hβ.indicator hnear)).trans (mul_le_mul_right ?_ _))
+  calc ∫⁻ y, ‖near.indicator β y‖ₑ ^ t
+      ≤ ∫⁻ y, (cube c (8 * ρ)).indicator (fun y ↦ (‖b y - l‖ₑ * ‖f y‖ₑ) ^ t) y := by
+        refine lintegral_mono fun y ↦ ?_
+        by_cases hy : y ∈ near
+        · have hyQ : y ∈ cube c (8 * ρ) := ball_subset_cube c _
+            (mem_ball_iff_norm.2 (lt_of_le_of_lt (show ‖y - c‖ ≤ 2 * ρ from hy) (by linarith)))
+          rw [indicator_of_mem hy, indicator_of_mem hyQ, eNorm_mul]
+        · simp [indicator_of_notMem hy, ht0]
+    _ ≤ _ := by
+        rw [lintegral_indicator (measurableSet_cube _ _), ← mul_assoc]
+        simpa only [pow_zero, one_mul, Nat.cast_zero, zero_add] using
+          h₂ b hb (fun y ↦ ‖f y‖ₑ) hf.aestronglyMeasurable.eNorm c x₀ (8 * ρ) (by positivity) hx₀ 0
 
 /-- **The far part** of the commutator varies little on the ball of radius `ρ`. -/
 theorem exists_eNorm_far_sub_le (hn : 0 < n) {s : ℝ} (hs : 1 < s) (A : ℝ) :
@@ -165,31 +145,13 @@ theorem exists_eNorm_far_sub_le (hn : 0 < n) {s : ℝ} (hs : 1 < s) (A : ℝ) :
   obtain ⟨C₃, hC₃, h₃⟩ := exists_lintegral_far_le n hs A
   refine ⟨C₃, hC₃, fun m hm hK hA b f hb hf hbf c x₀ x ρ hρ hx₀ hxc ↦ ?_⟩
   have hA0 : 0 ≤ A := CZKernel.nonneg_of_kernel_bound hn fun z hz ↦ (hA z hz).1
+  have hβ : Integrable fun y ↦ (b y - ⨍ z in cube c (8 * ρ), b z) * f y := by
+    simpa only [sub_mul, Pi.sub_def] using hbf.sub (hf.const_mul _)
   refine le_trans ?_ (h₃ (𝓕⁻ m) hK hA0 (fun z hz ↦ (hA z hz).2) b hb (fun y ↦ ‖f y‖ₑ)
     hf.aestronglyMeasurable.eNorm c x₀ x ρ hρ hx₀ hxc)
-  set K := 𝓕⁻ m
-  have hKc : Continuous K := FourierL2.continuous_fourierInv_of_integrable hm
-  have hKb := FourierL2.norm_fourierInv_le m
-  set l := ⨍ z in cube c (8 * ρ), b z
-  set β : EuclideanSpace ℝ (Fin n) → ℂ := fun y ↦ (b y - l) * f y
-  have hβ : Integrable β := (hbf.sub (hf.const_mul l)).congr (ae_of_all _ fun y ↦ by
-    simp only [β, Pi.sub_apply]; ring)
-  set far : Set (EuclideanSpace ℝ (Fin n)) := {y | 2 * ρ < ‖y - c‖}
-  have hfar : MeasurableSet far := measurableSet_lt measurable_const (by fun_prop)
-  have hg := hβ.indicator hfar
-  have hsub : conv K (far.indicator β) x - conv K (far.indicator β) c =
-      ∫ y, (K (x - y) - K (c - y)) * far.indicator β y := by
-    unfold conv
-    rw [← integral_sub (CZKernel.integrable_conv_integrand_of_continuous hKc hKb hg x)
-      (CZKernel.integrable_conv_integrand_of_continuous hKc hKb hg c)]
-    simp_rw [sub_mul]
-  rw [hsub]
-  refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
-  rw [← lintegral_indicator hfar]
-  refine lintegral_congr fun y ↦ ?_
-  by_cases hy : y ∈ far
-  · rw [indicator_of_mem hy, indicator_of_mem hy, eNorm_mul, eNorm_mul]
-  · rw [indicator_of_notMem hy, indicator_of_notMem hy, mul_zero, eNorm_zero]
+  simpa only [eNorm_mul] using eNorm_conv_indicator_sub_le
+    (FourierL2.continuous_fourierInv_of_integrable hm) (FourierL2.norm_fourierInv_le m) hβ
+    (measurableSet_lt measurable_const (by fun_prop)) x c
 
 /-- **The sharp maximal function of the commutator**, for bounded `b`:
 `([b, T] f)^# ≤ C ‖b‖_BMO (M_s (T f) + M_s f)`, with `C` independent of the bound of `b`. -/
@@ -218,21 +180,14 @@ theorem exists_sharpFun_commutator_le (hn : 0 < n) {s : ℝ} (hs : 1 < s) (A C�
   have hQR : cube c r ⊆ cube c (8 * (n * r)) := cube_mono c (by linarith)
   have hx₀R := hQR hx₀
   have hV' : volume (cube c (8 * (n * r))) = κ * volume (cube c r) := by
-    rw [volume_cube c hR.le, volume_cube c hr.le, ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-    congr 2
-    ring
-  have hv0 : volume (cube c r) ≠ 0 := (volume_cube_pos c hr).ne'
-  have hvt : volume (cube c r) ≠ ⊤ := volume_cube_ne_top c _
+    rw [← mul_assoc, volume_cube_mul c c (by positivity) hr.le,
+      ← ENNReal.ofReal_pow (by positivity)]
   have hI₁ := h₁ b hb (fun y ↦ ‖conv (𝓕⁻ m) f y‖ₑ) hTf.measurable.eNorm.aemeasurable c x₀
     (8 * (n * r)) hR hx₀R 0
   simp only [ENNReal.rpow_one, pow_zero, one_mul, Nat.cast_zero, zero_add] at hI₁
   have hI₂ := h₅ m hm hC₀ hK hA b f hb hf hbf c x₀ (n * r) hρ hx₀R
   have hI₃ (x) (hx : x ∈ cube c r) :=
-    h₃ m hm hK hA b f hb hf hbf c x₀ x (n * r) hρ hx₀R (by
-      have h3 : √(n : ℝ) ≤ n :=
-        Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast Nat.le_self_pow two_ne_zero n⟩
-      rw [← dist_eq_norm]
-      exact (dist_le_of_mem_cube hr.le hx).trans (by gcongr))
+    h₃ m hm hK hA b f hb hf hbf c x₀ x (n * r) hρ hx₀R (norm_sub_le_of_mem_cube hr.le hx)
   have hsplit := commutator_eq_sub (FourierL2.continuous_fourierInv_of_integrable hm)
     (FourierL2.norm_fourierInv_le m) hf hbf (⨍ z in cube c (8 * (n * r)), b z) c (n * r)
   have hint : IntegrableOn (commutator (𝓕⁻ m) b f) (cube c r) := by
@@ -252,40 +207,26 @@ theorem exists_sharpFun_commutator_le (hn : 0 < n) {s : ℝ} (hs : 1 < s) (A C�
   generalize seminorm b = S at hI₁ hI₂ hI₃ ⊢
   generalize commutator (𝓕⁻ m) b f = Γ at hsplit hint ⊢
   generalize conv (𝓕⁻ m) f = T at hI₁ hsplit hbm'
-  have htotal : ∫⁻ x in cube c r, ‖Γ x - -G₂ c‖ₑ ≤
-      (κ * (C₁ + C₅) + C₃) * (S * (M₁ + M₂)) * volume (cube c r) := by
-    calc ∫⁻ x in cube c r, ‖Γ x - -G₂ c‖ₑ
-        ≤ ∫⁻ x in cube c r, (‖(b x - l) * T x‖ₑ + (‖G₁ x‖ₑ + C₃ * (S * M₂))) := by
-          refine setLIntegral_mono' (measurableSet_cube c r) fun x hx ↦ ?_
-          calc ‖Γ x - -G₂ c‖ₑ = ‖(b x - l) * T x - (G₁ x + (G₂ x - G₂ c))‖ₑ := by
-                rw [hsplit]
-                congr 1
-                ring
-            _ ≤ _ := eNorm_sub_le.trans (by
-                gcongr
-                exact (eNorm_add_le _ _).trans (by gcongr; exact hI₃ x hx))
-      _ = (∫⁻ x in cube c r, ‖(b x - l) * T x‖ₑ) + ((∫⁻ x in cube c r, ‖G₁ x‖ₑ) +
-            C₃ * (S * M₂) * volume (cube c r)) := by
-          rw [lintegral_add_left' hbm', lintegral_add_right _ measurable_const, setLIntegral_const]
-      _ ≤ C₁ * (S * M₁) * volume (cube c (8 * (n * r))) +
-            (C₅ * (S * M₂) * volume (cube c (8 * (n * r))) +
-              C₃ * (S * M₂) * volume (cube c r)) := by
-          gcongr
-          · refine (lintegral_mono_set hQR).trans ?_
-            simpa only [eNorm_mul] using hI₁
-          · exact (lintegral_mono_set hQR).trans hI₂
-      _ ≤ C₁ * (S * (M₁ + M₂)) * volume (cube c (8 * (n * r))) +
-            (C₅ * (S * (M₁ + M₂)) * volume (cube c (8 * (n * r))) +
-              C₃ * (S * (M₁ + M₂)) * volume (cube c r)) := by
-          gcongr
-          exacts [le_self_add, le_add_self, le_add_self]
-      _ = _ := by rw [hV']; ring
-  calc meanOsc Γ (cube c r) ≤ 2 * ⨍⁻ x in cube c r, ‖Γ x - -G₂ c‖ₑ ∂volume :=
-        meanOsc_le_two_mul hvt hint _
-    _ ≤ 2 * ((κ * (C₁ + C₅) + C₃) * (S * (M₁ + M₂))) := by
+  calc meanOsc Γ (cube c r)
+      ≤ 2 * ((κ * (C₁ * (S * M₁)) + κ * (C₅ * (S * M₂))) + C₃ * (S * M₂)) := by
+        refine meanOsc_cube_le_of_forall_sub_le hr hint (u := fun x ↦ (b x - l) * T x - G₁ x)
+          (-G₂ c) ?_ fun x hx ↦ ?_
+        · calc _ ≤ ∫⁻ x in cube c r, (‖(b x - l) * T x‖ₑ + ‖G₁ x‖ₑ) :=
+                lintegral_mono fun x ↦ eNorm_sub_le
+            _ ≤ C₁ * (S * M₁) * volume (cube c (8 * (n * r))) +
+                  C₅ * (S * M₂) * volume (cube c (8 * (n * r))) := by
+                rw [lintegral_add_left' hbm']
+                refine add_le_add ((lintegral_mono_set hQR).trans ?_)
+                  ((lintegral_mono_set hQR).trans hI₂)
+                simpa only [eNorm_mul] using hI₁
+            _ = _ := by rw [hV']; ring
+        · rw [hsplit, show (b x - l) * T x - (G₁ x + G₂ x) - ((b x - l) * T x - G₁ x) - -G₂ c =
+            -(G₂ x - G₂ c) by ring, eNorm_neg]
+          exact hI₃ x hx
+    _ ≤ 2 * ((κ * (C₁ * (S * (M₁ + M₂))) + κ * (C₅ * (S * (M₁ + M₂)))) +
+          C₃ * (S * (M₁ + M₂))) := by
         gcongr
-        rw [setLAverage_eq]
-        exact (ENNReal.div_le_iff hv0 hvt).2 htotal
+        exacts [le_self_add, le_add_self, le_add_self]
     _ = _ := by ring
 
 /-- The strong type `(p, p)` of a Calderón–Zygmund convolution operator, `1 < p < ∞`. -/
@@ -495,22 +436,17 @@ theorem exists_lintegral_rpow_commutator_le (hn : 0 < n) {p : ℝ} (hp : 1 < p) 
         (fun y ↦ (∫ ξ, ‖m ξ‖) * (2 * ‖b y * f y‖)) (fun N ↦ ?_)
         ((hbf.norm.const_mul 2).const_mul _) (fun N ↦ ae_of_all _ fun y ↦ ?_)
         (ae_of_all _ fun y ↦ ?_)
-      · exact (hKc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-          ((hbNm N).mul hf.aestronglyMeasurable)
+      · fun_prop
       · rw [norm_mul, norm_mul, norm_mul, ← mul_assoc 2]
         gcongr
         exacts [hKb _, hbN_le N y]
       · exact tendsto_const_nhds.congr' ((hbN_lim y).mono fun N hN ↦ by simp only [hN])
-  calc ∫⁻ x, ‖commutator K b f x‖ₑ ^ p
-      = ∫⁻ x, liminf (fun N ↦ ‖commutator K (bN N) f x‖ₑ ^ p) atTop :=
-        lintegral_congr fun x ↦ (((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp
-          (hlim x).eNorm).liminf_eq.symm
-    _ ≤ liminf (fun N ↦ ∫⁻ x, ‖commutator K (bN N) f x‖ₑ ^ p) atTop := by
-        refine lintegral_liminf_le' fun N ↦ AEMeasurable.pow_const ?_ p
-        have h1 : Integrable fun y ↦ bN N y * f y :=
-          hf.bdd_mul (hbNm N) (ae_of_all _ fun x ↦ norm_clamp_le N _)
-        exact (((hbNm N).mul (CZKernel.continuous_conv_fourierInv hm hf).aestronglyMeasurable).sub
-          (CZKernel.continuous_conv_fourierInv hm h1).aestronglyMeasurable).eNorm
-    _ ≤ _ := liminf_le_of_frequently_le' (Frequently.of_forall hbound)
+  refine PDEResLib.lintegral_le_of_tendsto (l := atTop) (fun N ↦ AEMeasurable.pow_const ?_ p)
+    (ae_of_all _ fun x ↦ ((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp (hlim x).eNorm)
+    (.of_forall hbound)
+  have h1 : Integrable fun y ↦ bN N y * f y :=
+    hf.bdd_mul (hbNm N) (ae_of_all _ fun x ↦ norm_clamp_le N _)
+  exact (((hbNm N).mul (CZKernel.continuous_conv_fourierInv hm hf).aestronglyMeasurable).sub
+    (CZKernel.continuous_conv_fourierInv hm h1).aestronglyMeasurable).eNorm
 
 end BMO

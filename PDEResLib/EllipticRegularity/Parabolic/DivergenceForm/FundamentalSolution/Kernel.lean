@@ -45,6 +45,12 @@ open PDEResLib
 
 variable {d : ℕ+}
 
+/-- The integral of `g` against the indicator function of `S` is the integral of `g` over `S`. -/
+theorem integral_mul_indicator_one {X : Type*} [MeasurableSpace X] {μ : Measure X} {S : Set X}
+    (hS : MeasurableSet S) (g : X → ℝ) :
+    ∫ y, g y * S.indicator (fun _ ↦ (1 : ℝ)) y ∂μ = ∫ y in S, g y ∂μ := by
+  simp [← integral_indicator hS, indicator]
+
 /-- **The fundamental solution** of `∂ₜu − ∇·(A ∇u) = 0` on `(T₀, T₁) × ℝᵈ`: for every initial time
 `s ∈ [T₀, T₁)` and `f ∈ L²(ℝᵈ)`, the function `(t, x) ↦ ∫ Γ(t, x; s, y) f(y) dy` is the continuous
 representative of the solution on `(s, T₁) × ℝᵈ` with initial value `f`. The arguments of `Γ` are in
@@ -83,17 +89,12 @@ private theorem eLpNorm_le_of_forall_abs_integral_le {g : EuclideanSpace ℝ (Fi
     (hc : 0 ≤ c) (hg : MemLp g 2 volume)
     (h : ∀ f : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))),
       |∫ y, g y * f y| ≤ c * ‖f‖) : eLpNorm g 2 volume ≤ ENNReal.ofReal c := by
-  have h1 := h (hg.toLp g)
-  rw [integral_mul_eq_inner hg (Lp.memLp _), Lp.toLp_coeFn, real_inner_self_eq_norm_sq,
-    abs_of_nonneg (sq_nonneg _)] at h1
-  have h2 : ‖hg.toLp g‖ ≤ c := by
-    rcases (norm_nonneg (hg.toLp g)).eq_or_lt with h3 | h3
-    · rw [← h3]
-      exact hc
-    · refine le_of_mul_le_mul_right ?_ h3
-      rwa [← sq]
-  rw [Lp.norm_toLp] at h2
-  exact (ENNReal.le_ofReal_iff_toReal_le hg.eLpNorm_ne_top hc).2 h2
+  have h1 : ‖hg.toLp g‖ ≤ c := by
+    rw [← innerSL_apply_norm ℝ]
+    refine ContinuousLinearMap.opNorm_le_bound _ hc fun f ↦ ?_
+    simpa [integral_mul_eq_inner hg (Lp.memLp f)] using h f
+  rw [Lp.norm_toLp] at h1
+  exact (ENNReal.le_ofReal_iff_toReal_le hg.eLpNorm_ne_top hc).2 h1
 
 /-- The kernel for one initial time. -/
 private theorem exists_kernel {T₀ T₁ lam Lam : ℝ}
@@ -179,23 +180,17 @@ theorem ae_eq_kernel (h : IsFundamentalSolution T₀ T₁ A Γ) (h' : IsFundamen
     (hA : IsEllipticCoeff (timeCylinder T₀ T₁ ⊤) lam Lam 0 A 0) (hs : s ∈ Ico T₀ T₁)
     (hz : z ∈ Ioo s T₁ ×ˢ univ) : Γ s z =ᵐ[volume] Γ' s z := by
   have hg := (h.memLp s hs z hz).sub (h'.memLp s hs z hz)
-  obtain ⟨u, Du, uc, hu, hu0, h1⟩ := h.exists_isSolutionPath hA hs hg
-  have h2 : (fun z' ↦ ∫ y, Γ s z' y * (Γ s z - Γ' s z) y)
-      =ᵐ[volume.restrict (Ioo s T₁ ×ˢ univ)] fun z' ↦ ∫ y, Γ' s z' y * (Γ s z - Γ' s z) y := by
-    refine h1.symm.trans ((h'.ae_eq s hs u Du uc hu).trans (.of_forall fun z' ↦ ?_))
-    refine integral_congr_ae ?_
-    rw [hu0]
-    filter_upwards [hg.coeFn_toLp] with y hy
-    rw [hy]
-  have h3 := Measure.eqOn_open_of_ae_eq h2 (isOpen_Ioo.prod isOpen_univ)
-    (h.continuousOn s hs _ hg) (h'.continuousOn s hs _ hg) hz
-  have h4 : ∫ y, (Γ s z - Γ' s z) y ^ 2 = 0 := by
-    have h5 := integral_sub_mul_eq (h.memLp s hs z hz) (h'.memLp s hs z hz) hg
-    rw [sub_eq_zero.2 h3] at h5
-    simpa only [sq] using h5
-  rw [integral_eq_zero_iff_of_nonneg (fun y ↦ sq_nonneg _) hg.integrable_sq] at h4
-  filter_upwards [h4] with y hy
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hy)
+  have h0 : eLpNorm (Γ s z - Γ' s z) 2 volume ≤ ENNReal.ofReal 0 := by
+    refine eLpNorm_le_of_forall_abs_integral_le le_rfl hg fun f ↦ ?_
+    obtain ⟨u, Du, uc, hu, hu0, h1⟩ := h.exists_isSolutionPath hA hs (Lp.memLp f)
+    have h2 := h'.ae_eq s hs u Du uc hu
+    rw [hu0, Lp.toLp_coeFn] at h2
+    have h3 := Measure.eqOn_open_of_ae_eq (h1.symm.trans h2) (isOpen_Ioo.prod isOpen_univ)
+      (h.continuousOn s hs _ (Lp.memLp f)) (h'.continuousOn s hs _ (Lp.memLp f)) hz
+    rw [integral_sub_mul_eq (h.memLp s hs z hz) (h'.memLp s hs z hz) (Lp.memLp f), sub_eq_zero.2 h3]
+    simp
+  rw [ENNReal.ofReal_zero, nonpos_iff_eq_zero, eLpNorm_eq_zero_iff two_ne_zero] at h0
+  exact (sub_ae_eq_zero _ _).1 h0
 
 /-- The potential of a nonnegative function is nonnegative. -/
 theorem integral_mul_nonneg (h : IsFundamentalSolution T₀ T₁ A Γ)
@@ -204,11 +199,8 @@ theorem integral_mul_nonneg (h : IsFundamentalSolution T₀ T₁ A Γ)
     0 ≤ ∫ y, Γ s z y * f y := by
   obtain ⟨u, Du, uc, hu, hu0, h1⟩ := h.exists_isSolutionPath hA hs hf
   have h2 := hu.isWeakSolution.ae_nonneg (hA.mono (timeCylinder_mono hs.1 le_rfl le_rfl))
-    (Lp.memLp (uc s)) (hu.hasInitialValue (left_mem_Ico.2 hs.2)) (by
-      rw [hu0]
-      filter_upwards [hf.coeFn_toLp] with y hy
-      rw [hy]
-      exact hf0 y)
+    (Lp.memLp (uc s)) (hu.hasInitialValue (left_mem_Ico.2 hs.2))
+    (hu0 ▸ hf.coeFn_toLp.mono fun y hy ↦ (hf0 y).trans_eq hy.symm)
   refine le_of_ae_le_of_continuousOn (μ := volume) (isOpen_Ioo.prod isOpen_univ)
     (f := fun _ ↦ (0 : ℝ)) continuousOn_const (h.continuousOn s hs f hf) ?_ hz
   filter_upwards [h1, h2] with y h3 h4
@@ -218,20 +210,12 @@ theorem integral_mul_nonneg (h : IsFundamentalSolution T₀ T₁ A Γ)
 theorem ae_nonneg (h : IsFundamentalSolution T₀ T₁ A Γ)
     (hA : IsEllipticCoeff (timeCylinder T₀ T₁ ⊤) lam Lam 0 A 0) (hs : s ∈ Ico T₀ T₁)
     (hz : z ∈ Ioo s T₁ ×ˢ univ) : ∀ᵐ y, 0 ≤ Γ s z y := by
-  have hg : MemLp (fun y ↦ max (-Γ s z y) 0) 2 volume := (h.memLp s hs z hz).neg.pos_part
-  have h1 := h.integral_mul_nonneg hA hs hz hg fun y ↦ le_max_right _ _
-  have e (y) : Γ s z y * max (-Γ s z y) 0 = -max (-Γ s z y) 0 ^ 2 := by
-    rcases le_total 0 (Γ s z y) with h2 | h2
-    · rw [max_eq_right (neg_nonpos.2 h2)]
-      simp
-    · rw [max_eq_left (neg_nonneg.2 h2)]
-      ring
-  simp only [e, integral_neg] at h1
-  have h2 := le_antisymm (neg_nonneg.1 h1) (integral_nonneg fun y ↦ sq_nonneg _)
-  rw [integral_eq_zero_iff_of_nonneg (fun y ↦ sq_nonneg _) hg.integrable_sq] at h2
-  filter_upwards [h2] with y hy
-  have h3 : max (-Γ s z y) 0 = 0 := pow_eq_zero_iff two_ne_zero |>.1 hy
-  linarith [max_eq_right_iff.1 h3]
+  refine ae_nonneg_of_forall_setIntegral_nonneg_of_sigmaFinite (fun S _ hSf ↦
+    ((h.memLp s hs z hz).restrict univ).integrableOn_of_subset one_le_two (subset_univ _) hSf.ne)
+    fun S hS hSf ↦ ?_
+  rw [← integral_mul_indicator_one hS]
+  exact h.integral_mul_nonneg hA hs hz (memLp_indicator_const 2 hS.nullMeasurableSet 1
+    (Or.inr hSf.ne)) fun y ↦ indicator_nonneg (fun _ _ ↦ zero_le_one) y
 
 /-- The integral of the kernel over a set of finite measure is at most one. -/
 private theorem setIntegral_le_one (h : IsFundamentalSolution T₀ T₁ A Γ)
@@ -243,44 +227,29 @@ private theorem setIntegral_le_one (h : IsFundamentalSolution T₀ T₁ A Γ)
   obtain ⟨u, Du, uc, hu, hu0, h1⟩ := h.exists_isSolutionPath hA hs hf
   have h2 := hu.isWeakSolution.isWeakSubsolution.ae_le_of_initial_le
     (hA.mono (timeCylinder_mono hs.1 le_rfl le_rfl))
-    (Lp.memLp (uc s)) (hu.hasInitialValue (left_mem_Ico.2 hs.2)) zero_le_one (by
-      rw [hu0]
-      filter_upwards [hf.coeFn_toLp] with y hy
-      rw [hy]
-      exact indicator_le_self' (fun _ _ ↦ zero_le_one) y)
-  have h3 : ∫ y, Γ s z y * S.indicator (fun _ ↦ (1 : ℝ)) y ≤ 1 := by
-    refine le_of_ae_le_of_continuousOn (μ := volume) (isOpen_Ioo.prod isOpen_univ)
-      (g := fun _ ↦ (1 : ℝ)) (h.continuousOn s hs _ hf) continuousOn_const ?_ hz
-    filter_upwards [h1, h2] with y h3 h4
-    rwa [← h3]
-  rw [← integral_indicator hS]
-  refine le_of_eq_of_le (integral_congr_ae (.of_forall fun y ↦ ?_)) h3
-  by_cases hy : y ∈ S <;> simp [hy]
+    (Lp.memLp (uc s)) (hu.hasInitialValue (left_mem_Ico.2 hs.2)) zero_le_one
+    (hu0 ▸ hf.coeFn_toLp.mono fun y hy ↦
+      hy.trans_le (indicator_le_self' (fun _ _ ↦ zero_le_one) y))
+  rw [← integral_mul_indicator_one hS]
+  refine le_of_ae_le_of_continuousOn (μ := volume) (isOpen_Ioo.prod isOpen_univ)
+    (g := fun _ ↦ (1 : ℝ)) (h.continuousOn s hs _ hf) continuousOn_const ?_ hz
+  filter_upwards [h1, h2] with y h3 h4
+  rwa [← h3]
 
 /-- **The kernel is integrable** in `y`, with integral at most one. -/
 theorem integral_le_one (h : IsFundamentalSolution T₀ T₁ A Γ)
     (hA : IsEllipticCoeff (timeCylinder T₀ T₁ ⊤) lam Lam 0 A 0) (hs : s ∈ Ico T₀ T₁)
     (hz : z ∈ Ioo s T₁ ×ˢ univ) : Integrable (Γ s z) volume ∧ ∫ y, Γ s z y ≤ 1 := by
-  have h0 := h.ae_nonneg hA hs hz
-  have hm := (h.memLp s hs z hz).aestronglyMeasurable
-  have hloc (n : ℕ) : ∫⁻ y in ball 0 (n : ℝ), ENNReal.ofReal (Γ s z y) ≤ 1 := by
-    have : IsFiniteMeasure (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) (n : ℝ))) :=
-      isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
-    have hi : IntegrableOn (Γ s z) (ball 0 (n : ℝ)) :=
-      ((h.memLp s hs z hz).restrict _).integrable one_le_two
-    rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_restrict_of_ae h0)]
-    exact ENNReal.ofReal_le_one.2
-      (h.setIntegral_le_one hA hs hz measurableSet_ball measure_ball_lt_top.ne)
-  have hle : ∫⁻ y, ENNReal.ofReal (Γ s z y) ≤ 1 := by
-    have hmono : Monotone fun n : ℕ ↦ ball (0 : EuclideanSpace ℝ (Fin d)) (n : ℝ) :=
-      fun m n hmn ↦ ball_subset_ball (by exact_mod_cast hmn)
-    rw [← setLIntegral_univ, ← iUnion_ball_nat (0 : EuclideanSpace ℝ (Fin d)),
-      setLIntegral_iUnion_of_directed _ hmono.directed_le]
-    exact iSup_le hloc
+  have hcov : AECover volume atTop fun n : ℕ ↦ ball (0 : EuclideanSpace ℝ (Fin d)) (n : ℝ) :=
+    aecover_ball tendsto_natCast_atTop_atTop
+  have hle (n : ℕ) : ∫ y in ball 0 (n : ℝ), Γ s z y ≤ 1 :=
+    h.setIntegral_le_one hA hs hz measurableSet_ball measure_ball_lt_top.ne
   have hi : Integrable (Γ s z) volume :=
-    ⟨hm, (hasFiniteIntegral_iff_ofReal h0).2 (hle.trans_lt ENNReal.one_lt_top)⟩
-  refine ⟨hi, ENNReal.ofReal_le_one.1 ?_⟩
-  rwa [ofReal_integral_eq_lintegral_ofReal hi h0]
+    hcov.integrable_of_integral_bounded_of_nonneg_ae 1 (fun n ↦
+      ((h.memLp s hs z hz).restrict univ).integrableOn_of_subset one_le_two (subset_univ _)
+        measure_ball_lt_top.ne)
+      (h.ae_nonneg hA hs hz) (.of_forall hle)
+  exact ⟨hi, le_of_tendsto' (hcov.integral_tendsto_of_countably_generated hi) hle⟩
 
 end IsFundamentalSolution
 

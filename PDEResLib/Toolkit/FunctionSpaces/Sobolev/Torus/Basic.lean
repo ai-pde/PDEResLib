@@ -444,17 +444,9 @@ def fourierMode (k : d → ℤ) : TorusSobolev d s :=
 
 /-- `‖e_k‖_{Hˢ} = ⟨k⟩ˢ`. -/
 theorem norm_fourierMode (k : d → ℤ) : ‖(fourierMode k : TorusSobolev d s)‖ = bracket k ^ s := by
-  have h := hasSum_norm_sq (fourierMode (s := s) k)
-  have h' : HasSum (fun j ↦ bracket j ^ (2 * s) * ‖coeff (fourierMode (s := s) k) j‖ ^ 2)
-      (bracket k ^ (2 * s)) := by
-    convert hasSum_ite_eq k (bracket k ^ (2 * s)) using 1
-    funext j
-    by_cases hj : j = k
-    · subst hj; simp
-    · simp [hj]
-  have heq := h.unique h'
-  rw [← rpow_bracket_sq] at heq
-  exact (pow_left_inj₀ (norm_nonneg _) (rpow_bracket_pos k s).le two_ne_zero).1 heq
+  refine (pow_left_inj₀ (norm_nonneg _) (rpow_bracket_pos k s).le two_ne_zero).1 ?_
+  rw [norm_sq_eq, tsum_eq_single k fun j hj ↦ by simp [hj], rpow_bracket_sq]
+  simp
 
 /-! ### Equal exponents -/
 
@@ -504,7 +496,6 @@ omit [Fintype d] in
 /-- `Hˢ(𝕋ᵈ)` is separable (it is isometric to `ℓ²(ℤᵈ)`). -/
 instance instSeparableSpace [Finite d] {s : ℝ} :
     TopologicalSpace.SeparableSpace (TorusSobolev d s) := by
-  have := Fintype.ofFinite d
   have := separableSpace_lp (d := d)
   exact (weightedSeqₗᵢ d s).symm.surjective.denseRange.separableSpace
     (weightedSeqₗᵢ d s).symm.continuous

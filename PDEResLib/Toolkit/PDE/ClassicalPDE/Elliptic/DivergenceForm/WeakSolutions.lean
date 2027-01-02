@@ -32,13 +32,33 @@ the Lax–Milgram theorem, and derives the energy estimate
   of the domain, not of the operator `L` (for bounded `Ω` it holds by
   `HkZero.exists_norm_toLp_sq_le_of_isBounded`).
 * The energy estimate (part (c)) is Poincaré-free, as in the source.
-* The data functional `v ↦ (f, v)_{L²}` is represented through the Riesz isometry
-  `HkZero.riesz` of `H¹₀(Ω)` applied to `HkNeg.ofLp f`.
+* The Lax–Milgram theorem is stated as `IsCoercive.existsUnique_forall_eq`: on a real Hilbert
+  space, a bounded coercive bilinear form `B` and a bounded linear functional `F` determine a
+  unique `u` with `B(u, v) = F(v)` for all `v` (packaging Mathlib's
+  `IsCoercive.continuousLinearEquivOfBilin`). It is applied to the data functional
+  `v ↦ (f, v)_{L²}`, which is `HkNeg.ofLp f`.
 -/
 
 open MeasureTheory Filter TopologicalSpace ParabolicCoeffs PDEResLib
 
 namespace Elliptic
+
+/-! ### The Lax–Milgram theorem -/
+
+/-- **Lax–Milgram theorem.** Let `V` be a real Hilbert space, `B : V →L V →L ℝ` a bounded
+bilinear form which is coercive (`∃ β > 0, B(v,v) ≥ β ‖v‖²`), and `F ∈ V*` a bounded linear
+functional. Then there is a unique `u ∈ V` with `B(u, v) = F(v)` for all `v ∈ V`. -/
+theorem _root_.IsCoercive.existsUnique_forall_eq {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [CompleteSpace V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B) (F : V →L[ℝ] ℝ) :
+    ∃! u : V, ∀ v : V, B u v = F v := by
+  set e := hB.continuousLinearEquivOfBilin
+  have h (u : V) : (∀ v, B u v = F v) ↔ e u = (InnerProductSpace.toDual ℝ V).symm F := by
+    rw [ext_iff_inner_right ℝ]
+    simp only [e, InnerProductSpace.toDual_symm_apply, hB.continuousLinearEquivOfBilin_apply]
+  simpa only [h] using e.bijective.existsUnique _
+
+/-! ### Weak solutions -/
 
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
@@ -72,8 +92,6 @@ noncomputable def bilinCLM (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M
       (fun k u v ↦ (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
     (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1))
     (fun u v ↦ by
-      change ‖parabilinform P u v‖ ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖
-      rw [Real.norm_eq_abs]
       exact parabilinform_bound P M hM u v)
 
 /-- If `M` is bounded, then `bilinCLM (Ω := Ω) P hM u v` equals `parabilinform P u v`. -/
@@ -87,9 +105,7 @@ lemma parabilinform_of_secondOrderOnly (P : ParabolicCoeffs d)
     (h2 : IsSecondOrderOnly P) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u v = ∫ x in Ω, (∑ i, ∑ j,
       P.a i j x * u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp j le_rfl x) := by
-  unfold parabilinform
-  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  simp [h2.1, h2.2]
+  exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [h2.1, h2.2])
 
 /-- The principal lower bound `θ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` for a second-order-only operator. -/
 private lemma le_parabilinform_self (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P.IsBounded M)
@@ -97,8 +113,25 @@ private lemma le_parabilinform_self (P : ParabolicCoeffs d) {M θ : ℝ} (hM : P
     θ * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 ≤ parabilinform P u u := by
   have h := parabilinform_principal_lower P hP_ell hM.1 u
   simp_rw [← norm_sq_eq_integral_mul_self] at h
-  rw [parabilinform_of_secondOrderOnly P h2 u u]
-  exact h
+  simpa [parabilinform_of_secondOrderOnly P h2 u u] using h
+
+/-- **Coercivity from a gradient lower bound and the Poincaré inequality.** If `κ > 0`,
+`κ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` and `‖u‖²_{L²} ≤ C_P ‖Du‖²_{L²}` on `H¹₀(Ω)`, then `B` is coercive on
+`H¹₀(Ω)` with constant `κ / (1 + C_P)`. -/
+theorem bilinCLM_isCoercive_of_mul_gradient_le (P : ParabolicCoeffs d) {M κ Cp : ℝ}
+    (hM : P.IsBounded M) (hκ : 0 < κ) (hCp : 0 ≤ Cp)
+    (hPoincare : ∀ u : H1Zero volume Ω ℝ,
+      ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
+    (hlow : ∀ u : H1Zero volume Ω ℝ,
+      κ * ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 ≤ parabilinform P u u) :
+    IsCoercive (bilinCLM (Ω := Ω) P hM) := by
+  have h1Cp : 0 < 1 + Cp := by linarith
+  refine ⟨κ / (1 + Cp), div_pos hκ h1Cp, fun u ↦ le_trans ?_ (hlow u)⟩
+  have hsplit : ‖u‖ ^ 2 = _ := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
+  have hPoin := hPoincare u
+  rw [WkpSpace.norm_derivLp_one_sq_eq_sum] at hPoin
+  rw [mul_assoc, ← sq, div_mul_eq_mul_div, div_le_iff₀ h1Cp, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (by linarith) hκ.le
 
 /-- **Coercivity of the elliptic form under the Poincaré inequality** (the
 key hypothesis check for Lax–Milgram, part (b)). For a second-order-only,
@@ -110,27 +143,9 @@ theorem bilinCLM_isCoercive (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     (hP_ell : P.IsUniformlyParabolic Ω θ) (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2) :
-    IsCoercive (bilinCLM (Ω := Ω) P hM) := by
-  have hθ : 0 < θ := hP_ell.1
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u ↦ ?_⟩
-  -- the gradient part of the H¹ norm
-  set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
-  -- principal lower bound: θ T ≤ B u u
-  have hgrad : θ * T ≤ bilinCLM (Ω := Ω) P hM u u := le_parabilinform_self P hM h2 hP_ell u
-  -- norm split and Poincaré
-  have hsplit : ‖u‖ ^ 2 = ‖u.val.toLp‖ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
-  have hPoin : ‖u.val.toLp‖ ^ 2 ≤ Cp * T := by
-    have h := hPoincare u
-    rwa [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
-  -- combine: ‖u‖² ≤ (1 + Cp) T, hence (θ/(1+Cp)) ‖u‖² ≤ θ T ≤ B u u
-  have hkey : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplit]; linarith
-  calc θ / (1 + Cp) * ‖u‖ * ‖u‖
-      = θ / (1 + Cp) * ‖u‖ ^ 2 := by ring
-    _ ≤ θ / (1 + Cp) * ((1 + Cp) * T) :=
-        mul_le_mul_of_nonneg_left hkey (div_nonneg hθ.le h1Cp.le)
-    _ = θ * T := by field_simp
-    _ ≤ bilinCLM (Ω := Ω) P hM u u := hgrad
+    IsCoercive (bilinCLM (Ω := Ω) P hM) :=
+  bilinCLM_isCoercive_of_mul_gradient_le P hM hP_ell.1 hCp hPoincare
+    (le_parabilinform_self P hM h2 hP_ell)
 
 /-- **Existence and uniqueness of the weak solution** (part (b) of the source
 problem, via Lax–Milgram). Conditions on `L`: second-order-only, uniformly
@@ -147,24 +162,9 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ∃! u : H1Zero volume Ω ℝ, IsWeakSolution P f u := by
-  have hcoer := bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare
-  set r := (HkZero.riesz volume Ω 1 ℝ).symm (HkNeg.ofLp volume Ω 1 ℝ f) with hr
-  have hrep : ∀ w, inner ℝ r w = inner ℝ f w.val.toLp := fun w ↦ by
-    rw [hr, HkZero.inner_riesz_symm_apply, HkNeg.ofLp_apply]
-  refine ⟨hcoer.continuousLinearEquivOfBilin.symm r, fun v ↦ ?_, fun u' hu' ↦ ?_⟩
-  · -- `B(u₀, v) = ⟪equiv u₀, v⟫ = ⟪r, v⟫ = (f, v)_{L²}`
-    have h1 := hcoer.continuousLinearEquivOfBilin_apply
-      (hcoer.continuousLinearEquivOfBilin.symm r) v
-    rw [ContinuousLinearEquiv.apply_symm_apply] at h1
-    calc parabilinform P (hcoer.continuousLinearEquivOfBilin.symm r) v
-        = bilinCLM (Ω := Ω) P hM (hcoer.continuousLinearEquivOfBilin.symm r) v := rfl
-      _ = inner ℝ r v := h1.symm
-      _ = inner ℝ f v.val.toLp := hrep v
-  · -- uniqueness via the Lax–Milgram uniqueness lemma
-    have hrep' : ∀ w, inner ℝ r w = bilinCLM (Ω := Ω) P hM u' w := fun w ↦ by
-      rw [hrep w, bilinCLM_apply, hu' w]
-    have huniq := hcoer.unique_continuousLinearEquivOfBilin hrep'
-    rw [huniq, ContinuousLinearEquiv.symm_apply_apply]
+  simpa only [IsWeakSolution, HkNeg.ofLp_apply, bilinCLM_apply] using
+    (bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare).existsUnique_forall_eq
+      (HkNeg.ofLp volume Ω 1 ℝ f)
 
 /-- **Energy estimate** (part (c) of the source problem, Poincaré-free):
 if `u` is a weak solution of `Lu = f` for a second-order-only, uniformly
@@ -183,20 +183,10 @@ theorem energy_estimate (P : ParabolicCoeffs d) {M θ : ℝ}
     (hu : IsWeakSolution P f u) :
     ∑ i : Fin d, ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x
       ≤ 1 / (2 * θ) * (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) := by
-  have hθ : 0 < θ := hP_ell.1
   -- θ Σᵢ ∫ (∂ᵢu)² ≤ B(u,u) = (f, u)_{L²} ≤ ‖f‖‖u‖_{L²} ≤ (‖f‖² + ‖u‖²_{L²})/2
   have hlow := parabilinform_principal_lower P hP_ell hM.1 u
-  have hCS : inner ℝ f u.val.toLp ≤ ‖f‖ * ‖u.val.toLp‖ := real_inner_le_norm f u.val.toLp
-  have hyoung : ‖f‖ * ‖u.val.toLp‖ ≤ (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) / 2 := by
-    nlinarith [sq_nonneg (‖f‖ - ‖u.val.toLp‖)]
-  have hchain : θ * (∑ i : Fin d,
-      ∫ x in Ω, u.val.partialDerivLp i le_rfl x * u.val.partialDerivLp i le_rfl x)
-      ≤ (‖f‖ ^ 2 + ‖u.val.toLp‖ ^ 2) / 2 := by
-    refine hlow.trans ?_
-    rw [← parabilinform_of_secondOrderOnly P h2 u u, hu u]
-    exact hCS.trans hyoung
-  have h2θ : (0 : ℝ) < 2 * θ := by linarith
-  rw [one_div, inv_mul_eq_div, le_div_iff₀ h2θ]
-  nlinarith [hchain]
+  rw [← parabilinform_of_secondOrderOnly P h2 u u, hu u] at hlow
+  rw [one_div, inv_mul_eq_div, le_div_iff₀ (mul_pos two_pos hP_ell.1)]
+  linarith [real_inner_le_norm f u.val.toLp, sq_nonneg (‖f‖ - ‖u.val.toLp‖)]
 
 end Elliptic

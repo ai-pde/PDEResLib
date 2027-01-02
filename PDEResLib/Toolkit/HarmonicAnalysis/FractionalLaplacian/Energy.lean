@@ -56,20 +56,30 @@ theorem integral_inner_sub_comp_add_right (hf : MemLp f 2 volume) (hg : MemLp g 
       ∫ ξ, ‖translationDiffSymbol h ξ‖ ^ 2 •
         inner ℂ ((𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ)
           ((𝓕 (hg.toLp g) : Lp F 2 (volume : Measure E)) ξ) := by
-  have h1 : ∫ x, inner ℂ (f (x + h) - f x) (g (x + h) - g x) =
-      inner ℂ ((memLp_sub_comp_add_right hf h).toLp _)
-        ((memLp_sub_comp_add_right hg h).toLp _) := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [(memLp_sub_comp_add_right hf h).coeFn_toLp,
-      (memLp_sub_comp_add_right hg h).coeFn_toLp] with x hx hx'
-    rw [hx, hx']
-  rw [h1, ← Lp.inner_fourier_eq, L2.inner_def]
+  have h1 := Lp.inner_fourier_eq ((memLp_sub_comp_add_right hf h).toLp _)
+    ((memLp_sub_comp_add_right hg h).toLp _)
+  simp only [L2.inner_def] at h1
+  rw [← integral_congr_ae (Filter.EventuallyEq.comp₂ (memLp_sub_comp_add_right hf h).coeFn_toLp
+    (inner ℂ) (memLp_sub_comp_add_right hg h).coeFn_toLp), ← h1]
   refine integral_congr_ae ?_
   filter_upwards [fourier_sub_comp_add_right_ae_eq hf h, fourier_sub_comp_add_right_ae_eq hg h]
     with ξ h2 h3
   rw [h2, h3, inner_smul_left, inner_smul_right, ← mul_assoc, Complex.conj_mul', Complex.real_smul,
     Complex.ofReal_pow]
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [BorelSpace E] [CompleteSpace F] in
+/-- If `w ≥ 0` and `w ‖u‖²`, `w ‖v‖²` are integrable, then so is `w ⟪u, v⟫`. -/
+theorem integrable_smul_inner_of_integrable_mul_norm_sq {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {w : α → ℝ} {u v : α → F} (hw0 : ∀ x, 0 ≤ w x)
+    (hw : AEStronglyMeasurable w μ) (hu : AEStronglyMeasurable u μ)
+    (hv : AEStronglyMeasurable v μ) (hwu : Integrable (fun x ↦ w x * ‖u x‖ ^ 2) μ)
+    (hwv : Integrable (fun x ↦ w x * ‖v x‖ ^ 2) μ) :
+    Integrable (fun x ↦ w x • inner ℂ (u x) (v x)) μ := by
+  refine (hwu.add hwv).mono' (hw.smul (hu.inner hv)) (.of_forall fun x ↦ ?_)
+  rw [norm_smul, Real.norm_of_nonneg (hw0 x), Pi.add_apply, ← mul_add]
+  refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (hw0 x)
+  nlinarith [sq_nonneg (‖u x‖ - ‖v x‖), sq_nonneg ‖u x‖, sq_nonneg ‖v x‖]
 
 /-- `‖ξ‖^{2s} ⟪𝓕f, 𝓕g⟫` is integrable for `f, g ∈ L² ∩ Ḣˢ`. -/
 theorem integrable_norm_rpow_smul_inner_fourier (hs0 : 0 ≤ s) {u v : Lp F 2 (volume : Measure E)}
@@ -85,18 +95,12 @@ theorem integrable_norm_rpow_smul_inner_fourier (hs0 : 0 ≤ s) {u v : Lp F 2 (v
     rw [hasFiniteIntegral_iff_ofReal (.of_forall fun ξ ↦ by positivity)]
     refine lt_of_eq_of_lt ?_ (ENNReal.pow_lt_top (n := 2) hw)
     rw [homogeneousSobolevENorm_lp_sq]
-    refine lintegral_congr_ae ?_
-    refine .of_forall fun ξ ↦ ?_
-    dsimp only
+    refine lintegral_congr fun ξ ↦ ?_
     rw [ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg ξ)
       (by linarith), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, ofReal_norm]
-  refine ((key hu).add (key hv)).mono' ((measurable_norm.pow_const _).aestronglyMeasurable.smul
-    ((Lp.aestronglyMeasurable _).inner (Lp.aestronglyMeasurable _))) (.of_forall fun ξ ↦ ?_)
-  rw [norm_smul, Real.norm_of_nonneg (by positivity), Pi.add_apply, ← mul_add]
-  refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (by positivity)
-  nlinarith [sq_nonneg (‖(𝓕 u : Lp F 2 (volume : Measure E)) ξ‖ -
-    ‖(𝓕 v : Lp F 2 (volume : Measure E)) ξ‖), sq_nonneg ‖(𝓕 u : Lp F 2 (volume : Measure E)) ξ‖,
-    sq_nonneg ‖(𝓕 v : Lp F 2 (volume : Measure E)) ξ‖]
+  exact integrable_smul_inner_of_integrable_mul_norm_sq (fun ξ ↦ by positivity)
+    (measurable_norm.pow_const _).aestronglyMeasurable (Lp.aestronglyMeasurable _)
+    (Lp.aestronglyMeasurable _) (key hu) (key hv)
 
 /-- Joint integrability of `‖h‖^{−n−2s} ⟪f(x + h) − f(x), g(x + h) − g(x)⟫` for
 `f, g ∈ L² ∩ Ḣˢ`. -/
@@ -124,23 +128,12 @@ theorem integrable_inner_sub_comp_add_right (hs0 : 0 < s) (hs1 : s < 1) (hf : Me
       lintegral_prod _ hm.aemeasurable.ennreal_ofReal]
     refine lt_of_eq_of_lt (lintegral_congr fun h ↦ ?_)
       (lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top hw hs0 hs1 hws)
-    have hpt : ∀ x : E, ENNReal.ofReal (‖h‖ ^ (-p) * ‖w (x + h) - w x‖ ^ 2) =
-        ‖w (x + h) - w x‖ₑ ^ 2 * (‖h‖ₑ ^ p)⁻¹ := fun x ↦ by
-      rcases eq_or_ne h 0 with rfl | hh
-      · simp
-      · have hh' := norm_pos_iff.2 hh
-        rw [mul_comm, ENNReal.ofReal_mul (by positivity), Real.rpow_neg hh'.le,
-          ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_rpow_of_pos hh',
-          ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, ofReal_norm]
-    simp only [hpt]
+    simp only [fun x ↦ ofReal_norm_rpow_neg_mul_sq p (v := w (x + h) - w x)
+      (show h = 0 → _ by rintro rfl; simp)]
     exact lintegral_mul_const'' _
       ((memLp_sub_comp_add_right hw h).aestronglyMeasurable.eNorm.pow_const 2)
-  refine ((key hf hfs).add (key hg hgs)).mono' (hweight.smul ((hdiff hf).inner (hdiff hg)))
-    (.of_forall fun z ↦ ?_)
-  rw [norm_smul, Real.norm_of_nonneg (by positivity), Pi.add_apply, ← mul_add]
-  refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (by positivity)
-  nlinarith [sq_nonneg (‖f (z.2 + z.1) - f z.2‖ - ‖g (z.2 + z.1) - g z.2‖),
-    sq_nonneg ‖f (z.2 + z.1) - f z.2‖, sq_nonneg ‖g (z.2 + z.1) - g z.2‖]
+  exact integrable_smul_inner_of_integrable_mul_norm_sq (fun z ↦ by positivity) hweight (hdiff hf)
+    (hdiff hg) (key hf hfs) (key hg hgs)
 
 /-- The substitution `(h, x) ↦ (x + h, x)` as a measurable equivalence. -/
 private def addProdEquiv : E × E ≃ᵐ E × E where
@@ -209,38 +202,10 @@ omit [CompleteSpace F] in
 /-- `(2π‖ξ‖)^{2s} φ(ξ)` is in `L²` for a Schwartz function `φ` and `0 ≤ s ≤ 1`. -/
 theorem memLp_two_norm_rpow_smul_schwartz (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (φ : 𝓢(E, F)) :
     MemLp (fun ξ ↦ (2 * Real.pi * ‖ξ‖) ^ (2 * s) • φ ξ) 2 volume := by
-  have hm : AEStronglyMeasurable (fun ξ : E ↦ (2 * Real.pi * ‖ξ‖) ^ (2 * s) • φ ξ) volume :=
-    ((measurable_norm.const_mul _).pow_const _).aestronglyMeasurable.smul
-      φ.continuous.aestronglyMeasurable
-  obtain ⟨M, hM⟩ : ∃ M : ℝ, ∀ ξ : E, ‖ξ‖ ^ 2 * ‖φ ξ‖ ≤ M := by
-    obtain ⟨M, -, hM⟩ := φ.decay 2 0
-    exact ⟨M, fun ξ ↦ by simpa using hM ξ⟩
-  obtain ⟨M', hM'⟩ : ∃ M : ℝ, ∀ ξ : E, ‖φ ξ‖ ≤ M := by
-    obtain ⟨M, -, hM⟩ := φ.decay 0 0
-    exact ⟨M, fun ξ ↦ by simpa using hM ξ⟩
-  have hpow : ∀ ξ : E, ‖ξ‖ ^ (2 * s) ≤ 1 + ‖ξ‖ ^ 2 := fun ξ ↦ by
-    rcases le_total ‖ξ‖ 1 with h | h
-    · exact (Real.rpow_le_one (norm_nonneg ξ) h (by linarith)).trans (by linarith [sq_nonneg ‖ξ‖])
-    · have := Real.rpow_le_rpow_of_exponent_le h (by linarith : 2 * s ≤ 2)
-      rw [Real.rpow_two] at this
-      linarith
-  have hint : Integrable fun ξ : E ↦ (2 * Real.pi * ‖ξ‖) ^ (2 * s) • φ ξ := by
-    refine ((integrable_norm_rpow_smul_schwartz hs0 hs1 φ).smul ((2 * Real.pi) ^ (2 * s))).congr
-      (.of_forall fun ξ ↦ ?_)
-    simp only [Pi.smul_apply, smul_smul]
-    rw [Real.mul_rpow (by positivity) (norm_nonneg ξ)]
-  have hbd : ∀ ξ : E, ‖(2 * Real.pi * ‖ξ‖) ^ (2 * s) • φ ξ‖ ≤
-      (2 * Real.pi) ^ (2 * s) * (M' + M) := fun ξ ↦ by
-    rw [norm_smul, Real.norm_of_nonneg (by positivity),
-      Real.mul_rpow (by positivity) (norm_nonneg ξ), mul_assoc]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    have := mul_le_mul_of_nonneg_right (hpow ξ) (norm_nonneg (φ ξ))
-    linarith [hM ξ, hM' ξ]
-  rw [memLp_two_iff_integrable_sq_norm hm]
-  refine (hint.norm.const_mul ((2 * Real.pi) ^ (2 * s) * (M' + M))).mono' (hm.norm.pow 2)
-    (.of_forall fun ξ ↦ ?_)
-  rw [Real.norm_of_nonneg (by positivity), sq]
-  exact mul_le_mul_of_nonneg_right (hbd ξ) (norm_nonneg _)
+  have _ := hs1
+  refine (memLp_congr_ae (.of_forall fun ξ ↦ ?_)).2 ((memLp_norm_rpow_smul_schwartz
+    (by positivity : 0 ≤ 2 * s) φ two_ne_zero).const_smul ((2 * Real.pi) ^ (2 * s)))
+  rw [Pi.smul_apply, smul_smul, Real.mul_rpow (by positivity) (norm_nonneg ξ)]
 
 /-- The `L²` class of a Schwartz function, written with any proof of membership. -/
 theorem toLp_schwartz_eq (φ : 𝓢(E, ℂ)) (hφ : MemLp φ 2 volume) : φ.toLp 2 volume = hφ.toLp φ :=
@@ -249,9 +214,7 @@ theorem toLp_schwartz_eq (φ : 𝓢(E, ℂ)) (hφ : MemLp φ 2 volume) : φ.toLp
 /-- The `L²` Fourier transform of a Schwartz function is its Fourier transform. -/
 theorem coeFn_fourier_toLp_schwartz (φ : 𝓢(E, ℂ)) (hφ : MemLp φ 2 volume) :
     ((𝓕 (hφ.toLp φ) : Lp ℂ 2 (volume : Measure E)) : E → ℂ) =ᵐ[volume] (𝓕 φ : 𝓢(E, ℂ)) := by
-  have h : (𝓕 (hφ.toLp φ) : Lp ℂ 2 (volume : Measure E)) = (𝓕 φ : 𝓢(E, ℂ)).toLp 2 volume := by
-    rw [← toLp_schwartz_eq, SchwartzMap.toLp_fourier_eq]
-  rw [h]
+  rw [← toLp_schwartz_eq, SchwartzMap.toLp_fourier_eq]
   exact SchwartzMap.coeFn_toLp _ two_ne_zero volume
 
 /-- Schwartz functions have finite `Ḣˢ` seminorm, `s ≥ 0`. -/
@@ -291,14 +254,11 @@ theorem fracLaplacianForm_eq_integral_inner_fracLaplacian (hs0 : 0 < s) (hs1 : s
     fracLaplacianForm s f φ = ∫ x, inner ℂ (f x) (fracLaplacian s φ x) := by
   have hφ2 : MemLp φ 2 volume := φ.memLp 2 two_ne_zero
   have hG := memLp_two_norm_rpow_smul_schwartz hs0.le hs1.le (𝓕 φ)
-  have h1 : ∫ x, inner ℂ (f x) (fracLaplacian s φ x) =
-      inner ℂ (hf.toLp f) (𝓕⁻ (hG.toLp _) : Lp ℂ 2 (volume : Measure E)) := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hf.coeFn_toLp, coeFn_fourierInv_toLp_rpow_smul hs0 hs1 φ hG] with x hx hx'
-    rw [hx, hx']
+  have h1 : inner ℂ (hf.toLp f) (𝓕⁻ (hG.toLp _) : Lp ℂ 2 (volume : Measure E)) =
+      ∫ x, inner ℂ (f x) (fracLaplacian s φ x) := integral_congr_ae
+    (hf.coeFn_toLp.comp₂ (inner ℂ) (coeFn_fourierInv_toLp_rpow_smul hs0 hs1 φ hG))
   rw [fracLaplacianForm_eq_integral_fourier hs0 hs1 hf hφ2 hfs
-    (homogeneousSobolevENorm_toLp_schwartz_lt_top hs0.le φ hφ2), h1, ← Lp.inner_fourier_eq,
+    (homogeneousSobolevENorm_toLp_schwartz_lt_top hs0.le φ hφ2), ← h1, ← Lp.inner_fourier_eq,
     fourier_fourierInv_eq, L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_fourier_toLp_schwartz φ hφ2, hG.coeFn_toLp] with ξ hξ hξ'

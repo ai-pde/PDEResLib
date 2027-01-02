@@ -48,23 +48,15 @@ theorem eNorm_average_sub_average_two_pow_le {b : EuclideanSpace ℝ (Fin n) →
     have h1 := enorm_setAverage_sub_le hsub (volume_cube_pos c hRk).ne' (volume_cube_ne_top c _)
       (hb.integrableOn_cube c _)
     have hvol : volume (cube c (2 ^ (k + 1) * R)) = 2 ^ n * volume (cube c (2 ^ k * R)) := by
-      rw [volume_cube c hRk.le, volume_cube c hRk'.le,
-        show 2 * (2 ^ (k + 1) * R) = 2 * (2 * (2 ^ k * R)) by ring, mul_pow,
-        ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow zero_le_two, ENNReal.ofReal_ofNat]
+      rw [pow_succ', mul_assoc, volume_cube_mul c c zero_le_two hRk.le, ENNReal.ofReal_ofNat]
     have h2 : (volume (cube c (2 ^ k * R)))⁻¹ * (volume (cube c (2 ^ (k + 1) * R)) *
         meanOsc b (cube c (2 ^ (k + 1) * R))) ≤ 2 ^ n * seminorm b := by
-      calc _ = 2 ^ n * ((volume (cube c (2 ^ k * R)))⁻¹ * volume (cube c (2 ^ k * R))) *
-            meanOsc b (cube c (2 ^ (k + 1) * R)) := by rw [hvol]; ring
-        _ = 2 ^ n * meanOsc b (cube c (2 ^ (k + 1) * R)) := by
-            rw [ENNReal.inv_mul_cancel (volume_cube_pos c hRk).ne' (volume_cube_ne_top c _),
-              mul_one]
-        _ ≤ _ := by gcongr; exact meanOsc_le_seminormOn hRk' (subset_univ _)
-    calc _ = ‖((⨍ y in cube c R, b y) - ⨍ y in cube c (2 ^ k * R), b y) +
-          ((⨍ y in cube c (2 ^ k * R), b y) - ⨍ y in cube c (2 ^ (k + 1) * R), b y)‖ₑ := by
-          rw [sub_add_sub_cancel]
-      _ ≤ _ := eNorm_add_le _ _
-      _ ≤ k * (2 ^ n * seminorm b) + 2 ^ n * seminorm b := add_le_add ih (h1.trans h2)
-      _ = _ := by push_cast; ring
+      rw [ENNReal.inv_mul_le_iff (volume_cube_pos c hRk).ne' (volume_cube_ne_top c _), hvol,
+        mul_comm (2 ^ n), mul_assoc]
+      gcongr
+      exact meanOsc_le_seminormOn hRk' (subset_univ _)
+    rw [← sub_add_sub_cancel _ (⨍ y in cube c (2 ^ k * R), b y)]
+    exact (eNorm_add_le _ _).trans ((add_le_add ih (h1.trans h2)).trans_eq (by push_cast; ring))
 
 /-- **Oscillation on dilated cubes**: `∫_{2ᵏQ} |b - b_Q|^q ≤ C ((k + 1) ‖b‖)^q |2ᵏQ|`. -/
 theorem exists_lintegral_sub_average_rpow_le (n : ℕ) {q : ℝ} (hq : 1 ≤ q) :
@@ -85,14 +77,10 @@ theorem exists_lintegral_sub_average_rpow_le (n : ℕ) {q : ℝ} (hq : 1 ≤ q) 
   set S := seminorm b
   set a := ⨍ y in Q, b y
   have h1 : ∫⁻ x in Q, ‖b x - a‖ₑ ^ q ≤ (ENNReal.ofReal A * S) ^ q * volume Q := by
-    have h2 := hA b c _ hRk ⟨fun c' r' _ _ ↦ hb.integrableOn_cube c' r',
-      (seminormOn_mono (subset_univ _)).trans_lt hb.seminormOn_lt_top⟩
-    have h3 : (⨍⁻ x in Q, ‖b x - a‖ₑ ^ q ∂volume) ≤ (ENNReal.ofReal A * S) ^ q := by
-      have h4 := ENNReal.rpow_le_rpow (h2.trans (mul_le_mul_right
-        (seminormOn_mono (f := b) (subset_univ Q)) _)) hq0.le
-      rwa [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one] at h4
-    rw [setLAverage_eq] at h3
-    exact (ENNReal.div_le_iff hV0 hVt).1 h3
+    have h2 := (hA b c _ hRk ⟨fun c' r' _ _ ↦ hb.integrableOn_cube c' r',
+      (seminormOn_mono (subset_univ _)).trans_lt hb.seminormOn_lt_top⟩).trans
+        (mul_le_mul_right (seminormOn_mono (f := b) (subset_univ Q)) _)
+    rwa [one_div, ENNReal.rpow_inv_le_iff hq0, setLAverage_eq, ENNReal.div_le_iff hV0 hVt] at h2
   have h2 : ‖a - ⨍ y in cube c R, b y‖ₑ ≤ k * (2 ^ n * S) := by
     rw [← eNorm_neg, neg_sub]
     exact eNorm_average_sub_average_two_pow_le hb c hR k
@@ -135,21 +123,15 @@ theorem lintegral_cube_le_maximalFunction (h : EuclideanSpace ℝ (Fin n) → �
   have hr : 0 < (2 * n + 1) * R := by positivity
   have hsub : cube c R ⊆ Metric.ball x ((2 * n + 1) * R) := fun y hy ↦ by
     rw [Metric.mem_ball]
-    have h1 := dist_le_of_mem_cube hR.le hx
-    have h2 := dist_le_of_mem_cube hR.le hy
-    have h3 : √(n : ℝ) ≤ n :=
-      Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast Nat.le_self_pow two_ne_zero n⟩
-    calc dist y x ≤ dist y c + dist x c := dist_triangle_right _ _ _
-      _ ≤ √n * R + √n * R := add_le_add h2 h1
-      _ ≤ n * R + n * R := by gcongr
-      _ < _ := by linarith
+    have h1 := norm_sub_le_of_mem_cube hR.le hx
+    have h2 := norm_sub_le_of_mem_cube hR.le hy
+    rw [← dist_eq_norm] at h1 h2
+    linarith [dist_triangle_right y x c]
   refine (lintegral_mono_set hsub).trans
     ((PDEResLib.lintegral_ball_le_measure_mul_maximalFunction h x hr).trans ?_)
   gcongr
   refine (measure_mono (ball_subset_cube x _)).trans_eq ?_
-  rw [volume_cube x hr.le, volume_cube c hR.le, ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-  congr 2
-  ring
+  rw [volume_cube_mul x c (by positivity) hR.le, ENNReal.ofReal_pow (by positivity)]
 
 /-- **The Hölder step**: for `1 ≤ t < s`,
 `∫_{2ᵏQ} (|b - b_Q| g)ᵗ ≤ C ((k + 1) ‖b‖ M_s g (x))ᵗ |2ᵏQ|` for every `x ∈ Q`. -/
@@ -160,64 +142,81 @@ theorem exists_lintegral_mul_rpow_le (n : ℕ) {t s : ℝ} (ht : 1 ≤ t) (hts :
         ∫⁻ y in cube c (2 ^ k * R), (‖b y - ⨍ z in cube c R, b z‖ₑ * g y) ^ t ≤
           C * ((k + 1) * seminorm b * powMaximal s g x) ^ t * volume (cube c (2 ^ k * R)) := by
   have ht0 : 0 < t := by linarith
-  have hs0 : 0 < s := by linarith
   have hst : 0 < s - t := by linarith
-  set P := s / t
-  set P' := s / (s - t)
-  have hP0 : 0 < P := by positivity
-  have hP'0 : 0 < P' := by positivity
-  have hsum : 1 / P' + 1 / P = 1 := by
-    simp only [P, P', one_div, inv_div]
-    field_simp
-    ring
-  have hconj : P'.HolderConjugate P := by
-    refine Real.holderConjugate_iff.2 ⟨?_, by simpa only [one_div] using hsum⟩
-    rw [lt_div_iff₀ hst]
-    linarith
-  have hq : 1 ≤ t * P' := by
-    have : 1 ≤ P' := (Real.holderConjugate_iff.1 hconj).1.le
-    nlinarith
-  obtain ⟨C₁, hC₁, h₁⟩ := exists_lintegral_sub_average_rpow_le n hq
+  have hs0 : 0 < s := by linarith
+  -- Hölder's inequality with `1 / t = 1 / q + 1 / s`
+  set q := t * s / (s - t)
+  have hq0 : 0 < q := by positivity
+  have hqs : 1 / t = 1 / q + 1 / s := by simp only [q]; field_simp; ring
+  have hT : q.HolderTriple s t := ⟨by simpa only [one_div] using hqs.symm, hq0, hs0⟩
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_lintegral_sub_average_rpow_le n (ht.trans hT.lt.le)
   set D : ℝ≥0∞ := ENNReal.ofReal ((2 * n + 1) ^ n)
-  refine ⟨C₁ ^ (1 / P') * D ^ (1 / P), ENNReal.mul_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg (by positivity) hC₁)
-    (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top),
+  refine ⟨(C₁ ^ (1 / q) * D ^ (1 / s)) ^ t, ENNReal.rpow_ne_top_of_nonneg ht0.le
+    (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hC₁)
+      (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top)),
     fun b hb g hg c x R hR hx k ↦ ?_⟩
   set a := ⨍ z in cube c R, b z
-  have hRk : 0 < 2 ^ k * R := by positivity
   set Q := cube c (2 ^ k * R)
   have hxQ : x ∈ Q := cube_mono c (le_mul_of_one_le_left hR.le (one_le_pow₀ one_le_two)) hx
   have hbm : AEMeasurable (fun y ↦ ‖b y - a‖ₑ) (volume.restrict Q) :=
     ((hb.integrableOn_cube c _).aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm
   set σ : ℝ≥0∞ := (k + 1) * seminorm b
   set M := PDEResLib.maximalFunction volume (fun y ↦ g y ^ s) x
-  calc ∫⁻ y in Q, (‖b y - a‖ₑ * g y) ^ t
-      = ∫⁻ y in Q, ‖b y - a‖ₑ ^ t * g y ^ t :=
-        lintegral_congr fun y ↦ ENNReal.mul_rpow_of_nonneg _ _ ht0.le
-    _ ≤ (∫⁻ y in Q, (‖b y - a‖ₑ ^ t) ^ P') ^ (1 / P') *
-          (∫⁻ y in Q, (g y ^ t) ^ P) ^ (1 / P) :=
-        ENNReal.lintegral_mul_le_Lp_mul_Lq _ hconj (hbm.pow_const t) (hg.restrict.pow_const t)
-    _ = (∫⁻ y in Q, ‖b y - a‖ₑ ^ (t * P')) ^ (1 / P') * (∫⁻ y in Q, g y ^ s) ^ (1 / P) := by
-        simp_rw [← ENNReal.rpow_mul]
-        rw [show t * P = s by simp only [P]; field_simp]
-    _ ≤ (C₁ * σ ^ (t * P') * volume Q) ^ (1 / P') * (D * volume Q * M) ^ (1 / P) := by
+  rw [← ENNReal.rpow_le_rpow_iff (one_div_pos.2 ht0)]
+  calc (∫⁻ y in Q, (‖b y - a‖ₑ * g y) ^ t) ^ (1 / t)
+      ≤ (∫⁻ y in Q, ‖b y - a‖ₑ ^ q) ^ (1 / q) * (∫⁻ y in Q, g y ^ s) ^ (1 / s) :=
+        ENNReal.lintegral_Lp_mul_le_Lq_mul_Lr hT _ hbm hg.restrict
+    _ ≤ (C₁ * σ ^ q * volume Q) ^ (1 / q) * (D * volume Q * M) ^ (1 / s) := by
         gcongr
         · exact h₁ b hb c R hR k
-        · exact lintegral_cube_le_maximalFunction _ hRk hxQ
-    _ = C₁ ^ (1 / P') * D ^ (1 / P) * (σ ^ t * M ^ (1 / P)) *
-          (volume Q ^ (1 / P') * volume Q ^ (1 / P)) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ 1 / P'),
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ 1 / P'),
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ 1 / P),
-          ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ 1 / P), ← ENNReal.rpow_mul,
-          show t * P' * (1 / P') = t by field_simp]
+        · exact lintegral_cube_le_maximalFunction _ (by positivity) hxQ
+    _ = C₁ ^ (1 / q) * D ^ (1 / s) * (σ * M ^ (1 / s)) * volume Q ^ (1 / t) := by
+        simp only [hqs, ENNReal.mul_rpow_of_nonneg _ _ (one_div_pos.2 hq0).le,
+          ENNReal.mul_rpow_of_nonneg _ _ (one_div_pos.2 hs0).le, ← ENNReal.rpow_mul,
+          mul_one_div_cancel hq0.ne', ENNReal.rpow_one,
+          ENNReal.rpow_add_of_nonneg _ _ (one_div_pos.2 hq0).le (one_div_pos.2 hs0).le]
         ring
     _ = _ := by
-        rw [← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity), hsum,
-          ENNReal.rpow_one, ENNReal.mul_rpow_of_nonneg σ _ ht0.le, powMaximal, ← ENNReal.rpow_mul,
-          show 1 / s * t = 1 / P by simp only [P]; field_simp]
+        rw [← ENNReal.mul_rpow_of_nonneg _ _ ht0.le,
+          ENNReal.mul_rpow_of_nonneg _ _ (one_div_pos.2 ht0).le, ← ENNReal.rpow_mul,
+          mul_one_div_cancel ht0.ne', ENNReal.rpow_one, powMaximal]
 
 /-! ### The far part of the kernel -/
+
+/-- The set `{|y - c| > R}` is covered by the dyadic annuli `{2ᵏ R < |y - c| ≤ 2ᵏ⁺¹ R}`. -/
+theorem setLIntegral_lt_norm_sub_le_tsum {E : Type*} [SeminormedAddCommGroup E] [MeasurableSpace E]
+    (μ : Measure E) (f : E → ℝ≥0∞) (c : E) {R : ℝ} (hR : 0 < R) :
+    ∫⁻ y in {y | R < ‖y - c‖}, f y ∂μ ≤
+      ∑' k : ℕ, ∫⁻ y in {y | 2 ^ k * R < ‖y - c‖ ∧ ‖y - c‖ ≤ 2 ^ (k + 1) * R}, f y ∂μ := by
+  refine (lintegral_mono_set fun y hy ↦ ?_).trans (lintegral_iUnion_le _ _)
+  have hy : R < ‖y - c‖ := hy
+  obtain ⟨m, h1, h2⟩ := exists_mem_Ioc_zpow (div_pos (hR.trans hy) hR) (one_lt_two (α := ℝ))
+  lift m to ℕ using Int.lt_add_one_iff.1
+    ((one_lt_zpow_iff_right₀ one_lt_two).1 (((one_lt_div hR).2 hy).trans_le h2))
+  exact mem_iUnion.2 ⟨m, (lt_div_iff₀ hR).1 (by exact_mod_cast h1),
+    (div_le_iff₀ hR).1 (by exact_mod_cast h2)⟩
+
+/-- If `|∇K(x)| ≤ A |x|^{-n-1}`, `|w - c| ≤ ρ` and `|y - c| > 2ᵏ⁺¹ ρ`, then
+`|K(w - y) - K(c - y)| ≤ A 2^{-k(n+1)} ρ^{-n}`. -/
+theorem eNorm_kernel_sub_le_of_two_pow_le {K : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hK : Differentiable ℝ K) {A : ℝ} (hA0 : 0 ≤ A)
+    (hA : ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 → ‖fderiv ℝ K x‖ ≤ A / ‖x‖ ^ (n + 1))
+    {c w y : EuclideanSpace ℝ (Fin n)} {ρ : ℝ} (hρ : 0 < ρ) (hw : ‖w - c‖ ≤ ρ) {k : ℕ}
+    (hy : 2 ^ k * (2 * ρ) < ‖y - c‖) :
+    ‖K (w - y) - K (c - y)‖ₑ ≤ ENNReal.ofReal (A / ((2 ^ k) ^ (n + 1) * ρ ^ n)) := by
+  have h2 : 2 * ρ < ‖y - c‖ :=
+    (le_mul_of_one_le_left (by positivity) (one_le_pow₀ one_le_two)).trans_lt hy
+  have h3 := CZKernel.norm_sub_le_of_fderiv_bound (x := c - y) (y := c - w) hK hA0 hA (by
+    rw [norm_sub_rev c w, norm_sub_rev c y]
+    exact (mul_le_mul_of_nonneg_left hw zero_le_two).trans_lt h2)
+  rw [sub_sub_sub_cancel_left, norm_sub_rev c w, norm_sub_rev c y] at h3
+  rw [← ofReal_norm]
+  refine ENNReal.ofReal_le_ofReal (h3.trans ?_)
+  calc 2 ^ (n + 1) * A * ‖w - c‖ / ‖y - c‖ ^ (n + 1)
+      ≤ 2 ^ (n + 1) * A * ρ / (2 ^ k * (2 * ρ)) ^ (n + 1) := by gcongr
+    _ = _ := by
+        rw [mul_pow, mul_pow, pow_succ ρ]
+        field_simp
 
 /-- **The far part**: for a kernel with `|∇K(x)| ≤ A |x|^{-n-1}`, the part of the difference
 `K(w - y) - K(c - y)` at distance more than `2ρ` from `c`, tested against `|b - b_Q| g`. -/
@@ -241,54 +240,19 @@ theorem exists_lintegral_far_le (n : ℕ) {s : ℝ} (hs : 1 < s) (A : ℝ) :
   set a := ⨍ z in cube c (8 * ρ), b z
   set ann : ℕ → Set (EuclideanSpace ℝ (Fin n)) := fun k ↦
     {y | 2 ^ k * (2 * ρ) < ‖y - c‖ ∧ ‖y - c‖ ≤ 2 ^ (k + 1) * (2 * ρ)}
-  have hnm : Measurable fun y : EuclideanSpace ℝ (Fin n) ↦ ‖y - c‖ := by fun_prop
-  have hann (k : ℕ) : MeasurableSet (ann k) :=
-    (measurableSet_lt measurable_const hnm).inter (measurableSet_le hnm measurable_const)
-  have hcover : {y | 2 * ρ < ‖y - c‖} ⊆ ⋃ k, ann k := by
-    intro y hy
-    have hy : 2 * ρ < ‖y - c‖ := hy
-    have hex : ∃ k : ℕ, ‖y - c‖ ≤ 2 ^ k * (2 * ρ) := by
-      obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (‖y - c‖ / (2 * ρ)) (one_lt_two (α := ℝ))
-      exact ⟨k, ((div_lt_iff₀ (by positivity)).1 hk).le⟩
-    classical
-    have hk := Nat.find_spec hex
-    have hmin := fun m ↦ Nat.find_min hex (m := m)
-    generalize Nat.find hex = k at hk hmin
-    cases k with
-    | zero => exact absurd hk (by simpa using hy)
-    | succ k => exact mem_iUnion.2 ⟨k, not_le.1 (hmin k k.lt_succ_self), hk⟩
+  have hann (k : ℕ) : MeasurableSet (ann k) := by measurability
   have hcube (k : ℕ) : ann k ⊆ cube c (2 ^ k * (8 * ρ)) := by
-    refine fun y hy ↦ ball_subset_cube c _ ?_
-    rw [mem_ball_iff_norm]
-    have h2k : (0 : ℝ) < 2 ^ k * ρ := by positivity
-    have := hy.2
-    rw [pow_succ] at this
-    linarith
-  have hker (k : ℕ) (y) (hy : y ∈ ann k) : ‖K (w - y) - K (c - y)‖ₑ ≤
-      ENNReal.ofReal (A / ((2 ^ k) ^ (n + 1) * ρ ^ n)) := by
-    have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
-    have hz : 2 ^ k * (2 * ρ) < ‖c - y‖ := by rw [norm_sub_rev]; exact hy.1
-    have h2 : 2 * ‖c - w‖ < ‖c - y‖ := by
-      rw [norm_sub_rev c w]
-      nlinarith
-    have h3 := CZKernel.norm_sub_le_of_fderiv_bound hK hA0 hA h2
-    rw [sub_sub_sub_cancel_left] at h3
-    rw [← ofReal_norm]
-    refine ENNReal.ofReal_le_ofReal (h3.trans ?_)
-    calc 2 ^ (n + 1) * A * ‖c - w‖ / ‖c - y‖ ^ (n + 1)
-        ≤ 2 ^ (n + 1) * A * ρ / (2 ^ k * (2 * ρ)) ^ (n + 1) := by
-          rw [norm_sub_rev c w]
-          gcongr
-      _ = _ := by
-          rw [mul_pow, mul_pow, pow_succ ρ]
-          field_simp
+    refine fun y hy ↦ ball_subset_cube c _ (mem_ball_iff_norm.2 (hy.2.trans_lt ?_))
+    rw [pow_succ]
+    linarith [show (0 : ℝ) < 2 ^ k * ρ by positivity]
   have hterm (k : ℕ) : ∫⁻ y in ann k, ‖K (w - y) - K (c - y)‖ₑ * (‖b y - a‖ₑ * g y) ≤
       C₁ * ENNReal.ofReal (A * 16 ^ n * (((k : ℝ) + 1) * (1 / 2) ^ k)) *
         (seminorm b * powMaximal s g x) := by
     have hRk : 0 < 2 ^ k * (8 * ρ) := by positivity
     calc _ ≤ ∫⁻ y in ann k, ENNReal.ofReal (A / ((2 ^ k) ^ (n + 1) * ρ ^ n)) *
           (‖b y - a‖ₑ * g y) :=
-          setLIntegral_mono' (hann k) fun y hy ↦ by gcongr; exact hker k y hy
+          setLIntegral_mono' (hann k) fun y hy ↦ by
+            gcongr; exact eNorm_kernel_sub_le_of_two_pow_le hK hA0 hA hρ hw hy.1
       _ = ENNReal.ofReal (A / ((2 ^ k) ^ (n + 1) * ρ ^ n)) * ∫⁻ y in ann k, ‖b y - a‖ₑ * g y :=
           lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
       _ ≤ ENNReal.ofReal (A / ((2 ^ k) ^ (n + 1) * ρ ^ n)) *
@@ -309,10 +273,8 @@ theorem exists_lintegral_far_le (n : ℕ) {s : ℝ} (hs : 1 < s) (A : ℝ) :
           rw [show 2 * (2 ^ k * (8 * ρ)) = 16 * 2 ^ k * ρ by ring, mul_pow, mul_pow,
             pow_succ _ n, one_div, inv_pow]
           field_simp
-  calc _ ≤ ∫⁻ y in ⋃ k, ann k, ‖K (w - y) - K (c - y)‖ₑ * (‖b y - a‖ₑ * g y) :=
-        lintegral_mono_set hcover
-    _ ≤ ∑' k, ∫⁻ y in ann k, ‖K (w - y) - K (c - y)‖ₑ * (‖b y - a‖ₑ * g y) :=
-        lintegral_iUnion_le _ _
+  calc _ ≤ ∑' k, ∫⁻ y in ann k, ‖K (w - y) - K (c - y)‖ₑ * (‖b y - a‖ₑ * g y) :=
+        setLIntegral_lt_norm_sub_le_tsum _ _ c (by positivity)
     _ ≤ _ := tsum_le_tsum hterm
     _ = _ := by rw [ENNReal.tsum_mul_right, ENNReal.tsum_mul_left]
 

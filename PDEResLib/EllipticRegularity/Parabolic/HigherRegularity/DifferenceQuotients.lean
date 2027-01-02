@@ -86,6 +86,14 @@ theorem isSchauderCoeff_of_holderBound {lam M R : ℝ} (hα : 0 ≤ α) (hR : 0 
     fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
       ((hc.norm_sub_le y hy z hz).trans (h1 y z))⟩
 
+/-- A Hölder bound of the right-hand side gives normalized bounds at the scales `R ≤ 1`. -/
+theorem isSchauderData_of_holderBound {N R : ℝ} (hα : 0 ≤ α) (hR : 0 < R) (hR1 : R ≤ 1)
+    (hf : ParabolicHolderBound α N f U) : IsSchauderData U α N R f := by
+  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
+  exact ⟨fun z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le z hz),
+    fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
+      ((hf.norm_sub_le y hy z hz).trans (mul_parabolicDist_rpow_le hf.nonneg hα hR hR1 y z))⟩
+
 /-- Bounds of the interior estimate in terms of the class of Hölder bounds. -/
 theorem parabolicHolderBound_of_scaled {G : Type*} [NormedAddCommGroup G] {g : ℝ × (𝔼 d) → G}
     {S : Set (ℝ × 𝔼 d)} {C N R : ℝ} (hC : 0 ≤ C) (hN : 0 ≤ N) (hR : 0 < R)
@@ -94,25 +102,18 @@ theorem parabolicHolderBound_of_scaled {G : Type*} [NormedAddCommGroup G] {g : �
     ParabolicHolderBound α (2 * C / R ^ 2 * (1 + (1 / R) ^ α) * N) g S := by
   have hq : 0 ≤ (1 / R) ^ α := by positivity
   refine ⟨by positivity, fun y hy ↦ ?_, fun y hy z hz ↦ ?_⟩
-  · have h4 := h0 y hy
-    rw [← le_div_iff₀' (by positivity)] at h4
-    have h5 : 0 ≤ 2 * C / R ^ 2 * N * (1 / R) ^ α := by positivity
-    calc ‖g y‖ ≤ C * (N + N) / R ^ 2 := h4
-      _ = 2 * C / R ^ 2 * N := by ring
-      _ ≤ 2 * C / R ^ 2 * N + 2 * C / R ^ 2 * N * (1 / R) ^ α := le_add_of_nonneg_right h5
-      _ = _ := by ring
-  · have h4 := h1 y hy z hz
-    rw [← le_div_iff₀' (by positivity)] at h4
-    have hp := parabolicDist_nonneg y z
-    have h5 : (parabolicDist y z / R) ^ α = (1 / R) ^ α * parabolicDist y z ^ α := by
-      rw [← Real.mul_rpow (by positivity) hp]
-      ring_nf
-    have h6 : 0 ≤ 2 * C / R ^ 2 * N * parabolicDist y z ^ α := by positivity
-    calc ‖g y - g z‖ ≤ C * (N + N) * (parabolicDist y z / R) ^ α / R ^ 2 := h4
-      _ = 2 * C / R ^ 2 * N * parabolicDist y z ^ α * (1 / R) ^ α := by rw [h5]; ring
-      _ ≤ 2 * C / R ^ 2 * N * parabolicDist y z ^ α * (1 / R) ^ α +
-          2 * C / R ^ 2 * N * parabolicDist y z ^ α := le_add_of_nonneg_right h6
-      _ = 2 * C / R ^ 2 * (1 + (1 / R) ^ α) * N * parabolicDist y z ^ α := by ring
+  · calc ‖g y‖ ≤ C * (N + N) / R ^ 2 := (le_div_iff₀' (by positivity)).2 (h0 y hy)
+      _ = 2 * C / R ^ 2 * 1 * N := by ring
+      _ ≤ _ := by gcongr; exact le_add_of_nonneg_right hq
+  · have hp := parabolicDist_nonneg y z
+    calc ‖g y - g z‖ ≤ C * (N + N) * (parabolicDist y z / R) ^ α / R ^ 2 :=
+          (le_div_iff₀' (by positivity)).2 (h1 y hy z hz)
+      _ = 2 * C / R ^ 2 * (1 / R) ^ α * N * parabolicDist y z ^ α := by
+          rw [Real.div_rpow hp hR.le, Real.div_rpow zero_le_one hR.le, Real.one_rpow]
+          ring
+      _ ≤ 2 * C / R ^ 2 * (1 + (1 / R) ^ α) * N * parabolicDist y z ^ α := by
+          gcongr
+          exact le_add_of_nonneg_left zero_le_one
 
 /-- **The interior estimate for families of solutions.** On a fixed ball and for fixed coefficients,
 the parabolic `C^α` norms of `D²u` and `∂ₜu` on a smaller ball are bounded by the maximum of `|u|`
@@ -128,7 +129,6 @@ theorem exists_holderBound_of_isClassicalSolution (hα : 0 < α) (hα1 : α < 1)
       ParabolicHolderBound α N f (parabolicBall z₀ R) → (∀ z ∈ parabolicBall z₀ R, |u z| ≤ N) →
       ParabolicHolderBound α (C * N) (spaceFDeriv (spaceFDeriv u)) (parabolicBall z₀ (R / 4)) ∧
         ParabolicHolderBound α (C * N) (timeDeriv u) (parabolicBall z₀ (R / 4)) := by
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate d hα hα1 hlam M hA.nonneg
   refine ⟨2 * C / R ^ 2 * (1 + (1 / R) ^ α), by positivity, fun f u N hu hf huN ↦ ?_⟩
   have hN := hf.nonneg
@@ -138,10 +138,7 @@ theorem exists_holderBound_of_isClassicalSolution (hα : 0 < α) (hα1 : α < 1)
     (isOpen_parabolicBall _ _) hsub hR (isSchauderCoeff_of_holderBound hα.le hR hR1
       (fun z hz ↦ hlow z (hsub hz)) (hA.mono hsub le_rfl) (hb.mono hsub le_rfl)
       (hc.mono hsub le_rfl)) hu.isC21On (fun z hz ↦ hu.equation z (hsub hz))
-    (fun z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le z (hsub hz)))
-    (fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le y (hsub hy) z (hsub hz)).trans
-        (mul_parabolicDist_rpow_le hN hα.le hR hR1 y z))) fun z hz ↦ huN z (hsub hz)
+    (isSchauderData_of_holderBound hα.le hR hR1 (hf.mono hsub le_rfl)) fun z hz ↦ huN z (hsub hz)
   exact ⟨parabolicHolderBound_of_scaled hC.le hN hR (fun y hy ↦ (h2 y (hsub' hy)).2.1)
       fun y hy z hz ↦ (h3 y (hsub' hy) z (hsub' hz)).1,
     parabolicHolderBound_of_scaled hC.le hN hR (fun y hy ↦ (h2 y (hsub' hy)).2.2)
@@ -153,20 +150,13 @@ theorem eventually_lower_bound_parabolicBall {z₀ : ℝ × 𝔼 d} (hU : IsOpen
     (h : ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A z₀ ξ) ξ) :
     ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ parabolicBall z₀ r, ∀ ξ,
       lam / 2 * ‖ξ‖ ^ 2 ≤ inner ℝ (A z ξ) ξ := by
-  have h1 : {z | ‖A z - A z₀‖ < lam / 2} ∈ 𝓝 z₀ := by
-    have h2 : Tendsto (fun z ↦ ‖A z - A z₀‖) (𝓝 z₀) (𝓝 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.1 (hA.continuousAt (hU.mem_nhds hz₀))
-    exact h2.eventually_lt_const (half_pos hlam)
-  obtain ⟨V, hV, hVo, hzV⟩ := _root_.mem_nhds_iff.1 h1
+  obtain ⟨V, hV, hVo, hzV⟩ := _root_.mem_nhds_iff.1
+    ((hA.continuousAt (hU.mem_nhds hz₀)).preimage_mem_nhds (ball_mem_nhds _ (half_pos hlam)))
   filter_upwards [eventually_parabolicBall_subset hVo hzV] with r hr z hz ξ
-  have h2 : ‖A z - A z₀‖ ≤ lam / 2 := (hV (hr.2.2 hz)).le
-  have h3 : |inner ℝ ((A z - A z₀) ξ) ξ| ≤ lam / 2 * ‖ξ‖ ^ 2 := by
-    refine (abs_real_inner_le_norm _ _).trans ?_
-    calc ‖(A z - A z₀) ξ‖ * ‖ξ‖ ≤ ‖A z - A z₀‖ * ‖ξ‖ * ‖ξ‖ := by
-          gcongr
-          exact (A z - A z₀).le_opNorm ξ
-      _ ≤ lam / 2 * ‖ξ‖ * ‖ξ‖ := by gcongr
-      _ = _ := by ring
+  have h2 : ‖A z - A z₀‖ ≤ lam / 2 := (mem_ball_iff_norm.1 (hV (hr.2.2 hz))).le
+  have h3 : |inner ℝ ((A z - A z₀) ξ) ξ| ≤ lam / 2 * ‖ξ‖ * ‖ξ‖ :=
+    (abs_real_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_right ((A z - A z₀).le_of_opNorm_le h2 ξ) (norm_nonneg ξ))
   rw [sub_apply, inner_sub_left] at h3
   linarith [h ξ, (abs_le.1 h3).1]
 
@@ -215,10 +205,8 @@ theorem IsClassicalSolution.parabolicHolderOn_two (h : IsClassicalSolution U A b
       (hu.locParabolicHolderOn_spaceFDeriv hU hα1.le)
   · exact (hu.differentiableAt_spaceFDeriv z hz).clm_apply (differentiableAt_const a)
   · have h6 := LocHolderOn.clm_comp (X := ParabolicSpace (𝔼 d))
-      (ContinuousLinearMap.apply ℝ ((𝔼 d) →L[ℝ] ℝ) a') h2
-    have h7 := LocHolderOn.clm_comp (X := ParabolicSpace (𝔼 d))
-      (ContinuousLinearMap.apply ℝ ℝ a) h6
-    exact LocHolderOn.congr (X := ParabolicSpace (𝔼 d)) h7 hU (h4 a a')
+      ((ContinuousLinearMap.apply ℝ ℝ a).comp (ContinuousLinearMap.apply ℝ ((𝔼 d) →L[ℝ] ℝ) a')) h2
+    exact LocHolderOn.congr (X := ParabolicSpace (𝔼 d)) h6 hU (h4 a a')
 
 /-! ### Difference quotients -/
 
@@ -226,6 +214,17 @@ section Quotient
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {w : ℝ × E → F} {t : ℝ} {a : E} {z : ℝ × E}
+
+/-- Steps of difference quotients in space for concentric balls. -/
+theorem exists_space_steps {R : ℝ} (hR : 0 < R) (z₀ : ℝ × E) (v : E) :
+    ∃ a : ℕ → ℝ, (∀ n, a n ≠ 0) ∧ Tendsto a atTop (𝓝 0) ∧ ∀ n, ∀ z ∈ parabolicBall z₀ (R / 2),
+      ∀ t ∈ Icc (0 : ℝ) 1, (z.1, z.2 + t • a n • v) ∈ parabolicBall z₀ R := by
+  obtain ⟨a, ha0, ha⟩ := exists_seq_forall_of_frequently
+    (((eventually_segment_subset_ball hR z₀.2 v).filter_mono nhdsWithin_le_nhds).and
+      (eventually_mem_nhdsWithin (a := (0 : ℝ)) (s := {0}ᶜ))).frequently
+  exact ⟨a, fun n ↦ (ha n).2, ha0.mono_right nhdsWithin_le_nhds, fun n z hz t ht ↦
+    ⟨(parabolicBall_subset z₀ (half_pos hR).le (half_le_self hR.le) hz).1,
+      (ha n).1 z.2 hz.2 t ht⟩⟩
 
 /-- Difference quotients in space are differentiable in space. -/
 theorem differentiableAt_spaceDiffQuot
@@ -319,6 +318,38 @@ def derivData (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b : ℝ × (�
   spaceFDeriv f z a + (hessianTrace (spaceFDeriv A z a) (spaceFDeriv (spaceFDeriv u) z) +
     spaceFDeriv u z (spaceFDeriv b z a) + spaceFDeriv c z a * u z)
 
+/-- The data of the difference quotients are bounded in `C^α`, uniformly in the steps for which the
+segments from the points of `T` are in `S`. -/
+theorem exists_holderBound_spaceDiffQuot_data_of_segment {S T : Set (ℝ × 𝔼 d)} {a : 𝔼 d}
+    (hdA : ∀ z ∈ S, DifferentiableAt ℝ (fun y ↦ A (z.1, y)) z.2)
+    (hdb : ∀ z ∈ S, DifferentiableAt ℝ (fun y ↦ b (z.1, y)) z.2)
+    (hdc : ∀ z ∈ S, DifferentiableAt ℝ (fun y ↦ c (z.1, y)) z.2)
+    (hdf : ∀ z ∈ S, DifferentiableAt ℝ (fun y ↦ f (z.1, y)) z.2)
+    {M₁ M₂ M₃ M₄ M₅ M₆ M₇ : ℝ} (hA : ParabolicHolderBound α M₁ (spaceFDeriv A) S)
+    (hb : ParabolicHolderBound α M₂ (spaceFDeriv b) S)
+    (hc : ParabolicHolderBound α M₃ (spaceFDeriv c) S)
+    (hf : ParabolicHolderBound α M₄ (spaceFDeriv f) S) (hu : ParabolicHolderBound α M₅ u S)
+    (hu1 : ParabolicHolderBound α M₆ (spaceFDeriv u) S)
+    (hu2 : ParabolicHolderBound α M₇ (spaceFDeriv (spaceFDeriv u)) S) :
+    ∃ N, ∀ t : ℝ, t ≠ 0 → (∀ z ∈ T, ∀ s ∈ Icc (0 : ℝ) 1, (z.1, z.2 + s • t • a) ∈ S) →
+      ParabolicHolderBound α N (fun z ↦ spaceDiffQuot t a f z +
+        (hessianTrace (spaceDiffQuot t a A z) (spaceFDeriv (spaceFDeriv u) (z.1, z.2 + t • a)) +
+          spaceFDeriv u (z.1, z.2 + t • a) (spaceDiffQuot t a b z) +
+            spaceDiffQuot t a c z * u (z.1, z.2 + t • a))) T := by
+  refine ⟨M₄ * ‖a‖ + (2 * (d * (M₁ * ‖a‖ * M₇)) +
+    2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ)‖ * M₆ * (M₂ * ‖a‖)) +
+    2 * (‖ContinuousLinearMap.mul ℝ ℝ‖ * (M₃ * ‖a‖) * M₅)), fun t ht h2 ↦ ?_⟩
+  have h1 : ∀ z ∈ T, (z.1, z.2 + t • a) ∈ S := fun z hz ↦ by simpa using h2 z hz 1 (by simp)
+  have e1 := ParabolicHolderBound.spaceDiffQuot ht hdf hf h2
+  have e2 := HolderBound.hessianTrace (X := ParabolicSpace (𝔼 d))
+    (ParabolicHolderBound.spaceDiffQuot ht hdA hA h2) (hu2.comp_add_space _ h1)
+  have e3 := HolderBound.bilin (X := ParabolicSpace (𝔼 d))
+    (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ)) (hu1.comp_add_space _ h1)
+      (ParabolicHolderBound.spaceDiffQuot ht hdb hb h2)
+  have e4 := HolderBound.bilin (X := ParabolicSpace (𝔼 d)) (ContinuousLinearMap.mul ℝ ℝ)
+    (ParabolicHolderBound.spaceDiffQuot ht hdc hc h2) (hu.comp_add_space _ h1)
+  exact e1.add ((e2.add e3).add e4)
+
 /-- The data of the difference quotients are bounded in `C^α`, uniformly in the step. -/
 theorem exists_holderBound_spaceDiffQuot_data {S T : Set (ℝ × 𝔼 d)} {δ : ℝ} {a : 𝔼 d}
     (hTS : ∀ z ∈ T, ∀ w : 𝔼 d, ‖w‖ ≤ δ * ‖a‖ → (z.1, z.2 + w) ∈ S)
@@ -336,29 +367,10 @@ theorem exists_holderBound_spaceDiffQuot_data {S T : Set (ℝ × 𝔼 d)} {δ : 
       (hessianTrace (spaceDiffQuot t a A z) (spaceFDeriv (spaceFDeriv u) (z.1, z.2 + t • a)) +
         spaceFDeriv u (z.1, z.2 + t • a) (spaceDiffQuot t a b z) +
           spaceDiffQuot t a c z * u (z.1, z.2 + t • a))) T := by
-  refine ⟨M₄ * ‖a‖ + (2 * (d * (M₁ * ‖a‖ * M₇)) +
-    2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ)‖ * M₆ * (M₂ * ‖a‖)) +
-    2 * (‖ContinuousLinearMap.mul ℝ ℝ‖ * (M₃ * ‖a‖) * M₅)), fun t ht htδ ↦ ?_⟩
-  have h1 : ∀ z ∈ T, (z.1, z.2 + t • a) ∈ S := fun z hz ↦ hTS z hz _ (by
-    rw [norm_smul, Real.norm_eq_abs]
-    gcongr)
-  have h2 : ∀ z ∈ T, ∀ s ∈ Icc (0 : ℝ) 1, (z.1, z.2 + s • t • a) ∈ S := fun z hz s hs ↦
-    hTS z hz _ (by
-      rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hs.1]
-      calc s * (|t| * ‖a‖) ≤ 1 * (δ * ‖a‖) := by
-            gcongr
-            exact hs.2
-        _ = _ := one_mul _)
-  have e1 := ParabolicHolderBound.spaceDiffQuot ht hdf hf h2
-  have e2 := HolderBound.hessianTrace (X := ParabolicSpace (𝔼 d))
-    (ParabolicHolderBound.spaceDiffQuot ht hdA hA h2) (hu2.comp_add_space _ h1)
-  have e3 := HolderBound.bilin (X := ParabolicSpace (𝔼 d))
-    (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ)) (hu1.comp_add_space _ h1)
-      (ParabolicHolderBound.spaceDiffQuot ht hdb hb h2)
-  have e4 := HolderBound.bilin (X := ParabolicSpace (𝔼 d)) (ContinuousLinearMap.mul ℝ ℝ)
-    (ParabolicHolderBound.spaceDiffQuot ht hdc hc h2) (hu.comp_add_space _ h1)
-  exact HolderBound.add (X := ParabolicSpace (𝔼 d)) e1
-    (HolderBound.add (X := ParabolicSpace (𝔼 d))
-      (HolderBound.add (X := ParabolicSpace (𝔼 d)) e2 e3) e4)
+  obtain ⟨N, hN⟩ := exists_holderBound_spaceDiffQuot_data_of_segment (T := T) (a := a) hdA hdb hdc
+    hdf hA hb hc hf hu hu1 hu2
+  refine ⟨N, fun t ht htδ ↦ hN t ht fun z hz s hs ↦ hTS z hz _ ?_⟩
+  rw [norm_smul, norm_smul, Real.norm_of_nonneg hs.1, Real.norm_eq_abs]
+  exact (mul_le_of_le_one_left (by positivity) hs.2).trans (by gcongr)
 
 end EllipticRegularity.Parabolic

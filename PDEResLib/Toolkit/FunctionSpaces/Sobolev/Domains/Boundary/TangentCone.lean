@@ -110,32 +110,22 @@ theorem HasCkBoundary.tangentConeAt_frontier (h : HasCkBoundary 1 Ω) (hx : x �
   set π := kerProjAlong c.ℓ c.hv
   set L := fderiv ℝ c.g (π c.center)
   have hgk : ContDiff ℝ 1 c.g := by exact_mod_cast c.mem_class
-  have hgd : HasFDerivAt c.g L (π c.center) :=
-    ((hgk.differentiable one_ne_zero) _).hasFDerivAt
-  -- `τ` is tangent to the graph: `ψ τ = 0` with `ψ = L ∘ π - ℓ`
-  have hψ : (L ∘L π - c.ℓ) τ = 0 := by
+  have hgd : HasFDerivAt c.g L (π c.center) := (hgk.differentiable one_ne_zero _).hasFDerivAt
+  -- `τ` is tangent to the graph: `(L ∘ π - ℓ) τ = 0`
+  have hψ : L (π τ) = c.ℓ τ := by
     have h1 := c.inner_outwardNormal hx (c.center_mem_cylinder c.r_pos c.h_pos) hgd τ
     rw [real_inner_comm, show ⟪outwardNormal Ω c.center, τ⟫ = 0 from hτ, eq_comm,
       div_eq_zero_iff] at h1
-    exact h1.resolve_right (norm_ne_zero_iff.2 (c.sub_ne_zero L))
-  have hτ' : ((LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)).subtypeL + L.smulRight c.v) (π τ) = τ := by
-    have h2 : L (π τ) = c.ℓ τ := by simpa [sub_eq_zero] using hψ
-    simp only [_root_.add_apply, Submodule.subtypeL_apply, ContinuousLinearMap.smulRight_apply,
-      h2]
-    exact coe_kerProjAlong_add_smul c.ℓ c.hv τ
+    exact sub_eq_zero.1 (h1.resolve_right (norm_ne_zero_iff.2 (c.sub_ne_zero L)))
   -- the graph map sends tangent vectors of the ball to tangent vectors of the frontier
-  have hΦ : HasFDerivWithinAt (graphAlong c.ℓ c.v c.g)
-      ((LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)).subtypeL + L.smulRight c.v)
-      (ball (π c.center) c.r) (π c.center) :=
+  have hΦ : HasFDerivWithinAt (graphAlong c.ℓ c.v c.g) _ (ball (π c.center) c.r) (π c.center) :=
     ((LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)).subtypeL.hasFDerivAt.add
       (hgd.smul_const c.v)).hasFDerivWithinAt
   have hmaps := hΦ.mapsTo_tangent_cone
   rw [tangentConeAt_of_mem_nhds (ball_mem_nhds _ c.r_pos)] at hmaps
-  have hc : graphAlong c.ℓ c.v c.g (π c.center) = c.center := by
-    rw [graphAlong_apply, c.graph_center]
-    exact coe_kerProjAlong_add_smul c.ℓ c.hv c.center
   have := hmaps (mem_univ (π τ))
-  rw [hc, hτ'] at this
+  simp only [_root_.add_apply, Submodule.subtypeL_apply, ContinuousLinearMap.smulRight_apply, hψ,
+    graphAlong_apply, c.graph_center, π, coe_kerProjAlong_add_smul] at this
   exact tangentConeAt_mono (c.image_ball_subset_frontier le_rfl c.h_pos le_rfl) this
 
 /-- **Geometric characterisation of the outward normal of a `C¹` domain**: at a frontier point
@@ -148,42 +138,27 @@ theorem HasCkBoundary.eq_outwardNormal_iff (h : HasCkBoundary 1 Ω) (hx : x ∈ 
       (∀ᶠ t in 𝓝[>] (0 : ℝ), x - t • n ∈ Ω) := by
   have hν := h.isOutwardNormal_outwardNormal le_rfl hx
   set ν := outwardNormal Ω x
-  have hν1 := hν.norm_eq_one
+  have hν1 : ⟪ν, ν⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hν.norm_eq_one, one_pow]
   constructor
   · rintro rfl
-    refine ⟨hν1, fun y hy ↦ hν.inner_eq_zero_of_mem_tangentConeAt hy,
-      hν.eventually_notMem_closure (by rw [real_inner_self_eq_norm_sq, hν1]; norm_num), ?_⟩
-    have hneg : ⟪-ν, ν⟫ < 0 := by
-      rw [inner_neg_left, real_inner_self_eq_norm_sq, hν1]; norm_num
+    refine ⟨hν.norm_eq_one, fun y hy ↦ hν.inner_eq_zero_of_mem_tangentConeAt hy,
+      hν.eventually_notMem_closure (by rw [hν1]; norm_num), ?_⟩
+    have hneg : ⟪-ν, ν⟫ < 0 := by rw [inner_neg_left, hν1]; norm_num
     exact (hν.eventually_mem_interior hneg).mono fun t ht ↦ by
       rw [sub_eq_add_neg, ← smul_neg]; exact interior_subset ht
   · rintro ⟨hn, htan, hout, -⟩
-    set a := ⟪n, ν⟫
-    -- `n - a ν` is tangent, hence orthogonal to `n`, hence zero
-    have hτ : n - a • ν ∈ tangentConeAt ℝ (frontier Ω) x := by
-      rw [h.tangentConeAt_frontier hx]
-      change ⟪ν, n - a • ν⟫ = 0
-      rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq, hν1, real_inner_comm]
-      ring
-    have h0 : n - a • ν = 0 := by
-      refine (inner_self_eq_zero (𝕜 := ℝ)).1 ?_
-      have h1 := htan _ hτ
-      have h2 : ⟪ν, n - a • ν⟫ = 0 := by
-        rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq, hν1, real_inner_comm]
-        ring
-      rw [inner_sub_left, real_inner_smul_left, h1, h2]
-      simp
-    have hna : n = a • ν := sub_eq_zero.1 h0
-    have ha : |a| = 1 := by
-      have := congrArg norm hna
-      rwa [norm_smul, hν1, hn, mul_one, Real.norm_eq_abs, eq_comm] at this
-    -- the sign: `a < 0` would send `x + t n` into the interior
-    have hapos : 0 ≤ a := by
-      by_contra ha'
-      have hlt : ⟪n, ν⟫ < 0 := lt_of_not_ge ha'
+    -- `n - ⟪n, ν⟫ ν` is tangent, hence orthogonal to `n`, that is `⟪n, ν⟫ ^ 2 = 1`
+    have h1 := htan (n - ⟪n, ν⟫ • ν) (by
+      rw [h.tangentConeAt_frontier hx, mem_ofPred_eq, inner_sub_right, inner_smul_right, hν1,
+        real_inner_comm, mul_one, sub_self])
+    rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq, hn] at h1
+    -- `⟪n, ν⟫ < 0` would send `x + t n` into the interior
+    have h0 : 0 ≤ ⟪n, ν⟫ := by
+      by_contra! hlt
       obtain ⟨t, ht1, ht2⟩ := ((hν.eventually_mem_interior hlt).and hout).exists
       exact ht2 (interior_subset_closure ht1)
-    rw [hna, show a = 1 by rwa [abs_of_nonneg hapos] at ha, one_smul]
+    exact (inner_eq_one_iff_of_norm_eq_one hn hν.norm_eq_one).1 
+      ((pow_eq_one_iff_of_nonneg h0 two_ne_zero).1 (by linarith))
 
 end Ck
 

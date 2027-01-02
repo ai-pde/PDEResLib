@@ -65,6 +65,23 @@ variable {d : ℕ+} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
   {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {u : EuclideanSpace ℝ (Fin d) → ℝ}
   {lam Lam B κ : ℝ}
 
+/-- The coefficient of the Caccioppoli inequality for a cutoff between concentric balls:
+`a |Dη|² + e η² ≤ (a C₀² + κ) / (R − ρ)²` if `e R² ≤ κ`. -/
+private theorem cutoff_coeff_le {C₀ R ρ a e t s : ℝ} (ha : 0 ≤ a) (he : 0 ≤ e)
+    (hκ : e * R ^ 2 ≤ κ) (hρ : 0 < ρ) (hρR : ρ < R) (hs : s ∈ Icc (0 : ℝ) 1) (ht : 0 ≤ t)
+    (htC : t ≤ C₀ / (R - ρ)) :
+    a * t ^ 2 + e * s ^ 2 ≤ (a * C₀ ^ 2 + κ) / (R - ρ) ^ 2 := by
+  have hd : 0 < R - ρ := sub_pos.2 hρR
+  have h1 : e * s ^ 2 ≤ κ / (R - ρ) ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]
+    calc e * s ^ 2 * (R - ρ) ^ 2 ≤ e * 1 * R ^ 2 := by
+          gcongr
+          · exact pow_le_one₀ hs.1 hs.2
+          · linarith
+      _ ≤ κ := by rwa [mul_one]
+  calc a * t ^ 2 + e * s ^ 2 ≤ a * (C₀ / (R - ρ)) ^ 2 + κ / (R - ρ) ^ 2 := by gcongr
+    _ = _ := by rw [div_pow, add_div, mul_div_assoc]
+
 /-- The Caccioppoli inequality on concentric balls, from an energy inequality `hE` with a cutoff
 function `η` between the balls. The number `T` collects the source terms. -/
 theorem lintegral_ball_le_of_energy {C₀ R ρ c a e : ℝ} {T : ℝ≥0∞} {x₀ : EuclideanSpace ℝ (Fin d)}
@@ -114,20 +131,8 @@ theorem lintegral_ball_le_of_energy {C₀ R ρ c a e : ℝ} {T : ℝ≥0∞} {x�
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine lintegral_mono fun x ↦ ?_
     rw [← ENNReal.ofReal_mul (by positivity), Real.rpow_two]
-    refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
-    have e1 : ‖fderiv ℝ η x‖ ^ 2 ≤ C₀ ^ 2 / (R - ρ) ^ 2 := by
-      rw [← div_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hDη x) 2
-    have e2 : e * η x ^ 2 ≤ κ / (R - ρ) ^ 2 := by
-      rw [le_div_iff₀ (by positivity)]
-      calc e * η x ^ 2 * (R - ρ) ^ 2 ≤ e * 1 * R ^ 2 := by
-            gcongr
-            · exact pow_le_one₀ (hηI x).1 (hηI x).2
-            · linarith
-        _ ≤ κ := by rwa [mul_one]
-    calc a * ‖fderiv ℝ η x‖ ^ 2 + e * η x ^ 2
-        ≤ a * (C₀ ^ 2 / (R - ρ) ^ 2) + κ / (R - ρ) ^ 2 := by gcongr
-      _ = _ := by ring
+    exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (cutoff_coeff_le ha he hκ hρ hρR
+      (hηI x) (norm_nonneg _) (hDη x)) (sq_nonneg _))
   refine (h1.trans (mul_le_mul_right (hE.trans (add_le_add h2 le_rfl)) _)).trans_eq ?_
   rw [mul_add, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), Real.rpow_neg hd.le,
     Real.rpow_two]

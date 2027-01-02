@@ -77,8 +77,6 @@ theorem _root_.SchwartzMap.lineDerivOp_conjCLM (m : D) (φ : 𝓢(D, ℂ)) :
     ∂_{m} (SchwartzMap.conjCLM φ) = SchwartzMap.conjCLM (∂_{m} φ) := by
   ext x
   have h := ((Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp x (φ.hasFDerivAt x)).fderiv
-  rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, SchwartzMap.conjCLM_apply,
-    SchwartzMap.lineDerivOp_apply_eq_fderiv]
   exact congrArg (fun L ↦ L m) h
 
 end Schwartz
@@ -92,8 +90,6 @@ theorem _root_.SchwartzMap.fourierInv_conjCLM (φ : 𝓢(E, ℂ)) :
   ext ξ
   rw [SchwartzMap.fourierInv_coe, SchwartzMap.conjCLM_apply, SchwartzMap.fourier_coe,
     Real.fourierInv_eq, Real.fourier_eq, ← integral_conj]
-  congr 1
-  ext v
   simp [Circle.smul_def]
 
 /-- `𝓕 (conj φ) = conj (𝓕⁻ φ)`. -/
@@ -156,14 +152,7 @@ theorem _root_.TemperedDistribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) :
 /-- A finite sum of real tempered distributions is real. -/
 theorem _root_.TemperedDistribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓢'(D, ℂ)}
     (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal :=
-  by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using isReal_zero
-  | insert a S ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hu a (Finset.mem_insert_self a S)).add
-      (ih fun i hi ↦ hu i (Finset.mem_insert_of_mem hi))
+  Finset.sum_induction u (·.IsReal) (fun _ _ ↦ .add) isReal_zero hu
 
 /-- Real tempered distributions form a closed set (for the topology of pointwise convergence). -/
 theorem _root_.TemperedDistribution.isClosed_setOf_isReal :
@@ -220,9 +209,7 @@ theorem _root_.TemperedDistribution.isReal_iff_of_apply_eq_integral {f : E → �
     simp
   have key := forall_integral_eq_iff hf hcf SchwartzMap.conjCLM_surjective
   simp only [← e, ← hu] at key
-  refine key.trans ⟨fun h ↦ h.mono fun x hx ↦ ?_, fun h ↦ h.mono fun x hx ↦ ?_⟩
-  · exact Complex.conj_eq_iff_im.1 hx.symm
-  · exact (Complex.conj_eq_iff_im.2 hx).symm
+  exact key.trans (eventually_congr (.of_forall fun x ↦ eq_comm.trans Complex.conj_eq_iff_im))
 
 /-- **Realness, function side, `Lᵖ`**: `f ∈ Lᵖ` is real as a tempered distribution iff it is
 real-valued almost everywhere. -/
@@ -255,13 +242,8 @@ theorem _root_.TemperedDistribution.isReal_iff_of_fourier_apply_eq_integral {g :
     rw [← hu, ← fourierInv_apply, fourierInv_fourier_eq]
   set G : E → ℂ := fun ξ ↦ conj (g (-ξ))
   have hgn : LocallyIntegrable (fun ξ ↦ g (-ξ)) volume := by
-    rw [locallyIntegrable_iff] at hg ⊢
-    intro K hK
-    have h := ((Measure.measurePreserving_neg (volume : Measure E)).integrableOn_comp_preimage
-      (Homeomorph.neg E).measurableEmbedding).2 (hg _ hK.neg)
-    open scoped Pointwise in
-    have hs : (fun x : E ↦ -x) ⁻¹' (-K) = K := by ext x; simp
-    rwa [hs] at h
+    rw [← Measure.map_neg_eq_self (volume : Measure E)] at hg
+    exact (locallyIntegrable_map_homeomorph (Homeomorph.neg E)).1 hg
   have hG : LocallyIntegrable G volume :=
     fun x ↦ (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrableAtFilter_comp (hgn x)
   have e1 : ∀ φ : 𝓢(E, ℂ), u (SchwartzMap.conjCLM φ) =
@@ -275,12 +257,6 @@ theorem _root_.TemperedDistribution.isReal_iff_of_fourier_apply_eq_integral {g :
     ⟨𝓕⁻ (SchwartzMap.conjCLM ψ), by simp⟩
   have key := forall_integral_eq_iff hg hG hT
   simp only [← e1, ← e2] at key
-  refine key.trans ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have h' := (Measure.measurePreserving_neg (volume : Measure E)).quasiMeasurePreserving.ae h
-    filter_upwards [h'] with ξ hξ
-    simp [G, hξ]
-  · have h' := (Measure.measurePreserving_neg (volume : Measure E)).quasiMeasurePreserving.ae h
-    filter_upwards [h'] with ξ hξ
-    simp [G, ← hξ]
+  exact key.trans (eventually_congr (.of_forall fun ξ ↦ eq_star_iff_eq_star))
 
 end PDEResLib

@@ -27,25 +27,36 @@ namespace BMO
 
 variable {n : ℕ}
 
-/-- Points of `cube c r` lie within distance `n r` of the centre. -/
-private theorem norm_sub_le_of_mem_cube {c x : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 ≤ r)
-    (hx : x ∈ cube c r) : ‖x - c‖ ≤ n * r := by
-  have hsum : ∑ i, ‖(x - c) i‖ ^ 2 ≤ ∑ _i : Fin n, r ^ 2 := Finset.sum_le_sum fun i _ ↦
-    pow_le_pow_left₀ (norm_nonneg _) (by rw [PiLp.sub_apply, Real.norm_eq_abs]; exact (hx i).le) 2
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-  have hn2 : (n : ℝ) ≤ (n : ℝ) ^ 2 := by
-    rcases Nat.eq_zero_or_pos n with h0 | h0
-    · simp [h0]
-    · exact_mod_cast Nat.le_self_pow two_ne_zero n
-  rw [EuclideanSpace.norm_eq, ← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ n * r)]
-  exact Real.sqrt_le_sqrt (hsum.trans (by rw [mul_pow]; nlinarith [sq_nonneg r]))
-
 /-- The closed ball `{‖y − c‖ ≤ 2ρ}` lies in the cube `cube c (3ρ)`. -/
 private theorem setOf_norm_sub_le_subset_cube (c : EuclideanSpace ℝ (Fin n)) {ρ : ℝ} (hρ : 0 < ρ) :
     {y : EuclideanSpace ℝ (Fin n) | ‖y - c‖ ≤ 2 * ρ} ⊆ cube c (3 * ρ) := fun y hy i ↦ by
   have h := PiLp.norm_apply_le (y - c) i
   rw [PiLp.sub_apply, Real.norm_eq_abs] at h
   exact h.trans_lt (by linarith [show ‖y - c‖ ≤ 2 * ρ from hy])
+
+/-- The splitting `K ∗ f = K ∗ (1_{‖y − c‖ ≤ ρ} f) + K ∗ (1_{‖y − c‖ > ρ} f)`. -/
+theorem conv_indicator_add_conv_indicator {K f : EuclideanSpace ℝ (Fin n) → ℂ} (hK : Continuous K)
+    {M : ℝ} (hM : ∀ x, ‖K x‖ ≤ M) (hf : Integrable f) (c : EuclideanSpace ℝ (Fin n)) (ρ : ℝ) :
+    conv K ({y | ‖y - c‖ ≤ ρ}.indicator f) + conv K ({y | ρ < ‖y - c‖}.indicator f) =
+      conv K f := by
+  have h : MeasurableSet {y : EuclideanSpace ℝ (Fin n) | ‖y - c‖ ≤ ρ} :=
+    measurableSet_le (by fun_prop) measurable_const
+  have e : {y : EuclideanSpace ℝ (Fin n) | ρ < ‖y - c‖} = {y | ‖y - c‖ ≤ ρ}ᶜ := by ext; simp
+  rw [e, ← CZKernel.conv_add hK.aestronglyMeasurable hM (hf.indicator h) (hf.indicator h.compl),
+    Set.indicator_self_add_compl]
+
+/-- `|K ∗ (1_T f) (x) − K ∗ (1_T f) (c)| ≤ ∫_T |K(x − y) − K(c − y)| |f(y)| dy`. -/
+theorem eNorm_conv_indicator_sub_le {K f : EuclideanSpace ℝ (Fin n) → ℂ} (hK : Continuous K)
+    {M : ℝ} (hM : ∀ x, ‖K x‖ ≤ M) (hf : Integrable f) {T : Set (EuclideanSpace ℝ (Fin n))}
+    (hT : MeasurableSet T) (x c : EuclideanSpace ℝ (Fin n)) :
+    ‖conv K (T.indicator f) x - conv K (T.indicator f) c‖ₑ ≤
+      ∫⁻ y in T, ‖K (x - y) - K (c - y)‖ₑ * ‖f y‖ₑ := by
+  rw [conv, conv, ← integral_sub
+    (CZKernel.integrable_conv_integrand_of_continuous hK hM (hf.indicator hT) x)
+    (CZKernel.integrable_conv_integrand_of_continuous hK hM (hf.indicator hT) c),
+    ← lintegral_indicator hT]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans_eq (lintegral_congr fun y ↦ ?_)
+  by_cases hy : y ∈ T <;> simp [hy, ← sub_mul, eNorm_mul]
 
 /-- **Near part** (Plancherel and Cauchy–Schwarz): if `|f| ≤ M` a.e., `|t| ≤ T` and `|s| ≤ S`, then
 `∫_s |K ∗ (1_t f)| ≤ C₀ √T M √S`. -/
@@ -98,39 +109,20 @@ theorem enorm_conv_sub_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → 
     ‖conv (𝓕⁻ m) ({y | 2 * ρ < ‖y - c‖}.indicator f) x -
         conv (𝓕⁻ m) ({y | 2 * ρ < ‖y - c‖}.indicator f) c‖ₑ ≤
       CZKernel.hormanderConst n A * ENNReal.ofReal M := by
-  set K := 𝓕⁻ m
-  set T : Set (EuclideanSpace ℝ (Fin n)) := {y | 2 * ρ < ‖y - c‖}
-  have hT : MeasurableSet T := measurableSet_lt measurable_const (by fun_prop)
-  have hKc : Continuous K := FourierL2.continuous_fourierInv_of_integrable hm
-  have hKb : ∀ z, ‖K z‖ ≤ ∫ ξ, ‖m ξ‖ := FourierL2.norm_fourierInv_le m
-  have hg := hf.indicator hT
-  have hA0 : 0 ≤ A := CZKernel.nonneg_of_kernel_bound hn fun z hz ↦ (hA z hz).1
-  have hH := CZKernel.lintegral_enorm_sub_le hn (CZKernel.differentiable_adjKernel hK) hA0
-    (fun z hz ↦ by
+  have hT : MeasurableSet {y : EuclideanSpace ℝ (Fin n) | 2 * ρ < ‖y - c‖} :=
+    measurableSet_lt measurable_const (by fun_prop)
+  refine (eNorm_conv_indicator_sub_le (FourierL2.continuous_fourierInv_of_integrable hm)
+    (FourierL2.norm_fourierInv_le m) hf hT x c).trans ?_
+  have hH := CZKernel.lintegral_enorm_sub_le hn (CZKernel.differentiable_adjKernel hK)
+    (CZKernel.nonneg_of_kernel_bound hn fun z hz ↦ (hA z hz).1) (fun z hz ↦ by
       rw [CZKernel.norm_fderiv_adjKernel hK, ← norm_neg z]
       exact (hA (-z) (neg_ne_zero.mpr hz)).2) c x hρ hx
-  have hsub : conv K (T.indicator f) x - conv K (T.indicator f) c =
-      ∫ y, (K (x - y) - K (c - y)) * T.indicator f y := by
-    unfold conv
-    rw [← integral_sub (CZKernel.integrable_conv_integrand_of_continuous hKc hKb hg x)
-      (CZKernel.integrable_conv_integrand_of_continuous hKc hKb hg c)]
-    simp_rw [sub_mul]
-  rw [hsub]
-  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-  calc ∫⁻ y, ‖(K (x - y) - K (c - y)) * T.indicator f y‖ₑ
-      ≤ ∫⁻ y, T.indicator (fun y ↦ ‖CZKernel.adjKernel K (y - x) -
-          CZKernel.adjKernel K (y - c)‖ₑ * ENNReal.ofReal M) y := by
-        refine lintegral_mono_ae (hM.mono fun y hy ↦ ?_)
-        by_cases hyT : y ∈ T
-        · rw [Set.indicator_of_mem hyT, Set.indicator_of_mem hyT, eNorm_mul]
-          refine mul_le_mul' (le_of_eq ?_)
-            (by rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal hy)
-          simp only [CZKernel.adjKernel, neg_sub, ← map_sub, ← ofReal_norm, Complex.norm_conj]
-        · simp [hyT]
-    _ = (∫⁻ y in T, ‖CZKernel.adjKernel K (y - x) - CZKernel.adjKernel K (y - c)‖ₑ) *
-          ENNReal.ofReal M := by
-        rw [lintegral_indicator hT, lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
-    _ ≤ CZKernel.hormanderConst n A * ENNReal.ofReal M := by gcongr; exact hH
+  refine le_trans ?_ (mul_le_mul_left hH _)
+  rw [← lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono_ae (ae_restrict_of_ae (hM.mono fun y hy ↦ mul_le_mul' (le_of_eq ?_) ?_))
+  · simp only [CZKernel.adjKernel, neg_sub, ← map_sub, ← ofReal_norm, Complex.norm_conj]
+  · rw [← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal hy
 
 /-- `K ∗ f` is bounded and continuous, hence integrable on every cube. -/
 theorem integrableOn_conv_cube {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : Integrable m)
@@ -162,18 +154,11 @@ theorem meanOsc_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → ℂ} (h
   set t : Set (EuclideanSpace ℝ (Fin n)) := {y | ‖y - c‖ ≤ 2 * ρ}
   set T : Set (EuclideanSpace ℝ (Fin n)) := {y | 2 * ρ < ‖y - c‖}
   have ht : MeasurableSet t := measurableSet_le (by fun_prop) measurable_const
-  have hT : MeasurableSet T := measurableSet_lt measurable_const (by fun_prop)
   set V : ℝ := (2 * r) ^ n
   have hV : 0 < V := by positivity
   have hvol : volume (cube c r) = ENNReal.ofReal V := volume_cube c hr.le
-  have hsplit : conv K f = conv K (t.indicator f) + conv K (T.indicator f) := by
-    rw [← CZKernel.conv_add (FourierL2.continuous_fourierInv_of_integrable hm).aestronglyMeasurable
-      (FourierL2.norm_fourierInv_le m) (hf.indicator ht) (hf.indicator hT)]
-    congr 1
-    funext y
-    by_cases hy : ‖y - c‖ ≤ 2 * ρ
-    · simp [t, T, hy, not_lt.mpr hy]
-    · simp [t, T, hy, not_le.mp hy]
+  have hsplit := conv_indicator_add_conv_indicator
+    (FourierL2.continuous_fourierInv_of_integrable hm) (FourierL2.norm_fourierInv_le m) hf c (2 * ρ)
   have hvt : volume t ≤ ENNReal.ofReal (κ * V) := by
     refine (measure_mono (setOf_norm_sub_le_subset_cube c hρ)).trans_eq ?_
     rw [volume_cube c (by positivity)]
@@ -182,37 +167,17 @@ theorem meanOsc_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → ℂ} (h
     rw [← mul_pow]
     ring
   have hnear := lintegral_conv_indicator_le hm hC₀ hf hM0 hM ht hvol.le hvt hV.le (by positivity)
-  set a := conv K (T.indicator f) c
-  have hfar : ∀ x ∈ cube c r, ‖conv K (T.indicator f) x - a‖ₑ ≤ ENNReal.ofReal (H * M) :=
-    fun x hx ↦ (enorm_conv_sub_conv_le hn hm hK hA hf hM hρ
+  rw [add_mul, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat,
+    ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine meanOsc_cube_le_of_forall_sub_le hr (integrableOn_conv_cube hm hf c hr.le)
+    (conv K (T.indicator f) c)
+    (hnear.trans_eq ?_) fun x hx ↦ ?_
+  · rw [hvol, ← ENNReal.ofReal_mul (by positivity), Real.sqrt_mul (by positivity)]
+    congr 1
+    linear_combination (C₀ * √κ * M) * Real.mul_self_sqrt hV.le
+  · rw [← hsplit, Pi.add_apply, add_sub_cancel_left]
+    exact (enorm_conv_sub_conv_le hn hm hK hA hf hM hρ
       (norm_sub_le_of_mem_cube hr.le hx)).trans_eq (ENNReal.ofReal_mul hH0).symm
-  calc meanOsc (conv K f) (cube c r)
-      ≤ 2 * ⨍⁻ x in cube c r, ‖conv K f x - a‖ₑ ∂volume :=
-        meanOsc_le_two_mul (by rw [hvol]; exact ENNReal.ofReal_ne_top)
-          (integrableOn_conv_cube hm hf c hr.le) a
-    _ ≤ 2 * ENNReal.ofReal ((C₀ * √κ + H) * M) := by
-        gcongr
-        rw [setLAverage_eq, hvol]
-        refine ENNReal.div_le_of_le_mul ?_
-        calc ∫⁻ x in cube c r, ‖conv K f x - a‖ₑ
-            ≤ ∫⁻ x in cube c r, (‖conv K (t.indicator f) x‖ₑ + ENNReal.ofReal (H * M)) :=
-              setLIntegral_mono' (isOpen_cube c r).measurableSet fun x hx ↦ by
-                rw [hsplit, Pi.add_apply, add_sub_assoc]
-                exact (eNorm_add_le _ _).trans (by gcongr; exact hfar x hx)
-          _ = (∫⁻ x in cube c r, ‖conv K (t.indicator f) x‖ₑ) +
-                ENNReal.ofReal (H * M) * ENNReal.ofReal V := by
-              rw [lintegral_add_right _ measurable_const, setLIntegral_const, hvol]
-          _ ≤ ENNReal.ofReal (C₀ * √(κ * V) * M * √V) +
-                ENNReal.ofReal (H * M) * ENNReal.ofReal V := by gcongr
-          _ = ENNReal.ofReal ((C₀ * √κ + H) * M) * ENNReal.ofReal V := by
-              rw [← ENNReal.ofReal_mul (by positivity : 0 ≤ H * M),
-                ← ENNReal.ofReal_add (by positivity) (by positivity),
-                ← ENNReal.ofReal_mul (by positivity : 0 ≤ (C₀ * √κ + H) * M)]
-              congr 1
-              rw [Real.sqrt_mul (by positivity)]
-              linear_combination (C₀ * √κ * M) * Real.mul_self_sqrt hV.le
-    _ = ENNReal.ofReal (2 * ((C₀ * √κ + H) * M)) := by
-        rw [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
 
 /-- **`L^∞ → BMO`** for Calderón–Zygmund convolution operators, uniformly in the symbol. -/
 theorem seminorm_conv_le (hn : 0 < n) (A C₀ : ℝ) :
@@ -229,10 +194,8 @@ theorem seminorm_conv_le (hn : 0 < n) (A C₀ : ℝ) :
   have hM0 : 0 ≤ M := by
     obtain ⟨x, hx⟩ := hM.exists
     exact (norm_nonneg _).trans hx
-  have hC : 2 * (C₀ * √κ + H * A) ≤ 2 * (|C₀| * √κ + H * |A|) + 1 := by
-    have h1 := mul_le_mul_of_nonneg_right (le_abs_self C₀) (Real.sqrt_nonneg κ)
-    have h2 := mul_le_mul_of_nonneg_left (le_abs_self A) hH0
-    linarith
+  have hC : 2 * (C₀ * √κ + H * A) ≤ 2 * (|C₀| * √κ + H * |A|) + 1 :=
+    le_add_of_le_of_nonneg (by gcongr <;> exact le_abs_self _) zero_le_one
   have hbound : seminorm (conv (𝓕⁻ m) f) ≤
       ENNReal.ofReal ((2 * (|C₀| * √κ + H * |A|) + 1) * M) :=
     iSup_le fun c ↦ iSup_le fun r ↦ iSup_le fun hr ↦ iSup_le fun _ ↦

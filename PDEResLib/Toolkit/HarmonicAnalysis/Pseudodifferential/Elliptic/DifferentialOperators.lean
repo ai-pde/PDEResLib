@@ -16,7 +16,7 @@ then the symbol of `P` is elliptic, and `u ∈ H^t`, `P u ∈ H^s` imply `u ∈ 
   order `N − 1`.
 * `isElliptic_diffOpSymbol`: **uniformly elliptic differential operators have elliptic symbols**.
 * `memSobolev_of_diffOp`: elliptic regularity for differential operators with scalar coefficients.
-* `memSobolev_add_two_of_laplacian`: `u ∈ H^t` and `Δ u ∈ H^s` imply `u ∈ H^{s+2}`.
+* `memSobolev_add_two_of_laplacian_of_memSobolev`: `u ∈ H^t` and `Δ u ∈ H^s` imply `u ∈ H^{s+2}`.
 
 ## References
 
@@ -75,9 +75,7 @@ theorem isElliptic_diffOpSymbol {s : Finset κ} {k : κ → ℕ} (v : ∀ j, Fin
     IsElliptic N (diffOpSymbol s v c) := by
   refine IsElliptic.of_sub ⟨c₀ * π ^ N, by positivity, 1, fun z hz u ↦ ?_⟩
     (isSymbol_diffOpSymbol_sub_principal v hc hb hN) (sub_one_lt _)
-  have h2 : ‖(2 * π * Complex.I : ℂ) ^ N‖ = (2 * π) ^ N := by
-    rw [norm_pow, norm_mul, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
-      Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_ofNat]
+  have h2 : ‖(2 * π * Complex.I : ℂ) ^ N‖ = (2 * π) ^ N := by simp
   have h3 : bracket z.2 ≤ 2 * ‖z.2‖ := by linarith [bracket_le_one_add z.2]
   rw [diffOpSymbol_principal_apply, norm_smul, h2, Real.rpow_natCast]
   calc c₀ * π ^ N * bracket z.2 ^ N * ‖u‖ ≤ c₀ * π ^ N * (2 * ‖z.2‖) ^ N * ‖u‖ := by
@@ -117,8 +115,8 @@ theorem memSobolev_of_diffOp {s : Finset κ} {k : κ → ℕ} (v : ∀ j, Fin (k
   · rwa [pseudodiffOpDistrib_diffOpSymbol v hc hb]
 
 /-- If `u ∈ H^t` for some `t` and `Δ u ∈ H^s`, then `u ∈ H^{s+2}`. -/
-theorem memSobolev_add_two_of_laplacian {s t : ℝ} {u : 𝓢'(E, F)} (hu : MemSobolev t 2 u)
-    (hΔ : MemSobolev s 2 (Δ u)) : MemSobolev (s + 2) 2 u := by
+theorem memSobolev_add_two_of_laplacian_of_memSobolev {s t : ℝ} {u : 𝓢'(E, F)}
+    (hu : MemSobolev t 2 u) (hΔ : MemSobolev s 2 (Δ u)) : MemSobolev (s + 2) 2 u := by
   let e := stdOrthonormalBasis ℝ E
   have h1 : Δ u = ∑ j ∈ Finset.univ, smulLeftCLM F (fun _ : E ↦ (1 : ℂ)) (∂^{![e j, e j]} u) := by
     rw [laplacian_eq_sum e]

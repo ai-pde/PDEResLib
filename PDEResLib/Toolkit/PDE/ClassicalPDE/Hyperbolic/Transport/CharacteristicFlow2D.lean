@@ -1,5 +1,5 @@
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Transport.FirstOrderLocalExistence
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
@@ -73,38 +73,29 @@ variable {E}
 
 /-! ### The plane projection of the flow is a local diffeomorphism -/
 
+/-- The equation at `p` in terms of the characteristic field: `Du(p)(a, b) = c`. -/
+private theorem isSolutionAt_iff {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ} : E.IsSolutionAt u p ↔
+    fderiv ℝ u p (E.charField (p, u p)).1 = (E.charField (p, u p)).2 := by
+  have h : (E.charField (p, u p)).1 = E.a p (u p) • ((1 : ℝ), (0 : ℝ)) + E.b p (u p) • (0, 1) := by
+    ext <;> simp [charField]
+  rw [h, map_add, map_smul, map_smul]
+  rfl
+
 /-- The derivative of the plane projection `(s, t) ↦ (x, y)(s, t)` at `(s₀, 0)` sends `(1, 0)` to
 `γ'(s₀)` and `(0, 1)` to `(a, b)(γ s₀, h s₀)`. -/
 theorem IsCharacteristicFlow.fderiv_fst_apply {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ : ℝ}
     {Φ : ℝ × ℝ → (ℝ × ℝ) × ℝ} (hΦ : E.IsCharacteristicFlow γ h s₀ Φ) :
     fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0) (1, 0) = deriv γ s₀ ∧
       fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0) (0, 1) = (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
-  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1 with hψdef
-  have hψ : ContDiffAt ℝ 1 ψ (s₀, 0) := hΦ.contDiffAt.fst
-  have hA : HasFDerivAt ψ (fderiv ℝ ψ (s₀, 0)) (s₀, 0) :=
-    (hψ.differentiableAt one_ne_zero).hasFDerivAt
-  have hΦ₀ : Φ (s₀, 0) = (γ s₀, h s₀) := hΦ.init.self_of_nhds
+  have hA := (hΦ.contDiffAt.fst.differentiableAt one_ne_zero).hasFDerivAt
   constructor
-  · have hc : HasDerivAt (fun s : ℝ ↦ (s, (0 : ℝ))) ((1 : ℝ), (0 : ℝ)) s₀ :=
-      (hasDerivAt_id s₀).prodMk (hasDerivAt_const s₀ (0 : ℝ))
-    have h1 : HasDerivAt (fun s ↦ ψ (s, 0)) (fderiv ℝ ψ (s₀, 0) (1, 0)) s₀ := by
-      have := hA.comp_hasDerivAt s₀ hc
-      exact this
-    have h2 : HasDerivAt γ (fderiv ℝ ψ (s₀, 0) (1, 0)) s₀ := by
-      refine h1.congr_of_eventuallyEq ?_
-      filter_upwards [hΦ.init] with s hs
-      simp only [hψdef, hs]
-    exact h2.deriv.symm
-  · have hc : HasDerivAt (fun t : ℝ ↦ (s₀, t)) ((0 : ℝ), (1 : ℝ)) 0 :=
-      (hasDerivAt_const (0 : ℝ) s₀).prodMk (hasDerivAt_id 0)
-    have h1 : HasDerivAt (fun t ↦ ψ (s₀, t)) (fderiv ℝ ψ (s₀, 0) (0, 1)) 0 := by
-      have := hA.comp_hasDerivAt 0 hc
-      exact this
-    have h2 : HasDerivAt (fun t ↦ (Φ (s₀, t)).1) (E.charField (Φ (s₀, 0))).1 0 :=
-      hΦ.ode.self_of_nhds.fst
-    have h3 := h1.unique h2
-    rw [h3, hΦ₀]
-    rfl
+  · refine ((hA.comp_hasDerivAt s₀ ((hasDerivAt_id s₀).prodMk
+      (hasDerivAt_const s₀ 0))).congr_of_eventuallyEq ?_).deriv.symm
+    filter_upwards [hΦ.init] with s hs
+    simp [hs]
+  · have h := (hA.comp_hasDerivAt (0 : ℝ) ((hasDerivAt_const 0 s₀).prodMk
+      (hasDerivAt_id 0))).unique hΦ.ode.self_of_nhds.fst
+    rwa [hΦ.init.self_of_nhds] at h
 
 /-- Transversality makes the derivative of the plane projection injective. -/
 theorem IsCharacteristicFlow.injective_fderiv_fst {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ : ℝ}
@@ -112,32 +103,17 @@ theorem IsCharacteristicFlow.injective_fderiv_fst {γ : ℝ → ℝ × ℝ} {h :
     (hΦ : E.IsCharacteristicFlow γ h s₀ Φ) :
     Function.Injective (fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0)) := by
   obtain ⟨h1, h2⟩ := hΦ.fderiv_fst_apply
-  set A := fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0)
-  have hlin : ∀ v : ℝ × ℝ, A v =
-      v.1 • deriv γ s₀ + v.2 • (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
-    intro v
-    have hv : v = v.1 • ((1 : ℝ), (0 : ℝ)) + v.2 • ((0 : ℝ), (1 : ℝ)) := by
-      ext <;> simp
-    conv_lhs => rw [hv]
-    rw [map_add, map_smul, map_smul, h1, h2]
-  refine (injective_iff_map_eq_zero A).mpr fun v hv ↦ ?_
-  rw [hlin] at hv
-  have e1 : v.1 * (deriv γ s₀).1 + v.2 * E.a (γ s₀) (h s₀) = 0 := by
-    have := congrArg Prod.fst hv
-    simpa using this
-  have e2 : v.1 * (deriv γ s₀).2 + v.2 * E.b (γ s₀) (h s₀) = 0 := by
-    have := congrArg Prod.snd hv
-    simpa using this
+  refine (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
+  rw [show v = v.1 • ((1 : ℝ), (0 : ℝ)) + v.2 • ((0 : ℝ), (1 : ℝ)) by ext <;> simp, map_add,
+    map_smul, map_smul, h1, h2, Prod.ext_iff] at hv
+  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Prod.fst_zero,
+    Prod.snd_zero] at hv
   unfold transversality at htr
-  have hv1 : v.1 = 0 := by
-    have : v.1 * (E.a (γ s₀) (h s₀) * (deriv γ s₀).2 - E.b (γ s₀) (h s₀) * (deriv γ s₀).1) = 0 := by
-      linear_combination E.a (γ s₀) (h s₀) * e2 - E.b (γ s₀) (h s₀) * e1
-    exact (mul_eq_zero.mp this).resolve_right htr
-  have hv2 : v.2 = 0 := by
-    have : v.2 * (E.a (γ s₀) (h s₀) * (deriv γ s₀).2 - E.b (γ s₀) (h s₀) * (deriv γ s₀).1) = 0 := by
-      linear_combination (deriv γ s₀).2 * e1 - (deriv γ s₀).1 * e2
-    exact (mul_eq_zero.mp this).resolve_right htr
-  exact Prod.ext hv1 hv2
+  refine Prod.ext (mul_right_cancel₀ htr ?_) (mul_right_cancel₀ htr ?_)
+  · simp only [Prod.fst_zero]
+    linear_combination E.a (γ s₀) (h s₀) * hv.2 - E.b (γ s₀) (h s₀) * hv.1
+  · simp only [Prod.snd_zero]
+    linear_combination (deriv γ s₀).2 * hv.1 - (deriv γ s₀).1 * hv.2
 
 /-- Existence half: `u = z ∘ (x,y)⁻¹` is a local `C¹` solution with the data, and moreover the
 flow parametrises a neighbourhood of `γ s₀`, on which `u ∘ (x,y) = z`. -/
@@ -147,105 +123,68 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
     ∃ u : ℝ × ℝ → ℝ, E.IsLocalC1Solution u (γ s₀) ∧ CauchyDataOnCurve u γ h s₀ ∧
       ∃ χ : ℝ × ℝ → ℝ × ℝ, ContinuousAt χ (γ s₀) ∧ χ (γ s₀) = (s₀, 0) ∧
         (∀ᶠ p in 𝓝 (γ s₀), (Φ (χ p)).1 = p) ∧ ∀ p, u p = (Φ (χ p)).2 := by
-  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1 with hψdef
+  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1
   have hψ : ContDiffAt ℝ 1 ψ (s₀, 0) := hΦ.contDiffAt.fst
-  set A := fderiv ℝ ψ (s₀, 0) with hAdef
-  have hA : HasFDerivAt ψ A (s₀, 0) := (hψ.differentiableAt one_ne_zero).hasFDerivAt
-  have hinj : Function.Injective A := hΦ.injective_fderiv_fst htr
-  let Aeq : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) :=
-    (LinearEquiv.ofInjectiveEndo (A : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)) hinj).toContinuousLinearEquiv
-  have hAeq : (Aeq : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = A := ContinuousLinearMap.ext fun v ↦ rfl
-  have hA' : HasFDerivAt ψ (Aeq : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (s₀, 0) := by
-    rw [hAeq]
-    exact hA
-  set Ψ := hψ.toOpenPartialHomeomorph ψ hA' one_ne_zero with hΨdef
-  have hq₀ : (s₀, (0 : ℝ)) ∈ Ψ.source := hψ.mem_toOpenPartialHomeomorph_source hA' one_ne_zero
-  have hΦ₀ : Φ (s₀, 0) = (γ s₀, h s₀) := hΦ.init.self_of_nhds
-  have hψ₀ : ψ (s₀, 0) = γ s₀ := by simp only [hψdef, hΦ₀]
-  have hp₀ : γ s₀ ∈ Ψ.target := by
-    have := hψ.image_mem_toOpenPartialHomeomorph_target hA' one_ne_zero
-    rwa [hψ₀] at this
-  set χ : ℝ × ℝ → ℝ × ℝ := ⇑Ψ.symm with hχdef
-  have hχ : ContDiffAt ℝ 1 χ (γ s₀) := by
-    have := hψ.to_localInverse hA' one_ne_zero
-    rw [hψ₀] at this
-    exact this
-  have hχ₀ : χ (γ s₀) = (s₀, 0) := by
-    rw [← hψ₀]
-    exact Ψ.left_inv hq₀
-  set u : ℝ × ℝ → ℝ := fun p ↦ (Φ (χ p)).2 with hudef
-  have hu : ContDiffAt ℝ 1 u (γ s₀) := by
-    have h1 : ContDiffAt ℝ 1 (fun q ↦ (Φ q).2) (χ (γ s₀)) := by
-      rw [hχ₀]
-      exact hΦ.contDiffAt.snd
-    exact h1.comp (γ s₀) hχ
-  -- a good open neighbourhood of `γ s₀`
-  have hS : ∀ᶠ p in 𝓝 (γ s₀), p ∈ Ψ.target ∧ ContDiffAt ℝ 1 u p ∧
-      HasDerivAt (fun t ↦ Φ ((χ p).1, t)) (E.charField (Φ (χ p))) (χ p).2 := by
-    have h1 : ∀ᶠ p in 𝓝 (γ s₀), p ∈ Ψ.target := Ψ.open_target.mem_nhds hp₀
-    refine h1.and ((hu.eventually (by simp)).and ?_)
-    have := hΦ.ode
-    rw [← hχ₀] at this
-    exact hχ.continuousAt.eventually this
-  obtain ⟨V, hVS, hVo, hp₀V⟩ := mem_nhds_iff.mp hS
-  refine ⟨u, ⟨V, hVo, hp₀V, fun p hp ↦ (hVS hp).2.1.contDiffWithinAt, fun p hp ↦ ?_⟩, ?_,
-    χ, hχ.continuousAt, hχ₀, ?_, fun p ↦ rfl⟩
-  · -- the equation at `p = ψ q`, `q = χ p`
-    obtain ⟨hpt, hpu, hode⟩ := hVS hp
-    set q := χ p with hqdef
-    have hqs : q ∈ Ψ.source := Ψ.map_target hpt
-    have hψq : ψ q = p := Ψ.right_inv hpt
-    have hΦq : Φ q = (p, u p) := Prod.ext hψq rfl
-    have hcf : E.charField (Φ q) = ((E.a p (u p), E.b p (u p)), E.c p (u p)) := by
-      rw [hΦq]
-      rfl
-    have hz : HasDerivAt (fun t ↦ (Φ (q.1, t)).2) (E.c p (u p)) q.2 := by
-      have := hode.snd
-      rw [hcf] at this
-      exact this
-    have hxy : HasDerivAt (fun t ↦ ψ (q.1, t)) (E.a p (u p), E.b p (u p)) q.2 := by
-      have := hode.fst
-      rw [hcf] at this
-      exact this
-    have hev : ∀ᶠ t in 𝓝 q.2, (Φ (q.1, t)).2 = u (ψ (q.1, t)) := by
-      have hcont : ContinuousAt (fun t : ℝ ↦ (q.1, t)) q.2 :=
-        (continuous_const.prodMk continuous_id).continuousAt
-      have hmem : ∀ᶠ t in 𝓝 q.2, (q.1, t) ∈ Ψ.source :=
-        hcont.eventually_mem (Ψ.open_source.mem_nhds hqs)
-      filter_upwards [hmem] with t ht
-      have : χ (ψ (q.1, t)) = (q.1, t) := Ψ.left_inv ht
-      simp only [hudef, this]
-    have hdu : DifferentiableAt ℝ u p := hpu.differentiableAt one_ne_zero
-    have hdu' : HasFDerivAt u (fderiv ℝ u p) (ψ (q.1, q.2)) := by
-      change HasFDerivAt u (fderiv ℝ u p) (ψ q)
-      rw [hψq]
-      exact hdu.hasFDerivAt
-    have hcomp : HasDerivAt (fun t ↦ u (ψ (q.1, t)))
-        (fderiv ℝ u p (E.a p (u p), E.b p (u p))) q.2 := by
-      have := hdu'.comp_hasDerivAt q.2 hxy
-      exact this
-    have hkey : E.c p (u p) = fderiv ℝ u p (E.a p (u p), E.b p (u p)) :=
-      hz.unique (hcomp.congr_of_eventuallyEq hev)
-    unfold IsSolutionAt
-    rw [hkey]
-    have hab : (E.a p (u p), E.b p (u p)) =
-        E.a p (u p) • ((1 : ℝ), (0 : ℝ)) + E.b p (u p) • ((0 : ℝ), (1 : ℝ)) := by
-      ext <;> simp
-    rw [hab, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-  · -- Cauchy data
-    have hcont : ContinuousAt (fun s : ℝ ↦ (s, (0 : ℝ))) s₀ :=
-      (continuous_id.prodMk continuous_const).continuousAt
-    have hmem : ∀ᶠ s in 𝓝 s₀, (s, (0 : ℝ)) ∈ Ψ.source :=
-      hcont.eventually_mem (Ψ.open_source.mem_nhds hq₀)
-    filter_upwards [hmem, hΦ.init] with s hs hi
-    have hγs : ψ (s, 0) = γ s := by simp only [hψdef, hi]
-    have hχs : χ (ψ (s, 0)) = (s, 0) := Ψ.left_inv hs
-    simp only [hudef]
-    rw [← hγs, hχs, hi]
-  · filter_upwards [Ψ.open_target.mem_nhds hp₀] with p hp
-    exact Ψ.right_inv hp
+  have hψ₀ : ψ (s₀, 0) = γ s₀ := by simp only [ψ, hΦ.init.self_of_nhds]
+  let A : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := (LinearEquiv.ofInjectiveEndo
+    (fderiv ℝ ψ (s₀, 0) : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ))
+    (hΦ.injective_fderiv_fst htr)).toContinuousLinearEquiv
+  have hA : HasFDerivAt ψ (A : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (s₀, 0) :=
+    (hψ.differentiableAt one_ne_zero).hasFDerivAt.congr_fderiv (ContinuousLinearMap.ext fun _ ↦ rfl)
+  set Ψ := hψ.toOpenPartialHomeomorph ψ hA one_ne_zero
+  have hq₀ : (s₀, (0 : ℝ)) ∈ Ψ.source := hψ.mem_toOpenPartialHomeomorph_source hA one_ne_zero
+  have hp₀ : ∀ᶠ p in 𝓝 (γ s₀), p ∈ Ψ.target := Ψ.open_target.mem_nhds (hψ₀ ▸ Ψ.map_source hq₀)
+  have hinv {q : ℝ × ℝ} (h : q ∈ Ψ.source) : ∀ᶠ t in 𝓝 q.2, Ψ.symm (ψ (q.1, t)) = (q.1, t) :=
+    ((Continuous.prodMk_right q.1).continuousAt.eventually_mem (Ψ.open_source.mem_nhds h)).mono
+      fun _ ↦ Ψ.left_inv
+  have hχ : ContDiffAt ℝ 1 Ψ.symm (γ s₀) := hψ₀ ▸ hψ.to_localInverse hA one_ne_zero
+  have hχ₀ : Ψ.symm (γ s₀) = (s₀, 0) := hψ₀ ▸ Ψ.left_inv hq₀
+  have hu : ContDiffAt ℝ 1 (fun p ↦ (Φ (Ψ.symm p)).2) (γ s₀) :=
+    ContDiffAt.comp (g := fun q ↦ (Φ q).2) _ (hχ₀ ▸ hΦ.contDiffAt.snd) hχ
+  obtain ⟨V, hV, hVo, hp₀V⟩ := mem_nhds_iff.1 (hp₀.and ((hu.eventually (by simp)).and
+    (hχ.continuousAt.eventually (hχ₀ ▸ hΦ.ode))))
+  refine ⟨_, ⟨V, hVo, hp₀V, fun p hp ↦ (hV hp).2.1.contDiffWithinAt, fun p hp ↦ ?_⟩, ?_,
+    Ψ.symm, hχ.continuousAt, hχ₀, mem_of_superset hp₀ fun _ ↦ Ψ.right_inv, fun p ↦ rfl⟩
+  · -- both sides are the derivative of `t ↦ z (s, t)` at `(s, t) = χ p`
+    obtain ⟨hpt, hpu, hode⟩ := hV hp
+    have hψp : ψ (Ψ.symm p) = p := Ψ.right_inv hpt
+    rw [isSolutionAt_iff, show (p, (Φ (Ψ.symm p)).2) = Φ (Ψ.symm p) from Prod.ext hψp.symm rfl]
+    refine HasDerivAt.unique (HasFDerivAt.comp_hasDerivAt_of_eq _
+      (hpu.differentiableAt one_ne_zero).hasFDerivAt hode.fst hψp.symm)
+      (HasDerivAt.congr_of_eventuallyEq (f := fun t ↦ (Φ ((Ψ.symm p).1, t)).2) hode.snd ?_)
+    filter_upwards [hinv (Ψ.map_target hpt)] with t ht
+    simp only [Function.comp, ψ] at ht ⊢
+    rw [ht]
+  · filter_upwards [(Continuous.prodMk_left (0 : ℝ)).continuousAt.eventually_mem
+      (Ψ.open_source.mem_nhds hq₀), hΦ.init] with s hs hi
+    have h := Ψ.left_inv hs
+    change Ψ.symm (Φ (s, 0)).1 = _ at h
+    rw [hi] at h
+    simp only [h, hi]
 
 /-! ### Uniqueness along characteristics -/
+
+/-- **Linear differential inequalities have unique solutions**, on both sides of the initial time:
+if `‖f'‖ ≤ K ‖f‖` on `(a, b)` and `f t₀ = 0` for some `t₀ ∈ (a, b)`, then `f = 0` on `(a, b)`. -/
+theorem eq_zero_of_norm_deriv_le_mul_norm_of_mem_Ioo {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {f f' : ℝ → F} {K a b t₀ : ℝ} (hf : ∀ t ∈ Ioo a b, HasDerivAt f (f' t) t)
+    (hK : ∀ t ∈ Ioo a b, ‖f' t‖ ≤ K * ‖f t‖) (ht₀ : t₀ ∈ Ioo a b) (h0 : f t₀ = 0) :
+    ∀ t ∈ Ioo a b, f t = 0 := fun t ht ↦ by
+  rcases le_total t₀ t with h | h
+  · have hI : Icc t₀ t ⊆ Ioo a b := Icc_subset_Ioo ht₀.1 ht.2
+    exact eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
+      (HasDerivAt.continuousOn fun s hs ↦ hf s (hI hs))
+      (fun s hs ↦ (hf s (hI (Ico_subset_Icc_self hs))).hasDerivWithinAt) h0
+      (fun s hs ↦ hK s (hI (Ico_subset_Icc_self hs))) t (right_mem_Icc.2 h)
+  · have hI {s : ℝ} (hs : s ∈ Icc (-t₀) (-t)) : -s ∈ Ioo a b :=
+      Icc_subset_Ioo ht.1 ht₀.2 ⟨le_neg.1 hs.2, neg_le.1 hs.1⟩
+    have hg {s : ℝ} (hs : s ∈ Icc (-t₀) (-t)) : HasDerivAt (fun s ↦ f (-s)) (-f' (-s)) s := by
+      simpa [Function.comp_def] using (hf _ (hI hs)).scomp s (hasDerivAt_neg s)
+    simpa using eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
+      (HasDerivAt.continuousOn fun s hs ↦ hg hs)
+      (fun s hs ↦ (hg (Ico_subset_Icc_self hs)).hasDerivWithinAt) (by simpa using h0)
+      (fun s hs ↦ by simpa using hK _ (hI (Ico_subset_Icc_self hs))) (-t)
+      (right_mem_Icc.2 (neg_le_neg h))
 
 /-- Uniqueness half: any local `C¹` solution `v` with the data satisfies `v ∘ (x,y) = z` near
 `(s₀, 0)`. -/
@@ -255,158 +194,48 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
     (hv : E.IsLocalC1Solution v (γ s₀)) (hvd : CauchyDataOnCurve v γ h s₀) :
     ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)), v (Φ q).1 = (Φ q).2 := by
   obtain ⟨W, hWo, hp₀W, hvC1, hvPDE⟩ := hv
-  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1 with hψdef
+  have hW := hWo.mem_nhds hp₀W
   have hΦ₀ : Φ (s₀, 0) = (γ s₀, h s₀) := hΦ.init.self_of_nhds
-  have hψ₀ : ψ (s₀, 0) = γ s₀ := by simp only [hψdef, hΦ₀]
-  have hv₀ : v (γ s₀) = h s₀ := hvd.self_of_nhds
-  -- a Lipschitz constant for the characteristic field near `(γ s₀, h s₀)`
+  -- a Lipschitz constant for the characteristic field and a bound for the derivative of `v`
   obtain ⟨L, T, hT, hLip⟩ := hF.exists_lipschitzOnWith
-  -- a bound for the derivative of `v` near `γ s₀`
-  have hvW : ContDiffAt ℝ 1 v (γ s₀) := hvC1.contDiffAt (hWo.mem_nhds hp₀W)
-  have hfd : ContinuousAt (fderiv ℝ v) (γ s₀) :=
-    (hvC1.continuousOn_fderiv_of_isOpen hWo le_rfl).continuousAt (hWo.mem_nhds hp₀W)
-  set M : ℝ := ‖fderiv ℝ v (γ s₀)‖ + 1 with hMdef
-  have hM : ∀ᶠ p in 𝓝 (γ s₀), ‖fderiv ℝ v p‖ ≤ M :=
-    (hfd.norm.eventually_lt_const (lt_add_one _)).mono fun p hp ↦ hp.le
-  have hM0 : 0 ≤ M := by positivity
-  -- continuity at `(s₀, 0)`
-  have hΦc : ContinuousAt Φ (s₀, 0) := hΦ.contDiffAt.continuousAt
-  have hψc : ContinuousAt ψ (s₀, 0) := hΦc.fst
-  have hvc : ContinuousAt v (ψ (s₀, 0)) := by
-    rw [hψ₀]
-    exact hvW.continuousAt
-  have hvψc : ContinuousAt (fun q ↦ (ψ q, v (ψ q))) (s₀, 0) := hψc.prodMk (hvc.comp hψc)
-  -- the good neighbourhood of `(s₀, 0)`
-  have hgood : ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)),
-      HasDerivAt (fun t ↦ Φ (q.1, t)) (E.charField (Φ q)) q.2 ∧ ψ q ∈ W ∧ Φ q ∈ T ∧
-      (ψ q, v (ψ q)) ∈ T ∧ ‖fderiv ℝ v (ψ q)‖ ≤ M ∧
-      (Φ (q.1, 0) = (γ q.1, h q.1) ∧ v (γ q.1) = h q.1) := by
-    refine hΦ.ode.and (Filter.Eventually.and ?_ (Filter.Eventually.and ?_
-      (Filter.Eventually.and ?_ (Filter.Eventually.and ?_ ?_))))
-    · refine hψc.eventually_mem ?_
-      rw [hψ₀]
-      exact hWo.mem_nhds hp₀W
-    · refine hΦc.eventually_mem ?_
-      rw [hΦ₀]
-      exact hT
-    · refine hvψc.eventually_mem ?_
-      simp only [hψ₀, hv₀]
-      exact hT
-    · have := hM
-      rw [← hψ₀] at this
-      exact hψc.eventually this
-    · exact (continuousAt_fst (p := (s₀, (0 : ℝ)))).eventually (hΦ.init.and hvd)
-  obtain ⟨ε, hε, hgood'⟩ := Metric.eventually_nhds_iff.mp hgood
-  set K : ℝ := (L : ℝ) * (1 + M) with hKdef
-  -- Grönwall along each characteristic
-  have key : ∀ s t : ℝ, dist s s₀ < ε → |t| < ε → (Φ (s, t)).2 = v (ψ (s, t)) := by
-    intro s t hs ht
-    have hq : ∀ t' : ℝ, |t'| < ε → dist (s, t') (s₀, (0 : ℝ)) < ε := by
-      intro t' ht'
-      rw [Prod.dist_eq]
-      refine max_lt hs ?_
-      rwa [Real.dist_eq, sub_zero]
-    set f : ℝ → ℝ := fun t ↦ (Φ (s, t)).2 - v (ψ (s, t)) with hfdef
-    set f' : ℝ → ℝ := fun t ↦ E.c (ψ (s, t)) (Φ (s, t)).2 -
-      fderiv ℝ v (ψ (s, t)) (E.a (ψ (s, t)) (Φ (s, t)).2, E.b (ψ (s, t)) (Φ (s, t)).2) with hf'def
-    have hderiv : ∀ t' : ℝ, |t'| < ε → HasDerivAt f (f' t') t' := by
-      intro t' ht'
-      obtain ⟨hode, hW, -, -, -, -⟩ := hgood' (hq t' ht')
-      have hz : HasDerivAt (fun t ↦ (Φ (s, t)).2) (E.charField (Φ (s, t'))).2 t' := hode.snd
-      have hxy : HasDerivAt (fun t ↦ ψ (s, t)) (E.charField (Φ (s, t'))).1 t' := hode.fst
-      have hdv : DifferentiableAt ℝ v (ψ (s, t')) :=
-        (hvC1.differentiableOn one_ne_zero).differentiableAt (hWo.mem_nhds hW)
-      have hcomp : HasDerivAt (fun t ↦ v (ψ (s, t)))
-          (fderiv ℝ v (ψ (s, t')) (E.charField (Φ (s, t'))).1) t' := by
-        have := hdv.hasFDerivAt.comp_hasDerivAt t' hxy
-        exact this
-      have := hz.sub hcomp
-      exact this
-    have hbound : ∀ t' : ℝ, |t'| < ε → ‖f' t'‖ ≤ K * ‖f t'‖ := by
-      intro t' ht'
-      obtain ⟨-, hW, hT1, hT2, hMv, -⟩ := hgood' (hq t' ht')
-      set P := ψ (s, t') with hPdef
-      set z := (Φ (s, t')).2 with hzdef
-      set w := v P with hwdef
-      have hΦq : Φ (s, t') = (P, z) := rfl
-      -- the equation for `v` at `P`
-      have hpde : fderiv ℝ v P (E.a P w, E.b P w) = E.c P w := by
-        have h1 := hvPDE P hW
-        unfold IsSolutionAt at h1
-        have hab : (E.a P w, E.b P w) =
-            E.a P w • ((1 : ℝ), (0 : ℝ)) + E.b P w • ((0 : ℝ), (1 : ℝ)) := by
-          ext <;> simp
-        rw [hab, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-        exact h1
-      -- Lipschitz estimate for the field between `(P, z)` and `(P, w)`
-      have hdist : dist (Φ (s, t')) (P, w) = |z - w| := by
-        rw [hΦq, Prod.dist_eq, dist_self, Real.dist_eq]
-        exact max_eq_right (abs_nonneg _)
-      have hL : dist (E.charField (P, z)) (E.charField (P, w)) ≤ L * |z - w| := by
-        have := hLip.dist_le_mul _ hT1 _ hT2
-        rwa [hdist, hΦq] at this
-      have hc : |E.c P z - E.c P w| ≤ L * |z - w| := by
-        refine le_trans ?_ hL
-        rw [Prod.dist_eq]
-        refine le_trans (le_of_eq ?_) (le_max_right _ _)
-        rw [Real.dist_eq]
-        rfl
-      have hab : ‖(E.a P z, E.b P z) - (E.a P w, E.b P w)‖ ≤ L * |z - w| := by
-        refine le_trans ?_ hL
-        rw [Prod.dist_eq, ← dist_eq_norm]
-        exact le_max_left _ _
-      have hf'eq : f' t' = (E.c P z - E.c P w) -
-          fderiv ℝ v P ((E.a P z, E.b P z) - (E.a P w, E.b P w)) := by
-        simp only [hf'def, map_sub, hpde]
-        ring
-      have hfeq : f t' = z - w := rfl
-      rw [hf'eq, hfeq, Real.norm_eq_abs, Real.norm_eq_abs]
-      calc |E.c P z - E.c P w - fderiv ℝ v P ((E.a P z, E.b P z) - (E.a P w, E.b P w))|
-          ≤ |E.c P z - E.c P w| + ‖fderiv ℝ v P ((E.a P z, E.b P z) - (E.a P w, E.b P w))‖ := by
-            rw [← Real.norm_eq_abs, ← Real.norm_eq_abs]
-            exact norm_sub_le _ _
-        _ ≤ L * |z - w| + ‖fderiv ℝ v P‖ * ‖(E.a P z, E.b P z) - (E.a P w, E.b P w)‖ :=
-            add_le_add hc ((fderiv ℝ v P).le_opNorm _)
-        _ ≤ L * |z - w| + M * (L * |z - w|) := by
-            gcongr
-        _ = K * |z - w| := by
-            rw [hKdef]
-            ring
-    have hf0 : f 0 = 0 := by
-      obtain ⟨-, -, -, -, -, hi, hvγ⟩ := hgood' (hq 0 (by simpa using hε))
-      simp only [hfdef, hψdef, hi, hvγ, sub_self]
-    have hzero : ∀ t' : ℝ, |t'| < ε → f t' = 0 := by
-      intro t' ht'
-      rcases le_or_gt 0 t' with h0 | h0
-      · -- forward time
-        have hsub : ∀ x ∈ Icc 0 t', |x| < ε := fun x hx ↦ by
-          rw [abs_of_nonneg hx.1]
-          exact lt_of_le_of_lt hx.2 (by rwa [abs_of_nonneg h0] at ht')
-        refine eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (f := f) (f' := f')
-          (K := K) (a := 0) (b := t') ?_ ?_ hf0 ?_ t' ⟨h0, le_rfl⟩
-        · exact fun x hx ↦ (hderiv x (hsub x hx)).continuousAt.continuousWithinAt
-        · exact fun x hx ↦ (hderiv x (hsub x (Ico_subset_Icc_self hx))).hasDerivWithinAt
-        · exact fun x hx ↦ hbound x (hsub x (Ico_subset_Icc_self hx))
-      · -- backward time: apply Grönwall to `x ↦ f (-x)`
-        have hsub : ∀ x ∈ Icc 0 (-t'), |(-x)| < ε := fun x hx ↦ by
-          rw [abs_neg, abs_of_nonneg hx.1]
-          exact lt_of_le_of_lt hx.2 (by rwa [abs_of_neg h0] at ht')
-        have hderiv' : ∀ x ∈ Icc 0 (-t'), HasDerivAt (fun x ↦ f (-x)) (f' (-x) * (-1)) x :=
-          fun x hx ↦ (hderiv (-x) (hsub x hx)).comp x (hasDerivAt_neg x)
-        have := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-          (f := fun x ↦ f (-x)) (f' := fun x ↦ f' (-x) * (-1)) (K := K) (a := 0) (b := -t')
-          (fun x hx ↦ (hderiv' x hx).continuousAt.continuousWithinAt)
-          (fun x hx ↦ (hderiv' x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
-          (by simpa using hf0)
-          (fun x hx ↦ by
-            rw [norm_mul, norm_neg, norm_one, mul_one]
-            exact hbound (-x) (hsub x (Ico_subset_Icc_self hx)))
-          (-t') ⟨by linarith, le_rfl⟩
-        simpa using this
-    exact sub_eq_zero.mp (hzero t ht)
-  refine Metric.eventually_nhds_iff.mpr ⟨ε, hε, fun q hq ↦ ?_⟩
-  rw [Prod.dist_eq, max_lt_iff, Real.dist_eq (x := q.2), sub_zero] at hq
-  exact (key q.1 q.2 hq.1 hq.2).symm
+  have hfd := (hvC1.continuousOn_fderiv_of_isOpen hWo le_rfl).continuousAt hW
+  obtain ⟨M, hM0, hM⟩ : ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ p in 𝓝 (γ s₀), ‖fderiv ℝ v p‖ ≤ M :=
+    ⟨_, by positivity, (hfd.norm.eventually_lt_const (lt_add_one _)).mono fun p hp ↦ hp.le⟩
+  have hΦc : Tendsto Φ (𝓝 (s₀, 0)) (𝓝 (γ s₀, h s₀)) := hΦ₀ ▸ hΦ.contDiffAt.continuousAt
+  have hvc : Tendsto (fun p ↦ (p, v p)) (𝓝 (γ s₀)) (𝓝 (γ s₀, h s₀)) :=
+    tendsto_id.prodMk_nhds (hvd.self_of_nhds ▸ hvC1.continuousOn.continuousAt hW)
+  obtain ⟨ε, hε, hgood⟩ := Metric.eventually_nhds_iff.1 (hΦ.ode.and ((hΦc.eventually_mem hT).and
+    ((hΦc.fst_nhds.eventually ((hWo.eventually_mem hp₀W).and
+      (hM.and (hvc.eventually_mem hT)))).and
+      (continuousAt_fst (p := (s₀, (0 : ℝ))) |>.eventually (hΦ.init.and hvd)))))
+  refine Metric.eventually_nhds_iff.2 ⟨ε, hε, fun ⟨s, t⟩ hq ↦ ?_⟩
+  rw [Prod.dist_eq, max_lt_iff, Real.dist_eq (x := t), sub_zero] at hq
+  have hgood' {t : ℝ} (ht : |t| < ε) := hgood (y := (s, t)) (by
+    simpa [Prod.dist_eq, Real.dist_eq (x := t), sub_zero] using max_lt hq.1 ht)
+  -- Grönwall along the characteristic, for `f = z - v ∘ (x, y)`
+  have hderiv {t : ℝ} (ht : |t| < ε) : HasDerivAt (fun t ↦ (Φ (s, t)).2 - v (Φ (s, t)).1)
+      ((E.charField (Φ (s, t))).2 - fderiv ℝ v (Φ (s, t)).1 (E.charField (Φ (s, t))).1) t := by
+    obtain ⟨hode, -, ⟨hWt, -⟩, -⟩ := hgood' ht
+    have hz : HasDerivAt (fun t ↦ (Φ (s, t)).2) _ t := hode.snd
+    exact hz.fun_sub (((hvC1.differentiableOn one_ne_zero).differentiableAt
+      (hWo.mem_nhds hWt)).hasFDerivAt.comp_hasDerivAt t hode.fst)
+  have hbound {t : ℝ} (ht : |t| < ε) :
+      ‖(E.charField (Φ (s, t))).2 - fderiv ℝ v (Φ (s, t)).1 (E.charField (Φ (s, t))).1‖ ≤
+        (L * (1 + M)) * ‖(Φ (s, t)).2 - v (Φ (s, t)).1‖ := by
+    obtain ⟨-, hT1, ⟨hWt, hMv, hT2⟩, -⟩ := hgood' ht
+    have hpde := isSolutionAt_iff.1 (hvPDE _ hWt)
+    set P := (Φ (s, t)).1
+    set X := E.charField (Φ (s, t)) - E.charField (P, v P)
+    have hX : ‖X‖ ≤ L * ‖(Φ (s, t)).2 - v P‖ := by
+      exact (hLip.norm_sub_le hT1 hT2).trans_eq (by simp [Prod.norm_def, P])
+    calc _ = ‖X.2 - fderiv ℝ v P X.1‖ := by simp [X, Prod.fst_sub, Prod.snd_sub, map_sub, hpde]
+      _ ≤ ‖X‖ + M * ‖X‖ := (norm_sub_le _ _).trans (add_le_add (norm_snd_le X)
+          ((fderiv ℝ v P).le_of_opNorm_le_of_le hMv (norm_fst_le X)))
+      _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left hX (by positivity : 0 ≤ 1 + M)]
+  obtain ⟨-, -, -, hi, hvγ⟩ := hgood' (t := 0) (by simpa)
+  exact (sub_eq_zero.1 (eq_zero_of_norm_deriv_le_mul_norm_of_mem_Ioo (fun t ht ↦ hderiv
+    (abs_lt.2 ht)) (fun t ht ↦ hbound (abs_lt.2 ht)) ⟨neg_lt_zero.2 hε, hε⟩ (by simp [hi, hvγ])
+    t (abs_lt.1 hq.2))).symm
 
 /-- **Local Cauchy theorem given a `C¹` characteristic flow.** -/
 theorem localCauchy_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ : ℝ}
@@ -463,12 +292,8 @@ theorem hasC1CharacteristicFlows_of_hasC1LocalFlow
   obtain ⟨α, hα, hinit, hode⟩ := hflow (γ s₀, h s₀)
   have hm : ContDiffAt ℝ 1 (fun q : ℝ × ℝ ↦ ((γ q.1, h q.1), q.2)) (s₀, 0) :=
     (((hγ.comp contDiff_fst).prodMk (hh.comp contDiff_fst)).prodMk contDiff_snd).contDiffAt
-  refine ⟨fun q ↦ α ((γ q.1, h q.1), q.2), ?_, ?_, ?_⟩
-  · exact hα.comp (s₀, 0) hm
-  · have hc : ContinuousAt (fun s ↦ (γ s, h s)) s₀ :=
-      (hγ.continuous.prodMk hh.continuous).continuousAt
-    exact hc.eventually hinit
-  · exact hm.continuousAt.eventually hode
+  refine ⟨fun q ↦ α ((γ q.1, h q.1), q.2), hα.comp (s₀, 0) hm, ?_, hm.continuousAt.eventually hode⟩
+  exact ((hγ.continuous.prodMk hh.continuous).continuousAt).eventually hinit
 
 /-- **Local Cauchy theorem for first-order quasilinear equations**, modulo `C¹` dependence of the
 characteristic ODE on initial data (`HasC1LocalFlow E.charField x₀` for every `x₀`). -/

@@ -57,31 +57,21 @@ theorem totallyBounded_inclusionOfMemWkp_image_of_hasConeCondition {a : ℝ≥0�
     (ha : a ≠ ⊤) (hq : q ≠ ⊤) (haq : a.toReal⁻¹ - n⁻¹ < q.toReal⁻¹) {m : ℕ}
     (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (m + 1) f → MemWkp μ Ω q m f) (R : ℝ) :
     TotallyBounded (inclusionOfMemWkp μ Ω F h '' closedBall (0 : WkpSpace μ Ω a (m + 1) F) R) := by
-  refine totallyBounded_of_forall_derivLp fun i hi ↦ ?_
-  set L : (E [×i]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F i :=
-    ((FrobeniusMultilinear.continuousLinearEquiv E F i).symm :
-      (E [×i]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F i) with hL
-  refine ((totallyBounded_setOf_memWkp_of_hasConeCondition_of_lt (F := E [×i]→L[ℝ] F) ha hΩ hb hq
-    haq R).image (L.compLpL q (μ.restrict Ω)).uniformContinuous).subset ?_
-  rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+  refine totallyBounded_of_forall_ae_eq fun i hi ↦
+    ⟨_, totallyBounded_setOf_memWkp_of_hasConeCondition_of_lt ha hΩ hb hq haq R, ?_⟩
+  rintro _ ⟨u, hu, rfl⟩
   rw [mem_closedBall_zero_iff] at hu
-  have hR : ‖u‖ₑ ≤ ENNReal.ofReal R := by
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal hu
+  have hR : ‖u‖ₑ ≤ ENNReal.ofReal R := (ofReal_norm u).symm.trans_le (ENNReal.ofReal_le_ofReal hu)
   set v := inclusionOfMemWkp μ Ω F h u
   have hvu : weakIteratedFDeriv μ Ω i (v : E → F) =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω i u :=
     weakIteratedFDeriv_congr_ae (coeFn_inclusionOfMemWkp h u)
   have hmem : MemLp (weakIteratedFDeriv μ Ω i (u : E → F)) q (μ.restrict Ω) :=
     (v.memWkp.memLp_weakIteratedFDeriv hi).ae_eq hvu
   refine ⟨hmem.toLp _, ⟨_, u.memWkp.weakIteratedFDeriv_memWkp (k := 1) (by omega),
-    (eLpNorm_weakIteratedFDeriv_le_enorm u (by omega)).trans hR, ?_, MemLp.coeFn_toLp _⟩, ?_⟩
-  · rw [u.memWkp.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (by omega)]
-    exact (eLpNorm_weakIteratedFDeriv_le_enorm u (show i + 1 ≤ m + 1 by omega)).trans hR
-  · refine Lp.ext ?_
-    filter_upwards [L.coeFn_compLpL (p := q) (μ := μ.restrict Ω) (hmem.toLp _),
-      MemLp.coeFn_toLp hmem, coeFn_derivLp i hi v, hvu] with x h₁ h₂ h₃ h₄
-    rw [h₁, h₂, h₃, h₄, hL]
-    rfl
+    (eLpNorm_weakIteratedFDeriv_le_enorm u (by omega)).trans hR, ?_, MemLp.coeFn_toLp _⟩,
+    (MemLp.coeFn_toLp _).trans hvu.symm⟩
+  rw [u.memWkp.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (by omega)]
+  exact (eLpNorm_weakIteratedFDeriv_le_enorm u (show i + 1 ≤ m + 1 by omega)).trans hR
 
 /-- **`W^{m+1,a}(Ω) ⋐ W^{m,q}(Ω)` on bounded cone domains**: under the hypotheses of
 `WkpSpace.totallyBounded_inclusionOfMemWkp_image_of_hasConeCondition`, the inclusion is a compact
@@ -105,50 +95,21 @@ private theorem exists_intermediate_exponent [NormedSpace ℝ E] (hp1 : 1 ≤ p)
     ∃ a : ℝ≥0∞, 1 ≤ a ∧ a ≠ ⊤ ∧
       (a ≤ p ∨ p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n < a.toReal⁻¹) ∧
       a.toReal⁻¹ - n⁻¹ < q.toReal⁻¹ := by
-  have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hPi : 0 < p.toReal⁻¹ := inv_pos.2 hP
-  have hPi1 : p.toReal⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hp hp1)
-  have hQ : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   rcases (Nat.cast_nonneg (finrank ℝ E) : (0 : ℝ) ≤ n).eq_or_lt with hn | hn
   · -- `n = 0`: take `a = p`
-    refine ⟨p, hp1, hp, Or.inl le_rfl, ?_⟩
-    rw [← hn, div_zero, sub_zero] at hpq
-    rw [← hn, inv_zero, sub_zero]
-    exact hpq
-  set L := p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n with hLdef
-  set gap := q.toReal⁻¹ - (p.toReal⁻¹ - ((k : ℝ) - j) / n) with hgap
-  have hgap0 : 0 < gap := by rw [hgap]; linarith
-  set δ := min (gap / 2) (n⁻¹ / 2) with hδ
+    exact ⟨p, hp1, hp, Or.inl le_rfl, by simpa [← hn] using hpq⟩
+  have hQ : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   have hn0 : 0 < n⁻¹ := inv_pos.2 hn
-  have hδ0 : 0 < δ := lt_min (by positivity) (by positivity)
-  have hδg : δ < gap := (min_le_left _ _).trans_lt (by linarith)
-  have hδn : δ < n⁻¹ := (min_le_right _ _).trans_lt (by linarith)
-  set y := max L 0 + δ with hy
-  set x := min p.toReal⁻¹ y with hx
-  have hx0 : 0 < x := lt_min hPi (by rw [hy]; linarith [le_max_right L 0])
-  set a := (ENNReal.ofReal x)⁻¹
-  have hax : a.toReal⁻¹ = x := ENNReal.toReal_inv_inv_ofReal hx0.le
-  have ha1 : 1 ≤ a := ENNReal.one_le_inv_ofReal ((min_le_left _ _).trans hPi1)
-  refine ⟨a, ha1, ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne', ?_, ?_⟩
-  · by_cases hyp : y ≤ p.toReal⁻¹
-    · right
-      rw [hax, hx, min_eq_right hyp, hy]
-      linarith [le_max_left L 0]
-    · left
-      refine (ENNReal.le_iff_toReal_inv_le ha1 hp1).2 ?_
-      rw [hax, hx, min_eq_left (le_of_not_ge hyp)]
-  · rw [hax]
-    have hxy : x ≤ y := min_le_right _ _
-    have e : L - n⁻¹ = p.toReal⁻¹ - ((k : ℝ) - j) / n := by
-      rw [hLdef]
-      push_cast
-      field_simp
-      ring
-    rcases le_total L 0 with hL0 | hL0
-    · rw [hy, max_eq_right hL0] at hxy
-      linarith
-    · rw [hy, max_eq_left hL0] at hxy
-      linarith
+  have e : p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n - n⁻¹ = p.toReal⁻¹ - ((k : ℝ) - j) / n := by
+    push_cast
+    ring
+  obtain ⟨δ, hδ0, hδ⟩ := exists_between (lt_min (sub_pos.2 hpq) hn0)
+  obtain ⟨a, ha1, ha, h, hle⟩ := ENNReal.exists_le_or_lt_toReal_inv hp1 hp
+    (p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n) hδ0
+  refine ⟨a, ha1, ha, h, ?_⟩
+  have h1 := hδ.trans_le (min_le_left _ _)
+  have h2 := hδ.trans_le (min_le_right _ _)
+  rcases max_cases (p.toReal⁻¹ - ((k : ℝ) - (j + 1 : ℕ)) / n) 0 with h3 | h3 <;> linarith
 
 variable [Fact (1 ≤ p)] [Fact (1 ≤ q)]
 

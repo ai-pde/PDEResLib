@@ -43,6 +43,11 @@ solution `u : (0, T) → V`.
   the pointwise images of a test under the adjoint operator.
 * `PDEResLib.TimeDependent.l2Rep μ g ∈ L²(μ; E)`: the Riesz representative of `g ∈ L²(μ; E')`,
   with `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ` (`TimeDependent.inner_l2Rep`).
+
+## Main results
+
+* `PDEResLib.TimeDependent.memLp_clm_apply`, `PDEResLib.TimeDependent.memLp_flip_apply`: Hölder's
+  inequality for `t ↦ B(t) u(t)` and `t ↦ B(t)(·, u(t))`.
 -/
 
 open MeasureTheory Set Filter
@@ -56,18 +61,34 @@ namespace TimeDependent
 
 /-! ### The Riesz representative of an `L²` family of functionals -/
 
+section Apply
+
+variable {α E F G : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
+  [NormedSpace ℝ G] {p q r : ℝ≥0∞} [ENNReal.HolderTriple p q r]
+
+/-- `t ↦ B(t) u(t)` is in `Lʳ(μ; F)` for `B ∈ Lᵖ(μ; E →L[ℝ] F)` and `u ∈ L^q(μ; E)`, if
+`1/r = 1/p + 1/q`. -/
+theorem memLp_clm_apply {B : α → E →L[ℝ] F} {u : α → E} (hB : MemLp B p μ) (hu : MemLp u q μ) :
+    MemLp (fun t ↦ B t (u t)) r μ :=
+  (ContinuousLinearMap.id ℝ (E →L[ℝ] F)).memLp_of_bilin r hB hu
+
+/-- `t ↦ B(t)(·, u(t))` is in `Lʳ(μ; E →L[ℝ] G)` for `B ∈ Lᵖ(μ; E →L[ℝ] F →L[ℝ] G)` and
+`u ∈ L^q(μ; F)`, if `1/r = 1/p + 1/q`. -/
+theorem memLp_flip_apply {B : α → E →L[ℝ] F →L[ℝ] G} {u : α → F} (hB : MemLp B p μ)
+    (hu : MemLp u q μ) : MemLp (fun t ↦ (B t).flip (u t)) r μ := by
+  have h : MemLp (fun t ↦ (B t).flip) p μ :=
+    MemLp.of_le (E := F →L[ℝ] E →L[ℝ] G) (F := E →L[ℝ] F →L[ℝ] G) hB
+      ((ContinuousLinearMap.flipₗᵢ ℝ E F G).continuous.comp_aestronglyMeasurable
+        hB.aestronglyMeasurable) (Eventually.of_forall fun t ↦ (B t).opNorm_flip.le)
+  exact memLp_clm_apply h hu
+
+end Apply
+
 section L2Rep
 
 variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [CompleteSpace E]
-
-/-- The Riesz representatives of a family in `Lᵖ(μ; E')` form a family in `Lᵖ(μ; E)`. -/
-theorem memLp_toDual_symm {g : α → StrongDual ℝ E} {p : ℝ≥0∞} (hg : MemLp g p μ) :
-    MemLp (fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t)) p μ := by
-  have hgm := hg.aestronglyMeasurable
-  exact hg.congr_norm
-    ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hgm)
-    (Eventually.of_forall fun t ↦ (LinearIsometryEquiv.norm_map _ _).symm)
 
 variable (μ) in
 /-- The **Riesz representative** in `L²(μ; E)` of a family `g ∈ L²(μ; E')` of functionals:
@@ -75,18 +96,18 @@ variable (μ) in
 `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ` (`inner_l2Rep`). -/
 def l2Rep (g : α → StrongDual ℝ E) : Lp E 2 μ :=
   open Classical in
-  if hg : MemLp g 2 μ then (memLp_toDual_symm hg).toLp _ else 0
+  if hg : MemLp g 2 μ then
+    (MemLp.linearIsometryEquiv_comp (InnerProductSpace.toDual ℝ E).symm hg).toLp _
+  else 0
 
 /-- `l2Rep μ g` is a.e. the pointwise Riesz representative of `g`. -/
 theorem l2Rep_ae_eq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     l2Rep μ g =ᵐ[μ] fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t) := by
-  rw [l2Rep, dite_eq_left hg]
-  exact MemLp.coeFn_toLp _
+  simpa [l2Rep, dite_eq_left hg] using MemLp.coeFn_toLp _
 
 /-- `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ`. -/
 theorem inner_l2Rep {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) (u : Lp E 2 μ) :
     ⟪u, l2Rep μ g⟫ = ∫ t, g t (u t) ∂μ := by
-  rw [MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [l2Rep_ae_eq hg] with t ht
   rw [ht, real_inner_comm, InnerProductSpace.toDual_symm_apply]
@@ -96,7 +117,9 @@ theorem norm_l2Rep {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     ‖l2Rep μ g‖ = (eLpNorm g 2 μ).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (l2Rep_ae_eq hg)]
   congr 1
-  exact eLpNorm_congr_norm_ae (memLp_toDual_symm hg).aestronglyMeasurable hg.aestronglyMeasurable
+  exact eLpNorm_congr_norm_ae
+    (MemLp.linearIsometryEquiv_comp (InnerProductSpace.toDual ℝ E).symm hg).aestronglyMeasurable
+    hg.aestronglyMeasurable
     (Eventually.of_forall fun t ↦ LinearIsometryEquiv.norm_map _ _)
 
 omit [CompleteSpace E] in

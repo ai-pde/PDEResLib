@@ -12,6 +12,8 @@ sup norm `‖f‖_{L^∞}` (Evans §5.8, Theorem 4).
 ## Main results
 
 * `PDEResLib.norm_normed_convolution_le_of_ae_le`: `‖ρ ⋆ g‖ ≤ L` for `‖g‖ ≤ L` a.e.
+* `PDEResLib.enorm_le_eLpNorm_top_of_continuousOn`: a function continuous on `Ω` is bounded at
+  every point of `Ω` by its essential supremum over `Ω`.
 * `PDEResLib.HasWeakFDeriv.exists_lipschitzWith_ae_eq`: the Lipschitz representative, with the sharp
   constant `L`.
 * `PDEResLib.MemWkp.exists_lipschitzWith_ae_eq_top`: for `f ∈ W^{1,∞}(E; F)`, a representative
@@ -46,7 +48,6 @@ theorem norm_normed_convolution_le_of_ae_le {G : Type*} [NormedAddCommGroup G] [
     ‖(φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x‖ ≤ L := by
   have hae : ∀ᵐ t ∂μ, ‖g (x - t)‖ ≤ L :=
     (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving.ae hg
-  rw [convolution_def]
   calc ‖∫ t, (ContinuousLinearMap.lsmul ℝ ℝ) (φ.normed μ t) (g (x - t)) ∂μ‖
       ≤ ∫ t, φ.normed μ t * L ∂μ := by
         refine norm_integral_le_of_norm_le (φ.integrable_normed.mul_const L) ?_
@@ -62,12 +63,8 @@ theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →
     ∃ g : E → F, LipschitzWith L g ∧ g =ᵐ[μ] f := by
   set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  have hloc : LocallyIntegrable f μ := by
-    have := (h.2 0).1
-    rwa [TopologicalSpace.Opens.coe_top, locallyIntegrableOn_univ] at this
+    tendsto_bumpOfRadius_one_div_rOut E
+  have hloc : LocallyIntegrable f μ := locallyIntegrableOn_univ.1 (h.2 0).1
   -- the mollifications are `L`-Lipschitz
   have hlip : ∀ n, LipschitzWith L ((φ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) := by
     intro n
@@ -90,11 +87,27 @@ theorem HasWeakFDeriv.exists_lipschitzWith_ae_eq {f : E → F} {Df : E → E →
       (hlip n).dist_le_mul x y
   obtain ⟨g, hgA, hg⟩ := exists_holderOnWith_closure_eqOn one_pos
     ((holderOnWith_one (C := L)).2 hA)
-  have hAd : Dense A := Measure.dense_of_ae (μ := μ) hae
-  rw [hAd.closure_eq] at hg
-  refine ⟨g, lipschitzOnWith_univ.1 (holderOnWith_one.1 hg), ?_⟩
-  filter_upwards [hae] with x hx
-  exact hgA hx
+  rw [(Measure.dense_of_ae (μ := μ) hae : Dense A).closure_eq] at hg
+  exact ⟨g, lipschitzOnWith_univ.1 (holderOnWith_one.1 hg), hae.mono fun _ hx ↦ hgA hx⟩
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F] [CompleteSpace F] in
+omit [μ.IsAddHaarMeasure] in
+/-- A function continuous on an open set `Ω` is bounded at every point of `Ω` by its essential
+supremum over `Ω`. -/
+theorem enorm_le_eLpNorm_top_of_continuousOn [μ.IsOpenPosMeasure] {Ω : TopologicalSpace.Opens E}
+    {g : E → F}
+    (hgc : ContinuousOn g Ω) {x : E} (hx : x ∈ Ω) :
+    ‖g x‖ₑ ≤ eLpNorm g ⊤ (μ.restrict Ω) := by
+  have _ := ‹BorelSpace E› -- not needed
+  by_cases hgm : AEStronglyMeasurable g (μ.restrict Ω)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hgm]
+    exact le_top
+  rw [eLpNorm_exponent_top hgm]
+  have h := Measure.eqOn_open_of_ae_eq (f := fun y ↦ ‖g y‖ₑ ⊔ eLpNormEssSup g (μ.restrict Ω))
+    (ae_le_eLpNormEssSup.mono fun _ ↦ sup_eq_right.2) Ω.isOpen
+    (hgc.eNorm.sup continuousOn_const) continuousOn_const hx
+  exact sup_eq_right.1 h
 
 /-- **`W^{1,∞}(E; F)` functions are Lipschitz**: every `f ∈ W^{1,∞}(E; F)` agrees a.e. with a
 function which is Lipschitz with constant `‖Df‖_{L^∞}` and bounded by `‖f‖_{L^∞}` everywhere. -/
@@ -105,24 +118,15 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
     simpa only [restrict_top_eq] using hf.memLp_weakFDeriv le_rfl
   have hbound : ∀ᵐ x ∂μ, ‖weakFDeriv μ ⊤ f x‖ ≤
       ((eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ).toNNReal : ℝ) := by
-    filter_upwards [ae_le_eLpNormEssSup (f := weakFDeriv μ ⊤ f) (μ := μ)] with x hx
-    rw [← eLpNorm_exponent_top hD.aestronglyMeasurable, eLpNorm_weakFDeriv] at hx
-    have hfin : eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ ≠ ⊤ := by
-      rw [← eLpNorm_weakFDeriv]; exact hD.eLpNorm_ne_top
-    rw [ENNReal.coe_toNNReal_eq_toReal]
-    have := ENNReal.toReal_mono hfin hx
-    rwa [toReal_eNorm] at this
+    have hne := hD.eLpNorm_ne_top
+    rw [eLpNorm_exponent_top hD.aestronglyMeasurable] at hne
+    rw [← eLpNorm_weakFDeriv, eLpNorm_exponent_top hD.aestronglyMeasurable]
+    exact (ae_le_eLpNormEssSup (f := weakFDeriv μ ⊤ f)).mono fun x hx ↦
+      NNReal.coe_le_coe.2 (ENNReal.le_toNNReal_of_coe_le (p := ‖weakFDeriv μ ⊤ f x‖₊) hx hne)
   obtain ⟨g, hg, hgf⟩ := (hf.hasWeakFDeriv_weakFDeriv le_rfl).exists_lipschitzWith_ae_eq hbound
   refine ⟨g, hg, hgf, fun x ↦ ?_⟩
-  have hae : ∀ᵐ y ∂μ, y ∈ {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} := by
-    filter_upwards [hgf, ae_le_eLpNormEssSup (f := f) (μ := μ)] with y hy hy'
-    show ‖g y‖ₑ ≤ _
-    rw [hy, eLpNorm_exponent_top hf.memLp_top.aestronglyMeasurable]; exact hy'
-  have hcl : IsClosed {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} :=
-    isClosed_le (continuous_eNorm.comp hg.continuous) continuous_const
-  have := (show Dense {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} from
-    Measure.dense_of_ae (μ := μ) hae).closure_eq
-  rw [hcl.closure_eq] at this
-  exact (this ▸ mem_univ x : x ∈ {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ})
+  have h := enorm_le_eLpNorm_top_of_continuousOn (μ := μ) (Ω := ⊤) hg.continuous.continuousOn
+    (mem_univ x)
+  rwa [restrict_top_eq, eLpNorm_congr_ae hgf] at h
 
 end PDEResLib

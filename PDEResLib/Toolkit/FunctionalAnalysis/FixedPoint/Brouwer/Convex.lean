@@ -42,25 +42,15 @@ theorem exists_lipschitz_retraction {K : Set F} (hne : K.Nonempty) (hc : IsCompl
   choose P hPK hPvar using exists_nearest hne hc hK
   refine ⟨P, LipschitzWith.of_dist_le_mul fun x y ↦ ?_, fun x _ ↦ hPK x, fun x hx ↦ ?_⟩
   · simp only [NNReal.coe_one, one_mul, dist_eq_norm]
-    have h1 := hPvar x (P y) (hPK y)
-    have h2 := hPvar y (P x) (hPK x)
     have key : ‖P x - P y‖ ^ 2 ≤ inner ℝ (x - y) (P x - P y) := by
-      have : inner ℝ (x - y) (P x - P y) - ‖P x - P y‖ ^ 2
-          = -(inner ℝ (x - P x) (P y - P x)) - inner ℝ (y - P y) (P x - P y) := by
-        rw [← real_inner_self_eq_norm_sq]
-        simp only [inner_sub_left, inner_sub_right, real_inner_comm]
-        ring
+      have h1 := hPvar x (P y) (hPK y)
+      have h2 := hPvar y (P x) (hPK x)
+      rw [← real_inner_self_eq_norm_sq]
+      simp only [inner_sub_left, inner_sub_right, real_inner_comm] at h1 h2 ⊢
       linarith
-    have hcs := real_inner_le_norm (x - y) (P x - P y)
-    rcases (norm_nonneg (P x - P y)).lt_or_eq with hpos | hzero
-    · nlinarith
-    · rw [← hzero]
-      exact norm_nonneg _
-  · have h := hPvar x x hx
-    have : inner ℝ (x - P x) (x - P x) ≤ 0 := h
-    rw [real_inner_self_eq_norm_sq] at this
-    have : ‖x - P x‖ = 0 := by nlinarith [norm_nonneg (x - P x)]
-    exact (sub_eq_zero.mp (norm_eq_zero.mp this)).symm
+    by_contra! hlt
+    nlinarith [real_inner_le_norm (x - y) (P x - P y), norm_nonneg (x - y)]
+  · exact (sub_eq_zero.1 (real_inner_self_nonpos.1 (hPvar x x hx))).symm
 
 end Projection
 
@@ -76,30 +66,21 @@ theorem exists_fixedPoint_of_isCompact_of_convex_euclidean {K : Set (EuclideanSp
   set R : ℝ := max R₀ 0 + 1 with hRdef
   have hR : 0 < R := by positivity
   have hKR : K ⊆ closedBall 0 R := hR₀.trans (closedBall_subset_closedBall (by
-    simp only [hRdef]; linarith [le_max_left R₀ 0]))
+    linarith [le_max_left R₀ 0]))
   set h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun z ↦ R⁻¹ • f (P (R • z))
     with hhdef
-  have hcomp : Continuous fun z : EuclideanSpace ℝ (Fin n) ↦ P (R • z) :=
-    hPlip.continuous.comp (continuous_const_smul R)
-  have hhc : ContinuousOn h (closedBall 0 1) := by
-    refine (continuous_const_smul R⁻¹).comp_continuousOn ?_
-    exact hf.comp_continuous hcomp (fun z ↦ hPK (mem_univ _)) |>.continuousOn
-  have hhmaps : MapsTo h (closedBall 0 1) (closedBall 0 1) := by
-    intro z _
-    have hfz : f (P (R • z)) ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R :=
-      hKR (hmaps (hPK (mem_univ _)))
-    rw [mem_closedBall_zero_iff] at hfz ⊢
-    rw [hhdef, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hR.le)]
-    calc R⁻¹ * ‖f (P (R • z))‖ ≤ R⁻¹ * R := mul_le_mul_of_nonneg_left hfz (by positivity)
-      _ = 1 := inv_mul_cancel₀ hR.ne'
+  have hhc : ContinuousOn h (closedBall 0 1) :=
+    ((hf.comp_continuous (hPlip.continuous.comp (continuous_const_smul R))
+      fun z ↦ hPK (mem_univ _)).const_smul R⁻¹).continuousOn
+  have hhmaps : MapsTo h (closedBall 0 1) (closedBall 0 1) := fun z _ ↦ by
+    rw [mem_closedBall_zero_iff, hhdef, norm_smul, norm_inv, Real.norm_of_nonneg hR.le,
+      inv_mul_le_one₀ hR]
+    exact mem_closedBall_zero_iff.1 (hKR (hmaps (hPK (mem_univ _))))
   obtain ⟨z, -, hz⟩ := exists_mem_closedBall_fixedPoint_of_mapsTo hhc hhmaps
   have hRz : f (P (R • z)) = R • z := by
-    have := congrArg (fun v ↦ R • v) hz
-    simpa [hhdef, smul_smul, mul_inv_cancel₀ hR.ne'] using this
+    simpa [hhdef, smul_smul, mul_inv_cancel₀ hR.ne'] using (congrArg (fun v ↦ R • v) hz)
   have hmem : R • z ∈ K := hRz ▸ hmaps (hPK (mem_univ _))
-  refine ⟨R • z, hmem, ?_⟩
-  rw [← hPid _ hmem]
-  exact hRz.trans (hPid _ hmem).symm
+  exact ⟨R • z, hmem, by rwa [hPid _ hmem] at hRz⟩
 
 /-- **Brouwer's fixed point theorem.** A continuous self-map of a nonempty compact convex subset
 of a finite-dimensional real normed space has a fixed point. -/
@@ -111,7 +92,6 @@ theorem exists_fixedPoint_of_isCompact_of_convex_of_finiteDimensional {V : Type*
     ContinuousLinearEquiv.ofFinrankEq (by simp)
   set K' := e '' K
   set f' := fun y ↦ e (f (e.symm y))
-  have hK' : IsCompact K' := hK.image e.continuous
   have hconv' : Convex ℝ K' := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨z, hz, rfl⟩ a b ha hb hab
     exact ⟨a • x + b • z, hconv hx hz ha hb hab, by simp⟩
@@ -122,9 +102,8 @@ theorem exists_fixedPoint_of_isCompact_of_convex_of_finiteDimensional {V : Type*
     refine e.continuous.comp_continuousOn (hf.comp e.symm.continuous.continuousOn ?_)
     rintro _ ⟨x, hx, rfl⟩
     simpa using hx
-  obtain ⟨y, ⟨x, hx, rfl⟩, hy⟩ := exists_fixedPoint_of_isCompact_of_convex_euclidean hK' hconv'
-      (hne.image e) hf' hmaps'
-  refine ⟨x, hx, e.injective ?_⟩
-  simpa [f'] using hy
+  obtain ⟨y, ⟨x, hx, rfl⟩, hy⟩ := exists_fixedPoint_of_isCompact_of_convex_euclidean
+    (hK.image e.continuous) hconv' (hne.image e) hf' hmaps'
+  exact ⟨x, hx, e.injective (by simpa [f'] using hy)⟩
 
 end FixedPoint.Brouwer

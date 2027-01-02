@@ -31,16 +31,8 @@ def expNeg (b : ℂ) (u : ℝ) : ℂ := Complex.exp (-b * u)
 /-- The derivative of `u ↦ exp (-b u)`. -/
 theorem hasDerivAt_expNeg (b : ℂ) (u : ℝ) :
     HasDerivAt (expNeg b) (-b * Complex.exp (-b * u)) u := by
-  have h1 : HasDerivAt (fun w : ℂ ↦ Complex.exp (-b * w))
-      (Complex.exp (-b * (u : ℂ)) * (-b)) (u : ℂ) := by
-    have h := ((hasDerivAt_id' (u : ℂ)).const_mul (-b)).cexp
-    simpa using h
-  have h2 := h1.comp_ofReal
-  have h3 : HasDerivAt (fun y : ℝ ↦ Complex.exp (-b * (y : ℂ)))
-      (Complex.exp (-b * (u : ℂ)) * (-b)) u := h2
-  unfold expNeg
-  convert h3 using 1
-  ring
+  have h := (((hasDerivAt_id' (u : ℂ)).const_mul (-b)).cexp).comp_ofReal
+  rwa [mul_one, mul_comm] at h
 
 /-- The iterated derivatives of `u ↦ exp (-b u)`. -/
 theorem iteratedDeriv_expNeg (b : ℂ) (n : ℕ) :
@@ -51,19 +43,12 @@ theorem iteratedDeriv_expNeg (b : ℂ) (n : ℕ) :
     simp [expNeg]
   | succ n ih =>
     rw [iteratedDeriv_succ, ih]
-    funext u
-    have h : HasDerivAt (fun u : ℝ ↦ (-b) ^ n * expNeg b u)
-        ((-b) ^ n * (-b * Complex.exp (-b * u))) u := (hasDerivAt_expNeg b u).const_mul _
-    have e : (fun u : ℝ ↦ (-b) ^ n * Complex.exp (-b * u)) =
-        fun u : ℝ ↦ (-b) ^ n * expNeg b u := rfl
-    rw [e, h.deriv]
-    ring
+    exact funext fun u ↦ ((hasDerivAt_expNeg b u).const_mul _).deriv.trans (by ring)
 
 /-- The function `u ↦ exp (-b u)` is smooth. -/
 theorem contDiff_expNeg (b : ℂ) : ContDiff ℝ ∞ (expNeg b) := by
-  have h1 : ContDiff ℝ ∞ (fun u : ℝ ↦ -b * (u : ℂ)) :=
-    contDiff_const.mul Complex.ofRealCLM.contDiff
-  exact ((Complex.contDiff_exp (𝕜 := ℂ)).restrict_scalars ℝ).comp h1
+  have := Complex.ofRealCLM.contDiff (n := ∞)
+  exact (contDiff_const.mul this).cexp
 
 /-- The derivatives of `u ↦ exp (-b u)` up to order `n` are bounded by `(1 + ‖b‖)ⁿ exp (-re b u)`.
 -/
@@ -75,8 +60,8 @@ theorem norm_iteratedFDeriv_expNeg_le (b : ℂ) {n i : ℕ} (hi : i ≤ n) (u : 
     simp [Complex.mul_re]
   rw [hre]
   gcongr
-  calc ‖b‖ ^ i ≤ (1 + ‖b‖) ^ i := pow_le_pow_left₀ (norm_nonneg _) (by linarith) i
-    _ ≤ (1 + ‖b‖) ^ n := pow_le_pow_right₀ (by linarith [norm_nonneg b]) hi
+  exact (pow_le_pow_left₀ (norm_nonneg _) (by linarith) i).trans
+    (pow_le_pow_right₀ (by linarith [norm_nonneg b]) hi)
 
 /-! ### The elementary bound `(1+t)^N e^{−βt²} ≤ 2^N (1 + N!/β^N)` -/
 
@@ -131,9 +116,7 @@ omit [InnerProductSpace ℝ V] in
 theorem gaussianFn_eq_comp (b : ℂ) :
     gaussianFn (V := V) b = expNeg b ∘ (fun x : V ↦ ‖x‖ ^ 2) := by
   funext x
-  simp only [gaussianFn, expNeg, Function.comp_apply]
-  push_cast
-  rfl
+  simp [gaussianFn, expNeg]
 
 /-- The complex Gaussian is smooth. -/
 theorem contDiff_gaussianFn (b : ℂ) : ContDiff ℝ ∞ (gaussianFn (V := V) b) := by
@@ -143,14 +126,7 @@ theorem contDiff_gaussianFn (b : ℂ) : ContDiff ℝ ∞ (gaussianFn (V := V) b)
 omit [InnerProductSpace ℝ V] in
 /-- The modulus of the complex Gaussian depends only on `re b`. -/
 theorem norm_gaussianFn (b : ℂ) (x : V) : ‖gaussianFn b x‖ = Real.exp (-b.re * ‖x‖ ^ 2) := by
-  rw [gaussianFn, Complex.norm_exp]
-  congr 1
-  have h1 : (((‖x‖ : ℂ)) ^ 2).im = 0 := by
-    rw [← Complex.ofReal_pow]; exact Complex.ofReal_im _
-  have h2 : (((‖x‖ : ℂ)) ^ 2).re = ‖x‖ ^ 2 := by
-    rw [← Complex.ofReal_pow]; exact Complex.ofReal_re _
-  rw [Complex.mul_re, h1, h2, Complex.neg_re]
-  ring
+  rw [gaussianFn, Complex.norm_exp, ← Complex.ofReal_pow, Complex.re_mul_ofReal, Complex.neg_re]
 
 /-- **Schwartz decay** of the complex Gaussian: `‖x‖^k ‖D^n G_b(x)‖` is bounded. -/
 theorem decay_gaussianFn (b : ℂ) (hb : 0 < b.re) (k n : ℕ) :
@@ -160,10 +136,8 @@ theorem decay_gaussianFn (b : ℂ) (hb : 0 < b.re) (k n : ℕ) :
   refine ⟨(n.factorial : ℝ) * (1 + ‖b‖) ^ n * (1 + C') ^ n *
     (2 ^ (k + m * n) * (1 + (k + m * n).factorial / b.re ^ (k + m * n))), fun x ↦ ?_⟩
   set D : ℝ := (1 + C') * (1 + ‖x‖) ^ m with hD
-  have hD1 : 1 ≤ D := by
-    rw [hD]
-    have h1 : (1 : ℝ) ≤ (1 + ‖x‖) ^ m := one_le_pow₀ (by linarith [norm_nonneg x])
-    nlinarith
+  have hD1 : 1 ≤ D := one_le_mul_of_one_le_of_one_le (by linarith)
+    (one_le_pow₀ (by linarith [norm_nonneg x]))
   have hC : ∀ i ≤ n, ‖iteratedFDeriv ℝ i (expNeg b) ((fun x : V ↦ ‖x‖ ^ 2) x)‖ ≤
       (1 + ‖b‖) ^ n * Real.exp (-b.re * ‖x‖ ^ 2) := fun i hi ↦
     norm_iteratedFDeriv_expNeg_le b hi _
@@ -172,21 +146,18 @@ theorem decay_gaussianFn (b : ℂ) (hb : 0 < b.re) (k n : ℕ) :
     calc ‖iteratedFDeriv ℝ i (fun x : V ↦ ‖x‖ ^ 2) x‖ ≤ C' * (1 + ‖x‖) ^ m := hC' i hin x
       _ ≤ D := by
           rw [hD]
-          have : 0 ≤ (1 + ‖x‖) ^ m := by positivity
-          nlinarith
+          gcongr
+          linarith
       _ ≤ D ^ i := le_self_pow₀ hD1 (by omega)
   have hbound := norm_iteratedFDeriv_comp_le (𝕜 := ℝ) (contDiff_expNeg b) (contDiff_norm_sq ℝ)
     (WithTop.coe_le_coe.mpr le_top) x hC hDi
   rw [gaussianFn_eq_comp]
   have hkey : ‖x‖ ^ k * (1 + ‖x‖) ^ (m * n) * Real.exp (-b.re * ‖x‖ ^ 2) ≤
       2 ^ (k + m * n) * (1 + (k + m * n).factorial / b.re ^ (k + m * n)) := by
-    calc ‖x‖ ^ k * (1 + ‖x‖) ^ (m * n) * Real.exp (-b.re * ‖x‖ ^ 2)
-        ≤ (1 + ‖x‖) ^ k * (1 + ‖x‖) ^ (m * n) * Real.exp (-b.re * ‖x‖ ^ 2) := by
-          gcongr
-          linarith
-      _ = (1 + ‖x‖) ^ (k + m * n) * Real.exp (-b.re * ‖x‖ ^ 2) := by rw [pow_add]
-      _ ≤ 2 ^ (k + m * n) * (1 + (k + m * n).factorial / b.re ^ (k + m * n)) :=
-          one_add_pow_mul_exp_le hb _ (norm_nonneg x)
+    refine le_trans ?_ (one_add_pow_mul_exp_le hb _ (norm_nonneg x))
+    rw [pow_add]
+    gcongr
+    linarith
   calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (expNeg b ∘ fun x : V ↦ ‖x‖ ^ 2) x‖
       ≤ ‖x‖ ^ k * ((n.factorial : ℝ) * ((1 + ‖b‖) ^ n * Real.exp (-b.re * ‖x‖ ^ 2)) * D ^ n) := by
         gcongr

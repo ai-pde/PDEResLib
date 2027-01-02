@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Convex.Integral
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 
 /-!
@@ -73,31 +74,20 @@ theorem integral_eq_setIntegral (h : BddMeanZero φ c r B) (f : EuclideanSpace �
 theorem abs_integral_mul_le (h : BddMeanZero φ c r B) {f : EuclideanSpace ℝ (Fin n) → ℝ}
     (hf : IntegrableOn f (cube c r)) (a : ℝ) :
     |∫ x, φ x * f x| ≤ B * ∫ x in cube c r, |f x - a| := by
-  have hφQ : IntegrableOn φ (cube c r) := h.integrable.integrableOn
   have hφ0 : ∫ x in cube c r, φ x = 0 := by
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦
       Function.notMem_support.mp fun h' ↦ hx (h.support_subset h'), h.integral_eq_zero]
-  have hfa : IntegrableOn (fun x ↦ |f x - a|) (cube c r) :=
-    (hf.sub (integrableOn_const (volume_cube_lt_top c h.pos.le).ne)).norm
-  have hint : IntegrableOn (fun x ↦ φ x * (f x - a)) (cube c r) := by
-    refine Integrable.mono' (hfa.const_mul B) (h.aestronglyMeasurable.restrict.mul
-      (hf.sub (integrableOn_const (volume_cube_lt_top c h.pos.le).ne)).aestronglyMeasurable) ?_
-    filter_upwards [ae_restrict_of_ae h.ae_abs_le] with x hx
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
-  have hφf : IntegrableOn (fun x ↦ φ x * f x) (cube c r) :=
-    (hint.add (hφQ.mul_const a)).congr (Filter.Eventually.of_forall fun x ↦ by
-      simp only [Pi.add_apply]; ring)
+  have hle : ∀ᵐ x ∂volume.restrict (cube c r), ‖φ x‖ ≤ B := ae_restrict_of_ae h.ae_abs_le
   have heq : ∫ x, φ x * f x = ∫ x in cube c r, φ x * (f x - a) := by
-    have h1 := integral_sub hφf (hφQ.mul_const a)
-    simp only [integral_mul_const, hφ0, zero_mul, sub_zero] at h1
-    rw [h.integral_eq_setIntegral, ← h1]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by simp only; ring)
+    simp_rw [mul_sub]
+    rw [integral_sub (hf.bdd_mul h.aestronglyMeasurable.restrict hle)
+      (h.integrable.integrableOn.mul_const a), integral_mul_const, hφ0, zero_mul, sub_zero,
+      h.integral_eq_setIntegral]
   rw [heq, ← Real.norm_eq_abs, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le (hfa.const_mul B) ?_
-  filter_upwards [ae_restrict_of_ae h.ae_abs_le] with x hx
-  rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
+  refine norm_integral_le_of_norm_le ((hf.sub (integrableOn_const
+    (volume_cube_lt_top c h.pos.le).ne)).norm.const_mul B) (hle.mono fun x hx ↦ ?_)
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
 
 end BddMeanZero
 
@@ -137,47 +127,36 @@ theorem exists_bddMeanZero_integral_mul_eq {f : EuclideanSpace ℝ (Fin n) → �
     ∃ φ, BddMeanZero φ c r 1 ∧
       ∫ x, φ x * f x = (∫ x in cube c r, |f x - ⨍ y in cube c r, f y|) / 2 := by
   set Q := cube c r
-  have hQ : volume Q < ∞ := volume_cube_lt_top c hr.le
+  have hQ : volume Q ≠ ∞ := (volume_cube_lt_top c hr.le).ne
   set m := ⨍ y in Q, f y
   set s : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ sgn (f x - m)
-  have hs_int : IntegrableOn s Q :=
-    IntegrableOn.of_bound hQ (measurable_sgn.comp_aemeasurable
-      (hf.aemeasurable.sub_const m)).aestronglyMeasurable 1
-      (ae_of_all _ fun x ↦ abs_sgn_le _)
+  have hs : IntegrableOn s Q := .of_bound hQ.lt_top (measurable_sgn.comp_aemeasurable
+    (hf.aemeasurable.sub_const m)).aestronglyMeasurable 1 (ae_of_all _ fun x ↦ abs_sgn_le _)
   set sQ := ⨍ y in Q, s y
-  have hvol : volume.real Q ≠ 0 := (volume_real_cube_pos c hr).ne'
-  have hsQ_eq : ∫ x in Q, s x = volume.real Q * sQ := by
-    simp only [sQ, setAverage_eq, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hvol, one_mul]
-  have hm_eq : ∫ x in Q, f x = volume.real Q * m := by
-    simp only [m, setAverage_eq, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hvol, one_mul]
-  have hsQ : |sQ| ≤ 1 := by
-    have h1 := norm_setIntegral_le_of_norm_le_const (μ := volume) (f := s) hQ
-      (C := 1) fun x _ ↦ abs_sgn_le _
-    rw [Real.norm_eq_abs, hsQ_eq, abs_mul, abs_of_pos (volume_real_cube_pos c hr), one_mul] at h1
-    exact le_of_mul_le_mul_left (by linarith) (volume_real_cube_pos c hr)
-  have hfm : IntegrableOn (fun x ↦ |f x - m|) Q := (hf.sub (integrableOn_const hQ.ne)).norm
-  refine ⟨Q.indicator fun x ↦ (s x - sQ) / 2, ⟨hr, ?_, Set.support_indicator_subset, ?_, ?_⟩, ?_⟩
-  · exact (aestronglyMeasurable_indicator_iff (measurableSet_cube c r)).mpr
-      ((hs_int.sub (integrableOn_const hQ.ne)).div_const 2).aestronglyMeasurable
-  · refine ae_of_all _ fun x ↦ ?_
-    by_cases hx : x ∈ Q
-    · rw [indicator_of_mem hx, abs_div, abs_two, div_le_one two_pos]
-      exact (abs_sub _ _).trans (by linarith [abs_sgn_le (f x - m)])
-    · rw [indicator_of_notMem hx, abs_zero]; exact zero_le_one
-  · rw [integral_indicator (measurableSet_cube c r), integral_div,
-      setAverage_sub_setAverage hQ.ne, zero_div]
-  · have hprod : ∀ x, (s x - sQ) / 2 * f x = (|f x - m| + m * s x - sQ * f x) / 2 := fun x ↦ by
+  have hsQ : |sQ| ≤ 1 := abs_le.2 ((convex_Icc (-1 : ℝ) 1).set_average_mem isClosed_Icc
+    (volume_cube_pos c hr).ne' hQ (ae_of_all _ fun x ↦ abs_le.1 (abs_sgn_le _)) hs)
+  have hfm : IntegrableOn (fun x ↦ f x - m) Q := hf.sub (integrableOn_const hQ)
+  have hψ : IntegrableOn (fun x ↦ (s x - sQ) / 2) Q := (hs.sub (integrableOn_const hQ)).div_const 2
+  have hfi : IntegrableOn (fun x ↦ |f x - m| / 2 - sQ / 2 * (f x - m)) Q :=
+    (hfm.abs.div_const 2).sub (hfm.const_mul _)
+  have hψ0 : ∫ x in Q, (s x - sQ) / 2 = 0 := by
+    rw [integral_div, setAverage_sub_setAverage hQ, zero_div]
+  refine ⟨Q.indicator fun x ↦ (s x - sQ) / 2, ⟨hr, ?_, support_indicator_subset,
+    ae_of_all _ fun x ↦ (norm_indicator_le_norm_self (fun x ↦ (s x - sQ) / 2) x).trans ?_, ?_⟩, ?_⟩
+  · exact (aestronglyMeasurable_indicator_iff (measurableSet_cube c r)).2 hψ.aestronglyMeasurable
+  · rw [Real.norm_eq_abs, abs_div, abs_two, div_le_one two_pos]
+    exact (abs_sub _ _).trans (by linarith [abs_sgn_le (f x - m)])
+  · rw [integral_indicator (measurableSet_cube c r), hψ0]
+  · -- `ψ f = |f - m| / 2 - s_Q (f - m) / 2 + m ψ`, and the last two terms have integral zero
+    have e (x) : (s x - sQ) / 2 * f x =
+        |f x - m| / 2 - sQ / 2 * (f x - m) + m * ((s x - sQ) / 2) := by
       rw [← sgn_mul_self (f x - m)]; ring
-    have hind : ∀ x, Q.indicator (fun x ↦ (s x - sQ) / 2) x * f x =
-        Q.indicator (fun x ↦ (|f x - m| + m * s x - sQ * f x) / 2) x := fun x ↦ by
-      by_cases hx : x ∈ Q
-      · rw [indicator_of_mem hx, indicator_of_mem hx, hprod]
-      · rw [indicator_of_notMem hx, indicator_of_notMem hx, zero_mul]
-    have hI1 : IntegrableOn (fun x ↦ |f x - m| + m * s x) Q := hfm.add (hs_int.const_mul m)
-    rw [integral_congr_ae (ae_of_all _ hind), integral_indicator (measurableSet_cube c r),
-      integral_div, integral_sub hI1 (hf.const_mul sQ),
-      integral_add hfm (hs_int.const_mul m), integral_const_mul, integral_const_mul, hsQ_eq,
-      hm_eq]
+    simp_rw [← indicator_mul_left]
+    rw [integral_indicator (measurableSet_cube c r)]
+    simp_rw [e]
+    rw [integral_add hfi (hψ.const_mul m),
+      integral_sub (hfm.abs.div_const 2) (hfm.const_mul _), integral_const_mul, integral_const_mul,
+      hψ0, setAverage_sub_setAverage hQ, integral_div]
     ring
 
 end BMO

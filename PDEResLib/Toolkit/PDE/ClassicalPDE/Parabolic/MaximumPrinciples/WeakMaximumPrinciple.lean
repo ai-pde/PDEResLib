@@ -15,18 +15,155 @@ spatial Hessian is negative semidefinite (so `Δz ≤ 0`) while the time
 derivative is `≥ 0` (one-sided at the top edge), contradicting a strict
 subsolution; `ε → 0` removes the strictness.
 
-The spatial second-order facts reuse the elliptic layer
-(`Elliptic.hessian_nsd_at_interior_max`, `Elliptic.fderiv_eq_zero_at_interior_max`
-from `PDE/Equations/Elliptic/MaximumPrinciples/WeakMaximumPrinciple.lean`).
-
-The Laplacian is spelled through `Elliptic.hessianEntry` (the trace
-`Σᵢ ∂ᵢᵢ z`), matching the elliptic layer's conventions.
+The argument (`Parabolic.exists_forall_le_of_deriv_le_mul_laplacian`) is given for `∂ₜz ≤ αΔz` on a
+finite-dimensional real inner product space with Mathlib's `Δ`, and contains
+`Parabolic.weak_max_principle_laplacian` and `Parabolic.comparison_le_laplacian`. On
+`EuclideanSpace ℝ (Fin n)` the Laplacian is also spelled through `Elliptic.hessianEntry` (the trace
+`Σᵢ ∂ᵢᵢ z`), matching the elliptic layer's conventions; the two agree
+(`Parabolic.spatialLaplacian_eq_laplacian`).
 -/
 
-open Real Set Filter
-open scoped Topology
+open Real Set Filter InnerProductSpace
+open scoped Topology Laplacian
+
+/-- The one-sided first derivative test: if `f` has a local maximum at `t` relative to `(−∞, t]`,
+its derivative at `t` from the left is nonnegative. -/
+theorem HasDerivWithinAt.nonneg_of_isLocalMaxOn_Iic {f : ℝ → ℝ} {f' t : ℝ}
+    (hf : HasDerivWithinAt f f' (Iic t) t) (hmax : IsLocalMaxOn f (Iic t) t) : 0 ≤ f' := by
+  refine ge_of_tendsto ((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Iio).1
+    (hf.mono Iio_subset_Iic_self)) ?_
+  filter_upwards [hmax.filter_mono (nhdsWithin_mono t Iio_subset_Iic_self), self_mem_nhdsWithin]
+    with s hs hst
+  simpa [slope_def_field] using div_nonneg_of_nonpos (sub_nonpos.2 hs) (sub_nonpos.2 (le_of_lt hst))
+
+namespace Elliptic
+
+/-- The trace of the coordinate Hessian is Mathlib's Laplacian (unconditionally). -/
+theorem sum_hessianEntry_eq_laplacian {n : ℕ} (w : EuclideanSpace ℝ (Fin n) → ℝ)
+    (x : EuclideanSpace ℝ (Fin n)) :
+    ∑ i, hessianEntry w x i i = Δ w x := by
+  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis w (EuclideanSpace.basisFun (Fin n) ℝ)]
+  simp [hessianEntry, EuclideanSpace.basisFun_apply]
+
+end Elliptic
 
 namespace Parabolic
+
+/-! ### The maximum principle on a finite-dimensional inner product space -/
+
+section General
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **Derivative tests on a parabolic cylinder**: if `v` attains its maximum over `U × (0, T]`,
+`U` open, at `(x₀, t₀) ∈ U × (0, T]`, then `Δv(·, t₀)(x₀) ≤ 0` and the time derivative of `v` from
+below is nonnegative. -/
+theorem laplacian_nonpos_and_deriv_nonneg_of_isMaxOn {U : Set E} (hU : IsOpen U) {T : ℝ}
+    {v : E → ℝ → ℝ} {x₀ : E} {t₀ d : ℝ} (hx₀ : x₀ ∈ U) (ht₀ : t₀ ∈ Ioc 0 T)
+    (hmax : IsMaxOn (fun p : E × ℝ ↦ v p.1 p.2) (U ×ˢ Ioc 0 T) (x₀, t₀))
+    (hspace : ContDiffAt ℝ 2 (fun x ↦ v x t₀) x₀)
+    (htime : HasDerivWithinAt (v x₀) d (Iic t₀) t₀) : Δ (fun x ↦ v x t₀) x₀ ≤ 0 ∧ 0 ≤ d := by
+  refine ⟨PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax hspace ?_,
+    htime.nonneg_of_isLocalMaxOn_Iic ?_⟩
+  · filter_upwards [hU.mem_nhds hx₀] with x hx using hmax (mk_mem_prod hx ht₀)
+  · filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ht₀.1), self_mem_nhdsWithin] with t h0
+      ht using hmax (mk_mem_prod hx₀ ⟨h0, le_trans ht ht₀.2⟩)
+
+/-- **Weak parabolic maximum principle**: let `U` be bounded, open and nonempty, `α ≥ 0`, and let
+`z` be continuous on `Ū × [0, T]` with `∂ₜz ≤ αΔz` on `U × (0, T]`, where `∂ₜz = z'` is the
+derivative from below. Then `z` attains its maximum over `Ū × [0, T]` on the parabolic boundary. -/
+theorem exists_forall_le_of_deriv_le_mul_laplacian {U : Set E}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {α : ℝ} (hα : 0 ≤ α) {z z' : E → ℝ → ℝ}
+    (hz_cont : ContinuousOn (fun p : E × ℝ ↦ z p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (hz_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ z y t) x)
+    (hz_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivWithinAt (z x) (z' x t) (Iic t) t)
+    (hsub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, z' x t ≤ α * Δ (fun y ↦ z y t) x) :
+    ∃ p ∈ (closure U ×ˢ {0}) ∪ (frontier U ×ˢ Icc 0 T),
+      ∀ q ∈ closure U ×ˢ Icc 0 T, z q.1 q.2 ≤ z p.1 p.2 := by
+  obtain ⟨x₁, hx₁⟩ := hUne
+  have hK : IsCompact (closure U ×ˢ Icc 0 T) := hUbdd.isCompact_closure.prod isCompact_Icc
+  have hΓK : (closure U ×ˢ {0}) ∪ (frontier U ×ˢ Icc 0 T) ⊆ closure U ×ˢ Icc 0 T :=
+    union_subset (prod_mono_right (singleton_subset_iff.2 (left_mem_Icc.2 hT.le)))
+      (prod_mono_left frontier_subset_closure)
+  obtain ⟨p, hp, hpmax⟩ := (hK.of_isClosed_subset ((isClosed_closure.prod isClosed_singleton).union
+    (isClosed_frontier.prod isClosed_Icc)) hΓK).exists_isMaxOn
+    ⟨(x₁, 0), .inl ⟨subset_closure hx₁, rfl⟩⟩ (hz_cont.mono hΓK)
+  refine ⟨p, hp, fun q hq ↦ le_of_forall_pos_le_add fun δ hδ ↦ ?_⟩
+  -- a maximum point of `z − εt`, `ε = δ / T`, lies on the parabolic boundary
+  have hε : 0 < δ / T := by positivity
+  obtain ⟨⟨x₀, t₀⟩, hp₀, hmax⟩ := hK.exists_isMaxOn ⟨q, hq⟩
+    (hz_cont.sub (by fun_prop : ContinuousOn (fun p : E × ℝ ↦ δ / T * p.2) _))
+  have hΓ : (x₀, t₀) ∈ (closure U ×ˢ {0}) ∪ (frontier U ×ˢ Icc 0 T) := by
+    by_contra h
+    have hx₀ : x₀ ∈ U := by
+      by_contra hx
+      exact h (.inr ⟨hUopen.frontier_eq ▸ ⟨hp₀.1, hx⟩, hp₀.2⟩)
+    have ht₀ : t₀ ∈ Ioc 0 T :=
+      ⟨hp₀.2.1.lt_of_ne fun h0 ↦ h (.inl ⟨hp₀.1, h0.symm⟩), hp₀.2.2⟩
+    obtain ⟨h1, h2⟩ := laplacian_nonpos_and_deriv_nonneg_of_isMaxOn
+      (v := fun x t ↦ z x t - δ / T * t) hUopen hx₀ ht₀
+      (hmax.of_subset (prod_mono subset_closure Ioc_subset_Icc_self))
+      ((hz_space x₀ hx₀ t₀ ht₀).sub contDiffAt_const)
+      ((hz_time x₀ hx₀ t₀ ht₀).sub ((hasDerivWithinAt_id _ _).const_mul (δ / T)))
+    have h3 : Δ (fun x ↦ z x t₀ - δ / T * t₀) x₀ = Δ (fun x ↦ z x t₀) x₀ :=
+      ((hz_space x₀ hx₀ t₀ ht₀).laplacian_sub contDiffAt_const).trans (by simp [laplacian_const])
+    rw [h3] at h1
+    linarith [hsub x₀ hx₀ t₀ ht₀, mul_nonpos_of_nonneg_of_nonpos hα h1]
+  have h1 : z q.1 q.2 - δ / T * q.2 ≤ z x₀ t₀ - δ / T * t₀ := hmax hq
+  have h2 : δ / T * q.2 ≤ δ := by
+    simpa [div_mul_eq_mul_div, div_le_iff₀ hT] using mul_le_mul_of_nonneg_left hq.2.2 hδ.le
+  have h3 : z x₀ t₀ ≤ z p.1 p.2 := hpmax hΓ
+  linarith [mul_nonneg hε.le hp₀.2.1]
+
+/-- **Weak parabolic maximum principle** in Mathlib's `Δ` on a finite-dimensional inner product
+space: a subsolution `z_t − Δz ≤ 0` on `U × (0, T]`, continuous on `Ū × [0, T]`, attains its
+maximum over `Ū × [0, T]` on the parabolic boundary `(Ū × {0}) ∪ (∂U × [0, T])`. -/
+theorem weak_max_principle_laplacian {U : Set E}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {z : E → ℝ → ℝ}
+    (hz_cont : ContinuousOn (fun p : E × ℝ ↦ z p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (hz_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ z y t) x)
+    (hz_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (z x) (deriv (z x) t) t)
+    (hsub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, deriv (z x) t - Δ (fun y ↦ z y t) x ≤ 0) :
+    ∃ p ∈ (closure U ×ˢ {0}) ∪ (frontier U ×ˢ Icc 0 T),
+      ∀ q ∈ closure U ×ˢ Icc 0 T, z q.1 q.2 ≤ z p.1 p.2 :=
+  exists_forall_le_of_deriv_le_mul_laplacian hUopen hUbdd hUne hT zero_le_one hz_cont hz_space
+    (fun x hx t ht ↦ (hz_time x hx t ht).hasDerivWithinAt)
+    fun x hx t ht ↦ by linarith [hsub x hx t ht]
+
+/-- **Comparison principle** for the Dirichlet heat equation `u_t = Δu` (Mathlib's `Δ`) on a
+finite-dimensional inner product space: two solutions ordered at time `0` and on the lateral
+boundary stay ordered on `Ū × [0, T]`. -/
+theorem comparison_le_laplacian {U : Set E}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {u₁ u₂ : E → ℝ → ℝ}
+    (h₁_cont : ContinuousOn (fun p : E × ℝ ↦ u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : E × ℝ ↦ u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y ↦ u₁ y t) x) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y ↦ u₂ y t) x) t)
+    (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
+    (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t) :
+    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t := by
+  obtain ⟨p, hp, hpmax⟩ := exists_forall_le_of_deriv_le_mul_laplacian
+    (z := fun x t ↦ u₁ x t - u₂ x t) hUopen hUbdd hUne hT zero_le_one (h₁_cont.sub h₂_cont)
+    (fun x hx t ht ↦ (h₁_space x hx t ht).sub (h₂_space x hx t ht))
+    (fun x hx t ht ↦ ((h₁_heat x hx t ht).sub (h₂_heat x hx t ht)).hasDerivWithinAt)
+    fun x hx t ht ↦ by
+      rw [one_mul]
+      exact ((h₁_space x hx t ht).laplacian_sub (h₂_space x hx t ht)).ge
+  have hpb : u₁ p.1 p.2 ≤ u₂ p.1 p.2 := by
+    rcases hp with ⟨hx, ht⟩ | ⟨hx, ht⟩
+    · rw [mem_singleton_iff.mp ht]
+      exact hinit p.1 hx
+    · exact hlat p.1 hx p.2 ht
+  exact fun x hx t ht ↦ by linarith [hpmax (x, t) ⟨hx, ht⟩]
+
+end General
+
+/-! ### The coordinate form -/
 
 variable {n : ℕ}
 
@@ -36,81 +173,17 @@ noncomputable def spatialLaplacian (z : EuclideanSpace ℝ (Fin n) → ℝ → �
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
   ∑ i, Elliptic.hessianEntry (fun y ↦ z y t) x i i
 
+/-- The parabolic layer's spatial Laplacian of a time slice is Mathlib's `Δ` of that slice. -/
+theorem spatialLaplacian_eq_laplacian (u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
+    (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
+    spatialLaplacian u x t = Δ (fun y ↦ u y t) x :=
+  Elliptic.sum_hessianEntry_eq_laplacian _ x
+
 /-- The parabolic boundary of the cylinder `U × (0, T]`:
 initial slice `Ū × {0}` together with the lateral boundary `∂U × [0, T]`. -/
 def parabolicBoundary (U : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   (closure U ×ˢ {0}) ∪ (frontier U ×ˢ Icc 0 T)
-
-/-! ### Strict case helper -/
-
-/-- Strict subsolution of the heat equation: max over the parabolic cylinder
-is on the parabolic boundary. -/
-private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
-    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
-    {T : ℝ} (hT : 0 ≤ T) {w : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ w p.1 p.2)
-      (closure U ×ˢ Icc 0 T))
-    (hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ w y t) x)
-    (hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (w x) (deriv (w x) t) t)
-    (hw_strict : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      deriv (w x) t - spatialLaplacian w x t < 0) :
-    ∃ p ∈ parabolicBoundary U T,
-      ∀ q ∈ closure U ×ˢ Icc 0 T, w q.1 q.2 ≤ w p.1 p.2 := by
-  have hK_compact : IsCompact (closure U ×ˢ Icc 0 T) :=
-    (Metric.isCompact_of_isClosed_isBounded isClosed_closure hUbdd.closure).prod isCompact_Icc
-  have hK_ne : (closure U ×ˢ Icc 0 T).Nonempty :=
-    ⟨⟨hUne.closure.some, 0⟩, mk_mem_prod hUne.closure.some_mem (left_mem_Icc.mpr hT)⟩
-  obtain ⟨p₀, hp₀_mem, hp₀_max⟩ := hK_compact.exists_isMaxOn hK_ne hw_cont
-  -- If p₀ is on the parabolic boundary, done
-  suffices hp₀_pb : p₀ ∈ parabolicBoundary U T from
-    ⟨p₀, hp₀_pb, fun q hq ↦ hp₀_max hq⟩
-  -- Otherwise derive contradiction
-  by_contra hp₀_not_pb
-  set x₀ := p₀.1; set t₀ := p₀.2
-  have hx₀_cl : x₀ ∈ closure U := (mem_prod.mp hp₀_mem).1
-  have ht₀_Icc : t₀ ∈ Icc 0 T := (mem_prod.mp hp₀_mem).2
-  -- p₀ ∉ parabolicBoundary: not on initial slice and not on lateral boundary
-  have hp₀_not_init : t₀ ≠ 0 := fun h ↦
-    hp₀_not_pb (Or.inl ⟨hx₀_cl, h⟩)
-  have hp₀_not_lat : x₀ ∉ frontier U := fun h ↦
-    hp₀_not_pb (Or.inr ⟨h, ht₀_Icc⟩)
-  -- x₀ ∈ closure U \ frontier U ⊆ U (for open U: interior U = U)
-  have hx₀_U : x₀ ∈ U := by
-    rcases closure_eq_self_union_frontier U ▸ hx₀_cl with h | h
-    · exact h
-    · exact absurd h hp₀_not_lat
-  -- t₀ ∈ (0, T]
-  have ht₀_Ioc : t₀ ∈ Ioc 0 T :=
-    ⟨lt_of_le_of_ne ht₀_Icc.1 (Ne.symm hp₀_not_init), ht₀_Icc.2⟩
-  -- (i) Spatial: the slice y ↦ w y t₀ has a local max at x₀
-  have hslice_max : IsLocalMax (fun y ↦ w y t₀) x₀ := by
-    have : ∀ᶠ y in 𝓝 x₀, w y t₀ ≤ w x₀ t₀ := by
-      filter_upwards [hUopen.mem_nhds hx₀_U] with y hy
-      exact hp₀_max (mk_mem_prod (subset_closure hy) ht₀_Icc)
-    exact this
-  -- Hessian NSD: spatialLaplacian ≤ 0
-  have hslap_nonpos : spatialLaplacian w x₀ t₀ ≤ 0 :=
-    Finset.sum_nonpos fun i _ ↦
-      Elliptic.hessian_nsd_at_interior_max (hw_space x₀ hx₀_U t₀ ht₀_Ioc) hslice_max
-        (EuclideanSpace.single i 1)
-  -- (ii) Time: deriv ≥ 0 via left difference quotients
-  have htime_nonneg : 0 ≤ deriv (w x₀) t₀ := by
-    have hwd := hw_time x₀ hx₀_U t₀ ht₀_Ioc
-    rw [hwd.deriv]
-    -- tendsto_slope_zero_left: h⁻¹ • (w x₀ (t₀+h) - w x₀ t₀) → deriv as h → 0⁻
-    apply ge_of_tendsto hwd.tendsto_slope_zero_left
-    -- For h ∈ (-t₀, 0), both factors nonpositive ⟹ product nonneg
-    filter_upwards [Ioo_mem_nhdsLT (show (-t₀ : ℝ) < 0 by linarith [ht₀_Ioc.1])] with h hh
-    simp only [smul_eq_mul]
-    apply mul_nonneg_of_nonpos_of_nonpos
-    · exact inv_nonpos.mpr (le_of_lt hh.2)
-    · have hmem : (x₀, t₀ + h) ∈ closure U ×ˢ Icc 0 T :=
-        mk_mem_prod (subset_closure hx₀_U) ⟨by linarith [hh.1], by linarith [ht₀_Ioc.2, hh.2]⟩
-      have hle : w x₀ (t₀ + h) ≤ w x₀ t₀ := hp₀_max hmem
-      linarith
-  -- Contradiction
-  linarith [hw_strict x₀ hx₀_U t₀ ht₀_Ioc]
 
 /-- **The weak parabolic maximum principle** for the heat operator on a
 bounded open spatial domain: a subsolution (`z_t − Δz ≤ 0` on `U × (0, T]`,
@@ -128,82 +201,9 @@ theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
     (hsub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
       deriv (z x) t - spatialLaplacian z x t ≤ 0) :
     ∃ p ∈ parabolicBoundary U T,
-      ∀ q ∈ closure U ×ˢ Icc 0 T, z q.1 q.2 ≤ z p.1 p.2 := by
-  -- Compact and nonempty data
-  have hK_compact : IsCompact (closure U ×ˢ Icc 0 T) :=
-    (Metric.isCompact_of_isClosed_isBounded isClosed_closure hUbdd.closure).prod isCompact_Icc
-  have hpb_sub : parabolicBoundary U T ⊆ closure U ×ˢ Icc 0 T := by
-    intro ⟨x, t⟩ hp
-    rcases hp with ⟨hx, ht⟩ | ⟨hx, ht⟩
-    · have h0 : t = 0 := mem_singleton_iff.mp ht
-      subst h0
-      exact mk_mem_prod hx ⟨le_refl 0, hT.le⟩
-    · exact mk_mem_prod (frontier_subset_closure hx) ht
-  have hpb_compact : IsCompact (parabolicBoundary U T) := by
-    refine hK_compact.of_isClosed_subset ?_ hpb_sub
-    exact (isClosed_closure.prod (isClosed_singleton)).union
-      (isClosed_frontier.prod isCompact_Icc.isClosed)
-  have hpb_ne : (parabolicBoundary U T).Nonempty :=
-    ⟨⟨hUne.closure.some, 0⟩, Or.inl ⟨hUne.closure.some_mem, rfl⟩⟩
-  -- For each ε > 0: z_ε = z - ε·t is a strict subsolution, so max on ∂ₚ
-  have heps : ∀ ε : ℝ, 0 < ε → ∃ p ∈ parabolicBoundary U T,
-      ∀ q ∈ closure U ×ˢ Icc 0 T, (z q.1 q.2 - ε * q.2) ≤ (z p.1 p.2 - ε * p.2) := by
-    intro ε hε
-    refine strict_case hUopen hUbdd hUne hT.le
-      (w := fun x t ↦ z x t - ε * t) ?_ ?_ ?_ ?_
-    · -- continuity
-      exact hz_cont.sub ((continuous_const.mul continuous_snd).continuousOn)
-    · -- C² in space
-      intro x hx t ht
-      exact (hz_space x hx t ht).sub contDiffAt_const
-    · -- time derivative
-      intro x hx t ht
-      have hd_eps : HasDerivAt (fun s ↦ ε * s) ε t := by
-        simpa using (hasDerivAt_id t).const_mul ε
-      have hzd := hz_time x hx t ht
-      have hwd : HasDerivAt (fun s ↦ z x s - ε * s) (deriv (z x) t - ε) t :=
-        hzd.sub hd_eps
-      rw [hwd.deriv]; exact hwd
-    · -- strict subsolution
-      intro x hx t ht
-      have hd_eps : HasDerivAt (fun s ↦ ε * s) ε t := by
-        simpa using (hasDerivAt_id t).const_mul ε
-      have hzd := hz_time x hx t ht
-      have hwd : HasDerivAt (fun s ↦ z x s - ε * s) (deriv (z x) t - ε) t :=
-        hzd.sub hd_eps
-      -- spatialLaplacian of z_ε = spatialLaplacian of z
-      have hslap_eq : spatialLaplacian (fun x t ↦ z x t - ε * t) x t = spatialLaplacian z x t := by
-        simp only [spatialLaplacian, Elliptic.hessianEntry]
-        congr 1; ext i
-        have hfn : (fun y ↦ z y t - ε * t) = (fun y ↦ z y t) - fun _ ↦ ε * t := by ext; simp
-        rw [hfn, iteratedFDeriv_sub_apply (hz_space x hx t ht) contDiffAt_const]
-        simp [iteratedFDeriv_const_of_ne (by norm_num : (2 : ℕ) ≠ 0)]
-      rw [hwd.deriv, hslap_eq]
-      linarith [hsub x hx t ht]
-  -- Max of z on ∂ₚ
-  obtain ⟨pb, hpb_mem, hpb_max⟩ :=
-    hpb_compact.exists_isMaxOn hpb_ne (hz_cont.mono hpb_sub)
-  refine ⟨pb, hpb_mem, fun q hq ↦ ?_⟩
-  -- For all ε > 0: z q ≤ z pb + ε * T
-  suffices h : ∀ ε : ℝ, 0 < ε → z q.1 q.2 ≤ z pb.1 pb.2 + ε * T by
-    by_contra hcon; push Not at hcon
-    have hδ : (0 : ℝ) < z q.1 q.2 - z pb.1 pb.2 := by linarith
-    set δ := z q.1 q.2 - z pb.1 pb.2
-    have h2T : (0 : ℝ) < 2 * (T + 1) := by linarith
-    have h1 := h (δ / (2 * (T + 1))) (div_pos hδ h2T)
-    -- δ/(2(T+1)) * T < δ
-    have h2 : δ / (2 * (T + 1)) * T < δ := by
-      rw [div_mul_eq_mul_div, div_lt_iff₀ h2T]
-      nlinarith
-    linarith
-  intro ε hε
-  obtain ⟨pε, hpε_mem, hpε_max⟩ := heps ε hε
-  have hpε_sub := hpb_sub hpε_mem
-  have hpε2 : pε.2 ∈ Icc 0 T := (mem_prod.mp hpε_sub).2
-  have hq2 : q.2 ∈ Icc 0 T := (mem_prod.mp hq).2
-  have h1 := hpε_max q hq -- z q - ε * q.2 ≤ z pε - ε * pε.2
-  have h2 : z pε.1 pε.2 ≤ z pb.1 pb.2 := hpb_max hpε_mem
-  nlinarith [hpε2.1, hq2.1, hq2.2]
+      ∀ q ∈ closure U ×ˢ Icc 0 T, z q.1 q.2 ≤ z p.1 p.2 :=
+  weak_max_principle_laplacian hUopen hUbdd hUne hT hz_cont hz_space hz_time
+    (by simpa only [spatialLaplacian_eq_laplacian] using hsub)
 
 /-- **Comparison principle** for the Dirichlet heat equation: two solutions
 ordered at time `0` and equal on the lateral boundary stay ordered. -/
@@ -222,54 +222,10 @@ theorem comparison_le {U : Set (EuclideanSpace ℝ (Fin n))}
       HasDerivAt (u₂ x) (spatialLaplacian u₂ x t) t)
     (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
     (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t) :
-    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t := by
-  -- w = u₁ - u₂
-  have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u₁ p.1 p.2 - u₂ p.1 p.2)
-      (closure U ×ˢ Icc 0 T) := h₁_cont.sub h₂_cont
-  have hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      ContDiffAt ℝ 2 (fun y ↦ u₁ y t - u₂ y t) x := fun x hx t ht ↦
-    (h₁_space x hx t ht).sub (h₂_space x hx t ht)
-  -- The time derivative of w
-  have hw_deriv : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      HasDerivAt (fun s ↦ u₁ x s - u₂ x s)
-        (spatialLaplacian u₁ x t - spatialLaplacian u₂ x t) t := fun x hx t ht ↦
-    (h₁_heat x hx t ht).sub (h₂_heat x hx t ht)
-  -- spatialLaplacian of w = difference of spatialLaplacians
-  have hslap_eq : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      spatialLaplacian (fun x t ↦ u₁ x t - u₂ x t) x t =
-        spatialLaplacian u₁ x t - spatialLaplacian u₂ x t := by
-    intro x hx t ht
-    simp only [spatialLaplacian, Elliptic.hessianEntry]
-    rw [← Finset.sum_sub_distrib]
-    congr 1; ext i
-    have : (fun y ↦ u₁ y t - u₂ y t) = (fun y ↦ u₁ y t) - fun y ↦ u₂ y t := by ext; simp
-    rw [this, iteratedFDeriv_sub_apply (h₁_space x hx t ht) (h₂_space x hx t ht)]
-    simp
-  -- w is a subsolution: deriv(w) - Δw = 0 ≤ 0
-  have hw_sub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      deriv (fun s ↦ u₁ x s - u₂ x s) t -
-        spatialLaplacian (fun x t ↦ u₁ x t - u₂ x t) x t ≤ 0 := by
-    intro x hx t ht
-    rw [(hw_deriv x hx t ht).deriv, hslap_eq x hx t ht, sub_self]
-  -- w has the right HasDerivAt form for weak_max_principle
-  have hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      HasDerivAt (fun s ↦ u₁ x s - u₂ x s)
-        (deriv (fun s ↦ u₁ x s - u₂ x s) t) t := by
-    intro x hx t ht
-    rw [(hw_deriv x hx t ht).deriv]
-    exact hw_deriv x hx t ht
-  -- Apply weak_max_principle
-  obtain ⟨p, hp_pb, hp_max⟩ := weak_max_principle hUopen hUbdd hUne hT
-    hw_cont hw_space hw_time hw_sub
-  -- w ≤ 0 on the parabolic boundary
-  have hw_pb : u₁ p.1 p.2 - u₂ p.1 p.2 ≤ 0 := by
-    rcases hp_pb with ⟨hx_cl, ht0⟩ | ⟨hx_fr, ht⟩
-    · rw [mem_singleton_iff.mp ht0]; linarith [hinit p.1 hx_cl]
-    · linarith [hlat p.1 hx_fr p.2 ht]
-  -- Conclude
-  intro x hx t ht
-  have := hp_max (x, t) (mk_mem_prod hx ht)
-  linarith [hw_pb]
+    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t :=
+  comparison_le_laplacian hUopen hUbdd hUne hT h₁_cont h₂_cont h₁_space h₂_space
+    (by simpa only [spatialLaplacian_eq_laplacian] using h₁_heat)
+    (by simpa only [spatialLaplacian_eq_laplacian] using h₂_heat) hinit hlat
 
 /-- **Comparison principle for the heat equation** (equal lateral boundary values): the special
 case of `comparison_le` in which `u₁ = u₂` on `∂U × [0, T]`. -/

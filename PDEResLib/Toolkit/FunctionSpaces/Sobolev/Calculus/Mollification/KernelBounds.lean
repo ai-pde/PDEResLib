@@ -54,8 +54,7 @@ theorem lintegral_convolution_rpow_le {w F : E → ℝ≥0∞} (hw : Measurable 
   have hJ : ∀ x, (∫⁻ t, F t * w (x - t) ∂μ) ^ q ≤ ∫⁻ t, F t ^ q * w (x - t) ∂μ := fun x ↦ by
     have hwx : Measurable fun t ↦ w (x - t) := hw.comp (measurable_const.sub measurable_id)
     have h := lintegral_mul_rpow_le (μ := μ) hwx hF (hmass x) hq
-    simp only [mul_comm (w _)] at h
-    exact h
+    simpa [mul_comm (w _)] using h
   refine (lintegral_mono hJ).trans_eq ?_
   -- Tonelli and translation invariance
   rw [lintegral_lintegral_swap ((hFq.comp measurable_snd).mul
@@ -137,18 +136,16 @@ theorem norm_le_mul_sum_norm_apply_basis {ι : Type*} [Fintype ι] (b : Module.B
     (L : E →L[ℝ] F) :
     ‖L‖ ≤ ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ * ∑ i, ‖L (b i)‖ := by
   refine L.opNorm_le_bound (by positivity) fun v ↦ ?_
-  have hv : L v = ∑ i, b.equivFun v i • L (b i) := by
-    conv_lhs => rw [← b.sum_equivFun v]
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ L.map_smul _ _
-  rw [hv, Finset.mul_sum, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  have h : ‖b.equivFun v i‖ ≤ ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ * ‖v‖ :=
-    (norm_le_pi_norm (b.equivFunL v) i).trans ((b.equivFunL : E →L[ℝ] (ι → ℝ)).le_opNorm v)
-  calc ‖b.equivFun v i • L (b i)‖ = ‖b.equivFun v i‖ * ‖L (b i)‖ := norm_smul _ _
-    _ ≤ (‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ * ‖v‖) * ‖L (b i)‖ :=
-        mul_le_mul_of_nonneg_right h (norm_nonneg _)
-    _ = _ := by ring
+  calc ‖L v‖ = ‖∑ i, b.equivFunL v i • L (b i)‖ := by
+        simp_rw [← map_smul, ← map_sum]
+        exact congrArg (‖L ·‖) (b.sum_equivFun v).symm
+    _ ≤ ∑ i, ‖b.equivFunL v i • L (b i)‖ := norm_sum_le _ _
+    _ ≤ ∑ i, ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ * ‖v‖ * ‖L (b i)‖ := by
+        simp_rw [norm_smul]
+        gcongr with i
+        exact (norm_le_pi_norm (b.equivFunL v) i).trans
+          ((b.equivFunL : E →L[ℝ] (ι → ℝ)).le_opNorm v)
+    _ = _ := by rw [← Finset.mul_sum]; ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- **`Lᵖ` bound through the values on a basis**: for `g : X → (E →L[ℝ] F)` strongly measurable
@@ -158,27 +155,8 @@ theorem eLpNorm_le_mul_sum_eLpNorm_apply_basis {X : Type*} [MeasurableSpace X] {
     {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E) {g : X → E →L[ℝ] F}
     (hg : AEStronglyMeasurable g ν) (hp : 1 ≤ p) :
     eLpNorm g p ν ≤
-      ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ₑ * ∑ i, eLpNorm (fun x ↦ g x (b i)) p ν := by
-  obtain ⟨c, hcdef⟩ : ∃ c, c = ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ := ⟨_, rfl⟩
-  have hn : ∀ i, eLpNorm (fun x ↦ ‖g x (b i)‖) p ν = eLpNorm (fun x ↦ g x (b i)) p ν :=
-    fun i ↦ eLpNorm_norm _ (hg.apply_continuousLinearMap (b i))
-  have hc : (0 : ℝ) ≤ c := hcdef ▸ norm_nonneg _
-  rw [← eLpNorm_norm g hg]
-  calc eLpNorm (fun x ↦ ‖g x‖) p ν ≤ eLpNorm (fun x ↦ c * ∑ i, ‖g x (b i)‖) p ν := by
-        refine eLpNorm_mono_real hg.norm fun x ↦ ?_
-        rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
-        rw [hcdef]
-        exact norm_le_mul_sum_norm_apply_basis b (g x)
-    _ = ‖c‖ₑ * eLpNorm (fun x ↦ ∑ i, ‖g x (b i)‖) p ν := by
-        rw [← eLpNorm_const_smul c (fun x ↦ ∑ i, ‖g x (b i)‖) p ν]
-        rfl
-    _ ≤ ‖c‖ₑ * ∑ i, eLpNorm (fun x ↦ ‖g x (b i)‖) p ν := by
-        gcongr
-        calc eLpNorm (fun x ↦ ∑ i, ‖g x (b i)‖) p ν
-            = eLpNorm (∑ i, fun x ↦ ‖g x (b i)‖) p ν := by
-              congr 1; funext x; rw [Finset.sum_apply]
-          _ ≤ ∑ i, eLpNorm (fun x ↦ ‖g x (b i)‖) p ν :=
-              eLpNorm_sum_le hp
-    _ = _ := by rw [hcdef, eNorm_norm]; simp only [hn]
+      ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ₑ * ∑ i, eLpNorm (fun x ↦ g x (b i)) p ν :=
+  (eLpNorm_le_ofReal_mul_sum_of_ae_norm_le hp hg (fun i _ ↦ hg.apply_continuousLinearMap (b i))
+    (ae_of_all _ fun x ↦ norm_le_mul_sum_norm_apply_basis b (g x))).trans_eq (by rw [ofReal_norm])
 
 end PDEResLib

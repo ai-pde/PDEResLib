@@ -83,22 +83,14 @@ theorem MemWkp.memLp_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
   (h.memWkp_of_hasConeCondition hΩ hb hp1 hp (Nat.zero_le k) hq1
     (by simpa only [Nat.cast_zero, sub_zero] using hpq)).memLp
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- On a nonempty open set with the cone condition, `E` is nontrivial. -/
-private theorem nontrivial_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E)) {x : E}
-    (hx : x ∈ Ω) : Nontrivial E := by
-  obtain ⟨h, θ, -, -, hc⟩ := hΩ
-  obtain ⟨d, hd, -⟩ := hc x hx
-  exact ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
-
 /-- **`W^{k,p}(Ω) ⊂ L^∞(Ω)` for `kp > n`** on bounded cone domains, `1 ≤ p < ∞`. -/
 theorem MemWkp.memLp_top_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (h : MemWkp μ Ω p k f)
     (hkp : n < k * p.toReal) : MemLp f ⊤ (μ.restrict Ω) := by
-  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x, hx⟩
+  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | hne
   · rw [hΩe, Measure.restrict_empty]
     exact memLp_measure_zero
-  have := nontrivial_of_hasConeCondition hΩ hx
+  have := hΩ.nontrivial hne
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 finrank_pos
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   refine h.memLp_of_hasConeCondition hΩ hb hp1 hp le_top (Or.inr ?_)
@@ -117,30 +109,36 @@ theorem MemWkp.exists_memWkp_one_of_hasConeCondition (hΩ : HasConeCondition (Ω
   rcases lt_or_ge n p.toReal with hnp | hpn
   · exact ⟨p, le_rfl, hp, hnp, h.of_le hk⟩
   have hn : (0 : ℝ) < n := hP.trans_le hpn
-  have hPi : n⁻¹ ≤ p.toReal⁻¹ := inv_anti₀ hP hpn
-  set a := p.toReal⁻¹ - ((k : ℝ) - 1) / n with ha
-  have hak : a < n⁻¹ := by
+  have hL : Max.max (p.toReal⁻¹ - ((k : ℝ) - (1 : ℕ)) / n) 0 < n⁻¹ := by
+    refine max_lt ?_ (inv_pos.2 hn)
     have : p.toReal⁻¹ < k / n := by
-      rw [inv_lt_iff_one_lt_mul₀ hP, div_mul_eq_mul_div, one_lt_div hn]
-      exact hkp
-    rw [ha, sub_div, div_eq_mul_inv 1 n, one_mul]
+      rwa [inv_lt_iff_one_lt_mul₀ hP, div_mul_eq_mul_div, one_lt_div hn]
+    rw [Nat.cast_one, sub_div, one_div]
     linarith
-  set x := (Max.max a 0 + n⁻¹) / 2 with hx
-  have hn0 : 0 < n⁻¹ := inv_pos.2 hn
-  have hxn : x < n⁻¹ := by rw [hx]; linarith [max_lt hak hn0]
-  have hx0 : 0 < x := by rw [hx]; linarith [le_max_right a 0]
-  have hxa : a < x := by rw [hx]; linarith [le_max_left a 0, max_lt hak hn0]
-  set q := (ENNReal.ofReal x)⁻¹
-  have hqx : q.toReal⁻¹ = x := ENNReal.toReal_inv_inv_ofReal hx0.le
-  have hq1 : 1 ≤ q := ENNReal.one_le_inv_ofReal (hxn.le.trans (hPi.trans
-    (inv_le_one_of_one_le₀ (by simpa using ENNReal.toReal_mono hp hp1))))
-  have hqt : q ≠ ⊤ := ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne'
-  refine ⟨q, (ENNReal.le_iff_toReal_inv_le hp1 hq1).2 (hqx ▸ hxn.le.trans hPi), hqt, ?_,
-    h.memWkp_of_hasConeCondition hΩ hb hp1 hp hk hq1
-      (Or.inr (by rw [hqx, Nat.cast_one]; exact hxa))⟩
-  have hq0 : 0 < q.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hq1).ne' hqt
-  rw [← hqx] at hxn
-  exact (inv_lt_inv₀ hq0 hn).1 hxn
+  obtain ⟨q, hq1, hqt, hq, hqL⟩ := ENNReal.exists_le_or_lt_toReal_inv hp1 hp
+    (p.toReal⁻¹ - ((k : ℝ) - (1 : ℕ)) / n) (half_pos (sub_pos.2 hL))
+  have hnq : n < q.toReal :=
+    (inv_lt_inv₀ (ENNReal.toReal_pos (zero_lt_one.trans_le hq1).ne' hqt) hn).1 (by linarith)
+  exact ⟨q, (ENNReal.toReal_le_toReal hp hqt).1 (hpn.trans hnq.le), hqt, hnq,
+    h.memWkp_of_hasConeCondition hΩ hb hp1 hp hk hq1 hq⟩
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  [NormedAddCommGroup E] in
+/-- `mp < n` iff `m/n < 1/p`, for `p, n > 0`. -/
+private theorem mul_lt_iff_div_lt_inv {m p N : ℝ} (hp : 0 < p) (hN : 0 < N) :
+    m * p < N ↔ m / N < p⁻¹ := by
+  rw [div_lt_iff₀ hN, ← div_eq_inv_mul, lt_div_iff₀ hp]
+
+/-- If `1/q = 1/p - m/n` with `m ≥ 0`, `mp < n` and `p ≥ 1`, then `q ≥ 1`. -/
+private theorem one_le_of_inv_eq_sub {p q : ℝ≥0} {m N : ℝ} (hp : 1 ≤ p) (hm : 0 ≤ m)
+    (hmp : m * p < N) (hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / N) : (1 : ℝ≥0∞) ≤ q := by
+  have hN : 0 < N := (by positivity : 0 ≤ m * p).trans_lt hmp
+  have hq0 : (0 : ℝ) < q := by
+    rw [← inv_pos, hq, sub_pos]
+    exact (mul_lt_iff_div_lt_inv (zero_lt_one.trans_le hp) hN).1 hmp
+  have h1 : (q : ℝ)⁻¹ ≤ 1 := by
+    linarith [inv_le_one_of_one_le₀ (show (1 : ℝ) ≤ p from hp), div_nonneg hm hN.le]
+  exact_mod_cast (inv_le_one₀ hq0).1 h1
 
 /-- **The critical embedding `W^{j+m,p}(Ω) ⊂ W^{j,q}(Ω)`**, `1/q = 1/p - m/n`: let `Ω` be open
 with the cone condition (not necessarily bounded), `1 < p`, `mp < n`. Then every
@@ -149,56 +147,28 @@ theorem MemWkp.memWkp_of_hasConeCondition_critical (hΩ : HasConeCondition (Ω :
     {p q : ℝ≥0} (hp : 1 < p) {m : ℕ} (hmp : (m : ℝ) * p < n)
     (hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / n) (h : MemWkp μ Ω p (j + m) f) :
     MemWkp μ Ω q j f := by
-  have hP : (1 : ℝ) < p := hp
-  induction m generalizing j q with
+  induction m generalizing p with
   | zero =>
-    have hqp : q = p := by
-      rw [Nat.cast_zero, zero_div, sub_zero, inv_inj] at hq
-      exact NNReal.coe_injective hq
-    rw [hqp]
+    rw [Nat.cast_zero, zero_div, sub_zero, inv_inj] at hq
+    rw [NNReal.coe_injective hq]
     exact h
   | succ m ih =>
+    have hp0 : 0 < p := zero_lt_one.trans hp
     have hn : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) hmp
-    have hmp' : (m : ℝ) * p < n := by push_cast at hmp; linarith
-    -- the intermediate exponent `r`, `1/r = x = 1/p - m/n`
-    have hp0 : (0 : ℝ) < p := by linarith
-    have hkey : ((m : ℝ) + 1) / n < (p : ℝ)⁻¹ := by
-      rw [div_lt_iff₀ hn, ← div_eq_inv_mul, lt_div_iff₀ hp0]
-      push_cast at hmp
+    have hpn : p < (finrank ℝ E : ℝ≥0) := by
+      have : (p : ℝ) ≤ (m + 1 : ℕ) * p := le_mul_of_one_le_left p.2 (by simp)
+      exact_mod_cast this.trans_lt hmp
+    have hr := inv_sobolevConjugate hp0 hpn
+    -- the first step: `W^{j+m+1,p} ⊂ W^{j+m,p*}`
+    refine ih (hp.trans (lt_sobolevConjugate hp0 hpn)) ?_ ?_ (memWkp_iff_weakIteratedFDeriv.2
+      ⟨(h.of_le (by omega)).hasWeakFTaylorSeriesUpTo, fun i hi ↦
+        (h.weakIteratedFDeriv_memWkp (by omega)).memLp_sobolevConjugate_of_hasConeCondition μ _ hΩ
+          hp (by exact_mod_cast hpn)⟩)
+    · rw [mul_lt_iff_div_lt_inv (by exact_mod_cast hp0) hn, Nat.cast_succ, add_div, one_div] at hmp
+      rw [mul_lt_iff_div_lt_inv (by exact_mod_cast sobolevConjugate_pos hp0 hpn) hn, hr]
       linarith
-    set x := (p : ℝ)⁻¹ - m / n with hxdef
-    have hxn : n⁻¹ < x := by
-      have e : ((m : ℝ) + 1) / n - m / n = n⁻¹ := by rw [add_div, one_div]; ring
-      rw [hxdef]
-      linarith
-    have hx : 0 < x := (inv_pos.2 hn).trans hxn
-    have hx1 : x < 1 := by
-      have : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hP
-      have : (0 : ℝ) ≤ m / n := by positivity
-      rw [hxdef]
-      linarith
-    set r : ℝ≥0 := x⁻¹.toNNReal with hrdef
-    have hrx : (r : ℝ) = x⁻¹ := Real.coe_toNNReal _ (inv_nonneg.2 hx.le)
-    have hr : (r : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / n := by rw [hrx, inv_inv]
-    have hf : MemWkp μ Ω r (j + 1) f := ih hmp' hr (by rwa [Nat.add_right_comm, add_assoc])
-    have hr0 : (0 : ℝ) < r := by rw [hrx]; positivity
-    have hr1 : 1 < r := by
-      rw [← NNReal.coe_lt_coe, NNReal.coe_one, hrx]
-      exact one_lt_inv₀ hx |>.2 hx1
-    have hrn : (r : ℝ) < n := by
-      rw [hrx]
-      exact (inv_lt_comm₀ hx hn).2 hxn
-    have hqr : sobolevConjugate (finrank ℝ E) r = q := by
-      refine NNReal.coe_injective (inv_injective ?_)
-      rw [inv_sobolevConjugate (by exact_mod_cast hr0) (by exact_mod_cast hrn), hr, hq]
-      push_cast
+    · rw [hq, hr, Nat.cast_succ]
       ring
-    refine memWkp_iff_weakIteratedFDeriv.2 ⟨(hf.of_le (by omega)).hasWeakFTaylorSeriesUpTo,
-      fun i hi ↦ ?_⟩
-    have hD : MemWkp μ Ω r 1 (weakIteratedFDeriv μ Ω i f) :=
-      hf.weakIteratedFDeriv_memWkp (by omega)
-    rw [← hqr]
-    exact hD.memLp_sobolevConjugate_of_hasConeCondition μ _ hΩ hr1 hrn
 
 /-- **The critical embedding `W^{1,1}(Ω) ⊂ L^{n/(n-1)}(Ω)` for finite-dimensional values**: on an
 open set with the cone condition, `n ≥ 2`, every `g ∈ W^{1,1}(Ω; V)` with `V` finite-dimensional
@@ -219,10 +189,8 @@ theorem MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition_of_finiteDimension
     exact MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition μ hΩ hn hℓ
   have he : MemLp (fun x ↦ e (g x)) (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) :=
     memLp_pi_iff.2 hc
-  have := (e.symm : (Fin _ → ℝ) →L[ℝ] V).lipschitzWith.comp_memLp (map_zero _) he
-  convert this using 1
-  funext x
-  simp
+  simpa [Function.comp_def] using
+    (e.symm : (Fin _ → ℝ) →L[ℝ] V).lipschitzWith.comp_memLp (map_zero _) he
 
 /-- **The critical embedding for `p = 1`**, `W^{j+m,1}(Ω) ⊂ W^{j,q}(Ω)` with `1/q = 1 - m/n`: let
 `Ω` be open with the cone condition (not necessarily bounded), `F` finite-dimensional, `n ≥ 2`
@@ -231,32 +199,21 @@ theorem MemWkp.memWkp_of_hasConeCondition_critical_one [FiniteDimensional ℝ F]
     (hΩ : HasConeCondition (Ω : Set E)) (hn : 2 ≤ finrank ℝ E) {q : ℝ≥0} {m : ℕ} (hm : 1 ≤ m)
     (hmn : m < finrank ℝ E) (hq : (q : ℝ)⁻¹ = 1 - m / n) (h : MemWkp μ Ω 1 (j + m) f) :
     MemWkp μ Ω q j f := by
-  have hn0 : (0 : ℝ) < n := by
-    have : (0 : ℝ) < 2 := two_pos
-    exact this.trans_le (by exact_mod_cast hn)
-  have hn1 : (1 : ℝ) < n := by exact_mod_cast hn
-  -- the first step: `W^{j+m,1} ⊂ W^{j+m-1,1*}`
-  set r := sobolevConjugate (finrank ℝ E) 1
-  have hr : (r : ℝ)⁻¹ = 1 - n⁻¹ := by
-    rw [inv_sobolevConjugate one_pos (by exact_mod_cast hn1), NNReal.coe_one, inv_one]
-  have hstep : MemWkp μ Ω r (j + (m - 1)) f := by
-    have h' : MemWkp μ Ω 1 (j + (m - 1) + 1) f := by
-      rwa [show j + (m - 1) + 1 = j + m by omega]
-    refine memWkp_iff_weakIteratedFDeriv.2 ⟨(h'.of_le (by omega)).hasWeakFTaylorSeriesUpTo,
-      fun i hi ↦ ?_⟩
-    exact (h'.weakIteratedFDeriv_memWkp (k := 1) (by omega)
-      ).memLp_sobolevConjugate_one_of_hasConeCondition_of_finiteDimensional hΩ hn
-  -- the remaining steps: the critical embedding from `r > 1`
-  have hr1 : 1 < r :=
-    lt_sobolevConjugate one_pos (by exact_mod_cast (show 1 < finrank ℝ E by omega))
-  refine MemWkp.memWkp_of_hasConeCondition_critical hΩ hr1 (m := m - 1) ?_ ?_ hstep
-  · have hm' : ((m - 1 : ℕ) : ℝ) = m - 1 := by rw [Nat.cast_sub hm, Nat.cast_one]
-    have hmn' : (m : ℝ) < n := by exact_mod_cast hmn
-    have hr0 : (0 : ℝ) < r := zero_lt_one.trans (by exact_mod_cast hr1)
-    rw [hm', ← lt_div_iff₀ hr0, div_eq_mul_inv, hr, mul_sub, mul_one, mul_inv_cancel₀ hn0.ne']
-    linarith
-  · rw [hq, hr, Nat.cast_sub hm, Nat.cast_one]
-    field_simp
+  obtain ⟨m, rfl⟩ : ∃ l, m = l + 1 := ⟨m - 1, by omega⟩
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast two_pos.trans_le hn
+  have hn1 : ((1 : ℝ≥0)) < (finrank ℝ E : ℝ≥0) := by exact_mod_cast hn
+  have hr := inv_sobolevConjugate one_pos hn1
+  rw [NNReal.coe_one, inv_one] at hr
+  -- the first step `W^{j+m+1,1} ⊂ W^{j+m,1*}`, then the critical embedding from `1* > 1`
+  refine MemWkp.memWkp_of_hasConeCondition_critical hΩ (m := m)
+    (lt_sobolevConjugate one_pos hn1) ?_ ?_ (memWkp_iff_weakIteratedFDeriv.2
+      ⟨(h.of_le (by omega)).hasWeakFTaylorSeriesUpTo, fun i hi ↦
+        (h.weakIteratedFDeriv_memWkp (by omega)
+        ).memLp_sobolevConjugate_one_of_hasConeCondition_of_finiteDimensional hΩ hn⟩)
+  · rw [mul_lt_iff_div_lt_inv (by exact_mod_cast sobolevConjugate_pos one_pos hn1) hn0, hr,
+      lt_sub_iff_add_lt, ← one_div, ← add_div, div_lt_one hn0]
+    exact_mod_cast hmn
+  · rw [hq, hr, Nat.cast_succ]
     ring
 
 end Membership
@@ -269,16 +226,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {p q : ℝ≥0∞} {j k : ℕ}
 
 local notation "n" => (finrank ℝ E : ℝ)
-
-omit [μ.IsAddHaarMeasure] in
-/-- `‖D^i u‖_{L^q(Ω)} ≤ ‖u‖_{W^{j,q}(Ω)}` for `i ≤ j` (operator norms pointwise). -/
-theorem WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm [Fact (1 ≤ q)] (u : WkpSpace μ Ω q j F)
-    {i : ℕ} (hi : i ≤ j) :
-    eLpNorm (weakIteratedFDeriv μ Ω i u) q (μ.restrict Ω) ≤ ‖u‖ₑ := by
-  refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hi)
-  rw [homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hi⟩]
-  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦
-      FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 omit [μ.IsAddHaarMeasure] in
 /-- A bound `‖D^j u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` from an inclusion of function spaces. -/
@@ -295,6 +242,16 @@ private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [IsFiniteMe
         eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_inclusionOfMemWkp h u)).symm
     _ ≤ ‖T u‖ₑ := WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm (T u) le_rfl
     _ ≤ ‖T‖ₑ * ‖u‖ₑ := T.le_opENorm u
+
+omit [μ.IsAddHaarMeasure] in
+/-- A bound `‖u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` from an inclusion `W^{k,p}(Ω; F) ⊂ L^q(Ω; F)`. -/
+private theorem exists_eLpNorm_le_enorm_of_memLp [IsFiniteMeasureOnCompacts μ] [Fact (1 ≤ p)]
+    (hq1 : 1 ≤ q) (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemLp f q (μ.restrict Ω)) :
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
+  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp (j := 0) hq1
+    fun f hf ↦ memWkp_zero_iff.2 (h hf)
+  refine ⟨C, hC, fun u ↦ le_of_eq_of_le ?_ (hle u)⟩
+  simpa using (eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm u).symm
 
 /-- **`‖D^j u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` on bounded cone domains**: let `Ω` be bounded and
 open with the cone condition, `1 ≤ p < ∞`, `j ≤ k` and `1 ≤ q ≤ ∞` with `q ≤ p` or
@@ -315,28 +272,18 @@ theorem HasConeCondition.exists_eLpNorm_weakIteratedFDeriv_le_enorm
 theorem HasConeCondition.exists_eLpNorm_le_enorm_higherOrder (hΩ : HasConeCondition (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) [Fact (1 ≤ p)] (hp : p ≠ ⊤) (hq1 : 1 ≤ q)
     (hpq : q ≤ p ∨ p.toReal⁻¹ - k / n < q.toReal⁻¹) :
-    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
-  obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_weakIteratedFDeriv_le_enorm (μ := μ) (F := F) hb hp
-    (Nat.zero_le k) hq1 (by simpa only [Nat.cast_zero, sub_zero] using hpq)
-  refine ⟨C, hC, fun u ↦ le_of_eq_of_le ?_ (hle u)⟩
-  rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x ↦
-    LinearIsometryEquiv.norm_map _ _)).symm
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ :=
+  exists_eLpNorm_le_enorm_of_memLp hq1 fun _ hf ↦
+    hf.memLp_of_hasConeCondition hΩ hb Fact.out hp hq1 hpq
 
 /-- **`W^{k,p}(Ω) ↪ L^∞(Ω)` for `kp > n`** on bounded cone domains, `1 ≤ p < ∞`: there is
 `C < ∞` with `‖u‖_{L^∞(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` for all `u ∈ W^{k,p}(Ω; F)`. -/
 theorem HasConeCondition.exists_eLpNorm_top_le_enorm_higherOrder
     (hΩ : HasConeCondition (Ω : Set E)) (hb : Bornology.IsBounded (Ω : Set E)) [Fact (1 ≤ p)]
     (hp : p ≠ ⊤) (hkp : n < k * p.toReal) :
-    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u ⊤ (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
-  have : Fact ((1 : ℝ≥0∞) ≤ ⊤) := ⟨le_top⟩
-  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp (μ := μ) (Ω := Ω)
-    (F := F) (p := p) (k := k) (j := 0) le_top fun f hf ↦ memWkp_zero_iff.2
-      (hf.memLp_top_of_hasConeCondition hΩ hb Fact.out hp hkp)
-  refine ⟨C, hC, fun u ↦ le_of_eq_of_le ?_ (hle u)⟩
-  rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x ↦
-    LinearIsometryEquiv.norm_map _ _)).symm
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u ⊤ (μ.restrict Ω) ≤ C * ‖u‖ₑ :=
+  exists_eLpNorm_le_enorm_of_memLp le_top fun _ hf ↦
+    hf.memLp_top_of_hasConeCondition hΩ hb Fact.out hp hkp
 
 /-- **`W^{2,2}(Ω) ↪ L^∞(Ω)` in dimension `n ≤ 3`** on bounded cone domains: there is `C < ∞` with
 `‖u‖_{L^∞(Ω)} ≤ C ‖u‖_{W^{2,2}(Ω)}` for all `u ∈ W^{2,2}(Ω; F)`. -/
@@ -355,26 +302,10 @@ cone condition (not necessarily bounded), `1 < p`, `kp < n`: there is `C < ∞` 
 theorem HasConeCondition.exists_eLpNorm_le_enorm_critical (hΩ : HasConeCondition (Ω : Set E))
     {p q : ℝ≥0} [Fact (1 ≤ (p : ℝ≥0∞))] (hp : 1 < p) (hkp : (k : ℝ) * p < n)
     (hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - k / n) :
-    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
-  have hq1 : (1 : ℝ≥0∞) ≤ q := by
-    have hn : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) hkp
-    have hP : (1 : ℝ) < p := hp
-    have : (q : ℝ)⁻¹ < 1 := by
-      have : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hP
-      have : (0 : ℝ) ≤ k / n := by positivity
-      linarith
-    have hq0 : (0 : ℝ) < q := by
-      rw [← inv_pos, hq, sub_pos, div_lt_iff₀ hn, ← div_eq_inv_mul, lt_div_iff₀ (by linarith)]
-      exact hkp
-    have h1q : (1 : ℝ≥0) ≤ q := by exact_mod_cast ((inv_lt_one₀ hq0).1 this).le
-    exact_mod_cast h1q
-  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp (μ := μ) (Ω := Ω)
-    (F := F) (p := p) (k := k) (j := 0) hq1 fun f hf ↦
-      MemWkp.memWkp_of_hasConeCondition_critical hΩ hp hkp hq (by rwa [zero_add])
-  refine ⟨C, hC, fun u ↦ le_of_eq_of_le ?_ (hle u)⟩
-  rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x ↦
-    LinearIsometryEquiv.norm_map _ _)).symm
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ :=
+  exists_eLpNorm_le_enorm_of_memLp (one_le_of_inv_eq_sub hp.le (Nat.cast_nonneg k) hkp hq)
+    fun _ hf ↦ (MemWkp.memWkp_of_hasConeCondition_critical (j := 0) hΩ hp hkp hq
+      (by rwa [zero_add])).memLp
 
 /-- **The critical embedding `W^{k,1}(Ω) ↪ L^q(Ω)`, `1/q = 1 - k/n`**, on open sets with the cone
 condition (not necessarily bounded), `F` finite-dimensional, `n ≥ 2`, `1 ≤ k < n`: there is
@@ -382,27 +313,11 @@ condition (not necessarily bounded), `F` finite-dimensional, `n ≥ 2`, `1 ≤ k
 theorem HasConeCondition.exists_eLpNorm_le_enorm_critical_one [FiniteDimensional ℝ F]
     (hΩ : HasConeCondition (Ω : Set E)) (hn : 2 ≤ finrank ℝ E) {q : ℝ≥0} (hk : 1 ≤ k)
     (hkn : k < finrank ℝ E) (hq : (q : ℝ)⁻¹ = 1 - k / n) :
-    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω 1 k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
-  have hq1 : (1 : ℝ≥0∞) ≤ q := by
-    have hn0 : (0 : ℝ) < n := by
-      have : (0 : ℝ) < 2 := two_pos
-      exact this.trans_le (by exact_mod_cast hn)
-    have hkn' : (k : ℝ) < n := by exact_mod_cast hkn
-    have hqi : (q : ℝ)⁻¹ < 1 := by
-      have : (0 : ℝ) < k / n := div_pos (by exact_mod_cast hk) hn0
-      linarith
-    have hq0 : (0 : ℝ) < q := by
-      rw [← inv_pos, hq, sub_pos, div_lt_one hn0]
-      exact hkn'
-    have h1q : (1 : ℝ≥0) ≤ q := by exact_mod_cast ((inv_lt_one₀ hq0).1 hqi).le
-    exact_mod_cast h1q
-  obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp (μ := μ) (Ω := Ω)
-    (F := F) (p := 1) (k := k) (j := 0) hq1 fun f hf ↦
-      MemWkp.memWkp_of_hasConeCondition_critical_one hΩ hn hk hkn hq (by rwa [zero_add])
-  refine ⟨C, hC, fun u ↦ le_of_eq_of_le ?_ (hle u)⟩
-  rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x ↦
-    LinearIsometryEquiv.norm_map _ _)).symm
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω 1 k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ :=
+  exists_eLpNorm_le_enorm_of_memLp (one_le_of_inv_eq_sub (p := 1) (m := k) (N := n) le_rfl
+    (Nat.cast_nonneg k) (by simpa using hkn) (by simpa using hq)) fun _ hf ↦
+      (MemWkp.memWkp_of_hasConeCondition_critical_one (j := 0) hΩ hn hk hkn hq
+        (by rwa [zero_add])).memLp
 
 end Bundled
 

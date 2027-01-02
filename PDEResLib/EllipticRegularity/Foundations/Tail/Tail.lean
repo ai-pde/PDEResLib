@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageMeasure
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
 
@@ -29,9 +30,14 @@ The model is `Tail(v; z, r) = r^{2s} ∫_{ℝᵈ ∖ B_r(z)} |v(y)| |y − z|^{�
   `z ∈ Q_{1/2}`, `r ≤ 1/2`;
 * `ae_le_mul_add_of_setAverage_rpow_le_of_le_setAverage_rpow` — **nonlocal Harnack from its two
   halves**, with an additive tail term `T` in both halves.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
 -/
 
-open MeasureTheory
+open MeasureTheory Filter Topology
 
 noncomputable section
 
@@ -125,13 +131,34 @@ theorem TailFunctional.tail_half_le (T : TailFunctional G) {u : X → ℝ} {M : 
 /-- An a.e. statement on a cylinder of positive radius has a witness, since `μ(Q_r(z)) > 0`. -/
 theorem exists_of_ae_restrict_cyl {z : X} {r : ℝ} (hr : 0 < r) {P : X → Prop}
     (h : ∀ᵐ y ∂μ.restrict (G.cyl z r), P y) : ∃ y, P y := by
-  have : (ae (μ.restrict (G.cyl G.origin 1))).NeBot :=
-    ae_neBot.mpr (Measure.restrict_eq_zero.not.mpr G.measure_cyl_pos.ne')
-  have h' : ∀ᵐ y ∂μ.restrict (G.cyl z (r * 1)), P y := by rwa [mul_one]
-  obtain ⟨y, hy⟩ := ((ae_restrict_cyl_iff hr one_pos).mp h').exists
-  exact ⟨_, hy⟩
+  have := ae_restrict_neBot.2 (G.measure_cyl_ne_zero z hr)
+  exact h.exists
 
 /-! ### The tail of the normalized excess -/
+
+/-- **The far part of the excess.** If `|u| ≤ M` on `Q_1(o)` and `Tail(u; o, 1) ≤ M`, then the
+excess `(2(u − β)/ω)₊` over a level `β ≥ −M` has `Tail(·; z, 1/2) ≤ 6 C M / ω`. -/
+theorem TailFunctional.tail_half_excess_le (T : TailFunctional G) {u : X → ℝ} {M β ω : ℝ}
+    (hM0 : 0 ≤ M) (hω : 0 < ω) (hM : ∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), |u y| ≤ M)
+    (hT : T.tail u G.origin 1 ≤ ENNReal.ofReal M) {z : X} (hz : z ∈ G.cyl G.origin (1 / 2))
+    (hβ : -M ≤ β) :
+    T.tail (fun y ↦ max (2 * (u y - β) / ω) 0) z (1 / 2) ≤ ENNReal.ofReal (6 * T.C * M / ω) := by
+  have hC := T.C_pos
+  calc _ ≤ ENNReal.ofReal (2 / ω) * T.tail u z (1 / 2) + ENNReal.ofReal (2 * M / ω * T.C) :=
+        T.tail_le_of_abs_le (by positivity) (by positivity) (fun y ↦ by
+          rw [abs_of_nonneg (le_max_right _ _), div_mul_eq_mul_div, ← add_div]
+          refine max_le ?_ (by positivity)
+          gcongr
+          linarith [le_abs_self (u y)]) z one_half_pos
+    _ ≤ ENNReal.ofReal (2 / ω) * ENNReal.ofReal (2 * T.C * M) +
+          ENNReal.ofReal (2 * M / ω * T.C) := by
+        gcongr
+        exact T.tail_half_le hM0 hM hT hz
+    _ = _ := by
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+          (by positivity)]
+        congr 1
+        ring
 
 /-- **Tail of the normalized excess.** Let `ω_i = K M / λ^i` and `r_i = 2^{−(i+1)}`. If
 `u ≤ β_i` on `Q_{r_i}(z)` for `i ≤ k` with `β_i − β_k ≤ ω_i − ω_k` and `β_k ≥ −M`, then the excess
@@ -150,60 +177,31 @@ theorem TailFunctional.tail_excess_le (T : TailFunctional G) {u : X → ℝ} {M 
   have hlam0 : 0 < lam := by linarith
   set ω := K * M / lam ^ k with hω_def
   have hω : 0 < ω := by positivity
-  set f : X → ℝ := fun y ↦ max (2 * (u y - β k) / ω) 0
-  have hdec := T.decomp f z ((1 / 2) ^ (k + 1)) k (fun j ↦ 2 * (lam ^ (j + 1) - 1))
-    (by positivity) fun j hj ↦ by
-      obtain ⟨i, rfl⟩ : ∃ i, k = i + (j + 1) := ⟨k - (j + 1), by omega⟩
-      have hrad : (2 : ℝ) ^ (j + 1) * (1 / 2) ^ (i + (j + 1) + 1) = (1 / 2) ^ (i + 1) := by
-        rw [show i + (j + 1) + 1 = (i + 1) + (j + 1) by ring, pow_add (1 / 2 : ℝ) (i + 1) (j + 1),
-          mul_left_comm, ← mul_pow]
-        norm_num
-      rw [hrad]
-      filter_upwards [hβ i (by omega)] with y hy
-      have hβi := hβk i (by omega)
-      have hωi : K * M / lam ^ i - ω = ω * (lam ^ (j + 1) - 1) := by
-        rw [hω_def, pow_add]; field_simp
-      have h1 : 1 ≤ lam ^ (j + 1) := one_le_pow₀ hlam
-      rw [abs_of_nonneg (le_max_right _ _)]
-      refine max_le ?_ (by linarith)
-      rw [div_le_iff₀ hω]
-      nlinarith
-  have hfar : T.tail f z (2 ^ k * (1 / 2) ^ (k + 1)) ≤ ENNReal.ofReal (6 * T.C * M / ω) := by
-    rw [show (2 : ℝ) ^ k * (1 / 2) ^ (k + 1) = 1 / 2 by
+  refine (T.decomp _ z ((1 / 2) ^ (k + 1)) k (fun j ↦ 2 * (lam ^ (j + 1) - 1))
+    (by positivity) fun j hj ↦ ?_).trans ?_
+  · obtain ⟨i, rfl⟩ : ∃ i, k = i + (j + 1) := ⟨k - (j + 1), by omega⟩
+    rw [show (2 : ℝ) ^ (j + 1) * (1 / 2) ^ (i + (j + 1) + 1) = (1 / 2) ^ (i + 1) by
+      rw [add_right_comm, pow_add _ (i + 1), mul_left_comm, ← mul_pow]; norm_num]
+    filter_upwards [hβ i (by omega)] with y hy
+    have hβi := hβk i (by omega)
+    have hωi : K * M / lam ^ i = ω * lam ^ (j + 1) := by
+      rw [hω_def, pow_add]
+      field_simp
+    rw [abs_of_nonneg (le_max_right _ _)]
+    refine max_le ?_ (by linarith [one_le_pow₀ hlam (n := j + 1)])
+    rw [div_le_iff₀ hω]
+    linarith
+  · rw [show (2 : ℝ) ^ k * (1 / 2) ^ (k + 1) = 1 / 2 by
       rw [pow_succ, ← mul_assoc, ← mul_pow]; norm_num]
-    calc T.tail f z (1 / 2)
-        ≤ ENNReal.ofReal (2 / ω) * T.tail u z (1 / 2) + ENNReal.ofReal (2 * M / ω * T.C) :=
-          T.tail_le_of_abs_le (by positivity) (by positivity) (fun y ↦ by
-            rw [abs_of_nonneg (le_max_right _ _)]
-            refine max_le ?_ (by positivity)
-            have : 2 * (u y - β k) / ω = 2 / ω * (u y - β k) := by ring
-            rw [this, show 2 * M / ω = 2 / ω * M by ring, ← mul_add]
-            gcongr
-            linarith [le_abs_self (u y)]) z one_half_pos
-      _ ≤ ENNReal.ofReal (2 / ω) * ENNReal.ofReal (2 * T.C * M) +
-            ENNReal.ofReal (2 * M / ω * T.C) := by
-          gcongr; exact T.tail_half_le hM0.le hM hT hz
-      _ = _ := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-            (by positivity)]
-          congr 1; ring
-  have hsum : 0 ≤ ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(T.σ * j)) * (2 * (lam ^ (j + 1) - 1)) :=
-    Finset.sum_nonneg fun j _ ↦ by
-      have := one_le_pow₀ (n := j + 1) hlam
-      have := Real.rpow_pos_of_pos (two_pos : (0 : ℝ) < 2) (-(T.σ * j))
-      positivity
-  refine hdec.trans ?_
-  calc _ ≤ ENNReal.ofReal (T.C * ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(T.σ * j)) *
-          (2 * (lam ^ (j + 1) - 1))) +
-        ENNReal.ofReal (T.C * (2 : ℝ) ^ (-(T.σ * k))) * ENNReal.ofReal (6 * T.C * M / ω) := by
-        gcongr
-    _ = _ := by
-        have := Real.rpow_pos_of_pos (two_pos : (0 : ℝ) < 2) (-(T.σ * k))
-        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-          (by positivity)]
-        congr 2
-        rw [hω_def]
-        field_simp
+    have hsum : 0 ≤ ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(T.σ * j)) * (2 * (lam ^ (j + 1) - 1)) :=
+      Finset.sum_nonneg fun j _ ↦ mul_nonneg (by positivity)
+        (by linarith [one_le_pow₀ hlam (n := j + 1)])
+    refine (add_le_add_right (mul_le_mul_right
+      (T.tail_half_excess_le hM0.le hω hM hT hz hβM) _) _).trans_eq ?_
+    rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+      (by positivity), hω_def]
+    congr 2
+    field_simp
 
 /-! ### The iteration -/
 
@@ -217,23 +215,9 @@ theorem unit_dichotomy_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInv
     (ht2 : T.tail (fun y ↦ max (-w y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀) :
     (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
       ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
-  set Q := G.cyl G.origin 1
-  by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
+  rcases le_measure_nonpos_or_le_measure_nonneg (G := G) hμ₀' w with hA | hB
   · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) ht1 hA)
-  by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
   · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) ht2 hB)
-  exfalso
-  have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy ↦ by
-      rcases le_total (w y) 0 with h | h
-      exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
-  have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
-    calc ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ ENNReal.ofReal (1 / 2) + ENNReal.ofReal (1 / 2) :=
-          add_le_add (ENNReal.ofReal_le_ofReal hμ₀') (ENNReal.ofReal_le_ofReal hμ₀')
-      _ = 1 := by rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
-  have := hcov.trans_lt (ENNReal.add_lt_add (not_le.mp hA) (not_le.mp hB))
-  rw [← add_mul] at this
-  exact (this.trans_le (mul_le_of_le_one_left' h2)).false
 
 /-- **One step of oscillation decay with tails**: if `a ≤ u ≤ b = a + ω` on `Q_r(z)` and the
 normalized excesses `(2(u − b)/ω)₊`, `(2(a − u)/ω)₊` have tail `≤ ε₀` at `(z, r)`, then for any
@@ -247,41 +231,25 @@ theorem decay_step_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvaria
     (ht2 : T.tail (fun y ↦ max (2 * (-u y - -a) / ω) 0) z r ≤ ENNReal.ofReal ε₀) :
     ∃ a', a ≤ a' ∧ a' + ω' ≤ b ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z (r / 2)), a' ≤ u y ∧ u y ≤ a' + ω' := by
-  have hsub : G.cyl z (r / 2) ⊆ G.cyl z r := G.cyl_mono z (by linarith)
-  have h' := ae_restrict_of_ae_restrict_of_subset hsub h
-  -- normalize: `v = (2u − (a + b))/ω`, so `|v| ≤ 1` on `Q_r(z)`
-  set v : X → ℝ := fun y ↦ 2 / ω * u y + -(a + b) / ω
-  have hv : v ∈ S z r := hS.affine z r u hu _ _ (by positivity)
-  have hvs : ∀ y, v y * ω = 2 * u y - (a + b) := fun y ↦ by
-    simp only [v]; field_simp; ring
-  have hv1 : ∀ᵐ y ∂μ.restrict (G.cyl z (r * 1)), v y ≤ 1 ∧ -v y ≤ 1 := by
-    rw [mul_one]
-    filter_upwards [h] with y hy
-    have := hvs y
-    constructor <;> nlinarith
-  rw [ae_restrict_cyl_iff hr one_pos] at hv1
-  have hexc1 : (fun y ↦ max ((v ∘ G.map z r) y - 1) 0) =
-      (fun y ↦ max (2 * (u y - b) / ω) 0) ∘ G.map z r := by
-    funext y; simp only [Function.comp, v]; congr 1; field_simp; linarith
-  have hexc2 : (fun y ↦ max (-(v ∘ G.map z r) y - 1) 0) =
-      (fun y ↦ max (2 * (-u y - -a) / ω) 0) ∘ G.map z r := by
-    funext y; simp only [Function.comp, v]; congr 1; field_simp; linarith
-  have hhalf : r * (1 / 2) = r / 2 := by ring
-  rcases unit_dichotomy_tail hS hμ₀' hMP (hS.rescale z r hr v hv) hv1
-    (by rw [hexc1, T.scale _ _ _ _ hr one_pos, mul_one]; exact ht1)
-    (by rw [hexc2, T.scale _ _ _ _ hr one_pos, mul_one]; exact ht2) with hw | hw
-  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ v y ≤ 1 - θ) hr one_half_pos).mpr hw
-    rw [hhalf] at hw
-    refine ⟨a, by rfl, by linarith, ?_⟩
-    filter_upwards [h', hw] with y hy hwy
-    have := hvs y
-    exact ⟨hy.1, by nlinarith⟩
-  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ -v y ≤ 1 - θ) hr one_half_pos).mpr hw
-    rw [hhalf] at hw
-    refine ⟨b - ω', by linarith, by linarith, ?_⟩
-    filter_upwards [h', hw] with y hy hwy
-    have := hvs y
-    exact ⟨by nlinarith, by linarith [hy.2]⟩
+  subst hab
+  have hunit (w) (hw : w ∈ S G.origin 1)
+      (hwy : ∀ y, w y = 2 / (b - a) * u (G.map z r y) + -(a + b) / (b - a))
+      (h1 : ∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), w y ≤ 1 ∧ -w y ≤ 1) :=
+    unit_dichotomy_tail hS hμ₀' hMP hw h1
+      (by
+        rw [show (fun y ↦ max (w y - 1) 0) = (fun y ↦ max (2 * (u y - b) / (b - a)) 0) ∘
+          G.map z r by funext y; simp only [hwy, Function.comp]; congr 1; field_simp; ring,
+          T.scale _ _ _ _ hr one_pos, mul_one]
+        exact ht1)
+      (by
+        rw [show (fun y ↦ max (-w y - 1) 0) = (fun y ↦ max (2 * (-u y - -a) / (b - a)) 0) ∘
+          G.map z r by funext y; simp only [hwy, Function.comp]; congr 1; field_simp; ring,
+          T.scale _ _ _ _ hr one_pos, mul_one]
+        exact ht2)
+  rcases hS.or_of_unit_dichotomy hr hu (sub_pos.1 hω) h hunit with hw | hw
+  · exact ⟨a, le_rfl, by linarith, hw.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩⟩
+  · exact ⟨b - ω', by linarith, by linarith, hw.mono fun y hy ↦ ⟨by linarith [hy.1],
+      by linarith [hy.2]⟩⟩
 
 /-- **Iterated decay with tails.** With `ω_i = K M / λ^i`, `(1 − θ/2) λ ≤ 1`, `K ≥ 2`, and the
 total tail bound `≤ ε₀` at every stage, there are nested intervals `[a_i, b_i]` of length exactly
@@ -299,61 +267,41 @@ theorem decay_iterate_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
     (k : ℕ) :
     ∃ a b : ℕ → ℝ, Monotone a ∧ Antitone b ∧ ∀ i ≤ k, b i - a i = K * M / lam ^ i ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (i + 1))), a i ≤ u y ∧ u y ≤ b i := by
-  have hsub : ∀ k : ℕ, G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 := fun k ↦
-    G.cyl_subset z hz _ (by positivity) (by
-      rw [pow_succ]; exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (by norm_num)
-        (by norm_num)))
   have hlam0 : 0 < lam := by linarith
-  induction k with
-  | zero =>
-    refine ⟨fun _ ↦ -(K * M / 2), fun _ ↦ K * M / 2, monotone_const, antitone_const,
-      fun i hi ↦ ?_⟩
-    obtain rfl : i = 0 := by omega
-    refine ⟨by ring, ?_⟩
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset (hsub 0) hM] with y hy
+  suffices h : ∃ a b : ℕ → ℝ, Monotone a ∧ Antitone b ∧ a 0 = -(K * M / 2) ∧ b 0 = K * M / 2 ∧
+      ∀ i ≤ k, b i - a i = K * M / lam ^ i ∧
+        ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (i + 1))), a i ≤ u y ∧ u y ≤ b i by
+    obtain ⟨a, b, ha, hb, -, -, h⟩ := h
+    exact ⟨a, b, ha, hb, h⟩
+  refine exists_nested_bounds (P := fun i a b ↦ b - a = K * M / lam ^ i ∧
+    ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (i + 1))), a ≤ u y ∧ u y ≤ b) ⟨by ring, ?_⟩
+    (fun k a b ha hb _ _ h ↦ ?_) k
+  · filter_upwards [ae_restrict_of_ae_restrict_of_subset (cyl_half_pow_subset hz 0) hM] with y hy
     obtain ⟨h1, h2⟩ := abs_le.mp hy
     constructor <;> nlinarith
-  | succ k ih =>
-    obtain ⟨a, b, ha, hb, h⟩ := ih
-    obtain ⟨hab, hk⟩ := h k le_rfl
-    set ω := K * M / lam ^ k with hω_def
-    have hω : 0 < ω := by positivity
-    -- `[a_k, b_k]` meets `[−M, M]`
-    obtain ⟨y, ⟨hy1, hy2⟩, hy3⟩ := exists_of_ae_restrict_cyl (by positivity)
-      (hk.and (ae_restrict_of_ae_restrict_of_subset (hsub k) hM))
-    obtain ⟨hy4, hy5⟩ := abs_le.mp hy3
-    have ht1 := T.tail_excess_le (K := K) (k := k) hM0 (by linarith) hlam hM hT hz (β := b)
-      (fun i hi ↦ (h i hi).2.mono fun _ hy ↦ hy.2)
-      (fun i hi ↦ by linarith [(h i hi).1, ha hi]) (by linarith)
-    have ht2 := T.tail_excess_le (u := fun y ↦ -u y) (K := K) (k := k) hM0 (by linarith) hlam
-      (hM.mono fun y hy ↦ by rwa [abs_neg]) ((T.mono _ _ _ _ fun y ↦ (abs_neg _).le).trans hT)
-      hz (β := fun i ↦ -a i)
-      (fun i hi ↦ (h i hi).2.mono fun _ hy ↦ neg_le_neg hy.1)
-      (fun i hi ↦ by linarith [(h i hi).1, hb hi]) (by linarith)
-    have hω' : K * M / lam ^ (k + 1) = ω / lam := by rw [pow_succ, div_div]
-    obtain ⟨a', ha', ha'b, hnew⟩ := decay_step_tail hS T hμ₀' hMP (r := (1 / 2) ^ (k + 1))
-      (by positivity) (hS.restrict _ _ _ _ (by positivity) (hsub k) hu) hω hab
-      (ω' := K * M / lam ^ (k + 1))
-      (by rw [hω', le_div_iff₀ hlam0]; nlinarith)
-      (by rw [hω']; exact div_le_self hω.le hlam) hk
-      (ht1.trans (ENNReal.ofReal_le_ofReal (hsmall k)))
-      (ht2.trans (ENNReal.ofReal_le_ofReal (hsmall k)))
-    refine ⟨fun i ↦ if i ≤ k then a i else a', fun i ↦ if i ≤ k then b i else
-      a' + K * M / lam ^ (k + 1), monotone_nat_of_le_succ fun n ↦ ?_,
-      antitone_nat_of_succ_le fun n ↦ ?_, fun i hi ↦ ?_⟩
-    · rcases lt_trichotomy n k with hn | rfl | hn
-      · simp [hn.le, Nat.succ_le_of_lt hn, ha (Nat.le_succ n)]
-      · simpa using ha'
-      · simp [hn.not_ge, (hn.trans (Nat.lt_succ_self n)).not_ge]
-    · rcases lt_trichotomy n k with hn | rfl | hn
-      · simp [hn.le, Nat.succ_le_of_lt hn, hb (Nat.le_succ n)]
-      · simpa using ha'b
-      · simp [hn.not_ge, (hn.trans (Nat.lt_succ_self n)).not_ge]
-    · rcases (Nat.le_succ_iff.mp hi) with hi | rfl
-      · simpa [hi] using h i hi
-      · refine ⟨by simp, ?_⟩
-        simp only [Nat.not_succ_le_self, ite_false]
-        rwa [show (1 / 2 : ℝ) ^ (k + 1 + 1) = (1 / 2) ^ (k + 1) / 2 by rw [pow_succ]; ring]
+  obtain ⟨hab, hk⟩ := h k le_rfl
+  set ω := K * M / lam ^ k with hω_def
+  have hω : 0 < ω := by positivity
+  have hω' : K * M / lam ^ (k + 1) = ω / lam := by rw [pow_succ, div_div]
+  -- `[a_k, b_k]` meets `[−M, M]`
+  obtain ⟨y, ⟨hy1, hy2⟩, hy3⟩ := exists_of_ae_restrict_cyl (by positivity)
+    (hk.and (ae_restrict_of_ae_restrict_of_subset (cyl_half_pow_subset hz k) hM))
+  obtain ⟨hy4, hy5⟩ := abs_le.mp hy3
+  have ht1 := T.tail_excess_le (K := K) (k := k) hM0 (by linarith) hlam hM hT hz (β := b)
+    (fun i hi ↦ (h i hi).2.mono fun _ hy ↦ hy.2)
+    (fun i hi ↦ by linarith [(h i hi).1, ha hi]) (by linarith)
+  have ht2 := T.tail_excess_le (u := fun y ↦ -u y) (K := K) (k := k) hM0 (by linarith) hlam
+    (hM.mono fun y hy ↦ by rwa [abs_neg]) ((T.mono _ _ _ _ fun y ↦ (abs_neg _).le).trans hT)
+    hz (β := fun i ↦ -a i) (fun i hi ↦ (h i hi).2.mono fun _ hy ↦ neg_le_neg hy.1)
+    (fun i hi ↦ by linarith [(h i hi).1, hb hi]) (by linarith)
+  obtain ⟨a', ha', ha'b, hnew⟩ := decay_step_tail hS T hμ₀' hMP (by positivity)
+    (hS.restrict _ _ _ _ (by positivity) (cyl_half_pow_subset hz k) hu) hω hab
+    (ω' := K * M / lam ^ (k + 1)) (by rw [hω', le_div_iff₀ hlam0]; nlinarith)
+    (by rw [hω']; exact div_le_self hω.le hlam) hk
+    (ht1.trans (ENNReal.ofReal_le_ofReal (hsmall k)))
+    (ht2.trans (ENNReal.ofReal_le_ofReal (hsmall k)))
+  rw [← mul_one_div ((1 / 2 : ℝ) ^ (k + 1)), ← pow_succ] at hnew
+  exact ⟨a', a' + K * M / lam ^ (k + 1), ha', ha'b, by ring, hnew⟩
 
 /-- `λ^{n+1} − 1 ≤ (λ − 1)(n + 1) λⁿ` for `λ ≥ 1`. -/
 theorem pow_succ_sub_one_le {lam : ℝ} (hlam : 1 ≤ lam) (n : ℕ) :
@@ -376,61 +324,37 @@ theorem exists_tail_constants {σ C ε₀ θ : ℝ} (hσ : 0 < σ) (hC : 0 < C) 
   set q : ℝ := (2 : ℝ) ^ (-σ)
   have hq0 : 0 < q := by positivity
   have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
-  have hpow : ∀ n : ℕ, (2 : ℝ) ^ (-(σ * n)) = q ^ n := fun n ↦ by
-    rw [show -(σ * n) = -σ * n by ring, Real.rpow_mul (by norm_num), Real.rpow_natCast]
-  set p : ℝ := (1 + q) / 2 with hp
-  have hp0 : 0 ≤ p := by positivity
-  have hp1 : p < 1 := by linarith
-  have hsum : Summable fun n : ℕ ↦ ((n : ℝ) + 1) * p ^ n := by
-    have := (summable_pow_mul_geometric_of_norm_lt_one 1
-      (by rwa [Real.norm_of_nonneg hp0])).add (summable_geometric_of_lt_one hp0 hp1)
-    exact this.congr fun n ↦ by ring
-  set B : ℝ := ∑' n : ℕ, ((n : ℝ) + 1) * p ^ n
-  have hB : 0 ≤ B := tsum_nonneg fun n ↦ by positivity
-  set t : ℝ := ε₀ / (4 * C * (B + 1)) with ht_def
-  have ht : 0 < t := by positivity
-  have ht' : t * (4 * C * (B + 1)) = ε₀ := by rw [ht_def]; field_simp
-  obtain ⟨lam, hlam1, hlamθ, hqlam, hlamt⟩ :
-      ∃ lam : ℝ, 1 < lam ∧ lam ≤ 1 + θ / 2 ∧ q * lam ≤ p ∧ lam - 1 ≤ t := by
-    refine ⟨min (1 + θ / 2) (min (p / q) (1 + t)), lt_min (by linarith) (lt_min ?_ (by linarith)),
-      min_le_left _ _, ?_, ?_⟩
-    · rw [lt_div_iff₀ hq0]; linarith
-    · rw [mul_comm, ← le_div_iff₀ hq0]; exact (min_le_right _ _).trans (min_le_left _ _)
-    · linarith [(min_le_right (1 + θ / 2) _).trans (min_le_right (p / q) (1 + t))]
-  set K := max 2 (12 * C ^ 2 / ε₀)
-  refine ⟨lam, K, hlam1, by nlinarith, le_max_left _ _, fun k ↦ ?_⟩
-  replace hlam1 := hlam1.le
-  have hK0 : 0 < K := lt_of_lt_of_le two_pos (le_max_left _ _)
-  -- near annuli
-  have hnear : ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(σ * j)) * (2 * (lam ^ (j + 1) - 1)) ≤
-      2 * (lam - 1) * B := by
-    calc _ ≤ ∑ j ∈ Finset.range k, 2 * (lam - 1) * (((j : ℝ) + 1) * p ^ j) :=
-          Finset.sum_le_sum fun j _ ↦ by
-            rw [hpow]
-            have h1 := pow_succ_sub_one_le hlam1 j
-            have h2 : (q * lam) ^ j ≤ p ^ j := pow_le_pow_left₀ (by positivity) hqlam j
-            rw [mul_pow] at h2
-            have h3 : 0 ≤ lam - 1 := by linarith
-            calc q ^ j * (2 * (lam ^ (j + 1) - 1))
-                ≤ q ^ j * (2 * ((lam - 1) * (j + 1) * lam ^ j)) := by gcongr
-              _ = 2 * (lam - 1) * ((j + 1) * (q ^ j * lam ^ j)) := by ring
-              _ ≤ _ := by gcongr
-      _ = 2 * (lam - 1) * ∑ j ∈ Finset.range k, ((j : ℝ) + 1) * p ^ j := by
-          rw [Finset.mul_sum]
-      _ ≤ 2 * (lam - 1) * B :=
-          mul_le_mul_of_nonneg_left (hsum.sum_le_tsum _ fun n _ ↦ by positivity) (by linarith)
-  -- far part
-  have hfar : 6 * C ^ 2 * (2 : ℝ) ^ (-(σ * k)) * lam ^ k / K ≤ ε₀ / 2 := by
-    rw [hpow, div_le_iff₀ hK0]
-    have h1 : (q * lam) ^ k ≤ 1 := pow_le_one₀ (by positivity) (hqlam.trans hp1.le)
-    have h2 : 12 * C ^ 2 / ε₀ ≤ K := le_max_right _ _
-    rw [div_le_iff₀ hε₀] at h2
-    rw [mul_pow] at h1
-    nlinarith [sq_nonneg C]
-  have : C * (2 * (lam - 1) * B) ≤ ε₀ / 2 := by
-    have : C * (2 * (lam - 1) * B) ≤ C * (2 * t * B) := by gcongr
-    nlinarith
-  nlinarith [mul_le_mul_of_nonneg_left hnear hC.le]
+  have hpow (n : ℕ) : (2 : ℝ) ^ (-(σ * n)) = q ^ n := by
+    rw [← neg_mul, Real.rpow_mul (by norm_num), Real.rpow_natCast]
+  -- the full series of the near annuli is `2 (λ/(1 − qλ) − 1/(1 − q))`, which vanishes at `λ = 1`
+  have hlim : Tendsto (fun lam ↦ C * (2 * (lam * (1 - q * lam)⁻¹ - (1 - q)⁻¹))) (𝓝 1) (𝓝 0) := by
+    have : ContinuousAt (fun lam ↦ C * (2 * (lam * (1 - q * lam)⁻¹ - (1 - q)⁻¹))) 1 := by
+      fun_prop (disch := simp; linarith)
+    simpa [ContinuousAt] using this
+  have hθ1 : ∀ᶠ lam : ℝ in 𝓝 1, (1 - θ / 2) * lam < 1 :=
+    (Continuous.tendsto' (by fun_prop) _ _ (mul_one _)).eventually_lt_const (by linarith)
+  have hq2 : ∀ᶠ lam : ℝ in 𝓝 1, q * lam < 1 :=
+    (Continuous.tendsto' (by fun_prop) _ _ (mul_one _)).eventually_lt_const hq1
+  obtain ⟨lam, ⟨h1, h2, h3⟩, hlam : 1 < lam⟩ :=
+    ((((hlim.eventually_lt_const (half_pos hε₀)).and (hθ1.and hq2)).filter_mono
+      nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Set.Ioi 1))).exists
+  refine ⟨lam, max 2 (12 * C ^ 2 / ε₀), hlam, h2.le, le_max_left _ _, fun k ↦ ?_⟩
+  simp only [hpow]
+  have hqlam : 0 ≤ q * lam := by positivity
+  have hnear : ∑ j ∈ Finset.range k, q ^ j * (2 * (lam ^ (j + 1) - 1)) ≤
+      2 * (lam * (1 - q * lam)⁻¹ - (1 - q)⁻¹) := by
+    have hs := ((((hasSum_geometric_of_lt_one hqlam h3).mul_left lam).sub
+      (hasSum_geometric_of_lt_one hq0.le hq1)).mul_left 2).congr_fun
+        (g := fun j ↦ q ^ j * (2 * (lam ^ (j + 1) - 1))) fun j ↦ by ring
+    exact sum_le_hasSum _ (fun j _ ↦ mul_nonneg (by positivity)
+      (by linarith [one_le_pow₀ hlam.le (n := j + 1)])) hs
+  have hfar : 6 * C ^ 2 * q ^ k * lam ^ k / max 2 (12 * C ^ 2 / ε₀) ≤ ε₀ / 2 := by
+    calc _ ≤ 6 * C ^ 2 / (12 * C ^ 2 / ε₀) := by
+          rw [mul_assoc, ← mul_pow]
+          exact div_le_div₀ (by positivity) (mul_le_of_le_one_right (by positivity)
+            (pow_le_one₀ hqlam h3.le)) (by positivity) (le_max_right _ _)
+      _ = _ := by field_simp; norm_num
+  linarith [mul_le_mul_of_nonneg_left hnear hC.le]
 
 /-- **Nonlocal Hölder continuity** from the nonlocal measure-to-pointwise estimate. -/
 theorem exists_holder_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantClass G S)
@@ -441,45 +365,19 @@ theorem exists_holder_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInva
       ∀ z ∈ G.cyl G.origin (1 / 2), ∀ r, 0 < r → r ≤ 1 / 2 →
         ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (G.cyl z r), |u y - c| ≤ C * r ^ α * M := by
   obtain ⟨lam, K, hlam, hθlam, hK, hsmall⟩ := exists_tail_constants T.σ_pos T.C_pos hε₀ hθ
-  set η := lam⁻¹ with hη
-  have hη0 : 0 < η := inv_pos.mpr (by linarith)
-  have hη1 : η < 1 := inv_lt_one_of_one_lt₀ hlam
-  have hαpos := Real.logb_pos_of_base_lt_one (b := 1 / 2) (by norm_num) (by norm_num) hη0 hη1
-  refine ⟨Real.logb (1 / 2) η, K * 4 ^ Real.logb (1 / 2) η, hαpos, by positivity, ?_⟩
-  intro u hu M hM hT z hz r hr hr2
-  set α := Real.logb (1 / 2) η
+  obtain ⟨α, C, hα, hC, h⟩ := exists_ae_abs_sub_le_of_geometric (X := X) (τ := 1 / 2)
+    (η := lam⁻¹) (by norm_num) (by norm_num) (by positivity) (inv_lt_one_of_one_lt₀ hlam)
+  refine ⟨α, C * 2 ^ α * K, hα, by positivity, fun u hu M hM hT z hz r hr hr2 ↦ ?_⟩
   rcases (nonneg_of_ae_abs_le hM).eq_or_lt with rfl | hM0
-  · refine ⟨0, ?_⟩
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset (G.cyl_subset z hz r hr hr2) hM]
-      with y hy
-    simpa using hy
-  -- choose `k` with `2^{−(k+1)} ≥ r > 2^{−(k+2)}`
-  obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near (x := 1 / (2 * r)) (y := (2 : ℝ))
-    (by rw [le_div_iff₀ (by positivity)]; linarith) one_lt_two
-  rw [le_div_iff₀ (by positivity)] at hk1
-  rw [div_lt_iff₀ (by positivity)] at hk2
-  have hrk : r ≤ (1 / 2) ^ (k + 1) := by
-    rw [one_div_pow, le_div_iff₀ (by positivity), pow_succ]; linarith
-  have hkr : (1 / 2 : ℝ) ^ k ≤ 4 * r := by
-    rw [one_div_pow, div_le_iff₀ (by positivity)]; rw [pow_succ] at hk2; linarith
-  obtain ⟨a, b, -, -, h⟩ := decay_iterate_tail hS T hμ₀ hMP hlam.le hθlam hK hsmall hu hM0 hM hT
-    hz k
-  obtain ⟨hba, hk⟩ := h k le_rfl
-  -- `η^k = (2^{−k})^α ≤ (4r)^α`
-  have hηk : η ^ k ≤ 4 ^ α * r ^ α := by
-    rw [← Real.rpow_logb (b := 1 / 2) (by norm_num) (by norm_num) hη0,
-      Real.rpow_pow_comm (by norm_num), ← Real.mul_rpow (by norm_num) hr.le]
-    exact Real.rpow_le_rpow (by positivity) hkr hαpos.le
-  have hba' : b k - a k = K * M * η ^ k := by rw [hba, hη, inv_pow, div_eq_mul_inv]
-  refine ⟨(a k + b k) / 2, ?_⟩
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset (G.cyl_mono z hrk) hk] with y hy
-  have h1 : 0 ≤ K * M * η ^ k := by have := hK; positivity
-  have : (b k - a k) / 2 ≤ K * 4 ^ α * r ^ α * M := by
-    rw [hba']
-    calc K * M * η ^ k / 2 ≤ K * M * η ^ k := by linarith
-      _ ≤ K * M * (4 ^ α * r ^ α) := by gcongr
-      _ = _ := by ring
-  exact abs_le.mpr ⟨by linarith [hy.1], by linarith [hy.2]⟩
+  · exact ⟨0, by simpa using ae_restrict_of_ae_restrict_of_subset (G.cyl_subset z hz r hr hr2) hM⟩
+  obtain ⟨c, hc⟩ := h u (G.cyl z) (1 / 2) (K * M) one_half_pos (by positivity) (G.cyl_mono z)
+    (fun k ↦ by
+      obtain ⟨a, b, -, -, h⟩ := decay_iterate_tail hS T hμ₀ hMP hlam.le hθlam hK hsmall hu hM0 hM
+        hT hz k
+      exact ⟨a k, b k, by rw [(h k le_rfl).1, inv_pow, div_eq_mul_inv], (h k le_rfl).2⟩) r hr hr2
+  refine ⟨c, hc.mono fun y hy ↦ hy.trans_eq ?_⟩
+  rw [div_div_eq_mul_div, div_one, Real.mul_rpow hr.le zero_le_two]
+  ring
 
 /-- **Nonlocal Harnack from its two halves**: with a tail term `T ≥ 0`, a weak Harnack bound
 `(⨍_A u^ε)^{1/ε} ≤ C₁ (u + T)` on `A⁺` and a local bound `u ≤ C₂ ((⨍_A u^ε)^{1/ε} + T)` on `A⁻` give

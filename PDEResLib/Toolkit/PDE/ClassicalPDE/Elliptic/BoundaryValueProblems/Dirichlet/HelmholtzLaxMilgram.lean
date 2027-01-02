@@ -80,7 +80,6 @@ theorem helmholtzForm_self (K : ℝ) (v : WkpSpace volume Ω 2 1 ℝ) :
 /-- Boundedness: `|a_K(u,v)| ≤ (d + |K|) ‖u‖ ‖v‖`. -/
 theorem abs_helmholtzForm_le (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     |helmholtzForm K u v| ≤ ((Fintype.card (Fin d) : ℝ) + |K|) * ‖u‖ * ‖v‖ := by
-  unfold helmholtzForm
   calc |dirichletForm u v + K * ⟪u.toLp, v.toLp⟫_ℝ|
       ≤ |dirichletForm u v| + |K * ⟪u.toLp, v.toLp⟫_ℝ| := abs_add_le _ _
     _ = |dirichletForm u v| + |K| * |⟪u.toLp, v.toLp⟫_ℝ| := by rw [abs_mul]
@@ -105,10 +104,7 @@ noncomputable def helmholtzBilin (K : ℝ) :
       map_add' := fun u u' ↦ LinearMap.ext fun v ↦ helmholtzForm_add_left K u u' v
       map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [helmholtzForm_smul_left] }
     ((Fintype.card (Fin d) : ℝ) + |K|)
-    (fun u v ↦ by
-      change ‖helmholtzForm K u v‖ ≤ _
-      rw [Real.norm_eq_abs]
-      exact abs_helmholtzForm_le K u v)
+    (fun u v ↦ by simpa using abs_helmholtzForm_le K u v)
 
 /-- `helmholtzBilin (Ω := Ω) K u v` equals `helmholtzForm K u v`. -/
 @[simp] theorem helmholtzBilin_apply (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
@@ -119,15 +115,12 @@ noncomputable def helmholtzBilin (K : ℝ) :
 /-- For `K > 0`, `a_K(v,v) ≥ min 1 K ‖v‖²_{H¹}` on all of `H¹(Ω)`. -/
 theorem helmholtzBilin_isCoercive {K : ℝ} (hK : 0 < K) :
     IsCoercive (helmholtzBilin (Ω := Ω) K) := by
-  refine ⟨min 1 K, lt_min one_pos hK, fun v ↦ ?_⟩
-  refine le_of_le_of_eq ?_ (helmholtzBilin_apply K v v).symm
+  refine ⟨min 1 K, lt_min one_pos hK, fun v ↦ le_of_le_of_eq ?_ (helmholtzBilin_apply K v v).symm⟩
   rw [helmholtzForm_self]
-  have hDE := dirichletEnergy_nonneg v
-  have hL : (0 : ℝ) ≤ ‖v.toLp‖ ^ 2 := sq_nonneg _
   have h1 : min 1 K * dirichletEnergy v ≤ 1 * dirichletEnergy v :=
-    mul_le_mul_of_nonneg_right (min_le_left _ _) hDE
+    mul_le_mul_of_nonneg_right (min_le_left _ _) (dirichletEnergy_nonneg v)
   have h2 : min 1 K * ‖v.toLp‖ ^ 2 ≤ K * ‖v.toLp‖ ^ 2 :=
-    mul_le_mul_of_nonneg_right (min_le_right _ _) hL
+    mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)
   have hn := norm_sq_eq_toLp_add_dirichletEnergy v
   calc min 1 K * ‖v‖ * ‖v‖ = min 1 K * ‖v‖ ^ 2 := by ring
     _ = min 1 K * ‖v.toLp‖ ^ 2 + min 1 K * dirichletEnergy v := by rw [hn]; ring
@@ -146,25 +139,23 @@ theorem existsUnique_helmholtzNeumann {K : ℝ} (hK : 0 < K) (ℓ : WkpSpace vol
 
 /-! ### Dirichlet problems with boundary data: `K ≥ 0`, `Ω` bounded -/
 
+/-- **Energy control of the `H¹` norm from a Poincaré inequality**: if `C_P ≥ 0` and
+`‖v‖²_{L²} ≤ C_P ∫|Dv|²`, then `‖v‖²_{H¹}/(1 + C_P) ≤ ∫|Dv|²`. -/
+theorem one_div_one_add_mul_norm_sq_le_dirichletEnergy {Cp : ℝ} (hCp : 0 ≤ Cp)
+    {v : WkpSpace volume Ω 2 1 ℝ} (hP : ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v) :
+    1 / (1 + Cp) * ‖v‖ ^ 2 ≤ dirichletEnergy v := by
+  rw [one_div_mul_eq_div, div_le_iff₀ (by positivity), norm_sq_eq_toLp_add_dirichletEnergy]
+  linarith
+
 /-- **Coercivity on `H¹₀(Ω)` for `K ≥ 0`** (Poincaré): `a_K(v,v) ≥ ∫|Dv|² ≥ ‖v‖²/(1 + C_P)`. -/
 theorem helmholtzForm_coercive_on_H1Zero {K Cp : ℝ} (hK : 0 ≤ K) (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2)
     (v : WkpSpace volume Ω 2 1 ℝ) (hv : v ∈ WkpZero volume Ω 2 1 ℝ) :
     1 / (1 + Cp) * ‖v‖ ^ 2 ≤ helmholtzForm K v v := by
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  have hP : ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v := by
-    rw [dirichletEnergy_eq_norm_derivLp_sq]
-    exact hPoincare ⟨v, hv⟩
-  have hn := norm_sq_eq_toLp_add_dirichletEnergy v
-  have hDE := dirichletEnergy_nonneg v
-  have hL : (0 : ℝ) ≤ ‖v.toLp‖ ^ 2 := sq_nonneg _
   rw [helmholtzForm_self]
-  have hkey : ‖v‖ ^ 2 ≤ (1 + Cp) * dirichletEnergy v := by rw [hn]; linarith
-  calc 1 / (1 + Cp) * ‖v‖ ^ 2 ≤ 1 / (1 + Cp) * ((1 + Cp) * dirichletEnergy v) :=
-        mul_le_mul_of_nonneg_left hkey (by positivity)
-    _ = dirichletEnergy v := by field_simp
-    _ ≤ dirichletEnergy v + K * ‖v.toLp‖ ^ 2 := by nlinarith [mul_nonneg hK hL]
+  exact le_add_of_le_of_nonneg (one_div_one_add_mul_norm_sq_le_dirichletEnergy hCp
+    (by simpa [dirichletEnergy_eq_norm_derivLp_sq] using hPoincare ⟨v, hv⟩)) (by positivity)
 
 /-- **Weak solution of the Dirichlet problem with boundary data** `u_D ∈ H¹(Ω)`:
 `u ∈ H¹(Ω)`, `u − u_D ∈ H¹₀(Ω)`, and `a_K(u, φ) = ℓ(φ)` for all `φ ∈ H¹₀(Ω)`. -/
@@ -180,7 +171,6 @@ theorem existsUnique_helmholtzDirichlet [NeZero d]
     ∃! u : WkpSpace volume Ω 2 1 ℝ, IsHelmholtzDirichletWeakSolution K uD ℓ u := by
   obtain ⟨Cp, hCp, hPoincare⟩ := HkZero.exists_norm_toLp_sq_le_of_isBounded (μ := volume)
     (F := ℝ) hb
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   exact existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) K) (WkpZero volume Ω 2 1 ℝ)
     isClosed_WkpZero (by positivity)
     (fun v hv ↦ helmholtzForm_coercive_on_H1Zero hK hCp.le hPoincare v hv) uD ℓ

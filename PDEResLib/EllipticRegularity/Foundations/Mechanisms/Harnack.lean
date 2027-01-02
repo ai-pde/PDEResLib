@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Foundations.Covering.Covering
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
@@ -22,6 +23,8 @@ solutions), which implies the former; the theorems below take the measure-theore
   `ε = log(1/(1−μ)) / log M`;
 * `setLIntegral_rpow_le_of_measure_gt_le` — **layer cake**: such a distribution bound gives
   `⨍_A u^{ε/2} ≤ C'`, the form used in the weak Harnack inequality;
+* `exists_setLIntegral_rpow_le_of_measure_gt_pow_le`: the same for geometric decay, with an exponent
+  at most `1`;
 * `ae_le_mul_of_setAverage_rpow_le_of_le_setAverage_rpow` — **Harnack from its two halves**: a weak
   Harnack bound
   `(⨍_A u^ε)^{1/ε} ≤ C₁ u` a.e. on `A⁺` and a local bound `u ≤ C₂ (⨍_A u^ε)^{1/ε}` a.e. on `A⁻` give
@@ -30,6 +33,10 @@ solutions), which implies the former; the theorems below take the measure-theore
 
 The time-shifted ("stacked") covering lemma used for the parabolic and kinetic `L^ε` lemmas, and
 Harnack chains over connected sets, will be added with the first papers that need them.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory
@@ -63,15 +70,10 @@ theorem DyadicPointEstimatePointwise.toDyadicPointEstimate {D : DyadicSystem X �
 lemma measure_gt_le_of_measure_le {Q : Set X} (hQ : μ Q ≠ ⊤) {u : X → ℝ} (hu : Measurable u)
     {L c : ℝ} (hc : 0 ≤ c) (h : ENNReal.ofReal c * μ Q ≤ μ {y | y ∈ Q ∧ u y ≤ L}) :
     μ {y | y ∈ Q ∧ L < u y} ≤ ENNReal.ofReal (1 - c) * μ Q := by
-  have hS : MeasurableSet {y | u y ≤ L} := measurableSet_le hu measurable_const
-  have hsplit := measure_inter_add_sdiff (μ := μ) Q hS
-  have hsub : {y | y ∈ Q ∧ u y ≤ L} ⊆ Q := fun _ hy ↦ hy.1
-  have hle : μ {y | y ∈ Q ∧ u y ≤ L} ≠ ⊤ := ((measure_mono hsub).trans_lt hQ.lt_top).ne
-  have hdiff : Q \ {y | u y ≤ L} = {y | y ∈ Q ∧ L < u y} := by ext y; simp
-  rw [hdiff, add_comm] at hsplit
-  have heq := ENNReal.eq_sub_of_add_eq hle hsplit
-  rw [heq, ENNReal.ofReal_sub _ hc, ENNReal.ofReal_one, ENNReal.sub_mul fun _ _ ↦ hQ, one_mul]
-  exact tsub_le_tsub_left h _
+  convert measure_sdiff_le_of_le_measure_inter hQ (measurableSet_le hu measurable_const) hc h
+    using 2
+  ext y
+  simp
 
 namespace DyadicSystem
 
@@ -87,61 +89,54 @@ lemma subset_top {k : ℕ} {Q : Set X} (hQ : Q ∈ D.cubes k) : Q ⊆ D.top :=
 
 end DyadicSystem
 
+/-- One step of the measure decay for two sets `A`, `B`: if `B` fills a fraction `c` of `Q₀`, and of
+every dyadic cube whose parent meets `A` in positive measure, then `|Q₀ \ B| ≤ (1 − c) |Q₀ \ A|`. -/
+lemma measure_top_sdiff_le (D : DyadicSystem X μ) {A B : Set X} (hB : MeasurableSet B) {c : ℝ}
+    (hc : 0 < c) (htop : ENNReal.ofReal c * μ D.top ≤ μ (D.top ∩ B))
+    (h : ∀ k, ∀ Q ∈ D.cubes (k + 1), μ (D.parent Q ∩ A) ≠ 0 →
+      ENNReal.ofReal c * μ Q ≤ μ (Q ∩ B)) :
+    μ (D.top \ B) ≤ ENNReal.ofReal (1 - c) * μ (D.top \ A) := by
+  refine measure_le_mul_of_dyadic_ae D (D.measurableSet_top.diff hB) Set.sdiff_subset
+    (by linarith) (measure_sdiff_le_of_le_measure_inter D.measure_top_lt_top.ne hB hc.le htop)
+    fun k Q hQ hbad ↦ ?_
+  have hnull : μ (D.parent Q ∩ A) = 0 := by
+    by_contra hne
+    refine hbad.not_ge (le_trans (measure_mono ?_)
+      (measure_sdiff_le_of_le_measure_inter (measure_ne_top_of_subset (D.subset_top hQ)
+        D.measure_top_lt_top.ne) hB hc.le (h k Q hQ hne)))
+    exact fun y hy ↦ ⟨hy.2, hy.1.2⟩
+  filter_upwards [measure_eq_zero_iff_ae_notMem.1 hnull] with x hx hxP
+  exact ⟨D.subset_top (D.parent_mem k Q hQ) hxP, fun hxA ↦ hx ⟨hxP, hxA⟩⟩
+
+/-- **Measure decay for a sequence of sets.** If `A (k + 1)` fills a fraction `c` of `Q₀`, and of
+every dyadic cube whose parent meets `A k` in positive measure, then
+`|Q₀ \ A k| ≤ (1 − c)ᵏ |Q₀|`. -/
+lemma measure_top_sdiff_le_pow (D : DyadicSystem X μ) {A : ℕ → Set X}
+    (hA : ∀ k, MeasurableSet (A k)) {c : ℝ} (hc : 0 < c) (hc1 : c < 1)
+    (htop : ∀ k, ENNReal.ofReal c * μ D.top ≤ μ (D.top ∩ A (k + 1)))
+    (h : ∀ n k, ∀ Q ∈ D.cubes (k + 1), μ (D.parent Q ∩ A n) ≠ 0 →
+      ENNReal.ofReal c * μ Q ≤ μ (Q ∩ A (n + 1))) (k : ℕ) :
+    μ (D.top \ A k) ≤ ENNReal.ofReal ((1 - c) ^ k) * μ D.top := by
+  induction k with
+  | zero => simpa using measure_mono Set.sdiff_subset
+  | succ k ih =>
+    refine (measure_top_sdiff_le D (hA _) hc (htop k) (h k)).trans ?_
+    rw [pow_succ', ENNReal.ofReal_mul (by linarith), mul_assoc]
+    gcongr
+
 /-- One step of the measure decay: `|{u > M^{k+1}} ∩ Q₀| ≤ (1 − μ₀) |{u > Mᵏ} ∩ Q₀|`. -/
 lemma measure_gt_pow_succ_le (D : DyadicSystem X μ) {u : X → ℝ} (hu : Measurable u)
     {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) (hpt : DyadicPointEstimate D u M μ₀)
     (htop : ENNReal.ofReal μ₀ * μ D.top ≤ μ {y | y ∈ D.top ∧ u y ≤ M}) (k : ℕ) :
     μ {y | y ∈ D.top ∧ M ^ (k + 1) < u y} ≤
       ENNReal.ofReal (1 - μ₀) * μ {y | y ∈ D.top ∧ M ^ k < u y} := by
-  set E := {y | y ∈ D.top ∧ M ^ (k + 1) < u y}
-  set F := {y | y ∈ D.top ∧ M ^ k < u y}
-  have hmeas : ∀ L : ℝ, MeasurableSet {y | y ∈ D.top ∧ L < u y} := fun L ↦
-    D.measurableSet_top.inter (measurableSet_lt measurable_const hu)
-  have hMk : M ^ k ≤ M ^ (k + 1) := pow_le_pow_right₀ hM.le k.le_succ
-  have hEF : E ⊆ F := fun y hy ↦ ⟨hy.1, hMk.trans_lt hy.2⟩
-  -- `F'`: `F` together with the null parts `P \ F` of the cubes `P` almost contained in `F`
-  set S : ℕ → Set (Set X) := fun j ↦ {P | P ∈ D.cubes j ∧ μ (P \ F) = 0}
-  set N := ⋃ j, ⋃ P ∈ S j, P \ F
-  have hS (j : ℕ) : (S j).Countable := (D.countable_cubes j).mono fun _ (h : _ ∈ S j) ↦ h.1
-  have hN : μ N = 0 := measure_iUnion_null fun j ↦
-    (measure_biUnion_null_iff (hS j)).2 fun _ h ↦ h.2
-  have hNmeas : MeasurableSet N := MeasurableSet.iUnion fun j ↦
-    MeasurableSet.biUnion (hS j) fun P h ↦
-      (D.measurableSet_of_mem j P h.1).diff (hmeas _)
-  have hFtop : F ⊆ D.top := fun y hy ↦ hy.1
-  have hF'top : F ∪ N ⊆ D.top := Set.union_subset hFtop <| Set.iUnion_subset fun j ↦
-    Set.iUnion₂_subset fun P h ↦ Set.sdiff_subset.trans (D.subset_top h.1)
-  -- the measure of `{u > M} ∩ Q₀`, hence of `E`, is at most `(1 − μ₀) |Q₀|`
-  have hEM : E ⊆ {y | y ∈ D.top ∧ M < u y} := fun y hy ↦
-    ⟨hy.1, (le_self_pow₀ hM.le k.succ_ne_zero).trans_lt hy.2⟩
-  have hsmall : μ E ≤ ENNReal.ofReal (1 - μ₀) * μ D.top := (measure_mono hEM).trans
-    (measure_gt_le_of_measure_le D.measure_top_lt_top.ne hu hμ₀.le htop)
-  -- a cube in which `E` has density `> 1 − μ₀` has its parent inside `F` up to a null set
-  have hpred : ∀ j, ∀ Q ∈ D.cubes (j + 1), ENNReal.ofReal (1 - μ₀) * μ Q < μ (E ∩ Q) →
-      D.parent Q ⊆ F ∪ N := by
-    intro j Q hQ hbad
-    have hpar := D.parent_mem j Q hQ
-    have hnull : μ (D.parent Q \ F) = 0 := by
-      by_contra hne
-      have hpos : 0 < μ {x | x ∈ D.parent Q ∧ u x ≤ M ^ k} :=
-        (pos_iff_ne_zero.2 hne).trans_le <| measure_mono fun x hx ↦
-          ⟨hx.1, not_lt.1 fun h ↦ hx.2 ⟨D.subset_top hpar hx.1, h⟩⟩
-      have hQtop : μ Q ≠ ⊤ :=
-        ((measure_mono (D.subset_top hQ)).trans_lt D.measure_top_lt_top).ne
-      have := measure_gt_le_of_measure_le hQtop hu hμ₀.le
-        (hpt j Q hQ (M ^ k) (pow_pos (zero_lt_one.trans hM) k) hpos)
-      have hsub : E ∩ Q ⊆ {y | y ∈ Q ∧ M * M ^ k < u y} := fun y hy ↦
-        ⟨hy.2, by rw [← pow_succ']; exact hy.1.2⟩
-      exact (hbad.trans_le ((measure_mono hsub).trans this)).false
-    intro x hx
-    by_cases hxF : x ∈ F
-    · exact Or.inl hxF
-    · exact Or.inr (Set.mem_iUnion.2 ⟨j, Set.mem_iUnion₂.2 ⟨_, ⟨hpar, hnull⟩, hx, hxF⟩⟩)
-  calc μ E ≤ ENNReal.ofReal (1 - μ₀) * μ (F ∪ N) :=
-        measure_le_mul_of_dyadic D (hmeas _) (hEF.trans Set.subset_union_left) hF'top
-          (by linarith) hsmall hpred
-    _ ≤ ENNReal.ofReal (1 - μ₀) * μ F :=
-        by gcongr _ * ?_; exact (measure_union_le F N).trans (by rw [hN, add_zero])
+  have hset (L : ℝ) : {y | y ∈ D.top ∧ L < u y} = D.top \ {y | u y ≤ L} := by ext; simp
+  rw [hset, hset]
+  refine measure_top_sdiff_le D (measurableSet_le hu measurable_const) hμ₀ (htop.trans ?_)
+    fun j Q hQ hne ↦ ?_
+  · exact measure_mono fun y hy ↦ ⟨hy.1, hy.2.trans (le_self_pow₀ hM.le k.succ_ne_zero)⟩
+  · rw [pow_succ']
+    exact hpt j Q hQ (M ^ k) (by positivity) (pos_iff_ne_zero.2 hne)
 
 /-- **Measure decay** from the dyadic point estimate. -/
 theorem measure_gt_pow_le (D : DyadicSystem X μ) {u : X → ℝ} (hu : Measurable u)
@@ -149,15 +144,11 @@ theorem measure_gt_pow_le (D : DyadicSystem X μ) {u : X → ℝ} (hu : Measurab
     (htop : ENNReal.ofReal μ₀ * μ D.top ≤ μ {y | y ∈ D.top ∧ u y ≤ M}) (k : ℕ) :
     μ {y | y ∈ D.top ∧ M ^ k < u y} ≤ ENNReal.ofReal ((1 - μ₀) ^ k) * μ D.top := by
   induction k with
-  | zero =>
-    rw [pow_zero, pow_zero, ENNReal.ofReal_one, one_mul]
-    exact measure_mono fun y hy ↦ hy.1
+  | zero => simpa using measure_mono (Set.sep_subset D.top _)
   | succ k ih =>
-    calc _ ≤ ENNReal.ofReal (1 - μ₀) * μ {y | y ∈ D.top ∧ M ^ k < u y} :=
-          measure_gt_pow_succ_le D hu hM hμ₀ hpt htop k
-      _ ≤ ENNReal.ofReal (1 - μ₀) * (ENNReal.ofReal ((1 - μ₀) ^ k) * μ D.top) := by gcongr
-      _ = ENNReal.ofReal ((1 - μ₀) ^ (k + 1)) * μ D.top := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by linarith), pow_succ']
+    refine (measure_gt_pow_succ_le D hu hM hμ₀ hpt htop k).trans ?_
+    rw [pow_succ', ENNReal.ofReal_mul (by linarith), mul_assoc]
+    gcongr
 
 /-- **The `L^ε` lemma.** -/
 theorem measure_gt_le_rpow {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) (hμ₀' : μ₀ < 1) :
@@ -165,41 +156,12 @@ theorem measure_gt_le_rpow {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) (h�
       DyadicPointEstimate D u M μ₀ →
       ENNReal.ofReal μ₀ * μ D.top ≤ μ {y | y ∈ D.top ∧ u y ≤ M} →
       ∀ t : ℝ, 0 < t → μ {y | y ∈ D.top ∧ t < u y} ≤ ENNReal.ofReal (C * t ^ (-ε)) * μ D.top := by
-  have ha0 : 0 < 1 - μ₀ := by linarith
-  have ha1 : 1 - μ₀ < 1 := by linarith
-  have hε : 0 < -Real.log (1 - μ₀) / Real.log M :=
-    div_pos (neg_pos.2 (Real.log_neg ha0 ha1)) (Real.log_pos hM)
-  refine ⟨_, (1 - μ₀)⁻¹, hε, inv_pos.2 ha0, fun D u hu hpt htop t ht ↦ ?_⟩
-  rcases le_or_gt t 1 with ht1 | ht1
-  · -- `t ≤ 1`: the bound exceeds `|Q₀|`
-    have hsub : {y | y ∈ D.top ∧ t < u y} ⊆ D.top := fun _ hy ↦ hy.1
-    refine (measure_mono hsub).trans
-      (le_mul_of_one_le_left bot_le ?_)
-    rw [← ENNReal.ofReal_one]
-    exact ENNReal.ofReal_le_ofReal <| one_le_mul_of_one_le_of_one_le ((one_le_inv₀ ha0).2 ha1.le)
-      (Real.one_le_rpow_of_pos_of_le_one_of_nonpos ht ht1 (neg_nonpos.2 hε.le))
-  · -- `t > 1`: `Mᵏ ≤ t < M^{k+1}` for `k = ⌊log_M t⌋`
-    set k := ⌊Real.logb M t⌋₊
-    have hMk : M ^ k ≤ t :=
-      calc M ^ k = M ^ (k : ℝ) := (Real.rpow_natCast M k).symm
-        _ ≤ M ^ Real.logb M t :=
-          Real.rpow_le_rpow_of_exponent_le hM.le (Nat.floor_le (Real.logb_nonneg hM ht1.le))
-        _ = t := Real.rpow_logb (by linarith) hM.ne' ht
-    have heq : t ^ (-(-Real.log (1 - μ₀) / Real.log M)) = (1 - μ₀) ^ Real.logb M t := by
-      rw [Real.rpow_def_of_pos ht, Real.rpow_def_of_pos ha0, Real.logb]
-      congr 1; ring
-    have hpow : (1 - μ₀) ^ k ≤ (1 - μ₀)⁻¹ * t ^ (-(-Real.log (1 - μ₀) / Real.log M)) :=
-      calc (1 - μ₀) ^ k = (1 - μ₀)⁻¹ * (1 - μ₀) ^ ((k : ℝ) + 1) := by
-            rw [Real.rpow_add_one ha0.ne', Real.rpow_natCast]; field_simp
-        _ ≤ _ := by
-          rw [heq]
-          exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge ha0 ha1.le
-            (Nat.lt_floor_add_one _).le) (inv_nonneg.2 ha0.le)
-    calc μ {y | y ∈ D.top ∧ t < u y} ≤ μ {y | y ∈ D.top ∧ M ^ k < u y} :=
-          measure_mono fun y hy ↦ ⟨hy.1, hMk.trans_lt hy.2⟩
-      _ ≤ ENNReal.ofReal ((1 - μ₀) ^ k) * μ D.top :=
-          measure_gt_pow_le D hu hM hμ₀ hμ₀' hpt htop k
-      _ ≤ _ := by gcongr
+  obtain ⟨ε, hε, h⟩ := exists_le_rpow_neg_of_pow_le hM (sub_pos.2 hμ₀') (by linarith) le_rfl
+  refine ⟨ε, 1 / (1 - μ₀), hε, one_div_pos.2 (sub_pos.2 hμ₀'), fun D u hu hpt htop ↦
+    h _ _ (fun t ↦ measure_mono fun y hy ↦ hy.1) fun k t hk ↦ ?_⟩
+  rw [one_mul]
+  refine le_trans (measure_mono ?_) (measure_gt_pow_le D hu hM hμ₀ hμ₀' hpt htop k)
+  exact fun y hy ↦ ⟨hy.1, hk.trans_lt hy.2⟩
 
 /-- **The `L^ε` lemma for a growing family of sets.** Let `G t` be increasing in `t`. If, whenever
 `G t` meets the parent of a dyadic cube `Q`, the set `G (M t)` fills a fraction `μ₀` of `Q`, then
@@ -211,51 +173,17 @@ theorem measure_sdiff_le_rpow {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) 
         ENNReal.ofReal μ₀ * μ Q ≤ μ (Q ∩ G (M * t))) →
       ENNReal.ofReal μ₀ * μ D.top ≤ μ (D.top ∩ G M) →
       ∀ t : ℝ, 0 < t → μ (D.top \ G t) ≤ ENNReal.ofReal (C * t ^ (-ε)) * μ D.top := by
-  classical
-  obtain ⟨ε, C, hε, hC, h⟩ := measure_gt_le_rpow (X := X) (μ := μ) hM hμ₀ hμ₀'
-  refine ⟨ε, C, hε, hC, fun D G hG hmono hpt htop t ht ↦ ?_⟩
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt t hM
+  obtain ⟨ε, hε, h⟩ := exists_le_rpow_neg_of_pow_le hM (sub_pos.2 hμ₀') (by linarith) le_rfl
+  refine ⟨ε, 1 / (1 - μ₀), hε, one_div_pos.2 (sub_pos.2 hμ₀'), fun D G hG hmono hpt htop ↦
+    h _ _ (fun t ↦ measure_mono Set.sdiff_subset) fun k t hk ↦ ?_⟩
   have h1 (k : ℕ) : 1 ≤ M ^ k := one_le_pow₀ hM.le
-  -- `v = Mᵏ` for the first `k` with `y ∈ G (Mᵏ)`, truncated at `k = n`
-  have hex (y : X) : ∃ k, k = n ∨ y ∈ G (M ^ k) := ⟨n, Or.inl rfl⟩
-  set v : X → ℝ := fun y ↦ M ^ Nat.find (hex y) with hv
-  have hvm : Measurable v := by
-    refine (measurable_from_top (f := fun k : ℕ ↦ M ^ k)).comp (measurable_find hex fun k ↦ ?_)
-    by_cases hk : k = n
-    · simp [hk]
-    · simpa [hk] using hG _ (h1 k)
-  have hvG {y : X} {k : ℕ} (hy : y ∈ G (M ^ k)) : v y ≤ M ^ k :=
-    pow_le_pow_right₀ hM.le (Nat.find_min' (hex y) (Or.inr hy))
-  have hvn (y : X) : v y ≤ M ^ n := pow_le_pow_right₀ hM.le (Nat.find_min' (hex y) (Or.inl rfl))
-  have hest : DyadicPointEstimatePointwise D v M μ₀ := by
-    rintro k Q hQ s hs ⟨x, hx, hxs⟩
-    rcases Nat.find_spec (hex x) with hk | hk
-    · have hall : {y | y ∈ Q ∧ v y ≤ M * s} = Q := by
-        refine Set.Subset.antisymm (fun y hy ↦ hy.1) fun y hy ↦ ⟨hy, (hvn y).trans ?_⟩
-        have h2 : M ^ n ≤ s := by simpa only [hv, hk] using hxs
-        nlinarith
-      rw [hall]
-      calc ENNReal.ofReal μ₀ * μ Q ≤ 1 * μ Q := by
-            gcongr
-            exact ENNReal.ofReal_le_one.2 hμ₀'.le
-        _ = μ Q := one_mul _
-    · refine (hpt k Q hQ _ (h1 _) ⟨x, hx, hk⟩).trans (measure_mono fun y hy ↦ ⟨hy.1, ?_⟩)
-      have h2 := hy.2
-      rw [← pow_succ'] at h2
-      refine (hvG h2).trans ?_
-      rw [pow_succ']
-      gcongr
-  have htop' : ENNReal.ofReal μ₀ * μ D.top ≤ μ {y | y ∈ D.top ∧ v y ≤ M} := by
-    refine htop.trans (measure_mono fun y hy ↦ ⟨hy.1, ?_⟩)
-    have h2 : y ∈ G (M ^ 1) := by simpa using hy.2
-    simpa using hvG h2
-  have hsub : D.top \ G t ⊆ {y | y ∈ D.top ∧ t < v y} := by
-    refine fun y hy ↦ ⟨hy.1, not_le.1 fun hle ↦ ?_⟩
-    rcases Nat.find_spec (hex y) with hk | hk
-    · have h2 : M ^ n ≤ t := by simpa only [hv, hk] using hle
-      linarith
-    · exact hy.2 (hmono hle hk)
-  exact (measure_mono hsub).trans (h D v hvm hest.toDyadicPointEstimate htop' t ht)
+  rw [one_mul]
+  refine (measure_mono (Set.sdiff_subset_sdiff_right (hmono hk))).trans
+    (measure_top_sdiff_le_pow D (A := fun k ↦ G (M ^ k)) (fun k ↦ hG _ (h1 k)) hμ₀ hμ₀'
+      (fun k ↦ htop.trans ?_) (fun n k Q hQ hne ↦ ?_) k)
+  · gcongr
+    exact hmono (le_self_pow₀ hM.le k.succ_ne_zero)
+  · simpa only [pow_succ'] using hpt k Q hQ _ (h1 n) (nonempty_of_measure_ne_zero hne)
 
 /-- `∫_{(1, ∞)} C s^{−2} ds = C`. -/
 lemma lintegral_Ioi_one_mul_rpow_neg_two {C : ℝ} (hC : 0 ≤ C) :
@@ -280,12 +208,9 @@ theorem setLIntegral_rpow_le_of_measure_gt_le {ε C : ℝ} (hε : 0 < ε) (hC : 
       ENNReal.ofReal (C * s ^ (-2 : ℝ)) * μ A := by
     intro s hs
     rw [Measure.restrict_apply (measurableSet_lt measurable_const hv)]
-    have hsub : {y | s < u y ^ (ε / 2)} ∩ A ⊆ {y | y ∈ A ∧ s ^ (2 / ε) < u y} := by
-      rintro y ⟨hy, hyA⟩
-      refine ⟨hyA, ?_⟩
-      calc s ^ (2 / ε) < (u y ^ (ε / 2)) ^ (2 / ε) := Real.rpow_lt_rpow hs.le hy (by positivity)
-        _ = u y := by
-          rw [← Real.rpow_mul (hu0 y hyA), show ε / 2 * (2 / ε) = 1 by field_simp, Real.rpow_one]
+    have hsub : {y | s < u y ^ (ε / 2)} ∩ A ⊆ {y | y ∈ A ∧ s ^ (2 / ε) < u y} := fun y hy ↦
+      ⟨hy.2, by rw [← Real.lt_rpow_inv_iff_of_pos hs.le (hu0 y hy.2) (by positivity), inv_div]
+                exact hy.1⟩
     calc _ ≤ _ := measure_mono hsub
       _ ≤ _ := hdist _ (Real.rpow_pos_of_pos hs _)
       _ = _ := by rw [← Real.rpow_mul hs.le, show 2 / ε * -ε = -2 by field_simp]
@@ -307,6 +232,30 @@ theorem setLIntegral_rpow_le_of_measure_gt_le {ε C : ℝ} (hε : 0 < ε) (hC : 
           rw [setLIntegral_const, Real.volume_Ioc, lintegral_mul_const _ (by fun_prop),
             lintegral_Ioi_one_mul_rpow_neg_two hC.le, ENNReal.ofReal_add zero_le_one hC.le]
           simp [add_mul]
+
+/-- **From geometric decay to a power**: if `|{u > Mᵏ} ∩ A| ≤ C rᵏ |A|` for all `k`, where
+`r < 1 < M`, then `⨍_A u^ε ≤ C'` for some `ε ≤ 1`. -/
+theorem exists_setLIntegral_rpow_le_of_measure_gt_pow_le {M r C : ℝ} (hM : 1 < M) (hr : 0 < r)
+    (hr1 : r < 1) (hC : 1 ≤ C) : ∃ ε C' : ℝ, 0 < ε ∧ ε ≤ 1 ∧ 0 < C' ∧ ∀ (A : Set X) (u : X → ℝ),
+      MeasurableSet A → Measurable u → (∀ y ∈ A, 0 ≤ u y) →
+      (∀ k : ℕ, μ {y | y ∈ A ∧ M ^ k < u y} ≤ ENNReal.ofReal (C * r ^ k) * μ A) →
+      ∫⁻ y in A, ENNReal.ofReal (u y ^ ε) ∂μ ≤ ENNReal.ofReal C' * μ A := by
+  obtain ⟨ε, hε, hpow⟩ := exists_le_rpow_neg_of_pow_le hM hr hr1 hC
+  have hCr : 1 ≤ C / r := (one_le_div hr).2 (hr1.le.trans hC)
+  obtain ⟨C', hC', hcake⟩ := setLIntegral_rpow_le_of_measure_gt_le (μ := μ)
+    (lt_min hε one_pos) (one_pos.trans_le hCr)
+  refine ⟨min ε 1 / 2, C', by positivity, by linarith [min_le_right ε 1], hC',
+    fun A u hA hu hu0 h ↦ hcake A u hA hu hu0 fun t ht ↦ ?_⟩
+  have hA' (t : ℝ) : μ {y | y ∈ A ∧ t < u y} ≤ μ A := measure_mono fun y hy ↦ hy.1
+  rcases le_total t 1 with ht1 | ht1
+  · refine (hA' t).trans (le_mul_of_one_le_left bot_le (ENNReal.one_le_ofReal.2 ?_))
+    exact one_le_mul_of_one_le_of_one_le hCr
+      (Real.one_le_rpow_of_pos_of_le_one_of_nonpos ht ht1 (neg_nonpos.2 (by positivity)))
+  · refine (hpow (fun t ↦ μ {y | y ∈ A ∧ t < u y}) _ hA' (fun k t hk ↦ (measure_mono ?_).trans
+      (h k)) t ht).trans ?_
+    · exact fun y hy ↦ ⟨hy.1, hk.trans_lt hy.2⟩
+    · gcongr
+      exact min_le_left _ _
 
 /-- **Harnack from weak Harnack and a local bound.** -/
 theorem ae_le_mul_of_setAverage_rpow_le_of_le_setAverage_rpow {A Aminus Aplus : Set X} {u : X → ℝ}

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.BoundedLift
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.VectorField
 
 /-!
@@ -58,7 +59,6 @@ theorem pair_eq_tsum (f : VectorField d (s - 1)) (w : VectorField d (s + 1)) :
 /-- `|⟨f, w⟩_{Hˢ}| ≤ ‖f‖_{H^{s−1}} ‖w‖_{H^{s+1}}`. -/
 theorem norm_pair_le (f : VectorField d (s - 1)) (w : VectorField d (s + 1)) :
     ‖pair f w‖ ≤ ‖f‖ * ‖w‖ := by
-  rw [pair]
   refine (norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_
   exact mul_le_mul ((norm_inclusion_le _ _).trans_eq (norm_bessel _ _))
     ((norm_inclusion_le _ _).trans_eq (norm_bessel _ _)) (norm_nonneg _) (norm_nonneg _)
@@ -66,8 +66,7 @@ theorem norm_pair_le (f : VectorField d (s - 1)) (w : VectorField d (s + 1)) :
 /-- For `f ∈ Hˢ`, the pairing is the `Hˢ` inner product. -/
 theorem pair_inclusion_left (f : VectorField d s) (w : VectorField d (s + 1)) :
     pair (inclusion (by linarith) f) w = ⟪f, (inclusion (by linarith) w : VectorField d s)⟫_ℂ := by
-  rw [pair_eq_tsum, inner_eq_tsum]
-  simp only [coeff_inclusion]
+  simp [pair_eq_tsum, inner_eq_tsum]
 
 /-- The real part of the pairing, as a real bilinear form. -/
 def rpair : VectorField d (s - 1) →L[ℝ] VectorField d (s + 1) →L[ℝ] ℝ :=
@@ -112,18 +111,13 @@ theorem re_inner_laplacian_self_nonpos (hs : 2 ≤ s) (u : VectorField d s) :
   have h : ⟪(inclusion (t := 0) (s := s - 2) (by linarith) (laplacian u) : VectorField d 0),
       inclusion (t := 0) (by linarith) u⟫_ℂ = ((∑ i, ∑' k, bracket k ^ (2 * (0 : ℝ)) *
         -(4 * Real.pi ^ 2 * normSq k * ‖coeff u i k‖ ^ 2) : ℝ) : ℂ) := by
-    rw [inner_eq_tsum, Complex.ofReal_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Complex.ofReal_tsum]
-    refine tsum_congr fun k ↦ ?_
-    have hc : conj (coeff u i k) * coeff u i k = ((‖coeff u i k‖ ^ 2 : ℝ) : ℂ) := by
-      rw [RCLike.conj_mul]; norm_cast
-    rw [coeff_inclusion, coeff_inclusion, coeff_laplacian, map_mul, map_neg, Complex.conj_ofReal]
-    calc ((bracket k ^ (2 * (0 : ℝ)) : ℝ) : ℂ) * (-((4 * Real.pi ^ 2 * normSq k : ℝ) : ℂ) *
-          conj (coeff u i k) * coeff u i k)
-        = ((bracket k ^ (2 * (0 : ℝ)) : ℝ) : ℂ) * -((4 * Real.pi ^ 2 * normSq k : ℝ) : ℂ) *
-          (conj (coeff u i k) * coeff u i k) := by ring
-      _ = _ := by rw [hc]; push_cast; ring
+    rw [inner_eq_tsum]
+    push_cast
+    refine Finset.sum_congr rfl fun i _ ↦ tsum_congr fun k ↦ ?_
+    simp only [coeff_inclusion, coeff_laplacian, map_mul, map_neg, Complex.conj_ofReal,
+      ← Complex.conj_mul']
+    push_cast
+    ring
   rw [h, Complex.ofReal_re]
   refine Finset.sum_nonpos fun i _ ↦ tsum_nonpos fun k ↦ ?_
   have := normSq_nonneg k
@@ -135,83 +129,33 @@ vanishes. -/
 theorem eq_zero_of_re_pair {z : VectorField d (s - 1)} (hz : z ∈ solenoidal d (s - 1))
     (h : ∀ w ∈ solenoidal d (s + 1), (pair z w).re = 0) : z = 0 := by
   obtain ⟨hzr, hzd⟩ := hz
-  have hle : s + 1 ≤ s - 1 - (-2) := by linarith
-  obtain ⟨w, hw⟩ : ∃ w : VectorField d (s + 1), w = inclusion hle (bessel (-2) z) := ⟨_, rfl⟩
-  have hws : w ∈ solenoidal d (s + 1) :=
-    hw ▸ ⟨(hzr.bessel _).inclusion, (hzd.bessel _).inclusion⟩
+  let w : VectorField d (s + 1) := inclusion (by linarith) (bessel (-2) z)
+  have hws : w ∈ solenoidal d (s + 1) := ⟨(hzr.bessel _).inclusion, (hzd.bessel _).inclusion⟩
   have hp : pair z w = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
     rw [pair_eq_tsum, norm_sq_eq_tsum, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Complex.ofReal_tsum]
     refine tsum_congr fun k ↦ ?_
-    rw [hw, coeff_inclusion, coeff_bessel]
-    have hb : bracket k ^ (2 * s) * bracket k ^ (-2 : ℝ) = bracket k ^ (2 * (s - 1)) := by
-      rw [← Real.rpow_add (bracket_pos k)]; ring_nf
-    have hc : conj (coeff z i k) * coeff z i k = ((‖coeff z i k‖ ^ 2 : ℝ) : ℂ) := by
-      rw [RCLike.conj_mul]; norm_cast
-    calc ((bracket k ^ (2 * s) : ℝ) : ℂ) * (conj (coeff z i k) *
-          (((bracket k ^ (-2 : ℝ) : ℝ) : ℂ) * coeff z i k))
-        = ((bracket k ^ (2 * s) * bracket k ^ (-2 : ℝ) : ℝ) : ℂ) *
-          (conj (coeff z i k) * coeff z i k) := by push_cast; ring
-      _ = _ := by rw [hb, hc]; push_cast; ring
+    rw [coeff_inclusion, coeff_bessel, show 2 * (s - 1) = 2 * s + -2 by ring,
+      Real.rpow_add (bracket_pos k)]
+    push_cast [← Complex.conj_mul']
+    ring
   have h0 := h w hws
   rw [hp, Complex.ofReal_re] at h0
   exact norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
 
 /-- **Closed `Hˢ`-balls are closed in `Hᵗ`** (`t ≤ s`), also within the real divergence-free
-fields: `inclusion (Hˢ_σ ∩ B̄_R)` is closed in `Hᵗ` (Fatou on the Fourier coefficients). -/
+fields: `inclusion (Hˢ_σ ∩ B̄_R)` is closed in `Hᵗ`. -/
 theorem isClosed_inclusion_image_solenoidal_closedBall (h : t ≤ s) (R : ℝ) :
     IsClosed (inclusion h ''
       ((solenoidal d s : Set (VectorField d s)) ∩ Metric.closedBall 0 R)) := by
   refine IsSeqClosed.isClosed fun x p hx hp ↦ ?_
   choose y hy hyx using hx
-  have hyR : ∀ n, ‖y n‖ ≤ R := fun n ↦ by
-    simpa [Metric.mem_closedBall, dist_zero_right] using (hy n).2
-  have hR : 0 ≤ R := (norm_nonneg _).trans (hyR 0)
-  -- coefficients converge
-  have hc : ∀ i k, Tendsto (fun n ↦ coeff (y n) i k) atTop (𝓝 (coeff p i k)) := fun i k ↦ by
-    have := ((continuous_coeff (s := t) i k).tendsto p).comp hp
-    refine this.congr fun n ↦ ?_
-    simp only [Function.comp_apply, ← hyx n, coeff_inclusion]
-  set f : d → (d → ℤ) → ℝ := fun i k ↦ bracket k ^ (2 * s) * ‖coeff p i k‖ ^ 2 with hf
-  have hf0 : ∀ i k, 0 ≤ f i k := fun i k ↦ mul_nonneg (rpow_bracket_pos k _).le (sq_nonneg _)
-  -- finite partial sums are bounded by `R²`
-  have key : ∀ F : Finset (d → ℤ), ∑ i, ∑ k ∈ F, f i k ≤ R ^ 2 := by
-    intro F
-    have ht : Tendsto (fun n ↦ ∑ i, ∑ k ∈ F, bracket k ^ (2 * s) * ‖coeff (y n) i k‖ ^ 2)
-        atTop (𝓝 (∑ i, ∑ k ∈ F, f i k)) :=
-      tendsto_finsetSum _ fun i _ ↦ tendsto_finsetSum _ fun k _ ↦
-        tendsto_const_nhds.mul (((hc i k).norm).pow 2)
-    refine le_of_tendsto' ht fun n ↦ ?_
-    calc ∑ i, ∑ k ∈ F, bracket k ^ (2 * s) * ‖coeff (y n) i k‖ ^ 2
-        ≤ ∑ i, ∑' k, bracket k ^ (2 * s) * ‖coeff (y n) i k‖ ^ 2 :=
-          Finset.sum_le_sum fun i _ ↦ Summable.sum_le_tsum _
-            (fun k _ ↦ mul_nonneg (rpow_bracket_pos k _).le (sq_nonneg _))
-            (TorusSobolev.summable_norm_sq (component i (y n)))
-      _ = ‖y n‖ ^ 2 := (norm_sq_eq_tsum _).symm
-      _ ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (hyR n) 2
-  have hsum : ∀ i, Summable (f i) := fun i ↦
-    summable_of_sum_le (hf0 i) fun F ↦
-      (Finset.single_le_sum (f := fun i ↦ ∑ k ∈ F, f i k)
-        (fun i _ ↦ Finset.sum_nonneg fun k _ ↦ hf0 i k) (Finset.mem_univ i)).trans (key F)
-  let z : VectorField d s := ofComponents fun i ↦ ofCoeff (coeff p i) (hsum i)
-  have hz : ∀ i k, coeff z i k = coeff p i k := fun i k ↦ coeff_ofCoeff _ (hsum i) k
-  have hpz : inclusion h z = p := ext_coeff fun i k ↦ by rw [coeff_inclusion, hz]
-  -- `p ∈ Hᵗ_σ`
-  have hps : p ∈ solenoidal d t := isClosed_solenoidal.mem_of_tendsto hp
-    (Eventually.of_forall fun n ↦ by
-      rw [← hyx n]; exact ⟨(hy n).1.1.inclusion, (hy n).1.2.inclusion⟩)
-  refine ⟨z, ⟨⟨fun i k ↦ ?_, fun k ↦ ?_⟩, ?_⟩, hpz⟩
-  · rw [hz, hz]; exact hps.1 i k
-  · simp_rw [hz]; exact hps.2 k
-  · rw [Metric.mem_closedBall, dist_zero_right]
-    refine le_of_pow_le_pow_left₀ two_ne_zero hR ?_
-    rw [norm_sq_eq_tsum]
-    simp_rw [hz]
-    have ht : Tendsto (fun F : Finset (d → ℤ) ↦ ∑ i, ∑ k ∈ F, f i k) atTop
-        (𝓝 (∑ i, ∑' k, f i k)) :=
-      tendsto_finsetSum _ fun i _ ↦ (hsum i).hasSum
-    exact le_of_tendsto' ht key
+  obtain ⟨z, hz, hzR, hzs⟩ := exists_mem_lift_of_tendsto_of_norm_le
+    ((inclusion (d := d) h).restrictScalars ℝ) (fun n ↦ mem_closedBall_zero_iff.1 (hy n).2)
+    isClosed_solenoidal (solenoidal d s).convex (fun n ↦ (hy n).1)
+    (hp.congr fun n ↦ (hyx n).symm)
+  exact ⟨z, ⟨hzs, mem_closedBall_zero_iff.2 hzR⟩, hz⟩
 
 end VectorField
 
@@ -269,52 +213,30 @@ theorem not_finiteDimensional (hd : 2 ≤ Fintype.card d) :
   let K : ℕ → (d → ℤ) := fun n ↦ Pi.single b ((n : ℤ) + 1)
   have hKa : ∀ n, K n a = 0 := fun n ↦ Pi.single_eq_of_ne hab _
   have hKb : ∀ n, K n b = (n : ℤ) + 1 := fun n ↦ Pi.single_eq_same _ _
-  have hKinj : ∀ m n, K n = K m ↔ n = m := fun m n ↦ by
-    constructor
-    · intro h; have := congrFun h b; rw [hKb, hKb] at this; omega
-    · rintro rfl; rfl
   have hKneg : ∀ m n, K n ≠ -K m := fun m n h ↦ by
     have := congrFun h b; rw [Pi.neg_apply, hKb, hKb] at this; omega
+  have hKinj : ∀ m n, K n = K m ↔ n = m := fun m n ↦
+    ⟨fun h ↦ by have := congrFun h b; rw [hKb, hKb] at this; omega, fun h ↦ h ▸ rfl⟩
   let v : ℕ → VectorField d s :=
     fun n ↦ ofComponents (Pi.single a (fourierMode (K n) + fourierMode (-K n)))
-  have hcoeff : ∀ n i k, VectorField.coeff (v n) i k = if i = a then
-      ((Pi.single (K n) 1 : (d → ℤ) → ℂ) k + (Pi.single (-K n) 1 : (d → ℤ) → ℂ) k) else 0 := by
+  have hcoeff : ∀ n i k, VectorField.coeff (v n) i k =
+      if i = a then (if k = K n then 1 else 0) + (if k = -K n then 1 else 0) else 0 := by
     intro n i k
-    change TorusSobolev.coeff ((Pi.single a (fourierMode (K n) + fourierMode (-K n)) :
-      d → TorusSobolev d s) i) k = _
-    by_cases hi : i = a
-    · subst hi; simp
-    · simp [hi]
-  have hv : ∀ n, v n ∈ solenoidal d s := by
-    intro n
-    refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
-    · simp only [hcoeff, Pi.single_apply, neg_eq_iff_eq_neg, neg_neg]
+    rcases eq_or_ne i a with rfl | hi
+    · simp [VectorField.coeff, v, Pi.single_apply]
+    · simp [VectorField.coeff, v, hi]
+  have hv : ∀ n, v n ∈ solenoidal d s := fun n ↦ by
+    refine ⟨fun i k ↦ ?_, fun k ↦ Finset.sum_eq_zero fun i _ ↦ ?_⟩
+    · simp only [hcoeff, neg_eq_iff_eq_neg, neg_neg]
       split_ifs <;> simp [add_comm]
-    · rw [Finset.sum_eq_single a (fun j _ hj ↦ by rw [hcoeff, ite_eq_right hj, mul_zero])
-        (fun h ↦ absurd (Finset.mem_univ a) h), hcoeff, ite_eq_left rfl]
-      simp only [Pi.single_apply]
-      split_ifs with h1 h2 h2
-      · subst h1; simp [hKa]
-      · subst h1; simp [hKa]
-      · rw [h2]; simp [hKa]
-      · simp
-  have hval : ∀ m n, VectorField.coeff (v m) a (K n) = if n = m then 1 else 0 := by
-    intro m n
-    rw [hcoeff, ite_eq_left rfl, Pi.single_apply, Pi.single_apply, ite_eq_right (hKneg m n)]
-    simp only [hKinj, add_zero]
+    · rw [hcoeff]
+      split_ifs with hi h1 h2 h2 <;> simp [*]
   have hli : LinearIndependent ℝ (fun n ↦ (⟨v n, hv n⟩ : Solenoidal d s)) := by
-    rw [linearIndependent_iff']
-    intro S g hg n hn
+    refine linearIndependent_iff'.2 fun S g hg n hn ↦ ?_
     have := congrArg
       (fun w : Solenoidal d s ↦ VectorField.coeff (w : VectorField d s) a (K n)) hg
-    simp only [Submodule.coe_sum, Submodule.coe_smul, VectorField.coeff_sum,
-      VectorField.coeff_smul_real, hval, Submodule.coe_zero, VectorField.coeff_zero, mul_ite,
-      mul_one, mul_zero, Finset.sum_ite_eq, hn,
-      ite_true] at this
-    exact_mod_cast this
-  intro hfin
-  have := hli.finite
-  exact not_finite ℕ
+    simpa [VectorField.coeff_sum, hcoeff, hKneg, hKinj, hn] using this
+  exact fun _ ↦ not_finite_iff_infinite.2 inferInstance hli.finite
 
 end Solenoidal
 

@@ -31,27 +31,17 @@ open scoped ContDiff RealInnerProductSpace
 theorem eq_sum_iteratedDeriv_of_iteratedDeriv_eq_zero {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) {k : ℕ}
     (hk : ∀ t, iteratedDeriv (k + 1) g t = 0) :
     g 1 = ∑ j ∈ Finset.range (k + 1), ((j.factorial : ℝ)⁻¹) * iteratedDeriv j g 0 := by
-  have hne : (0 : ℝ) ≠ 1 := zero_ne_one
-  have hs : uIcc (0 : ℝ) 1 = Icc 0 1 := uIcc_of_le zero_le_one
-  have hud : UniqueDiffOn ℝ (uIcc (0 : ℝ) 1) := by
-    rw [hs]
-    exact uniqueDiffOn_Icc zero_lt_one
-  have hsub : uIoo (0 : ℝ) 1 ⊆ uIcc 0 1 := by
-    rw [uIoo_of_le zero_le_one, hs]
-    exact Ioo_subset_Icc_self
-  have hgk : ContDiffOn ℝ k g (uIcc 0 1) := (hg.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffOn
-  have hiter : ∀ n : ℕ, ∀ x ∈ uIcc (0 : ℝ) 1,
-      iteratedDerivWithin n g (uIcc 0 1) x = iteratedDeriv n g x := fun n x hx ↦
-    iteratedDerivWithin_eq_iteratedDeriv hud
-      ((hg.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt (n := n)) hx
-  have hdiff : DifferentiableOn ℝ (iteratedDerivWithin k g (uIcc 0 1)) (uIoo 0 1) := by
-    intro x hx
-    have hx' : x ∈ uIcc (0 : ℝ) 1 := hsub hx
-    have hd : DifferentiableAt ℝ (iteratedDeriv k g) x :=
-      (hg.of_le (WithTop.coe_le_coe.mpr le_top)).differentiable_iteratedDeriv' k x
-    exact hd.differentiableWithinAt.congr (fun y hy ↦ hiter k y (hsub hy))
-      (hiter k x hx')
-  obtain ⟨x', hx', htaylor⟩ := taylor_mean_remainder_lagrange hne hgk hdiff
+  have hud : UniqueDiffOn ℝ (uIcc (0 : ℝ) 1) := by simpa using uniqueDiffOn_Icc zero_lt_one
+  have hsub : uIoo (0 : ℝ) 1 ⊆ uIcc 0 1 := by simpa using Ioo_subset_Icc_self
+  have hgn (n : ℕ) : ContDiff ℝ n g := hg.of_le (WithTop.coe_le_coe.mpr le_top)
+  have hiter (n : ℕ) : ∀ x ∈ uIcc (0 : ℝ) 1,
+      iteratedDerivWithin n g (uIcc 0 1) x = iteratedDeriv n g x := fun x hx ↦
+    iteratedDerivWithin_eq_iteratedDeriv hud (hgn n).contDiffAt hx
+  have hdiff : DifferentiableOn ℝ (iteratedDerivWithin k g (uIcc 0 1)) (uIoo 0 1) :=
+    ((hgn (k + 1)).differentiable_iteratedDeriv' k).differentiableOn.congr
+      fun y hy ↦ hiter k y (hsub hy)
+  obtain ⟨x', hx', htaylor⟩ :=
+    taylor_mean_remainder_lagrange zero_ne_one (hgn k).contDiffOn hdiff
   rw [hiter (k + 1) x' (hsub hx'), hk x', zero_mul, zero_div, sub_eq_zero] at htaylor
   rw [htaylor, taylor_within_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -71,9 +61,7 @@ noncomputable def ray (x : E) : ℝ →L[ℝ] E := (ContinuousLinearMap.id ℝ �
 /-- `d^j/dt^j u(t • x) = D^j u(t • x)[x, …, x]` for smooth `u`. -/
 theorem iteratedDeriv_comp_ray {u : E → ℝ} (hu : ContDiff ℝ ∞ u) (x : E) (j : ℕ) (t : ℝ) :
     iteratedDeriv j (fun s : ℝ ↦ u (s • x)) t = iteratedFDeriv ℝ j u (t • x) (fun _ ↦ x) := by
-  have h : (fun s : ℝ ↦ u (s • x)) = u ∘ (ray x) := by
-    ext s
-    simp
+  have h : (fun s : ℝ ↦ u (s • x)) = u ∘ (ray x) := rfl
   rw [h, iteratedDeriv_eq_iteratedFDeriv,
     ContinuousLinearMap.iteratedFDeriv_comp_right (ray x) hu t (WithTop.coe_le_coe.mpr le_top)]
   simp
@@ -86,9 +74,7 @@ theorem eq_sum_iteratedFDeriv_of_eq_zero {u : E → ℝ} (hu : ContDiff ℝ ∞ 
         ((j.factorial : ℝ)⁻¹) * iteratedFDeriv ℝ j u 0 (fun _ ↦ x) := by
   have hg : ContDiff ℝ ∞ (fun s : ℝ ↦ u (s • x)) := hu.comp (contDiff_id.smul contDiff_const)
   have hgk : ∀ t, iteratedDeriv (k + 1) (fun s : ℝ ↦ u (s • x)) t = 0 := by
-    intro t
-    rw [iteratedDeriv_comp_ray hu x, hk]
-    rfl
+    simp [iteratedDeriv_comp_ray hu x, hk]
   have h := eq_sum_iteratedDeriv_of_iteratedDeriv_eq_zero hg hgk
   simp only [one_smul] at h
   rw [h]
@@ -109,7 +95,6 @@ noncomputable def multilinearPoly {j : ℕ} (T : ContinuousMultilinearMap ℝ (f
 theorem totalDegree_multilinearPoly_le {j : ℕ}
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E) ℝ) (b : ι → E) :
     (multilinearPoly T b).totalDegree ≤ j := by
-  unfold multilinearPoly
   refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun r _ ↦ ?_)
   refine (MvPolynomial.totalDegree_mul _ _).trans ?_
   rw [MvPolynomial.totalDegree_C, zero_add]
@@ -143,11 +128,7 @@ theorem exists_mvPolynomial_of_iteratedFDeriv_eq_zero [Finite ι]
     exact (totalDegree_multilinearPoly_le _ _).trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
   · intro x
     rw [eq_sum_iteratedFDeriv_of_eq_zero hu hk x, map_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [map_mul, MvPolynomial.eval_C, eval_multilinearPoly]
-    congr 2
-    ext l
-    exact (b.sum_repr x).symm
+    simp [map_mul, MvPolynomial.eval_C, eval_multilinearPoly]
 
 end TaylorPolynomial
 
@@ -165,10 +146,8 @@ theorem exists_mvPolynomial_of_iteratedFDeriv_eq_zero_orthonormal (b : Orthonorm
     ∃ p : MvPolynomial ι ℝ, p.totalDegree ≤ k ∧
       ∀ x, u x = MvPolynomial.eval (fun i ↦ ⟪b i, x⟫) p := by
   obtain ⟨p, hp, hpx⟩ := exists_mvPolynomial_of_iteratedFDeriv_eq_zero b.toBasis hu hk
-  refine ⟨p, hp, fun x ↦ ?_⟩
-  rw [hpx x]
-  have h : (fun i ↦ b.toBasis.repr x i) = fun i ↦ ⟪b i, x⟫ := funext fun i ↦ by
-    rw [OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply]
-  rw [h]
+  exact ⟨p, hp, fun x ↦ by
+    simpa only [OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply]
+      using hpx x⟩
 
 end TaylorPolynomial

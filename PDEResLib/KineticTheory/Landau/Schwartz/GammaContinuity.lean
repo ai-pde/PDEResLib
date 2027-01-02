@@ -59,16 +59,16 @@ theorem conjGradS_apply (κ : ℝ) (g : 𝓢(Vel d, ℝ)) (x : Vel d) :
     conjGradS κ g x = gradient g x - κ • (g x • x) := rfl
 
 /-- Guo's conjugated flux `H = A[F](∇g − κ g v) − g b[F]` with `F = m f`. -/
-def guoFluxS (hγ : 0 ≤ γ) (m : 𝓢(Vel d, ℝ)) (κ : ℝ) (f g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) :=
+def conjFluxS (hγ : 0 ≤ γ) (m : 𝓢(Vel d, ℝ)) (κ : ℝ) (f g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) :=
   SchwartzMap.bilinLeftCLM (ContinuousLinearMap.apply ℝ (Vel d))
       (hasTemperateGrowth_diffCLM (γ := γ) (by linarith) (weightS m f)) (conjGradS κ g) -
     SchwartzMap.bilinLeftCLM (ContinuousLinearMap.lsmul ℝ ℝ)
       (hasTemperateGrowth_drift hγ (weightS m f)) g
 
-/-- If `0 ≤ γ`, then `guoFluxS hγ m κ f g x` equals `diffCLM γ (weightS m f) x (conjGradS κ g x) -
+/-- If `0 ≤ γ`, then `conjFluxS hγ m κ f g x` equals `diffCLM γ (weightS m f) x (conjGradS κ g x) -
 g x • drift γ (weightS m f) x`. -/
-theorem guoFluxS_apply (hγ : 0 ≤ γ) (m : 𝓢(Vel d, ℝ)) (κ : ℝ) (f g : 𝓢(Vel d, ℝ))
-    (x : Vel d) : guoFluxS hγ m κ f g x =
+theorem conjFluxS_apply (hγ : 0 ≤ γ) (m : 𝓢(Vel d, ℝ)) (κ : ℝ) (f g : 𝓢(Vel d, ℝ))
+    (x : Vel d) : conjFluxS hγ m κ f g x =
       diffCLM γ (weightS m f) x (conjGradS κ g x) - g x • drift γ (weightS m f) x := rfl
 
 end Defs
@@ -97,27 +97,27 @@ theorem gradient_weight_mul (hdm : ∀ v, fderiv ℝ m v = (-(κ * m v)) • inn
 theorem gammaWeighted_eq (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
     (hdm : ∀ v, fderiv ℝ m v = (-(κ * m v)) • innerSL ℝ v) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     (m v)⁻¹ * collision γ (fun u ↦ m u * f u) (fun u ↦ m u * g u) v =
-      velTraceCLM (fderiv ℝ (guoFluxS hγ m κ f g) v) - κ * ⟪v, guoFluxS hγ m κ f g v⟫ := by
+      velTraceCLM (fderiv ℝ (conjFluxS hγ m κ f g) v) - κ * ⟪v, conjFluxS hγ m κ f g v⟫ := by
   have hflux : (fun x ↦ diffMatrix γ (fun u ↦ m u * f u) x
       (gradient (fun u ↦ m u * g u) x) - (m x * g x) • drift γ (fun u ↦ m u * f u) x) =
-      fun x ↦ m x • guoFluxS hγ m κ f g x := by
+      fun x ↦ m x • conjFluxS hγ m κ f g x := by
     funext x
     rw [← coe_weightS, diffMatrix_eq_diffCLM (by linarith), gradient_weight_mul hdm,
-      guoFluxS_apply, map_smul, smul_sub, smul_smul, mul_comm (m x) (g x)]
+      conjFluxS_apply, map_smul, smul_sub, smul_smul, mul_comm (m x) (g x)]
   rw [collision, hflux, divergence, fderiv_fun_smul m.differentiableAt
-    (guoFluxS hγ m κ f g).differentiableAt, hdm v]
+    (conjFluxS hγ m κ f g).differentiableAt, hdm v]
   have htr : LinearMap.trace ℝ (Vel d)
-      (((-(κ * m v)) • innerSL ℝ v).smulRight (guoFluxS hγ m κ f g v) : Vel d →L[ℝ] Vel d) =
-      -(κ * m v) * ⟪v, guoFluxS hγ m κ f g v⟫ := by
-    have e : ((((-(κ * m v)) • innerSL ℝ v).smulRight (guoFluxS hγ m κ f g v) :
+      (((-(κ * m v)) • innerSL ℝ v).smulRight (conjFluxS hγ m κ f g v) : Vel d →L[ℝ] Vel d) =
+      -(κ * m v) * ⟪v, conjFluxS hγ m κ f g v⟫ := by
+    have e : ((((-(κ * m v)) • innerSL ℝ v).smulRight (conjFluxS hγ m κ f g v) :
         Vel d →L[ℝ] Vel d) : Vel d →ₗ[ℝ] Vel d) =
         (((-(κ * m v)) • innerSL ℝ v : Vel d →L[ℝ] ℝ) : Vel d →ₗ[ℝ] ℝ).smulRight
-          (guoFluxS hγ m κ f g v) := rfl
+          (conjFluxS hγ m κ f g v) := rfl
     rw [e, LinearMap.trace_smulRight]
     simp
   rw [ContinuousLinearMap.toLinearMap_add, map_add, ContinuousLinearMap.toLinearMap_smul, map_smul,
     htr]
-  change (m v)⁻¹ * (m v • velTraceCLM (fderiv ℝ (guoFluxS hγ m κ f g) v) + _) = _
+  change (m v)⁻¹ * (m v • velTraceCLM (fderiv ℝ (conjFluxS hγ m κ f g) v) + _) = _
   field_simp [hm v]
   ring
 
@@ -244,7 +244,7 @@ theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
       _ = _ := by ring
   -- the flux `H`
   obtain ⟨cH, hcH, hH⟩ : ∃ c : ℝ, 0 ≤ c ∧ ∀ (f g : 𝓢(Vel d, ℝ)), ∀ j ≤ n + 1, ∀ v : Vel d,
-      (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j (guoFluxS hγ m κ f g) v‖ ≤ c * (p f * p g) := by
+      (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j (conjFluxS hγ m κ f g) v‖ ≤ c * (p f * p g) := by
     refine ⟨‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ (n + 1) * (cA * cW) +
       ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * 2 ^ (n + 1) * (cB * 2 ^ M),
       by positivity, fun f g j hj v ↦ ?_⟩
@@ -257,7 +257,7 @@ theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
     obtain ⟨T2, hT2⟩ : ∃ T : 𝓢(Vel d, Vel d), T = SchwartzMap.bilinLeftCLM
         (ContinuousLinearMap.lsmul ℝ ℝ) (hasTemperateGrowth_drift hγ (weightS m f)) g :=
       ⟨_, rfl⟩
-    have e : ⇑(guoFluxS hγ m κ f g) = ⇑T1 - ⇑T2 := by rw [hT1, hT2]; rfl
+    have e : ⇑(conjFluxS hγ m κ f g) = ⇑T1 - ⇑T2 := by rw [hT1, hT2]; rfl
     rw [e, iteratedFDeriv_sub_apply (T1.contDiffAt _) (T2.contDiffAt _)]
     have hT1b : (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j T1 v‖ ≤
         ‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ j *
@@ -290,7 +290,7 @@ theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
   rw [← hp]
   have hpf := hp0 f
   have hpg := hp0 g
-  obtain ⟨H, hHdef⟩ : ∃ H : 𝓢(Vel d, Vel d), H = guoFluxS hγ m κ f g := ⟨_, rfl⟩
+  obtain ⟨H, hHdef⟩ : ∃ H : 𝓢(Vel d, Vel d), H = conjFluxS hγ m κ f g := ⟨_, rfl⟩
   obtain ⟨D, hD⟩ : ∃ D : 𝓢(Vel d, ℝ), D = SchwartzMap.postcompCLM (𝕜 := ℝ) velTraceCLM
       (SchwartzMap.fderivCLM ℝ (Vel d) (Vel d) H) := ⟨_, rfl⟩
   obtain ⟨I, hI⟩ : ∃ I : 𝓢(Vel d, ℝ), I = SchwartzMap.bilinLeftCLM (innerSL ℝ)

@@ -89,25 +89,8 @@ omit [NormedSpace ℝ F] [CompleteSpace F] in
 theorem lintegral_enorm_rpow_le (hf' : ContinuousOn f' (Ioo a b)) {p : ℝ} (hp : 1 ≤ p) :
     (∫⁻ τ in Ioo a b, ‖f' τ‖ₑ) ^ p ≤
       ENNReal.ofReal (b - a) ^ (p - 1) * ∫⁻ τ in Ioo a b, ‖f' τ‖ₑ ^ p := by
-  have hp0 : 0 ≤ p := zero_le_one.trans hp
-  have hm : AEStronglyMeasurable f' (volume.restrict (Ioo a b)) :=
-    hf'.aestronglyMeasurable measurableSet_Ioo
-  have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
-    (by simpa using hp) hm
-  rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal
-    (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top (by fun_prop),
-    ENNReal.toReal_ofReal hp0, Measure.restrict_apply_univ, Real.volume_Ioo,
-    ENNReal.toReal_one, div_one] at h1
-  calc (∫⁻ τ in Ioo a b, ‖f' τ‖ₑ) ^ p
-      ≤ ((∫⁻ τ in Ioo a b, ‖f' τ‖ₑ ^ p) ^ (1 / p) * ENNReal.ofReal (b - a) ^ (1 - 1 / p)) ^ p :=
-        ENNReal.rpow_le_rpow h1 hp0
-    _ = (∫⁻ τ in Ioo a b, ‖f' τ‖ₑ ^ p) ^ (1 / p * p) *
-          ENNReal.ofReal (b - a) ^ ((1 - 1 / p) * p) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hp0, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-    _ = _ := by
-        have hp' : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-        rw [show 1 / p * p = 1 by field_simp, show (1 - 1 / p) * p = p - 1 by field_simp,
-          ENNReal.rpow_one, mul_comm]
+  simpa using lintegral_rpow_le_measure_univ_rpow_mul
+    (hf'.aestronglyMeasurable (μ := volume) measurableSet_Ioo).eNorm hp
 
 /-- **One-dimensional layer estimate**: for `f` with derivative `f'` continuous on `(a, b)`,
 `a ≤ a' ≤ b' ≤ b` and `1 ≤ p`,
@@ -119,39 +102,18 @@ theorem ofReal_mul_lintegral_Ioo_le (hf : ∀ t ∈ Ioo a b, HasDerivAt f (f' t)
     ENNReal.ofReal (b - a) * ∫⁻ t in Ioo a' b', ‖f t‖ₑ ^ p ≤
       ENNReal.ofReal (b' - a') * 2 ^ (p - 1) *
         ∫⁻ t in Ioo a b, (‖f t‖ₑ ^ p + ENNReal.ofReal (b - a) ^ p * ‖f' t‖ₑ ^ p) := by
-  have hp0 : 0 ≤ p := zero_le_one.trans hp
   set H := ENNReal.ofReal (b - a)
-  set J := ∫⁻ τ in Ioo a b, ‖f' τ‖ₑ ^ p
-  set X := ∫⁻ t in Ioo a b, (‖f t‖ₑ ^ p + H ^ p * ‖f' t‖ₑ ^ p) with hXdef
-  have hfc : ContinuousOn f (Ioo a b) := fun t ht ↦ (hf t ht).continuousAt.continuousWithinAt
-  have hfm : AEMeasurable (fun t ↦ ‖f t‖ₑ ^ p) (volume.restrict (Ioo a b)) :=
-    ((ENNReal.continuous_rpow_const.comp_continuousOn hfc.eNorm).aemeasurable measurableSet_Ioo)
-  have hX : X = (∫⁻ t in Ioo a b, ‖f t‖ₑ ^ p) + H ^ p * J := by
-    rw [hXdef, lintegral_add_left' hfm, lintegral_const_mul' _ _
-      (ENNReal.rpow_ne_top_of_nonneg hp0 ENNReal.ofReal_ne_top)]
-  have hH : H * H ^ (p - 1) = H ^ p := by
-    have h1 := ENNReal.rpow_add_of_nonneg (x := H) 1 (p - 1) zero_le_one (by linarith)
-    rw [ENNReal.rpow_one, add_sub_cancel] at h1
-    exact h1.symm
-  -- the pointwise bound `(b - a) ‖f s‖ᵖ ≤ 2^{p-1} X`
-  have hpt : ∀ s ∈ Ioo a b, H * ‖f s‖ₑ ^ p ≤ 2 ^ (p - 1) * X := by
-    intro s hs
-    have h1 : ∀ t ∈ Ioo a b, ‖f s‖ₑ ^ p ≤ 2 ^ (p - 1) * (‖f t‖ₑ ^ p + H ^ (p - 1) * J) := by
-      intro t ht
-      calc ‖f s‖ₑ ^ p ≤ (‖f t‖ₑ + ∫⁻ τ in Ioo a b, ‖f' τ‖ₑ) ^ p :=
-            ENNReal.rpow_le_rpow (enorm_le_enorm_add_lintegral_of_mem_Ioo hf hf' hs ht) hp0
-        _ ≤ 2 ^ (p - 1) * (‖f t‖ₑ ^ p + (∫⁻ τ in Ioo a b, ‖f' τ‖ₑ) ^ p) :=
-            ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hp
-        _ ≤ _ := by gcongr; exact lintegral_enorm_rpow_le hf' hp
-    calc H * ‖f s‖ₑ ^ p = ∫⁻ _ in Ioo a b, ‖f s‖ₑ ^ p := by
-          rw [setLIntegral_const, Real.volume_Ioo, mul_comm]
-      _ ≤ ∫⁻ t in Ioo a b, 2 ^ (p - 1) * (‖f t‖ₑ ^ p + H ^ (p - 1) * J) :=
-          setLIntegral_mono' measurableSet_Ioo h1
-      _ = 2 ^ (p - 1) * ((∫⁻ t in Ioo a b, ‖f t‖ₑ ^ p) + H * (H ^ (p - 1) * J)) := by
-          rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg (by linarith)
-            ENNReal.ofNat_ne_top), lintegral_add_left' hfm, setLIntegral_const,
-            Real.volume_Ioo, mul_comm (H ^ (p - 1) * J)]
-      _ = 2 ^ (p - 1) * X := by rw [hX, ← mul_assoc, hH]
+  set X := ∫⁻ t in Ioo a b, (‖f t‖ₑ ^ p + H ^ p * ‖f' t‖ₑ ^ p) with hX
+  have hfm : AEMeasurable (fun t ↦ ‖f t‖ₑ) (volume.restrict (Ioo a b)) :=
+    (ContinuousOn.aestronglyMeasurable (fun t ht ↦ (hf t ht).continuousAt.continuousWithinAt)
+      measurableSet_Ioo).eNorm
+  have hpt : ∀ s ∈ Ioo a b, H * ‖f s‖ₑ ^ p ≤ 2 ^ (p - 1) * X := fun s hs ↦ by
+    rw [hX, lintegral_add_left' (hfm.pow_const p), lintegral_const_mul' _ _
+      (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofReal_ne_top)]
+    simpa using measure_univ_mul_rpow_le hfm
+      (hf'.aestronglyMeasurable (μ := volume) measurableSet_Ioo).eNorm
+      ((ae_restrict_mem measurableSet_Ioo).mono fun t ht ↦
+        enorm_le_enorm_add_lintegral_of_mem_Ioo hf hf' hs ht) hp
   calc H * ∫⁻ t in Ioo a' b', ‖f t‖ₑ ^ p = ∫⁻ t in Ioo a' b', H * ‖f t‖ₑ ^ p :=
         (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
     _ ≤ ∫⁻ _ in Ioo a' b', 2 ^ (p - 1) * X :=
@@ -188,13 +150,24 @@ theorem coe_add_smul_mem_graphBand (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E 
   rw [kerProjAlong_coe_add_smul]
   simpa [hv] using ht
 
-omit [NormedSpace ℝ E] [BorelSpace E] in
-/-- The indicator of an open set `S` of a function continuous on `S` is measurable. -/
-private theorem measurable_indicator_of_continuousOn {S : Set E} (hS : IsOpen S) {G : E → ℝ≥0∞}
-    (hG : ContinuousOn G S) [OpensMeasurableSpace E] : Measurable (S.indicator G) := by
+omit [NormedSpace ℝ F] [CompleteSpace F] in
+/-- `PDEResLib.setLIntegral_graphBand_eq` for a continuous graph and a function `G` which is only
+continuous on the band. -/
+theorem setLIntegral_graphBand_eq_of_continuousOn (hv : ℓ v = 1)
+    {g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ} (hg : Continuous g) {μ : Measure E}
+    {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} {c : ℝ≥0}
+    (hμ : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) (z : E) (ρ a b : ℝ) {G : E → ℝ≥0∞}
+    (hG : ContinuousOn G (graphBand ℓ hv g z ρ a b)) :
+    ∫⁻ x in graphBand ℓ hv g z ρ a b, G x ∂μ = c * ∫⁻ y in ball (kerProjAlong ℓ hv z) ρ,
+      (∫⁻ t in Ioo a b, G ((y : E) + (g y + t) • v)) ∂ν := by
   classical
-  rw [← piecewise_eq_indicator]
-  exact hG.measurable_piecewise continuousOn_const hS.measurableSet
+  have hS := (isOpen_graphBand (hv := hv) hg z ρ a b).measurableSet
+  rw [setLIntegral_congr_fun hS fun x hx ↦ (indicator_of_mem hx G).symm,
+    setLIntegral_graphBand_eq hv hg.measurable hμ z ρ a b
+      (by exact hG.measurable_piecewise continuousOn_const hS)]
+  congr 1
+  exact setLIntegral_congr_fun measurableSet_ball fun y hy ↦ setLIntegral_congr_fun
+    measurableSet_Ioo fun t ht ↦ indicator_of_mem (coe_add_smul_mem_graphBand hv hy ht) G
 
 variable [FiniteDimensional ℝ E]
 
@@ -210,73 +183,41 @@ theorem lintegral_graphBand_le_of_contDiffOn (hv : ℓ v = 1)
       ENNReal.ofReal (b' - a') * 2 ^ (p - 1) * ∫⁻ x in graphBand ℓ hv g z ρ a b,
         (‖u x‖ₑ ^ p + ENNReal.ofReal (b - a) ^ p * ‖fderiv ℝ u x v‖ₑ ^ p) ∂μ := by
   have := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
-  have hp0 : 0 ≤ p := zero_le_one.trans hp
   set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)))
   obtain ⟨c, -, hμ⟩ := exists_map_kerProdEquivAlong_eq_smul hv μ ν
   set S := graphBand ℓ hv g z ρ a b
-  set S' := graphBand ℓ hv g z ρ a' b'
-  set B := ball (kerProjAlong ℓ hv z) ρ
   set H := ENNReal.ofReal (b - a)
-  set D := ENNReal.ofReal (b' - a') * 2 ^ (p - 1)
   have hSo : IsOpen S := isOpen_graphBand hg z ρ a b
-  have hSS : S' ⊆ S := graphBand_mono le_rfl ha hb
-  have hDt : D ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
-  have hHp : H ^ p ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hp0 ENNReal.ofReal_ne_top
-  have hDu : ContinuousOn (fderiv ℝ u) S := hu.continuousOn_fderiv_of_isOpen hSo le_rfl
+  have hDt : ENNReal.ofReal (b' - a') * 2 ^ (p - 1) ≠ ⊤ := by finiteness [sub_nonneg.2 hp]
+  have hHp : H ^ p ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofReal_ne_top
+  have hDu : ContinuousOn (fun x ↦ fderiv ℝ u x v) S :=
+    (hu.continuousOn_fderiv_of_isOpen hSo le_rfl).clm_apply continuousOn_const
   have hc1 : ContinuousOn (fun x ↦ ‖u x‖ₑ ^ p) S :=
     ENNReal.continuous_rpow_const.comp_continuousOn hu.continuousOn.eNorm
   have hc2 : ContinuousOn (fun x ↦ ‖u x‖ₑ ^ p + H ^ p * ‖fderiv ℝ u x v‖ₑ ^ p) S :=
     hc1.add ((ENNReal.continuous_const_mul hHp).comp_continuousOn
-      (ENNReal.continuous_rpow_const.comp_continuousOn (hDu.clm_apply continuousOn_const).eNorm))
-  set G₁ : E → ℝ≥0∞ := S.indicator fun x ↦ ‖u x‖ₑ ^ p
-  set G : E → ℝ≥0∞ := S.indicator fun x ↦ ‖u x‖ₑ ^ p + H ^ p * ‖fderiv ℝ u x v‖ₑ ^ p
-  have hmem : ∀ y ∈ B, ∀ t ∈ Ioo a b, (y : E) + (g y + t) • v ∈ S := fun y hy t ht ↦
-    coe_add_smul_mem_graphBand hv hy ht
+      (ENNReal.continuous_rpow_const.comp_continuousOn hDu.eNorm))
   -- the one-dimensional estimate on each fibre
-  have hfib : ∀ y ∈ B, H * ∫⁻ t in Ioo a' b', G₁ ((y : E) + (g y + t) • v) ≤
-      D * ∫⁻ t in Ioo a b, G ((y : E) + (g y + t) • v) := by
-    intro y hy
-    set φ : ℝ → E := fun t ↦ (y : E) + (g y + t) • v
-    have hφ : Continuous φ :=
-      continuous_const.add ((continuous_const.add continuous_id).smul continuous_const)
-    have hderiv : ∀ t ∈ Ioo a b, HasDerivAt (fun t ↦ u (φ t)) (fderiv ℝ u (φ t) v) t := by
-      intro t ht
-      have h1 : HasDerivAt φ v t := by
-        have := (((hasDerivAt_id t).const_add (g y)).smul_const v).const_add (y : E)
-        simp only [id_eq, one_smul] at this
-        exact this
-      exact ((hu.differentiableOn one_ne_zero (φ t) (hmem y hy t ht)).differentiableAt
-        (hSo.mem_nhds (hmem y hy t ht))).hasFDerivAt.comp_hasDerivAt t h1
-    have hcont : ContinuousOn (fun t ↦ fderiv ℝ u (φ t) v) (Ioo a b) :=
-      (hDu.comp hφ.continuousOn fun t ht ↦ hmem y hy t ht).clm_apply continuousOn_const
-    have e1 : ∫⁻ t in Ioo a' b', G₁ (φ t) = ∫⁻ t in Ioo a' b', ‖u (φ t)‖ₑ ^ p :=
-      setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦
-        indicator_of_mem (hmem y hy t ⟨ha.trans_lt ht.1, ht.2.trans_le hb⟩) _
-    have e2 : ∫⁻ t in Ioo a b, G (φ t) =
-        ∫⁻ t in Ioo a b, (‖u (φ t)‖ₑ ^ p + H ^ p * ‖fderiv ℝ u (φ t) v‖ₑ ^ p) :=
-      setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ indicator_of_mem (hmem y hy t ht) _
-    rw [e1, e2]
-    exact ofReal_mul_lintegral_Ioo_le hderiv hcont hp ha hb
-  have hL : ∫⁻ x in S', ‖u x‖ₑ ^ p ∂μ = ∫⁻ x in S', G₁ x ∂μ :=
-    setLIntegral_congr_fun (isOpen_graphBand hg z ρ a' b').measurableSet fun x hx ↦
-      (indicator_of_mem (hSS hx) (fun x ↦ ‖u x‖ₑ ^ p)).symm
-  have hR : ∫⁻ x in S, (‖u x‖ₑ ^ p + H ^ p * ‖fderiv ℝ u x v‖ₑ ^ p) ∂μ = ∫⁻ x in S, G x ∂μ :=
-    setLIntegral_congr_fun hSo.measurableSet fun x hx ↦
-      (indicator_of_mem hx (fun x ↦ ‖u x‖ₑ ^ p + H ^ p * ‖fderiv ℝ u x v‖ₑ ^ p)).symm
-  rw [hL, hR, setLIntegral_graphBand_eq hv hg.measurable hμ z ρ a' b'
-    (measurable_indicator_of_continuousOn hSo hc1), setLIntegral_graphBand_eq hv hg.measurable hμ z
-    ρ a b (measurable_indicator_of_continuousOn hSo hc2)]
-  calc H * (c * ∫⁻ y in B, (∫⁻ t in Ioo a' b', G₁ ((y : E) + (g y + t) • v)) ∂ν)
-      = c * ∫⁻ y in B, H * (∫⁻ t in Ioo a' b', G₁ ((y : E) + (g y + t) • v)) ∂ν := by
-        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        ring
-    _ ≤ c * ∫⁻ y in B, D * (∫⁻ t in Ioo a b, G ((y : E) + (g y + t) • v)) ∂ν := by
-        gcongr c * ?_
-        exact setLIntegral_mono' measurableSet_ball hfib
-    _ = D * (c * ∫⁻ y in B, (∫⁻ t in Ioo a b, G ((y : E) + (g y + t) • v)) ∂ν) := by
-        rw [lintegral_const_mul' _ _ hDt]
-        ring
+  have hfib : ∀ y ∈ ball (kerProjAlong ℓ hv z) ρ,
+      H * ∫⁻ t in Ioo a' b', ‖u ((y : E) + (g y + t) • v)‖ₑ ^ p ≤
+        ENNReal.ofReal (b' - a') * 2 ^ (p - 1) * ∫⁻ t in Ioo a b,
+          (‖u ((y : E) + (g y + t) • v)‖ₑ ^ p +
+            H ^ p * ‖fderiv ℝ u ((y : E) + (g y + t) • v) v‖ₑ ^ p) := fun y hy ↦ by
+    have hmem : ∀ t ∈ Ioo a b, (y : E) + (g y + t) • v ∈ S := fun t ht ↦
+      coe_add_smul_mem_graphBand hv hy ht
+    refine ofReal_mul_lintegral_Ioo_le (fun t ht ↦ ?_)
+      (hDu.comp (by fun_prop : Continuous _).continuousOn hmem) hp ha hb
+    have h1 : HasDerivAt (fun t : ℝ ↦ (y : E) + (g y + t) • v) v t := by
+      simpa using (((hasDerivAt_id t).const_add (g y)).smul_const v).const_add (y : E)
+    exact ((hu.differentiableOn one_ne_zero _ (hmem t ht)).differentiableAt
+      (hSo.mem_nhds (hmem t ht))).hasFDerivAt.comp_hasDerivAt t h1
+  rw [setLIntegral_graphBand_eq_of_continuousOn hv hg hμ z ρ a' b'
+      (hc1.mono (graphBand_mono le_rfl ha hb)),
+    setLIntegral_graphBand_eq_of_continuousOn hv hg hμ z ρ a b hc2, mul_left_comm,
+    mul_left_comm _ (c : ℝ≥0∞), ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    ← lintegral_const_mul' _ _ hDt]
+  gcongr c * ?_
+  exact setLIntegral_mono' measurableSet_ball hfib
 
 end Band
 
@@ -284,47 +225,25 @@ end Band
 
 section Sobolev
 
-/-- If `f n → f₀` in `Lᵖ(ν)`, `1 ≤ p < ∞`, then `∫ ‖f n‖ᵖ dν → ∫ ‖f₀‖ᵖ dν`. -/
-private theorem tendsto_lintegral_enorm_rpow {α G : Type*} [MeasurableSpace α]
-    [NormedAddCommGroup G] {ν : Measure α} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤)
-    {f : ℕ → α → G} {f₀ : α → G} (hf : ∀ n, AEStronglyMeasurable (f n) ν) (hf₀ : MemLp f₀ p ν)
-    (hlim : Tendsto (fun n ↦ eLpNorm (f n - f₀) p ν) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂ν) atTop (𝓝 (∫⁻ x, ‖f₀ x‖ₑ ^ p.toReal ∂ν)) := by
+/-- If `‖f n - f₀‖ ≤ C ‖B n‖` with `f₀ ∈ Lᵖ(ν)` and `B n → 0` in `Lᵖ(ν)`, `1 ≤ p < ∞`, then
+`∫ ‖f n‖ᵖ dν' → ∫ ‖f₀‖ᵖ dν'` for every `ν' ≤ ν`. -/
+theorem tendsto_lintegral_enorm_rpow_of_norm_sub_le {α G G' : Type*} [MeasurableSpace α]
+    [NormedAddCommGroup G] [NormedAddCommGroup G'] {ν ν' : Measure α} (hν : ν' ≤ ν) {p : ℝ≥0∞}
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) {f : ℕ → α → G} {f₀ : α → G} {B : ℕ → α → G'} {C : ℝ}
+    (hf : ∀ n, AEStronglyMeasurable (f n) ν') (hf₀ : MemLp f₀ p ν)
+    (hfB : ∀ n x, ‖f n x - f₀ x‖ ≤ C * ‖B n x‖)
+    (hB : Tendsto (fun n ↦ eLpNorm (B n) p ν) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂ν') atTop
+      (𝓝 (∫⁻ x, ‖f₀ x‖ₑ ^ p.toReal ∂ν')) := by
+  have : Fact (1 ≤ p) := ⟨hp⟩
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have key : ∀ h : α → G, AEStronglyMeasurable h ν →
-      ∫⁻ x, ‖h x‖ₑ ^ p.toReal ∂ν = eLpNorm h p ν ^ p.toReal := fun h hh ↦ by
-    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' (ENNReal.toReal_pos hp0 hp'),
-      eLpNorm_eq_eLpNorm' hp0 hp' hh]
-  simp_rw [fun n ↦ key _ (hf n), key _ hf₀.aestronglyMeasurable]
-  refine (ENNReal.continuous_rpow_const.tendsto _).comp ?_
-  set a := eLpNorm f₀ p ν
-  have hup : ∀ n, eLpNorm (f n) p ν ≤ a + eLpNorm (f n - f₀) p ν := fun n ↦ by
-    calc eLpNorm (f n) p ν = eLpNorm (f₀ + (f n - f₀)) p ν := by rw [add_sub_cancel]
-      _ ≤ _ := eLpNorm_add_le hp
-  have hlow : ∀ n, a - eLpNorm (f n - f₀) p ν ≤ eLpNorm (f n) p ν := fun n ↦ by
-    rw [tsub_le_iff_right]
-    calc a = eLpNorm (f n - (f n - f₀)) p ν := by rw [sub_sub_cancel]
-      _ ≤ _ := eLpNorm_sub_le hp
-  have h1 : Tendsto (fun n ↦ a - eLpNorm (f n - f₀) p ν) atTop (𝓝 a) := by
-    simpa using ENNReal.Tendsto.sub tendsto_const_nhds hlim (Or.inl hf₀.eLpNorm_ne_top)
-  have h2 : Tendsto (fun n ↦ a + eLpNorm (f n - f₀) p ν) atTop (𝓝 a) := by
-    simpa using tendsto_const_nhds.add hlim
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le h1 h2 hlow hup
-
-/-- A squeeze for `Lᵖ` errors: if `‖A n x‖ ≤ C ‖B n x‖` and `‖B n‖_{Lᵖ(ν')} → 0`, then
-`‖A n‖_{Lᵖ(ν)} → 0` for `ν ≤ ν'`. -/
-private theorem tendsto_eLpNorm_of_le {α G G' : Type*} [MeasurableSpace α] [NormedAddCommGroup G]
-    [NormedAddCommGroup G'] {ν ν' : Measure α} (hνν' : ν ≤ ν') {p : ℝ≥0∞} {A : ℕ → α → G}
-    {B : ℕ → α → G'} {C : ℝ} (hA : ∀ n, AEStronglyMeasurable (A n) ν)
-    (hAB : ∀ n x, ‖A n x‖ ≤ C * ‖B n x‖)
-    (hB : Tendsto (fun n ↦ eLpNorm (B n) p ν') atTop (𝓝 0)) :
-    Tendsto (fun n ↦ eLpNorm (A n) p ν) atTop (𝓝 0) := by
-  have hC := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) hB (Or.inr ENNReal.ofReal_ne_top)
-  rw [mul_zero] at hC
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hC (fun _ ↦ bot_le)
-    fun n ↦ ?_
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hA n) (ae_of_all _ (hAB n)) p).trans ?_
-  gcongr
+  have h₀ := hf₀.mono_measure hν
+  simp_rw [fun n ↦ (eLpNorm_rpow_toReal_eq_lintegral hp0 hp' (hf n)).symm,
+    (eLpNorm_rpow_toReal_eq_lintegral hp0 hp' h₀.aestronglyMeasurable).symm]
+  refine (ENNReal.continuous_rpow_const.tendsto _).comp
+    (tendsto_eLpNorm_of_tendsto_eLpNorm_sub h₀ (tendsto_eLpNorm_zero_of_ae_le_mul C
+      (fun n ↦ (hf n).sub h₀.aestronglyMeasurable) (fun n ↦ ae_of_all _ (hfB n)) ?_))
+  exact tendsto_nhds_bot_mono' hB fun n ↦ eLpNorm_mono_measure _ hν
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
@@ -341,9 +260,7 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
       ENNReal.ofReal (b' - a') * 2 ^ (p.toReal - 1) * ∫⁻ x in graphBand ℓ hv g z ρ a b,
         (‖u x‖ₑ ^ p.toReal + ENNReal.ofReal (b - a) ^ p.toReal * ‖weakFDeriv μ Ω u x v‖ₑ ^ p.toReal)
           ∂μ := by
-  have hq : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]
-    exact ENNReal.toReal_mono hp' hp
+  have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
   set q := p.toReal
   set S := graphBand ℓ hv g z ρ a b
   set S' := graphBand ℓ hv g z ρ a' b'
@@ -352,11 +269,9 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
   have hSo : IsOpen S := isOpen_graphBand hg z ρ a b
   have hSS : S' ⊆ S := graphBand_mono le_rfl ha hb
   have hS'm : MeasurableSet S' := (isOpen_graphBand hg z ρ a' b').measurableSet
-  have hDt : D ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
+  have hDt : D ≠ ⊤ := by finiteness [sub_nonneg.2 hq]
   have hHq : H ^ q ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofReal_ne_top
   have hμS : μ.restrict S ≤ μ.restrict Ω := Measure.restrict_mono hS le_rfl
-  have hμS' : μ.restrict S' ≤ μ.restrict Ω := Measure.restrict_mono (hSS.trans hS) le_rfl
   obtain ⟨w, hw, hlim⟩ := hu.exists_contDiffOn_tendsto hp hp'
   have hwS : ∀ n, ContDiffOn ℝ 1 (w n) S := fun n ↦
     ((hw n).1.of_le (by exact_mod_cast le_top)).mono hS
@@ -373,8 +288,7 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
   -- convergence of the three integrals
   have hu0 : ∀ n x, ‖w n x - u x‖ ≤
       1 * ‖iteratedFDeriv ℝ 0 (w n) x - weakIteratedFDeriv μ Ω 0 u x‖ := fun n x ↦ by
-    have h := (iteratedFDeriv ℝ 0 (w n) x - weakIteratedFDeriv μ Ω 0 u x).le_opNorm Fin.elim0
-    simpa [weakIteratedFDeriv_zero_apply] using h
+    simpa using (iteratedFDeriv ℝ 0 (w n) x - weakIteratedFDeriv μ Ω 0 u x).le_opNorm Fin.elim0
   have hu1 : ∀ n x, ‖fderiv ℝ (w n) x v - weakFDeriv μ Ω u x v‖ ≤
       ‖v‖ * ‖iteratedFDeriv ℝ 1 (w n) x - weakIteratedFDeriv μ Ω 1 u x‖ := fun n x ↦ by
     have h := (iteratedFDeriv ℝ 1 (w n) x - weakIteratedFDeriv μ Ω 1 u x).le_opNorm fun _ ↦ v
@@ -382,22 +296,15 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
     simpa [mul_comm] using h
   have hT : ∀ {T : Set E}, MeasurableSet T → T ⊆ S → Tendsto (fun n ↦ ∫⁻ x in T, ‖w n x‖ₑ ^ q ∂μ)
       atTop (𝓝 (∫⁻ x in T, ‖u x‖ₑ ^ q ∂μ)) := fun {T} hT hTS ↦
-    tendsto_lintegral_enorm_rpow hp hp'
-      (fun n ↦ ((hwS n).continuousOn.mono hTS).aestronglyMeasurable hT)
-      (hu.memLp.mono_measure (Measure.restrict_mono (hTS.trans hS) le_rfl))
-      (tendsto_eLpNorm_of_le (Measure.restrict_mono (hTS.trans hS) le_rfl)
-        (fun n ↦ (((hwS n).continuousOn.mono hTS).aestronglyMeasurable hT).sub
-          (hu.memLp.aestronglyMeasurable.mono_measure
-            (Measure.restrict_mono (hTS.trans hS) le_rfl))) hu0 (hlim 0 (by simp)))
+    tendsto_lintegral_enorm_rpow_of_norm_sub_le (Measure.restrict_mono (hTS.trans hS) le_rfl) hp hp'
+      (fun n ↦ ((hwS n).continuousOn.mono hTS).aestronglyMeasurable hT) hu.memLp hu0
+      (hlim 0 (by simp))
   have hTD : Tendsto (fun n ↦ ∫⁻ x in S, ‖fderiv ℝ (w n) x v‖ₑ ^ q ∂μ) atTop
-      (𝓝 (∫⁻ x in S, ‖weakFDeriv μ Ω u x v‖ₑ ^ q ∂μ)) := by
-    have hm : MemLp (fun x ↦ weakFDeriv μ Ω u x v) p (μ.restrict Ω) :=
-      (ContinuousLinearMap.apply ℝ F v).comp_memLp' (hu.memLp_weakFDeriv le_rfl)
-    exact tendsto_lintegral_enorm_rpow hp hp'
+      (𝓝 (∫⁻ x in S, ‖weakFDeriv μ Ω u x v‖ₑ ^ q ∂μ)) :=
+    tendsto_lintegral_enorm_rpow_of_norm_sub_le hμS hp hp'
       (fun n ↦ ((hDw n).clm_apply continuousOn_const).aestronglyMeasurable hSo.measurableSet)
-      (hm.mono_measure hμS) (tendsto_eLpNorm_of_le hμS (fun n ↦
-        (((hDw n).clm_apply continuousOn_const).aestronglyMeasurable hSo.measurableSet).sub
-          (hm.aestronglyMeasurable.mono_measure hμS)) hu1 (hlim 1 le_rfl))
+      ((ContinuousLinearMap.apply ℝ F v).comp_memLp' (hu.memLp_weakFDeriv le_rfl)) hu1
+      (hlim 1 le_rfl)
   have hum : AEMeasurable (fun x ↦ ‖u x‖ₑ ^ q) (μ.restrict S) :=
     ((hu.memLp.aestronglyMeasurable.mono_measure hμS).eNorm).pow_const q
   rw [lintegral_add_left' hum, lintegral_const_mul' _ _ hHq]
@@ -419,8 +326,7 @@ theorem lintegral_graphBand_le_lintegral_add (hv : ℓ v = 1)
             ∂μ := by
   have hq0 : 0 ≤ p.toReal := ENNReal.toReal_nonneg
   set M := max 1 ((ENNReal.ofReal (b - a) * ‖v‖ₑ) ^ p.toReal)
-  have hMt : M ≠ ⊤ := (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg hq0
-    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
+  have hMt : M ≠ ⊤ := by finiteness
   refine (lintegral_graphBand_le hv hg hp hp' z ha hb hS hu).trans ?_
   rw [mul_assoc _ M, ← lintegral_const_mul' _ _ hMt]
   gcongr with x
@@ -494,8 +400,7 @@ theorem lintegral_layer_le (A : LipschitzAtlas (Ω : Set E)) (hp : 1 ≤ p) (hp'
     _ ≤ ENNReal.ofReal A.h * ∑ i, ∫⁻ x in (A.chart i).band A.r 0 (K * δ), ‖u x‖ₑ ^ q ∂μ :=
         mul_le_mul_right ((lintegral_iUnion_le _ _).trans_eq (tsum_fintype _)) _
     _ ≤ ∑ i, ENNReal.ofReal (K * δ) * 2 ^ (q - 1) * M i * X := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_le_sum fun i _ ↦ hband i
+        simpa [Finset.mul_sum] using Finset.sum_le_sum fun i _ ↦ hband i
     _ = _ := by
         rw [ENNReal.ofReal_mul hK, ENNReal.ofReal_coe_nnreal, ← Finset.sum_mul, ← Finset.mul_sum]
 
@@ -509,13 +414,12 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The constant of the boundary-layer estimate is finite. -/
 theorem layerConst_ne_top {Ω : Set E} (A : LipschitzAtlas Ω) {p : ℝ} (hp : 1 ≤ p) :
     A.layerConst p ≠ ⊤ := by
+  have hh := (ENNReal.ofReal_pos.2 A.h_pos).ne'
+  have hw := (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne'
+  have hp1 := sub_nonneg.2 hp
   have hp0 : 0 ≤ p := zero_le_one.trans hp
-  refine max_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top
-    (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 A.h_pos).ne') ENNReal.coe_ne_top)
-    (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)) ?_)
-    (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne')
-  exact ENNReal.sum_ne_top.2 fun i _ ↦ (max_lt ENNReal.one_lt_top (ENNReal.rpow_lt_top_of_nonneg
-    hp0 (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top))).ne
+  exact max_ne_top (ENNReal.mul_ne_top (by finiteness)
+    (ENNReal.sum_ne_top.2 fun i _ ↦ by finiteness)) (by finiteness)
 
 /-- **Boundary-layer estimate for all widths**: for a Lipschitz atlas of an open set `Ω`,
 `1 ≤ p < ∞`, `u ∈ W^{1,p}(Ω; F)` and every `δ`,
@@ -526,33 +430,22 @@ theorem lintegral_layer_le_all (A : LipschitzAtlas (Ω : Set E)) (hp : 1 ≤ p) 
       A.layerConst p.toReal * ENNReal.ofReal δ *
         ∫⁻ x in Ω, (‖u x‖ₑ ^ p.toReal + ‖weakFDeriv μ Ω u x‖ₑ ^ p.toReal) ∂μ := by
   set q := p.toReal
-  set L := ∫⁻ x in (Ω : Set E) ∩ thickening δ (frontier (Ω : Set E)), ‖u x‖ₑ ^ q ∂μ
-  set X := ∫⁻ x in Ω, (‖u x‖ₑ ^ q + ‖weakFDeriv μ Ω u x‖ₑ ^ q) ∂μ with hXdef
+  set X := ∫⁻ x in Ω, (‖u x‖ₑ ^ q + ‖weakFDeriv μ Ω u x‖ₑ ^ q) ∂μ
   rcases le_or_gt δ A.layerWidth with hδ | hδ
-  · have hh0 : ENNReal.ofReal A.h ≠ 0 := (ENNReal.ofReal_pos.2 A.h_pos).ne'
-    calc L = (ENNReal.ofReal A.h)⁻¹ * (ENNReal.ofReal A.h * L) := by
-          rw [← mul_assoc, ENNReal.inv_mul_cancel hh0 ENNReal.ofReal_ne_top, one_mul]
-      _ ≤ (ENNReal.ofReal A.h)⁻¹ * (A.depthFactor * ENNReal.ofReal δ * 2 ^ (q - 1) *
-            (∑ i, max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ q)) * X) :=
-          mul_le_mul_right (A.lintegral_layer_le hp hp' hu hδ) _
-      _ = (ENNReal.ofReal A.h)⁻¹ * A.depthFactor * 2 ^ (q - 1) *
-            (∑ i, max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ q)) * ENNReal.ofReal δ * X := by
+  · refine ((ENNReal.mul_le_iff_le_inv (ENNReal.ofReal_pos.2 A.h_pos).ne'
+      ENNReal.ofReal_ne_top).1 (A.lintegral_layer_le hp hp' hu hδ)).trans ?_
+    calc _ = (ENNReal.ofReal A.h)⁻¹ * A.depthFactor * 2 ^ (q - 1) *
+          (∑ i, max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ q)) * ENNReal.ofReal δ * X := by
           ring
       _ ≤ _ := by
           gcongr
           exact le_max_left _ _
-  · have hw0 : ENNReal.ofReal A.layerWidth ≠ 0 := (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne'
-    have hum : AEMeasurable (fun x ↦ ‖u x‖ₑ ^ q) (μ.restrict Ω) :=
-      hu.memLp.aestronglyMeasurable.eNorm.pow_const q
-    calc L ≤ ∫⁻ x in Ω, ‖u x‖ₑ ^ q ∂μ := lintegral_mono_set inter_subset_left
-      _ ≤ X := by
-          rw [hXdef, lintegral_add_left' hum]
-          exact le_self_add
-      _ = (ENNReal.ofReal A.layerWidth)⁻¹ * ENNReal.ofReal A.layerWidth * X := by
-          rw [ENNReal.inv_mul_cancel hw0 ENNReal.ofReal_ne_top, one_mul]
-      _ ≤ A.layerConst q * ENNReal.ofReal δ * X := by
-          gcongr
-          exact le_max_right _ _
+  · have h1 : 1 ≤ A.layerConst q * ENNReal.ofReal δ :=
+      (ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne'
+        ENNReal.ofReal_ne_top).symm.trans_le
+          (mul_le_mul' (le_max_right _ _) (ENNReal.ofReal_le_ofReal hδ.le))
+    exact ((lintegral_mono_set inter_subset_left).trans
+      (lintegral_mono fun _ ↦ le_self_add)).trans (le_mul_of_one_le_left' h1)
 
 end LipschitzAtlas
 
@@ -567,12 +460,9 @@ theorem HasLipschitzBoundary.exists_lintegral_layer_le (h : HasLipschitzBoundary
         C * ENNReal.ofReal δ *
           ∫⁻ x in Ω, (‖u x‖ₑ ^ p.toReal + ‖weakFDeriv μ Ω u x‖ₑ ^ p.toReal) ∂μ := by
   obtain ⟨A⟩ := h.nonempty_atlas hb
-  have hq : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]
-    exact ENNReal.toReal_mono hp' hp
+  have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
   refine ⟨(A.layerConst p.toReal).toNNReal, fun u hu δ ↦ ?_⟩
-  rw [ENNReal.coe_toNNReal (A.layerConst_ne_top hq)]
-  exact A.lintegral_layer_le_all hp hp' hu δ
+  simpa [ENNReal.coe_toNNReal (A.layerConst_ne_top hq)] using A.lintegral_layer_le_all hp hp' hu δ
 
 end Layer
 
@@ -589,23 +479,13 @@ theorem WkpSpace.lintegral_enorm_rpow_add_le (hp' : p ≠ ⊤) (u : WkpSpace μ 
     ∫⁻ x in Ω, (‖u x‖ₑ ^ p.toReal + ‖weakFDeriv μ Ω u x‖ₑ ^ p.toReal) ∂μ ≤
       2 * ‖u‖ₑ ^ p.toReal := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
-  set q := p.toReal
-  have h1 : ∫⁻ x in Ω, ‖u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
-    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop)]
-    gcongr
-    rw [WkpSpace.coeFn_def, ← Lp.eNorm_def, eNorm_le_iff_norm_le]
-    exact WkpSpace.norm_toLp_le u
-  have h2 : ∫⁻ x in Ω, ‖weakFDeriv μ Ω u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
-    have hfin := (u.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).eLpNorm_ne_top
-    rw [lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp'
-        (u.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-      eLpNorm_weakFDeriv]
-    gcongr
-    rw [← ofReal_norm, ← ENNReal.ofReal_toReal hfin]
-    exact ENNReal.ofReal_le_ofReal (WkpSpace.toReal_eLpNorm_le_norm u le_rfl)
-  rw [lintegral_add_left' (u.memWkp.memLp.aestronglyMeasurable.eNorm.pow_const q), two_mul]
-  exact add_le_add h1 h2
+  have hu := u.memWkp.memLp.aestronglyMeasurable
+  rw [lintegral_add_left' (hu.eNorm.pow_const _), two_mul,
+    ← eLpNorm_rpow_toReal_eq_lintegral hp0 hp' hu, ← eLpNorm_rpow_toReal_eq_lintegral hp0 hp'
+      (u.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable, eLpNorm_weakFDeriv]
+  gcongr
+  · exact u.eLpNorm_le_enorm
+  · exact u.eLpNorm_weakIteratedFDeriv_le_enorm le_rfl
 
 /-- **Strip estimate in a chart**, bundled form: for a
 cylinder chart of `Ω`, `ρ ≤ r`, `s ≤ η ≤ h`, `1 ≤ p < ∞`, an additive Haar measure `μ` and
@@ -635,18 +515,10 @@ theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary 
   set q := p.toReal
   set S := (Ω : Set E) ∩ thickening δ (frontier (Ω : Set E))
   have hX := u.lintegral_enorm_rpow_add_le hp'
-  have hS : AEMeasurable (fun x ↦ ‖u x‖ₑ ^ q) (μ.restrict S) :=
-    ((u.memWkp.memLp.aestronglyMeasurable.mono_measure
-      (Measure.restrict_mono inter_subset_left le_rfl)).eNorm).pow_const q
-  have hI : ∫ x in S, ‖u x‖ ^ q ∂μ = (∫⁻ x in S, ‖u x‖ₑ ^ q ∂μ).toReal := by
-    rw [← integral_toReal hS
-      (ae_of_all _ fun x ↦ ENNReal.rpow_lt_top_of_nonneg hq.le eNorm_ne_top)]
-    congr 1
-    ext x
-    rw [← ENNReal.toReal_rpow, toReal_eNorm]
-  have hfin : (C : ℝ≥0∞) * ENNReal.ofReal δ * (2 * ‖u‖ₑ ^ q) ≠ ⊤ :=
-    ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top)
-      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.rpow_ne_top_of_nonneg hq.le eNorm_ne_top))
+  have hI : ∫ x in S, ‖u x‖ ^ q ∂μ = (∫⁻ x in S, ‖u x‖ₑ ^ q ∂μ).toReal :=
+    integral_norm_rpow_eq_toReal_lintegral_enorm (u.memWkp.memLp.aestronglyMeasurable.mono_measure
+      (Measure.restrict_mono inter_subset_left le_rfl)) hq.le
+  have hfin : (C : ℝ≥0∞) * ENNReal.ofReal δ * (2 * ‖u‖ₑ ^ q) ≠ ⊤ := by finiteness
   rw [hI]
   calc (∫⁻ x in S, ‖u x‖ₑ ^ q ∂μ).toReal
       ≤ ((C : ℝ≥0∞) * ENNReal.ofReal δ * (2 * ‖u‖ₑ ^ q)).toReal :=

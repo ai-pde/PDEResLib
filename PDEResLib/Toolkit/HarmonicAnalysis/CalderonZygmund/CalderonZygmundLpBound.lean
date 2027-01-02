@@ -59,14 +59,10 @@ theorem nonneg_of_norm_le {m : EuclideanSpace ℝ (Fin n) → ℂ} {C₀ : ℝ} 
 /-- For `n ≥ 1` the kernel bound `|K(x)| ≤ A/|x|^n` at one point `x ≠ 0` forces `0 ≤ A`. -/
 theorem nonneg_of_kernel_bound (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → ℂ} {A : ℝ}
     (hA : ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 → ‖K x‖ ≤ A / ‖x‖ ^ n) : 0 ≤ A := by
-  set x : EuclideanSpace ℝ (Fin n) := EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ) with hx
-  have hx0 : x ≠ 0 := by
-    intro h
-    have := congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
-    simp [hx] at this
-  have h1 := (norm_nonneg _).trans (hA x hx0)
-  have hpos : 0 < ‖x‖ ^ n := pow_pos (norm_pos_iff.mpr hx0) n
-  exact (div_nonneg_iff.mp h1).elim (fun h ↦ h.1) fun h ↦ by linarith [h.2]
+  have hx : EuclideanSpace.single (⟨0, hn⟩ : Fin n) (1 : ℝ) ≠ 0 := by simp
+  by_contra! h
+  exact ((norm_nonneg _).trans (hA _ hx)).not_gt
+    (div_neg_of_neg_of_pos h (pow_pos (norm_pos_iff.mpr hx) n))
 
 /-- The Hörmander constant `C_H = 2^n σ_n A`. -/
 def hormanderConst (n : ℕ) (A : ℝ) : ℝ≥0∞ :=
@@ -113,79 +109,50 @@ theorem aestronglyMeasurable_conv_fourierInv {m : EuclideanSpace ℝ (Fin n) →
       (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul hf.comp_snd
   exact h.integral_prod_right'
 
+/-- From `∫ |g|^p ≤ C ∫ |f|^p` to `‖g‖_p ≤ C^{1/p} ‖f‖_p`. -/
+theorem eLpNorm_le_of_lintegral_rpow_le {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp2 : p ≠ ⊤)
+    {g f : EuclideanSpace ℝ (Fin n) → ℂ} {C : ℝ} (hC : 0 ≤ C)
+    (hg : AEStronglyMeasurable g volume) (hf : AEStronglyMeasurable f volume)
+    (h : ∫⁻ x, ‖g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p.toReal) :
+    eLpNorm g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * eLpNorm f p volume := by
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp2 hg,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp2 hf,
+    ← ENNReal.ofReal_rpow_of_nonneg hC (by positivity),
+    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
+  exact ENNReal.rpow_le_rpow h (by positivity)
+
 /-- `‖K ∗ f‖₂ ≤ C₀ ‖f‖₂` for integrable `f`. -/
 theorem eLpNorm_conv_two_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : Integrable m) {C₀ : ℝ}
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) :
     eLpNorm (conv (𝓕⁻ m) f) 2 volume ≤ ENNReal.ofReal C₀ * eLpNorm f 2 volume := by
-  have hC₀0 : 0 ≤ C₀ := nonneg_of_norm_le hC₀
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-      (aestronglyMeasurable_conv_fourierInv hm hf.aestronglyMeasurable),
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-      hf.aestronglyMeasurable]
-  simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
-  have h := lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf
-  calc (∫⁻ x, ‖conv (𝓕⁻ m) f x‖ₑ ^ 2) ^ (1 / (2 : ℝ))
-      ≤ (ENNReal.ofReal (C₀ ^ 2) * ∫⁻ x, ‖f x‖ₑ ^ 2) ^ (1 / (2 : ℝ)) :=
-        ENNReal.rpow_le_rpow h (by norm_num)
-    _ = ENNReal.ofReal C₀ * (∫⁻ x, ‖f x‖ₑ ^ 2) ^ (1 / (2 : ℝ)) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.ofReal_pow hC₀0,
-          ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-        norm_num
+  have h := eLpNorm_le_of_lintegral_rpow_le two_ne_zero ENNReal.ofNat_ne_top (sq_nonneg C₀)
+    (aestronglyMeasurable_conv_fourierInv hm hf.aestronglyMeasurable) hf.aestronglyMeasurable
+    (by simpa using lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf)
+  rwa [ENNReal.toReal_ofNat, ← Real.sqrt_eq_rpow, Real.sqrt_sq (nonneg_of_norm_le hC₀)] at h
 
 /-! ### `2 < p < ∞`: duality -/
 
 /-- From `S ≤ X^{1/p} (c S)^{1/q}` with `S < ∞` and `1/p + 1/q = 1` deduce `S ≤ c^{p/q} X`. -/
 theorem le_of_le_rpow_mul_rpow {S X c : ℝ≥0∞} (hS : S ≠ ∞) {p q : ℝ} (hpq : p.HolderConjugate q)
     (h : S ≤ X ^ (1 / p) * (c * S) ^ (1 / q)) : S ≤ c ^ (p / q) * X := by
-  obtain ⟨hp1, hinv⟩ := Real.holderConjugate_iff.mp hpq
-  have hq1 : 1 < q := (Real.holderConjugate_iff.mp hpq.symm).1
-  have hp0 : 0 < p := by linarith
-  have hq0 : 0 < q := by linarith
-  by_cases hS0 : S = 0
-  · rw [hS0]; exact zero_le
-  have hsplit : S = S ^ (1 / p) * S ^ (1 / q) := by
-    rw [← ENNReal.rpow_add _ _ hS0 hS, one_div, one_div, hinv, ENNReal.rpow_one]
-  have hSq0 : S ^ (1 / q) ≠ 0 := by
-    rw [Ne, ENNReal.rpow_eq_zero_iff]
-    rintro (⟨h0, _⟩ | ⟨ht, _⟩)
-    · exact hS0 h0
-    · exact hS ht
-  have hSqt : S ^ (1 / q) ≠ ∞ := (ENNReal.rpow_lt_top_of_nonneg (by positivity) hS).ne
-  have h1 : S ^ (1 / q) * S ^ (1 / p) ≤ S ^ (1 / q) * (X ^ (1 / p) * c ^ (1 / q)) := by
-    rw [mul_comm, ← hsplit, mul_comm (S ^ (1 / q)), mul_assoc,
-      ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-    exact h
-  have h2 : S ^ (1 / p) ≤ X ^ (1 / p) * c ^ (1 / q) := by
-    rw [mul_comm (S ^ (1 / q)) (S ^ (1 / p)), mul_comm (S ^ (1 / q))] at h1
-    exact (ENNReal.mul_le_mul_iff_left hSq0 hSqt).mp h1
-  calc S = (S ^ (1 / p)) ^ p := by
-        rw [← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hp0.ne', ENNReal.rpow_one]
-    _ ≤ (X ^ (1 / p) * c ^ (1 / q)) ^ p := ENNReal.rpow_le_rpow h2 hp0.le
-    _ = c ^ (p / q) * X := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-          one_div, inv_mul_cancel₀ hp0.ne', ENNReal.rpow_one, mul_comm, one_div, inv_mul_eq_div]
+  have hr : 0 ≤ p / q := div_nonneg hpq.nonneg hpq.symm.nonneg
+  obtain rfl | hS0 := eq_or_ne S 0
+  · exact zero_le
+  have e : S ^ p = S * S ^ (p / q) := by
+    rw [hpq.div_conj_eq_sub_one, ENNReal.rpow_sub _ _ hS0 hS, ENNReal.rpow_one,
+      ENNReal.mul_div_cancel hS0 hS]
+  have h1 := ENNReal.rpow_le_rpow h hpq.nonneg
+  rw [ENNReal.mul_rpow_of_nonneg _ _ hpq.nonneg, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hpq.ne_zero, ENNReal.rpow_one, one_div_mul_eq_div,
+    ENNReal.mul_rpow_of_nonneg _ _ hr, e, mul_comm X, mul_right_comm] at h1
+  exact (ENNReal.mul_le_mul_iff_left (by positivity) (ENNReal.rpow_ne_top_of_nonneg hr hS)).1 h1
 
 /-- Exhaustion by balls: `∫ F = ⨆_R ∫_{B(0,R)} F` for measurable `F`. -/
 theorem lintegral_eq_iSup_ball {F : EuclideanSpace ℝ (Fin n) → ℝ≥0∞} (hF : Measurable F) :
     ∫⁻ x, F x = ⨆ R : ℕ, ∫⁻ x in ball (0 : EuclideanSpace ℝ (Fin n)) R, F x := by
-  have hmono : Monotone fun R : ℕ ↦ (ball (0 : EuclideanSpace ℝ (Fin n)) R).indicator F := by
-    intro R R' hRR' x
-    exact indicator_le_indicator_of_subset (ball_subset_ball (by exact_mod_cast hRR'))
-      (fun _ ↦ zero_le) x
-  have heq : ∀ x, F x = ⨆ R : ℕ, (ball (0 : EuclideanSpace ℝ (Fin n)) R).indicator F x := by
-    intro x
-    obtain ⟨R, hR⟩ : ∃ R : ℕ, x ∈ ball (0 : EuclideanSpace ℝ (Fin n)) R := by
-      have := Metric.iUnion_ball_nat (0 : EuclideanSpace ℝ (Fin n))
-      have hx : x ∈ ⋃ R : ℕ, ball (0 : EuclideanSpace ℝ (Fin n)) R := by rw [this]; trivial
-      exact mem_iUnion.mp hx
-    apply le_antisymm
-    · exact le_iSup_of_le R (by rw [indicator_of_mem hR])
-    · exact iSup_le fun R ↦ indicator_le_self' (fun _ _ ↦ zero_le) x
-  calc ∫⁻ x, F x = ∫⁻ x, ⨆ R : ℕ, (ball (0 : EuclideanSpace ℝ (Fin n)) R).indicator F x :=
-        lintegral_congr heq
-    _ = ⨆ R : ℕ, ∫⁻ x, (ball (0 : EuclideanSpace ℝ (Fin n)) R).indicator F x :=
-        lintegral_iSup (fun R ↦ hF.indicator measurableSet_ball) hmono
-    _ = _ := by simp_rw [lintegral_indicator measurableSet_ball]
+  have _ := hF
+  rw [← setLIntegral_iUnion_of_directed F (Monotone.directed_le fun R R' h ↦
+    ball_subset_ball (by exact_mod_cast h)), Metric.iUnion_ball_nat, setLIntegral_univ]
 
 /-- The test function `g_R = 𝟙_{B(0,R)} |h|^{p−2} h` for a bounded continuous `h`. -/
 def dualTest (h : EuclideanSpace ℝ (Fin n) → ℂ) (p : ℝ) (R : ℝ) : EuclideanSpace ℝ (Fin n) → ℂ :=
@@ -223,10 +190,8 @@ theorem mul_conj_dualTest (h : EuclideanSpace ℝ (Fin n) → ℂ) {p : ℝ} (hp
   by_cases hx : x ∈ ball (0 : EuclideanSpace ℝ (Fin n)) R
   · rw [indicator_of_mem hx, indicator_of_mem hx, map_mul, Complex.conj_ofReal, mul_left_comm,
       Complex.mul_conj']
-    have e : ‖h x‖ ^ p = ‖h x‖ ^ (p - 2) * ‖h x‖ ^ 2 := by
-      rw [← Real.rpow_two, ← Real.rpow_add_of_nonneg (norm_nonneg _) (by linarith) (by norm_num)]
-      ring_nf
-    rw [e, Complex.ofReal_mul, Complex.ofReal_pow]
+    rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, ← Real.rpow_two,
+      ← Real.rpow_add_of_nonneg (norm_nonneg _) (by linarith) two_pos.le, sub_add_cancel]
   · rw [indicator_of_notMem hx, indicator_of_notMem hx, map_zero, mul_zero, Complex.ofReal_zero]
 
 /-- `|∫ h conj g_R| = ∫_{B_R} |h|^p` (in `ℝ≥0∞`). -/
@@ -243,11 +208,10 @@ theorem enorm_integral_mul_conj_dualTest {h : EuclideanSpace ℝ (Fin n) → ℂ
     rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
     exact Real.rpow_le_rpow (norm_nonneg _) (hM x) hp0
   simp_rw [mul_conj_dualTest h hp R]
+  have h0 (x) := indicator_nonneg (s := ball (0 : EuclideanSpace ℝ (Fin n)) R)
+    (fun x _ ↦ Real.rpow_nonneg (norm_nonneg (h x)) p) x
   rw [integral_complex_ofReal, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg
-    (integral_nonneg fun x ↦ indicator_nonneg (fun x _ ↦ Real.rpow_nonneg (norm_nonneg _) _) x),
-    ofReal_integral_eq_lintegral_ofReal hint
-      (Filter.Eventually.of_forall fun x ↦ indicator_nonneg
-        (fun x _ ↦ Real.rpow_nonneg (norm_nonneg _) _) x),
+    (integral_nonneg h0), ofReal_integral_eq_lintegral_ofReal hint (.of_forall h0),
     ← lintegral_indicator measurableSet_ball]
   refine lintegral_congr fun x ↦ ?_
   by_cases hx : x ∈ ball (0 : EuclideanSpace ℝ (Fin n)) R
@@ -288,21 +252,16 @@ theorem lintegral_rpow_conv_le_of_dual {K : EuclideanSpace ℝ (Fin n) → ℂ} 
   rw [lintegral_eq_iSup_ball (hc.measurable.eNorm.pow_const p)]
   refine iSup_le fun R ↦ ?_
   set S := ∫⁻ x in ball (0 : EuclideanSpace ℝ (Fin n)) R, ‖h x‖ₑ ^ p with hS
-  have hSfin : S ≠ ∞ := by
-    refine (lt_of_le_of_lt (setLIntegral_mono' measurableSet_ball fun x _ ↦
-      (ENNReal.rpow_le_rpow ((ofReal_norm (h x)).symm ▸ ENNReal.ofReal_le_ofReal (hM x)) hp0))
-      ?_).ne
-    rw [setLIntegral_const]
-    exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg hp0 ENNReal.ofReal_ne_top)
-      measure_ball_lt_top
+  have hSfin : S ≠ ∞ := (setLIntegral_lt_top_of_le_nnreal measure_ball_ne_top
+    ⟨(M * ∫ y, ‖f y‖).toNNReal ^ p, fun x _ ↦ by
+      rw [ENNReal.coe_rpow_of_nonneg _ hp0, ← ofReal_norm]
+      gcongr
+      exact ENNReal.ofReal_le_ofReal (hM x)⟩).ne
   have hg : Integrable (dualTest h p R) := integrable_dualTest hc hM hp2 R
   -- `S = |∫ h conj g_R| = |∫ f conj (K̃ ∗ g_R)| ≤ ∫ |f| |K̃ ∗ g_R|`
   have h1 : S ≤ ∫⁻ x, ‖f x‖ₑ * ‖conv (adjKernel K) (dualTest h p R) x‖ₑ := by
-    rw [hS, ← enorm_integral_mul_conj_dualTest hc hM hp2 R]
-    have e : ∫ x, h x * (starRingEnd ℂ) (dualTest h p R x) =
-        ∫ y, f y * (starRingEnd ℂ) (conv (adjKernel K) (dualTest h p R) y) :=
-      integral_conv_mul_conj hKc.measurable hK hf hg
-    rw [e]
+    rw [hS, ← enorm_integral_mul_conj_dualTest hc hM hp2 R,
+      integral_conv_mul_conj hKc.measurable hK hf hg]
     refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
     simp_rw [eNorm_mul, RCLike.eNorm_conj]
   -- Hölder
@@ -362,16 +321,9 @@ theorem exists_lintegral_rpow_conv_le_of_two_lt (hn : 0 < n) {p : ℝ} (hp : 2 <
       ∀ f : EuclideanSpace ℝ (Fin n) → ℂ, Integrable f →
         ∫⁻ x, ‖conv (𝓕⁻ m) f x‖ₑ ^ p ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p := by
   set q : ℝ := p / (p - 1) with hq
-  have hp1 : (0 : ℝ) < p - 1 := by linarith
-  have hpq : p.HolderConjugate q := by
-    refine Real.holderConjugate_iff.mpr ⟨by linarith, ?_⟩
-    rw [hq, inv_div]
-    field_simp
-    ring
-  have hq1 : 1 < q := (Real.holderConjugate_iff.mp hpq.symm).1
-  have hq2 : q < 2 := by
-    rw [hq, div_lt_iff₀ hp1]
-    linarith
+  have hpq : p.HolderConjugate q := .conjExponent (by linarith)
+  have hq1 : 1 < q := hpq.symm.lt
+  have hq2 : q < 2 := by rw [hq, div_lt_iff₀ (by linarith)]; linarith
   obtain ⟨C', hC'0, hC'⟩ := exists_lintegral_rpow_conv_le hn hq1 hq2 A C₀
   refine ⟨C' ^ (p / q), Real.rpow_nonneg hC'0 _, fun m hm hC₀ hK hA f hf ↦ ?_⟩
   -- the adjoint symbol `conj m`
@@ -385,32 +337,29 @@ theorem exists_lintegral_rpow_conv_le_of_two_lt (hn : 0 < n) {p : ℝ} (hp : 2 <
   have hA' : ∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
       ‖𝓕⁻ m' x‖ ≤ A / ‖x‖ ^ n ∧ ‖fderiv ℝ (𝓕⁻ m') x‖ ≤ A / ‖x‖ ^ (n + 1) := by
     intro x hx
-    have h := hA (-x) (neg_ne_zero.mpr hx)
-    rw [norm_neg] at h
-    rw [← hadj, norm_adjKernel, norm_fderiv_adjKernel hK]
-    exact h
-  have hT : ∀ g : EuclideanSpace ℝ (Fin n) → ℂ, Integrable g →
-      ∫⁻ x, ‖conv (adjKernel (𝓕⁻ m)) g x‖ₑ ^ q ≤ ENNReal.ofReal C' * ∫⁻ x, ‖g x‖ₑ ^ q := by
-    intro g hg
-    rw [hadj]
-    exact hC' m' hm' hC₀' hK' hA' g hg
+    rw [← hadj, norm_adjKernel, norm_fderiv_adjKernel hK, ← norm_neg x]
+    exact hA (-x) (neg_ne_zero.mpr hx)
   have := lintegral_rpow_conv_le_of_dual (FourierL2.continuous_fourierInv_of_integrable hm)
-    (fun x ↦ FourierL2.norm_fourierInv_le m x) hpq hp.le hT hf
+    (fun x ↦ FourierL2.norm_fourierInv_le m x) hpq hp.le
+    (by rw [hadj]; exact hC' m' hm' hC₀' hK' hA') hf
   rwa [ENNReal.ofReal_rpow_of_nonneg hC'0 (by positivity)] at this
 
 /-! ### Assembly -/
 
-/-- From `∫ |g|^p ≤ C ∫ |f|^p` to `‖g‖_p ≤ C^{1/p} ‖f‖_p`. -/
-theorem eLpNorm_le_of_lintegral_rpow_le {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp2 : p ≠ ⊤)
-    {g f : EuclideanSpace ℝ (Fin n) → ℂ} {C : ℝ} (hC : 0 ≤ C)
-    (hg : AEStronglyMeasurable g volume) (hf : AEStronglyMeasurable f volume)
-    (h : ∫⁻ x, ‖g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p.toReal) :
-    eLpNorm g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * eLpNorm f p volume := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp2 hg,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp2 hf,
-    ← ENNReal.ofReal_rpow_of_nonneg hC (by positivity),
-    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  exact ENNReal.rpow_le_rpow h (by positivity)
+/-- **Strong type `(p,p)`, `1 < p < ∞`**, on integrable functions, with a constant depending only
+on `n, p, A, C₀`. -/
+theorem exists_lintegral_rpow_conv_le_of_one_lt (hn : 0 < n) {p : ℝ} (hp : 1 < p) (A C₀ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ m : EuclideanSpace ℝ (Fin n) → ℂ, Integrable m → (∀ w, ‖m w‖ ≤ C₀) →
+      Differentiable ℝ (𝓕⁻ m) →
+      (∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
+        ‖𝓕⁻ m x‖ ≤ A / ‖x‖ ^ n ∧ ‖fderiv ℝ (𝓕⁻ m) x‖ ≤ A / ‖x‖ ^ (n + 1)) →
+      ∀ f : EuclideanSpace ℝ (Fin n) → ℂ, Integrable f →
+        ∫⁻ x, ‖conv (𝓕⁻ m) f x‖ₑ ^ p ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p := by
+  rcases lt_trichotomy p 2 with h | rfl | h
+  · exact exists_lintegral_rpow_conv_le hn hp h A C₀
+  · exact ⟨C₀ ^ 2, sq_nonneg _, fun m hm hC₀ _ _ f hf ↦ by
+      simpa only [ENNReal.rpow_two] using lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf⟩
+  · exact exists_lintegral_rpow_conv_le_of_two_lt hn h A C₀
 
 /-- **The Calderón–Zygmund theorem** for convolution multipliers: for `1 < p < ∞` and constants
 `A`, `C₀` there is `C = C(n, p, A, C₀)` such that for every integrable symbol `m` with `|m| ≤ C₀`
@@ -425,51 +374,16 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (n : ℕ) {p : ℝ≥0∞} (hp1
       ∀ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
         eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (f : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume ≤
           ENNReal.ofReal C * eLpNorm (f : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    exact ⟨C₀, fun m _ hC₀ _ _ f ↦ eLpNorm_fourierInv_mul_fourier_le_zero_dim hC₀ _ p⟩
-  have hp0 : p ≠ 0 := (zero_lt_one.trans hp1).ne'
-  have hr1 : 1 < p.toReal := by
-    have := (ENNReal.toReal_lt_toReal ENNReal.one_ne_top hp2).mpr hp1
-    rwa [ENNReal.toReal_one] at this
-  -- `T f = K ∗ f`
-  have hconv : ∀ m : EuclideanSpace ℝ (Fin n) → ℂ, Integrable m →
-      ∀ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
-        𝓕⁻ (fun w ↦ m w * 𝓕 (f : EuclideanSpace ℝ (Fin n) → ℂ) w) =
-          conv (𝓕⁻ m) (f : EuclideanSpace ℝ (Fin n) → ℂ) := fun m hm f ↦
-    funext fun x ↦ (conv_fourierInv_eq hm f.integrable x).symm
-  -- from a strong `(p,p)` lintegral bound on integrable functions to the claim
-  have key : ∀ C : ℝ, 0 ≤ C →
-      (∀ m : EuclideanSpace ℝ (Fin n) → ℂ, Integrable m → (∀ w, ‖m w‖ ≤ C₀) →
-        Differentiable ℝ (𝓕⁻ m) →
-        (∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
-          ‖𝓕⁻ m x‖ ≤ A / ‖x‖ ^ n ∧ ‖fderiv ℝ (𝓕⁻ m) x‖ ≤ A / ‖x‖ ^ (n + 1)) →
-        ∀ g : EuclideanSpace ℝ (Fin n) → ℂ, Integrable g →
-          ∫⁻ x, ‖conv (𝓕⁻ m) g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖g x‖ₑ ^ p.toReal) →
-      ∃ C : ℝ, ∀ m : EuclideanSpace ℝ (Fin n) → ℂ, Integrable m → (∀ w, ‖m w‖ ≤ C₀) →
-        Differentiable ℝ (𝓕⁻ m) →
-        (∀ x : EuclideanSpace ℝ (Fin n), x ≠ 0 →
-          ‖𝓕⁻ m x‖ ≤ A / ‖x‖ ^ n ∧ ‖fderiv ℝ (𝓕⁻ m) x‖ ≤ A / ‖x‖ ^ (n + 1)) →
-        ∀ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
-          eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (f : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume ≤
-            ENNReal.ofReal C * eLpNorm (f : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-    intro C hC0 hC
-    refine ⟨C ^ (1 / p.toReal), fun m hm hC₀ hK hA f ↦ ?_⟩
-    rw [hconv m hm f]
-    exact eLpNorm_le_of_lintegral_rpow_le hp0 hp2 hC0
-      (aestronglyMeasurable_conv_fourierInv hm f.integrable.aestronglyMeasurable)
-      f.integrable.aestronglyMeasurable (hC m hm hC₀ hK hA f f.integrable)
-  rcases lt_trichotomy p.toReal 2 with h | h | h
-  · obtain ⟨C, hC0, hC⟩ := exists_lintegral_rpow_conv_le hn hr1 h A C₀
-    exact key C hC0 hC
-  · have hp2' : p = 2 := by
-      rw [← ENNReal.ofReal_toReal hp2, h]
-      norm_num
-    subst hp2'
-    exact ⟨C₀, fun m hm hC₀ _ _ f ↦ by
-      rw [hconv m hm f]; exact eLpNorm_conv_two_le hm hC₀ f.integrable⟩
-  · obtain ⟨C, hC0, hC⟩ := exists_lintegral_rpow_conv_le_of_two_lt hn h A C₀
-    exact key C hC0 hC
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨C₀, fun m _ hC₀ _ _ f ↦ eLpNorm_fourierInv_mul_fourier_le_zero_dim hC₀ _ p⟩
+  obtain ⟨C, hC0, hC⟩ := exists_lintegral_rpow_conv_le_of_one_lt hn
+    ((ENNReal.toReal_lt_toReal ENNReal.one_ne_top hp2).2 hp1) A C₀
+  refine ⟨C ^ (1 / p.toReal), fun m hm hC₀ hK hA f ↦ ?_⟩
+  -- `𝓕⁻(m · 𝓕f) = K ∗ f`
+  rw [← funext (conv_fourierInv_eq hm f.integrable)]
+  exact eLpNorm_le_of_lintegral_rpow_le (zero_lt_one.trans hp1).ne' hp2 hC0
+    (aestronglyMeasurable_conv_fourierInv hm f.integrable.aestronglyMeasurable)
+    f.integrable.aestronglyMeasurable (hC m hm hC₀ hK hA f f.integrable)
 
 end CZKernel
 

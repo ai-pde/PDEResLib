@@ -39,26 +39,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Integration over the centre: `∫_E ∫_{B(y,R)} f dx dy = |B(0,R)| ∫_E f`. -/
 theorem lintegral_setLIntegral_ball {f : E → ℝ≥0∞} (hf : AEMeasurable f μ) (R : ℝ) :
     ∫⁻ y, ∫⁻ x in ball y R, f x ∂μ ∂μ = μ (ball 0 R) * ∫⁻ x, f x ∂μ := by
-  have hm : MeasurableSet {z : E × E | dist z.2 z.1 < R} :=
-    (isOpen_lt (continuous_snd.dist continuous_fst) continuous_const).measurableSet
-  have e1 (y : E) : ∫⁻ x in ball y R, f x ∂μ =
-      ∫⁻ x, {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x) ∂μ := by
+  have e (y : E) : ∫⁻ x in ball y R, f x ∂μ = ∫⁻ x, (ball x R).indicator (fun _ ↦ f x) y ∂μ := by
     rw [← lintegral_indicator measurableSet_ball]
-    rfl
-  simp only [e1]
-  have hF : AEMeasurable (Function.uncurry fun y x ↦
-      {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x)) (μ.prod μ) :=
-    (hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd).indicator hm
-  rw [lintegral_lintegral_swap hF]
-  have e2 (x : E) : ∫⁻ y, {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x) ∂μ =
-      f x * μ (ball 0 R) := by
-    have : (fun y ↦ {z : E × E | dist z.2 z.1 < R}.indicator (fun z ↦ f z.2) (y, x)) =
-        (ball x R).indicator fun _ ↦ f x := by
-      ext y
-      simp only [indicator, mem_ofPred_eq, mem_ball, dist_comm x y]
-    rw [this, lintegral_indicator_const measurableSet_ball, Measure.addHaar_ball_center]
-  simp only [e2]
-  rw [lintegral_mul_const'' _ hf, mul_comm]
+    exact lintegral_congr fun x ↦ by simp [indicator, dist_comm]
+  simp only [e]
+  rw [lintegral_lintegral_swap (f := fun y x ↦ (ball x R).indicator (fun _ ↦ f x) y)
+    ((hf.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd).indicator
+      (measurableSet_lt (measurable_fst.dist measurable_snd) measurable_const)),
+    ← lintegral_const_mul'' _ hf]
+  refine lintegral_congr fun x ↦ ?_
+  rw [lintegral_indicator_const measurableSet_ball, Measure.addHaar_ball_center, mul_comm]
 
 /-- An estimate on all balls of a fixed radius gives the estimate on the whole space. -/
 theorem lintegral_le_of_forall_ball {f g : E → ℝ≥0∞} (hf : AEMeasurable f μ)
@@ -71,13 +61,12 @@ theorem lintegral_le_of_forall_ball {f g : E → ℝ≥0∞} (hf : AEMeasurable 
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {p : ℝ≥0}
 
-/-- The `p`-th power of the `Lᵖ` norm. -/
-private theorem eLpNorm_rpow_eq {X G : Type*} [MeasurableSpace X] {ν : Measure X}
-    [NormedAddCommGroup G] {r : ℝ≥0} (hr : r ≠ 0) {f : X → G} (hf : AEStronglyMeasurable f ν) :
-    eLpNorm f r ν ^ (r : ℝ) = ∫⁻ x, ‖f x‖ₑ ^ (r : ℝ) ∂ν := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hr) ENNReal.coe_ne_top hf,
-    ENNReal.coe_toReal, ← ENNReal.rpow_mul, one_div_mul_cancel (by exact_mod_cast hr),
-    ENNReal.rpow_one]
+omit [μ.IsAddHaarMeasure] in
+/-- A function in `W^{1,p}(E; F)` and its weak gradient are measurable on `E`. -/
+private theorem MemWkp.aestronglyMeasurable_top {u : E → F} (hu : MemWkp μ ⊤ p 1 u) :
+    AEStronglyMeasurable u μ ∧ AEStronglyMeasurable (weakFDeriv μ ⊤ u) μ :=
+  ⟨by simpa using hu.aestronglyMeasurable,
+    by simpa using (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable⟩
 
 /-- The local embedding, raised to the power `p`: `‖u‖ᵖ_{Lʳ(B)} ≤ C ∫_B |u|ᵖ + |Du|ᵖ`, with `C`
 independent of the centre of `B`. -/
@@ -92,12 +81,7 @@ private theorem exists_eLpNorm_ball_rpow_le (hp : 1 ≤ p) {r : ℝ≥0} (hpr : 
     (by exact_mod_cast hp) (by exact_mod_cast hpr) ENNReal.coe_ne_top (by simpa using hr) hR
   refine ⟨C ^ (p : ℝ) * 2 ^ ((p : ℝ) - 1), by finiteness, fun u hu y ↦ ?_⟩
   have hB := h y u (hu.mono_set le_top)
-  have hum : AEStronglyMeasurable u μ := by
-    have := hu.aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have hDm : AEStronglyMeasurable (weakFDeriv μ ⊤ u) μ := by
-    have := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
+  obtain ⟨hum, hDm⟩ := hu.aestronglyMeasurable_top
   have e1 : eLpNorm (weakIteratedFDeriv μ ⟨ball y R, isOpen_ball⟩ 1 u) p (μ.restrict (ball y R)) =
       eLpNorm (weakFDeriv μ ⊤ u) p (μ.restrict (ball y R)) := by
     rw [← eLpNorm_weakFDeriv]
@@ -114,7 +98,8 @@ private theorem exists_eLpNorm_ball_rpow_le (hp : 1 ≤ p) {r : ℝ≥0} (hpr : 
         gcongr
         exact ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hp1
     _ = _ := by
-        rw [eLpNorm_rpow_eq hp0 hum.restrict, eLpNorm_rpow_eq hp0 hDm.restrict,
+        rw [eLpNorm_nnreal_pow_eq_lintegral hp0 hum.restrict,
+          eLpNorm_nnreal_pow_eq_lintegral hp0 hDm.restrict,
           ← lintegral_add_left' (hum.restrict.eNorm.pow_const _), ← mul_assoc]
         exact (lintegral_const_mul'' _ ((hum.restrict.eNorm.pow_const _).add
           (hDm.restrict.eNorm.pow_const _))).symm
@@ -129,18 +114,11 @@ theorem exists_eLpNorm_le_of_subcritical (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p �
   have hp0 : 0 < p := one_pos.trans_le hp
   have hr0 : 0 < r := hp0.trans_le hpr
   have hp0' : (0 : ℝ) < p := hp0
-  have hr0' : (0 : ℝ) < r := hr0
-  have hprR : (p : ℝ) ≤ r := hpr
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_ball_rpow_le (μ := μ) (F := F) hp hpr hr one_pos
-  have hs : 0 ≤ (r : ℝ) / p - 1 := by rw [sub_nonneg, one_le_div hp0']; exact hprR
+  have hs : 0 ≤ (r : ℝ) / p - 1 := by rw [sub_nonneg, one_le_div hp0']; exact hpr
   refine ⟨((C * M) ^ ((r : ℝ) / p - 1) * (C * M)) ^ (1 / (r : ℝ)), by finiteness,
     fun u hu huM ↦ ?_⟩
-  have hum : AEStronglyMeasurable u μ := by
-    have := hu.aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have hDm : AEStronglyMeasurable (weakFDeriv μ ⊤ u) μ := by
-    have := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
+  obtain ⟨hum, hDm⟩ := hu.aestronglyMeasurable_top
   set g : E → ℝ≥0∞ := fun x ↦ ‖u x‖ₑ ^ (p : ℝ) + ‖weakFDeriv μ ⊤ u x‖ₑ ^ (p : ℝ) with hg
   have hgm : AEMeasurable g μ := (hum.eNorm.pow_const _).add (hDm.eNorm.pow_const _)
   have hball (y : E) : ∫⁻ x in ball y 1, ‖u x‖ₑ ^ (r : ℝ) ∂μ ≤
@@ -149,7 +127,8 @@ theorem exists_eLpNorm_le_of_subcritical (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p �
     have h1 : A ≤ ∫⁻ x in ball y 1, C * g x ∂μ := h u hu y
     have h2 : A ≤ C * M := h1.trans ((setLIntegral_le_lintegral _ _).trans (by
       rw [lintegral_const_mul'' _ hgm]; gcongr))
-    rw [← eLpNorm_rpow_eq hr0.ne' hum.restrict, lintegral_const_mul'' _ (hgm.restrict.const_mul _)]
+    rw [← eLpNorm_nnreal_pow_eq_lintegral hr0.ne' hum.restrict,
+      lintegral_const_mul'' _ (hgm.restrict.const_mul _)]
     calc eLpNorm u r (μ.restrict (ball y 1)) ^ (r : ℝ) = A ^ ((r : ℝ) / p - 1) * A := by
           nth_rewrite 2 [← ENNReal.rpow_one A]
           rw [← ENNReal.rpow_add_of_nonneg _ _ hs zero_le_one, sub_add_cancel, hA,
@@ -157,8 +136,7 @@ theorem exists_eLpNorm_le_of_subcritical (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p �
       _ ≤ _ := by gcongr
   have key := lintegral_le_of_forall_ball (hum.eNorm.pow_const _)
     ((hgm.const_mul _).const_mul _) one_pos hball
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hr0.ne') ENNReal.coe_ne_top hum,
-    ENNReal.coe_toReal]
+  rw [eLpNorm_nnreal_eq_lintegral hr0.ne' hum]
   gcongr
   refine key.trans ?_
   rw [lintegral_const_mul'' _ (hgm.const_mul _), lintegral_const_mul'' _ hgm]
@@ -177,31 +155,27 @@ theorem exists_lintegral_rpow_le_of_ball_le (hp : 1 ≤ p) {s t : ℝ≥0} (hpt 
   have hp0 : 0 < p := one_pos.trans_le hp
   have hp0' : (0 : ℝ) < p := hp0
   have ht0' : (0 : ℝ) < t := hp0.trans hpt
-  have hptR : (p : ℝ) < t := hpt
-  have hlt : (p : ℝ) / t < 1 := (div_lt_one ht0').2 hptR
-  have hps : (p : ℝ) < s := by rw [hs]; nlinarith
+  have hlt : (p : ℝ) / t < 1 := (div_lt_one ht0').2 hpt
+  have hps : (p : ℝ) < s := by nlinarith
   have hs0' : (0 : ℝ) < s := hp0'.trans hps
   have hs0 : s ≠ 0 := by rintro rfl; simp at hs0'
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_ball_rpow_le (μ := μ) (F := F) hp hpt.le ht hR
   refine ⟨C, hC, fun u ε hu hε ↦ ?_⟩
-  have hum : AEStronglyMeasurable u μ := by
-    have := hu.aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have hDm : AEStronglyMeasurable (weakFDeriv μ ⊤ u) μ := by
-    have := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
+  obtain ⟨hum, hDm⟩ := hu.aestronglyMeasurable_top
   set g : E → ℝ≥0∞ := fun x ↦ ‖u x‖ₑ ^ (p : ℝ) + ‖weakFDeriv μ ⊤ u x‖ₑ ^ (p : ℝ) with hg
   have hgm : AEMeasurable g μ := (hum.eNorm.pow_const _).add (hDm.eNorm.pow_const _)
   have ha0 : 0 ≤ 1 - (p : ℝ) / s := by rw [sub_nonneg, div_le_one hs0']; exact hps.le
   have hrel : ((s : ℝ≥0) : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1 - (p : ℝ) / s) * (p : ℝ≥0∞)⁻¹ +
       ENNReal.ofReal (1 - (1 - (p : ℝ) / s)) * (t : ℝ≥0∞)⁻¹ := by
-    rw [← ENNReal.ofReal_coe_nnreal (p := s), ← ENNReal.ofReal_coe_nnreal (p := p),
-      ← ENNReal.ofReal_coe_nnreal (p := t), ← ENNReal.ofReal_inv_of_pos hs0',
-      ← ENNReal.ofReal_inv_of_pos hp0', ← ENNReal.ofReal_inv_of_pos ht0',
-      ← ENNReal.ofReal_mul ha0, ← ENNReal.ofReal_mul (by rw [sub_sub_cancel]; positivity),
-      ← ENNReal.ofReal_add (by positivity) (by rw [sub_sub_cancel]; positivity)]
-    congr 1
     have hs' : (s : ℝ) * t = p * (2 * t - p) := by rw [hs]; field_simp
+    have hfin {x : ℝ≥0} (hx : (0 : ℝ) < x) : (x : ℝ≥0∞)⁻¹ ≠ ⊤ :=
+      ENNReal.inv_ne_top.2 (by exact_mod_cast hx.ne')
+    have h1 := hfin hp0'
+    have h2 := hfin ht0'
+    rw [← ENNReal.toReal_eq_toReal_iff' (hfin hs0') (by finiteness),
+      ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal ha0, ENNReal.toReal_ofReal (by rw [sub_sub_cancel]; positivity)]
+    simp only [ENNReal.toReal_inv, ENNReal.coe_toReal]
     field_simp
     linear_combination -hs'
   have hball (y : E) : ∫⁻ x in ball y R, ‖u x‖ₑ ^ (s : ℝ) ∂μ ≤
@@ -209,7 +183,8 @@ theorem exists_lintegral_rpow_le_of_ball_le (hp : 1 ≤ p) {s t : ℝ≥0} (hpt 
     have h1 := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow
       (hum.restrict (s := ball y R)) (p := p) (q := t) (r := s) (by exact_mod_cast hp0.ne')
       (by exact_mod_cast (hp0.trans hpt).ne') ha0 (sub_le_self _ (by positivity)) hrel
-    rw [← eLpNorm_rpow_eq hs0 hum.restrict, lintegral_const_mul'' _ (hgm.restrict.const_mul _)]
+    rw [← eLpNorm_nnreal_pow_eq_lintegral hs0 hum.restrict,
+      lintegral_const_mul'' _ (hgm.restrict.const_mul _)]
     calc eLpNorm u s (μ.restrict (ball y R)) ^ (s : ℝ)
         ≤ (eLpNorm u p (μ.restrict (ball y R)) ^ (1 - (p : ℝ) / s) *
             eLpNorm u t (μ.restrict (ball y R)) ^ (1 - (1 - (p : ℝ) / s))) ^ (s : ℝ) := by gcongr
@@ -239,102 +214,52 @@ theorem tendsto_eLpNorm_zero_of_ball (hp : 1 ≤ p) {r : ℝ≥0} (hpr : p < r)
   have hp0' : (0 : ℝ) < p := hp0
   have hr0' : (0 : ℝ) < r := hp0.trans hpr
   have hprR : (p : ℝ) < r := hpr
-  have hum (n : ℕ) : AEStronglyMeasurable (u n) μ := by
-    have := (hu n).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have hDm (n : ℕ) : AEStronglyMeasurable (weakFDeriv μ ⊤ (u n)) μ := by
-    have := ((hu n).memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
   have hbd (n : ℕ) : ∫⁻ x, (‖u n x‖ₑ ^ (p : ℝ) + ‖weakFDeriv μ ⊤ (u n) x‖ₑ ^ (p : ℝ)) ∂μ ≤
       M ^ (p : ℝ) + M ^ (p : ℝ) := by
-    rw [lintegral_add_left' ((hum n).eNorm.pow_const _), ← eLpNorm_rpow_eq hp0.ne' (hum n),
-      ← eLpNorm_rpow_eq hp0.ne' (hDm n)]
+    obtain ⟨hum, hDm⟩ := (hu n).aestronglyMeasurable_top
+    rw [lintegral_add_left' (hum.eNorm.pow_const _), ← eLpNorm_nnreal_pow_eq_lintegral hp0.ne' hum,
+      ← eLpNorm_nnreal_pow_eq_lintegral hp0.ne' hDm]
     gcongr
     · exact huM n
     · exact hDM n
   -- an exponent `t > r` which is still subcritical
   obtain ⟨t, hrt, ht⟩ : ∃ t : ℝ≥0, r < t ∧ (p : ℝ)⁻¹ - (finrank ℝ E : ℝ)⁻¹ < (t : ℝ)⁻¹ := by
-    obtain ⟨a, ha1, ha2⟩ := exists_between (max_lt hr (inv_pos.2 hr0'))
-    have ha0 : 0 < a := (le_max_right _ _).trans_lt ha1
-    have hc : (a⁻¹.toNNReal : ℝ) = a⁻¹ := Real.coe_toNNReal _ (inv_pos.2 ha0).le
-    refine ⟨a⁻¹.toNNReal, ?_, ?_⟩
-    · rw [← NNReal.coe_lt_coe, hc]
-      exact (lt_inv_comm₀ ha0 hr0').1 ha2
-    · rw [hc, inv_inv]
-      exact (le_max_left _ _).trans_lt ha1
+    have h1 := (NNReal.continuous_coe.tendsto r).inv₀ hr0'.ne'
+    exact ((eventually_mem_nhdsWithin (s := Ioi r)).and
+      ((h1.eventually (lt_mem_nhds hr)).filter_mono nhdsWithin_le_nhds)).exists
   have hrtR : (r : ℝ) < t := hrt
-  have hpt : p < t := hpr.trans hrt
-  have ht0' : (0 : ℝ) < t := hr0'.trans hrtR
-  have hlt : (p : ℝ) / t < 1 := (div_lt_one ht0').2 (hprR.trans hrtR)
-  set s : ℝ≥0 := ⟨p * (2 - p / t), mul_nonneg hp0'.le (by linarith)⟩
-  have hs : (s : ℝ) = p * (2 - p / t) := rfl
-  have hps : (p : ℝ) < s := by rw [hs]; nlinarith
+  -- convergence in `Lˢ` for `s = p (2 - p/r) < r`
+  have hlt : (p : ℝ) / r < 1 := (div_lt_one hr0').2 hprR
+  set s : ℝ≥0 := ⟨p * (2 - p / r), mul_nonneg hp0'.le (by linarith)⟩
+  have hs : (s : ℝ) = p * (2 - p / r) := rfl
+  have hps : (p : ℝ) < s := by nlinarith
   have hs0' : (0 : ℝ) < s := hp0'.trans hps
-  have hst : (s : ℝ) < t := by
-    have : (t : ℝ) - s = (t - p) ^ 2 / t := by rw [hs]; field_simp; ring
-    have h2 : 0 < ((t : ℝ) - p) ^ 2 / t := div_pos (pow_pos (by linarith) 2) ht0'
+  have hsr : (s : ℝ) < r := by
+    have h1 : (r : ℝ) - s = (r - p) ^ 2 / r := by rw [hs]; field_simp; ring
+    have h2 : 0 < ((r : ℝ) - p) ^ 2 / r := div_pos (pow_pos (by linarith) 2) hr0'
     linarith
-  -- convergence in `Lˢ`
-  obtain ⟨C, hC, hCu⟩ := exists_lintegral_rpow_le_of_ball_le (μ := μ) (F := F) hp hpt ht hs hR
+  obtain ⟨C, hC, hCu⟩ := exists_lintegral_rpow_le_of_ball_le (μ := μ) (F := F) hp hpr hr hs hR
   have hlims : Tendsto (fun n ↦ eLpNorm (u n) s μ) atTop (𝓝 0) := by
-    have hfin : C * (M ^ (p : ℝ) + M ^ (p : ℝ)) ≠ ⊤ := by finiteness
-    have h1 : Tendsto (fun n ↦ ((⨆ y, eLpNorm (u n) p (μ.restrict (ball y R))) ^ ((s : ℝ) - p) *
-        (C * (M ^ (p : ℝ) + M ^ (p : ℝ)))) ^ (1 / (s : ℝ))) atTop (𝓝 0) := by
-      have h2 := (ENNReal.continuous_rpow_const (y := (s : ℝ) - p)).tendsto 0 |>.comp h
-      rw [ENNReal.zero_rpow_of_pos (by linarith)] at h2
-      have h3 := ENNReal.Tendsto.mul_const h2 (.inr hfin)
-      rw [zero_mul] at h3
-      have h4 := (ENNReal.continuous_rpow_const (y := 1 / (s : ℝ))).tendsto 0 |>.comp h3
-      rwa [ENNReal.zero_rpow_of_pos (by positivity)] at h4
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-      fun n ↦ ?_
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast (NNReal.coe_pos.1 hs0').ne')
-      ENNReal.coe_ne_top (hum n), ENNReal.coe_toReal]
+    have h4 := (ENNReal.Tendsto.mul_const (h.ennrpow_const ((s : ℝ) - p))
+      (b := C * (M ^ (p : ℝ) + M ^ (p : ℝ))) (.inr (by finiteness))).ennrpow_const (1 / (s : ℝ))
+    rw [ENNReal.zero_rpow_of_pos (by linarith), zero_mul,
+      ENNReal.zero_rpow_of_pos (by positivity)] at h4
+    refine tendsto_nhds_bot_mono' h4 fun n ↦ ?_
+    rw [eLpNorm_nnreal_eq_lintegral (NNReal.coe_pos.1 hs0').ne'
+      (hu n).aestronglyMeasurable_top.1]
     refine ENNReal.rpow_le_rpow ((hCu (u n) _ (hu n) fun y ↦
       le_iSup (fun y ↦ eLpNorm (u n) p (μ.restrict (ball y R))) y).trans ?_) (by positivity)
     gcongr
     exact hbd n
-  -- interpolation
-  obtain ⟨C', hC', hCt⟩ := exists_eLpNorm_le_of_subcritical (μ := μ) (F := F) hp hpt.le ht
-    (M := M ^ (p : ℝ) + M ^ (p : ℝ)) (by finiteness)
-  have interp (q : ℝ≥0) (hq0 : 0 < (q : ℝ)) (B : ℝ≥0∞) (hB : B ≠ ⊤)
-      (hbound : ∀ n, eLpNorm (u n) q μ ≤ B) (a : ℝ) (ha0 : 0 < a) (ha1 : a ≤ 1)
-      (hrel : (r : ℝ)⁻¹ = a * (s : ℝ)⁻¹ + (1 - a) * (q : ℝ)⁻¹) :
-      Tendsto (fun n ↦ eLpNorm (u n) r μ) atTop (𝓝 0) := by
-    refine tendsto_eLpNorm_zero_of_interpolate hum (p := s) (q := q)
-      (by exact_mod_cast (NNReal.coe_pos.1 hs0').ne') (by exact_mod_cast (NNReal.coe_pos.1 hq0).ne')
-      ha0 ha1 ?_ hB hbound hlims
-    rw [← ENNReal.ofReal_coe_nnreal (p := s), ← ENNReal.ofReal_coe_nnreal (p := r),
-      ← ENNReal.ofReal_coe_nnreal (p := q), ← ENNReal.ofReal_inv_of_pos hs0',
-      ← ENNReal.ofReal_inv_of_pos hr0', ← ENNReal.ofReal_inv_of_pos hq0,
-      ← ENNReal.ofReal_mul ha0.le, ← ENNReal.ofReal_mul (by linarith),
-      ← ENNReal.ofReal_add (by positivity) (mul_nonneg (by linarith) (by positivity)), hrel]
-  have hinv {a b : ℝ} (ha : 0 < a) (hab : a < b) : b⁻¹ < a⁻¹ :=
-    (inv_lt_inv₀ (ha.trans hab) ha).2 hab
-  rcases le_or_gt (r : ℝ) s with hrs | hrs
-  · have h1 := hinv hp0' hps
-    have h2 := hinv hp0' hprR
-    have h3 : (s : ℝ)⁻¹ ≤ (r : ℝ)⁻¹ := (inv_le_inv₀ hs0' hr0').2 hrs
-    refine interp p hp0' M hM huM (((p : ℝ)⁻¹ - (r : ℝ)⁻¹) / ((p : ℝ)⁻¹ - (s : ℝ)⁻¹))
-      (div_pos (by linarith) (by linarith)) ((div_le_one (by linarith)).2 (by linarith)) ?_
-    have h4 : (p : ℝ)⁻¹ - (s : ℝ)⁻¹ ≠ 0 := by linarith
-    generalize (p : ℝ)⁻¹ = P at *
-    generalize (s : ℝ)⁻¹ = Q at *
-    generalize (r : ℝ)⁻¹ = W at *
-    field_simp
-    ring
-  · have h1 := hinv hs0' hst
-    have h2 := hinv hr0' hrtR
-    have h3 := hinv hs0' hrs
-    refine interp t ht0' C' hC' (fun n ↦ hCt (u n) (hu n) (hbd n))
-      (((r : ℝ)⁻¹ - (t : ℝ)⁻¹) / ((s : ℝ)⁻¹ - (t : ℝ)⁻¹))
-      (div_pos (by linarith) (by linarith)) ((div_le_one (by linarith)).2 (by linarith)) ?_
-    have h4 : (s : ℝ)⁻¹ - (t : ℝ)⁻¹ ≠ 0 := by linarith
-    generalize (t : ℝ)⁻¹ = P at *
-    generalize (s : ℝ)⁻¹ = Q at *
-    generalize (r : ℝ)⁻¹ = W at *
-    field_simp
-    ring
+  -- interpolation between `s` and `t`
+  obtain ⟨C', hC', hCt⟩ := exists_eLpNorm_le_of_subcritical (μ := μ) (F := F) hp (hpr.trans hrt).le
+    ht (M := M ^ (p : ℝ) + M ^ (p : ℝ)) (by finiteness)
+  obtain ⟨a, -, ha1, ha0, ha⟩ := Inequalities.exists_inv_eq_ofReal_mul_inv_add
+    (ENNReal.coe_ne_zero.2 (NNReal.coe_pos.1 hs0').ne') (ENNReal.coe_le_coe.2 (hsr.le : s ≤ r))
+    (ENNReal.coe_le_coe.2 hrt.le)
+  exact tendsto_eLpNorm_zero_of_interpolate (fun n ↦ (hu n).aestronglyMeasurable_top.1)
+    (ENNReal.coe_ne_zero.2 (NNReal.coe_pos.1 hs0').ne') (by exact_mod_cast (hr0'.trans hrtR).ne')
+    (ha0 (ENNReal.coe_lt_coe.2 hrt)) ha1 ha hC' (fun n ↦ hCt (u n) (hu n) (hbd n)) hlims
 
 /-- **Lions's vanishing lemma**, in the terms of the concentration–compactness trichotomy: if
 `(uₙ)` is bounded in `W^{1,p}(E; F)` and the measures `|uₙ|ᵖ dx` vanish, then `uₙ → 0` in
@@ -346,17 +271,11 @@ theorem tendsto_eLpNorm_zero_of_isVanishing (hp : 1 ≤ p) {r : ℝ≥0} (hpr : 
     (h : IsVanishing fun n ↦ μ.withDensity fun x ↦ ‖u n x‖ₑ ^ (p : ℝ)) :
     Tendsto (fun n ↦ eLpNorm (u n) r μ) atTop (𝓝 0) := by
   have hp0 : 0 < p := one_pos.trans_le hp
-  have hp0' : (0 : ℝ) < p := hp0
   refine tendsto_eLpNorm_zero_of_ball hp hpr hr hu hM huM hDM one_pos ?_
-  have h1 := (ENNReal.continuous_rpow_const (y := 1 / (p : ℝ))).tendsto 0 |>.comp (h 1)
+  have h1 := (h 1).ennrpow_const (1 / (p : ℝ))
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at h1
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-    fun n ↦ iSup_le fun y ↦ ?_
-  have hum : AEStronglyMeasurable (u n) μ := by
-    have := (hu n).aestronglyMeasurable
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hp0.ne') ENNReal.coe_ne_top
-    hum.restrict, ENNReal.coe_toReal]
+  refine tendsto_nhds_bot_mono' h1 fun n ↦ iSup_le fun y ↦ ?_
+  rw [eLpNorm_nnreal_eq_lintegral hp0.ne' (hu n).aestronglyMeasurable_top.1.restrict]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← withDensity_apply _ measurableSet_ball]
   exact measure_ball_le_concentrationFun _ y 1

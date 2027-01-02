@@ -54,32 +54,21 @@ theorem IsDoublingWith.exists_finset_cover (hD : IsDoublingWith μ D) (z : X) {r
       ball z r ⊆ ⋃ y ∈ t, ball y (r / 16) := by
   classical
   set P : ℕ → Prop := fun m ↦ ∃ t : Finset X, t.card = m ∧ (∀ y ∈ t, y ∈ ball z r) ∧
-    ∀ x ∈ t, ∀ y ∈ t, x ≠ y → r / 16 ≤ dist x y with hP
-  have hP0 : P 0 := ⟨∅, rfl, by simp, by simp⟩
+    (t : Set X).Pairwise fun x y ↦ r / 16 ≤ dist x y
   have hbd : ∀ m, P m → m ≤ ⌈D ^ 8⌉₊ := by
     rintro _ ⟨t, rfl, ht, hsep⟩
     exact hD.card_le_of_separated hr ht hsep
-  obtain ⟨t, hcard, ht, hsep⟩ := Nat.findGreatest_spec (P := P) (Nat.zero_le ⌈D ^ 8⌉₊) hP0
+  obtain ⟨t, hcard, ht, hsep⟩ := Nat.findGreatest_spec (P := P) (Nat.zero_le ⌈D ^ 8⌉₊)
+    ⟨∅, rfl, by simp, by simp⟩
   refine ⟨t, hcard ▸ Nat.findGreatest_le _, ht, fun x hx ↦ ?_⟩
   by_contra hx'
   simp only [mem_iUnion, not_exists, mem_ball, not_lt] at hx'
-  have hxt : x ∉ t := fun h ↦ by
-    have := hx' x h
-    rw [dist_self] at this
-    linarith
+  have hxt : x ∉ t := fun h ↦ by linarith [hx' x h, dist_self x]
   have h1 : P (t.card + 1) := by
-    refine ⟨insert x t, Finset.card_insert_of_notMem hxt, ?_, ?_⟩
-    · intro y hy
-      rcases Finset.mem_insert.1 hy with rfl | hy
-      exacts [hx, ht y hy]
-    · intro y hy y' hy' hne
-      rcases Finset.mem_insert.1 hy with h1 | h1 <;> rcases Finset.mem_insert.1 hy' with h2 | h2
-      · exact absurd (h1.trans h2.symm) hne
-      · rw [h1]
-        exact hx' y' h2
-      · rw [h2, dist_comm]
-        exact hx' y h1
-      · exact hsep y h1 y' h2 hne
+    refine ⟨insert x t, Finset.card_insert_of_notMem hxt, by simpa using ⟨hx, ht⟩, ?_⟩
+    have : Std.Symm fun x y : X ↦ r / 16 ≤ dist x y := ⟨fun x y h ↦ by rwa [dist_comm]⟩
+    rw [Finset.coe_insert, pairwise_insert_of_symm]
+    exact ⟨hsep, fun y hy _ ↦ hx' y hy⟩
   have h2 := Nat.le_findGreatest (hbd _ h1) h1
   omega
 
@@ -97,98 +86,63 @@ theorem exists_le_of_ball_absorption (D : ℝ≥0) (k : ℕ) :
       (∀ z r, 0 < r → r ≤ R → ball z (4 * r) ⊆ ball x₀ R →
         N z r ≤ ENNReal.ofReal (R / r) ^ k * a + ε * N z (4 * r)) →
       N x₀ (R / 4) ≤ C * a := by
-  set n : ℕ := ⌈D ^ 8⌉₊ + 1 with hn
+  set n : ℕ := ⌈D ^ 8⌉₊ + 1
   have hn0 : (0 : ℝ≥0) < n := by positivity
-  obtain ⟨ε, hε, hεn⟩ : ∃ ε : ℝ≥0, 0 < ε ∧ (n : ℝ≥0) * (ε * 4 ^ k) = 1 / 2 :=
+  obtain ⟨ε, hε, hεn⟩ : ∃ ε : ℝ≥0, 0 < ε ∧ (n : ℝ≥0) * (ε * 4 ^ k) = 2⁻¹ :=
     ⟨(2 * (n : ℝ≥0) * 4 ^ k)⁻¹, by positivity, by field_simp⟩
   refine ⟨ε, 2 * n * 64 ^ k, hε, ?_⟩
   intro X _ _ _ μ hD N x₀ R a Φ hR hΦ hcov hbd h
-  set S : Set (X × ℝ) := {q | 0 < q.2 ∧ q.2 ≤ R ∧ ball q.1 (4 * q.2) ⊆ ball x₀ R} with hS
-  set Q : ℝ≥0∞ := ⨆ q ∈ S, ENNReal.ofReal q.2 ^ k * N q.1 q.2 with hQ
-  have hQle : ∀ z r, 0 < r → r ≤ R → ball z (4 * r) ⊆ ball x₀ R →
-      ENNReal.ofReal r ^ k * N z r ≤ Q := fun z r h1 h2 h3 ↦
-    le_iSup₂_of_le (f := fun (q : X × ℝ) (_ : q ∈ S) ↦ ENNReal.ofReal q.2 ^ k * N q.1 q.2) (z, r)
-      ⟨h1, h2, h3⟩ le_rfl
-  have hQt : Q ≠ ∞ := by
-    refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (b := Φ) (a := ENNReal.ofReal R ^ k)
-      (by finiteness) hΦ) (iSup₂_le fun q hq ↦ ?_)
-    gcongr
-    · exact hq.2.1
-    · exact hbd _ _ hq.1 hq.2.1 hq.2.2
-  have hstep : Q ≤ n * (16 ^ k * ENNReal.ofReal R ^ k * a) + 1 / 2 * Q := by
-    refine iSup₂_le fun q hq ↦ ?_
-    obtain ⟨z, r⟩ := q
-    obtain ⟨hr, hrR, hball⟩ := hq
+  set S : Set (X × ℝ) := {q | 0 < q.2 ∧ q.2 ≤ R ∧ ball q.1 (4 * q.2) ⊆ ball x₀ R}
+  -- the supremum `Q` of `(r/R)ᵏ N(z, r)`
+  set Q : ℝ≥0∞ := ⨆ q ∈ S, N q.1 q.2 / ENNReal.ofReal (R / q.2) ^ k
+  have h0 {r : ℝ} (hr : 0 < r) : ENNReal.ofReal (R / r) ^ k ≠ 0 :=
+    pow_ne_zero _ (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  have hQle (z r) (h1 : 0 < r) (h2 : r ≤ R) (h3 : ball z (4 * r) ⊆ ball x₀ R) :
+      N z r ≤ ENNReal.ofReal (R / r) ^ k * Q := by
+    rw [mul_comm, ← ENNReal.div_le_iff (h0 h1) (by finiteness)]
+    exact le_iSup₂_of_le (f := fun (q : X × ℝ) (_ : q ∈ S) ↦
+      N q.1 q.2 / ENNReal.ofReal (R / q.2) ^ k) (z, r) ⟨h1, h2, h3⟩ le_rfl
+  have hQt : Q ≠ ∞ := ne_top_of_le_ne_top hΦ (iSup₂_le fun q hq ↦
+    (ENNReal.div_le_of_le_mul (le_mul_of_le_of_one_le (hbd _ _ hq.1 hq.2.1 hq.2.2)
+      (one_le_pow₀ (ENNReal.one_le_ofReal.2 ((one_le_div hq.1).2 hq.2.1))))))
+  have hmul (c r : ℝ) (hc : 0 ≤ c) : ENNReal.ofReal (R / (r / c)) ^ k =
+      ENNReal.ofReal c ^ k * ENNReal.ofReal (R / r) ^ k := by
+    rw [← mul_pow, ← ENNReal.ofReal_mul hc, div_div_eq_mul_div, mul_div_assoc', mul_comm R]
+  have hstep : Q ≤ n * (16 ^ k * a) + 2⁻¹ * Q := by
+    refine iSup₂_le fun ⟨z, r⟩ ⟨hr, hrR, hball⟩ ↦ ?_
     dsimp only at hr hrR hball ⊢
+    rw [ENNReal.div_le_iff (h0 hr) (by finiteness)]
     obtain ⟨t, htc, htz, htcov⟩ := hD.exists_finset_cover z hr
-    have hone : ∀ y ∈ t, ENNReal.ofReal r ^ k * N y (r / 16) ≤
-        16 ^ k * ENNReal.ofReal R ^ k * a + ε * (4 ^ k * Q) := by
-      intro y hy
-      have hy' := mem_ball.1 (htz y hy)
-      have hsub : ∀ s, s ≤ r → ball y s ⊆ ball x₀ R := fun s hs ↦
-        (ball_subset_ball' (by linarith)).trans hball
+    have hone (y) (hy : y ∈ t) : N y (r / 16) ≤
+        ENNReal.ofReal (R / r) ^ k * (16 ^ k * a + ε * (4 ^ k * Q)) := by
+      have hsub (s) (hs : s ≤ r) : ball y s ⊆ ball x₀ R :=
+        (ball_subset_ball' (by linarith [mem_ball.1 (htz y hy)])).trans hball
       have h1 := h y (r / 16) (by positivity) (by linarith) (hsub _ (by linarith))
       have h2 := hQle y (r / 4) (by positivity) (by linarith) (hsub _ (by linarith))
-      have h3 : ENNReal.ofReal r ^ k * ENNReal.ofReal (R / (r / 16)) ^ k =
-          16 ^ k * ENNReal.ofReal R ^ k := by
-        rw [← mul_pow, ← mul_pow, ← ENNReal.ofReal_mul hr.le, ← ENNReal.ofReal_ofNat,
-          ← ENNReal.ofReal_mul (by norm_num)]
-        congr 2
-        field_simp
-      have h4 : ENNReal.ofReal r ^ k = 4 ^ k * ENNReal.ofReal (r / 4) ^ k := by
-        rw [← mul_pow, ← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num)]
-        congr 2
-        ring
+      rw [hmul _ _ (by norm_num), ENNReal.ofReal_ofNat] at h1 h2
       rw [show 4 * (r / 16) = r / 4 by ring] at h1
-      calc ENNReal.ofReal r ^ k * N y (r / 16)
-          ≤ ENNReal.ofReal r ^ k * (ENNReal.ofReal (R / (r / 16)) ^ k * a +
-              ε * N y (r / 4)) := by gcongr
-        _ = ENNReal.ofReal r ^ k * ENNReal.ofReal (R / (r / 16)) ^ k * a +
-              ε * (ENNReal.ofReal r ^ k * N y (r / 4)) := by ring
-        _ ≤ _ := by
-            rw [h3, h4, mul_assoc (4 ^ k)]
-            gcongr
-    have hcoef : (n : ℝ≥0∞) * (ε * (4 ^ k * Q)) = 1 / 2 * Q := by
-      have h6 : ((1 / 2 : ℝ≥0) : ℝ≥0∞) = 1 / 2 := by
-        rw [ENNReal.coe_div two_ne_zero, ENNReal.coe_one, ENNReal.coe_ofNat]
-      rw [← h6, ← hεn]
-      push_cast
-      ring
-    calc ENNReal.ofReal r ^ k * N z r ≤ ENNReal.ofReal r ^ k * ∑ y ∈ t, N y (r / 16) := by
-          gcongr
-          exact hcov z r _ t hr htcov
-      _ ≤ ∑ _y ∈ t, (16 ^ k * ENNReal.ofReal R ^ k * a +
-            ε * (4 ^ k * Q)) := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_le_sum hone
-      _ ≤ n * (16 ^ k * ENNReal.ofReal R ^ k * a + ε * (4 ^ k * Q)) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
+      exact h1.trans ((add_le_add le_rfl (mul_le_mul_right h2 _)).trans_eq (by ring))
+    calc N z r ≤ ∑ y ∈ t, N y (r / 16) := hcov z r _ t hr htcov
+      _ ≤ n * (ENNReal.ofReal (R / r) ^ k * (16 ^ k * a + ε * (4 ^ k * Q))) := by
+          refine (Finset.sum_le_card_nsmul _ _ _ hone).trans ?_
+          rw [nsmul_eq_mul]
           gcongr
           exact htc.trans (Nat.le_succ _)
-      _ = _ := by rw [mul_add, hcoef]
-  have hQ2 : Q ≤ 2 * (n * (16 ^ k * ENNReal.ofReal R ^ k * a)) := by
-    have h1 : 1 / 2 * Q ≠ ∞ := ENNReal.mul_ne_top (by norm_num) hQt
-    have h2 : 1 / 2 * Q + 1 / 2 * Q = Q := by
-      rw [← add_mul, ENNReal.add_halves, one_mul]
-    have h3 : 1 / 2 * Q ≤ n * (16 ^ k * ENNReal.ofReal R ^ k * a) :=
-      (ENNReal.add_le_add_iff_right h1).1 (h2.trans_le hstep)
-    calc Q = 2 * (1 / 2 * Q) := by rw [two_mul, h2]
-      _ ≤ _ := by gcongr
-  have h1 := (hQle x₀ (R / 4) (by positivity) (by linarith)
-    (by rw [show 4 * (R / 4) = R by ring])).trans hQ2
-  have h2 : ENNReal.ofReal R ^ k = 4 ^ k * ENNReal.ofReal (R / 4) ^ k := by
-    rw [← mul_pow, ← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num)]
-    congr 2
-    ring
-  have h3 : ENNReal.ofReal (R / 4) ^ k ≠ 0 :=
-    pow_ne_zero _ (ENNReal.ofReal_pos.2 (by positivity)).ne'
-  refine (ENNReal.mul_le_mul_iff_right h3 (by finiteness)).1 (h1.trans (le_of_eq ?_))
-  have h4 : (64 : ℝ≥0∞) ^ k = 16 ^ k * 4 ^ k := by
-    rw [← mul_pow]
-    norm_num
-  rw [h2]
+      _ = (n * (16 ^ k * a) + ((n * (ε * 4 ^ k) : ℝ≥0) : ℝ≥0∞) * Q) *
+            ENNReal.ofReal (R / r) ^ k := by push_cast; ring
+      _ = _ := by rw [hεn, ENNReal.coe_inv two_ne_zero, ENNReal.coe_ofNat]
+  have hQ2 : Q ≤ 2 * (n * (16 ^ k * a)) := by
+    have h1 : 2⁻¹ * Q ≤ n * (16 ^ k * a) := by
+      refine (ENNReal.add_le_add_iff_right (by finiteness : 2⁻¹ * Q ≠ ∞)).1 (le_trans ?_ hstep)
+      rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
+    rwa [← ENNReal.inv_mul_le_iff two_ne_zero ENNReal.ofNat_ne_top]
+  refine (hQle x₀ (R / 4) (by positivity) (by linarith)
+    (by rw [show 4 * (R / 4) = R by ring])).trans ?_
+  rw [hmul _ _ (by norm_num), div_self hR.ne', ENNReal.ofReal_one, one_pow, mul_one,
+    ENNReal.ofReal_ofNat]
+  refine (mul_le_mul_right hQ2 _).trans_eq ?_
   push_cast
-  rw [h4]
+  rw [show (64 : ℝ≥0∞) = 4 * 16 by norm_num, mul_pow]
   ring
 
 end EllipticRegularity

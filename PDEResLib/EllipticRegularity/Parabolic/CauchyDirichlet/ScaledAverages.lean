@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Measure.Haar.Unique
-import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBound
+import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBoundPatching
 
 /-!
 # Averages at a scale
@@ -47,8 +47,7 @@ def scaledAverage (η : E → G) (φ : E → ℝ) (s : ℝ) (x : E) : G := ∫ y
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Bounded Hölder functions on the space are continuous. -/
 theorem continuous_of_holderBound (hφ : HolderBound α N φ univ) (hα : 0 < α) : Continuous φ :=
-  continuous_iff_continuousAt.2 fun x ↦
-    (hφ.locHolderOn isOpen_univ).continuousAt hα (mem_univ x)
+  continuousOn_univ.1 (hφ.continuousOn hα)
 
 /-- The integrand is integrable. -/
 theorem integrable_scaledAverage (hη : Continuous η) (hηc : HasCompactSupport η)
@@ -59,6 +58,13 @@ theorem integrable_scaledAverage (hη : Continuous η) (hηc : HasCompactSupport
 theorem scaledAverage_zero (η : E → G) (φ : E → ℝ) (x : E) :
     scaledAverage η φ 0 x = φ x • ∫ y, η y := by
   simp [scaledAverage, integral_smul]
+
+omit [NormedSpace ℝ G] in
+/-- The weight `(1 + |y|) |η(y)|` in the bounds of the averages is integrable. -/
+private theorem integrable_weight (hη : Continuous η) (hηc : HasCompactSupport η) :
+    Integrable fun y ↦ (1 + ‖y‖) * ‖η y‖ :=
+  (by fun_prop : Continuous fun y ↦ (1 + ‖y‖) * ‖η y‖).integrable_of_hasCompactSupport
+    hηc.norm.mul_left
 
 /-- **The Hölder bound of the averages** in the scale and the point. -/
 theorem norm_scaledAverage_sub_le (hη : Continuous η) (hηc : HasCompactSupport η)
@@ -71,28 +77,23 @@ theorem norm_scaledAverage_sub_le (hη : Continuous η) (hηc : HasCompactSuppor
   have hq : 0 ≤ q := dist_nonneg.trans hx
   rw [scaledAverage, scaledAverage, ← integral_sub (integrable_scaledAverage hη hηc hφc s x)
     (integrable_scaledAverage hη hηc hφc s' x'), mul_assoc, ← integral_mul_const]
-  refine norm_integral_le_of_norm_le (((by fun_prop : Continuous fun y ↦ (1 + ‖y‖) * ‖η y‖)
-    |>.integrable_of_hasCompactSupport hηc.norm.mul_left).mul_const _) (.of_forall fun y ↦ ?_)
+  refine norm_integral_le_of_norm_le ((integrable_weight hη hηc).mul_const _)
+    (.of_forall fun y ↦ ?_)
   rw [← sub_smul, norm_smul]
   have h1 : dist (x - s • y) (x' - s' • y) ≤ q * (1 + ‖y‖) := by
     rw [dist_eq_norm] at hx ⊢
-    calc ‖x - s • y - (x' - s' • y)‖ = ‖x - x' - (s - s') • y‖ := by
-          congr 1
-          module
-      _ ≤ ‖x - x'‖ + |s - s'| * ‖y‖ := by
-          refine (norm_sub_le _ _).trans_eq ?_
-          rw [norm_smul, Real.norm_eq_abs]
-      _ ≤ q + q * ‖y‖ := by gcongr
-      _ = _ := by ring
+    rw [show x - s • y - (x' - s' • y) = x - x' - (s - s') • y by module, mul_one_add]
+    refine (norm_sub_le _ _).trans (add_le_add hx ?_)
+    rw [norm_smul]
+    exact mul_le_mul_of_nonneg_right hs (norm_nonneg y)
   have h2 : ‖φ (x - s • y) - φ (x' - s' • y)‖ ≤ N * (q ^ α * (1 + ‖y‖)) := by
     refine (hφ.norm_sub_le _ (mem_univ _) _ (mem_univ _)).trans ?_
     gcongr
     calc _ ≤ (q * (1 + ‖y‖)) ^ α := by gcongr
       _ = q ^ α * (1 + ‖y‖) ^ α := Real.mul_rpow hq (by positivity)
-      _ ≤ q ^ α * (1 + ‖y‖) ^ (1 : ℝ) := by
+      _ ≤ _ := by
           gcongr
-          exact le_add_of_nonneg_right (norm_nonneg y)
-      _ = _ := by rw [Real.rpow_one]
+          exact Real.rpow_le_self_of_one_le (le_add_of_nonneg_right (norm_nonneg y)) hα1
   calc _ ≤ N * (q ^ α * (1 + ‖y‖)) * ‖η y‖ := by gcongr
     _ = _ := by ring
 
@@ -101,17 +102,12 @@ theorem norm_scaledAverage_le (hη : Continuous η) (hηc : HasCompactSupport η
     (hφ : HolderBound α N φ univ) (s : ℝ) (x : E) :
     ‖scaledAverage η φ s x‖ ≤ (∫ y, (1 + ‖y‖) * ‖η y‖) * N := by
   rw [← integral_mul_const]
-  refine norm_integral_le_of_norm_le (((by fun_prop : Continuous fun y ↦ (1 + ‖y‖) * ‖η y‖)
-    |>.integrable_of_hasCompactSupport hηc.norm.mul_left).mul_const _) (.of_forall fun y ↦ ?_)
-  have hN := hφ.nonneg
+  refine norm_integral_le_of_norm_le ((integrable_weight hη hηc).mul_const _)
+    (.of_forall fun y ↦ ?_)
   rw [norm_smul]
-  calc _ ≤ N * ‖η y‖ := by
-        gcongr
-        exact hφ.norm_le _ (mem_univ _)
-    _ = 1 * ‖η y‖ * N := by ring
-    _ ≤ _ := by
-        gcongr
-        exact le_add_of_nonneg_right (norm_nonneg y)
+  have h1 := mul_le_mul_of_nonneg_right (hφ.norm_le (x - s • y) (mem_univ _)) (norm_nonneg (η y))
+  have h2 : 0 ≤ ‖y‖ * ‖η y‖ * N := mul_nonneg (by positivity) hφ.nonneg
+  linarith
 
 /-- The averages as convolutions. -/
 theorem scaledAverage_eq_integral (η : E → G) (φ : E → ℝ) (hs : 0 < s) (x : E) :
@@ -220,7 +216,7 @@ theorem hasDerivAt_scaledAverage (hη : ContDiff ℝ 1 η) (hηc : HasCompactSup
   have hζc := hasCompactSupport_scaleKernel hηc
   obtain ⟨C, hC⟩ := hζc.exists_bound_of_continuous hζ
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
-  obtain ⟨R, hR⟩ := hζc.isBounded.subset_closedBall 0
+  obtain ⟨R, hR0, hR⟩ := hζc.isBounded.subset_closedBall_lt 0 0
   have hI : Ioo (s / 2) (2 * s) ∈ 𝓝 s := Ioo_mem_nhds (by linarith) (by linarith)
   set c₀ := (s / 2)⁻¹ * (N * (((s / 2) ^ finrank ℝ E)⁻¹ * C)) with hc₀
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := (volume : Measure E))
@@ -256,9 +252,6 @@ theorem hasDerivAt_scaledAverage (hη : ContDiff ℝ 1 η) (hηc : HasCompactSup
         have h2 := hR (subset_tsupport _ h)
         rw [mem_closedBall_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg hr0.le,
           inv_mul_le_iff₀ hr0] at h2
-        have hR0 : 0 ≤ R := by
-          by_contra hR0
-          nlinarith [norm_nonneg (x - z)]
         rw [mem_closedBall, dist_comm, dist_eq_norm]
         refine h2.trans ?_
         gcongr

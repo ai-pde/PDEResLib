@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import PDEResLib.Toolkit.Calculus.Convex.SecondDifferenceBounds
 import PDEResLib.Toolkit.Calculus.Convex.Semiconvex
 import PDEResLib.Toolkit.Calculus.Convex.SupConvolution
 
@@ -159,7 +160,6 @@ theorem exists_supConvolution_contact {x₀ : E} {R η δ c : ℝ} (hR : 0 < R) 
   have hcenter : -(η * r ^ 2 / 2) < w x₀ := by
     have h1 := self_le_supConvolution hK hu ε hx₀
     have h2 := self_le_supConvolution hK hv ε hx₀
-    have h3 : 0 < η * r ^ 2 / 2 := by positivity
     simp only [hw, hP, sub_self, map_zero, mul_zero, add_zero]
     linarith
   obtain ⟨x, hx, hxZ, p, hpδ, hp⟩ := exists_mem_ball_forall_le_add_inner μ (by positivity) hwc

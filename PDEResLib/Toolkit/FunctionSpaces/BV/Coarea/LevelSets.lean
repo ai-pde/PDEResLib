@@ -44,37 +44,25 @@ theorem layer_of_nonpos {a : ℝ} (ha : a ≤ 0) : layer a = -(Ico a 0).indicato
 
 /-- `layer a` is integrable. -/
 theorem integrable_layer (a : ℝ) : Integrable (layer a) := by
-  have h : ∀ b c : ℝ, Integrable ((Ico b c).indicator (1 : ℝ → ℝ)) := fun b c ↦
+  have h (b c : ℝ) : Integrable ((Ico b c).indicator (1 : ℝ → ℝ)) :=
     (integrable_indicator_iff measurableSet_Ico).2 (integrableOn_const (by simp))
   rcases le_total 0 a with ha | ha
-  · rw [layer_of_nonneg ha]
-    exact h _ _
-  · rw [layer_of_nonpos ha]
-    exact (h _ _).neg
+  · exact layer_of_nonneg ha ▸ h _ _
+  · exact layer_of_nonpos ha ▸ (h _ _).neg
 
 /-- **The layer cake representation of a real number**: `∫ (1_{t < a} - 1_{t < 0}) dt = a`. -/
 theorem integral_layer (a : ℝ) : ∫ t, layer a t = a := by
   rcases le_total 0 a with ha | ha
-  · rw [layer_of_nonneg ha, integral_indicator_one measurableSet_Ico]
-    simp [ha]
-  · rw [layer_of_nonpos ha]
-    simp only [Pi.neg_apply]
-    rw [integral_neg, integral_indicator_one measurableSet_Ico]
-    simp [ha]
+  · simp [layer_of_nonneg ha, integral_indicator_one measurableSet_Ico, ha]
+  · simp [layer_of_nonpos ha, integral_neg, integral_indicator_one measurableSet_Ico, ha]
 
 /-- `∫ |1_{t < a} - 1_{t < 0}| dt = |a|`. -/
 theorem integral_abs_layer (a : ℝ) : ∫ t, |layer a t| = |a| := by
-  have h : ∀ (b c t : ℝ), |(Ico b c).indicator (1 : ℝ → ℝ) t| = (Ico b c).indicator 1 t :=
-    fun b c t ↦ abs_of_nonneg (indicator_nonneg (fun _ _ ↦ zero_le_one) t)
+  have h (b c t : ℝ) : |(Ico b c).indicator (1 : ℝ → ℝ) t| = (Ico b c).indicator 1 t :=
+    abs_of_nonneg (indicator_nonneg (fun _ _ ↦ zero_le_one) t)
   rcases le_total 0 a with ha | ha
-  · rw [layer_of_nonneg ha]
-    simp only [h]
-    rw [integral_indicator_one measurableSet_Ico]
-    simp [ha, abs_of_nonneg ha]
-  · rw [layer_of_nonpos ha]
-    simp only [Pi.neg_apply, abs_neg, h]
-    rw [integral_indicator_one measurableSet_Ico]
-    simp [ha, abs_of_nonpos ha]
+  · simp [layer_of_nonneg ha, h, integral_indicator_one measurableSet_Ico, ha, abs_of_nonneg]
+  · simp [layer_of_nonpos ha, h, integral_indicator_one measurableSet_Ico, ha, abs_of_nonpos]
 
 /-! ### Superlevel sets -/
 
@@ -121,26 +109,14 @@ theorem lintegral_measure_symmDiff_superlevel [SFinite ν] (hu : AEStronglyMeasu
   simp only [h1]
   rw [lintegral_lintegral_swap hSm, eLpNorm_one_eq_lintegral_eNorm (hu.sub hv)]
   refine lintegral_congr fun x ↦ ?_
-  have h2 : (fun t : ℝ ↦ S.indicator (1 : ℝ × X → ℝ≥0∞) (t, x)) =
-      (Ico (min (u x) (v x)) (max (u x) (v x))).indicator 1 := funext fun t ↦ by
-    have : (t, x) ∈ S ↔ t ∈ Ico (min (u x) (v x)) (max (u x) (v x)) := by
-      simp only [S, mem_symmDiff, mem_ofPred_eq, mem_Ico, min_le_iff, lt_max_iff, not_lt]
-      constructor
-      · rintro (⟨h, h'⟩ | ⟨h, h'⟩)
-        · exact ⟨.inr h', .inl h⟩
-        · exact ⟨.inl h', .inr h⟩
-      · rintro ⟨h | h, h' | h'⟩
-        · exact absurd h' (not_lt.2 h)
-        · exact .inr ⟨h', h⟩
-        · exact .inl ⟨h', h⟩
-        · exact absurd h' (not_lt.2 h)
-    by_cases ht : (t, x) ∈ S
-    · rw [indicator_of_mem ht, indicator_of_mem (this.1 ht)]
-      rfl
-    · rw [indicator_of_notMem ht, indicator_of_notMem (mt this.2 ht)]
-  rw [h2, lintegral_indicator_one measurableSet_Ico, Real.volume_Ico, max_sub_min_eq_abs',
-    ← Real.norm_eq_abs, ofReal_norm]
-  rfl
+  change ∫⁻ t, (Iio (u x) ∆ Iio (v x)).indicator 1 t = ‖u x - v x‖ₑ
+  have h2 (a b : ℝ) : Iio b \ Iio a = Ico a b := by ext; simp
+  rw [lintegral_indicator_one (measurableSet_Iio.symmDiff measurableSet_Iio), ← ofReal_norm,
+    Real.norm_eq_abs]
+  rcases le_total (u x) (v x) with h | h
+  · rw [symmDiff_of_le (Iio_subset_Iio h), h2, Real.volume_Ico, abs_sub_comm,
+      abs_of_nonneg (sub_nonneg.2 h)]
+  · rw [symmDiff_of_ge (Iio_subset_Iio h), h2, Real.volume_Ico, abs_of_nonneg (sub_nonneg.2 h)]
 
 /-- **The layer cake formula for a weighted integral**: if `∫ ψ = 0`, then
 `∫ u ψ = ∫ (∫_{u > t} ψ) dt`. -/
@@ -198,14 +174,8 @@ theorem measurable_perimeter_superlevel (hu : AEStronglyMeasurable u (μ.restric
     refine (tendsto_measure_lt_and_le
       (hu.mono_measure (Measure.restrict_mono hK le_rfl)) s).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t (ht : s < t)
-    congr 1
-    ext x
-    simp only [mem_symmDiff, mem_ofPred_eq, not_lt]
-    constructor
-    · exact fun hx ↦ .inr hx
-    · rintro (hx | hx)
-      · exact absurd (ht.trans hx.1) (not_lt.2 hx.2)
-      · exact hx
+    rw [symmDiff_of_le fun x (hx : t < u x) ↦ ht.trans hx]
+    exact congrArg _ (ext fun x ↦ and_congr_right' not_lt.symm)
   exact eventually_lt_of_lt_liminf (hs.trans_le h)
 
 end PDEResLib

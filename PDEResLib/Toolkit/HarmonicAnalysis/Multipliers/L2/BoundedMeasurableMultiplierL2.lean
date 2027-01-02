@@ -40,32 +40,17 @@ theorem integrable_mul_fourier {m : V → ℝ} (hm : Measurable m) {C : ℝ} (hb
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact hb w
 
-/-- `‖𝓕⁻G‖_{L²} = ‖G‖_{L²}` for integrable `G` (Plancherel in `eLpNorm` form). -/
-theorem eLpNorm_fourierInv_two_eq {G : V → ℂ} (hG : Integrable G) :
-    eLpNorm (𝓕⁻ G) 2 volume = eLpNorm G 2 volume := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero (by norm_num)
-      (FourierL2.continuous_fourierInv_of_integrable hG).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero (by norm_num) hG.aestronglyMeasurable]
-  simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
-  rw [CZKernel.lintegral_enorm_fourierInv_sq hG]
-
 /-- **`L²` bound for a bounded measurable multiplier**: `‖𝓕⁻(m · 𝓕F)‖₂ ≤ C ‖F‖₂`. -/
 theorem eLpNorm_fourierInv_mul_fourier_le {m : V → ℝ} (hm : Measurable m) {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ w, |m w| ≤ C) (F : 𝓢(V, ℂ)) :
     eLpNorm (𝓕⁻ (fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w)) 2 volume ≤
       ENNReal.ofReal C * eLpNorm (F : V → ℂ) 2 volume := by
-  rw [eLpNorm_fourierInv_two_eq (integrable_mul_fourier hm hb F),
+  rw [ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable (integrable_mul_fourier hm hb F),
     ← FourierMultiplierL2ND.eLpNorm_fourier_coe_two_eq F]
-  have hmono : eLpNorm (fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w) 2 volume ≤
-      eLpNorm (fun w ↦ (C : ℂ) • 𝓕 (F : V → ℂ) w) 2 volume := by
-    refine eLpNorm_mono (integrable_mul_fourier hm hb F).aestronglyMeasurable fun w ↦ ?_
-    rw [norm_mul, norm_smul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
-      Real.norm_eq_abs, abs_of_nonneg hC]
-    exact mul_le_mul_of_nonneg_right (hb w) (norm_nonneg _)
-  refine hmono.trans (le_of_eq ?_)
-  have h := eLpNorm_const_smul (C : ℂ) (𝓕 (F : V → ℂ)) 2 (volume : Measure V)
-  rw [show (fun w ↦ (C : ℂ) • 𝓕 (F : V → ℂ) w) = (C : ℂ) • 𝓕 (F : V → ℂ) from rfl, h,
-    ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC]
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (integrable_mul_fourier hm hb F).aestronglyMeasurable (.of_forall fun w ↦ ?_) 2
+  rw [norm_mul, Complex.norm_real]
+  exact mul_le_mul (hb w) le_rfl (norm_nonneg _) hC
 
 /-- The real-part version: `‖Re 𝓕⁻(m · 𝓕F)‖₂ ≤ C ‖F‖₂`. -/
 theorem eLpNorm_re_fourierInv_mul_fourier_le {m : V → ℝ} (hm : Measurable m) {C : ℝ} (hC : 0 ≤ C)

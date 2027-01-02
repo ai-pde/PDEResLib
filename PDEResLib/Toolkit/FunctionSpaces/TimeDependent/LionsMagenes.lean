@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Differentiation.HolderLimits
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Reflection
 
 /-!
@@ -43,10 +44,11 @@ assumed.
   (`MemW.comp_reflect`, `TimeDependent/Reflection.lean`) and mollified in time with the core's
   Banach-valued mollifiers (`Toolkit/MeasureTheory/Convolution/Mollifier.lean`); since `[a, b]` is
   interior to the extended interval, `jι (uₙ') = wₙ` on `[a, b]`
-  (`HasWeakLineDeriv.convolution_fderiv_apply_eq`). The `C¹` energy identity and the elementary
-  bound `sq_le_sq_average_add` give
-  `sup_{[a, b]} ‖ι (uₙ - uₘ)‖² ≲ ‖uₙ - uₘ‖²_{L¹} + ‖wₙ - wₘ‖_{L^q} ‖uₙ - uₘ‖_{Lᵖ}`, so `ι ∘ uₙ`
-  converges uniformly on `[a, b]`; the limit is `ι ∘ u` a.e. and inherits the energy identity.
+  (`HasWeakLineDeriv.clm_fderiv_normed_convolution_eq`). The `C¹` energy identity and Hölder's
+  inequality give, for all `s, t ∈ [a, b]`,
+  `‖ι (uₙ - uₘ)(t)‖² ≤ ‖ι (uₙ - uₘ)(s)‖² + 2 ‖wₙ - wₘ‖_{L^q} ‖uₙ - uₘ‖_{Lᵖ}`. With `s` a point where
+  `uₙ(s) → u(s)`, `ι ∘ uₙ` converges uniformly on `[a, b]`; the limit is `ι ∘ u` a.e. and inherits
+  the energy identity.
 * **Exponents.** `p` and `q` are Hölder conjugate (`[p.HolderConjugate q]`), `1 ≤ p ≤ ∞`,
   including the endpoint pairs `(1, ∞)` and `(∞, 1)`. Mollifications converge in `L¹` and in the
   finite one of the two exponents, and are bounded in the other one
@@ -79,20 +81,11 @@ section Aux
 theorem sq_le_sq_average_add (hab : a < b) {e : ℝ → ℝ} (he : IntegrableOn e (Ioo a b))
     (he0 : ∀ s ∈ Ioo a b, 0 ≤ e s) {x K : ℝ} (h : ∀ s ∈ Ioo a b, x ^ 2 ≤ e s ^ 2 + K) :
     x ^ 2 ≤ ((b - a)⁻¹ * ∫ s in Ioo a b, e s) ^ 2 + K := by
-  rcases le_or_gt (x ^ 2 - K) 0 with hc | hc
-  · nlinarith [sq_nonneg ((b - a)⁻¹ * ∫ s in Ioo a b, e s)]
-  have hpos : 0 < b - a := sub_pos.2 hab
-  set c := Real.sqrt (x ^ 2 - K)
-  have hce : ∀ s ∈ Ioo a b, c ≤ e s := fun s hs ↦ by
-    rw [← Real.sqrt_sq (he0 s hs)]; exact Real.sqrt_le_sqrt (by linarith [h s hs])
-  have hint : (b - a) * c ≤ ∫ s in Ioo a b, e s := by
-    have := setIntegral_mono_on (integrableOn_const (by simp)) he measurableSet_Ioo hce
-    rwa [setIntegral_const, Real.volume_real_Ioo_of_le hab.le, smul_eq_mul] at this
-  have hc0 : 0 ≤ c := Real.sqrt_nonneg _
-  have hav : c ≤ (b - a)⁻¹ * ∫ s in Ioo a b, e s := by
-    rw [inv_mul_eq_div, le_div_iff₀ hpos]; linarith
-  have hcx : x ^ 2 - K = c ^ 2 := (Real.sq_sqrt hc.le).symm
-  nlinarith [mul_le_mul hav hav hc0 (hc0.trans hav)]
+  have hint := setIntegral_mono_on (integrableOn_const (by simp)) he measurableSet_Ioo
+    fun s hs ↦ Real.sqrt_le_iff.2 ⟨he0 s hs, sub_le_iff_le_add.2 (h s hs)⟩
+  rw [setIntegral_const, Real.volume_real_Ioo_of_le hab.le, smul_eq_mul,
+    ← le_inv_mul_iff₀ (sub_pos.2 hab)] at hint
+  linarith [(Real.sqrt_le_iff.1 hint).2]
 
 /-- **Mollification does not increase the `Lᵖ` norm, locally**: if `K ⊆ Ω_r` is measurable, `r` the
 radius of `φ`, then `‖φ ⋆ f‖_{Lᵖ(K)} ≤ ‖f‖_{Lᵖ(Ω)}` for `1 ≤ p ≤ ∞`. -/
@@ -139,11 +132,9 @@ theorem norm_sq_ι_sub_eq_integral {v v' : ℝ → V} {s t : ℝ}
   have hcont : ContinuousOn (fun τ ↦ 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) (uIcc s t) :=
     continuousOn_const.mul ((G.ι.continuous.comp_continuousOn hvc).inner
       (G.ι.continuous.comp_continuousOn hc))
-  have hint : IntervalIntegrable (fun τ ↦ 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) volume s t :=
-    hcont.intervalIntegrable
   calc
     _ = ∫ τ in s..t, 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫ :=
-      (intervalIntegral.integral_eq_sub_of_hasDerivAt hd' hint).symm
+      (intervalIntegral.integral_eq_sub_of_hasDerivAt hd' hcont.intervalIntegrable).symm
     _ = ∫ τ in s..t, 2 * G.jι (v' τ) (v τ) :=
       intervalIntegral.integral_congr fun τ _ ↦
         congrArg (2 * ·) ((real_inner_comm _ _).trans (G.jι_apply _ _).symm)
@@ -151,236 +142,196 @@ theorem norm_sq_ι_sub_eq_integral {v v' : ℝ → V} {s t : ℝ}
 
 variable {G} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V} {w : ℝ → StrongDual ℝ V}
 
+/-- **Mollifications of an extension**: if `f ∈ L^s(Ω)` agrees with `g` on `[a, b] ⊆ Ω`, then
+`φₙ ⋆ f → g` in measure on `(a, b)`, and in `L^s(a, b)` if `s < ∞`, and `φₙ ⋆ f` is bounded in
+`L^s(a, b)`. -/
+private theorem tendsto_normed_convolution_of_eqOn {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [CompleteSpace X] {Ω : Opens ℝ}
+    [IsFiniteMeasure (volume.restrict (Ω : Set ℝ))]
+    {φ : ℕ → ContDiffBump (0 : ℝ)} (hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0))
+    (hK : ∀ n, Icc a b ⊆ shrinkOpens Ω (φ n).rOut) (hΩ : Icc a b ⊆ Ω) {s : ℝ≥0∞} (hs : 1 ≤ s)
+    {f g : ℝ → X} (hf : MemLp f s (volume.restrict Ω)) (hfg : EqOn f g (Icc a b)) :
+    let v := fun n ↦ (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
+    TendstoInMeasure (volume.restrict (Ioo a b)) v atTop g ∧
+      (s ≠ ⊤ → Tendsto (fun n ↦ eLpNorm (v n - g) s (volume.restrict (Ioo a b))) atTop (𝓝 0)) ∧
+      ∃ D, ∀ n, (eLpNorm (v n - g) s (volume.restrict (Ioo a b))).toReal ≤ D := by
+  intro v
+  have hae : f =ᵐ[volume.restrict (Ioo a b)] g :=
+    ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ hfg (Ioo_subset_Icc_self ht)
+  have hsub (n : ℕ) (r : ℝ≥0∞) : eLpNorm (v n - f) r (volume.restrict (Ioo a b)) =
+      eLpNorm (v n - g) r (volume.restrict (Ioo a b)) := eLpNorm_congr_ae (.sub .rfl hae)
+  have hconv (r : ℝ≥0∞) (hr : 1 ≤ r) (hr' : r ≠ ⊤) (hf : MemLp f r (volume.restrict Ω)) :
+      Tendsto (fun n ↦ eLpNorm (v n - g) r (volume.restrict (Ioo a b))) atTop (𝓝 0) := by
+    simp_rw [← hsub, restrict_Ioo_eq_restrict_Icc]
+    exact tendsto_eLpNorm_restrict_normed_convolution_sub isCompact_Icc hΩ hφ hr hr' hf
+  refine ⟨tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero (hconv 1 le_rfl ENNReal.one_ne_top
+    (memLp_one_iff_integrable.2 (hf.integrable hs))), fun hs' ↦ hconv s hs hs' hf,
+    _, fun n ↦ ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hf.eLpNorm_ne_top, hf.eLpNorm_ne_top⟩)
+      (((hsub n s).symm.le.trans (eLpNorm_sub_le hs)).trans (add_le_add
+        (eLpNorm_restrict_normed_convolution_le (φ n) measurableSet_Ioo
+          (Ioo_subset_Icc_self.trans (hK n)) hs hf.aestronglyMeasurable)
+        (eLpNorm_mono_measure _ (Measure.restrict_mono (Ioo_subset_Icc_self.trans hΩ) le_rfl))))⟩
+
 /-- **Smooth approximations** of `u` and of its derivative `w` on `[a, b]`: mollifications of the
-reflected extensions. They converge in `L¹` and in the finite ones of the exponents `p`, `q`, and
-are bounded in `Lᵖ(a, b; V)` and `L^q(a, b; V')`. -/
+reflected extensions. They converge a.e. on `(a, b)` and in `Lᵖ(a, b; V)` and `L^q(a, b; V')` if the
+exponent is finite, and are bounded in these spaces. -/
 private theorem MemW.exists_smooth_approx [p.HolderConjugate q] (hab : a < b)
     (h : G.MemW a b p q u w) :
     ∃ (un un' : ℕ → ℝ → V) (wn : ℕ → ℝ → StrongDual ℝ V) (Du Dw : ℝ),
       (∀ n, ∀ t ∈ Icc a b, HasDerivAt (un n) (un' n t) t) ∧
-      (∀ n, ContinuousOn (un' n) (Icc a b)) ∧ (∀ n, ContinuousOn (un n) (Icc a b)) ∧
-      (∀ n, ContinuousOn (wn n) (Icc a b)) ∧ (∀ n, ∀ t ∈ Icc a b, G.jι (un' n t) = wn n t) ∧
-      Tendsto (fun n ↦ eLpNorm (un n - u) 1 (volume.restrict (Ioo a b))) atTop (𝓝 0) ∧
-      Tendsto (fun n ↦ eLpNorm (wn n - w) 1 (volume.restrict (Ioo a b))) atTop (𝓝 0) ∧
+      (∀ n, ContinuousOn (un' n) (Icc a b)) ∧ (∀ n, ∀ t ∈ Icc a b, G.jι (un' n t) = wn n t) ∧
+      (∀ᵐ t ∂volume.restrict (Ioo a b), Tendsto (fun n ↦ un n t) atTop (𝓝 (u t))) ∧
+      (∀ᵐ t ∂volume.restrict (Ioo a b), Tendsto (fun n ↦ wn n t) atTop (𝓝 (w t))) ∧
       (p ≠ ⊤ → Tendsto (fun n ↦ eLpNorm (un n - u) p (volume.restrict (Ioo a b))) atTop (𝓝 0)) ∧
       (q ≠ ⊤ → Tendsto (fun n ↦ eLpNorm (wn n - w) q (volume.restrict (Ioo a b))) atTop (𝓝 0)) ∧
       (∀ n, (eLpNorm (un n - u) p (volume.restrict (Ioo a b))).toReal ≤ Du) ∧
       ∀ n, (eLpNorm (wn n - w) q (volume.restrict (Ioo a b))).toReal ≤ Dw := by
   have hp1 : 1 ≤ p := ENNReal.HolderTriple.le p q 1
   have hq1 : 1 ≤ q := ENNReal.HolderTriple.le q p 1
-  have hpos : 0 < b - a := sub_pos.2 hab
-  /- Step 1: the reflected extension to `(2a - b, 2b - a)` and its mollifications `uₙ`, `wₙ`, of
-  radius `rₙ = (b - a) / (n + 2) < b - a`, smooth on a neighbourhood of `[a, b]`. -/
   have hR := h.comp_reflect hab hq1
-  set ub : ℝ → V := fun t ↦ u (reflect a b t) with hub
-  set wb : ℝ → StrongDual ℝ V := fun t ↦ reflectSign a b t • w (reflect a b t) with hwb
-  set Ω' : Opens ℝ := ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩ with hΩ'
-  have hubL : LocallyIntegrableOn ub Ω' :=
+  set Ω : Opens ℝ := ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩
+  have hfin : IsFiniteMeasure (volume.restrict (Ω : Set ℝ)) :=
+    inferInstanceAs (IsFiniteMeasure (volume.restrict (Ioo _ _)))
+  have hubL : LocallyIntegrableOn (fun t ↦ u (reflect a b t)) Ω :=
     IntegrableOn.locallyIntegrableOn (hR.memLp.integrable hp1)
-  have hwbL : LocallyIntegrableOn wb Ω' :=
-    IntegrableOn.locallyIntegrableOn (hR.memLp_deriv.integrable hq1)
-  set r : ℕ → ℝ := fun n ↦ (b - a) / ((n + 2 : ℕ) : ℝ) with hr
-  have hr0 : ∀ n, 0 < r n := fun n ↦ div_pos hpos (by positivity)
-  have hrlt : ∀ n, r n < b - a := fun n ↦ by
-    have h1 : (1 : ℝ) < ((n + 2 : ℕ) : ℝ) := by push_cast; linarith [n.cast_nonneg (α := ℝ)]
-    rw [hr, div_lt_iff₀ (by positivity)]
-    nlinarith
-  have hrt : Tendsto r atTop (𝓝 0) :=
-    (tendsto_const_div_atTop_nhds_zero_nat (b - a)).comp (tendsto_add_atTop_nat 2)
-  set φ : ℕ → ContDiffBump (0 : ℝ) := fun n ↦ bumpOfRadius ℝ (r n) with hφ
-  have hφr : ∀ n, (φ n).rOut = r n := fun n ↦ bumpOfRadius_rOut (hr0 n)
-  have hK : ∀ n, Icc a b ⊆ shrinkOpens Ω' (φ n).rOut := by
-    intro n t ht
+  -- mollifiers of radius `rₙ < b - a`
+  obtain ⟨r, -, hr, hrt⟩ := exists_seq_strictAnti_tendsto' (sub_pos.2 hab)
+  let φ (n : ℕ) : ContDiffBump (0 : ℝ) := bumpOfRadius ℝ (r n)
+  have hφr (n : ℕ) : (φ n).rOut = r n := bumpOfRadius_rOut (hr n).1
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) := by simpa only [hφr] using hrt
+  have hK (n : ℕ) : Icc a b ⊆ shrinkOpens Ω (φ n).rOut := fun t ht ↦ by
     rw [SetLike.mem_coe, mem_shrinkOpens, hφr, Real.closedBall_eq_Icc]
-    intro x hx
-    have := hrlt n
-    exact ⟨by linarith [hx.1, ht.1], by linarith [hx.2, ht.2]⟩
-  set un : ℕ → ℝ → V := fun n ↦
-    (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ub with hun
-  set wn : ℕ → ℝ → StrongDual ℝ V := fun n ↦
-    (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] wb with hwn
-  set un' : ℕ → ℝ → V := fun n t ↦ fderiv ℝ (un n) t 1 with hun'
-  have hS : ∀ n, IsOpen (shrinkOpens Ω' (φ n).rOut : Set ℝ) := fun n ↦ (shrinkOpens Ω' _).isOpen
-  have hcdu : ∀ n, ContDiffOn ℝ ∞ (un n) (shrinkOpens Ω' (φ n).rOut) := fun n ↦
-    contDiffOn_normed_convolution (φ n) hubL
-  have hcdw : ∀ n, ContDiffOn ℝ ∞ (wn n) (shrinkOpens Ω' (φ n).rOut) := fun n ↦
-    contDiffOn_normed_convolution (φ n) hwbL
-  have hdu : ∀ n, ∀ t ∈ Icc a b, HasDerivAt (un n) (un' n t) t := fun n t ht ↦
-    (((hcdu n).differentiableOn (by simp)).differentiableAt
-      ((hS n).mem_nhds (hK n ht))).hasFDerivAt.hasDerivAt
-  have hcu' : ∀ n, ContinuousOn (un' n) (Icc a b) := fun n ↦
-    (((hcdu n).continuousOn_fderiv_of_isOpen (hS n) (by simp)).clm_apply
-      continuousOn_const).mono (hK n)
-  have hcu : ∀ n, ContinuousOn (un n) (Icc a b) := fun n ↦ (hcdu n).continuousOn.mono (hK n)
-  have hcw : ∀ n, ContinuousOn (wn n) (Icc a b) := fun n ↦ (hcdw n).continuousOn.mono (hK n)
-  /- Step 2: `jι (uₙ') = wₙ` on `[a, b]` (weak derivatives commute with mollification). -/
-  have hjw : ∀ n, ∀ t ∈ Icc a b, G.jι (un' n t) = wn n t := by
-    intro n t ht
-    have hx := hK n ht
-    have hks : Function.support ((φ n).normed volume) ⊆ Metric.closedBall 0 (φ n).rOut :=
-      support_normed_subset_closedBall (φ n)
-    have hk'c : Continuous (fun s ↦ fderiv ℝ ((φ n).normed volume) s 1) :=
-      ((φ n).contDiff_normed (n := 1)).continuous_fderiv one_ne_zero |>.clm_apply continuous_const
-    have hk's : Function.support (fun s ↦ fderiv ℝ ((φ n).normed volume) s 1) ⊆
-        Metric.closedBall 0 (φ n).rOut :=
-      (Function.support_comp_subset (g := fun L : ℝ →L[ℝ] ℝ ↦ L 1) rfl _).trans
-        ((support_fderiv_subset ℝ).trans (closure_minimal hks Metric.isClosed_closedBall))
-    have hex := convolutionExistsAt_of_locallyIntegrableOn (ContinuousLinearMap.lsmul ℝ ℝ)
-      hubL hk'c hk's hx (φ n).rOut_pos.le
-    have h1 : un' n t = ((fun s ↦ fderiv ℝ ((φ n).normed volume) s 1)
-        ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ub) t :=
-      fderiv_normed_convolution_apply (φ n) hubL hx 1
-    have h2 : G.jι (((fun s ↦ fderiv ℝ ((φ n).normed volume) s 1)
-        ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ub) t) =
-        ((fun s ↦ fderiv ℝ ((φ n).normed volume) s 1)
-          ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (fun s ↦ G.jι (ub s))) t := by
-      simp only [convolution_def]
-      rw [← G.jι.integral_comp_comm hex.integrable]
-      simp
-    rw [h1, h2]
-    exact hR.hasWeakLineDeriv.convolution_fderiv_apply_eq (φ n).contDiff_normed hks hx
-  /- Step 3: `uₙ → u` and `wₙ → w` in `L¹(a, b)`, in `Lᵖ(a, b; V)` resp. `L^q(a, b; V')` if the
-  exponent is finite, and `uₙ`, `wₙ` are bounded in `Lᵖ` resp. `L^q` in all cases. -/
-  set μ : Measure ℝ := volume.restrict (Ioo a b) with hμ
-  have hrt' : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) := hrt.congr fun n ↦ (hφr n).symm
-  have hconvu : ∀ s : ℝ≥0∞, 1 ≤ s → s ≠ ⊤ → MemLp ub s (volume.restrict Ω') →
-      Tendsto (fun n ↦ eLpNorm (un n - u) s μ) atTop (𝓝 0) := fun s hs hs' hf ↦ by
-    refine (tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') isCompact_Icc
-      (Icc_subset_Ioo_reflect hab) hrt' hs hs' hf).congr fun n ↦ ?_
-    rw [hμ, restrict_Ioo_eq_restrict_Icc]
-    refine eLpNorm_congr_ae (ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ ?_)
-    change un n t - u (reflect a b t) = un n t - u t
-    rw [reflect_of_mem_Icc ht]
-  have hconvw : ∀ s : ℝ≥0∞, 1 ≤ s → s ≠ ⊤ → MemLp wb s (volume.restrict Ω') →
-      Tendsto (fun n ↦ eLpNorm (wn n - w) s μ) atTop (𝓝 0) := fun s hs hs' hf ↦ by
-    refine (tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') isCompact_Icc
-      (Icc_subset_Ioo_reflect hab) hrt' hs hs' hf).congr fun n ↦ ?_
-    rw [hμ, restrict_Ioo_eq_restrict_Icc]
-    refine eLpNorm_congr_ae (ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ ?_)
-    change wn n t - reflectSign a b t • w (reflect a b t) = wn n t - w t
-    rw [reflect_of_mem_Icc ht, reflectSign_of_mem_Icc ht, one_smul]
-  have hdconv1 := hconvu 1 le_rfl ENNReal.one_ne_top
-    (memLp_one_iff_integrable.2 (hR.memLp.integrable hp1))
-  have hzconv1 := hconvw 1 le_rfl ENNReal.one_ne_top
-    (memLp_one_iff_integrable.2 (hR.memLp_deriv.integrable hq1))
-  have hIoo : ∀ n, Ioo a b ⊆ shrinkOpens Ω' (φ n).rOut := fun n ↦ Ioo_subset_Icc_self.trans (hK n)
-  have hdB : ∀ n, (eLpNorm (un n - u) p μ).toReal ≤
-      (eLpNorm ub p (volume.restrict Ω')).toReal + (eLpNorm u p μ).toReal := fun n ↦
-    (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hR.memLp.eLpNorm_ne_top, h.memLp.eLpNorm_ne_top⟩)
-      ((eLpNorm_sub_le (f := un n) (g := u) (μ := μ) hp1).trans (add_le_add
-        (eLpNorm_restrict_normed_convolution_le (φ n) measurableSet_Ioo (hIoo n) hp1
-          hR.memLp.aestronglyMeasurable) le_rfl))).trans_eq
-          (ENNReal.toReal_add hR.memLp.eLpNorm_ne_top h.memLp.eLpNorm_ne_top)
-  have heB : ∀ n, (eLpNorm (wn n - w) q μ).toReal ≤
-      (eLpNorm wb q (volume.restrict Ω')).toReal + (eLpNorm w q μ).toReal := fun n ↦
-    (ENNReal.toReal_mono
-      (ENNReal.add_ne_top.2 ⟨hR.memLp_deriv.eLpNorm_ne_top, h.memLp_deriv.eLpNorm_ne_top⟩)
-      ((eLpNorm_sub_le (f := wn n) (g := w) (μ := μ) hq1).trans (add_le_add
-        (eLpNorm_restrict_normed_convolution_le (φ n) measurableSet_Ioo (hIoo n) hq1
-          hR.memLp_deriv.aestronglyMeasurable) le_rfl))).trans_eq
-      (ENNReal.toReal_add hR.memLp_deriv.eLpNorm_ne_top h.memLp_deriv.eLpNorm_ne_top)
-  exact ⟨un, un', wn, _, _, hdu, hcu', hcu, hcw, hjw, hdconv1, hzconv1,
-    fun hp ↦ hconvu p hp1 hp hR.memLp, fun hq ↦ hconvw q hq1 hq hR.memLp_deriv, hdB, heB⟩
+    exact fun x hx ↦ ⟨by linarith [hx.1, ht.1, (hr n).2], by linarith [hx.2, ht.2, (hr n).2]⟩
+  obtain ⟨hmu, hcu, Du, hDu⟩ := tendsto_normed_convolution_of_eqOn hφ hK
+    (Icc_subset_Ioo_reflect hab) hp1 hR.memLp fun t ht ↦ by rw [reflect_of_mem_Icc ht]
+  obtain ⟨hmw, hcw, Dw, hDw⟩ := tendsto_normed_convolution_of_eqOn (g := w) hφ hK
+    (Icc_subset_Ioo_reflect hab) hq1 hR.memLp_deriv fun t ht ↦ by
+      rw [reflect_of_mem_Icc ht, reflectSign_of_mem_Icc ht, one_smul]
+  -- a common subsequence which converges almost everywhere
+  obtain ⟨n₁, hn₁, hae₁⟩ := hmu.exists_seq_tendsto_ae
+  obtain ⟨n₂, hn₂, hae₂⟩ := (hmw.comp hn₁.tendsto_atTop).exists_seq_tendsto_ae
+  have hn := hn₁.tendsto_atTop.comp hn₂.tendsto_atTop
+  have hcd (n : ℕ) := contDiffOn_normed_convolution (φ n) hubL
+  have hS (n : ℕ) := (shrinkOpens Ω (φ n).rOut).isOpen
+  exact ⟨_, fun k t ↦ fderiv ℝ _ t 1, _, Du, Dw,
+    fun k t ht ↦ (((hcd (n₁ (n₂ k))).differentiableOn (by simp)).differentiableAt
+      ((hS _).mem_nhds (hK _ ht))).hasFDerivAt.hasDerivAt,
+    fun k ↦ (((hcd _).continuousOn_fderiv_of_isOpen (hS _) (by simp)).clm_apply
+      continuousOn_const).mono (hK _),
+    fun k t ht ↦ hR.hasWeakLineDeriv.clm_fderiv_normed_convolution_eq hubL _ (hK _ ht),
+    hae₁.mono fun t ht ↦ ht.comp hn₂.tendsto_atTop, hae₂, fun hp ↦ (hcu hp).comp hn,
+    fun hq ↦ (hcw hq).comp hn, fun k ↦ hDu _, fun k ↦ hDw _⟩
 
-/-- **The Cauchy estimate**: for two functions `v₁`, `v₂` whose difference satisfies the energy
-identity with `z₁ - z₂`, the difference is bounded in `H`, uniformly on `[a, b]`, by the distances
-of `v₁`, `v₂` to `u` in `L¹` and `Lᵖ` and of `z₁`, `z₂` to `w` in `L^q`. -/
-private theorem norm_ι_sub_sq_le_of_energy [p.HolderConjugate q] (hab : a < b) {v₁ v₂ : ℝ → V}
-    {z₁ z₂ : ℝ → StrongDual ℝ V} (hv₁ : ContinuousOn v₁ (Icc a b))
-    (hv₂ : ContinuousOn v₂ (Icc a b)) (hD₁ : MemLp (v₁ - u) p (volume.restrict (Ioo a b)))
-    (hD₂ : MemLp (v₂ - u) p (volume.restrict (Ioo a b)))
-    (hZ₁ : MemLp (z₁ - w) q (volume.restrict (Ioo a b)))
-    (hZ₂ : MemLp (z₂ - w) q (volume.restrict (Ioo a b)))
-    (hE : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ‖G.ι (v₁ t - v₂ t)‖ ^ 2 - ‖G.ι (v₁ s - v₂ s)‖ ^ 2 =
-      2 * ∫ τ in s..t, (z₁ τ - z₂ τ) (v₁ τ - v₂ τ)) {t : ℝ} (ht : t ∈ Icc a b) :
-    ‖G.ι (v₁ t) - G.ι (v₂ t)‖ ^ 2 ≤
-      ((b - a)⁻¹ * (‖G.ι‖ * (b - a) ^ (1 - (1 : ℝ≥0∞).toReal⁻¹)) *
-        ((eLpNorm (v₁ - u) 1 (volume.restrict (Ioo a b))).toReal +
-          (eLpNorm (v₂ - u) 1 (volume.restrict (Ioo a b))).toReal)) ^ 2 +
-      2 * (((eLpNorm (z₁ - w) q (volume.restrict (Ioo a b))).toReal +
-          (eLpNorm (z₂ - w) q (volume.restrict (Ioo a b))).toReal) *
-        ((eLpNorm (v₁ - u) p (volume.restrict (Ioo a b))).toReal +
-          (eLpNorm (v₂ - u) p (volume.restrict (Ioo a b))).toReal)) := by
-  have hp1 : 1 ≤ p := ENNReal.HolderTriple.le p q 1
-  have hpos : 0 < b - a := sub_pos.2 hab
-  set μ : Measure ℝ := volume.restrict (Ioo a b)
-  set d₁ : ℝ := (eLpNorm (v₁ - u) p μ).toReal
-  set d₂ : ℝ := (eLpNorm (v₂ - u) p μ).toReal
-  set e₁ : ℝ := (eLpNorm (z₁ - w) q μ).toReal
-  set e₂ : ℝ := (eLpNorm (z₂ - w) q μ).toReal
-  set ℓ₁ : ℝ := (eLpNorm (v₁ - u) 1 μ).toReal
-  set ℓ₂ : ℝ := (eLpNorm (v₂ - u) 1 μ).toReal
-  have hHi : ∀ {f : ℝ → StrongDual ℝ V} {g : ℝ → V}, MemLp f q μ → MemLp g p μ →
-      IntegrableOn (fun τ ↦ ‖f τ‖ * ‖g τ‖) (Ioo a b) :=
-    fun hf hg ↦ hf.norm.integrable_mul hg.norm
-  set c : ℝ := (b - a) ^ (1 - (1 : ℝ≥0∞).toReal⁻¹)
-  have hL₁ : ∫ τ in Ioo a b, ‖(v₁ - u) τ‖ ≤ c * ℓ₁ := setIntegral_norm_le_eLpNorm hab.le le_rfl
-    (memLp_one_iff_integrable.2 (hD₁.integrable hp1))
-  have hL₂ : ∫ τ in Ioo a b, ‖(v₂ - u) τ‖ ≤ c * ℓ₂ := setIntegral_norm_le_eLpNorm hab.le le_rfl
-    (memLp_one_iff_integrable.2 (hD₂.integrable hp1))
-  have hL₁i : IntegrableOn (fun τ ↦ ‖(v₁ - u) τ‖) (Ioo a b) := (hD₁.integrable hp1).norm
-  have hL₂i : IntegrableOn (fun τ ↦ ‖(v₂ - u) τ‖) (Ioo a b) := (hD₂.integrable hp1).norm
-  set C : ℝ := (b - a)⁻¹ * (‖G.ι‖ * c) with hC
-  set Gb : ℝ → ℝ := fun τ ↦
-    ‖(z₁ - w) τ‖ * ‖(v₁ - u) τ‖ + ‖(z₁ - w) τ‖ * ‖(v₂ - u) τ‖ +
-      ‖(z₂ - w) τ‖ * ‖(v₁ - u) τ‖ + ‖(z₂ - w) τ‖ * ‖(v₂ - u) τ‖ with hGb
-  have hGbI : IntegrableOn Gb (Ioo a b) :=
-    (((hHi (hZ₁) (hD₁)).add (hHi (hZ₁) (hD₂))).add (hHi (hZ₂) (hD₁))).add
-      (hHi (hZ₂) (hD₂))
-  have hH₁₁ := integral_norm_mul_norm_le hZ₁ hD₁
-  have hH₁₂ := integral_norm_mul_norm_le hZ₁ hD₂
-  have hH₂₁ := integral_norm_mul_norm_le hZ₂ hD₁
-  have hH₂₂ := integral_norm_mul_norm_le hZ₂ hD₂
-  have hGb_le : ∫ τ in Ioo a b, Gb τ ≤ (e₁ + e₂) * (d₁ + d₂) := by
-    have i₁ := (hHi hZ₁ hD₁).add (hHi hZ₁ hD₂)
-    have i₂ := i₁.add (hHi hZ₂ hD₁)
-    simp only [hGb]
-    rw [integral_add (by exact i₂) (hHi hZ₂ hD₂), integral_add (by exact i₁) (hHi hZ₂ hD₁),
-      integral_add (hHi hZ₁ hD₁) (hHi hZ₁ hD₂), add_mul, mul_add, mul_add]
-    linarith only [hH₁₁, hH₁₂, hH₂₁, hH₂₂]
-  have hnu : ∀ τ, ‖v₁ τ - v₂ τ‖ ≤ ‖(v₁ - u) τ‖ + ‖(v₂ - u) τ‖ := fun τ ↦ by
-    simpa using norm_sub_le (v₁ τ - u τ) (v₂ τ - u τ)
-  have hnw : ∀ τ, ‖z₁ τ - z₂ τ‖ ≤ ‖(z₁ - w) τ‖ + ‖(z₂ - w) τ‖ := fun τ ↦ by
-    simpa using norm_sub_le (z₁ τ - w τ) (z₂ τ - w τ)
-  have hpt : ∀ τ, |(z₁ τ - z₂ τ) (v₁ τ - v₂ τ)| ≤ Gb τ := fun τ ↦ by
-    rw [← Real.norm_eq_abs]
-    calc ‖(z₁ τ - z₂ τ) (v₁ τ - v₂ τ)‖ ≤ ‖z₁ τ - z₂ τ‖ * ‖v₁ τ - v₂ τ‖ :=
-          (z₁ τ - z₂ τ).le_opNorm _
-      _ ≤ (‖(z₁ - w) τ‖ + ‖(z₂ - w) τ‖) * (‖(v₁ - u) τ‖ + ‖(v₂ - u) τ‖) :=
-          mul_le_mul (hnw τ) (hnu τ) (norm_nonneg _) (by positivity)
-      _ = Gb τ := by rw [hGb]; ring
-  have hvI : IntegrableOn (fun τ ↦ ‖G.ι (v₁ τ - v₂ τ)‖) (Ioo a b) :=
-    ((G.ι.continuous.comp_continuousOn ((hv₁).sub (hv₂))).norm.integrableOn_Icc).mono_set
-      Ioo_subset_Icc_self
-  have hsq := sq_le_sq_average_add hab hvI (fun _ _ ↦ norm_nonneg _)
-    (x := ‖G.ι (v₁ t - v₂ t)‖) (K := 2 * ∫ τ in Ioo a b, Gb τ) fun s hs ↦ by
-      have h1 := hE s (Ioo_subset_Icc_self hs) t ht
-      have h2 := abs_intervalIntegral_le_setIntegral hGbI (Eventually.of_forall hpt)
-        (Ioo_subset_Icc_self hs) ht
-      have h3 := le_abs_self (∫ τ in s..t, (z₁ τ - z₂ τ) (v₁ τ - v₂ τ))
-      linarith
-  have hint : ∫ τ in Ioo a b, ‖G.ι (v₁ τ - v₂ τ)‖ ≤ ‖G.ι‖ * (c * ℓ₁ + c * ℓ₂) := by
-    calc ∫ τ in Ioo a b, ‖G.ι (v₁ τ - v₂ τ)‖
-        ≤ ∫ τ in Ioo a b, ‖G.ι‖ * (‖(v₁ - u) τ‖ + ‖(v₂ - u) τ‖) :=
-          setIntegral_mono_on hvI (((hL₁i).add (hL₂i)).const_mul _) measurableSet_Ioo
-            fun τ _ ↦ (G.ι.le_opNorm _).trans (by gcongr; exact hnu τ)
-      _ = ‖G.ι‖ * ((∫ τ in Ioo a b, ‖(v₁ - u) τ‖) + ∫ τ in Ioo a b, ‖(v₂ - u) τ‖) := by
-          rw [integral_const_mul, integral_add (hL₁i) (hL₂i)]
-      _ ≤ ‖G.ι‖ * (c * ℓ₁ + c * ℓ₂) := by gcongr
-  have hav0 : 0 ≤ (b - a)⁻¹ * ∫ τ in Ioo a b, ‖G.ι (v₁ τ - v₂ τ)‖ :=
-    mul_nonneg (inv_nonneg.2 hpos.le) (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
-      norm_nonneg _)
-  have hav : (b - a)⁻¹ * ∫ τ in Ioo a b, ‖G.ι (v₁ τ - v₂ τ)‖ ≤ C * (ℓ₁ + ℓ₂) := by
-    calc (b - a)⁻¹ * ∫ τ in Ioo a b, ‖G.ι (v₁ τ - v₂ τ)‖
-        ≤ (b - a)⁻¹ * (‖G.ι‖ * (c * ℓ₁ + c * ℓ₂)) :=
-          mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)
-      _ = C * (ℓ₁ + ℓ₂) := by rw [hC]; ring
-  rw [← map_sub]
-  calc ‖G.ι (v₁ t - v₂ t)‖ ^ 2
-      ≤ ((b - a)⁻¹ * ∫ τ in Ioo a b, ‖G.ι (v₁ τ - v₂ τ)‖) ^ 2 +
-          2 * ∫ τ in Ioo a b, Gb τ := hsq
-    _ ≤ (C * (ℓ₁ + ℓ₂)) ^ 2 + 2 * ((e₁ + e₂) * (d₁ + d₂)) := by
-      gcongr
+omit [CompleteSpace V] in
+/-- **Difference of two pairings**: `|∫ₛᵗ ⟨f, g⟩ - ∫ₛᵗ ⟨w, u⟩|` is at most the integral over
+`(a, b)` of `‖f - w‖ ‖g - u‖ + ‖f - w‖ ‖u‖ + ‖g - u‖ ‖w‖`. -/
+private theorem abs_integral_pairing_sub_le {a b s t : ℝ} {f w : ℝ → StrongDual ℝ V} {g u : ℝ → V}
+    (hfg : IntervalIntegrable (fun τ ↦ f τ (g τ)) volume s t)
+    (hwu : IntervalIntegrable (fun τ ↦ w τ (u τ)) volume s t)
+    (i1 : IntegrableOn (fun τ ↦ ‖(f - w) τ‖ * ‖(g - u) τ‖) (Ioo a b))
+    (i2 : IntegrableOn (fun τ ↦ ‖(f - w) τ‖ * ‖u τ‖) (Ioo a b))
+    (i3 : IntegrableOn (fun τ ↦ ‖(g - u) τ‖ * ‖w τ‖) (Ioo a b))
+    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    |(∫ τ in s..t, f τ (g τ)) - ∫ τ in s..t, w τ (u τ)| ≤
+      (∫ τ in Ioo a b, ‖(f - w) τ‖ * ‖(g - u) τ‖) + (∫ τ in Ioo a b, ‖(f - w) τ‖ * ‖u τ‖) +
+        ∫ τ in Ioo a b, ‖(g - u) τ‖ * ‖w τ‖ := by
+  have hpt : ∀ τ, |f τ (g τ) - w τ (u τ)| ≤
+      ‖(f - w) τ‖ * ‖(g - u) τ‖ + ‖(f - w) τ‖ * ‖u τ‖ + ‖(g - u) τ‖ * ‖w τ‖ := by
+    intro τ
+    have e1 : f τ (g τ) - w τ (u τ) =
+        (f - w) τ ((g - u) τ) + (f - w) τ (u τ) + w τ ((g - u) τ) := by
+      simp [Pi.sub_apply, sub_apply, map_sub]
+    rw [e1, ← Real.norm_eq_abs, mul_comm ‖(g - u) τ‖]
+    refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) ?_) <;>
+      exact ContinuousLinearMap.le_opNorm _ _
+  rw [← intervalIntegral.integral_sub hfg hwu]
+  refine (abs_intervalIntegral_le_setIntegral ((i1.add i2).add i3)
+    (Eventually.of_forall hpt) hs ht).trans_eq ?_
+  simp only [Pi.add_apply]
+  rw [integral_add, integral_add]
+  all_goals first | exact i1 | exact i2 | exact i1.add i2 | exact i3
+
+/-- The pairing `t ↦ ⟨w t, u t⟩` is integrable on `(a, b)` for `u ∈ Lᵖ(V)`, `w ∈ L^q(V')`,
+`p, q` conjugate. -/
+theorem MemW.integrableOn_apply [p.HolderConjugate q] (h : G.MemW a b p q u w) :
+    IntegrableOn (fun τ ↦ w τ (u τ)) (Ioo a b) :=
+  (h.memLp_deriv.norm.integrable_mul h.memLp.norm).mono'
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
+    h.memLp_deriv.aestronglyMeasurable
+      h.memLp.aestronglyMeasurable) (Eventually.of_forall fun τ ↦ (w τ).le_opNorm (u τ))
+
+/-- The energy identity on `[a, b]` with the derivative written in the dual space: if `v` has the
+continuous derivative `v'` and `jι ∘ v' = z`, then `‖ι v t‖² - ‖ι v s‖² = 2 ∫_s^t ⟨z τ, v τ⟩`. -/
+private theorem norm_sq_ι_sub_eq_integral_of_jι {v v' : ℝ → V} {z : ℝ → StrongDual ℝ V}
+    (hd : ∀ τ ∈ Icc a b, HasDerivAt v (v' τ) τ) (hc : ContinuousOn v' (Icc a b))
+    (hz : ∀ τ ∈ Icc a b, G.jι (v' τ) = z τ) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    ‖G.ι (v t)‖ ^ 2 - ‖G.ι (v s)‖ ^ 2 = 2 * ∫ τ in s..t, z τ (v τ) := by
+  have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
+  rw [G.norm_sq_ι_sub_eq_integral (fun τ hτ ↦ hd τ (hsub hτ)) (hc.mono hsub)]
+  exact congrArg (2 * ·) (intervalIntegral.integral_congr fun τ hτ ↦ by
+    simp only [hz τ (hsub hτ)])
+
+/-- If `e`, `d ≥ 0` are bounded sequences and one of them tends to `0`, then
+`(eₙ + eₘ) (dₙ + dₘ) ≤ γₙ + γₘ` with a sequence `γ → 0`. -/
+private theorem exists_tendsto_zero_mul_add_le {e d : ℕ → ℝ} (he : ∀ n, 0 ≤ e n)
+    (hd : ∀ n, 0 ≤ d n) {A B : ℝ} (heA : ∀ n, e n ≤ A) (hdB : ∀ n, d n ≤ B)
+    (h : Tendsto e atTop (𝓝 0) ∨ Tendsto d atTop (𝓝 0)) :
+    ∃ γ : ℕ → ℝ, Tendsto γ atTop (𝓝 0) ∧ ∀ n m, (e n + e m) * (d n + d m) ≤ γ n + γ m := by
+  rcases h with h | h
+  · refine ⟨fun n ↦ 2 * B * e n, by simpa using h.const_mul (2 * B), fun n m ↦ ?_⟩
+    linarith [mul_le_mul_of_nonneg_left (add_le_add (hdB n) (hdB m)) (add_nonneg (he n) (he m))]
+  · refine ⟨fun n ↦ 2 * A * d n, by simpa using h.const_mul (2 * A), fun n m ↦ ?_⟩
+    linarith [mul_le_mul_of_nonneg_right (add_le_add (heA n) (heA m)) (add_nonneg (hd n) (hd m))]
+
+/-- The triangle inequality for the distances of `f` and `g` to `h` in `Lˢ`, as real numbers. -/
+private theorem toReal_eLpNorm_sub_le {X : Type*} [NormedAddCommGroup X] {μ : Measure ℝ}
+    {s : ℝ≥0∞} (hs : 1 ≤ s) {f g h : ℝ → X} (hf : MemLp (f - h) s μ) (hg : MemLp (g - h) s μ) :
+    (eLpNorm (f - g) s μ).toReal ≤ (eLpNorm (f - h) s μ).toReal + (eLpNorm (g - h) s μ).toReal := by
+  refine ENNReal.toReal_le_add ?_ hf.eLpNorm_ne_top hg.eLpNorm_ne_top
+  simpa using eLpNorm_sub_le (f := f - h) (g := g - h) (μ := μ) hs
+
+/-- Convergence of the pairings `∫ₛᵗ ⟨wₙ, uₙ⟩` if `uₙ → u` and `wₙ → w` almost everywhere, the
+distances in `Lᵖ` and `L^q` are bounded, tend to zero for finite exponents, and have products that
+tend to zero. -/
+private theorem MemW.tendsto_intervalIntegral_pairing [p.HolderConjugate q]
+    (h : G.MemW a b p q u w) {un : ℕ → ℝ → V} {wn : ℕ → ℝ → StrongDual ℝ V} {γ : ℕ → ℝ} {Du Dw : ℝ}
+    (hcu : ∀ n, ContinuousOn (un n) (Icc a b)) (hcw : ∀ n, ContinuousOn (wn n) (Icc a b))
+    (hZ : ∀ n, MemLp (wn n - w) q (volume.restrict (Ioo a b)))
+    (hD : ∀ n, MemLp (un n - u) p (volume.restrict (Ioo a b))) (hγt : Tendsto γ atTop (𝓝 0))
+    (hγ : ∀ n, (eLpNorm (wn n - w) q (volume.restrict (Ioo a b))).toReal *
+      (eLpNorm (un n - u) p (volume.restrict (Ioo a b))).toReal ≤ γ n / 2)
+    (haeu : ∀ᵐ t ∂volume.restrict (Ioo a b), Tendsto (fun n ↦ un n t) atTop (𝓝 (u t)))
+    (haew : ∀ᵐ t ∂volume.restrict (Ioo a b), Tendsto (fun n ↦ wn n t) atTop (𝓝 (w t)))
+    (hdB : ∀ n, (eLpNorm (un n - u) p (volume.restrict (Ioo a b))).toReal ≤ Du)
+    (heB : ∀ n, (eLpNorm (wn n - w) q (volume.restrict (Ioo a b))).toReal ≤ Dw)
+    (hdconv : p ≠ ⊤ →
+      Tendsto (fun n ↦ eLpNorm (un n - u) p (volume.restrict (Ioo a b))) atTop (𝓝 0))
+    (hzconv : q ≠ ⊤ →
+      Tendsto (fun n ↦ eLpNorm (wn n - w) q (volume.restrict (Ioo a b))) atTop (𝓝 0))
+    {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    Tendsto (fun n ↦ ∫ τ in s..t, wn n τ (un n τ)) atTop (𝓝 (∫ τ in s..t, w τ (u τ))) := by
+  have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
+  have hHi {f : ℝ → StrongDual ℝ V} {g : ℝ → V} (hf : MemLp f q (volume.restrict (Ioo a b)))
+      (hg : MemLp g p (volume.restrict (Ioo a b))) :
+      IntegrableOn (fun τ ↦ ‖f τ‖ * ‖g τ‖) (Ioo a b) := hf.norm.integrable_mul hg.norm
+  have hwuI : IntervalIntegrable (fun τ ↦ w τ (u τ)) volume s t := by
+    refine (IntegrableOn.mono_set ?_ hsub).intervalIntegrable
+    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
+    exact h.integrableOn_apply
+  have hI₁ : Tendsto (fun n ↦ ∫ τ, ‖(wn n - w) τ‖ * ‖(un n - u) τ‖ ∂volume.restrict (Ioo a b))
+      atTop (𝓝 0) :=
+    squeeze_zero (fun n ↦ integral_nonneg fun τ ↦ by positivity)
+      (fun n ↦ (integral_norm_mul_norm_le (hZ n) (hD n)).trans (hγ n))
+      (by simpa using hγt.div_const 2)
+  have hI₂ := tendsto_integral_norm_mul_norm h.memLp hZ
+    (haew.mono fun τ hτ ↦ by simpa using hτ.sub_const (w τ)) heB hzconv
+  have hI₃ := tendsto_integral_norm_mul_norm (p := q) (q := p) h.memLp_deriv hD
+    (haeu.mono fun τ hτ ↦ by simpa using hτ.sub_const (u τ)) hdB hdconv
+  exact tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦
+      abs_integral_pairing_sub_le (((hcw n).mono hsub).clm_apply
+        ((hcu n).mono hsub)).intervalIntegrable hwuI (hHi (hZ n) (hD n)) (hHi (hZ n) h.memLp)
+        ((hHi h.memLp_deriv (hD n)).congr (.of_forall fun τ ↦ mul_comm _ _)) hs ht)
+      (by simpa using (hI₁.add hI₂).add hI₃))
 
 /-- **The Lions–Magenes theorem** (continuity in `H` and the energy identity) on a Gelfand triple
 `V ⊂ H ⊂ V'` with `V` a Banach space. Let `1 ≤ p ≤ ∞` and `q` its conjugate exponent. If
@@ -401,197 +352,74 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
       ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ‖ũ t‖ ^ 2 = ‖ũ s‖ ^ 2 + 2 * ∫ τ in s..t, w τ (u τ) := by
   have hp1 : 1 ≤ p := ENNReal.HolderTriple.le p q 1
   have hq1 : 1 ≤ q := ENNReal.HolderTriple.le q p 1
-  have hpq : p ≠ ⊤ ∨ q ≠ ⊤ := by
-    by_contra! hc
-    have := ENNReal.HolderConjugate.inv_add_inv_eq_one p q
-    simp [hc.1, hc.2] at this
-  /- Steps 1–3: the mollifications `uₙ`, `wₙ` of the reflected extensions. -/
-  obtain ⟨un, un', wn, Du, Dw, hdu, hcu', hcu, hcw, hjw, hdconv1, hzconv1, hdconv, hzconv, hdB,
-    heB⟩ := h.exists_smooth_approx hab
+  obtain ⟨un, un', wn, Du, Dw, hdu, hcu', hjw, haeu, haew, hdconv, hzconv, hdB, heB⟩ :=
+    h.exists_smooth_approx hab
+  have hcu (n : ℕ) : ContinuousOn (un n) (Icc a b) := fun t ht ↦
+    (hdu n t ht).continuousAt.continuousWithinAt
+  have hcw (n : ℕ) : ContinuousOn (wn n) (Icc a b) :=
+    (G.jι.continuous.comp_continuousOn (hcu' n)).congr fun t ht ↦ (hjw n t ht).symm
   set μ : Measure ℝ := volume.restrict (Ioo a b) with hμ
-  have hunL : ∀ n, MemLp (un n) p μ := fun n ↦ memLp_of_continuousOn_Icc (hcu n)
-  have hwnL : ∀ n, MemLp (wn n) q μ := fun n ↦ memLp_of_continuousOn_Icc (hcw n)
-  have hD : ∀ n, MemLp (un n - u) p μ := fun n ↦ (hunL n).sub h.memLp
-  have hZ : ∀ n, MemLp (wn n - w) q μ := fun n ↦ (hwnL n).sub h.memLp_deriv
-  set d : ℕ → ℝ := fun n ↦ (eLpNorm (un n - u) p μ).toReal with hd
-  set e : ℕ → ℝ := fun n ↦ (eLpNorm (wn n - w) q μ).toReal with he
-  set d1 : ℕ → ℝ := fun n ↦ (eLpNorm (un n - u) 1 μ).toReal with hd1
-  have hd1t : Tendsto d1 atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hdconv1
-    rwa [ENNReal.toReal_zero] at this
-  have hdt : p ≠ ⊤ → Tendsto d atTop (𝓝 0) := fun hp ↦ by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (hdconv hp)
-    rwa [ENNReal.toReal_zero] at this
-  have het : q ≠ ⊤ → Tendsto e atTop (𝓝 0) := fun hq ↦ by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (hzconv hq)
-    rwa [ENNReal.toReal_zero] at this
-  have hd0 : ∀ n, 0 ≤ d n := fun n ↦ ENNReal.toReal_nonneg
-  have he0 : ∀ n, 0 ≤ e n := fun n ↦ ENNReal.toReal_nonneg
-  /- The cross terms: one of `d`, `e` tends to `0` (the one with finite exponent), the other one
-  is bounded. -/
+  have hD (n : ℕ) : MemLp (un n - u) p μ := (memLp_of_continuousOn_Icc (hcu n)).sub h.memLp
+  have hZ (n : ℕ) : MemLp (wn n - w) q μ := (memLp_of_continuousOn_Icc (hcw n)).sub h.memLp_deriv
+  have hHi {f : ℝ → StrongDual ℝ V} {g : ℝ → V} (hf : MemLp f q μ) (hg : MemLp g p μ) :
+      IntegrableOn (fun τ ↦ ‖f τ‖ * ‖g τ‖) (Ioo a b) := hf.norm.integrable_mul hg.norm
+  set d : ℕ → ℝ := fun n ↦ (eLpNorm (un n - u) p μ).toReal
+  set e : ℕ → ℝ := fun n ↦ (eLpNorm (wn n - w) q μ).toReal
+  have hd0 (n : ℕ) : 0 ≤ d n := ENNReal.toReal_nonneg
+  have he0 (n : ℕ) : 0 ≤ e n := ENNReal.toReal_nonneg
+  -- one of `d`, `e` tends to `0` (the one with finite exponent), the other one is bounded
   obtain ⟨γ, hγt, hγ⟩ : ∃ γ : ℕ → ℝ, Tendsto γ atTop (𝓝 0) ∧
       ∀ n m, (e n + e m) * (d n + d m) ≤ γ n + γ m := by
-    rcases hpq with hp | hq
-    · refine ⟨fun n ↦ 2 * Dw * d n, by simpa using (hdt hp).const_mul (2 * Dw), fun n m ↦ ?_⟩
-      have := mul_le_mul_of_nonneg_right (add_le_add (heB n) (heB m))
-        (add_nonneg (hd0 n) (hd0 m))
-      linarith
-    · refine ⟨fun n ↦ 2 * Du * e n, by simpa using (het hq).const_mul (2 * Du), fun n m ↦ ?_⟩
-      have := mul_le_mul_of_nonneg_left (add_le_add (hdB n) (hdB m))
-        (add_nonneg (he0 n) (he0 m))
-      linarith
-  -- Hölder bounds
-  have hH : ∀ i j, ∫ τ in Ioo a b, ‖(wn i - w) τ‖ * ‖(un j - u) τ‖ ≤ e i * d j :=
-    fun i j ↦ integral_norm_mul_norm_le (hZ i) (hD j)
-  have hHi : ∀ {f : ℝ → StrongDual ℝ V} {g : ℝ → V}, MemLp f q μ → MemLp g p μ →
-      IntegrableOn (fun τ ↦ ‖f τ‖ * ‖g τ‖) (Ioo a b) :=
-    fun hf hg ↦ hf.norm.integrable_mul hg.norm
-  /- Step 4: the energy identity for `uₙ` and for `uₙ - uₘ`. -/
-  have hEn : ∀ n m, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
-      ‖G.ι (un n t - un m t)‖ ^ 2 - ‖G.ι (un n s - un m s)‖ ^ 2 =
-        2 * ∫ τ in s..t, (wn n τ - wn m τ) (un n τ - un m τ) := by
-    intro n m s hs t ht
-    have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
-    rw [G.norm_sq_ι_sub_eq_integral (v := fun τ ↦ un n τ - un m τ)
-      (v' := fun τ ↦ un' n τ - un' m τ)
-      (fun τ hτ ↦ (hdu n τ (hsub hτ)).sub (hdu m τ (hsub hτ)))
-      (((hcu' n).sub (hcu' m)).mono hsub)]
-    congr 1
-    refine intervalIntegral.integral_congr fun τ hτ ↦ ?_
-    simp only [map_sub, hjw n τ (hsub hτ), hjw m τ (hsub hτ)]
-  have hE1 : ∀ n, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
-      ‖G.ι (un n t)‖ ^ 2 - ‖G.ι (un n s)‖ ^ 2 = 2 * ∫ τ in s..t, wn n τ (un n τ) := by
-    intro n s hs t ht
-    have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
-    rw [G.norm_sq_ι_sub_eq_integral (fun τ hτ ↦ hdu n τ (hsub hτ)) ((hcu' n).mono hsub)]
-    congr 1
-    exact intervalIntegral.integral_congr fun τ hτ ↦ by simp only [hjw n τ (hsub hτ)]
-  /- Step 5: the Cauchy estimate in `C([a, b]; H)`. -/
-  set C : ℝ := (b - a)⁻¹ * (‖G.ι‖ * (b - a) ^ (1 - (1 : ℝ≥0∞).toReal⁻¹))
-  have hkey : ∀ n m, ∀ t ∈ Icc a b, ‖G.ι (un n t) - G.ι (un m t)‖ ^ 2 ≤
-      (C * (d1 n + d1 m)) ^ 2 + 2 * ((e n + e m) * (d n + d m)) := fun n m t ht ↦
-    norm_ι_sub_sq_le_of_energy hab (hcu n) (hcu m) (hD n) (hD m) (hZ n) (hZ m) (hEn n m) ht
-  set β : ℕ → ℝ := fun n ↦ 2 * C ^ 2 * d1 n ^ 2 + 2 * γ n with hβ
-  have hkey' : ∀ n m, ∀ t ∈ Icc a b, ‖G.ι (un n t) - G.ι (un m t)‖ ^ 2 ≤ β n + β m := by
-    intro n m t ht
-    refine (hkey n m t ht).trans ?_
-    have h1 : (C * (d1 n + d1 m)) ^ 2 ≤ 2 * C ^ 2 * (d1 n ^ 2 + d1 m ^ 2) := by
-      nlinarith [sq_nonneg (d1 n - d1 m), sq_nonneg C]
-    have h2 := hγ n m
-    simp only [hβ]
-    linarith
-  have hβt : Tendsto β atTop (𝓝 0) := by
-    have := ((hd1t.pow 2).const_mul (2 * C ^ 2)).add (hγt.const_mul 2)
-    simpa using this
-  /- Step 6: the uniform limit `ũ` of `ι ∘ uₙ` on `[a, b]`. -/
-  set Vs : ℕ → ℝ → H := fun n t ↦ G.ι (un n t) with hVs
-  have hVcont : ∀ n, ContinuousOn (Vs n) (Icc a b) := fun n ↦
-    G.ι.continuous.comp_continuousOn (hcu n)
-  have hUC : UniformCauchySeqOn Vs atTop (Icc a b) := by
-    rw [Metric.uniformCauchySeqOn_iff]
-    intro ε hε
-    obtain ⟨N₀, hN₀⟩ := (Metric.tendsto_atTop.1 hβt) (ε ^ 2 / 2) (by positivity)
-    have hlt : ∀ m, N₀ ≤ m → β m < ε ^ 2 / 2 := fun m hm ↦ by
-      have := hN₀ m hm
-      rw [Real.dist_eq, sub_zero] at this
-      exact (abs_lt.1 this).2
-    refine ⟨N₀, fun m hm n hn t ht ↦ ?_⟩
-    have hsq : dist (Vs m t) (Vs n t) ^ 2 < ε ^ 2 := by
-      rw [dist_eq_norm]
-      linarith [hkey' m n t ht, hlt m hm, hlt n hn]
-    exact lt_of_pow_lt_pow_left₀ 2 hε.le hsq
-  have hlim : ∀ t ∈ Icc a b, ∃ l, Tendsto (fun n ↦ Vs n t) atTop (𝓝 l) := fun t ht ↦
-    cauchySeq_tendsto_of_complete (hUC.cauchySeq ht)
-  obtain ⟨ũ, hũdef⟩ : ∃ ũ : ℝ → H, ∀ t, ũ t = limUnder atTop (fun n ↦ Vs n t) :=
-    ⟨_, fun _ ↦ rfl⟩
-  have hũt : ∀ t ∈ Icc a b, Tendsto (fun n ↦ Vs n t) atTop (𝓝 (ũ t)) := fun t ht ↦ by
-    rw [hũdef]; exact tendsto_nhds_limUnder (hlim t ht)
-  have hunif : TendstoUniformlyOn Vs ũ atTop (Icc a b) :=
-    hUC.tendstoUniformlyOn_of_tendsto hũt
-  /- A subsequence along which `uₙ → u` and `wₙ → w` a.e. on `(a, b)`. -/
-  have hTMu : TendstoInMeasure μ un atTop u :=
-    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hdconv1
-  have hTMw : TendstoInMeasure μ wn atTop w :=
-    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hzconv1
-  obtain ⟨ns₁, hns₁, hae₁⟩ := hTMu.exists_seq_tendsto_ae
-  obtain ⟨ns₂, hns₂, hae₂⟩ := (hTMw.comp hns₁.tendsto_atTop).exists_seq_tendsto_ae
-  set ns : ℕ → ℕ := fun k ↦ ns₁ (ns₂ k) with hns
-  have hnst : Tendsto ns atTop atTop := hns₁.tendsto_atTop.comp hns₂.tendsto_atTop
-  have haeu : ∀ᵐ τ ∂μ, Tendsto (fun k ↦ (un (ns k) - u) τ) atTop (𝓝 0) :=
-    hae₁.mono fun τ hτ ↦ by
-      simpa using ((hτ.comp hns₂.tendsto_atTop).sub_const (u τ))
-  have haew : ∀ᵐ τ ∂μ, Tendsto (fun k ↦ (wn (ns k) - w) τ) atTop (𝓝 0) :=
-    hae₂.mono fun τ hτ ↦ by simpa using hτ.sub_const (w τ)
-  refine ⟨ũ, hunif.continuousOn (Eventually.of_forall hVcont).frequently, ?_, ?_⟩
-  · /- Step 7: `ũ = ι ∘ u` a.e. on `(a, b)`, along the a.e. convergent subsequence. -/
-    filter_upwards [hae₁, ae_restrict_mem measurableSet_Ioo] with t ht htI
-    exact tendsto_nhds_unique ((hũt t (Ioo_subset_Icc_self htI)).comp hns₁.tendsto_atTop)
-      ((G.ι.continuous.tendsto _).comp ht)
-  · /- Step 8: the energy identity, as the limit of the energy identities of the `uₙ`. -/
-    intro s hs t ht
-    have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
-    have hwuI : IntegrableOn (fun τ ↦ w τ (u τ)) (Ioo a b) :=
-      (hHi h.memLp_deriv h.memLp).mono'
-        ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
-        h.memLp_deriv.aestronglyMeasurable
-          h.memLp.aestronglyMeasurable) (Eventually.of_forall fun τ ↦ (w τ).le_opNorm (u τ))
-    have hwuI' : IntervalIntegrable (fun τ ↦ w τ (u τ)) volume s t := by
-      refine (IntegrableOn.mono_set ?_ (uIcc_subset_Icc hs ht)).intervalIntegrable
-      rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
-      exact hwuI
-    set I₁ : ℕ → ℝ := fun n ↦ ∫ τ in Ioo a b, ‖(wn n - w) τ‖ * ‖(un n - u) τ‖ with hI₁
-    set I₂ : ℕ → ℝ := fun n ↦ ∫ τ in Ioo a b, ‖(wn n - w) τ‖ * ‖u τ‖ with hI₂
-    set I₃ : ℕ → ℝ := fun n ↦ ∫ τ in Ioo a b, ‖(un n - u) τ‖ * ‖w τ‖ with hI₃
-    have hbd : ∀ n, |(∫ τ in s..t, wn n τ (un n τ)) - ∫ τ in s..t, w τ (u τ)| ≤
-        I₁ n + I₂ n + I₃ n := by
-      intro n
-      have hcI : IntervalIntegrable (fun τ ↦ wn n τ (un n τ)) volume s t :=
-        (((hcw n).mono hsub).clm_apply ((hcu n).mono hsub)).intervalIntegrable
-      have i1 := hHi (hZ n) (hD n)
-      have i2 := hHi (hZ n) h.memLp
-      have i3 : IntegrableOn (fun τ ↦ ‖(un n - u) τ‖ * ‖w τ‖) (Ioo a b) :=
-        (hHi h.memLp_deriv (hD n)).congr (Eventually.of_forall fun τ ↦ mul_comm _ _)
-      have hpt : ∀ τ, |wn n τ (un n τ) - w τ (u τ)| ≤
-          ‖(wn n - w) τ‖ * ‖(un n - u) τ‖ + ‖(wn n - w) τ‖ * ‖u τ‖ + ‖(un n - u) τ‖ * ‖w τ‖ := by
-        intro τ
-        have e1 : wn n τ (un n τ) - w τ (u τ) =
-            (wn n - w) τ ((un n - u) τ) + (wn n - w) τ (u τ) + w τ ((un n - u) τ) := by
-          simp only [Pi.sub_apply, sub_apply, map_sub]
-          ring
-        rw [e1, ← Real.norm_eq_abs, mul_comm ‖(un n - u) τ‖]
-        refine (norm_add₃_le).trans (add_le_add (add_le_add ?_ ?_) ?_) <;>
-          exact ContinuousLinearMap.le_opNorm _ _
-      rw [← intervalIntegral.integral_sub hcI hwuI']
-      refine (abs_intervalIntegral_le_setIntegral ((i1.add i2).add i3)
-        (Eventually.of_forall hpt) hs ht).trans_eq ?_
-      simp only [Pi.add_apply]
-      rw [integral_add, integral_add]
-      all_goals first | exact i1 | exact i2 | exact i1.add i2 | exact i3
-    have hI₁t : Tendsto I₁ atTop (𝓝 0) := by
-      refine squeeze_zero (fun n ↦ setIntegral_nonneg measurableSet_Ioo fun τ _ ↦ by positivity)
-        (fun n ↦ (hH n n).trans (show e n * d n ≤ γ n / 2 by linarith [hγ n n])) ?_
-      simpa using hγt.div_const 2
-    have hI₂t : Tendsto (fun k ↦ I₂ (ns k)) atTop (𝓝 0) :=
-      tendsto_integral_norm_mul_norm h.memLp (fun k ↦ hZ (ns k)) haew (fun k ↦ heB (ns k))
-        fun hq ↦ (hzconv hq).comp hnst
-    have hI₃t : Tendsto (fun k ↦ I₃ (ns k)) atTop (𝓝 0) :=
-      tendsto_integral_norm_mul_norm (p := q) (q := p) h.memLp_deriv (fun k ↦ hD (ns k)) haeu
-        (fun k ↦ hdB (ns k)) fun hp ↦ (hdconv hp).comp hnst
-    have hIn : Tendsto (fun k ↦ ∫ τ in s..t, wn (ns k) τ (un (ns k) τ)) atTop
-        (𝓝 (∫ τ in s..t, w τ (u τ))) := by
-      rw [tendsto_iff_norm_sub_tendsto_zero]
-      refine squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ (hbd (ns k)).trans_eq' ?_) ?_
-      · exact Real.norm_eq_abs _
-      · simpa using ((hI₁t.comp hnst).add hI₂t).add hI₃t
-    have hL : Tendsto (fun k ↦ ‖Vs (ns k) t‖ ^ 2) atTop (𝓝 (‖ũ t‖ ^ 2)) :=
-      (((hũt t ht).comp hnst).norm).pow 2
-    have hRt : Tendsto (fun k ↦ ‖Vs (ns k) s‖ ^ 2 + 2 * ∫ τ in s..t, wn (ns k) τ (un (ns k) τ))
-        atTop (𝓝 (‖ũ s‖ ^ 2 + 2 * ∫ τ in s..t, w τ (u τ))) :=
-      ((((hũt s hs).comp hnst).norm).pow 2).add (hIn.const_mul 2)
-    refine tendsto_nhds_unique hL (hRt.congr fun k ↦ ?_)
-    have := hE1 (ns k) s hs t ht
-    simp only [hVs]
-    linarith
+    have hpq : p ≠ ⊤ ∨ q ≠ ⊤ := by
+      by_contra! hc
+      simpa [hc.1, hc.2] using ENNReal.HolderConjugate.inv_add_inv_eq_one p q
+    have h0 {f : ℕ → ℝ≥0∞} (hf : Tendsto f atTop (𝓝 0)) :
+        Tendsto (fun n ↦ (f n).toReal) atTop (𝓝 0) :=
+      (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hf
+    exact exists_tendsto_zero_mul_add_le he0 hd0 heB hdB
+      (hpq.symm.imp (fun hq ↦ h0 (hzconv hq)) fun hp ↦ h0 (hdconv hp))
+  /- The energy identity for `uₙ - uₘ` bounds `‖ι (uₙ - uₘ)(t)‖` by its value at any `s`. -/
+  have hkey (n m : ℕ) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+      ‖G.ι (un n t) - G.ι (un m t)‖ ^ 2 ≤
+        ‖G.ι (un n s) - G.ι (un m s)‖ ^ 2 + 2 * (γ n + γ m) := by
+    have hE := norm_sq_ι_sub_eq_integral_of_jι (G := G) (z := wn n - wn m)
+      (fun τ hτ ↦ (hdu n τ hτ).sub (hdu m τ hτ)) ((hcu' n).sub (hcu' m))
+      (fun τ hτ ↦ by simp [hjw n τ hτ, hjw m τ hτ]) hs ht
+    have hu := (memLp_of_continuousOn_Icc (p := p) (hcu n)).sub (memLp_of_continuousOn_Icc (hcu m))
+    have hw := (memLp_of_continuousOn_Icc (p := q) (hcw n)).sub (memLp_of_continuousOn_Icc (hcw m))
+    have hi := (le_abs_self _).trans ((abs_intervalIntegral_le_setIntegral (hHi hw hu)
+      (.of_forall fun τ ↦ ((wn n - wn m) τ).le_opNorm ((un n - un m) τ)) hs ht).trans
+        ((integral_norm_mul_norm_le hw hu).trans (mul_le_mul
+          (toReal_eLpNorm_sub_le hq1 (hZ n) (hZ m)) (toReal_eLpNorm_sub_le hp1 (hD n) (hD m))
+          ENNReal.toReal_nonneg (add_nonneg (he0 n) (he0 m)))))
+    simp only [Pi.sub_apply, map_sub] at hE hi
+    linarith [hγ n m]
+  /- With `s` a point where `uₙ(s) → u(s)`, the functions `ι ∘ uₙ` converge uniformly. -/
+  have hμ0 : NeBot (ae μ) := ae_restrict_neBot.2 (by simpa using hab)
+  obtain ⟨s₀, hs₀, hs₀I⟩ := (haeu.and (ae_restrict_mem measurableSet_Ioo)).exists
+  have hUC : UniformCauchySeqOn (fun n t ↦ G.ι (un n t)) atTop (Icc a b) := by
+    have hι := (G.ι.continuous.tendsto _).comp hs₀
+    have hβ : Tendsto (fun m : ℕ × ℕ ↦ ‖G.ι (un m.1 s₀) - G.ι (un m.2 s₀)‖ ^ 2 +
+        2 * (γ m.1 + γ m.2)) (atTop ×ˢ atTop) (𝓝 0) := by
+      simpa using (((hι.comp tendsto_fst).sub (hι.comp tendsto_snd)).norm.pow 2).add
+        (((hγt.comp tendsto_fst).add (hγt.comp tendsto_snd)).const_mul 2)
+    intro U hU
+    obtain ⟨ε, hε, hεU⟩ := Metric.mem_uniformity_dist.1 hU
+    filter_upwards [hβ.eventually_lt_const (pow_pos hε 2)] with m hm t ht
+    refine hεU (lt_of_pow_lt_pow_left₀ 2 hε.le ?_)
+    simpa [dist_eq_norm] using (hkey m.1 m.2 (Ioo_subset_Icc_self hs₀I) ht).trans_lt hm
+  obtain ⟨ũ, hũ⟩ := hUC.exists_tendstoUniformlyOn
+  have hũt (t : ℝ) (ht : t ∈ Icc a b) := hũ.tendsto_at ht
+  refine ⟨ũ, hũ.continuousOn (.of_forall fun n ↦
+    G.ι.continuous.comp_continuousOn (hcu n)), ?_, fun s hs t ht ↦ ?_⟩
+  · filter_upwards [haeu, ae_restrict_mem measurableSet_Ioo] with t ht htI
+    exact tendsto_nhds_unique (hũt t (Ioo_subset_Icc_self htI)) ((G.ι.continuous.tendsto _).comp ht)
+  /- The energy identity, as the limit of the energy identities of the `uₙ`. -/
+  have hIn := h.tendsto_intervalIntegral_pairing hcu hcw hZ hD hγt (fun n ↦ by linarith [hγ n n])
+    haeu haew hdB heB hdconv hzconv hs ht
+  refine tendsto_nhds_unique ((hũt t ht).norm.pow 2)
+    ((((hũt s hs).norm.pow 2).add (hIn.const_mul 2)).congr fun n ↦ ?_)
+  linarith [norm_sq_ι_sub_eq_integral_of_jι (hdu n) (hcu' n) (hjw n) hs ht]
 
 /-! ### The continuous representative in `H` -/
 
@@ -614,8 +442,7 @@ theorem continuousRep_spec {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
       G.continuousRep a b u =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t)) := by
   have hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
       ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t)) := ⟨ũ, hc, hae⟩
-  rw [continuousRep, dite_eq_left hex]
-  exact hex.choose_spec
+  simpa [continuousRep, dite_eq_left hex] using hex.choose_spec
 
 /-- **Uniqueness of the continuous representative**: a function continuous on `[a, b]` that agrees
 a.e. on `(a, b)` with `ι ∘ u` is `G.continuousRep a b u` on `[a, b]`. -/
@@ -629,18 +456,15 @@ theorem eqOn_continuousRep (hab : a ≠ b) {ũ : ℝ → H} (hc : ContinuousOn �
 theorem continuousRep_congr_ae (hab : a < b) {u₁ u₂ : ℝ → V}
     (h : u₁ =ᵐ[volume.restrict (Ioo a b)] u₂) :
     EqOn (G.continuousRep a b u₁) (G.continuousRep a b u₂) (Icc a b) := by
-  have e : (fun t ↦ G.ι (u₁ t)) =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) :=
-    h.fun_comp G.ι
-  by_cases hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
-      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₁ t))
-  · obtain ⟨ũ, hc, hae⟩ := hex
-    exact (G.eqOn_continuousRep hab.ne hc hae).trans
-      (G.eqOn_continuousRep hab.ne hc (hae.trans e)).symm
-  · have hex' : ¬∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
-        ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) := fun ⟨ũ, hc, hae⟩ ↦
-      hex ⟨ũ, hc, hae.trans e.symm⟩
-    intro t _
-    rw [continuousRep, dite_eq_right hex, continuousRep, dite_eq_right hex']
+  have _ := hab
+  have e : (fun ũ : ℝ → H ↦ ContinuousOn ũ (Icc a b) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₁ t))) = fun ũ ↦ ContinuousOn ũ (Icc a b) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) :=
+    funext fun ũ ↦ propext (and_congr_right fun _ ↦
+      ⟨(·.trans (h.fun_comp G.ι)), (·.trans (h.fun_comp G.ι).symm)⟩)
+  unfold continuousRep
+  rw [e]
+  exact eqOn_refl _ _
 
 namespace MemW
 
@@ -670,15 +494,6 @@ theorem norm_continuousRep_sq_eq (hab : a < b)
   rw [heq ht, heq hs]
   exact hE s hs t ht
 
-/-- The pairing `t ↦ ⟨w t, u t⟩` is integrable on `(a, b)` for `u ∈ Lᵖ(V)`, `w ∈ L^q(V')`,
-`p, q` conjugate. -/
-theorem integrableOn_apply (h : G.MemW a b p q u w) :
-    IntegrableOn (fun τ ↦ w τ (u τ)) (Ioo a b) :=
-  (h.memLp_deriv.norm.integrable_mul h.memLp.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
-    h.memLp_deriv.aestronglyMeasurable
-      h.memLp.aestronglyMeasurable) (Eventually.of_forall fun τ ↦ (w τ).le_opNorm (u τ))
-
 /-- **The `sup` bound** of the Lions–Magenes theorem: for `t ∈ [a, b]`,
 `‖ũ t‖² ≤ (‖ι‖ (b - a)^{-1/p} ‖u‖_{Lᵖ(V)})² + 2 ‖w‖_{L^q(V')} ‖u‖_{Lᵖ(V)}`, with
 `ũ = G.continuousRep a b u`. In particular
@@ -691,43 +506,30 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
   have hp1 : 1 ≤ p := ENNReal.HolderTriple.le p q 1
   have hpos : 0 < b - a := sub_pos.2 hab
   set ũ := G.continuousRep a b u
-  have hc := h.continuousOn_continuousRep hab
   have hae := h.continuousRep_ae_eq hab
   have hI : Integrable (fun τ ↦ ‖w τ‖ * ‖u τ‖) (volume.restrict (Ioo a b)) :=
     h.memLp_deriv.norm.integrable_mul h.memLp.norm
   have hũI : IntegrableOn (fun τ ↦ ‖ũ τ‖) (Ioo a b) :=
-    (hc.norm.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+    ((h.continuousOn_continuousRep hab).norm.integrableOn_Icc).mono_set Ioo_subset_Icc_self
   have hsq := sq_le_sq_average_add hab hũI (fun _ _ ↦ norm_nonneg _) (x := ‖ũ t‖)
     (K := 2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖) fun s hs ↦ by
       have h1 := h.norm_continuousRep_sq_eq hab (Ioo_subset_Icc_self hs) ht
-      have h2 := abs_intervalIntegral_le_setIntegral (g := fun τ ↦ w τ (u τ)) hI
-        (Eventually.of_forall fun τ ↦ by
-          rw [← Real.norm_eq_abs]; exact (w τ).le_opNorm (u τ)) (Ioo_subset_Icc_self hs) ht
-      have h3 := le_abs_self (∫ τ in s..t, w τ (u τ))
+      have h2 := (le_abs_self _).trans (abs_intervalIntegral_le_setIntegral
+        (g := fun τ ↦ w τ (u τ)) hI (.of_forall fun τ ↦ (w τ).le_opNorm (u τ))
+        (Ioo_subset_Icc_self hs) ht)
       linarith
   have hint : ∫ τ in Ioo a b, ‖ũ τ‖ ≤
       ‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal) := by
-    calc ∫ τ in Ioo a b, ‖ũ τ‖ = ∫ τ in Ioo a b, ‖G.ι (u τ)‖ :=
-          integral_congr_ae (hae.mono fun τ hτ ↦ by simp only [ũ] at hτ ⊢; rw [hτ])
-      _ ≤ ∫ τ in Ioo a b, ‖G.ι‖ * ‖u τ‖ :=
-          integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _)
-            ((h.memLp.integrable hp1).norm.const_mul _)
-            (Eventually.of_forall fun τ ↦ G.ι.le_opNorm (u τ))
-      _ = ‖G.ι‖ * ∫ τ in Ioo a b, ‖u τ‖ := integral_const_mul _ _
-      _ ≤ _ := by gcongr; exact setIntegral_norm_le_eLpNorm hab.le hp1 h.memLp
-  have hav0 : 0 ≤ (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ :=
-    mul_nonneg (inv_nonneg.2 hpos.le) (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
-      norm_nonneg _)
+    refine (integral_mono_ae hũI ((h.memLp.integrable hp1).norm.const_mul ‖G.ι‖) (hae.mono
+      fun τ hτ ↦ (congrArg norm hτ).trans_le (G.ι.le_opNorm (u τ)))).trans ?_
+    rw [integral_const_mul]
+    gcongr
+    exact setIntegral_norm_le_eLpNorm hab.le hp1 h.memLp
   have hav : (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ ≤
       ‖G.ι‖ * (b - a) ^ (-p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal := by
     have e : (b - a)⁻¹ * (b - a) ^ (1 - p.toReal⁻¹) = (b - a) ^ (-p.toReal⁻¹) := by
-      rw [Real.rpow_sub hpos, Real.rpow_one, Real.rpow_neg hpos.le]
-      field_simp
-    calc (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖
-        ≤ (b - a)⁻¹ * (‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) *
-            (eLpNorm u p (volume.restrict (Ioo a b))).toReal)) :=
-          mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)
-      _ = _ := by rw [← e]; ring
+      rw [sub_eq_add_neg 1, Real.rpow_add hpos, Real.rpow_one, inv_mul_cancel_left₀ hpos.ne']
+    exact (mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)).trans_eq (by rw [← e]; ring)
   have hH := integral_norm_mul_norm_le h.memLp_deriv h.memLp
   calc ‖ũ t‖ ^ 2 ≤ ((b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖) ^ 2 +
         2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖ := hsq
@@ -736,6 +538,5 @@ theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ
 end MemW
 
 end GelfandTriple
-
 
 end PDEResLib

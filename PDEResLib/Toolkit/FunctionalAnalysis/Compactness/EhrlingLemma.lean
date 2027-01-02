@@ -10,9 +10,9 @@ Let `X, Y, Z` be normed spaces, `i : X →L Y` a **compact** embedding and `j : 
 
     ‖i u‖_Y ≤ ε ‖u‖_X + C(ε) ‖j (i u)‖_Z      for all `u ∈ X`.
 
-Proof by contradiction: otherwise there are `u_n` with `‖i u_n‖ = 1`, `‖u_n‖ < 1/ε` and
-`‖j (i u_n)‖ < 1/n`; compactness of `i` extracts a subsequence with `i u_{φ n} → y`, so
-`‖y‖ = 1`, while `j (i u_{φ n}) → j y` and `‖j (i u_{φ n})‖ → 0` force `j y = 0`, hence `y = 0`.
+Proof: let `K` be the compact closure of the image under `i` of the closed unit ball. On the
+compact set `{y ∈ K | ε ≤ ‖y‖}` the function `‖y‖ / ‖j y‖` is continuous, since `j y ≠ 0`, hence
+bounded by some `C`. So `‖y‖ ≤ ε + C ‖j y‖` on `K`, and the claim follows by homogeneity.
 
 The standard application is `X = H^k(Ω)`, `Y = H^{k−1}(Ω)`, `Z = L¹(Ω)` on a bounded `C¹`
 domain (equivalence of the full `H^k` norm with `Σ_{|α|=k} ‖D^α u‖² + ‖u‖²_{L¹}`);
@@ -32,77 +32,25 @@ variable {X Y Z : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCo
 theorem exists_norm_le_mul_add_mul_norm_comp {i : X →L[ℝ] Y} (hi : IsCompactOperator i)
     (j : Y →L[ℝ] Z) (hj : Function.Injective j) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : X, ‖i u‖ ≤ ε * ‖u‖ + C * ‖j (i u)‖ := by
-  by_contra hcon
-  push Not at hcon
-  -- for every `n` there is `u` violating the inequality with `C = n`
-  have hseq : ∀ n : ℕ, ∃ u : X, ε * ‖u‖ + (n : ℝ) * ‖j (i u)‖ < ‖i u‖ := fun n ↦
-    hcon n (Nat.cast_nonneg n)
-  choose u hu using hseq
-  -- normalise: `v n = u n / ‖i (u n)‖`
-  have hpos : ∀ n, 0 < ‖i (u n)‖ := fun n ↦ by
-    have := hu n
-    have h1 : 0 ≤ ε * ‖u n‖ := by positivity
-    have h2 : 0 ≤ (n : ℝ) * ‖j (i (u n))‖ := by positivity
+  have hK := (hi.isCompact_closure_image_closedBall 1).inter_right
+    (isClosed_le continuous_const continuous_norm : IsClosed {y : Y | ε ≤ ‖y‖})
+  have hj0 : ∀ y : Y, ε ≤ ‖y‖ → 0 < ‖j y‖ := fun y hy ↦
+    norm_pos_iff.2 ((map_ne_zero_iff j hj).2 (norm_pos_iff.1 (hε.trans_le hy)))
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (f := fun y ↦ ‖y‖ / ‖j y‖)
+    (continuousOn_id.norm.div (by fun_prop) fun y hy ↦ (hj0 y hy.2).ne')
+  refine ⟨max C 0, le_max_right _ _, fun u ↦ ?_⟩
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp
+  suffices h : ‖i (‖u‖⁻¹ • u)‖ ≤ ε + max C 0 * ‖j (i (‖u‖⁻¹ • u))‖ by
+    simp only [map_smul, norm_smul, norm_inv, norm_norm] at h
+    field_simp at h
     linarith
-  set v : ℕ → X := fun n ↦ (‖i (u n)‖)⁻¹ • u n with hv
-  have hiv : ∀ n, ‖i (v n)‖ = 1 := fun n ↦ by
-    simp only [hv, map_smul, norm_smul, norm_inv, norm_norm]
-    exact inv_mul_cancel₀ (hpos n).ne'
-  have hvbound : ∀ n, ‖v n‖ < ε⁻¹ := fun n ↦ by
-    have h := hu n
-    have h2 : 0 ≤ (n : ℝ) * ‖j (i (u n))‖ := by positivity
-    have hlt : ε * ‖u n‖ < ‖i (u n)‖ := by linarith
-    simp only [hv, norm_smul, norm_inv, norm_norm]
-    rw [← div_eq_inv_mul, div_lt_iff₀ (hpos n)]
-    calc ‖u n‖ = ε⁻¹ * (ε * ‖u n‖) := by field_simp
-      _ < ε⁻¹ * ‖i (u n)‖ := by gcongr
-  have hjv : ∀ n : ℕ, (n : ℝ) * ‖j (i (v n))‖ < 1 := fun n ↦ by
-    have h := hu n
-    have h1 : 0 ≤ ε * ‖u n‖ := by positivity
-    have hlt : (n : ℝ) * ‖j (i (u n))‖ < ‖i (u n)‖ := by linarith
-    simp only [hv, map_smul, norm_smul, norm_inv, norm_norm]
-    rw [show (n : ℝ) * (‖i (u n)‖⁻¹ * ‖j (i (u n))‖) = (n * ‖j (i (u n))‖) / ‖i (u n)‖ by ring,
-      div_lt_one (hpos n)]
-    exact hlt
-  -- compactness: `i (v n)` lies in a compact set
-  have hbdd : Bornology.IsBounded (Set.range v) := by
-    rw [Metric.isBounded_iff_subset_closedBall 0]
-    exact ⟨ε⁻¹, by rintro _ ⟨n, rfl⟩; simpa using (hvbound n).le⟩
-  have hK : IsCompact (closure (i '' Set.range v)) :=
-    hi.isCompact_closure_image_of_bounded hbdd
-  obtain ⟨y, -, φ, hφ, hlim⟩ := hK.tendsto_subseq (x := fun n ↦ i (v n))
-    fun n ↦ subset_closure ⟨v n, ⟨n, rfl⟩, rfl⟩
-  -- `‖y‖ = 1`
-  have hnorm : ‖y‖ = 1 := by
-    have h := (continuous_norm.tendsto y).comp hlim
-    have : Tendsto (fun n ↦ ‖i (v (φ n))‖) atTop (𝓝 1) := by
-      simp only [hiv]; exact tendsto_const_nhds
-    exact tendsto_nhds_unique h this
-  -- `j y = 0`
-  have hjy : j y = 0 := by
-    have h1 : Tendsto (fun n ↦ j (i (v (φ n)))) atTop (𝓝 (j y)) :=
-      (j.continuous.tendsto y).comp hlim
-    have h2 : Tendsto (fun n ↦ j (i (v (φ n)))) atTop (𝓝 0) := by
-      rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hφ' : Tendsto (fun n ↦ ((φ n : ℕ) : ℝ)) atTop atTop :=
-        tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop
-      have hlim0 : Tendsto (fun n ↦ ((φ n : ℕ) : ℝ)⁻¹) atTop (𝓝 0) :=
-        tendsto_inv_atTop_zero.comp hφ'
-      refine squeeze_zero' (Eventually.of_forall fun n ↦ norm_nonneg _) ?_ hlim0
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      have hφn : (1 : ℝ) ≤ φ n := by
-        have : 1 ≤ φ n := le_trans hn (hφ.id_le n)
-        exact_mod_cast this
-      have hφpos : (0 : ℝ) < φ n := by linarith
-      have := hjv (φ n)
-      have h1 : ‖j (i (v (φ n)))‖ ≤ 1 / (φ n : ℝ) := by
-        rw [le_div_iff₀ hφpos]
-        linarith
-      simpa [one_div] using h1
-    exact tendsto_nhds_unique h1 h2
-  have : y = 0 := hj (by rw [hjy, map_zero])
-  rw [this, norm_zero] at hnorm
-  exact zero_ne_one hnorm
+  rcases le_total ‖i (‖u‖⁻¹ • u)‖ ε with h | h
+  · exact h.trans (le_add_of_nonneg_right (by positivity))
+  · have h1 := (Real.le_norm_self _).trans (hC _ ⟨subset_closure (Set.mem_image_of_mem i
+      (by simp [norm_smul, (norm_pos_iff.2 hu).ne'])), h⟩)
+    rw [div_le_iff₀ (hj0 _ h)] at h1
+    nlinarith [le_max_left C 0, hj0 _ h]
 
 /-- **Norm equivalence from Ehrling's lemma.** Suppose `‖·‖_X` splits as a "top-order" seminorm
 `A` plus the `Y`-part: `A u ≤ ‖u‖_X` and `‖u‖_X ≤ A u + ‖i u‖`, and `‖j (i u)‖ ≤ K ‖u‖_X`.
@@ -128,9 +76,7 @@ theorem exists_norm_equiv_add_norm_comp {i : X →L[ℝ] Y} (hi : IsCompactOpera
   · have h1 := hC u
     have h2 := hA2 u
     -- `‖u‖ ≤ A u + ‖i u‖ ≤ A u + ½‖u‖ + C ‖j (i u)‖`
-    have h3 : ‖u‖ ≤ 2 * A u + 2 * C * ‖j (i u)‖ := by linarith
     have h4 : 0 ≤ ‖j (i u)‖ := norm_nonneg _
-    have h5 := hA0 u
-    nlinarith
+    nlinarith [hA0 u]
 
 end IsCompactOperator

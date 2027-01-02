@@ -15,6 +15,11 @@ by the norm of `f` in `C^α(Ω)` and the supremum of `|u|`.
 * `exists_holderTwoBound_halfSpace`: the estimate at a flat boundary with uniform constants.
 * `BoundaryChart.exists_holderTwoBound`: the estimate near a boundary point.
 * `exists_holderTwoBound_of_isClassicalSolution`: the global estimate.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Chapter 6.
 -/
 
 open Metric Set Filter Bornology TopologicalSpace MeasureTheory
@@ -41,45 +46,30 @@ theorem holderTwoBound_of_scaled {E : Type*} [NormedAddCommGroup E] [NormedSpace
     HolderTwoBound α (2 * (1 + (1 / R) ^ α) / R ^ 2 * P) u S := by
   have hR2 : 0 < R ^ 2 := by positivity
   have hR21 : R ^ 2 ≤ R := by nlinarith
-  have hq : 0 ≤ (1 / R) ^ α := by positivity
   set Q := P / R ^ 2 with hQ
   have hQ0 : 0 ≤ Q := by positivity
+  have hq : 0 ≤ Q * (1 / R) ^ α := by positivity
   have hPQ : P ≤ Q := (le_div_iff₀ hR2).2 (mul_le_of_le_one_right hP (hR21.trans hR1))
-  have hle : 2 * Q ≤ 2 * (1 + (1 / R) ^ α) / R ^ 2 * P := by
-    have : 2 * (1 + (1 / R) ^ α) / R ^ 2 * P = 2 * Q + 2 * (Q * (1 / R) ^ α) := by
-      rw [hQ]; ring
-    rw [this]
-    exact le_add_of_nonneg_right (by positivity)
-  have hd : ∀ x ∈ S, DifferentiableAt ℝ u x ∧ DifferentiableAt ℝ (fderiv ℝ u) x := fun x hx ↦ by
-    have h4 := hu.contDiffAt (hSo.mem_nhds hx)
-    exact ⟨h4.differentiableAt two_ne_zero,
-      (h4.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero⟩
-  have h1' : ∀ x ∈ S, ‖fderiv ℝ u x‖ ≤ Q := fun x hx ↦ by
-    rw [hQ, le_div_iff₀' hR2]
-    exact (mul_le_mul_of_nonneg_right hR21 (norm_nonneg _)).trans (h1 x hx)
-  have h2' : ∀ x ∈ S, ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ Q := fun x hx ↦ by
-    rw [hQ, le_div_iff₀' hR2]
-    exact h2 x hx
-  have e : (1 + (1 : ℝ) ^ (1 - α)) * Q = 2 * Q := by rw [Real.one_rpow]; ring
-  refine ⟨?_, ?_, ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩⟩
-  · exact (e ▸ holderBound_of_norm_fderiv_le hS zero_le_one hSD hα hα1 hQ0
-      (fun x hx ↦ (hd x hx).1) (fun x hx ↦ (h0 x hx).trans hPQ) h1').mono Subset.rfl hle
-  · exact (e ▸ holderBound_of_norm_fderiv_le hS zero_le_one hSD hα hα1 hQ0
-      (fun x hx ↦ (hd x hx).2) h1' h2').mono Subset.rfl hle
-  · linarith [h2' x hx]
-  · have h4 := h3 x hx y hy
-    rw [← le_div_iff₀' hR2] at h4
-    refine h4.trans ?_
-    have h5 : (‖x - y‖ / R) ^ α = (1 / R) ^ α * dist x y ^ α := by
-      rw [dist_eq_norm, ← Real.mul_rpow (by positivity) (norm_nonneg _), one_div_mul_eq_div]
-    have h6 : 0 ≤ dist x y ^ α := by positivity
-    calc P * (‖x - y‖ / R) ^ α / R ^ 2 = Q * (1 / R) ^ α * dist x y ^ α := by rw [h5, hQ]; ring
-      _ ≤ 2 * (1 + (1 / R) ^ α) / R ^ 2 * P * dist x y ^ α := by
-        refine mul_le_mul_of_nonneg_right ?_ h6
-        have : 2 * (1 + (1 / R) ^ α) / R ^ 2 * P =
-            Q * (1 / R) ^ α + (2 * Q + Q * (1 / R) ^ α) := by rw [hQ]; ring
-        rw [this]
-        exact le_add_of_nonneg_right (by positivity)
+  have e : 2 * (1 + (1 / R) ^ α) / R ^ 2 * P = 2 * Q + 2 * (Q * (1 / R) ^ α) := by rw [hQ]; ring
+  have hle : (1 + (1 : ℝ) ^ (1 - α)) * Q ≤ 2 * (1 + (1 / R) ^ α) / R ^ 2 * P := by
+    rw [e, Real.one_rpow]
+    linarith
+  have hle' : Q ≤ 2 * (1 + (1 / R) ^ α) / R ^ 2 * P := by rw [e]; linarith
+  have hd := fun x hx ↦ differentiableAt_and_fderiv_of_contDiffOn hu hSo (y := x) hx
+  have h1' : ∀ x ∈ S, ‖fderiv ℝ u x‖ ≤ Q := fun x hx ↦ (le_div_iff₀' hR2).2
+    ((mul_le_mul_of_nonneg_right hR21 (norm_nonneg _)).trans (h1 x hx))
+  have h2' : ∀ x ∈ S, ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ Q := fun x hx ↦ (le_div_iff₀' hR2).2 (h2 x hx)
+  refine ⟨(holderBound_of_norm_fderiv_le hS zero_le_one hSD hα hα1 hQ0 (fun x hx ↦ (hd x hx).1)
+      (fun x hx ↦ (h0 x hx).trans hPQ) h1').mono Subset.rfl hle,
+    (holderBound_of_norm_fderiv_le hS zero_le_one hSD hα hα1 hQ0 (fun x hx ↦ (hd x hx).2) h1'
+      h2').mono Subset.rfl hle,
+    ⟨by positivity, fun x hx ↦ (h2' x hx).trans hle', fun x hx y hy ↦ ?_⟩⟩
+  calc _ ≤ P * (‖x - y‖ / R) ^ α / R ^ 2 := (le_div_iff₀' hR2).2 (h3 x hx y hy)
+    _ = Q * (1 / R) ^ α * dist x y ^ α := by
+        rw [div_eq_mul_one_div ‖x - y‖, Real.mul_rpow (norm_nonneg _) (by positivity),
+          dist_eq_norm, hQ]
+        ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by rw [e]; linarith) (by positivity)
 
 /-- Points of `B_{R/2}`, `R ≤ 1`, have distance at most one. -/
 theorem dist_le_one_of_mem_ball_half {X : Type*} [PseudoMetricSpace X] {x₀ x y : X} {R : ℝ}
@@ -87,6 +77,48 @@ theorem dist_le_one_of_mem_ball_half {X : Type*} [PseudoMetricSpace X] {x₀ x y
   have h1 := dist_triangle_right x y x₀
   rw [mem_ball] at hx hy
   linarith
+
+/-- **From the normalized Schauder estimates to bounds in `C^{2,α}`** on a convex open subset of
+`B_{R/2}(x₀)`, `R ≤ 1`. -/
+theorem holderTwoBound_of_estimates {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {u : E → ℝ} {S : Set E} {x₀ : E} (hα : 0 < α) (hα1 : α ≤ 1) (hS : Convex ℝ S) (hSo : IsOpen S)
+    {R C N : ℝ} (hSR : S ⊆ ball x₀ (R / 2)) (hR : 0 < R) (hR1 : R ≤ 1) (hC : 0 ≤ C) (hN : 0 ≤ N)
+    (hu : ContDiffOn ℝ 2 u S) (h0 : ∀ x ∈ S, |u x| ≤ N)
+    (h1 : ∀ x ∈ S, R * ‖fderiv ℝ u x‖ ≤ C * (N + N))
+    (h2 : ∀ x ∈ S, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ C * (N + N))
+    (h3 : ∀ x ∈ S, ∀ y ∈ S, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ ≤
+      C * (N + N) * (‖x - y‖ / R) ^ α) :
+    HolderTwoBound α (2 * (1 + (1 / R) ^ α) / R ^ 2 * (1 + 2 * C) * N) u S := by
+  have hP : C * (N + N) ≤ (1 + 2 * C) * N := by linarith
+  have hP' : N ≤ (1 + 2 * C) * N := le_mul_of_one_le_left hN (by linarith)
+  rw [mul_assoc]
+  exact holderTwoBound_of_scaled hα hα1 hS hSo
+    (fun x hx y hy ↦ dist_le_one_of_mem_ball_half hR1 (hSR hx) (hSR hy)) hR hR1 (by positivity) hu
+    (fun x hx ↦ (h0 x hx).trans hP') (fun x hx ↦ (h1 x hx).trans hP)
+    (fun x hx ↦ (h2 x hx).trans hP) fun x hx y hy ↦ (h3 x hx y hy).trans
+      (mul_le_mul_of_nonneg_right hP (by positivity))
+
+/-- A bound by `P` together with the Lipschitz bound `L q` for `q ≤ 1` gives the Hölder bound
+`(P + L) q ^ α`. -/
+theorem le_add_mul_rpow_of_le {a P L q : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) (hP : 0 ≤ P) (hL : 0 ≤ L)
+    (hq : 0 ≤ q) (h : a ≤ P) (h' : q ≤ 1 → a ≤ L * q) : a ≤ (P + L) * q ^ α := by
+  have h0 := Real.rpow_nonneg hq α
+  rcases le_total q 1 with h1 | h1
+  · have h2 := Real.rpow_le_rpow_of_exponent_ge' hq h1 hα hα1
+    rw [Real.rpow_one] at h2
+    linarith [h' h1, mul_le_mul_of_nonneg_left h2 hL, mul_nonneg hP h0]
+  · linarith [mul_le_mul_of_nonneg_left (Real.one_le_rpow h1 hα) hP, mul_nonneg hL h0]
+
+/-- Constant functions as coefficients. -/
+theorem holderBound_const_of_le {X F : Type*} [PseudoMetricSpace X] [NormedAddCommGroup F] {v : F}
+    {r : ℝ} (hv : ‖v‖ ≤ r) (S : Set X) : HolderBound α r (fun _ ↦ v) S :=
+  (holderBound_const v).mono Subset.rfl hv
+
+/-- On a space with one point a bound of the values is a Hölder bound. -/
+theorem holderBound_of_subsingleton {X F : Type*} [PseudoMetricSpace X] [Subsingleton X]
+    [NormedAddCommGroup F] {f : X → F} {S : Set X} {N : ℝ} (hN : 0 ≤ N) (h : ∀ x ∈ S, ‖f x‖ ≤ N) :
+    HolderBound α N f S :=
+  ⟨hN, h, fun x _ y _ ↦ by rw [Subsingleton.elim x y, sub_self, norm_zero]; positivity⟩
 
 /-- **The interior estimate in `C^{2,α}`** with constants which are uniform in the coefficients. -/
 theorem exists_holderTwoBound_ball (d : ℕ) (hα : 0 < α) (hα1 : α < 1) (hlam : 0 < lam) (M : ℝ)
@@ -103,35 +135,21 @@ theorem exists_holderTwoBound_ball (d : ℕ) (hα : 0 < α) (hα1 : α < 1) (hla
     have hN := hf.nonneg
     have h1 : ∀ x, fderiv ℝ u x = 0 := fun x ↦ Subsingleton.elim _ _
     have h2 : ∀ x, fderiv ℝ (fderiv ℝ u) x = 0 := fun x ↦ Subsingleton.elim _ _
-    have h3 : ∀ x y : 𝔼 0, u x = u y := fun x y ↦ congrArg u (Subsingleton.elim _ _)
     rw [one_mul]
-    refine ⟨⟨hN, fun x hx ↦ hu x (ball_subset_ball (by linarith) hx), fun x _ y _ ↦ ?_⟩,
-      ⟨hN, fun x _ ↦ by rwa [h1, ContinuousLinearMap.opNorm_zero], fun x _ y _ ↦ ?_⟩,
-      ⟨hN, fun x _ ↦ by rwa [h2, ContinuousLinearMap.opNorm_zero], fun x _ y _ ↦ ?_⟩⟩
-    · rw [h3 x y, sub_self, norm_zero]; positivity
-    · rw [h1, h1, sub_self, ContinuousLinearMap.opNorm_zero]; positivity
-    · rw [h2, h2, sub_self, ContinuousLinearMap.opNorm_zero]; positivity
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
+    exact ⟨holderBound_of_subsingleton hN fun x hx ↦ hu x (ball_subset_ball (by linarith) hx),
+      holderBound_of_subsingleton hN fun x _ ↦ by rwa [h1, ContinuousLinearMap.opNorm_zero],
+      holderBound_of_subsingleton hN fun x _ ↦ by rwa [h2, ContinuousLinearMap.opNorm_zero]⟩
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate ⟨d, hd⟩ hα hα1 hlam M (abs_nonneg M)
   refine ⟨2 * (1 + (1 / R) ^ α) / R ^ 2 * (1 + 2 * C), by positivity,
     fun x₀ A b c f u N hlow hA hb hc hu hf huN ↦ ?_⟩
   have hN := hf.nonneg
   have hM : |M| = M := abs_of_nonneg hA.nonneg
   obtain ⟨h1, h2, h3⟩ := h x₀ R N N A b c f u hR
-    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hu.contDiffOn hu.equation
-    (fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx))
-    (fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hN hα.le hR hR1 x y))) huN
+    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hu
+    (isSchauderData_of_holderBound hα.le hR hR1 hf) huN
   have hsub : ball x₀ (R / 2) ⊆ ball x₀ R := ball_subset_ball (by linarith)
-  have hP : C * (N + N) ≤ (1 + 2 * C) * N := by linarith
-  rw [mul_assoc]
-  exact holderTwoBound_of_scaled hα hα1.le (convex_ball _ _) isOpen_ball
-    (fun x hx y hy ↦ dist_le_one_of_mem_ball_half hR1 hx hy) hR hR1 (by positivity)
-    (hu.contDiffOn.mono hsub)
-    (fun x hx ↦ (huN x (hsub hx)).trans (by nlinarith)) (fun x hx ↦ (h1 x hx).trans hP)
-    (fun x hx ↦ (h2 x hx).trans hP)
-    (fun x hx y hy ↦ (h3 x hx y hy).trans
-      (mul_le_mul_of_nonneg_right hP (by positivity)))
+  exact holderTwoBound_of_estimates hα hα1.le (convex_ball _ _) isOpen_ball Subset.rfl hR hR1 hC.le
+    hN (hu.contDiffOn.mono hsub) (fun x hx ↦ huN x (hsub hx)) h1 h2 h3
 
 /-- **The estimate in `C^{2,α}` at a flat boundary** with constants which are uniform in the
 coefficients. -/
@@ -152,7 +170,6 @@ theorem exists_holderTwoBound_halfSpace (d : ℕ) (hα : 0 < α) (hα1 : α < 1)
       HolderTwoBound α (C * N) u (ball x₀ (R / 2) ∩ halfSpace ℓ a) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · exact ⟨0, le_rfl, fun x₀ ℓ a A b c f u N K hℓ ↦ (hℓ (Subsingleton.elim _ _)).elim⟩
-  have hR2 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   obtain ⟨C, hC, h⟩ := exists_hessian_holder_estimate_halfSpace ⟨d, hd⟩ hα hα1 hlam M (abs_nonneg M)
   refine ⟨2 * (1 + (1 / R) ^ α) / R ^ 2 * (1 + 2 * C), by positivity,
     fun x₀ ℓ a A b c f u N K hℓ hlow hsym hA hb hc hu hK hu0 hf huN ↦ ?_⟩
@@ -167,24 +184,15 @@ theorem exists_holderTwoBound_halfSpace (d : ℕ) (hα : 0 < α) (hα1 : α < 1)
       (fun x hx ↦ (hu.contDiffOn.contDiffAt (hopen.mem_nhds hx)).differentiableAt two_ne_zero)
       huN (fun x hx ↦ hK.one.norm_le x hx) hu0
   obtain ⟨h1, h2, h3⟩ := h x₀ R N N K ℓ a A b c f u hR hℓ hN hN
-    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hsym hu.contDiffOn
-    (fun x hx ↦ hK.two.norm_le x hx) hext hu.equation
-    (fun x hx ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le x hx))
-    (fun x hx y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le x hx y hy).trans (mul_dist_rpow_le hN hα.le hR hR1 x y))) huN
+    (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 hlow hA hb hc) hsym hu
+    (fun x hx ↦ hK.two.norm_le x hx) hext
+    (isSchauderData_of_holderBound hα.le hR hR1 hf) huN
   have hsub : ball x₀ (R / 2) ∩ (halfSpace ℓ a : Set (𝔼 d)) ⊆ ball x₀ R ∩ halfSpace ℓ a :=
     inter_subset_inter_left _ (ball_subset_ball (by linarith))
-  have hP : C * (N + N) ≤ (1 + 2 * C) * N := by linarith
-  rw [mul_assoc]
-  exact holderTwoBound_of_scaled hα hα1.le
+  exact holderTwoBound_of_estimates hα hα1.le
     ((convex_ball _ _).inter (convex_halfSpace_gt ℓ.toLinearMap.isLinear a))
-    (isOpen_ball.inter (halfSpace ℓ a).isOpen)
-    (fun x hx y hy ↦ dist_le_one_of_mem_ball_half hR1 hx.1 hy.1) hR hR1 (by positivity)
-    (hu.contDiffOn.mono hsub)
-    (fun x hx ↦ (huN x (hsub hx)).trans (by nlinarith)) (fun x hx ↦ (h1 x hx).trans hP)
-    (fun x hx ↦ (h2 x hx).trans hP)
-    (fun x hx y hy ↦ (h3 x hx y hy).trans
-      (mul_le_mul_of_nonneg_right hP (by positivity)))
+    (isOpen_ball.inter (halfSpace ℓ a).isOpen) inter_subset_left hR hR1 hC.le hN
+    (hu.contDiffOn.mono hsub) (fun x hx ↦ huN x (hsub hx)) h1 h2 h3
 
 /-- Zero boundary values on the flat side of a chart. -/
 theorem BoundaryChart.tendsto_comp_invFun {Ω : Set (𝔼 d)} {x₀ : 𝔼 d} (Φ : BoundaryChart α Ω x₀)
@@ -211,13 +219,10 @@ theorem BoundaryChart.exists_holderTwoBound_comp_invFun {Ω : Set (𝔼 d)} {x�
   obtain ⟨lam', M', hlam', hco⟩ := Φ.exists_coeff_bounds hα hα1.le hlam M
   obtain ⟨C₁, hC₁, h1⟩ :=
     exists_holderTwoBound_halfSpace d hα hα1 hlam' M' Φ.radius_pos Φ.radius_le_one
-  obtain ⟨M₁, L, -, hL, -, hΨ, -, hΨL⟩ := Φ.exists_bounds hα hα1.le Φ.radius
+  obtain ⟨M₁, L, -, hL, -, hΨ, hΨL'⟩ := Φ.exists_bounds_inter hα hα1.le
   have hmaps := Φ.mapsTo_invFun le_rfl
-  have hΨL' : ∀ x ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace, ∀ y ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace,
-      dist (Φ.invFun x) (Φ.invFun y) ≤ L * dist x y := fun x hx y hy ↦ hΨL x hx.1 y hy.1
   obtain ⟨C₃, -, h3⟩ := exists_holderTwoBound_comp (F := ℝ) hα.le (Φ.isOpen_flat Φ.radius)
-    ((Φ.isOpen_nbhd Φ.radius).inter hΩ) hmaps Φ.contDiff_invFun.contDiffOn
-    (hΨ.mono inter_subset_left le_rfl) hL hΨL'
+    ((Φ.isOpen_nbhd Φ.radius).inter hΩ) hmaps Φ.contDiff_invFun.contDiffOn hΨ hL hΨL'
   refine ⟨C₁ * (1 + L ^ α), by positivity,
     fun A b c f u N K hlow hsym hA hb hc hu hK hu0 hf huN ↦ ?_⟩
   have hN := hf.nonneg

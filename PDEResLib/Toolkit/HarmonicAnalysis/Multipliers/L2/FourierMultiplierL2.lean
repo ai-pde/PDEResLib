@@ -76,12 +76,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- `‖g‖² = ∫ ‖g x‖²` for `g ∈ L²(V, ℂ)`. -/
 theorem norm_sq_eq_integral (g : Lp ℂ 2 (volume : Measure V)) :
     ‖g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 := by
-  have h := (Lp.memLp g).eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num)
-  rw [Lp.norm_def, h, ENNReal.toReal_ofReal (by positivity)]
-  simp only [ENNReal.toReal_ofNat]
-  have := Real.rpow_inv_natCast_pow (x := ∫ x, ‖g x‖ ^ 2) (n := 2)
-    (integral_nonneg fun x ↦ by positivity) two_ne_zero
-  simpa using this
+  rw [← inner_self_eq_norm_sq (𝕜 := ℂ), L2.inner_def, ← integral_re (L2.integrable_inner g g)]
+  simp only [inner_self_eq_norm_sq]
 
 /-- `s.m` belongs to $L^\infty$ with respect to `(volume : Measure V)`. -/
 theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : Measure V) :=
@@ -106,11 +102,8 @@ theorem mulL2_one (g : Lp ℂ 2 (volume : Measure V)) : mulL2 BoundedSymbol.one 
 theorem mulL2_sub_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s₁ g - mulL2 s₂ g = mulL2 (s₁.sub s₂) g := by
   refine Lp.ext ?_
-  have h1 := coeFn_mulL2 s₁ g
-  have h2 := coeFn_mulL2 s₂ g
-  have h3 := coeFn_mulL2 (s₁.sub s₂) g
-  have h4 := Lp.coeFn_sub (mulL2 s₁ g) (mulL2 s₂ g)
-  filter_upwards [h1, h2, h3, h4] with x h1 h2 h3 h4
+  filter_upwards [coeFn_mulL2 s₁ g, coeFn_mulL2 s₂ g, coeFn_mulL2 (s₁.sub s₂) g,
+    Lp.coeFn_sub (mulL2 s₁ g) (mulL2 s₂ g)] with x h1 h2 h3 h4
   rw [h4, Pi.sub_apply, h1, h2, h3, BoundedSymbol.sub_m, sub_mul]
 
 /-- `‖m · g‖² = ∫ |m|² |g|²`. -/
@@ -201,27 +194,16 @@ theorem tendsto_multiplier {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     have h0 : (0 : ℝ) = ∫ ξ, ‖s₀.m ξ - s₀.m ξ‖ ^ 2 * G ξ := by simp
     rw [h0]
     refine tendsto_integral_filter_of_dominated_convergence
-      (fun ξ ↦ (C + s₀.bound) ^ 2 * G ξ) ?_ ?_ (hGi.const_mul _) ?_
-    · refine Filter.Eventually.of_forall fun i ↦ ?_
-      refine AEStronglyMeasurable.mul ?_ (hmeas.norm.pow 2)
-      exact (((s i).measurable.sub s₀.measurable).norm.pow_const 2).aestronglyMeasurable
-    · refine Filter.Eventually.of_forall fun i ↦ Filter.Eventually.of_forall fun ξ ↦ ?_
-      rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      gcongr
-      exact (norm_sub_le _ _).trans (add_le_add (hC i ξ) (s₀.norm_le ξ))
-    · refine Filter.Eventually.of_forall fun ξ ↦ ?_
-      refine Filter.Tendsto.mul_const _ ?_
-      refine Filter.Tendsto.pow ?_ 2
-      exact ((hlim ξ).sub_const _).norm
-  have hnorm : Filter.Tendsto (fun i ↦ ‖multiplier (s i) g - multiplier s₀ g‖) l (nhds 0) := by
-    have h1 : ∀ i, ‖multiplier (s i) g - multiplier s₀ g‖ =
-        Real.sqrt (∫ ξ, ‖(s i).m ξ - s₀.m ξ‖ ^ 2 * G ξ) := by
-      intro i
-      rw [← norm_multiplier_sub_sq, Real.sqrt_sq (norm_nonneg _)]
-    simp_rw [h1]
-    have := hsq.sqrt
-    simpa using this
-  exact tendsto_iff_norm_sub_tendsto_zero.mpr hnorm
+      (fun ξ ↦ (C + s₀.bound) ^ 2 * G ξ) (.of_forall fun i ↦ .mul
+        (((s i).measurable.sub s₀.measurable).norm.pow_const 2).aestronglyMeasurable
+        (hmeas.norm.pow 2)) (.of_forall fun i ↦ .of_forall fun ξ ↦ ?_) (hGi.const_mul _)
+      (.of_forall fun ξ ↦ (((hlim ξ).sub_const _).norm.pow 2).mul_const _)
+    rw [Real.norm_of_nonneg (by positivity)]
+    gcongr
+    exact (norm_sub_le _ _).trans (add_le_add (hC i ξ) (s₀.norm_le ξ))
+  refine tendsto_iff_norm_sub_tendsto_zero.mpr ?_
+  simpa only [hG, ← norm_multiplier_sub_sq, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using
+    hsq.sqrt
 
 end FourierMultiplierL2
 

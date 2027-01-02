@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Holder
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Regularity.Criteria
 
 /-!
@@ -121,12 +122,6 @@ theorem continuous_of_le_parabolicDist {v : ℝ × E → ℝ} {C α R N : ℝ} (
   rw [parabolicDist_self, zero_div, Real.zero_rpow hα.ne', mul_zero, zero_mul] at h0
   exact squeeze_zero (fun _ ↦ dist_nonneg) (fun x ↦ by simpa [Real.dist_eq] using h x y) h0
 
-/-- Subadditivity of the powers `x ↦ x^α`, `0 ≤ α ≤ 1`. -/
-theorem add_rpow_le_of_le_one {x y α : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hα : 0 ≤ α) (hα1 : α ≤ 1) :
-    (x + y) ^ α ≤ x ^ α + y ^ α := by
-  have := NNReal.rpow_add_le_add_rpow ⟨x, hx⟩ ⟨y, hy⟩ hα hα1
-  exact_mod_cast this
-
 variable {d : ℕ+}
 
 /-- Two points of an open set lie in a common backward cylinder whose center is one of the points of
@@ -171,77 +166,30 @@ theorem exists_holder_of_oscillation_decay {U : Set (ℝ × EuclideanSpace ℝ (
       ∃ c : ℝ, ∀ᵐ y ∂volume.restrict (cylinder w r), |u y - c| ≤ K * r ^ α) :
     ∃ v : ℝ × EuclideanSpace ℝ (Fin d) → ℝ, u =ᵐ[volume.restrict U] v ∧
       ∀ x y, |v x - v y| ≤ 2 * (K + M / s ^ α) * 3 ^ α * parabolicDist x y ^ α := by
-  set D := denseSeq (ℝ × EuclideanSpace ℝ (Fin d))
-  have hex (n : ℕ) (q : ℚ) : ∃ c : ℝ, D n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s →
-      ∀ᵐ y ∂volume.restrict (cylinder (D n) q), |u y - c| ≤ K * (q : ℝ) ^ α := by
-    by_cases hc : D n ∈ U ∧ 0 < (q : ℝ) ∧ (q : ℝ) ≤ s
-    · obtain ⟨c, hc'⟩ := h _ hc.1 q hc.2.1 hc.2.2
-      exact ⟨c, fun _ _ _ ↦ hc'⟩
-    · exact ⟨0, fun h1 h2 h3 ↦ absurd ⟨h1, h2, h3⟩ hc⟩
-  choose c hc using hex
-  have hall : ∀ᵐ y, ∀ (n : ℕ) (q : ℚ), D n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s →
-      y ∈ cylinder (D n) q → |u y - c n q| ≤ K * (q : ℝ) ^ α := by
-    refine ae_all_iff.2 fun n ↦ ae_all_iff.2 fun q ↦ ?_
-    by_cases hq : D n ∈ U ∧ 0 < (q : ℝ) ∧ (q : ℝ) ≤ s
-    · filter_upwards [(ae_restrict_iff' (measurableSet_cylinder _ _)).1
-        (hc n q hq.1 hq.2.1 hq.2.2)] with y hy _ _ _ using hy
-    · exact ae_of_all _ fun y h1 h2 h3 ↦ absurd ⟨h1, h2, h3⟩ hq
-  set S : Set (ℝ × EuclideanSpace ℝ (Fin d)) := {y | y ∈ U ∧ |u y| ≤ M ∧
-    ∀ (n : ℕ) (q : ℚ), D n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ s → y ∈ cylinder (D n) q →
-      |u y - c n q| ≤ K * (q : ℝ) ^ α}
-  have hS : ∀ᵐ y ∂volume.restrict U, y ∈ S := by
-    filter_upwards [hM, ae_restrict_of_ae hall, ae_restrict_mem hU.measurableSet] with y h1 h2 h3
-    exact ⟨h3, h1, h2⟩
+  have hH : 0 ≤ 2 * (K + M / s ^ α) * 3 ^ α := by positivity
+  obtain ⟨S, -, hS, hSh⟩ := exists_forall_abs_sub_le_of_oscillation_decay hU.measurableSet
+    parabolicDist_nonneg (fun _ _ ↦ eq_of_parabolicDist_eq_zero) measurableSet_cylinder
+    (fun x hx y hy hd q hq ↦ by
+      rcases le_total y.1 x.1 with hxy | hxy
+      · exact exists_center hU hx hxy hd hq
+      · rw [parabolicDist_comm] at hd hq
+        obtain ⟨n, h1, h2, h3⟩ := exists_center hU hy hxy hd hq
+        exact ⟨n, h1, h3, h2⟩) hM0 hK0 hα hs hM h
   have hSne : S.Nonempty := by
     have : NeZero (volume.restrict U) := ⟨by
       rw [Ne, Measure.restrict_eq_zero]
       exact (hU.measure_pos volume hUn).ne'⟩
     exact hS.exists
-  set H : ℝ := 2 * (K + M / s ^ α) * 3 ^ α
-  have hH : 0 ≤ H := by positivity
-  have hsα : 0 < s ^ α := Real.rpow_pos_of_pos hs α
-  have hpair : ∀ x ∈ S, ∀ y ∈ S, y.1 ≤ x.1 → |u x - u y| ≤ H * parabolicDist x y ^ α := by
-    rintro x ⟨hxU, hxM, hx⟩ y ⟨-, hyM, hy⟩ hxy
-    set δ := parabolicDist x y
-    rcases (parabolicDist_nonneg x y).eq_or_lt with h0 | hδ
-    · rw [eq_of_parabolicDist_eq_zero h0.symm, sub_self, abs_zero]
-      exact mul_nonneg hH (Real.rpow_nonneg (parabolicDist_nonneg _ _) _)
-    have hH' : H * δ ^ α = 2 * (K + M / s ^ α) * (3 * δ) ^ α := by
-      rw [Real.mul_rpow (by norm_num) hδ.le, ← mul_assoc]
-    rw [hH']
-    have h3δ : 0 ≤ (3 * δ) ^ α := by positivity
-    rcases le_or_gt (3 * δ) s with hds | hds
-    · obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (by linarith : 2 * δ < 3 * δ)
-      have hq0 : 0 < (q : ℝ) := by linarith
-      obtain ⟨n, hnU, hxn, hyn⟩ := exists_center hU hxU hxy hδ hq1
-      have h1 := hx n q hnU hq0 (hq2.le.trans hds) hxn
-      have h2 := hy n q hnU hq0 (hq2.le.trans hds) hyn
-      have h3 : K * (q : ℝ) ^ α ≤ K * (3 * δ) ^ α := by gcongr
-      have h4 : |u x - u y| ≤ |u x - c n q| + |u y - c n q| := by
-        rw [abs_sub_comm (u y)]
-        exact abs_sub_le _ _ _
-      have h5 : 0 ≤ M / s ^ α * (3 * δ) ^ α := by positivity
-      linarith
-    · have h1 : |u x - u y| ≤ 2 * M := (abs_sub _ _).trans (by linarith)
-      have h2 : M ≤ M / s ^ α * (3 * δ) ^ α := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ hsα]
-        exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hs.le hds.le hα.le) hM0
-      have h3 : 0 ≤ K * (3 * δ) ^ α := by positivity
-      linarith
   obtain ⟨v, hv, hvH⟩ := exists_extension_of_le_dist
-    (ω := fun x y ↦ H * parabolicDist x y ^ α)
+    (ω := fun x y ↦ 2 * (K + M / s ^ α) * 3 ^ α * parabolicDist x y ^ α)
     (fun x ↦ by simp [parabolicDist_self, hα.ne'])
     (fun x y ↦ by rw [parabolicDist_comm])
     (fun x y z ↦ by
       rw [← mul_add]
       refine mul_le_mul_of_nonneg_left ?_ hH
       exact (Real.rpow_le_rpow (parabolicDist_nonneg _ _) (parabolicDist_triangle x y z)
-        hα.le).trans (add_rpow_le_of_le_one (parabolicDist_nonneg _ _) (parabolicDist_nonneg _ _)
-          hα.le hα1)) hSne (u := u) fun x hx y hy ↦ by
-      rcases le_total y.1 x.1 with hxy | hxy
-      · exact hpair x hx y hy hxy
-      · rw [abs_sub_comm, parabolicDist_comm]
-        exact hpair y hy x hx hxy
+        hα.le).trans (Real.rpow_add_le_add_rpow (parabolicDist_nonneg _ _)
+          (parabolicDist_nonneg _ _) hα.le hα1)) hSne hSh
   exact ⟨v, hS.mono fun y hy ↦ (hv y hy).symm, hvH⟩
 
 /-- **Hölder continuity** with the exponent `α`: a weak solution `u` is a.e. equal on `Q_{R/4}(z)`
@@ -284,7 +232,7 @@ theorem exists_holder_of_abs_le_of_decay {u : ℝ × EuclideanSpace ℝ (Fin d) 
       by dsimp only; linarith [pow_pos (div_pos hR four_pos) 2]⟩, mem_ball_self (by positivity)⟩
   have hRα : 0 < R ^ α := Real.rpow_pos_of_pos hR α
   obtain ⟨v, hv, hvh⟩ := exists_holder_of_oscillation_decay (u := u) (M := M)
-    (K := C * (2 / R) ^ α * M') (s := R / 4)
+    (K := C * M' / (R / 2) ^ α) (s := R / 4)
     (timeCylinder (z.1 - (R / 4) ^ 2) z.1 (openBall z.2 (R / 4))).isOpen hUn hM0
     (by positivity) hα (min_le_right _ _) (by positivity)
     (ae_restrict_of_ae_restrict_of_subset
@@ -298,16 +246,12 @@ theorem exists_holder_of_abs_le_of_decay {u : ℝ × EuclideanSpace ℝ (Fin d) 
       have h2 : (r / (R / 2)) ^ α₀ ≤ (r / (R / 2)) ^ α :=
         Real.rpow_le_rpow_of_exponent_ge (by positivity)
           (by rw [div_le_one (by positivity)]; linarith) (min_le_left _ _)
-      have h3 : (r / (R / 2)) ^ α = (2 / R) ^ α * r ^ α := by
-        rw [← Real.mul_rpow (by positivity) hr.le]
-        congr 1
-        field_simp
-      calc C * (r / (R / 2)) ^ α₀ * M' ≤ C * ((2 / R) ^ α * r ^ α) * M' := by
-            rw [← h3]
-            gcongr
-        _ = _ := by ring
+      calc C * (r / (R / 2)) ^ α₀ * M' ≤ C * (r / (R / 2)) ^ α * M' := by gcongr
+        _ = _ := by
+            rw [Real.div_rpow hr.le (by positivity)]
+            ring
   refine ⟨v, by rwa [restrict_cylinder], fun x y ↦ (hvh x y).trans_eq ?_⟩
-  rw [Real.div_rpow (by norm_num) hR.le, Real.div_rpow hR.le (by norm_num),
+  rw [Real.div_rpow hR.le (by norm_num), Real.div_rpow hR.le (by norm_num),
     Real.div_rpow (parabolicDist_nonneg _ _) hR.le]
   field_simp
 

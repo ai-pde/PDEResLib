@@ -1,6 +1,7 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Quadratic means on balls
@@ -26,12 +27,8 @@ namespace EllipticRegularity
 /-- The square of the `L²` norm as a real integral. -/
 theorem integral_norm_sq_eq_toReal_eLpNorm_sq {X G : Type*} [MeasurableSpace X]
     [NormedAddCommGroup G] {ν : Measure X} {k : X → G} (hk : MemLp k 2 ν) :
-    ∫ x, ‖k x‖ ^ 2 ∂ν = (eLpNorm k 2 ν).toReal ^ 2 := by
-  have h0 : 0 ≤ ∫ x, ‖k x‖ ^ 2 ∂ν := integral_nonneg fun x ↦ by positivity
-  rw [hk.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
-  simp only [ENNReal.toReal_ofNat, Real.rpow_ofNat]
-  rw [ENNReal.toReal_ofReal (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul h0]
-  simp
+    ∫ x, ‖k x‖ ^ 2 ∂ν = (eLpNorm k 2 ν).toReal ^ 2 :=
+  L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two hk
 
 /-- The quadratic mean as a lower Lebesgue integral. -/
 theorem toReal_setLAverage_rpow_eq_sqrt {X : Type*} [MeasurableSpace X] {ν : Measure X} {S : Set X}
@@ -58,9 +55,8 @@ theorem sqrt_setAverage_norm_sq_le_of_eLpNorm_le {k : E → G} {l : E → H} {x 
     √(⨍ y in ball x r, ‖k y‖ ^ 2 ∂μ) ≤
       c * √((R / r) ^ finrank ℝ E) * √(⨍ y in ball z R, ‖l y‖ ^ 2 ∂μ) := by
   have hv : ∀ (y : E) {ρ : ℝ}, 0 < ρ →
-      μ.real (ball y ρ) = ρ ^ finrank ℝ E * μ.real (ball (0 : E) 1) := fun y ρ hρ ↦ by
-    rw [measureReal_def, Measure.addHaar_ball_of_pos μ y hρ, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (by positivity), measureReal_def]
+      μ.real (ball y ρ) = ρ ^ finrank ℝ E * μ.real (ball (0 : E) 1) := fun y ρ hρ ↦
+    by simp [measureReal_def, Measure.addHaar_ball_of_pos μ y hρ, hρ.le]
   have h1 : 0 < μ.real (ball (0 : E) 1) :=
     ENNReal.toReal_pos (measure_ball_pos μ _ one_pos).ne' measure_ball_lt_top.ne
   have h2 : (eLpNorm k 2 (μ.restrict (ball x r))).toReal ≤

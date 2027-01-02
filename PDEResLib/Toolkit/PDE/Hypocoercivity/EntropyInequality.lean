@@ -67,9 +67,7 @@ theorem MemW.entropy_sub_eq (hab : a < b) (hW : G.MemW a b p q u w) (K : V →L[
     (fun _ _ ↦ rfl) hs ht
   simp only [Finset.univ_unique, Finset.sum_singleton, ContinuousLinearMap.coe_id', id_eq] at h
   rw [h]
-  congr 1
-  ext τ
-  ring
+  simp
 
 /-- **The hypocoercive entropy inequality with a source.** Let `u' = w` weakly with
 `w = 𝒜 u + S` a.e. on `(a, b)`, `(K, K♯)` a compatible pair and `D : V → ℝ` a dissipation with
@@ -101,10 +99,9 @@ theorem MemW.entropy_sub_add_integral_le (hab : a < b) (hW : G.MemW a b p q u w)
   have hle : ∫ τ in s..t, (w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ)))) ≤
       ∫ τ in s..t, (-D (u τ) + (S τ (u τ) + ε * (Ks (S τ) (u τ) + S τ (K (u τ))))) := by
     refine intervalIntegral.integral_mono_ae_restrict hst hF (hD.neg.add hS) ?_
-    have hsub : Icc s t ⊆ Icc a b := Icc_subset_Icc hs.1 ht.2
     have hw' : ∀ᵐ τ ∂volume.restrict (Icc a b), w τ = 𝒜 (u τ) + S τ := by
       rwa [← restrict_Ioo_eq_restrict_Icc]
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hw'] with τ hτ
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc hs.1 ht.2) hw'] with τ hτ
     rw [hτ]
     simp only [_root_.add_apply, _root_.map_add]
     linarith [hdiss (u τ)]

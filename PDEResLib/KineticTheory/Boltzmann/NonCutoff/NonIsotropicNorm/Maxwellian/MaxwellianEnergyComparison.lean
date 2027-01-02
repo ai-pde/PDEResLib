@@ -729,7 +729,7 @@ theorem integral_collisionDifference_sq_eq_fourier_of_mass_one
     simp only [Real.fourier_eq, inner_zero_right, neg_zero, AddChar.map_zero_eq_one,
       one_smul, integral_complex_ofReal, hmass, Complex.ofReal_one]
   have hH₁ (w : Vel d) : ‖H w‖ ≤ 1 := by
-    refine (FourierL2.norm_fourier_le (fun v ↦ (M v : ℂ)) w).trans_eq ?_
+    refine (Real.norm_fourier_le_integral_norm (fun v ↦ (M v : ℂ)) w).trans_eq ?_
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hM₀ _)] using hmass
   have hk' : Measurable R.kin := by
     rw [show R.kin = fun _ ↦ 1 from funext hk]

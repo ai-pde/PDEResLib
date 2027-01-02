@@ -42,21 +42,11 @@ theorem IsSmoothDecomposition.mem_Icc_of_fourier_ne_zero {ψ : 𝓢(V, ℂ)} {r�
   obtain ⟨h1, h2⟩ := hsupp _ hk
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (zpow_pos two_pos _), zpow_neg] at h1 h2
   have hk2 : (0 : ℝ) < 2 ^ k := zpow_pos two_pos _
-  rw [Finset.mem_Icc]
-  constructor
-  · -- `‖ξ‖ / r₂ ≤ 2^k`
-    have : ‖ξ‖ / r₂ ≤ (2 : ℝ) ^ k := by
-      rw [div_le_iff₀ hr₂']
-      rw [inv_mul_eq_div, div_le_iff₀ hk2] at h2
-      linarith
-    calc Int.log 2 (‖ξ‖ / r₂) ≤ Int.log 2 ((2 : ℝ) ^ k) :=
-          Int.log_mono_right (by positivity) this
-      _ = k := Int.log_zpow one_lt_two k
-  · -- `2^k ≤ ‖ξ‖ / r₁`
-    rw [← Int.zpow_le_iff_le_log one_lt_two (by positivity), le_div_iff₀ hr₁]
-    rw [le_inv_mul_iff₀ hk2] at h1
-    push_cast
-    linarith
+  rw [inv_mul_eq_div, div_le_iff₀ hk2, mul_comm, ← div_le_iff₀ hr₂'] at h2
+  rw [le_inv_mul_iff₀ hk2, ← le_div_iff₀ hr₁] at h1
+  exact Finset.mem_Icc.2 ⟨(Int.log_mono_right (by positivity) h2).trans_eq
+      (Int.log_zpow one_lt_two k),
+    (Int.zpow_le_iff_le_log one_lt_two (by positivity)).1 (by exact_mod_cast h1)⟩
 
 /-- `log₂(‖ξ‖/r₁) − log₂(‖ξ‖/r₂) ≤ log₂(r₂/r₁) + 1`. -/
 theorem log_div_sub_log_div_le {a r₁ r₂ : ℝ} (ha : 0 < a) (hr₁ : 0 < r₁) (hr₂ : r₁ < r₂) :
@@ -88,18 +78,10 @@ theorem IsSmoothDecomposition.exists_tsum_fourier_sq_le {ψ : 𝓢(V, ℂ)}
   set L : ℕ := (Int.log 2 (r₂ / r₁) + 2).toNat
   refine ⟨L * M ^ 2, by positivity, fun ξ ↦ ?_⟩
   by_cases hξ : ξ = 0
-  · subst hξ
-    have : ∀ k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • (0 : V))‖ₑ ^ 2 = 0 := fun k ↦ by
-      rw [smul_zero, h.fourier_zero]; simp
-    rw [tsum_congr this, tsum_zero]
-    exact bot_le
+  · simp [hξ, h.fourier_zero]
   · set s := Finset.Icc (Int.log 2 (‖ξ‖ / r₂)) (Int.log 2 (‖ξ‖ / r₁))
-    have hvan : ∀ k ∉ s, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 = 0 := by
-      intro k hk
-      by_contra hne
-      refine hk (IsSmoothDecomposition.mem_Icc_of_fourier_ne_zero hr₁ hr₂ hsupp hξ ?_)
-      intro h0
-      exact hne (by rw [h0]; simp)
+    have hvan : ∀ k ∉ s, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 = 0 := fun k hk ↦ by
+      simpa using mt (IsSmoothDecomposition.mem_Icc_of_fourier_ne_zero hr₁ hr₂ hsupp hξ) hk
     have hcard : s.card ≤ L := by
       rw [Int.card_Icc]
       have := log_div_sub_log_div_le (norm_pos_iff.mpr hξ) hr₁ hr₂
@@ -107,15 +89,14 @@ theorem IsSmoothDecomposition.exists_tsum_fourier_sq_le {ψ : 𝓢(V, ℂ)}
     have hterm : ∀ k ∈ s, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 ≤ ENNReal.ofReal (M ^ 2) := by
       intro k _
       rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
-      exact ENNReal.ofReal_le_ofReal
-        (pow_le_pow_left₀ (norm_nonneg _) (SchwartzMap.norm_le_seminorm ℂ (𝓕 ψ) _) 2)
+      gcongr
+      exact SchwartzMap.norm_le_seminorm ℂ (𝓕 ψ) _
     calc ∑' k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2
         = ∑ k ∈ s, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 := tsum_eq_sum hvan
       _ ≤ s.card • ENNReal.ofReal (M ^ 2) := Finset.sum_le_card_nsmul _ _ _ hterm
-      _ = (s.card : ℝ≥0∞) * ENNReal.ofReal (M ^ 2) := nsmul_eq_mul _ _
-      _ ≤ (L : ℝ≥0∞) * ENNReal.ofReal (M ^ 2) := by gcongr
-      _ = ENNReal.ofReal (L * M ^ 2) := by
-          rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast]
+      _ ≤ ENNReal.ofReal (L * M ^ 2) := by
+          rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast, nsmul_eq_mul]
+          gcongr
 
 /-! ### Fourier transform of the pieces on `L¹` -/
 
@@ -136,31 +117,18 @@ theorem eLpNorm_fourier_eq_of_integrable {H : V → ℂ} (hH : Integrable H) :
     eLpNorm (𝓕 H) 2 volume = eLpNorm H 2 volume := by
   have hneg : MeasurePreserving (fun x : V ↦ -x) volume volume :=
     Measure.measurePreserving_neg volume
-  have hG : Integrable (fun x : V ↦ H (-x)) :=
-    memLp_one_iff_integrable.mp ((memLp_one_iff_integrable.mpr hH).comp_measurePreserving hneg)
-  have e : 𝓕 H = 𝓕⁻ (fun x : V ↦ H (-x)) := by
-    rw [Real.fourierInv_eq_fourier_comp_neg]
-    congr 1
-    funext x
-    rw [neg_neg]
-  rw [e, ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hG]
+  have e : 𝓕 H = 𝓕⁻ (fun x : V ↦ H (-x)) := by simp [Real.fourierInv_eq_fourier_comp_neg]
+  rw [e, ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH.comp_neg]
   exact eLpNorm_comp_measurePreserving hH.aestronglyMeasurable hneg
 
 /-- `∫ ‖g‖² = ∫ ‖𝓕 g‖²` for integrable `g`, as an identity of lower Lebesgue integrals. -/
 theorem lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq {H : V → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖H x‖ₑ ^ 2 = ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 := by
   have h := eLpNorm_fourier_eq_of_integrable hH
-  have hc : Continuous (𝓕 H) :=
-    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-      (by exact continuous_inner (𝕜 := ℝ) (E := V)) hH
-  rw [ConvolutionL2.eLpNorm_two_eq hc.aestronglyMeasurable,
+  rw [ConvolutionL2.eLpNorm_two_eq
+      (FourierL2.continuous_fourier_of_integrable hH).aestronglyMeasurable,
     ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
-  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a ↦ by
-    rw [← ENNReal.rpow_mul]; norm_num
-  have := congrArg (fun a : ℝ≥0∞ ↦ a ^ (2 : ℝ)) h
-  simp only [h2] at this
-  simp only [ENNReal.rpow_two] at this
-  exact this.symm
+  simpa only [ENNReal.rpow_two] using (ENNReal.rpow_left_injective (by norm_num) h).symm
 
 /-- `‖P_k f‖₂² = ∫ |ψ̂(2^{−k}ξ)|² |f̂(ξ)|² dξ` for integrable `f`. -/
 theorem lintegral_enorm_proj_sq (ψ : 𝓢(V, ℂ)) (k : ℤ) {f : V → ℂ} (hf : Integrable f) :
@@ -179,27 +147,17 @@ theorem IsSmoothDecomposition.lintegral_squareFunction_sq_le {ψ : 𝓢(V, ℂ)}
       ∫⁻ x, squareFunction ψ f x ^ 2 ≤ ENNReal.ofReal A * ∫⁻ x, ‖f x‖ₑ ^ 2 := by
   obtain ⟨A, hA0, hA⟩ := h.exists_tsum_fourier_sq_le
   refine ⟨A, hA0, fun f hf ↦ ?_⟩
-  have hmeas₁ : ∀ k : ℤ, AEMeasurable (fun x ↦ ‖proj ψ k f x‖ₑ ^ 2) volume := fun k ↦
-    ((continuous_proj_of_integrable ψ k hf).measurable.eNorm.pow_const 2).aemeasurable
   have hmeas₂ : ∀ k : ℤ,
       AEMeasurable (fun ξ ↦ ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2) volume := fun k ↦ by
-    have h1 : Continuous fun ξ : V ↦ 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ) :=
-      (𝓕 ψ).continuous.comp (continuous_const_smul _)
-    have h2 : Continuous (𝓕 f) := FourierL2.continuous_fourier_of_integrable hf
-    exact ((h1.measurable.eNorm.pow_const 2).mul (h2.measurable.eNorm.pow_const 2)).aemeasurable
+    have := (FourierL2.continuous_fourier_of_integrable hf).measurable
+    fun_prop
   calc ∫⁻ x, squareFunction ψ f x ^ 2
-      = ∫⁻ x, ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 := by
-        refine lintegral_congr fun x ↦ ?_
-        exact squareFunction_sq ψ f x
-    _ = ∑' k : ℤ, ∫⁻ x, ‖proj ψ k f x‖ₑ ^ 2 := lintegral_tsum hmeas₁
-    _ = ∑' k : ℤ, ∫⁻ ξ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2 := by
-        refine tsum_congr fun k ↦ ?_
-        exact lintegral_enorm_proj_sq ψ k hf
-    _ = ∫⁻ ξ, ∑' k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2 * ‖𝓕 f ξ‖ₑ ^ 2 :=
-        (lintegral_tsum hmeas₂).symm
+      = ∑' k : ℤ, ∫⁻ x, ‖proj ψ k f x‖ₑ ^ 2 := by
+        simp_rw [squareFunction_sq]
+        exact lintegral_tsum fun k ↦
+          ((continuous_proj_of_integrable ψ k hf).measurable.eNorm.pow_const 2).aemeasurable
     _ = ∫⁻ ξ, (∑' k : ℤ, ‖𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)‖ₑ ^ 2) * ‖𝓕 f ξ‖ₑ ^ 2 := by
-        refine lintegral_congr fun ξ ↦ ?_
-        exact ENNReal.tsum_mul_right
+        simp_rw [lintegral_enorm_proj_sq ψ _ hf, ← lintegral_tsum hmeas₂, ENNReal.tsum_mul_right]
     _ ≤ ∫⁻ ξ, ENNReal.ofReal A * ‖𝓕 f ξ‖ₑ ^ 2 := by
         refine lintegral_mono fun ξ ↦ ?_
         gcongr

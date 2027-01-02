@@ -15,7 +15,7 @@ sum over ordered tuples of directions. Norms of functions are Mathlib's `lpNorm`
 * Pointwise, for a multilinear map `A`: `norm_toFrobenius_sq_eq_sum_norm_apply_single`
   (`|A|²_Frob = Σ_s ‖A (e_s)‖²` for values in an inner-product space), and for values in any
   normed space `norm_apply_single_le_norm_toFrobenius` (`‖A (e_s)‖ ≤ |A|_Frob`),
-  `norm_le_sum_norm_apply_single` (`‖A‖_op ≤ Σ_s ‖A (e_s)‖`),
+  `ContinuousMultilinearMap.norm_le_sum_norm_apply_single` (`‖A‖_op ≤ Σ_s ‖A (e_s)‖`),
   `norm_toFrobenius_le_sum_norm_apply_single` (`|A|_Frob ≤ √(nʲ) Σ_s ‖A (e_s)‖`). For a linear
   form `ℓ` on `ℝⁿ` (a gradient): `norm_sq_eq_sum_sq_apply_single` (`‖ℓ‖² = Σᵢ ℓ(eᵢ)²`) and
   `norm_le_sqrt_mul_of_forall_abs_apply_single_le` (`|ℓ(eᵢ)| ≤ M` for all `i` gives `‖ℓ‖ ≤ √n M`).
@@ -65,20 +65,23 @@ theorem norm_apply_single_le_norm_toFrobenius
   simpa using FrobeniusMultilinear.norm_ofFrobenius_apply_le (FrobeniusMultilinear.toFrobenius A)
     fun m ↦ EuclideanSpace.single (s m) (1 : ℝ)
 
-/-- The operator norm is at most the `ℓ¹` norm of the values on tuples of basis vectors. -/
-theorem norm_le_sum_norm_apply_single (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) :
-    ‖A‖ ≤ ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ := by
-  refine ContinuousMultilinearMap.opNorm_le_bound (sum_nonneg fun _ _ ↦ norm_nonneg _)
-    fun v ↦ ?_
-  set b := EuclideanSpace.basisFun (Fin n) ℝ
-  rw [continuousMultilinearMap_apply_eq_sum b A v, sum_mul]
-  refine (norm_sum_le _ _).trans (sum_le_sum fun s _ ↦ ?_)
-  rw [norm_smul, Real.norm_eq_abs, abs_prod, mul_comm]
-  simp only [b, EuclideanSpace.basisFun_apply]
-  gcongr with m
-  calc |⟪EuclideanSpace.single (s m) (1 : ℝ), v m⟫|
-      ≤ ‖EuclideanSpace.single (s m) (1 : ℝ)‖ * ‖v m‖ := abs_real_inner_le_norm _ _
-    _ = ‖v m‖ := by simp
+/-- The norm of a multilinear map on `EuclideanSpace ℝ ι` is at most the sum of the norms of its
+values on tuples of standard basis vectors. -/
+theorem _root_.ContinuousMultilinearMap.norm_le_sum_norm_apply_single {ι : Type*}
+    [Fintype ι] [DecidableEq ι] {n : ℕ} (M : EuclideanSpace ℝ ι [×n]→L[ℝ] F) :
+    ‖M‖ ≤ ∑ r : Fin n → ι, ‖M fun k ↦ EuclideanSpace.single (r k) 1‖ := by
+  refine M.opNorm_le_bound (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) fun v ↦ ?_
+  have hv : v = fun k ↦ ∑ j, v k j • EuclideanSpace.single j (1 : ℝ) := funext fun k ↦ by
+    simpa using ((EuclideanSpace.basisFun ι ℝ).sum_repr (v k)).symm
+  calc ‖M v‖ = ‖M fun k ↦ ∑ j, v k j • EuclideanSpace.single j (1 : ℝ)‖ := by rw [← hv]
+    _ = ‖∑ r : Fin n → ι, (∏ k, v k (r k)) • M fun k ↦ EuclideanSpace.single (r k) 1‖ := by
+        rw [M.map_sum]; simp_rw [M.map_smul_univ]
+    _ ≤ ∑ r : Fin n → ι, (∏ k, ‖v k‖) * ‖M fun k ↦ EuclideanSpace.single (r k) 1‖ := by
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ ↦ ?_)
+        rw [norm_smul, norm_prod]
+        gcongr with k
+        exact PiLp.norm_apply_le (v k) (r k)
+    _ = _ := by rw [Finset.sum_mul]; simp_rw [mul_comm]
 
 /-- `|A|_Frob ≤ √(nʲ) Σ_s ‖A (e_s)‖`, for values in any normed space. -/
 theorem norm_toFrobenius_le_sum_norm_apply_single (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) :
@@ -87,7 +90,7 @@ theorem norm_toFrobenius_le_sum_norm_apply_single (A : EuclideanSpace ℝ (Fin n
   refine (FrobeniusMultilinear.norm_toFrobenius_le A).trans ?_
   rw [finrank_euclideanSpace_fin]
   gcongr
-  exact norm_le_sum_norm_apply_single A
+  exact A.norm_le_sum_norm_apply_single
 
 /-- For values in an inner-product space, `|A|²_Frob = Σ_s ‖A (e_{s 0}, …, e_{s (j-1)})‖²`, the sum
 over all ordered tuples of coordinate directions. -/
@@ -163,10 +166,7 @@ theorem norm_sq_eq_sum_sq_apply_single (ℓ : EuclideanSpace ℝ (Fin n) →L[�
 theorem norm_le_sqrt_mul_of_forall_abs_apply_single_le (ℓ : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
     {M : ℝ} (h : ∀ i, |ℓ (EuclideanSpace.single i 1)| ≤ M) : ‖ℓ‖ ≤ √(n : ℝ) * M := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h0 := norm_sq_eq_sum_sq_apply_single ℓ
-    simp only [univ_eq_empty, sum_empty, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      pow_eq_zero_iff, norm_eq_zero] at h0
-    simp [h0]
+  · simp
   have hM : 0 ≤ M := (abs_nonneg _).trans (h ⟨0, hn⟩)
   rw [← Real.sqrt_sq (norm_nonneg ℓ), norm_sq_eq_sum_sq_apply_single, ← Real.sqrt_sq hM,
     ← Real.sqrt_mul (Nat.cast_nonneg n)]
@@ -331,9 +331,7 @@ theorem norm_sq_eq_sum_multinomial_mul_lpNorm_weakPartialDeriv {G : Type*} [Norm
       (Nat.multinomial univ α : ℝ) * lpNorm (weakPartialDeriv μ Ω α u) 2 (μ.restrict Ω) ^ 2 := by
   rw [norm_sq_eq_sum_lpNorm_apply_single]
   refine sum_congr rfl fun j _ ↦ ?_
-  have h := u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt) 2
-  simp only [Real.rpow_two] at h
-  exact h
+  simpa using u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.isLt) 2
 
 /-- **Partial derivatives are bounded by the Sobolev norm** (multi-indices): for `1 ≤ p < ∞`,
 `Σ_{|α| ≤ k} ‖∂^α u‖ₚᵖ ≤ max(n, 1)ᵏ ‖u‖ᵖ`. -/

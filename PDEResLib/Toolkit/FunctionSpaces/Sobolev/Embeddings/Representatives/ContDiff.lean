@@ -21,8 +21,11 @@ representatives continuous on `Ω` has a `Cᵏ(Ω)` representative.
   (`HasFTaylorSeriesUpToOn`), so `f` is `Cᵏ` on `Ω`
   (`PDEResLib.HasWeakFTaylorSeriesUpTo.contDiffOn`) and `iteratedFDeriv ℝ j f = D j` on `Ω`
   (`PDEResLib.HasWeakFTaylorSeriesUpTo.iteratedFDeriv_eq`).
-* `PDEResLib.HasWeakFTaylorSeriesUpTo.contDiffOn_of_ae_eq`: if `f`
-  has weak differentials `D j` up to
+* `PDEResLib.HasWeakFTaylorSeriesUpTo.exists_contDiffOn_ae_eq`: if the weak differentials `D j`,
+  `j ≤ k`, of `f` have representatives `G j` continuous on `Ω`, then `f` has a representative
+  `g ∈ Cᵏ(Ω)` with `iteratedFDeriv ℝ j g = G j` on `Ω`.
+* `PDEResLib.HasWeakFTaylorSeriesUpTo.contDiffOn_of_ae_eq`: the form with a given representative
+  `g` of `f`: if `f` has weak differentials `D j` up to
   order `k` on `Ω`, `g = f` and `G j = D j` (`1 ≤ j ≤ k`) a.e. on `Ω` with `g`, `G j` continuous on
   `Ω`, then `g ∈ Cᵏ(Ω)` and `iteratedFDeriv ℝ j g = G j` on `Ω`.
 
@@ -91,9 +94,7 @@ theorem HasWeakFDeriv.hasFDerivAt_of_continuousOn {Ω : TopologicalSpace.Opens E
     closedBall_subset_closedBall' (by linarith [mem_ball.1 hy])
   set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
   have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+    tendsto_bumpOfRadius_one_div_rOut E
   have hunif := tendstoUniformlyOn_normed_convolution (μ := μ) (isCompact_closedBall x (2 * r))
     (hDG.mono hK) hr hs hφ
   have hunifG := tendstoUniformlyOn_normed_convolution (μ := μ) (isCompact_closedBall x (2 * r))
@@ -121,10 +122,9 @@ theorem HasWeakFTaylorSeriesUpTo.hasFTaylorSeriesUpToOn {Ω : TopologicalSpace.O
   zero_eq x _ := by simp [hD.1 x]
   fderivWithin m hm x hx := by
     have hm' : m < k := by exact_mod_cast hm
-    have h := (hD.2 m hm').hasFDerivAt_of_continuousOn (hc m hm'.le)
+    exact ((hD.2 m hm').hasFDerivAt_of_continuousOn (hc m hm'.le)
       ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) ↦ E) F).continuous
-        |>.comp_continuousOn (hc (m + 1) hm')) hx
-    exact h.hasFDerivWithinAt
+        |>.comp_continuousOn (hc (m + 1) hm')) hx).hasFDerivWithinAt
   cont m hm := hc m (by exact_mod_cast hm)
 
 /-- A function with a continuous family of weak differentials up to order `k` on `Ω` is `Cᵏ`
@@ -144,6 +144,34 @@ theorem HasWeakFTaylorSeriesUpTo.iteratedFDeriv_eq {Ω : TopologicalSpace.Opens 
     ← (hD.hasFTaylorSeriesUpToOn hc).eq_iteratedFDerivWithin_of_uniqueDiffOn
       (by exact_mod_cast hj) Ω.isOpen.uniqueDiffOn hx]
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- **A.e. modifications of weak Taylor series**: if `D` is a family of weak differentials of `f` up
+to order `k` on `Ω`, `G j = D j` a.e. on `Ω` for `j ≤ k`, and `G 0` is the function `g`, then `G` is
+a family of weak differentials of `g` up to order `k` on `Ω`. -/
+theorem HasWeakFTaylorSeriesUpTo.of_ae_eq {Ω : TopologicalSpace.Opens E} {k : ℕ}
+    {f : E → F} {D : (j : ℕ) → E → E [×j]→L[ℝ] F} (hD : HasWeakFTaylorSeriesUpTo μ Ω k f D)
+    {g : E → F} {G : (j : ℕ) → E → E [×j]→L[ℝ] F} (hG : ∀ j ≤ k, G j =ᵐ[μ.restrict Ω] D j)
+    (hg : ∀ x, G 0 x = (continuousMultilinearCurryFin0 ℝ E F).symm (g x)) :
+    HasWeakFTaylorSeriesUpTo μ Ω k g G :=
+  ⟨hg, fun j hj ↦ (hD.2 j hj).congr_ae (hG j hj.le).symm
+    ((hG (j + 1) hj).fun_comp (continuousMultilinearCurryLeftEquiv ℝ (fun _ ↦ E) F)).symm⟩
+
+/-- **`Cᵏ` representatives from continuous representatives of all weak differentials**: let `D` be a
+family of weak differentials of `f` up to order `k` on `Ω` and let `G j` be continuous on `Ω` with
+`G j = D j` a.e. on `Ω`, `j ≤ k`. Then `f` has a representative `g ∈ Cᵏ(Ω)` with
+`iteratedFDeriv ℝ j g = G j` on `Ω` for `j ≤ k`. -/
+theorem HasWeakFTaylorSeriesUpTo.exists_contDiffOn_ae_eq {Ω : TopologicalSpace.Opens E} {k : ℕ}
+    {f : E → F} {D : (j : ℕ) → E → E [×j]→L[ℝ] F} (hD : HasWeakFTaylorSeriesUpTo μ Ω k f D)
+    {G : (j : ℕ) → E → E [×j]→L[ℝ] F} (hG : ∀ j ≤ k, G j =ᵐ[μ.restrict Ω] D j)
+    (hGc : ∀ j ≤ k, ContinuousOn (G j) Ω) :
+    ∃ g : E → F, g =ᵐ[μ.restrict Ω] f ∧ ContDiffOn ℝ k g Ω ∧
+      ∀ j ≤ k, ∀ x ∈ Ω, iteratedFDeriv ℝ j g x = G j x := by
+  have hD' := hD.of_ae_eq (g := fun x ↦ continuousMultilinearCurryFin0 ℝ E F (G 0 x)) hG
+    fun x ↦ (LinearIsometryEquiv.symm_apply_apply _ _).symm
+  refine ⟨_, (hG 0 k.zero_le).mono fun x hx ↦ ?_, hD'.contDiffOn hGc,
+    fun j hj x hx ↦ hD'.iteratedFDeriv_eq hGc hj hx⟩
+  simp only [hx, hD.1 x, LinearIsometryEquiv.apply_symm_apply]
+
 /-- **`Cᵏ` representatives**: let `D` be a family of weak differentials of `f` up to order `k` on
 `Ω`, `g = f` a.e. on `Ω` with `g` continuous on `Ω`, and `G j = D j` a.e. on `Ω` with `G j`
 continuous on `Ω` for `1 ≤ j ≤ k`. Then `g ∈ Cᵏ(Ω)` and `iteratedFDeriv ℝ j g = G j` on `Ω` for
@@ -154,26 +182,18 @@ theorem HasWeakFTaylorSeriesUpTo.contDiffOn_of_ae_eq {Ω : TopologicalSpace.Open
     {G : (j : ℕ) → E → E [×j]→L[ℝ] F} (hG : ∀ j, 1 ≤ j → j ≤ k → G j =ᵐ[μ.restrict Ω] D j)
     (hGc : ∀ j, 1 ≤ j → j ≤ k → ContinuousOn (G j) Ω) :
     ContDiffOn ℝ k g Ω ∧ ∀ j, 1 ≤ j → j ≤ k → ∀ x ∈ Ω, iteratedFDeriv ℝ j g x = G j x := by
-  set D' : (j : ℕ) → E → E [×j]→L[ℝ] F := fun j ↦
-    if hj : j = 0 then hj ▸ fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (g x) else G j
-  have hD0 : D' 0 = fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (g x) := by simp [D']
-  have hDj : ∀ j, j ≠ 0 → D' j = G j := fun j hj ↦ by simp [D', hj]
-  have hae : ∀ j ≤ k, D' j =ᵐ[μ.restrict Ω] D j := by
-    intro j hj
-    rcases Nat.eq_zero_or_pos j with rfl | hpos
-    · rw [hD0]
-      exact hgf.mono fun x hx ↦ by simp only [hx, hD.1 x]
-    · rw [hDj j hpos.ne']; exact hG j hpos hj
-  have hD' : HasWeakFTaylorSeriesUpTo μ Ω k g D' :=
-    ⟨fun x ↦ by rw [hD0], fun j hj ↦ (hD.2 j hj).congr_ae (hae j hj.le).symm
-      (EventuallyEq.symm ((hae (j + 1) hj).mono fun x (hx : D' (j + 1) x = D (j + 1) x) ↦
-        by simp only [hx]))⟩
-  have hc : ∀ j ≤ k, ContinuousOn (D' j) Ω := by
-    intro j hj
-    rcases Nat.eq_zero_or_pos j with rfl | hpos
-    · rw [hD0]; exact (continuousMultilinearCurryFin0 ℝ E F).symm.continuous.comp_continuousOn hg
-    · rw [hDj j hpos.ne']; exact hGc j hpos hj
-  refine ⟨hD'.contDiffOn hc, fun j hj1 hjk x hx ↦ ?_⟩
-  rw [hD'.iteratedFDeriv_eq hc hjk hx, hDj j (by omega)]
+  set G' := Function.update G 0 fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (g x)
+  have h0 : G' 0 = fun x ↦ (continuousMultilinearCurryFin0 ℝ E F).symm (g x) :=
+    Function.update_self ..
+  have hG' (j) (hj : 1 ≤ j) : G' j = G j := Function.update_of_ne (by omega) ..
+  have hD' : HasWeakFTaylorSeriesUpTo μ Ω k g G' := hD.of_ae_eq (fun j hj ↦ by
+    rcases j.eq_zero_or_pos with rfl | hj0
+    · exact h0 ▸ hgf.mono fun x hx ↦ by simp only [hx, hD.1 x]
+    · exact hG' j hj0 ▸ hG j hj0 hj) fun x ↦ congrFun h0 x
+  have hc (j) (hj : j ≤ k) : ContinuousOn (G' j) Ω := by
+    rcases j.eq_zero_or_pos with rfl | hj0
+    · exact h0 ▸ (LinearIsometryEquiv.continuous _).comp_continuousOn hg
+    · exact hG' j hj0 ▸ hGc j hj0 hj
+  exact ⟨hD'.contDiffOn hc, fun j hj1 hj x hx ↦ by rw [hD'.iteratedFDeriv_eq hc hj hx, hG' j hj1]⟩
 
 end PDEResLib

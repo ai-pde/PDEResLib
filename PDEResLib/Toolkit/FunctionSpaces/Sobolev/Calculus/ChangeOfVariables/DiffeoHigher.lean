@@ -79,9 +79,7 @@ theorem taylorComp_sub (q q' : FormalMultilinearSeries ℝ E' F)
     (p : FormalMultilinearSeries ℝ E E') (n : ℕ) :
     q.taylorComp p n - q'.taylorComp p n = (q - q').taylorComp p n := by
   simp only [FormalMultilinearSeries.taylorComp, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  ext v
-  simp [FormalMultilinearSeries.compAlongOrderedFinpartition]
+  rfl
 
 /-- **Bound for the Taylor composition**: if `‖p m‖ ≤ M` for `1 ≤ m ≤ n`, then
 `‖(q.taylorComp p) n‖ ≤ max M 1 ^ n Σ_c ‖q |c|‖`, the sum over ordered partitions `c` of `n`. -/
@@ -146,11 +144,6 @@ theorem aestronglyMeasurable_compTaylorFamily [OpensMeasurableSpace E] [FiniteDi
     (hD : ∀ i ≤ j, AEStronglyMeasurable (fun x ↦ D i (Φ x)) (ν.restrict s))
     (hΦ : ∀ m, 1 ≤ m → m ≤ j → ContinuousOn (iteratedFDeriv ℝ m Φ) s) :
     AEStronglyMeasurable (compTaylorFamily D Φ j) (ν.restrict s) := by
-  have e : compTaylorFamily D Φ j = fun x ↦ ∑ c : OrderedFinpartition j,
-      c.compAlongOrderedFinpartitionL ℝ E E' F (D c.length (Φ x))
-        (fun i ↦ iteratedFDeriv ℝ (c.partSize i) Φ x) :=
-    funext fun x ↦ compTaylorFamily_eq_sum j x
-  rw [e]
   refine Finset.aestronglyMeasurable_fun_sum _ fun c _ ↦ ?_
   exact (c.compAlongOrderedFinpartitionL ℝ E E' F).continuous_uncurry_of_multilinear
     |>.comp_aestronglyMeasurable ((hD _ c.length_le).prodMk ((continuousOn_pi.2 fun i ↦
@@ -228,13 +221,34 @@ private theorem enorm_linearIsometryEquiv_sub {G G' : Type*} [SeminormedAddCommG
     ‖L a - L b‖ₑ = ‖a - b‖ₑ := by
   rw [← map_sub, LinearIsometryEquiv.eNorm_map]
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E']
+  [MeasurableSpace E'] [BorelSpace E'] [CompleteSpace F] in
+/-- The difference of the derivatives of `v ∘ Φ` (classical Faà di Bruno formula) and the Taylor
+composition family of `D`, in terms of the differences `D^l v - D l`. -/
+private theorem enorm_iteratedFDeriv_comp_sub_compTaylorFamily_le {k i : ℕ} (hi : i ≤ k)
+    {v : E' → F} {x : E} (hv : ContDiffAt ℝ k v (Φ x)) (hΦ : ContDiffAt ℝ k Φ x) {B : ℝ}
+    (hB : ∀ m ≤ i, ‖iteratedFDeriv ℝ m Φ x‖ ≤ B) :
+    ‖iteratedFDeriv ℝ i (v ∘ Φ) x - compTaylorFamily D Φ i x‖ₑ ≤ ENNReal.ofReal (max B 1 ^ i) *
+      ∑ c : OrderedFinpartition i, ‖iteratedFDeriv ℝ c.length v (Φ x) - D c.length (Φ x)‖ₑ := by
+  set q : FormalMultilinearSeries ℝ E' F := fun l ↦ D l (Φ x)
+  have hsub := taylorComp_sub (ftaylorSeries ℝ v (Φ x)) q (ftaylorSeries ℝ Φ x) i
+  have h := norm_taylorComp_le (ftaylorSeries ℝ v (Φ x) - q)
+    (ftaylorSeries ℝ Φ x) i fun m _ hm ↦ hB m hm
+  rw [iteratedFDeriv_comp hv hΦ (by exact_mod_cast hi), compTaylorFamily]
+  erw [hsub]
+  rw [← ofReal_norm]
+  refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ norm_nonneg _]
+  simp only [ofReal_norm]
+  rfl
+
 omit [μ.IsAddHaarMeasure] in
 /-- Convergence of the derivatives of `(ρₙ ⋆ u) ∘ Φ` to the Taylor composition family in `L¹(K)`. -/
 private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → F}
     (h : HasWeakFTaylorSeriesUpTo μ' V k u D) (hk : 0 < k) (hΦ : ContDiffOn ℝ k Φ U)
     {K : Set E} (hK : IsCompact K) (hKU : K ⊆ U) (hKV : MapsTo Φ K V) {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hdK : (μ.restrict K).map Φ ≤ C • μ'.restrict (Φ '' K)) {δ : ℝ}
-    (hK'δ : Φ '' K ⊆ shrinkOpens V δ)
+    (hK'δ : MapsTo Φ K (shrinkOpens V δ))
     (hev : ∀ᶠ n : ℕ in atTop,
       shrinkOpens V δ ≤ shrinkOpens V (bumpOfRadius E' (1 / ((n : ℝ) + 1))).rOut)
     {i : ℕ} (hi : i ≤ k) :
@@ -247,13 +261,11 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
   have hDl : ∀ l ≤ k, LocallyIntegrableOn (D l) V μ' := fun l hl ↦ h.locallyIntegrableOn_le hk hl
   obtain ⟨B, hB⟩ := exists_bound_iteratedFDeriv hi hΦ hK hKU
   set A : ℝ := max B 1 ^ i
-  have hlim := ENNReal.Tendsto.const_mul (tendsto_finsetSum (Finset.univ :
-    Finset (OrderedFinpartition i)) fun c _ ↦ tendsto_lintegral_normed_convolution_comp_sub
-      (hDl c.length (c.length_le.trans hi)) hK hcK hKV hC hdK)
-    (Or.inr (ENNReal.ofReal_ne_top (r := A)))
-  simp only [Finset.sum_const_zero, mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
+  have hlim := tendsto_finsetSum (Finset.univ : Finset (OrderedFinpartition i)) fun c _ ↦
+    tendsto_lintegral_normed_convolution_comp_sub (hDl c.length (c.length_le.trans hi)) hK hcK
+      hKV hC hdK
+  rw [Finset.sum_const_zero] at hlim
+  refine tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := A)) hlim ?_
   filter_upwards [hev] with n hn
   set b := bumpOfRadius E' (1 / ((n : ℝ) + 1))
   set ρ := b.normed μ'
@@ -263,31 +275,20 @@ private theorem tendsto_lintegral_iteratedFDeriv_comp_sub {k : ℕ} {u : E' → 
     have hl := hDl c.length (c.length_le.trans hi)
     have h1 : ContinuousOn (fun x ↦ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] D c.length) (Φ x))
         K := (contDiffOn_normed_convolution b hl).continuousOn.comp hcK
-      fun x hx ↦ hn (hK'δ (mem_image_of_mem Φ hx))
+      fun x hx ↦ hn (hK'δ hx)
     exact ((h1.aestronglyMeasurable hK.measurableSet).sub
       (((hl.integrableOn_compact_subset hK'V hK').1).comp_of_map_le
         (hcK.aemeasurable hK.measurableSet) hdK)).eNorm
   rw [← lintegral_finsetSum' _ fun c _ ↦ hmeas c, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_
-  have hxV : Φ x ∈ shrinkOpens V b.rOut := hn (hK'δ (mem_image_of_mem Φ hx))
+  have hxV : Φ x ∈ shrinkOpens V b.rOut := hn (hK'δ hx)
   have h1 : ContDiffAt ℝ k (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x) :=
     (((contDiffOn_normed_convolution b (h.locallyIntegrableOn hk)).contDiffAt
       ((shrinkOpens V _).isOpen.mem_nhds hxV))).of_le (WithTop.coe_le_coe.2 le_top)
-  have h2 : ContDiffAt ℝ k Φ x := hΦ.contDiffAt (U.isOpen.mem_nhds (hKU hx))
-  have hsub := taylorComp_sub (ftaylorSeries ℝ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x))
-    (fun l ↦ D l (Φ x)) (ftaylorSeries ℝ Φ x) i
-  rw [iteratedFDeriv_comp h1 h2 (by exact_mod_cast hi), compTaylorFamily]
-  erw [hsub]
-  rw [← ofReal_norm]
-  refine (ENNReal.ofReal_le_ofReal (norm_taylorComp_le _ _ i fun m _ hm ↦ hB m hm x hx)).trans ?_
-  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ norm_nonneg _]
-  gcongr with c
-  rw [ofReal_norm]
-  refine le_of_eq ?_
-  congr 1
-  change iteratedFDeriv ℝ c.length (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) (Φ x) -
-    D c.length (Φ x) = _
-  rw [h.iteratedFDeriv_normed_convolution b (c.length_le.trans hi) hxV]
+  refine (enorm_iteratedFDeriv_comp_sub_compTaylorFamily_le hi h1
+    (hΦ.contDiffAt (U.isOpen.mem_nhds (hKU hx))) fun m hm ↦ hB m hm x hx).trans_eq ?_
+  simp only [A, h.iteratedFDeriv_normed_convolution b (OrderedFinpartition.length_le _ |>.trans hi)
+    hxV, ρ]
 
 /-- **Weak Faà di Bruno formula**: let `Φ` be of class `C^k` on `U` with `Φ(U) ⊆ V`, such that for
 every compact `K ⊆ U` the pushforward of `μ.restrict K` is dominated by `C_K • μ'` (`C_K < ∞`). If
@@ -299,9 +300,7 @@ theorem HasWeakFTaylorSeriesUpTo.comp_contDiffOn {k : ℕ} {u : E' → F}
     (hdom : ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ') :
     HasWeakFTaylorSeriesUpTo μ U k (u ∘ Φ) (compTaylorFamily D Φ) := by
   refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
-  · rw [compTaylorFamily_zero, h.zero_eq]
-    simp only [continuousMultilinearCurryFin0_symm_apply, Function.comp_apply]
-    rfl
+  · simp [compTaylorFamily_zero, h.zero_eq]
   have hk : 0 < k := by omega
   have hDl : ∀ l ≤ k, LocallyIntegrableOn (D l) V μ' := fun l hl ↦ h.locallyIntegrableOn_le hk hl
   have hc : ContinuousOn Φ U := hΦ.continuousOn
@@ -315,34 +314,23 @@ theorem HasWeakFTaylorSeriesUpTo.comp_contDiffOn {k : ℕ} {u : E' → F}
   have hcK := hc.mono hKU
   have hdK' := map_restrict_le_smul_restrict_image hK hcK hdK
   have hKV : MapsTo Φ K V := fun x hx ↦ hmaps (hKU hx)
-  have hK' : IsCompact (Φ '' K) := hK.image_of_continuousOn hcK
-  obtain ⟨δ, hδ, hK'δ⟩ := hK'.exists_subset_shrinkOpens (image_subset_iff.2 hKV)
-  let W : Opens E :=
-    ⟨U ∩ Φ ⁻¹' shrinkOpens V δ, hc.isOpen_inter_preimage U.isOpen (shrinkOpens V δ).isOpen⟩
-  have hKW : K ⊆ W := fun x hx ↦ ⟨hKU hx, hK'δ (mem_image_of_mem Φ hx)⟩
+  obtain ⟨δ, W, hKW, hWU, hWV, hev⟩ := exists_opens_mapsTo_shrinkOpens hc hmaps hK hKU
   set φ : ℕ → ContDiffBump (0 : E') := fun n ↦ bumpOfRadius E' (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E').comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  have hev : ∀ᶠ n in atTop, shrinkOpens V δ ≤ shrinkOpens V (φ n).rOut :=
-    (hφ.eventually (Iio_mem_nhds hδ)).mono fun n hn ↦ shrinkOpens_anti hn.le
   refine ⟨W, fun n ↦ iteratedFDeriv ℝ j
       (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ),
     fun n x ↦ continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F
       (iteratedFDeriv ℝ (j + 1)
         (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ) x),
-    hKW, ?_, tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK' hK'δ hev hj.le,
-    ?_⟩
+    hKW, ?_, tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK'
+      (hWV.mono_left hKW) hev hj.le, ?_⟩
   · filter_upwards [hev] with n hn
     have hsmooth : ContDiffOn ℝ k
         (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ) W :=
       (((contDiffOn_normed_convolution (φ n) (h.locallyIntegrableOn hk)).mono
-        hn).of_le (WithTop.coe_le_coe.2 le_top)).comp (hΦ.mono inter_subset_left)
-          fun x hx ↦ hx.2
+        hn).of_le (WithTop.coe_le_coe.2 le_top)).comp (hΦ.mono hWU) hWV
     exact (hasWeakFTaylorSeriesUpTo_iteratedFDeriv (μ := μ) hsmooth).hasWeakFDeriv hj
-  · refine (tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK' hK'δ hev
-      hj').congr fun n ↦ lintegral_congr fun x ↦ ?_
+  · refine (tendsto_lintegral_iteratedFDeriv_comp_sub h hk hΦ hK hKU hKV hC hdK'
+      (hWV.mono_left hKW) hev hj').congr fun n ↦ lintegral_congr fun x ↦ ?_
     exact (enorm_linearIsometryEquiv_sub
       (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F) _ _).symm
 
@@ -391,15 +379,9 @@ theorem memLp_compTaylorFamily (hjk : j ≤ k) (hD : ∀ i ≤ j, MemLp (D i) p 
     V.isOpen.measurableSet hΦm hmaps hdom
   obtain ⟨hmeas, hle⟩ :=
     compTaylorFamily_aux hjk (fun i hi ↦ (hD i hi).aestronglyMeasurable) hΦ hmaps hdom hM
-  have hg : MemLp (fun x ↦ max M 1 ^ j * ∑ c : OrderedFinpartition j, ‖D c.length (Φ x)‖) p
-      (μ.restrict U) := by
-    refine MemLp.const_mul (memLp_finsetSum (Finset.univ : Finset (OrderedFinpartition j))
-      (f := fun c x ↦ ‖D c.length (Φ x)‖) fun c _ ↦ ?_) _
-    exact ((hD c.length c.length_le).comp_of_map_le hΦm hdV hC).norm
-  refine MemLp.of_le hg hmeas (hle.mono fun x hx ↦ hx.trans_eq ?_)
-  rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _),
-    Real.norm_of_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦
-    norm_nonneg _))]
+  have hg := memLp_finsetSum (Finset.univ : Finset (OrderedFinpartition j)) fun c _ ↦
+    ((hD c.length c.length_le).comp_of_map_le hΦm hdV hC).norm
+  exact hg.of_le_mul hmeas hle
 
 omit [FiniteDimensional ℝ E'] [CompleteSpace F] in
 /-- **`Lᵖ` bound for the Taylor composition family** (`1 ≤ p`): under a global domination
@@ -561,10 +543,10 @@ theorem MemWkp.comp_of_leftInvOn (h : MemWkp μ V p k u) (hk : 1 ≤ k)
             ∑ c : OrderedFinpartition j, eLpNorm (weakIteratedFDeriv μ V c.length u) p
               (μ.restrict V))) := by
   have hdom : (μ.restrict U).map Φ ≤ ENNReal.ofReal (max M' 1 ^ Module.finrank ℝ E) • μ :=
-    (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen (fun x hx ↦
+    map_restrict_le_smul_of_leftInvOn U.isOpen (fun x hx ↦
       (hΦ.differentiableOn (by exact_mod_cast (by omega : k ≠ 0))).differentiableAt
         (U.isOpen.mem_nhds hx)) hmaps (fun y hy ↦ hΨ.differentiableAt (V.isOpen.mem_nhds hy))
-      hleft hM').trans (by gcongr; exact Measure.restrict_le_self)
+      hleft hM'
   exact ⟨h.comp_contDiffOn hΦ hmaps ENNReal.ofReal_ne_top hdom hM, fun hp j hj ↦
     h.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps ENNReal.ofReal_ne_top hdom hM hp hj⟩
 

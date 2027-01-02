@@ -74,6 +74,29 @@ theorem nonneg_of_ae_abs_le {u : X → ℝ} {M : ℝ}
   obtain ⟨y, hy⟩ := hM.exists
   exact (abs_nonneg _).trans hy
 
+omit [MeasurableSpace X] in
+/-- **Half of the measure**: if `μ₀ ≤ 1/2`, then `w ≤ 0` or `−w ≤ 0` on the fraction `μ₀` of a given
+set `Q`. -/
+theorem le_measure_nonpos_or_le_measure_neg_nonpos {_ : MeasurableSpace X} (μ : Measure X)
+    {μ₀ : ℝ} (hμ₀ : μ₀ ≤ 1 / 2) (Q : Set X) (w : X → ℝ) :
+    ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} ∨
+      ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0} := by
+  by_contra! h
+  have hcov : Q ⊆ {y | y ∈ Q ∧ w y ≤ 0} ∪ {y | y ∈ Q ∧ -w y ≤ 0} := fun y hy ↦
+    (le_total (w y) 0).imp (⟨hy, ·⟩) fun h ↦ ⟨hy, neg_nonpos.2 h⟩
+  have h2 : ENNReal.ofReal μ₀ ≤ 1 / 2 := ENNReal.ofReal_le_of_le_toReal (by simpa using hμ₀)
+  refine lt_irrefl (μ Q) (((measure_mono hcov).trans (measure_union_le _ _)).trans_lt
+    ((ENNReal.add_lt_add h.1 h.2).trans_le ?_))
+  calc _ ≤ 1 / 2 * μ Q + 1 / 2 * μ Q := by gcongr
+    _ = μ Q := by rw [← add_mul, ENNReal.add_halves, one_mul]
+
+/-- **Half of the measure**: if `μ₀ ≤ 1/2`, either `w ≤ 0` or `−w ≤ 0` on the fraction `μ₀` of
+`Q_1(o)`. -/
+theorem le_measure_nonpos_or_le_measure_nonneg {μ₀ : ℝ} (hμ₀' : μ₀ ≤ 1 / 2) (w : X → ℝ) :
+    ENNReal.ofReal μ₀ * μ (G.cyl G.origin 1) ≤ μ {y | y ∈ G.cyl G.origin 1 ∧ w y ≤ 0} ∨
+      ENNReal.ofReal μ₀ * μ (G.cyl G.origin 1) ≤ μ {y | y ∈ G.cyl G.origin 1 ∧ -w y ≤ 0} :=
+  le_measure_nonpos_or_le_measure_neg_nonpos μ hμ₀' _ w
+
 /-- **Unit-scale dichotomy**: if `|w| ≤ 1` on `Q_1(o)`, either `w ≤ 0` or `−w ≤ 0` on half of
 `Q_1(o)`, so the measure-to-pointwise estimate gives `w ≤ 1 − θ` or `−w ≤ 1 − θ` on `Q_{1/2}(o)`. -/
 theorem unit_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantClass G S) {μ₀ θ : ℝ}
@@ -81,23 +104,47 @@ theorem unit_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvarian
     (hw : w ∈ S G.origin 1) (h1 : ∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), w y ≤ 1 ∧ -w y ≤ 1) :
     (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
       ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
-  set Q := G.cyl G.origin 1
-  by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
+  rcases le_measure_nonpos_or_le_measure_nonneg (G := G) hμ₀' w with hA | hB
   · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) hA)
-  by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
   · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) hB)
-  exfalso
-  have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy ↦ by
-      rcases le_total (w y) 0 with h | h
-      exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
-  have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
-    calc ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ ENNReal.ofReal (1 / 2) + ENNReal.ofReal (1 / 2) :=
-          add_le_add (ENNReal.ofReal_le_ofReal hμ₀') (ENNReal.ofReal_le_ofReal hμ₀')
-      _ = 1 := by rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
-  have := hcov.trans_lt (ENNReal.add_lt_add (not_le.mp hA) (not_le.mp hB))
-  rw [← add_mul] at this
-  exact (this.trans_le (mul_le_of_le_one_left' h2)).false
+
+omit [MeasurableSpace X] in
+/-- **From the normalized function back to `u`.** Let `a ≤ u ≤ b` on `Q`, and let
+`v = (2u − (a + b))/(b − a)`, so that `|v| ≤ 1` on `Q`. If `v ≤ 1 − θ` or `−v ≤ 1 − θ` on `Q' ⊆ Q`,
+then `u ≤ b − θ/2 (b − a)` or `u ≥ a + θ/2 (b − a)` on `Q'`. -/
+theorem ae_mem_subinterval_of_dichotomy {_ : MeasurableSpace X} {μ : Measure X} {Q Q' : Set X}
+    (hQ : Q' ⊆ Q) {θ a b : ℝ} (hab : a < b) {u v : X → ℝ}
+    (hv : ∀ y, v y * (b - a) = 2 * u y - (a + b)) (h : ∀ᵐ y ∂μ.restrict Q, a ≤ u y ∧ u y ≤ b)
+    (hdich : (∀ᵐ y ∂μ.restrict Q, v y ≤ 1 ∧ -v y ≤ 1) →
+      (∀ᵐ y ∂μ.restrict Q', v y ≤ 1 - θ) ∨ ∀ᵐ y ∂μ.restrict Q', -v y ≤ 1 - θ) :
+    (∀ᵐ y ∂μ.restrict Q', a ≤ u y ∧ u y ≤ b - θ / 2 * (b - a)) ∨
+      ∀ᵐ y ∂μ.restrict Q', a + θ / 2 * (b - a) ≤ u y ∧ u y ≤ b := by
+  have hs : 0 < b - a := sub_pos.2 hab
+  refine (hdich (h.mono fun y hy ↦ ?_)).imp (fun hw ↦ ?_) fun hw ↦ ?_
+  · have := hv y
+    constructor <;> nlinarith
+  all_goals filter_upwards [ae_restrict_of_ae_restrict_of_subset hQ h, hw] with y hy hwy
+  exacts [⟨hy.1, by nlinarith [hv y]⟩, ⟨by nlinarith [hv y], hy.2⟩]
+
+/-- **From the unit scale to a cylinder.** `ae_mem_subinterval_of_dichotomy` for `Q_{r/2}(z)` in
+`Q_r(z)`, where the dichotomy is given in the coordinates of `Q_1(o)`. -/
+theorem IsScaleInvariantClass.or_of_unit_dichotomy {S : X → ℝ → Set (X → ℝ)}
+    (hS : IsScaleInvariantClass G S) {θ : ℝ} {z : X} {r : ℝ} (hr : 0 < r) {u : X → ℝ}
+    (hu : u ∈ S z r) {a b : ℝ} (hab : a < b) (h : ∀ᵐ y ∂μ.restrict (G.cyl z r), a ≤ u y ∧ u y ≤ b)
+    (hunit : ∀ w ∈ S G.origin 1, (∀ y, w y = 2 / (b - a) * u (G.map z r y) + -(a + b) / (b - a)) →
+      (∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), w y ≤ 1 ∧ -w y ≤ 1) →
+      (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
+        ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ) :
+    (∀ᵐ y ∂μ.restrict (G.cyl z (r / 2)), a ≤ u y ∧ u y ≤ b - θ / 2 * (b - a)) ∨
+      ∀ᵐ y ∂μ.restrict (G.cyl z (r / 2)), a + θ / 2 * (b - a) ≤ u y ∧ u y ≤ b := by
+  have hs : 0 < b - a := sub_pos.2 hab
+  set v : X → ℝ := fun y ↦ 2 / (b - a) * u y + -(a + b) / (b - a)
+  refine ae_mem_subinterval_of_dichotomy (v := v) (G.cyl_mono z (half_le_self hr.le)) hab
+    (fun y ↦ by simp only [v]; field_simp; ring) h fun hv ↦ ?_
+  rw [← mul_one r, ae_restrict_cyl_iff hr one_pos] at hv
+  have hw := hunit _ (hS.rescale z r hr v (hS.affine z r u hu _ _ (by positivity)))
+    (fun _ ↦ rfl) hv
+  rwa [← mul_one_div, ae_restrict_cyl_iff hr one_half_pos, ae_restrict_cyl_iff hr one_half_pos]
 
 /-- **One step of oscillation decay**: if `a ≤ u ≤ b` on `Q_r(z)`, then on `Q_{r/2}(z)` the
 function `u` lies between `a' ≤ b'` with `b' − a' ≤ (1 − θ/2)(b − a)`. -/
@@ -107,36 +154,47 @@ theorem decay_step {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantCla
     (h : ∀ᵐ y ∂μ.restrict (G.cyl z r), a ≤ u y ∧ u y ≤ b) :
     ∃ a' b', a' ≤ b' ∧ b' - a' ≤ (1 - θ / 2) * (b - a) ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z (r / 2)), a' ≤ u y ∧ u y ≤ b' := by
-  have hsub : G.cyl z (r / 2) ⊆ G.cyl z r := G.cyl_mono z (by linarith)
-  have h' := ae_restrict_of_ae_restrict_of_subset hsub h
   rcases hab.eq_or_lt with rfl | hab
-  · exact ⟨a, a, le_rfl, by simp, h'⟩
-  have hs : 0 < b - a := sub_pos.mpr hab
-  -- normalize: `v = (2u − (a + b))/(b − a)`, so `|v| ≤ 1` on `Q_r(z)`
-  set v : X → ℝ := fun y ↦ 2 / (b - a) * u y + -(a + b) / (b - a)
-  have hv : v ∈ S z r := hS.affine z r u hu _ _ (by positivity)
-  have hvs : ∀ y, v y * (b - a) = 2 * u y - (a + b) := fun y ↦ by
-    simp only [v]; field_simp; ring
-  have hv1 : ∀ᵐ y ∂μ.restrict (G.cyl z (r * 1)), v y ≤ 1 ∧ -v y ≤ 1 := by
-    rw [mul_one]
-    filter_upwards [h] with y hy
-    have := hvs y
-    constructor <;> nlinarith
-  rw [ae_restrict_cyl_iff hr one_pos] at hv1
-  have hhalf : r * (1 / 2) = r / 2 := by ring
-  rcases unit_dichotomy hS hμ₀' hMP (hS.rescale z r hr v hv) hv1 with hw | hw
-  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ v y ≤ 1 - θ) hr one_half_pos).mpr hw
-    rw [hhalf] at hw
-    refine ⟨a, b - θ / 2 * (b - a), by nlinarith, by linarith, ?_⟩
-    filter_upwards [h', hw] with y hy hwy
-    have := hvs y
-    exact ⟨hy.1, by nlinarith⟩
-  · replace hw := (ae_restrict_cyl_iff (P := fun y ↦ -v y ≤ 1 - θ) hr one_half_pos).mpr hw
-    rw [hhalf] at hw
-    refine ⟨a + θ / 2 * (b - a), b, by nlinarith, by linarith, ?_⟩
-    filter_upwards [h', hw] with y hy hwy
-    have := hvs y
-    exact ⟨by nlinarith, hy.2⟩
+  · exact ⟨a, a, le_rfl, by simp,
+      ae_restrict_of_ae_restrict_of_subset (G.cyl_mono z (half_le_self hr.le)) h⟩
+  rcases hS.or_of_unit_dichotomy hr hu hab h fun w hw _ h1 ↦ unit_dichotomy hS hμ₀' hMP hw h1
+    with hw | hw
+  exacts [⟨a, _, by nlinarith, by linarith, hw⟩, ⟨_, b, by nlinarith, by linarith, hw⟩]
+
+/-- For `z ∈ Q_{1/2}(o)` the cylinders `Q_{2^{−(k+1)}}(z)` lie in `Q_1(o)`. -/
+theorem cyl_half_pow_subset {z : X} (hz : z ∈ G.cyl G.origin (1 / 2)) (k : ℕ) :
+    G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 :=
+  G.cyl_subset z hz _ (by positivity) (by
+    rw [pow_succ]
+    exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)))
+
+omit [MeasurableSpace X] in
+/-- **Geometric oscillation decay gives Hölder continuity.** Let `Q r` be an increasing family of
+sets. If `u` lies on `Q (τ^k R)` in an interval of length at most `A η^k`, for every `k`, then it
+lies within `C (r/R)^α A` of a constant on `Q r`, `r ≤ R`, where `α = log_τ η` and `C = 1/η`. -/
+theorem exists_ae_abs_sub_le_of_geometric {τ η : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) (hη0 : 0 < η)
+    (hη1 : η < 1) :
+    ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ {_ : MeasurableSpace X} {μ : Measure X} (u : X → ℝ)
+      (Q : ℝ → Set X) (R A : ℝ), 0 < R → 0 ≤ A → Monotone Q →
+      (∀ k : ℕ, ∃ a b, b - a ≤ A * η ^ k ∧
+        ∀ᵐ y ∂μ.restrict (Q (τ ^ k * R)), a ≤ u y ∧ u y ≤ b) →
+      ∀ r, 0 < r → r ≤ R → ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (Q r), |u y - c| ≤ C * (r / R) ^ α * A := by
+  have hα : 0 < Real.logb τ η := Real.logb_pos_of_base_lt_one hτ0 hτ1 hη0 hη1
+  refine ⟨Real.logb τ η, η⁻¹, hα, by positivity, fun {_ μ} u Q R A hR hA hQ h r hr hrR ↦ ?_⟩
+  obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near_of_lt_one (div_pos hr hR) ((div_le_one hR).2 hrR)
+    hτ0 hτ1
+  obtain ⟨a, b, hba, h⟩ := h k
+  -- `η^{k+1} = (τ^{k+1})^α ≤ (r/R)^α`
+  have hηk : η ^ k ≤ η⁻¹ * (r / R) ^ Real.logb τ η := by
+    rw [← div_eq_inv_mul, le_div_iff₀ hη0, ← pow_succ]
+    nth_rw 1 [← Real.rpow_logb hτ0 hτ1.ne hη0]
+    rw [Real.rpow_pow_comm hτ0.le]
+    exact Real.rpow_le_rpow (by positivity) hk1.le hα.le
+  refine ⟨(a + b) / 2, ?_⟩
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset (hQ ((div_le_iff₀ hR).1 hk2)) h] with y hy
+  have h1 := mul_le_mul_of_nonneg_right hηk hA
+  have h2 : 0 ≤ A * η ^ k := by positivity
+  exact abs_le.2 ⟨by linarith [hy.1], by linarith [hy.2]⟩
 
 /-- **Iterated decay**: for `z ∈ Q_{1/2}(o)` and `k ∈ ℕ`, `u` lies on `Q_{2^{−(k+1)}}(z)` in an
 interval of length `≤ (1 − θ/2)^k · 2M`. -/
@@ -146,19 +204,16 @@ theorem decay_iterate {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariant
     {z : X} (hz : z ∈ G.cyl G.origin (1 / 2)) (k : ℕ) :
     ∃ a b, a ≤ b ∧ b - a ≤ (1 - θ / 2) ^ k * (2 * M) ∧
       ∀ᵐ y ∂μ.restrict (G.cyl z ((1 / 2) ^ (k + 1))), a ≤ u y ∧ u y ≤ b := by
-  have hsub : ∀ k : ℕ, G.cyl z ((1 / 2) ^ (k + 1)) ⊆ G.cyl G.origin 1 := fun k ↦
-    G.cyl_subset z hz _ (by positivity) (by
-      rw [pow_succ]; exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ (by norm_num)
-        (by norm_num)))
   induction k with
   | zero =>
-    refine ⟨-M, M, by linarith [nonneg_of_ae_abs_le hM], by simp; ring_nf; rfl, ?_⟩
-    exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy ↦ abs_le.mp hy)
+    exact ⟨-M, M, by linarith [nonneg_of_ae_abs_le hM], by linarith,
+      ae_restrict_of_ae_restrict_of_subset (cyl_half_pow_subset hz 0)
+        (hM.mono fun y hy ↦ abs_le.mp hy)⟩
   | succ k ih =>
     obtain ⟨a, b, hab, hba, h⟩ := ih
     obtain ⟨a', b', hab', hba', h'⟩ := decay_step hS hμ₀' hθ' hMP (by positivity)
-      (hS.restrict _ _ _ _ (by positivity) (hsub k) hu) hab h
-    refine ⟨a', b', hab', ?_, by rwa [pow_succ _ (k + 1), ← div_eq_mul_one_div] ⟩
+      (hS.restrict _ _ _ _ (by positivity) (cyl_half_pow_subset hz k) hu) hab h
+    refine ⟨a', b', hab', ?_, by rwa [pow_succ _ (k + 1), ← div_eq_mul_one_div]⟩
     rw [pow_succ]
     nlinarith
 
@@ -171,33 +226,15 @@ theorem exists_holder {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariant
       (∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), |u y| ≤ M) →
       ∀ z ∈ G.cyl G.origin (1 / 2), ∀ r, 0 < r → r ≤ 1 / 2 →
         ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (G.cyl z r), |u y - c| ≤ C * r ^ α * M := by
-  set η := 1 - θ / 2 with hη
-  have hη0 : 0 < η := by linarith
-  have hη1 : η < 1 := by linarith
-  refine ⟨Real.logb (1 / 2) η, 4 ^ Real.logb (1 / 2) η,
-    Real.logb_pos_of_base_lt_one (by norm_num) (by norm_num) hη0 hη1, by positivity, ?_⟩
-  intro u hu M hM z hz r hr hr2
-  set α := Real.logb (1 / 2) η
-  have hM0 := nonneg_of_ae_abs_le hM
-  -- choose `k` with `2^{−(k+1)} ≥ r > 2^{−(k+2)}`
-  obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near (x := 1 / (2 * r)) (y := (2 : ℝ))
-    (by rw [le_div_iff₀ (by positivity)]; linarith) one_lt_two
-  rw [le_div_iff₀ (by positivity)] at hk1
-  rw [div_lt_iff₀ (by positivity)] at hk2
-  have hrk : r ≤ (1 / 2) ^ (k + 1) := by
-    rw [one_div_pow, le_div_iff₀ (by positivity), pow_succ]; linarith
-  have hkr : (1 / 2 : ℝ) ^ k ≤ 4 * r := by
-    rw [one_div_pow, div_le_iff₀ (by positivity)]; rw [pow_succ] at hk2; linarith
-  obtain ⟨a, b, -, hba, h⟩ := decay_iterate hS hμ₀' (by linarith) hMP hu hM hz k
-  -- `η^k = (2^{−k})^α ≤ (4r)^α`
-  have hηk : η ^ k ≤ 4 ^ α * r ^ α := by
-    rw [← Real.rpow_logb (b := 1 / 2) (by norm_num) (by norm_num) hη0,
-      Real.rpow_pow_comm (by norm_num), ← Real.mul_rpow (by norm_num) hr.le]
-    exact Real.rpow_le_rpow (by positivity) hkr
-      (Real.logb_pos_of_base_lt_one (by norm_num) (by norm_num) hη0 hη1).le
-  refine ⟨(a + b) / 2, ?_⟩
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset (G.cyl_mono z hrk) h] with y hy
-  have : (b - a) / 2 ≤ 4 ^ α * r ^ α * M := by nlinarith
-  exact abs_le.mpr ⟨by linarith [hy.1], by linarith [hy.2]⟩
+  obtain ⟨α, C, hα, hC, h⟩ := exists_ae_abs_sub_le_of_geometric (X := X) (τ := 1 / 2)
+    (η := 1 - θ / 2) (by norm_num) (by norm_num) (by linarith) (by linarith)
+  refine ⟨α, C * 2 ^ α * 2, hα, by positivity, fun u hu M hM z hz r hr hr2 ↦ ?_⟩
+  obtain ⟨c, hc⟩ := h u (G.cyl z) (1 / 2) (2 * M) one_half_pos
+    (by linarith [nonneg_of_ae_abs_le hM]) (G.cyl_mono z) (fun k ↦ by
+      obtain ⟨a, b, -, hba, h⟩ := decay_iterate hS hμ₀' hθ' hMP hu hM hz k
+      exact ⟨a, b, by rwa [mul_comm], h⟩) r hr hr2
+  refine ⟨c, hc.mono fun y hy ↦ hy.trans_eq ?_⟩
+  rw [div_div_eq_mul_div, div_one, Real.mul_rpow hr.le zero_le_two]
+  ring
 
 end EllipticRegularity

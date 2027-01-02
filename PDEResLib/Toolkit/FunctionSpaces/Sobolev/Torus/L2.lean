@@ -83,8 +83,6 @@ theorem norm_toL2_le (hs : 0 ≤ s) (u : TorusSobolev d s) : ‖toL2 hs u‖ ≤
 
 /-- `Hˢ → L²` is injective. -/
 theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 (d := d) hs) := by
-  simp only [toL2, ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
-    LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   exact l2Equiv.injective.comp (inclusion_injective hs)
 
 /-- `⟪u, v⟫_{L²} = Σₖ conj(û(k)) v̂(k)`. -/

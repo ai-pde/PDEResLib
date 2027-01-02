@@ -40,10 +40,7 @@ theorem lintegral_comp_homothety {H : E → ℝ≥0∞} (hH : AEMeasurable H μ)
       ENNReal.ofReal ((t ^ Module.finrank ℝ E)⁻¹) * ∫⁻ z, H z ∂μ := by
   have h1 : (fun y : E ↦ H (x + t • (y - x))) = fun y ↦ (fun z ↦ H ((x - t • x) + z)) (t • y) := by
     funext y; rw [homothety_eq]
-  have hH' : AEMeasurable (fun z : E ↦ H ((x - t • x) + z)) μ := by
-    have hmp : MeasurePreserving (fun z : E ↦ (x - t • x) + z) μ μ :=
-      measurePreserving_add_left μ (x - t • x)
-    exact hH.comp_quasiMeasurePreserving hmp.quasiMeasurePreserving
+  have hH' : AEMeasurable (fun z : E ↦ H ((x - t • x) + z)) μ := by fun_prop
   rw [h1, DyadicShellBound.lintegral_comp_smul μ hH' ht, lintegral_add_left_eq_self]
 
 /-- Change of variables under a homothety, dilation-constant form:

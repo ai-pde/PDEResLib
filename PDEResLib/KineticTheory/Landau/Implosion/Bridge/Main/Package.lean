@@ -453,12 +453,12 @@ def BridgeLocalWellPosed (γ : ℝ) (P : ImplodingProfile) : Prop :=
 
 /-- **BCGJVY Theorem 1.1 from its assumptions** (energy conjunct corrected, see
 `Construction/All.lean`): an imploding Euler profile with `(γ+3)/(γ+2) < r` (and `r < 3 − √3`, the
-field `ImplodingProfile.r_lt`), Guo's coercivity `GuoCoercive 3 γ δ`, and local well-posedness
+field `ImplodingProfile.r_lt`), Guo's coercivity `SigmaCoercive 3 γ δ`, and local well-posedness
 `BridgeLocalWellPosed γ P` (Theorem 10.1). Proof: `landau_implosion_of_framework` with the weight,
 parameters and package of this file. -/
 theorem landau_implosion_of_assumptions {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ ≤ 2)
     (P : ImplodingProfile) (hr : (γ + 3) / (γ + 2) < P.r)
-    (hguo : ∃ δ : ℝ, Landau.GuoCoercive 3 γ δ) (hlwp : BridgeLocalWellPosed γ P) :
+    (hcoer : ∃ δ : ℝ, Landau.SigmaCoercive 3 γ δ) (hlwp : BridgeLocalWellPosed γ P) :
     ∃ εs : ℝ, 0 < εs ∧ ∀ ε₀ : ℝ, 0 < ε₀ → ε₀ ≤ εs →
       ∃ (fin : Vel 3 → Vel 3 → ℝ) (f : ℝ → Vel 3 → Vel 3 → ℝ),
         -- the initial datum
@@ -497,7 +497,7 @@ theorem landau_implosion_of_assumptions {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ 
             (𝓝 (3 * P.rho X * P.theta X + P.rho X * ‖P.vel X‖ ^ 2))) := by
   have hγ0 := nonneg_of_sqrt3_lt hγ.le
   have hadm : Admissible γ P.r := ⟨hγ, hγ2, hr, P.r_lt⟩
-  have hc : LandauCoercive γ := hguo.elim fun δ h ↦ landauCoercive_of_guo hγ0 h
+  have hc : LandauCoercive γ := hcoer.elim fun δ h ↦ landauCoercive_of_sigmaCoercive hγ0 h
   have ht : LandauTrilinear γ := landauTrilinear_of_le hγ0
   exact landau_implosion_of_framework hγ hγ2 P hr hc ht (stdWt P) (stdParams P hadm hc ht)
     (bridgeMacro P hadm hc ht) (bridge_initialSupport P hadm hc ht)

@@ -1,5 +1,6 @@
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Elementary inequalities: finite sums of powers and scalar bounds
@@ -10,7 +11,6 @@ Elementary real inequalities used to compare norms and to estimate Fourier weigh
 
 Finite sums, `a_i ≥ 0`, `p ≥ 1`:
 
-* `PDEResLib.sum_rpow_le_rpow_sum`: `Σ a_iᵖ ≤ (Σ a_i)ᵖ`;
 * `PDEResLib.rpow_inv_sum_rpow_le_sum`: `(Σ a_iᵖ)^{1/p} ≤ Σ a_i`;
 * `PDEResLib.sum_le_card_rpow_mul`: `Σ a_i ≤ #s^{1 - 1/p} (Σ a_iᵖ)^{1/p}` (Hölder).
 
@@ -19,14 +19,16 @@ Scalar bounds:
 * `PDEResLib.add_rpow_le_two_rpow_mul`: `(x + y)ᵗ ≤ 2ᵗ (xᵗ + yᵗ)` for `x, y, t ≥ 0` (the
   `ℝ≥0∞` version is Mathlib's `ENNReal.add_rpow_le_two_rpow_mul_rpow_add_rpow`);
 * `PDEResLib.rpow_sub_rpow_le_mul`: `aˢ - bˢ ≤ s a^{s-1} (a - b)` for `0 < b ≤ a`, `s ≥ 1`;
+* `PDEResLib.mul_rpow_le_mul_rpow`: `(c t)ˢ ≤ c tˢ` for `c ≥ 1`, `t ≥ 0`, `s ≤ 1`;
+* `PDEResLib.tendsto_const_mul_rpow_nhdsGT_zero`: `c xᵃ → 0` as `x → 0⁺`, for `a > 0`;
 * `PDEResLib.rpow_mul_rpow_le_add`: `m^{1-θ} l^θ ≤ m + l` in `ℝ≥0∞` for `0 ≤ θ ≤ 1`.
 
 They are used for the Japanese bracket bounds of `Sobolev/Bessel/Bracket.lean` and
 `Sobolev/Torus/Bracket.lean`.
 -/
 
-open Finset
-open scoped ENNReal
+open Filter Finset
+open scoped ENNReal Topology
 
 namespace PDEResLib
 
@@ -36,28 +38,13 @@ section Sums
 
 variable {ι : Type*} (s : Finset ι) {a : ι → ℝ} {p : ℝ}
 
-/-- `Σ a_iᵖ ≤ (Σ a_i)ᵖ` for `a_i ≥ 0` and `p ≥ 1`. -/
-theorem sum_rpow_le_rpow_sum (hp : 1 ≤ p) (ha : ∀ i ∈ s, 0 ≤ a i) :
-    ∑ i ∈ s, a i ^ p ≤ (∑ i ∈ s, a i) ^ p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [Real.zero_rpow (by linarith : p ≠ 0)]
-  | insert j s hj ih =>
-    rw [sum_insert hj, sum_insert hj]
-    have ha' : ∀ i ∈ s, 0 ≤ a i := fun i hi ↦ ha i (mem_insert_of_mem hi)
-    have hj0 : 0 ≤ a j := ha j (mem_insert_self j s)
-    have hs0 : 0 ≤ ∑ i ∈ s, a i := sum_nonneg ha'
-    calc a j ^ p + ∑ i ∈ s, a i ^ p ≤ a j ^ p + (∑ i ∈ s, a i) ^ p := by
-          gcongr; exact ih ha'
-      _ ≤ (a j + ∑ i ∈ s, a i) ^ p := Real.add_rpow_le_rpow_add hj0 hs0 hp
-
 /-- `(Σ a_iᵖ)^{1/p} ≤ Σ a_i` for `a_i ≥ 0` and `p ≥ 1`. -/
 theorem rpow_inv_sum_rpow_le_sum (hp : 1 ≤ p) (ha : ∀ i ∈ s, 0 ≤ a i) :
     (∑ i ∈ s, a i ^ p) ^ (1 / p) ≤ ∑ i ∈ s, a i := by
   have hp0 : 0 < p := by linarith
   calc (∑ i ∈ s, a i ^ p) ^ (1 / p) ≤ ((∑ i ∈ s, a i) ^ p) ^ (1 / p) :=
         Real.rpow_le_rpow (sum_nonneg fun i hi ↦ Real.rpow_nonneg (ha i hi) _)
-          (sum_rpow_le_rpow_sum s hp ha) (by positivity)
+          (Real.sum_rpow_le_rpow_sum s ha hp) (by positivity)
     _ = ∑ i ∈ s, a i := by
         rw [← Real.rpow_mul (sum_nonneg ha), mul_one_div_cancel hp0.ne', Real.rpow_one]
 
@@ -115,31 +102,21 @@ theorem rpow_sub_rpow_le_mul {a b s : ℝ} (hb : 0 < b) (hab : b ≤ a) (hs : 1 
 theorem abs_rpow_sub_rpow_le_mul_of_le_one {a b p : ℝ}
     (ha : 0 ≤ a) (hb : 0 < b) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     |a ^ p - b ^ p| ≤ |a - b| * b ^ (p - 1) := by
-  have ht : 0 ≤ a / b := div_nonneg ha hb.le
-  have h : |(a / b) ^ p - 1| ≤ |a / b - 1| := by
-    rcases le_total (a / b) 1 with hle | hge
-    · have h₁ : (a / b) ^ p ≤ 1 := by simpa using Real.rpow_le_rpow ht hle hp
-      have h₂ : a / b ≤ (a / b) ^ p := by
-        simpa using Real.rpow_le_rpow_of_exponent_ge' ht hle hp hp1
-      rwa [abs_of_nonpos (sub_nonpos.mpr h₁), abs_of_nonpos (sub_nonpos.mpr hle),
-        neg_sub, neg_sub, sub_le_sub_iff_left]
-    · have h₁ : 1 ≤ (a / b) ^ p := by
-        simpa using Real.rpow_le_rpow zero_le_one hge hp
-      have h₂ : (a / b) ^ p ≤ a / b := by
-        simpa using Real.rpow_le_rpow_of_exponent_le hge hp1
-      rwa [abs_of_nonneg (sub_nonneg.mpr h₁), abs_of_nonneg (sub_nonneg.mpr hge),
-        sub_le_sub_iff_right]
-  have sub_one_eq (x y : ℝ) (hy : y ≠ 0) : x / y - 1 = (x - y) / y := by
-    rw [sub_div, div_self hy]
-  rw [Real.div_rpow ha hb.le, sub_one_eq _ _ ((Real.rpow_pos_of_pos hb p).ne'),
-    sub_one_eq _ _ hb.ne'] at h
-  rw [abs_div, abs_div, abs_of_pos hb, abs_of_pos (Real.rpow_pos_of_pos hb _)] at h
-  have hbpow : b ^ p / b = b ^ (p - 1) := by
-    rw [Real.rpow_sub hb, Real.rpow_one]
-  calc
-    |a ^ p - b ^ p| ≤ (|a - b| / b) * b ^ p :=
-      (div_le_iff₀ (Real.rpow_pos_of_pos hb _)).mp h
-    _ = |a - b| * b ^ (p - 1) := by rw [← hbpow]; ring
+  have hpow {t : ℝ} (ht : 0 < t) : t * t ^ (p - 1) = t ^ p := by
+    rw [mul_comm, ← Real.rpow_add_one ht.ne', sub_add_cancel]
+  have hanti {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : y ^ (p - 1) ≤ x ^ (p - 1) :=
+    Real.rpow_le_rpow_of_nonpos hx hxy (by linarith)
+  rcases le_total a b with h | h
+  · have h1 : a * b ^ (p - 1) ≤ a ^ p := by
+      rcases ha.eq_or_lt with rfl | ha'
+      · simpa using Real.rpow_nonneg le_rfl p
+      · exact (mul_le_mul_of_nonneg_left (hanti ha' h) ha).trans_eq (hpow ha')
+    rw [abs_of_nonpos (sub_nonpos.2 (Real.rpow_le_rpow ha h hp)), abs_of_nonpos (sub_nonpos.2 h)]
+    linarith [hpow hb]
+  · have h1 : a ^ p ≤ a * b ^ (p - 1) :=
+      (hpow (hb.trans_le h)).symm.trans_le (mul_le_mul_of_nonneg_left (hanti hb h) ha)
+    rw [abs_of_nonneg (sub_nonneg.2 (Real.rpow_le_rpow hb.le h hp)), abs_of_nonneg (sub_nonneg.2 h)]
+    linarith [hpow hb]
 
 /-- Power differences at a positive base for exponents in `[1, 2]`
 (He, *Sharp bounds for Boltzmann and Landau collision operators*, Proposition 2.1). -/
@@ -191,6 +168,20 @@ theorem abs_norm_rpow_sub_norm_rpow_le_mul_add_of_one_le
   exact mul_le_mul_of_nonneg_left
     (add_le_add (mul_le_mul_of_nonneg_right h (Real.rpow_nonneg hy.le _))
       (Real.rpow_le_rpow (abs_nonneg _) h (by linarith))) (by linarith)
+
+/-- Powers with exponent at most one: `(c t)^s ≤ c t^s` for `c ≥ 1`. -/
+theorem mul_rpow_le_mul_rpow {c t s : ℝ} (hc : 1 ≤ c) (ht : 0 ≤ t) (hs1 : s ≤ 1) :
+    (c * t) ^ s ≤ c * t ^ s := by
+  rw [Real.mul_rpow (by linarith) ht]
+  gcongr
+  exact Real.rpow_le_self_of_one_le hc hs1
+
+/-- `c x^a → 0` as `x → 0`, `x > 0`, for `a > 0`. -/
+theorem tendsto_const_mul_rpow_nhdsGT_zero {a : ℝ} (ha : 0 < a) (c : ℝ) :
+    Tendsto (fun x : ℝ ↦ c * x ^ a) (𝓝[>] 0) (𝓝 0) := by
+  have h := ((Real.continuousAt_rpow_const 0 a (.inr ha.le)).tendsto.const_mul c).mono_left
+    (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  rwa [Real.zero_rpow ha.ne', mul_zero] at h
 
 /-- `m^{1-θ} l^θ ≤ m + l` in `ℝ≥0∞` for `0 ≤ θ ≤ 1`. -/
 theorem rpow_mul_rpow_le_add (m l : ℝ≥0∞) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :

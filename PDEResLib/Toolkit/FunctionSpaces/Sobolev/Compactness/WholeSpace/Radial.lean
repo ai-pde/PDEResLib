@@ -1,4 +1,4 @@
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
@@ -41,12 +41,10 @@ theorem lintegral_tail_le_of_decay {α : Type*} [MeasurableSpace α] {μ : Measu
   have hpt : ∀ x, R ≤ ρ x →
       ‖u x‖ₑ ^ q ≤ ENNReal.ofReal ((K * R ^ (-β)) ^ (q - 2)) * ‖u x‖ₑ ^ (2 : ℝ) := by
     intro x hx
-    have h1 : ρ x ^ (-β) ≤ R ^ (-β) := Real.rpow_le_rpow_of_nonpos hR hx (by linarith)
-    have h2 : |u x| ≤ K * R ^ (-β) :=
-      (hdecay x hx).trans (mul_le_mul_of_nonneg_left h1 hK)
     have h3 : ‖u x‖ₑ ≤ ENNReal.ofReal (K * R ^ (-β)) := by
       rw [Real.eNorm_eq_ofReal_abs]
-      exact ENNReal.ofReal_le_ofReal h2
+      exact ENNReal.ofReal_le_ofReal ((hdecay x hx).trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_nonpos hR hx (neg_nonpos.2 hβ)) hK))
     calc ‖u x‖ₑ ^ q = ‖u x‖ₑ ^ ((q - 2) + 2) := by ring_nf
       _ = ‖u x‖ₑ ^ (q - 2) * ‖u x‖ₑ ^ (2 : ℝ) :=
           ENNReal.rpow_add_of_nonneg (x := ‖u x‖ₑ) (q - 2) 2 (by linarith) (by norm_num)
@@ -69,61 +67,15 @@ theorem lintegral_tail_le_of_decay {α : Type*} [MeasurableSpace α] {μ : Measu
 theorem sq_le_two_mul_integral_abs_mul_abs_deriv {U : ℝ → ℝ} (hU : ContDiff ℝ 1 U)
     (hUc : HasCompactSupport U) (r : ℝ) :
     U r ^ 2 ≤ 2 * ∫ s in Ioi r, |U s| * |deriv U s| := by
-  obtain ⟨R₀, hR₀⟩ := hUc.isCompact.isBounded.subset_closedBall 0
-  set R : ℝ := max R₀ r + 1 with hRdef
-  have hrR : r ≤ R := by
-    have := le_max_right R₀ r
-    linarith
-  have hUR : U R = 0 := by
-    apply image_eq_zero_of_notMem_tsupport
-    intro hmem
-    have := hR₀ hmem
-    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
-    have h1 := le_max_left R₀ r
-    have h3 : |R| ≥ R := le_abs_self R
-    linarith
-  have hUd : Differentiable ℝ U := hU.differentiable one_ne_zero
-  have hderiv : ∀ s, HasDerivAt (fun s ↦ U s ^ 2) (2 * U s * deriv U s) s := by
-    intro s
-    have h := (hUd s).hasDerivAt.pow 2
-    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at h
-    exact h
-  have hcont : Continuous fun s ↦ 2 * U s * deriv U s :=
-    (continuous_const.mul hU.continuous).mul (hU.continuous_deriv le_rfl)
-  have hcs : HasCompactSupport fun s ↦ 2 * U s * deriv U s :=
-    (hUc.mul_left).mul_right
-  have hint : Integrable fun s ↦ 2 * U s * deriv U s := hcont.integrable_of_hasCompactSupport hcs
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := r) (b := R)
-    (fun s _ ↦ hderiv s) hint.intervalIntegrable
-  rw [hUR] at hftc
-  have h1 : U r ^ 2 = -∫ s in r..R, 2 * U s * deriv U s := by
-    rw [hftc]
-    ring
-  have hcont' : Continuous fun s ↦ |U s| * |deriv U s| :=
-    (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs' : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
-    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
-      funext s; rw [abs_mul]
-    rw [this]
-    exact (hUc.mul_right).abs
-  have hint' : Integrable fun s ↦ |U s| * |deriv U s| :=
-    hcont'.integrable_of_hasCompactSupport hcs'
-  calc U r ^ 2 = -∫ s in r..R, 2 * U s * deriv U s := h1
-    _ ≤ |∫ s in r..R, 2 * U s * deriv U s| := neg_le_abs _
-    _ = ‖∫ s in r..R, 2 * U s * deriv U s‖ := (Real.norm_eq_abs _).symm
-    _ ≤ ∫ s in r..R, ‖2 * U s * deriv U s‖ := intervalIntegral.norm_integral_le_integral_norm hrR
-    _ = ∫ s in r..R, 2 * (|U s| * |deriv U s|) := by
-        congr 1
-        funext s
-        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_two]
-        ring
-    _ = 2 * ∫ s in Ioc r R, |U s| * |deriv U s| := by
-        rw [intervalIntegral.integral_of_le hrR, integral_const_mul]
-    _ ≤ 2 * ∫ s in Ioi r, |U s| * |deriv U s| := by
-        refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-        exact setIntegral_mono_set hint'.integrableOn
-          (ae_of_all _ fun s ↦ mul_nonneg (abs_nonneg _) (abs_nonneg _))
-          (ae_of_all _ fun s hs ↦ hs.1)
+  have hd (s : ℝ) : deriv (fun s ↦ U s ^ 2) s = 2 * (U s * deriv U s) := by
+    simp [deriv_fun_pow (hU.differentiable one_ne_zero s) 2, mul_assoc]
+  have h := HasCompactSupport.integral_Ioi_deriv_eq (hU.pow 2)
+    (hUc.comp_left (g := (· ^ 2)) (by simp)) r
+  simp only [hd, integral_const_mul] at h
+  have h' := (neg_le_abs _).trans
+    (norm_integral_le_integral_norm (μ := volume.restrict (Ioi r)) fun s ↦ U s * deriv U s)
+  simp only [norm_mul, Real.norm_eq_abs] at h'
+  linarith
 
 /-- **One-dimensional decay inequality, weighted form**: for a `C¹` profile `U` with compact
 support, `r > 0` and `d : ℕ`, `U(r)² ≤ 2 r^{1-d} ∫_r^∞ |U(s)| |U'(s)| s^{d-1} ds`. -/
@@ -134,11 +86,7 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
   have hrp : 0 < r ^ (d - 1) := pow_pos hr _
   have hcont0 : Continuous fun s ↦ |U s| * |deriv U s| :=
     (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs0 : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
-    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
-      funext s; rw [abs_mul]
-    rw [this]
-    exact (hUc.mul_right).abs
+  have hcs0 : HasCompactSupport fun s ↦ |U s| * |deriv U s| := hUc.abs.mul_right
   have hint0 : Integrable fun s ↦ |U s| * |deriv U s| :=
     hcont0.integrable_of_hasCompactSupport hcs0
   have hint : Integrable fun s ↦ |U s| * |deriv U s| * s ^ (d - 1) :=
@@ -148,14 +96,9 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
     rw [← integral_const_mul]
     refine setIntegral_mono_on hint0.integrableOn (hint.const_mul _).integrableOn
       measurableSet_Ioi fun s hs ↦ ?_
-    have hpow : r ^ (d - 1) ≤ s ^ (d - 1) := pow_le_pow_left₀ hr.le (le_of_lt hs) _
-    have hnn : 0 ≤ |U s| * |deriv U s| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
-    calc |U s| * |deriv U s| = |U s| * |deriv U s| * (r ^ (d - 1) * (r ^ (d - 1))⁻¹) := by
-          rw [mul_inv_cancel₀ hrp.ne', mul_one]
-      _ ≤ |U s| * |deriv U s| * (s ^ (d - 1) * (r ^ (d - 1))⁻¹) := by gcongr
-      _ = (r ^ (d - 1))⁻¹ * (|U s| * |deriv U s| * s ^ (d - 1)) := by ring
-  calc U r ^ 2 ≤ 2 * ∫ s in Ioi r, |U s| * |deriv U s| := h1
-    _ ≤ 2 * ((r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1)) := by gcongr
-    _ = 2 * (r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1) := by ring
+    rw [← div_eq_inv_mul, le_div_iff₀ hrp]
+    have := (mem_Ioi.1 hs).le
+    gcongr
+  linarith
 
 end PDEResLib

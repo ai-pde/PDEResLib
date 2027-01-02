@@ -81,12 +81,10 @@ theorem contDiffOn_infty_of_quasilinear (hU : IsOpen U) (hV : IsOpen V) (hu : Co
     (h : ∀ x ∈ U, hessianTrace (A (firstJet u x)) (fderiv ℝ (fderiv ℝ u) x) = B (firstJet u x))
     (hjet : MapsTo (firstJet u) U V)
     (hell : ∀ z ∈ V, ∃ lam, 0 < lam ∧ ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A z ξ) ξ)
-    (hA : ContDiffOn ℝ ∞ A V) (hB : ContDiffOn ℝ ∞ B V) : ContDiffOn ℝ ∞ u U := by
-  refine _root_.contDiffOn_infty.2 fun k ↦ ?_
-  have h1 : ∀ {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
-      {g : (𝔼 d) × ℝ × (𝔼 d) → G}, ContDiffOn ℝ ∞ g V → ContDiffHolderOn k (1 / 2) g V := fun hg ↦
-    (_root_.contDiffOn_infty.1 hg (k + 1)).contDiffHolderOn hV (by norm_num)
-  exact ((contDiffHolderOn_add_two_of_quasilinear hU hV (by norm_num) (by norm_num) hu h hjet hell
-    (h1 hA) (h1 hB)).of_le hU (by norm_num) (by omega : k ≤ k + 2)).1
+    (hA : ContDiffOn ℝ ∞ A V) (hB : ContDiffOn ℝ ∞ B V) : ContDiffOn ℝ ∞ u U :=
+  _root_.contDiffOn_infty.2 fun k ↦ ((contDiffHolderOn_add_two_of_quasilinear hU hV one_half_pos
+    one_half_lt_one hu h hjet hell (hA.contDiffHolderOn_of_infty hV one_half_lt_one.le k)
+    (hB.contDiffHolderOn_of_infty hV one_half_lt_one.le k)).of_le hU one_half_lt_one.le
+      (by omega : k ≤ k + 2)).1
 
 end EllipticRegularity

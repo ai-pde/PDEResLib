@@ -17,6 +17,8 @@ of `Df` up to the boundary of `Ω` is needed.
 
 ## Main results
 
+* `PDEResLib.integral_deriv_smul_primitive`: integration by parts against a primitive,
+  `∫ φ'(x) (∫_c^x g) dx = -∫ φ g` for `g ∈ L¹(ℝ)` and `φ ∈ C¹_c(ℝ)`.
 * `PDEResLib.setIntegral_deriv_smul_primitive`: integration by parts against the primitive,
   `∫_a^b φ'(x) (∫_a^x g) dx = -∫_a^b φ g` for `g` integrable vanishing off `(a, b)` and
   `φ ∈ C¹` supported in `(a, b)`.
@@ -53,6 +55,35 @@ namespace PDEResLib
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
+/-- **Integration by parts against a primitive**: for `g ∈ L¹(ℝ; F)`, `c ∈ ℝ` and `φ ∈ C¹` with
+compact support, `∫ φ'(x) (∫_c^x g) dx = -∫ φ g`. -/
+theorem integral_deriv_smul_primitive {g : ℝ → F} (hg : Integrable g) {φ : ℝ → ℝ}
+    (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ) (c : ℝ) :
+    ∫ x, deriv φ x • (∫ t in c..x, g t) = -∫ x, φ x • g x := by
+  have hφ' : Integrable (deriv φ) :=
+    (hφ.continuous_deriv le_rfl).integrable_of_hasCompactSupport hφc.deriv
+  set G : ℝ × ℝ → F := {z | z.2 ≤ z.1}.indicator fun z ↦ deriv φ z.1 • g z.2
+  have hG : Integrable G (volume.prod volume) :=
+    (hφ'.smul_prod hg).indicator (measurableSet_le measurable_snd measurable_fst)
+  -- the two partial integrals of `G`
+  have h1 (x) : ∫ t, G (x, t) = deriv φ x • ∫ t in Iic x, g t :=
+    (integral_indicator measurableSet_Iic).trans (integral_smul (deriv φ x) g)
+  have h2 (t) : ∫ x, G (x, t) = -(φ t • g t) := by
+    refine (integral_indicator (measurableSet_Ici (a := t))).trans ?_
+    refine (integral_smul_const (deriv φ) (g t)).trans ?_
+    rw [integral_Ici_eq_integral_Ioi, hφc.integral_Ioi_deriv_eq hφ, neg_smul]
+  have h3 : ∫ x, deriv φ x = 0 := integral_eq_zero_of_hasDerivAt_of_integrable
+    (fun x ↦ (hφ.differentiable one_ne_zero x).hasDerivAt) hφ'
+    (hφ.continuous.integrable_of_hasCompactSupport hφc)
+  have h4 (x) : deriv φ x • (∫ t in c..x, g t) =
+      (∫ t, G (x, t)) - deriv φ x • ∫ t in Iic c, g t := by
+    rw [h1, ← smul_sub, intervalIntegral.integral_Iic_sub_Iic hg.integrableOn hg.integrableOn]
+  simp_rw [h4]
+  rw [integral_sub hG.integral_prod_left (hφ'.smul_const _), integral_smul_const, h3, zero_smul,
+    sub_zero, integral_integral_swap (f := fun x t ↦ G (x, t)) hG]
+  simp_rw [h2]
+  exact integral_neg _
+
 /-- **Integration by parts against a primitive**: for `g` integrable and vanishing off `(a, b)`,
 and `φ ∈ C¹` with `tsupport φ ⊆ (a, b)`,
 `∫_{(a,b)} φ'(x) (∫_a^x g) dx = -∫_{(a,b)} φ g`. -/
@@ -62,62 +93,10 @@ theorem setIntegral_deriv_smul_primitive {a b : ℝ} {g : ℝ → F} (hg : Integ
     ∫ x in Ioo a b, deriv φ x • (∫ t in a..x, g t) = -∫ x in Ioo a b, φ x • g x := by
   have hφc : HasCompactSupport φ :=
     isCompact_Icc.of_isClosed_subset (isClosed_tsupport _) (hφs.trans Ioo_subset_Icc_self)
-  have hφ'cont : Continuous (deriv φ) := hφ.continuous_deriv le_rfl
-  have hφ'int : Integrable (deriv φ) := hφ'cont.integrable_of_hasCompactSupport hφc.deriv
-  have hφ0 : ∀ t, t ∉ Ioo a b → φ t = 0 := fun t ht ↦
-    image_eq_zero_of_notMem_tsupport fun h ↦ ht (hφs h)
-  set S : Set (ℝ × ℝ) := {z | a < z.2 ∧ z.2 ≤ z.1} with hSdef
-  have hS : MeasurableSet S :=
-    (measurableSet_lt measurable_const measurable_snd).inter
-      (measurableSet_le measurable_snd measurable_fst)
-  set G : ℝ × ℝ → F := S.indicator fun z ↦ deriv φ z.1 • g z.2 with hGdef
-  have hGint : Integrable G ((volume.restrict (Ioo a b)).prod volume) :=
-    (hφ'int.integrableOn.smul_prod hg).indicator hS
-  have h1 : ∫ x in Ioo a b, deriv φ x • (∫ t in a..x, g t) =
-      ∫ x in Ioo a b, ∫ t, G (x, t) := by
-    refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
-    have hGx : (fun t ↦ G (x, t)) = (Ioc a x).indicator fun t ↦ deriv φ x • g t := by
-      funext t
-      simp only [hGdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ioc]
-    rw [hGx, integral_indicator measurableSet_Ioc, integral_smul,
-      ← intervalIntegral.integral_of_le hx.1.le]
-  have h2 : ∫ x in Ioo a b, ∫ t, G (x, t) = ∫ t, ∫ x in Ioo a b, G (x, t) :=
-    integral_integral_swap (f := fun x t ↦ G (x, t)) hGint
-  have h3 : ∀ t, ∫ x in Ioo a b, G (x, t) = -(φ t • g t) := by
-    intro t
-    by_cases hat : a < t
-    · have hGt : (fun x ↦ G (x, t)) = (Ici t).indicator fun x ↦ deriv φ x • g t := by
-        funext x
-        simp only [hGdef, hSdef, Set.indicator, Set.mem_ofPred_eq, Set.mem_Ici, hat, true_and]
-      rw [hGt, integral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici]
-      by_cases htb : t < b
-      · have hset : Ici t ∩ Ioo a b = Ico t b := by
-          ext x
-          simp only [mem_inter_iff, mem_Ici, mem_Ioo, mem_Ico]
-          constructor
-          · rintro ⟨h1, _, h3⟩; exact ⟨h1, h3⟩
-          · rintro ⟨h1, h2⟩; exact ⟨h1, by linarith, h2⟩
-        rw [hset, integral_smul_const, integral_Ico_eq_integral_Ioo,
-          ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le htb.le,
-          intervalIntegral.integral_deriv_eq_sub
-            (fun x _ ↦ ((hφ.differentiable one_ne_zero) x))
-            (hφ'cont.intervalIntegrable _ _),
-          hφ0 b (fun h ↦ lt_irrefl b h.2), zero_sub, neg_smul]
-      · have hset : Ici t ∩ Ioo a b = ∅ := by
-          ext x
-          simp only [mem_inter_iff, mem_Ici, mem_Ioo, mem_empty_iff_false, iff_false, not_and,
-            not_lt]
-          intro h1 _; linarith
-        rw [hset, Measure.restrict_empty, integral_zero_measure,
-          hφ0 t (fun h ↦ htb h.2), zero_smul, neg_zero]
-    · have hGt : (fun x ↦ G (x, t)) = fun _ ↦ (0 : F) := by
-        funext x
-        simp only [hGdef, hSdef, Set.indicator, Set.mem_ofPred_eq, hat, false_and, ite_false]
-      rw [hGt, integral_zero, hg0 t (fun h ↦ hat h.1), smul_zero, neg_zero]
-  rw [h1, h2]
-  simp_rw [h3]
-  rw [integral_neg, setIntegral_eq_integral_of_forall_compl_eq_zero
-    (fun t ht ↦ by rw [hg0 t ht, smul_zero])]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+      rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (hφs (tsupport_deriv_subset h)), zero_smul],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by rw [hg0 x hx, smul_zero]]
+  exact integral_deriv_smul_primitive hg hφ hφc a
 
 /-- A compact subset `K` of an open preconnected set `Ω ⊆ ℝ`, together with a point `c ∈ Ω`, lies
 in an open interval `(a, b)` with `[a, b] ⊆ Ω`. -/
@@ -126,19 +105,14 @@ theorem exists_Icc_subset_of_isCompact {Ω : Set ℝ} (hΩo : IsOpen Ω) (hΩ : 
     ∃ a b, Icc a b ⊆ Ω ∧ insert c K ⊆ Ioo a b := by
   have hK' : IsCompact (insert c K) := hK.insert c
   have hKΩ' : insert c K ⊆ Ω := insert_subset hc hKΩ
-  obtain ⟨δ, hδ, hsub⟩ := hK'.exists_cthickening_subset_open hΩo hKΩ'
-  have hne : (insert c K).Nonempty := insert_nonempty c K
-  set m := sInf (insert c K)
-  set M := sSup (insert c K)
-  have hm : m ∈ insert c K := hK'.sInf_mem hne
-  have hM : M ∈ insert c K := hK'.sSup_mem hne
-  have ha : m - δ ∈ Ω := hsub (mem_cthickening_of_dist_le _ m _ _ hm
-    (by rw [Real.dist_eq, abs_of_nonpos (by linarith)]; linarith))
-  have hb : M + δ ∈ Ω := hsub (mem_cthickening_of_dist_le _ M _ _ hM
-    (by rw [Real.dist_eq, abs_of_nonneg (by linarith)]; linarith))
-  refine ⟨m - δ, M + δ, hΩ.ordConnected.out ha hb, fun x hx ↦ ⟨?_, ?_⟩⟩
-  · linarith [hK'.isBounded.bddBelow.mono le_rfl |> fun h ↦ csInf_le h hx]
-  · linarith [le_csSup hK'.isBounded.bddAbove hx]
+  have hne := insert_nonempty c K
+  obtain ⟨a, ham, ha⟩ := (eventually_mem_nhdsWithin.and (nhdsWithin_le_nhds (hΩo.mem_nhds
+    (hKΩ' (hK'.sInf_mem hne))))).exists (f := 𝓝[<] (sInf (insert c K)))
+  obtain ⟨b, hbM, hb⟩ := (eventually_mem_nhdsWithin.and (nhdsWithin_le_nhds (hΩo.mem_nhds
+    (hKΩ' (hK'.sSup_mem hne))))).exists (f := 𝓝[>] (sSup (insert c K)))
+  exact ⟨a, b, hΩ.ordConnected.out ha hb, fun x hx ↦
+    ⟨(show a < _ from ham).trans_le (csInf_le hK'.bddBelow hx),
+      (le_csSup hK'.bddAbove hx).trans_lt (show _ < b from hbM)⟩⟩
 
 variable {Ω : Opens ℝ}
 
@@ -151,93 +125,44 @@ theorem hasWeakFDeriv_primitive (hΩ : IsPreconnected (Ω : Set ℝ)) {c : ℝ} 
       HasWeakFDeriv volume Ω (fun x ↦ ∫ t in c..x, h t)
         (fun x ↦ ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (h x)) := by
   set P : ℝ → F := fun x ↦ ∫ t in c..x, h t
-  have hΩo : IsOpen (Ω : Set ℝ) := Ω.isOpen
-  have hint : ∀ x ∈ (Ω : Set ℝ), ∀ y ∈ (Ω : Set ℝ), IntervalIntegrable h volume x y :=
-    fun x hx y hy ↦ (hh.integrableOn_compact_subset (hΩ.ordConnected.uIcc_subset hx hy)
-      isCompact_uIcc).intervalIntegrable
-  -- continuity
-  have hcont : ContinuousOn P Ω := by
-    intro x hx
-    obtain ⟨a, b, hab, hsub⟩ := exists_Icc_subset_of_isCompact hΩo hΩ isCompact_singleton
-      (singleton_subset_iff.2 hx) hc
-    have hxab : x ∈ Ioo a b := hsub (mem_insert_of_mem _ rfl)
-    have hcab : c ∈ Ioo a b := hsub (mem_insert _ _)
-    have hab' : a ≤ b := (hxab.1.trans hxab.2).le
-    have hP := intervalIntegral.continuousOn_primitive_interval' (μ := volume)
-      (hint a (hab ⟨le_rfl, hab'⟩) b (hab ⟨hab', le_rfl⟩))
-      (by rw [uIcc_of_le hab']; exact Ioo_subset_Icc_self hcab)
-    rw [uIcc_of_le hab'] at hP
-    exact (hP.continuousAt (Icc_mem_nhds hxab.1 hxab.2)).continuousWithinAt
-  refine ⟨hcont, ?_⟩
-  have hDf : LocallyIntegrableOn
-      (fun x ↦ ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (h x)) Ω :=
-    locallyIntegrableOn_of_norm_le_add hh
-      ((StrongDual.smulRightL ℝ ℝ F (ContinuousLinearMap.id ℝ ℝ)).continuous
-        |>.comp_aestronglyMeasurable hh.aestronglyMeasurable) 0 1 fun x ↦ by
-      rw [ContinuousLinearMap.norm_smulRight_apply, zero_add, one_mul]
-      exact mul_le_of_le_one_left (norm_nonneg _) ContinuousLinearMap.norm_id_le
+  -- near a compact set, `h` and `P` agree with an integrable function and its primitive
+  have key {K : Set ℝ} (hK : IsCompact K) (hKΩ : K ⊆ Ω) : ∃ g : ℝ → F, Integrable g ∧
+      ∃ U, IsOpen U ∧ K ⊆ U ∧ ∀ x ∈ U, h x = g x ∧ P x = ∫ t in c..x, g t := by
+    obtain ⟨a, b, hab, hsub⟩ := exists_Icc_subset_of_isCompact Ω.isOpen hΩ hK hKΩ hc
+    exact ⟨(Ioo a b).indicator h, (integrable_indicator_iff measurableSet_Ioo).2
+      ((hh.integrableOn_compact_subset hab isCompact_Icc).mono_set Ioo_subset_Icc_self),
+      Ioo a b, isOpen_Ioo, (subset_insert _ _).trans hsub, fun x hx ↦
+        ⟨(indicator_of_mem hx h).symm, intervalIntegral.integral_congr fun t ht ↦
+          (indicator_of_mem (ordConnected_Ioo.uIcc_subset (hsub (mem_insert _ _)) hx ht) h).symm⟩⟩
+  have hcont : ContinuousOn P Ω := fun x hx ↦ by
+    obtain ⟨g, hg, U, hU, hxU, hP⟩ := key isCompact_singleton (singleton_subset_iff.2 hx)
+    exact ((intervalIntegral.continuous_primitive (fun _ _ ↦ hg.intervalIntegrable)
+      c).continuousAt.congr (Filter.mem_of_superset (hU.mem_nhds (hxU rfl)) fun y hy ↦
+        (hP y hy).2.symm)).continuousWithinAt
   -- the weak derivative along `1`
   have h1 : HasWeakLineDeriv volume Ω P 1 h := by
     refine ⟨hcont.locallyIntegrableOn Ω.isOpen.measurableSet, hh, fun φ ↦ ?_⟩
-    obtain ⟨a, b, hab, hsub⟩ := exists_Icc_subset_of_isCompact hΩo hΩ φ.hasCompactSupport
-      φ.tsupport_subset hc
-    have hcab : c ∈ Ioo a b := hsub (mem_insert _ _)
-    have hK : tsupport φ ⊆ Ioo a b := (subset_insert _ _).trans hsub
-    have hab' : a ≤ b := (hcab.1.trans hcab.2).le
-    set g : ℝ → F := (Ioo a b).indicator h
-    have hgi : Integrable g := (integrable_indicator_iff measurableSet_Ioo).2
-      ((hh.integrableOn_compact_subset hab isCompact_Icc).mono_set Ioo_subset_Icc_self)
-    have hgii : ∀ x y, IntervalIntegrable g volume x y := fun x y ↦ hgi.intervalIntegrable
-    have hφ1 : ContDiff ℝ 1 φ := φ.contDiff.of_le (by exact_mod_cast le_top)
-    have hφ0 : ∀ t, t ∉ tsupport φ → φ t = 0 := fun t ht ↦ image_eq_zero_of_notMem_tsupport ht
-    have hφ'0 : ∀ t, t ∉ tsupport φ → deriv φ t = 0 := fun t ht ↦
-      Function.notMem_support.1 fun h' ↦ ht (support_deriv_subset h')
-    have hIBP := setIntegral_deriv_smul_primitive hgi (fun t ht ↦ indicator_of_notMem ht h)
-      hφ1 hK
-    -- the left side
-    have hL : ∫ x in (Ω : Set ℝ), fderiv ℝ φ x 1 • P x =
-        ∫ x in Ioo a b, deriv φ x • P x := by
-      simp_rw [fderiv_apply_one_eq_deriv]
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero,
-        setIntegral_eq_integral_of_forall_compl_eq_zero]
-      · intro x hx; rw [hφ'0 x fun h' ↦ hx (hK h'), zero_smul]
-      · intro x hx; rw [hφ'0 x fun h' ↦ hx (φ.tsupport_subset h'), zero_smul]
-    have hP : ∀ x ∈ Ioo a b, P x = (∫ t in a..x, g t) - ∫ t in a..c, g t := by
-      intro x hx
-      rw [intervalIntegral.integral_interval_sub_left (hgii a x) (hgii a c)]
-      refine intervalIntegral.integral_congr fun t ht ↦ ?_
-      exact (indicator_of_mem ((ordConnected_Ioo).uIcc_subset hcab hx ht) h).symm
-    have hcontg : Continuous fun x ↦ ∫ t in a..x, g t :=
-      intervalIntegral.continuous_primitive hgii a
-    have hint1 : IntegrableOn (fun x ↦ deriv φ x • ∫ t in a..x, g t) (Ioo a b) :=
-      (((hφ1.continuous_deriv le_rfl).smul hcontg).continuousOn.integrableOn_Icc).mono_set
-        Ioo_subset_Icc_self
-    have hint2 : IntegrableOn (fun x ↦ deriv φ x • ∫ t in a..c, g t) (Ioo a b) :=
-      (((hφ1.continuous_deriv le_rfl).smul continuous_const).continuousOn.integrableOn_Icc).mono_set
-        Ioo_subset_Icc_self
-    have hderiv0 : ∫ x in Ioo a b, deriv φ x = 0 := by
-      rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab',
-        intervalIntegral.integral_deriv_eq_sub (fun x _ ↦ (hφ1.differentiable one_ne_zero) x)
-          ((hφ1.continuous_deriv le_rfl).intervalIntegrable _ _),
-        hφ0 a fun h' ↦ (hK h').1.false, hφ0 b fun h' ↦ (hK h').2.false, sub_zero]
-    have hR : ∫ x in (Ω : Set ℝ), φ x • h x = ∫ x in Ioo a b, φ x • g x := by
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero,
-        setIntegral_eq_integral_of_forall_compl_eq_zero]
-      · congr 1; funext x
-        by_cases hx : x ∈ Ioo a b
-        · simp only [g, indicator_of_mem hx]
-        · rw [hφ0 x fun h' ↦ hx (hK h'), zero_smul, zero_smul]
-      · intro x hx; rw [hφ0 x fun h' ↦ hx (hK h'), zero_smul]
-      · intro x hx; rw [hφ0 x fun h' ↦ hx (φ.tsupport_subset h'), zero_smul]
-    rw [hL, hR, ← hIBP,
-      setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ by rw [hP x hx, smul_sub],
-      integral_sub hint1 hint2, integral_smul_const, hderiv0, zero_smul, sub_zero]
-  refine ⟨hDf, fun v ↦ ?_⟩
-  have := h1.smul_direction v
-  simp only [smul_eq_mul, mul_one] at this
-  convert this using 1
-  funext x
-  simp
+    obtain ⟨g, hg, U, -, hU, hP⟩ := key φ.hasCompactSupport φ.tsupport_subset
+    have h0 (x) (hx : x ∉ tsupport φ) : φ x = 0 := image_eq_zero_of_notMem_tsupport hx
+    have h0' (x) (hx : x ∉ tsupport φ) : deriv φ x = 0 :=
+      image_eq_zero_of_notMem_tsupport fun h' ↦ hx (tsupport_deriv_subset h')
+    simp_rw [fderiv_apply_one_eq_deriv]
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+        rw [h0' x fun h' ↦ hx (φ.tsupport_subset h'), zero_smul],
+      setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+        rw [h0 x fun h' ↦ hx (φ.tsupport_subset h'), zero_smul]]
+    convert integral_deriv_smul_primitive hg (φ.contDiff.of_le (by exact_mod_cast le_top))
+      φ.hasCompactSupport c using 3 with x x
+    · by_cases hx : x ∈ tsupport φ
+      · rw [(hP x (hU hx)).2]
+      · rw [h0' x hx, zero_smul, zero_smul]
+    · funext x
+      by_cases hx : x ∈ tsupport φ
+      · rw [(hP x (hU hx)).1]
+      · rw [h0 x hx, zero_smul, zero_smul]
+  refine ⟨hcont, ContinuousLinearMap.locallyIntegrableOn_comp
+    (StrongDual.smulRightL ℝ ℝ F (ContinuousLinearMap.id ℝ ℝ)) hh, fun v ↦ ?_⟩
+  simpa [Pi.smul_def] using h1.smul_direction v
 
 /-- **The absolutely continuous representative**: for `Ω ⊆ ℝ` open and preconnected, a function
 `f` with a weak differential `Df` on `Ω` agrees a.e. on `Ω` with a function `g` continuous on `Ω`
@@ -260,12 +185,9 @@ theorem HasWeakFDeriv.exists_continuousOn_ae_eq_integral (hΩ : IsPreconnected (
       isCompact_uIcc).intervalIntegrable
   refine ⟨fun x ↦ P x + C, hPc.add continuousOn_const, hC.mono fun x hx ↦ ?_,
     fun x hx y hy ↦ ?_⟩
-  · simp only [Pi.sub_apply] at hx
-    rw [← hx]
-    change P x + (f x - P x) = f x
-    abel
-  · simp only [P, add_sub_add_right_eq_sub]
-    exact intervalIntegral.integral_interval_sub_left (hint x hx) (hint y hy)
+  · rw [← hx]
+    simp
+  · simpa using intervalIntegral.integral_interval_sub_left (hint x hx) (hint y hy)
 
 /-- **One-dimensional Sobolev functions are continuous**: for `Ω ⊆ ℝ` open and preconnected and
 `f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, any `p`, `f` agrees a.e. on `Ω` with a function `g` continuous on

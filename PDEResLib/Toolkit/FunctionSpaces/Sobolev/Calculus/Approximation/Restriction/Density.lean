@@ -39,17 +39,8 @@ theorem MemWkp.exists_testFunction_tendsto_of_ae_eq (hg : MemWkp μ ⊤ p k g) (
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   obtain ⟨φ, hφ⟩ := hg.exists_testFunction_tendsto hp hp'
-  refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hφ j hj)
-    (fun _ ↦ bot_le) fun n ↦ ?_⟩
-  have h1 : weakIteratedFDeriv μ Ω j f =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ ⊤ j g :=
-    (weakIteratedFDeriv_congr_ae hgf.symm).trans
-      (hg.weakIteratedFDeriv_mono_set_ae_eq le_top hj)
-  calc eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) p
-        (μ.restrict Ω)
-      = eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ ⊤ j g x) p
-          (μ.restrict Ω) := eLpNorm_congr_ae (by
-        filter_upwards [h1] with x hx
-        rw [hx])
-    _ ≤ _ := eLpNorm_mono_measure _ Measure.restrict_le_self
+  exact ⟨φ, fun j hj ↦ tendsto_nhds_bot_mono' (hφ j hj) fun n ↦ by
+    simpa using hg.eLpNorm_sub_weakIteratedFDeriv_mono_set_le le_top hj hgf
+      (iteratedFDeriv ℝ j (φ n))⟩
 
 end PDEResLib

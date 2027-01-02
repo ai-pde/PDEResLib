@@ -1,7 +1,7 @@
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.DifferenceBootstrap
 import PDEResLib.EllipticRegularity.Elliptic.FullyNonlinear.Difference
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.KrylovSafonov
-import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBound
+import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBoundPatching
 import PDEResLib.Toolkit.FunctionSpaces.Holder.SecondDifferences
 
 /-!
@@ -22,7 +22,8 @@ continuity of the derivative.
 ## Main results
 
 * `exists_holder_isPucci_ball`: the interior Hölder estimate in a ball `B_R(z)`.
-* `exists_holder_increment`: the Hölder estimate for the increments of a solution.
+* `exists_holder_increment`, `exists_holder_increment_of_isLipschitzData`: the Hölder estimate for
+  the increments of a solution.
 * `exists_holderBound_fderiv_of_isViscositySolution`: the **interior `C^{1,α}` estimate**.
 
 ## References
@@ -60,32 +61,38 @@ theorem IsViscositySolution.mono (hu : IsViscositySolution F f Ω u) (h : Ω' �
 /-- Translates of viscosity subsolutions. -/
 theorem IsViscositySub.comp_add_right (hu : IsViscositySub (fun M x ↦ F M - f x) Ω u) (h : E) :
     IsViscositySub (fun M x ↦ F M - f (x + h)) ((· + h) ⁻¹' Ω) fun x ↦ u (x + h) := by
-  refine ⟨hu.1.comp (by fun_prop) fun _ hx ↦ hx, fun x hx φ hφ he hle ↦ ?_⟩
-  have hx' : x + h + -h = x := by abel
-  have h1 := hu.2 (x + h) hx (fun y ↦ φ ((1 : ℝ) • y + -h))
-    (ContDiffAt.comp (x + h) (by rwa [one_smul, hx']) (by fun_prop))
-    (by rw [one_smul, hx']; exact he) (by
-      have hlim : Tendsto (fun y ↦ y + -h) (𝓝 (x + h)) (𝓝 x) :=
-        Continuous.tendsto' (by fun_prop) _ _ hx'
-      filter_upwards [hlim.eventually hle] with y hy
-      simpa only [one_smul, neg_add_cancel_right] using hy)
-  dsimp only at h1 ⊢
-  rwa [hessian_comp_smul_add, one_pow, one_smul, one_smul, hx'] at h1
+  simpa only [one_pow, mul_one, one_mul, inv_one, one_smul, add_comm h] using
+    IsViscositySub.comp_affine hu h one_pos one_pos
 
 /-- Translates of viscosity supersolutions. -/
 theorem IsViscositySuper.comp_add_right (hu : IsViscositySuper (fun M x ↦ F M - f x) Ω u) (h : E) :
     IsViscositySuper (fun M x ↦ F M - f (x + h)) ((· + h) ⁻¹' Ω) fun x ↦ u (x + h) := by
-  refine ⟨hu.1.comp (by fun_prop) fun _ hx ↦ hx, fun x hx φ hφ he hle ↦ ?_⟩
-  have hx' : x + h + -h = x := by abel
-  have h1 := hu.2 (x + h) hx (fun y ↦ φ ((1 : ℝ) • y + -h))
-    (ContDiffAt.comp (x + h) (by rwa [one_smul, hx']) (by fun_prop))
-    (by rw [one_smul, hx']; exact he) (by
-      have hlim : Tendsto (fun y ↦ y + -h) (𝓝 (x + h)) (𝓝 x) :=
-        Continuous.tendsto' (by fun_prop) _ _ hx'
-      filter_upwards [hlim.eventually hle] with y hy
-      simpa only [one_smul, neg_add_cancel_right] using hy)
-  dsimp only at h1 ⊢
-  rwa [hessian_comp_smul_add, one_pow, one_smul, one_smul, hx'] at h1
+  refine isViscositySuper_iff_neg.2 ?_
+  simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using
+    hu.neg.comp_add_right (F := fun M ↦ -F (-M)) (f := fun x ↦ -f x) h
+
+/-- A bounded function on a set `s` of finite measure satisfies `‖f‖_{L^p(s)} ≤ μ(s)^{1/p} N`. -/
+theorem eLpNorm_restrict_le_of_forall_abs_le {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {s : Set X} (hs : MeasurableSet s) (hμ : μ s ≠ ⊤) {g : X → ℝ}
+    (hg : AEStronglyMeasurable g (μ.restrict s)) (p : ℕ) {N : ℝ} (h : ∀ x ∈ s, |g x| ≤ N) :
+    eLpNorm g p (μ.restrict s) ≤ ENNReal.ofReal ((μ s).toReal ^ (p : ℝ)⁻¹ * N) := by
+  refine (eLpNorm_le_of_ae_bound (C := N) hg ((ae_restrict_iff' hs).2 (ae_of_all _ h))).trans_eq ?_
+  rw [Measure.restrict_apply_univ, ENNReal.toReal_natCast, ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity), ENNReal.ofReal_toReal hμ]
+
+/-- A bound `a ≤ K D^α` for `D < ρ` and a bound `a ≤ B` give a bound by a multiple of `D^α` for all
+`D ≥ 0`. -/
+theorem le_add_mul_rpow_of_lt_imp_le {a B K D ρ α : ℝ} (hα : 0 ≤ α) (hρ : 0 < ρ) (hD : 0 ≤ D)
+    (hK : 0 ≤ K) (hB : 0 ≤ B) (ha : a ≤ B) (h : D < ρ → a ≤ K * D ^ α) :
+    a ≤ (K + B * (ρ ^ α)⁻¹) * D ^ α := by
+  have hDα : 0 ≤ D ^ α := by positivity
+  have h1 : 0 ≤ B * (ρ ^ α)⁻¹ := by positivity
+  rcases lt_or_ge D ρ with h2 | h2
+  · exact (h h2).trans (by gcongr; linarith)
+  · have h3 : 1 ≤ (ρ ^ α)⁻¹ * D ^ α := by
+      rw [← div_eq_inv_mul, one_le_div (by positivity)]
+      exact Real.rpow_le_rpow hρ.le h2 hα
+    nlinarith [mul_le_mul_of_nonneg_left h3 hB, mul_nonneg hK hDα]
 
 /-- **The interior Hölder estimate in `B_R(z)`** for the Pucci inequalities with a bounded
 right-hand side. The exponent can be replaced by every smaller one. -/
@@ -98,62 +105,43 @@ theorem exists_holder_isPucci_ball (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 
       ∀ x ∈ ball z (R / 2), ∀ y ∈ ball z (R / 2),
         |u x - u y| ≤ C * (‖x - y‖ / R) ^ α * (M + R ^ 2 * N) := by
   obtain ⟨α₀, C, hα₀, hC, hmain⟩ := holder_isPucci d hd hl hlL
-  set V : ℝ := (volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal ^ (d : ℝ)⁻¹ with hV
+  obtain ⟨V, hV⟩ : ∃ V, V = (volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal ^ (d : ℝ)⁻¹ :=
+    ⟨_, rfl⟩
+  have hV0 : 0 ≤ V := by rw [hV]; positivity
   refine ⟨α₀, C * (1 + V), hα₀, by positivity,
     fun α hα hαα u f z R M N hR hN hsub hsup hf hM hfN x hx y hy ↦ ?_⟩
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM z (mem_ball_self hR))
-  have hmap : ∀ a ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, z + R • a ∈ ball z R := fun a ha ↦ by
-    rw [mem_ball_zero_iff] at ha
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hR.le]
-    nlinarith
-  have hback : ∀ a ∈ ball z (R / 2), R⁻¹ • (a - z) ∈
-      ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2) := fun a ha ↦ by
-    rw [mem_ball, dist_eq_norm] at ha
-    rw [mem_ball_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg hR.le, inv_mul_lt_iff₀ hR]
-    linarith
-  have hinv : ∀ a, z + R • R⁻¹ • (a - z) = a := fun a ↦ by
-    rw [smul_smul, mul_inv_cancel₀ hR.ne', one_smul, add_sub_cancel]
+  have hmap := mapsTo_affine_ball z hR
   have hf' : ContinuousOn (fun a ↦ R ^ 2 * f (z + R • a))
       (ball (0 : EuclideanSpace ℝ (Fin d)) 1) :=
     continuousOn_const.mul (hf.comp (by fun_prop) hmap)
-  have h1 := hmain _ _ (hsub.rescale hR) (hsup.rescale hR) hf' M (fun a ha ↦ hM _ (hmap a ha))
-    _ (hback x hx) _ (hback y hy)
-  have h2 : eLpNorm (fun a ↦ R ^ 2 * f (z + R • a)) d
-      (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1)) ≤
-        ENNReal.ofReal (V * (R ^ 2 * N)) := by
-    have h3 := eLpNorm_le_of_ae_bound (p := d) (C := R ^ 2 * N)
-      (hf'.aestronglyMeasurable measurableSet_ball)
-      ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all volume fun a ha ↦ by
-        rw [norm_mul, Real.norm_of_nonneg (by positivity), Real.norm_eq_abs]
-        gcongr
-        exact hfN _ (hmap a ha)))
-    refine h3.trans (le_of_eq ?_)
-    rw [Measure.restrict_apply_univ, ENNReal.toReal_natCast,
-      ENNReal.ofReal_mul (show 0 ≤ V by positivity), hV,
-      ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg
-        (by positivity), ENNReal.ofReal_toReal measure_ball_lt_top.ne]
-  have hdist : dist (R⁻¹ • (x - z)) (R⁻¹ • (y - z)) = ‖x - y‖ / R := by
-    rw [dist_eq_norm, ← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
-      Real.norm_of_nonneg hR.le, inv_mul_eq_div]
+  have h2 := eLpNorm_restrict_le_of_forall_abs_le (μ := volume) measurableSet_ball
+    measure_ball_lt_top.ne
+    (hf'.aestronglyMeasurable measurableSet_ball) d (N := R ^ 2 * N) fun a ha ↦ by
+      rw [abs_mul, abs_of_nonneg (by positivity)]
+      gcongr
+      exact hfN _ (hmap ha)
   have ht1 : ‖x - y‖ / R ≤ 1 := by
-    rw [div_le_one hR]
-    rw [mem_ball, dist_eq_norm] at hx hy
-    have := norm_sub_le_norm_sub_add_norm_sub x z y
-    rw [norm_sub_rev z y] at this
-    linarith
-  rw [hinv, hinv, hdist] at h1
-  have h4 := h1.trans (mul_le_mul' le_rfl (add_le_add le_rfl h2))
-  rw [← ENNReal.ofReal_add hM0 (by positivity), ← ENNReal.ofReal_mul (by positivity),
+    rw [div_le_one hR, ← dist_eq_norm]
+    linarith [dist_triangle_right x y z, mem_ball.1 hx, mem_ball.1 hy]
+  obtain ⟨x, hx', rfl⟩ := exists_mem_ball_affine_eq hR (ρ := 1 / 2)
+    (by rwa [mul_one_div] : x ∈ ball z (R * (1 / 2)))
+  obtain ⟨y, hy', rfl⟩ := exists_mem_ball_affine_eq hR (ρ := 1 / 2)
+    (by rwa [mul_one_div] : y ∈ ball z (R * (1 / 2)))
+  have hdist : ‖z + R • x - (z + R • y)‖ / R = dist x y := by
+    rw [norm_add_smul_sub_add_smul z hR.le, mul_div_cancel_left₀ _ hR.ne', dist_eq_norm]
+  rw [hdist] at ht1 ⊢
+  have h4 := (hmain _ _ (hsub.rescale hR) (hsup.rescale hR) hf' M (fun a ha ↦ hM _ (hmap ha))
+    x hx' y hy').trans (mul_le_mul' le_rfl (add_le_add le_rfl h2))
+  rw [← hV, ← ENNReal.ofReal_add hM0 (by positivity), ← ENNReal.ofReal_mul (by positivity),
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at h4
-  have h5 : (‖x - y‖ / R) ^ α₀ ≤ (‖x - y‖ / R) ^ α :=
-    Real.rpow_le_rpow_of_exponent_ge' (by positivity) ht1 hα.le hαα
-  have hV0 : 0 ≤ V := by positivity
+  have h5 := Real.rpow_le_rpow_of_exponent_ge' dist_nonneg ht1 hα.le hαα
   have h6 : M + V * (R ^ 2 * N) ≤ (1 + V) * (M + R ^ 2 * N) := by
     have : 0 ≤ V * M := by positivity
     have : 0 ≤ R ^ 2 * N := by positivity
     linarith
-  calc _ ≤ C * (‖x - y‖ / R) ^ α₀ * (M + V * (R ^ 2 * N)) := h4
-    _ ≤ C * (‖x - y‖ / R) ^ α * ((1 + V) * (M + R ^ 2 * N)) := by gcongr
+  calc _ ≤ C * dist x y ^ α₀ * (M + V * (R ^ 2 * N)) := h4
+    _ ≤ C * dist x y ^ α * ((1 + V) * (M + R ^ 2 * N)) := by gcongr
     _ = _ := by ring
 
 /-- **The Hölder estimate for the increments** `u (· + h) - u` of a viscosity solution. -/
@@ -168,9 +156,7 @@ theorem exists_holder_increment (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 <
         |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤ C * (‖k‖ / ρ) ^ α * (A + ρ ^ 2 * B) := by
   obtain ⟨α₀, C, hα₀, hC, hmain⟩ := exists_holder_isPucci_ball d hd hl hlL
   refine ⟨α₀, C, hα₀, hC, fun α hα hαα F u f Ω y h ρ A B hF hu hf hρ hB hy hyh hA hfB k hk ↦ ?_⟩
-  have hsub : ball y ρ ⊆ (· + h) ⁻¹' Ω := fun x hx ↦ hyh (by
-    rw [mem_ball, dist_eq_norm] at hx ⊢
-    rwa [add_sub_add_right_eq_sub])
+  have hsub : ball y ρ ⊆ (· + h) ⁻¹' Ω := fun x hx ↦ hyh (by rwa [mem_ball, dist_add_right])
   have hu1 := hu.mono hy
   have hfh : ContinuousOn (fun x ↦ f (x + h)) (ball y ρ) := hf.comp (by fun_prop) hsub
   have h1 : IsPucciSub lam Lam (fun x ↦ f (x + h) - f x) (ball y ρ) fun x ↦ u (x + h) - u x :=
@@ -205,11 +191,32 @@ structure IsLipschitzData (lam Lam : ℝ) (F : Matrix (Fin d) (Fin d) ℝ → �
 /-- The right-hand side is continuous. -/
 theorem IsLipschitzData.continuousOn {M N : ℝ} (h : IsLipschitzData lam Lam F f u M N) :
     ContinuousOn f (ball 0 1) := by
-  have h1 : LipschitzOnWith N.toNNReal f (ball 0 1) := by
-    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
-    rw [Real.coe_toNNReal _ h.nonneg, Real.dist_eq, dist_eq_norm]
-    exact h.lipschitz x hx y hy
-  exact h1.continuousOn
+  refine (LipschitzOnWith.of_dist_le' (K := N) fun x hx y hy ↦ ?_).continuousOn
+  rw [Real.dist_eq, dist_eq_norm]
+  exact h.lipschitz x hx y hy
+
+/-- **The Hölder estimate for the increments**, for the data of the interior estimates. The ball
+`B_ρ(y)` and its translate by `h` lie in the unit ball if `‖y‖ + ‖h‖ + ρ ≤ 1`. -/
+theorem exists_holder_increment_of_isLipschitzData (d : ℕ) (hd : 0 < d) {lam Lam : ℝ}
+    (hl : 0 < lam) (hlL : lam ≤ Lam) :
+    ∃ α₀ C : ℝ, 0 < α₀ ∧ 0 < C ∧ ∀ α, 0 < α → α ≤ α₀ → ∀ (F : Matrix (Fin d) (Fin d) ℝ → ℝ)
+      (f u : EuclideanSpace ℝ (Fin d) → ℝ) (M N : ℝ), IsLipschitzData lam Lam F f u M N →
+      ∀ (y h k : EuclideanSpace ℝ (Fin d)) (ρ A : ℝ), 0 < ρ → ‖y‖ + ‖h‖ + ρ ≤ 1 →
+      (∀ x ∈ ball y ρ, |u (x + h) - u x| ≤ A) → ‖k‖ < ρ / 2 →
+        |u (y + h + k) - u (y + h) - u (y + k) + u y| ≤ C * (‖k‖ / ρ) ^ α * (A + N * ‖h‖) := by
+  obtain ⟨α₀, C, hα₀, hC, hinc⟩ := exists_holder_increment d hd hl hlL
+  refine ⟨α₀, C, hα₀, hC, fun α hα hαα F f u M N hdata y h k ρ A hρ hy hA hk ↦ ?_⟩
+  have hN := hdata.nonneg
+  have h1 : ball y ρ ⊆ ball 0 1 :=
+    ball_subset_ball' (by rw [dist_zero_right]; linarith [norm_nonneg h])
+  have h2 : ball (y + h) ρ ⊆ ball 0 1 :=
+    ball_subset_ball' (by rw [dist_zero_right]; linarith [norm_add_le y h])
+  refine (hinc α hα hαα F u f _ y h ρ A (N * ‖h‖) hdata.elliptic hdata.solution hdata.continuousOn
+    hρ (by positivity) h1 h2 hA (fun x hx ↦ ?_) k hk).trans ?_
+  · simpa using hdata.lipschitz (x + h) (h2 (by rwa [mem_ball, dist_add_right])) x (h1 hx)
+  · gcongr _ * (_ + ?_)
+    exact mul_le_of_le_one_left (by positivity)
+      (pow_le_one₀ hρ.le (by linarith [norm_nonneg y, norm_nonneg h]))
 
 /-- The second differences of a solution satisfy the assumptions of the bootstrap argument. -/
 theorem exists_secondDifferenceData (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam)
@@ -217,7 +224,7 @@ theorem exists_secondDifferenceData (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl :
     ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ (F : Matrix (Fin d) (Fin d) ℝ → ℝ)
       (f u : EuclideanSpace ℝ (Fin d) → ℝ) (M N : ℝ), IsLipschitzData lam Lam F f u M N →
       SecondDifferenceData α α C u (· + ·) (ball (0 : EuclideanSpace ℝ (Fin d))) M N := by
-  obtain ⟨α, C, hα, hC, hinc⟩ := exists_holder_increment d hd hl hlL
+  obtain ⟨α, C, hα, hC, hinc⟩ := exists_holder_increment_of_isLipschitzData d hd hl hlL
   refine ⟨α, C * 2 ^ α, hα, by positivity, fun F f u M N hdata ↦
     { nonneg := hdata.nonneg
       mono := fun r s _ hrs _ ↦ ball_subset_ball hrs
@@ -227,38 +234,14 @@ theorem exists_secondDifferenceData (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl :
       shift_shift := fun x h ↦ by rw [two_smul, add_assoc]
       bound := hdata.bound
       second := fun r s hr hrs hs x hx h k hh hk A hA hAu ↦ ?_ }⟩
-  have hN := hdata.nonneg
   have hsr : 0 < s - r := by linarith
   rw [mem_ball_zero_iff] at hx
-  have hin : ∀ y ∈ ball x ((s - r) / 2), ‖y‖ < r + (s - r) / 2 := fun y hy ↦ by
-    rw [mem_ball, dist_eq_norm] at hy
-    linarith [norm_le_norm_sub_add y x]
-  have h1 := hinc α hα le_rfl F u f (ball 0 1) x h ((s - r) / 2) A (N * ‖h‖) hdata.elliptic
-    hdata.solution hdata.continuousOn (by positivity) (by positivity) (fun y hy ↦ by
-      rw [mem_ball_zero_iff]
-      linarith [hin y hy]) (fun y hy ↦ by
-      rw [mem_ball, dist_eq_norm] at hy
-      rw [mem_ball_zero_iff]
-      linarith [norm_le_norm_sub_add y (x + h), norm_add_le x h]) (fun y hy ↦ hAu y (by
-      rw [mem_ball_zero_iff]
-      linarith [hin y hy])) (fun y hy ↦ by
-      have h2 := hdata.lipschitz (y + h) (by
-        rw [mem_ball_zero_iff]
-        linarith [hin y hy, norm_add_le y h]) y (by
-        rw [mem_ball_zero_iff]
-        linarith [hin y hy])
-      rwa [add_sub_cancel_left] at h2) k (by linarith)
-  have h2 : (‖k‖ / ((s - r) / 2)) ^ α = 2 ^ α * (s - r) ^ (-α) * ‖k‖ ^ α := by
-    rw [show ‖k‖ / ((s - r) / 2) = 2 * (s - r)⁻¹ * ‖k‖ by field_simp,
-      Real.mul_rpow (by positivity) (norm_nonneg k), Real.mul_rpow (by norm_num) (by positivity),
-      Real.inv_rpow hsr.le, ← Real.rpow_neg hsr.le]
-  have h3 : ((s - r) / 2) ^ 2 * (N * ‖h‖) ≤ N * ‖h‖ :=
-    mul_le_of_le_one_left (by positivity) (pow_le_one₀ (by positivity) (by linarith))
-  refine h1.trans ?_
-  rw [h2]
-  calc C * (2 ^ α * (s - r) ^ (-α) * ‖k‖ ^ α) * (A + ((s - r) / 2) ^ 2 * (N * ‖h‖))
-      ≤ C * (2 ^ α * (s - r) ^ (-α) * ‖k‖ ^ α) * (A + N * ‖h‖) := by gcongr
-    _ = _ := by ring
+  refine (hinc α hα le_rfl F f u M N hdata x h k ((s - r) / 2) A (by linarith) (by linarith)
+    (fun y hy ↦ hAu y (ball_subset_ball' (by rw [dist_zero_right]; linarith) hy))
+    (by linarith)).trans_eq ?_
+  rw [Real.div_rpow (norm_nonneg k) (by linarith), Real.div_rpow hsr.le two_pos.le,
+    Real.rpow_neg hsr.le]
+  field_simp
 
 /-- **Lipschitz bound.** Viscosity solutions of `F(D²u) = f` with a Lipschitz right-hand side are
 Lipschitz in a smaller ball. -/
@@ -279,17 +262,12 @@ theorem exists_abs_sub_le_of_isLipschitzData (d : ℕ) (hd : 0 < d) {lam Lam : �
   have hM : 0 ≤ M := (abs_nonneg _).trans (hdata.bound x (h34 hx))
   rcases eq_or_ne h 0 with rfl | h0
   · simp
-  have h1 : 0 ≤ C * (M + N) * ‖h‖ := by positivity
-  have h2 : 0 ≤ 2 * g⁻¹ * (M + N) * ‖h‖ := by positivity
-  rcases lt_or_ge ‖h‖ g with hh | hh
-  · have h3 := hboot u _ _ M N (hdiff F f u M N hdata) x hx h h0 hh
-    linarith
-  · have h3 := abs_le.1 (hdata.bound _ (h34 hx))
-    have h4 := abs_le.1 (hdata.bound _ (h34 hxh))
-    have h5 : 1 ≤ g⁻¹ * ‖h‖ := by rwa [← div_eq_inv_mul, one_le_div hg]
-    calc |u (x + h) - u x| ≤ 2 * M := abs_le.2 ⟨by linarith, by linarith⟩
-      _ ≤ 2 * (M + N) * (g⁻¹ * ‖h‖) := by nlinarith
-      _ ≤ _ := by linarith
+  have h1 := le_add_mul_rpow_of_lt_imp_le (a := |u (x + h) - u x|) (B := 2 * (M + N))
+    (K := C * (M + N)) zero_le_one hg (norm_nonneg h) (by positivity) (by positivity)
+    (by linarith [abs_sub (u (x + h)) (u x), hdata.bound _ (h34 hx), hdata.bound _ (h34 hxh)])
+    fun hh ↦ by simpa using hboot u _ _ M N (hdiff F f u M N hdata) x hx h h0 hh
+  rw [Real.rpow_one, Real.rpow_one] at h1
+  exact h1.trans_eq (by ring)
 
 /-- **The interior `C^{1,α}` estimate for fully nonlinear equations.** Let `u` be a viscosity
 solution of `F(D²u) = f` in `B_1` with `|u| ≤ M`, where `F` is uniformly elliptic and `f` is
@@ -302,91 +280,48 @@ theorem exists_holderBound_fderiv_of_isViscositySolution (d : ℕ) (hd : 0 < d) 
       (f u : EuclideanSpace ℝ (Fin d) → ℝ) (M N : ℝ), IsLipschitzData lam Lam F f u M N →
       DifferentiableOn ℝ u (ball 0 (1 / 2)) ∧
         HolderBound α (C * (M + N)) (fderiv ℝ u) (ball 0 (1 / 2)) := by
-  obtain ⟨α₀, C₁, hα₀, hC₁, hinc⟩ := exists_holder_increment d hd hl hlL
+  obtain ⟨α₀, C₁, hα₀, hC₁, hinc⟩ := exists_holder_increment_of_isLipschitzData d hd hl hlL
   obtain ⟨C, hC, hlip⟩ := exists_abs_sub_le_of_isLipschitzData d hd hl hlL
   set α := min α₀ (1 / 2) with hα
   have hα0 : 0 < α := by positivity
-  have hα1 : α < 1 := (min_le_right _ _).trans_lt (by norm_num)
-  obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = 1 / 8 := ⟨_, rfl⟩
-  have hρ0 : 0 < ρ := by rw [hρ]; norm_num
-  set K := C₁ * (ρ ^ α)⁻¹ * (C + 1) with hK
+  set K := C₁ * ((1 / 8 : ℝ) ^ α)⁻¹ * (C + 1) with hK
   have hK0 : 0 < K := by positivity
-  set C₂ := C + K + 2 * C * ((ρ / 2) ^ α)⁻¹ with hC₂
-  refine ⟨α, C₂, hα0, hα1, by positivity, fun F f u M N hdata ↦ ?_⟩
+  refine ⟨α, (1 + 2 * ((1 / 16 : ℝ) ^ α)⁻¹) * (C + K), hα0,
+    (min_le_right _ _).trans_lt (by norm_num), by positivity, fun F f u M N hdata ↦ ?_⟩
   have hM : 0 ≤ M := (abs_nonneg _).trans (hdata.bound 0 (mem_ball_self one_pos))
   have hN := hdata.nonneg
-  have h34 : ball (0 : EuclideanSpace ℝ (Fin d)) (3 / 4) ⊆ ball 0 1 :=
-    ball_subset_ball (by norm_num)
   have hinc1 := hlip F f u M N hdata
   have hL : LipschitzOnWith (C * (M + N)).toNNReal u (ball 0 (1 / 2)) :=
-    LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ by
-      rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq, dist_eq_norm]
+    LipschitzOnWith.of_dist_le' fun x hx y hy ↦ by
+      rw [Real.dist_eq, dist_eq_norm]
       have h12 : ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2) ⊆ ball 0 (3 / 4) :=
         ball_subset_ball (by norm_num)
       simpa using hinc1 y (h12 hy) (x - y) (by simpa using h12 hx)
   obtain ⟨p, hp, hpp⟩ := exists_hasFDerivAt_of_mixed_difference (K := K * (M + N)) hα0
-    (by positivity : 0 < ρ / 2) (by positivity) isOpen_ball hL (by
+    (by norm_num : (0 : ℝ) < 1 / 16) (by positivity) isOpen_ball hL (by
       intro y hy h k hh hk
       rw [mem_ball_zero_iff] at hy
-      have hin : ∀ x ∈ ball y ρ, ‖x‖ < 5 / 8 := fun x hx ↦ by
-        rw [mem_ball, dist_eq_norm] at hx
-        linarith [norm_le_norm_sub_add x y]
-      have h2 := hinc α hα0 (min_le_left _ _) F u f (ball 0 (3 / 4)) y h ρ (C * (M + N) * ‖h‖)
-        (N * ‖h‖) hdata.elliptic (hdata.solution.mono h34) (hdata.continuousOn.mono h34)
-        (by positivity) (by positivity) (fun x hx ↦ by
-          rw [mem_ball_zero_iff]
-          linarith [hin x hx]) (fun x hx ↦ by
-          rw [mem_ball, dist_eq_norm] at hx
-          rw [mem_ball_zero_iff]
-          linarith [norm_le_norm_sub_add x (y + h), norm_add_le y h]) (fun x hx ↦ by
-          refine hinc1 x ?_ h ?_ <;> rw [mem_ball_zero_iff]
-          · linarith [hin x hx]
-          · linarith [hin x hx, norm_add_le x h]) (fun x hx ↦ by
-          have h3 := hdata.lipschitz (x + h) (by
-            rw [mem_ball_zero_iff]
-            linarith [hin x hx, norm_add_le x h]) x (by
-            rw [mem_ball_zero_iff]
-            linarith [hin x hx])
-          rwa [add_sub_cancel_left] at h3) k hk
-      refine h2.trans ?_
-      have h5 : ρ ^ 2 * (N * ‖h‖) ≤ 1 * (N * ‖h‖) := by
-        gcongr
-        norm_num [hρ]
-      calc _ ≤ C₁ * (‖k‖ / ρ) ^ α * (C * (M + N) * ‖h‖ + 1 * (N * ‖h‖)) := by gcongr
-        _ ≤ C₁ * (‖k‖ / ρ) ^ α * ((C + 1) * (M + N) * ‖h‖) := by
-            gcongr
-            have : 0 ≤ M * ‖h‖ := by positivity
-            linarith
-        _ = _ := by
-            rw [Real.div_rpow (norm_nonneg _) (by positivity), hK]
-            ring)
+      refine (hinc α hα0 (min_le_left _ _) F f u M N hdata y h k (1 / 8) (C * (M + N) * ‖h‖)
+        (by norm_num) (by linarith) (fun x hx ↦ ?_) (by linarith)).trans ?_
+      · have hx' : ‖x‖ < 5 / 8 := by linarith [norm_le_norm_sub_add x y, mem_ball_iff_norm.1 hx]
+        exact hinc1 x (mem_ball_zero_iff.2 (by linarith)) h
+          (mem_ball_zero_iff.2 (by linarith [norm_add_le x h]))
+      · have h1 : C * (M + N) * ‖h‖ + N * ‖h‖ ≤ (C + 1) * (M + N) * ‖h‖ := by
+          linarith [mul_nonneg hM (norm_nonneg h)]
+        refine (mul_le_mul_of_nonneg_left h1 (by positivity)).trans_eq ?_
+        rw [Real.div_rpow (norm_nonneg _) (by norm_num), hK]
+        ring)
   rw [Real.coe_toNNReal _ (by positivity)] at hp
-  have hfd : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2), fderiv ℝ u y = p y :=
+  refine ⟨fun y hy ↦ (hp y hy).1.differentiableAt.differentiableWithinAt, ?_⟩
+  rw [mul_assoc]
+  refine (holderBound_of_local (f := p) (by norm_num) hα0 (by positivity)
+    (fun y hy ↦ (hp y hy).2.trans ?_) fun y hy y' hy' hyy ↦ ?_).congr
     fun y hy ↦ (hp y hy).1.fderiv
-  have hMN : 0 ≤ M + N := by positivity
-  have hCC : C ≤ C₂ := by
-    have : 0 ≤ 2 * C * ((ρ / 2) ^ α)⁻¹ := by positivity
-    rw [hC₂]
-    linarith
-  refine ⟨fun y hy ↦ (hp y hy).1.differentiableAt.differentiableWithinAt, by positivity,
-    fun y hy ↦ ?_, fun y hy y' hy' ↦ ?_⟩
-  · rw [hfd y hy]
-    exact (hp y hy).2.trans (by gcongr)
-  rw [hfd y hy, hfd y' hy', dist_eq_norm]
-  rcases lt_or_ge ‖y - y'‖ (ρ / 2) with h | h
-  · refine (hpp y hy y' hy' h).trans ?_
+  · gcongr
+    exact le_add_of_nonneg_right hK0.le
+  · rw [dist_eq_norm] at hyy ⊢
+    refine (hpp y hy y' hy' hyy).trans ?_
     gcongr
-    have : 0 ≤ 2 * C * ((ρ / 2) ^ α)⁻¹ := by positivity
-    rw [hC₂]
-    linarith
-  · have h1 : 1 ≤ ((ρ / 2) ^ α)⁻¹ * ‖y - y'‖ ^ α := by
-      rw [← div_eq_inv_mul, one_le_div (by positivity)]
-      exact Real.rpow_le_rpow (by positivity) h hα0.le
-    have h2 : 0 ≤ (C + K) * (M + N) * ‖y - y'‖ ^ α := by positivity
-    calc _ ≤ 2 * (C * (M + N)) * 1 := by
-          rw [mul_one, two_mul]
-          exact (norm_sub_le _ _).trans (add_le_add (hp y hy).2 (hp y' hy').2)
-      _ ≤ 2 * (C * (M + N)) * (((ρ / 2) ^ α)⁻¹ * ‖y - y'‖ ^ α) := by gcongr
-      _ ≤ _ := by rw [hC₂]; linarith
+    exact le_add_of_nonneg_left hC.le
 
 end EllipticRegularity

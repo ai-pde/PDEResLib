@@ -70,6 +70,10 @@ theorem neg_comp_neg : IsUniformlyElliptic lam Lam fun M ↦ -F (-M) := by
   rw [neg_add]
   linarith
 
+/-- Subtraction of a number from a uniformly elliptic operator. -/
+theorem sub_const (a : ℝ) : IsUniformlyElliptic lam Lam fun M ↦ F M - a := fun M N hM hN ↦ by
+  linarith [hF M N hM hN]
+
 /-- Adding a multiple `t ≥ 0` of the identity increases `F` by at most `Λ d t`. -/
 theorem add_smul_one_le (hlL : lam ≤ Lam) (hM : M.IsSymm) {t : ℝ} (ht : 0 ≤ t) :
     F (M + t • 1) ≤ F M + Lam * d * t := by
@@ -78,6 +82,16 @@ theorem add_smul_one_le (hlL : lam ≤ Lam) (hM : M.IsSymm) {t : ℝ} (ht : 0 �
     ((PosSemidef.one (n := Fin d) (R := ℝ)).smul ht)).1
   rw [trace_smul, trace_one, Fintype.card_fin, smul_eq_mul] at h
   linarith
+
+/-- **Monotonicity** in the order of symmetric matrices. -/
+theorem le_add_of_posSemidef (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hM : M.IsSymm)
+    (hN : N.PosSemidef) : F M ≤ F (M + N) := by
+  have hN' : N.IsSymm := hN.isHermitian
+  have h1 := hF (M + N) (-N) (hM.add hN') hN'.neg
+  have h2 := (pucciPlus_le_of_posSemidef hlL hN).2
+  rw [pucciMinus_eq_neg_pucciPlus] at h2
+  rw [add_neg_cancel_right] at h1
+  linarith [mul_nonneg hl hN.trace_nonneg]
 
 end IsUniformlyElliptic
 
@@ -113,11 +127,9 @@ theorem symmMatrix_neg (Q : E →L[ℝ] E →L[ℝ] ℝ) : symmMatrix (-Q) = -sy
 /-- The matrix of a difference of quadratic forms. -/
 theorem symmMatrix_sub (Q Q' : E →L[ℝ] E →L[ℝ] ℝ) :
     symmMatrix (Q - Q') = symmMatrix Q - symmMatrix Q' := by
-  have h : Q - Q' = Q + -Q' := by
-    ext a b
-    simp only [_root_.sub_apply, _root_.add_apply, _root_.neg_apply]
-    ring
-  rw [h, symmMatrix_add, symmMatrix_neg, ← sub_eq_add_neg]
+  ext i j
+  simp only [symmMatrix, of_apply, Matrix.sub_apply, _root_.sub_apply]
+  ring
 
 /-- The matrix of a multiple of a quadratic form. -/
 theorem symmMatrix_smul (a : ℝ) (Q : E →L[ℝ] E →L[ℝ] ℝ) :
@@ -144,11 +156,7 @@ theorem symmMatrix_innerSL {J : E →L[ℝ] E →L[ℝ] ℝ} (hJ : ∀ a b, J a 
 /-- Adding a multiple of the scalar product adds a multiple of the identity. -/
 theorem symmMatrix_add_smul {J : E →L[ℝ] E →L[ℝ] ℝ} (hJ : ∀ a b, J a b = ⟪a, b⟫)
     (Q : E →L[ℝ] E →L[ℝ] ℝ) (t : ℝ) : symmMatrix (Q + t • J) = symmMatrix Q + t • 1 := by
-  rw [symmMatrix_add, ← symmMatrix_innerSL hJ]
-  congr 1
-  ext i j
-  simp only [symmMatrix, of_apply, Matrix.smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
-  ring
+  rw [symmMatrix_add, symmMatrix_smul, symmMatrix_innerSL hJ]
 
 /-- The quadratic form of the matrix of the symmetric part. -/
 theorem dotProduct_symmMatrix_mulVec (Q : E →L[ℝ] E →L[ℝ] ℝ) (v : Fin d → ℝ) :
@@ -162,24 +170,14 @@ theorem dotProduct_symmMatrix_mulVec (Q : E →L[ℝ] E →L[ℝ] ℝ) (v : Fin 
     simp only [map_sum, map_smul, _root_.sum_apply, FunLike.coe_smul, Pi.smul_apply,
       smul_eq_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    ring
-  have h2 : Q (WithLp.toLp 2 v) (WithLp.toLp 2 v) = ∑ i, ∑ j,
-      v i * v j * Q (EuclideanSpace.single j 1) (EuclideanSpace.single i 1) := by
-    rw [h1, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    ring
-  have h3 : v ⬝ᵥ symmMatrix Q *ᵥ v = (Q (WithLp.toLp 2 v) (WithLp.toLp 2 v) +
-      Q (WithLp.toLp 2 v) (WithLp.toLp 2 v)) / 2 := by
-    conv_rhs => rw [h1]
-    conv_rhs => enter [1, 2]; rw [← h1, h2]
-    rw [← Finset.sum_add_distrib, Finset.sum_div]
-    simp only [dotProduct, mulVec, symmMatrix, of_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← Finset.sum_add_distrib, Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    ring
-  rw [h3]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  have h2 : v ⬝ᵥ symmMatrix Q *ᵥ v =
+      1 / 2 * (∑ i, ∑ j, v i * v j * Q (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)) +
+      1 / 2 * ∑ j, ∑ i, v i * v j * Q (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) := by
+    simp only [dotProduct, mulVec, symmMatrix, of_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [h2, h1]
+  nth_rw 2 [Finset.sum_comm]
   ring
 
 /-- The symmetric part of a nonnegative bilinear form is positive semidefinite. -/
@@ -188,6 +186,21 @@ theorem posSemidef_symmMatrix {Q : E →L[ℝ] E →L[ℝ] ℝ} (h : ∀ v, 0 �
   refine PosSemidef.of_dotProduct_mulVec_nonneg (isSymm_symmMatrix Q) fun v ↦ ?_
   rw [star_trivial, dotProduct_symmMatrix_mulVec]
   exact h _
+
+/-- **Comparison of quadratic forms.** If `Q(a, a) ≤ B(a, a) + t |a|²` for all `a`, then the values
+of a uniformly elliptic operator satisfy `F(Q) ≤ F(B) + Λ d t`. -/
+theorem IsUniformlyElliptic.symmMatrix_le (hF : IsUniformlyElliptic lam Lam F) (hl : 0 ≤ lam)
+    (hlL : lam ≤ Lam) {Q B : E →L[ℝ] E →L[ℝ] ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (h : ∀ a, Q a a ≤ B a a + t * ‖a‖ ^ 2) :
+    F (symmMatrix Q) ≤ F (symmMatrix B) + Lam * d * t := by
+  obtain ⟨J, hJ⟩ : ∃ J : E →L[ℝ] E →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
+  have h1 : (symmMatrix (B + t • J - Q)).PosSemidef := posSemidef_symmMatrix fun a ↦ by
+    simp only [_root_.sub_apply, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+      hJ, real_inner_self_eq_norm_sq]
+    linarith [h a]
+  have h2 := hF.le_add_of_posSemidef hl hlL (isSymm_symmMatrix Q) h1
+  rw [symmMatrix_sub, symmMatrix_add_smul hJ, add_sub_cancel] at h2
+  exact h2.trans (hF.add_smul_one_le hlL (isSymm_symmMatrix B) ht)
 
 /-- The Hessian of a function which is `C²` at `x` is the matrix of its second derivative. -/
 theorem hessian_eq_symmMatrix {φ : E → ℝ} {x : E} (hφ : ContDiffAt ℝ 2 φ x) :
@@ -214,12 +227,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin d))} {f u : EuclideanSpace ℝ (Fin 
 `F̃ M = -F (-M)`. -/
 theorem IsViscositySuper.neg (hu : IsViscositySuper (fun M x ↦ F M - f x) Ω u) :
     IsViscositySub (fun M x ↦ -F (-M) - -f x) Ω fun x ↦ -u x := by
-  refine ⟨hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
-  have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simp [← he])
-    (hle.mono fun y hy ↦ by linarith)
-  dsimp only at h ⊢
-  rw [hessian_neg] at h
-  linarith
+  simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using isViscositySuper_iff_neg.1 hu
 
 /-- A viscosity subsolution satisfies the inequality `f x ≤ F` at every quadratic polynomial which
 touches it from above at `x` up to an arbitrarily small multiple of `‖· - x‖²`. -/
@@ -229,21 +237,16 @@ theorem IsViscositySub.le_of_eventually_le (hF : IsUniformlyElliptic lam Lam F) 
       u z ≤ u x + L (z - x) + 1 / 2 * Q (z - x) (z - x) + t * ‖z - x‖ ^ 2) :
     f x ≤ F (symmMatrix Q) := by
   obtain ⟨J, hJ⟩ : ∃ J : E →L[ℝ] E →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ := ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  have key : ∀ t : ℝ, 0 < t → f x ≤ F (symmMatrix Q) + Lam * d * t := by
-    intro t ht
-    have h1 := hu.2 x hx (fun z ↦ u x + L (z - x) + 1 / 2 * (Q + t • J) (z - x) (z - x))
-      (by fun_prop) (by simp) (by
-        filter_upwards [h (t / 2) (half_pos ht)] with z hz
-        simp only [_root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
-          real_inner_self_eq_norm_sq]
-        linarith)
-    dsimp only at h1
-    rw [hessian_quadratic_half, symmMatrix_add_smul hJ] at h1
-    linarith [hF.add_smul_one_le hlL (isSymm_symmMatrix Q) ht.le]
-  have hlim : Tendsto (fun t : ℝ ↦ F (symmMatrix Q) + Lam * d * t) (𝓝[>] 0)
-      (𝓝 (F (symmMatrix Q))) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  exact ge_of_tendsto hlim (by filter_upwards [self_mem_nhdsWithin] with t ht using key t ht)
+  refine le_of_forall_pos_le_add_const_mul (C := Lam * d) fun t ht ↦ ?_
+  have h1 := hu.2 x hx (fun z ↦ u x + L (z - x) + 1 / 2 * (Q + t • J) (z - x) (z - x))
+    (by fun_prop) (by simp) (by
+      filter_upwards [h (t / 2) (half_pos ht)] with z hz
+      simp only [_root_.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hJ,
+        real_inner_self_eq_norm_sq]
+      linarith)
+  dsimp only at h1
+  rw [hessian_quadratic_half, symmMatrix_add_smul hJ] at h1
+  linarith [hF.add_smul_one_le hlL (isSymm_symmMatrix Q) ht.le]
 
 /-- **A viscosity subsolution satisfies the equation at every point where it has a second-order
 Taylor expansion.** -/

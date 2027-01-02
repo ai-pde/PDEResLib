@@ -16,6 +16,11 @@ the Euclidean length of the weak spatial gradient.
   `exists_parabolic_lintegral_max_sub_sq_le_of_memWkp` (`Parabolic/Euclidean/Sobolev.lean`);
 * the isoperimetric inequality holds on every admissible time slice by the elliptic one
   (`(euclideanEnergy d 2 _).isoperimetric`, De Giorgi's inequality).
+
+## References
+
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Chapter II.
 -/
 
 open MeasureTheory Metric TopologicalSpace PDEResLib Set

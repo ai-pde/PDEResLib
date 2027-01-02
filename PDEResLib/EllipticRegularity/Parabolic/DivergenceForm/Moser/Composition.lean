@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Convex.Deriv
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.Composition
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Equation.Operations
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Equation.TimeSlices
@@ -67,16 +68,8 @@ theorem monotone_clampTo (a N : ℝ) : Monotone (clampTo a N) :=
 /-- The retraction in terms of positive parts. -/
 theorem clampTo_eq {a N : ℝ} (h : a ≤ N) (t : ℝ) :
     clampTo a N t = a + (max (t - a) 0 - max (t - N) 0) := by
-  rw [clampTo]
-  rcases le_total t a with h1 | h1
-  · rw [max_eq_right h1, min_eq_left h, max_eq_right (by linarith), max_eq_right (by linarith)]
-    ring
-  · rw [max_eq_left h1, max_eq_left (sub_nonneg.2 h1)]
-    rcases le_total t N with h2 | h2
-    · rw [min_eq_left h2, max_eq_right (by linarith)]
-      ring
-    · rw [min_eq_right h2, max_eq_left (by linarith)]
-      ring
+  simp only [clampTo, max_def, min_def]
+  split_ifs <;> linarith
 
 /-- `H` is a `C¹` function on `ℝ` with derivative `g(κ(t))`, where `κ` is the retraction to
 `[a, N]`, and `H = G` on `[a, N]`. -/
@@ -99,36 +92,24 @@ theorem exists_isConvexExtension {G g : ℝ → ℝ} {a N : ℝ} (haN : a ≤ N)
 /-- The tangent inequality for a function with monotone derivative. -/
 theorem add_mul_sub_le_of_monotone {H h : ℝ → ℝ} (hH : ∀ t, HasDerivAt H (h t) t)
     (hh : Monotone h) (s t : ℝ) : H s + h s * (t - s) ≤ H t := by
-  have hd (x : ℝ) : HasDerivAt (fun x ↦ H x - h s * x) (h x - h s) x := by
-    have h1 := (hH x).sub ((hasDerivAt_id x).const_mul (h s))
-    rw [mul_one] at h1
-    exact h1
-  have hc : Continuous fun x ↦ H x - h s * x :=
-    continuous_iff_continuousAt.2 fun x ↦ (hd x).continuousAt
-  suffices H s - h s * s ≤ H t - h s * t by linarith
-  rcases le_total s t with hst | hst
-  · refine monotoneOn_of_deriv_nonneg (convex_Ici s) hc.continuousOn
-      (fun x _ ↦ (hd x).differentiableAt.differentiableWithinAt) (fun x hx ↦ ?_)
-      self_mem_Ici hst hst
-    rw [interior_Ici] at hx
-    rw [(hd x).deriv]
-    exact sub_nonneg.2 (hh (le_of_lt hx))
-  · refine antitoneOn_of_deriv_nonpos (convex_Iic s) hc.continuousOn
-      (fun x _ ↦ (hd x).differentiableAt.differentiableWithinAt) (fun x hx ↦ ?_)
-      hst self_mem_Iic hst
-    rw [interior_Iic] at hx
-    rw [(hd x).deriv]
-    exact sub_nonpos.2 (hh (le_of_lt hx))
+  have hc : ConvexOn ℝ univ H := Monotone.convexOn_univ_of_deriv
+    (fun x ↦ (hH x).differentiableAt) (by rwa [funext fun x ↦ (hH x).deriv])
+  rcases lt_trichotomy s t with hst | rfl | hst
+  · have := hc.le_slope_of_hasDerivAt (mem_univ s) (mem_univ t) hst (hH s)
+    rw [slope_def_field, le_div_iff₀ (sub_pos.2 hst)] at this
+    linarith
+  · simp
+  · have := hc.slope_le_of_hasDerivAt (mem_univ t) (mem_univ s) hst (hH s)
+    rw [slope_def_field, div_le_iff₀ (sub_pos.2 hst)] at this
+    linarith
 
 /-- A function with nonnegative derivative on an interval is monotone there. -/
 theorem monotoneOn_Icc_of_hasDerivAt {g g' : ℝ → ℝ} {a N : ℝ}
     (hg : ∀ t ∈ Icc a N, HasDerivAt g (g' t) t) (h0 : ∀ t ∈ Icc a N, 0 ≤ g' t) :
-    MonotoneOn g (Icc a N) := by
-  refine monotoneOn_of_deriv_nonneg (convex_Icc a N)
-    (fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt) (fun t ht ↦ ?_) fun t ht ↦ ?_
-  · exact (hg t (interior_subset ht)).differentiableAt.differentiableWithinAt
-  · rw [(hg t (interior_subset ht)).deriv]
-    exact h0 t (interior_subset ht)
+    MonotoneOn g (Icc a N) :=
+  monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a N)
+    (fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt)
+    (fun t ht ↦ (hg t (interior_subset ht)).hasDerivWithinAt) fun t ht ↦ h0 t (interior_subset ht)
 
 /-! ### The chain rule in `L²(H¹)` -/
 
@@ -248,30 +229,13 @@ private theorem integrable_tested {w v : ℝ × E → ℝ} {Dw : ℝ × E → E 
       (timeCylinder T₀ T₁ Ω) ∧
     IntegrableOn (fun z ↦ Du z (b z) * (φ z * w z)) (timeCylinder T₀ T₁ Ω) ∧
     IntegrableOn (fun z ↦ fderiv ℝ φ z (1, 0) * v z) (timeCylinder T₀ T₁ Ω) := by
-  have hφD : Continuous (fderiv ℝ φ) := hφ.continuous_fderiv (by simp)
-  have b1 : MemLp φ ⊤ (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
-    (hφ.continuous.memLp_of_hasCompactSupport hφc).restrict _
-  have b2 : MemLp (fun z ↦ spatialPart (fderiv ℝ φ z)) ⊤
-      (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
-    ((continuous_spatialPart.comp hφD).memLp_of_hasCompactSupport
-      ((hφc.fderiv ℝ).comp_left (g := spatialPart) (by simp [spatialPart]))).restrict _
-  have b3 : MemLp (fun z ↦ fderiv ℝ φ z (1, 0)) 2
-      (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
-    ((hφD.clm_apply continuous_const).memLp_of_hasCompactSupport
-      (hφc.fderiv_apply ℝ (1, 0))).restrict _
-  have c1 : MemLp (fun z ↦ φ z • Dw z) 2 (volume.restrict (timeCylinder T₀ T₁ Ω)) :=
-    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp_deriv
-  have c2 : MemLp (fun z ↦ w z • spatialPart (fderiv ℝ φ z)) 2
-      (volume.restrict (timeCylinder T₀ T₁ Ω)) :=
-    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hw.memLp b2
-  have c3 : MemLp (fun z ↦ φ z * w z) 2 (volume.restrict (timeCylinder T₀ T₁ Ω)) :=
-    (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp
-  have hR := h.memLp_flux hA
-  exact ⟨memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 c1 hR),
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 c2 hR),
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1
-      (h.memLp_drift hA) c3),
-    memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 b3 hv)⟩
+  have hφ' := memLp_of_contDiff_of_hasCompactSupport hφ hφc
+  have b1 := (hφ' ⊤).1.restrict (timeCylinder T₀ T₁ Ω)
+  have c1 := (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp_deriv
+  have c2 := (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hw.memLp ((hφ' ⊤).2.2.restrict _)
+  have c3 := (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp
+  exact ⟨integrable_clm_apply c1 (h.memLp_flux hA), integrable_clm_apply c2 (h.memLp_flux hA),
+    (h.memLp_drift hA).integrable_mul c3, ((hφ' 2).2.1.restrict _).integrable_mul hv⟩
 
 /-- **Convex functions of subsolutions**: let `G` be convex and nondecreasing on `[a, N]`, with
 `G' = g` and `g' = G''`, and let `H` be its affine extension. If `u` is a subsolution, then `H ∘ u`
@@ -299,17 +263,12 @@ theorem IsWeakSubsolution.comp_convex (h : IsWeakSubsolution T₀ T₁ Ω A b 0 
     (fun z ↦ hg0 _ (clampTo_mem haN _)) (fun z y ↦ hH.add_mul_sub_le haN hg hg'0 (u z) y)
     (memLp_one_iff_integrable.1 (hv.memLp.mono_exponent one_le_two)) φ.contDiff
     φ.hasCompactSupport φ.tsupport_subset hφ
-  have h2 : dataForm (timeCylinder T₀ T₁ Ω) (0 : ℝ × E → ℝ) 0 φ = 0 := by
-    have : ((0 : ℝ), (0 : E)) = 0 := rfl
-    simp [dataForm, this]
-  rw [h2]
+  rw [dataForm_zero]
   obtain ⟨i0, i1, i2, i3⟩ := integrable_tested h.1 hA hw hv.memLp φ.contDiff φ.hasCompactSupport
   have h3 : 0 ≤ ∫ z in timeCylinder T₀ T₁ Ω, (φ z • Dw z) (A z (gradOf (Du z))) := by
     refine integral_nonneg_of_ae ?_
-    filter_upwards [hA.lower] with z hz
-    have h4 := hz (gradOf (Du z))
-    rw [real_inner_comm, inner_gradOf] at h4
-    have h5 := (mul_nonneg hA.lam_pos.le (sq_nonneg _)).trans h4
+    filter_upwards [hA.ae_mul_sq_le_apply] with z hz
+    have h5 := (mul_nonneg hA.lam_pos.le (sq_nonneg _)).trans (hz (Du z))
     have h6 := hg'0 _ (clampTo_mem haN (u z))
     by_cases hz' : z ∈ {z | a < u z ∧ u z ≤ N}
     · simp only [Dw, indicator_of_mem hz', smul_apply, smul_eq_mul, Pi.zero_apply]

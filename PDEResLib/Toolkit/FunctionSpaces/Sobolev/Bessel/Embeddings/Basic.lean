@@ -89,6 +89,13 @@ section CauchySchwarz
 
 variable {F : Type*} [NormedAddCommGroup F]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `(1 + ‖η‖²)^t = ((1 + ‖η‖²)^{t/2})²` in `ℝ≥0∞`. -/
+theorem ofReal_one_add_norm_sq_rpow_eq_sq (t : ℝ) (η : E) :
+    ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ t) = ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (t / 2)) ^ 2 := by
+  rw [← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
+  norm_num
+
 /-- **Cauchy–Schwarz on the Fourier side, with a moment**:
 `∫ ‖ξ‖^k ‖G‖ ≤ (∫ (1 + ‖ξ‖²)^{k - s})^{1/2} (∫ (1 + ‖ξ‖²)^s ‖G‖²)^{1/2}`. -/
 theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
@@ -96,45 +103,17 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
     ∫⁻ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ ≤
       (∫⁻ ξ : E, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s))) ^ (1 / 2 : ℝ) *
         (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
-  set a : E → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) with ha
-  set b : E → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖G ξ‖ₑ with hb
-  have hab : ∀ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ = (a * b) ξ := fun ξ ↦ by
-    simp only [ha, hb, Pi.mul_apply]
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_assoc,
-      one_add_norm_sq_rpow_mul_rpow, show -s / 2 + s / 2 = 0 by ring, Real.rpow_zero, mul_one,
-      ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-  have haM : AEMeasurable a volume := by fun_prop
-  have hbM : AEMeasurable b volume := (by fun_prop : Measurable fun ξ : E ↦
-    ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2))).aemeasurable.mul hG.eNorm
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two haM hbM
-  have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s)) := fun ξ ↦ by
-    simp only [ha, ENNReal.rpow_two]
-    rw [← ENNReal.ofReal_pow (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
-    have h1 : (‖ξ‖ ^ k) ^ 2 ≤ (1 + ‖ξ‖ ^ 2) ^ (k : ℝ) := by
-      rw [Real.rpow_natCast, ← pow_mul, mul_comm, pow_mul]
-      exact pow_le_pow_left₀ (by positivity) (by linarith) k
-    calc (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) ^ 2
-        = (‖ξ‖ ^ k) ^ 2 * (1 + ‖ξ‖ ^ 2) ^ (-s) := by
-          rw [mul_pow, ← Real.rpow_mul_natCast hpos.le]
-          congr 2
-          push_cast
-          ring
-      _ ≤ (1 + ‖ξ‖ ^ 2) ^ (k : ℝ) * (1 + ‖ξ‖ ^ 2) ^ (-s) := by gcongr
-      _ = (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s) := by
-          rw [one_add_norm_sq_rpow_mul_rpow, sub_eq_add_neg]
-  have hb2 : ∀ ξ, b ξ ^ (2 : ℝ) = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 := fun ξ ↦ by
-    simp only [hb, ENNReal.rpow_two]
-    rw [mul_pow, ← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
-    congr 3
-    push_cast
-    ring
-  rw [lintegral_congr hab]
-  refine h.trans ?_
-  simp only [hb2, one_div]
-  gcongr
-  exact ha2 _
+  have hw (t : ℝ) : AEMeasurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) := by fun_prop
+  have hab (ξ : E) : ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k - s) / 2)) *
+      (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖G ξ‖ₑ) := by
+    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), one_add_norm_sq_rpow_mul_rpow,
+      ← add_div, sub_add_cancel, ← ofReal_norm ξ, ← ENNReal.ofReal_pow (norm_nonneg _),
+      Real.rpow_div_two_eq_sqrt _ (by positivity), Real.rpow_natCast]
+    gcongr
+    exact Real.le_sqrt_of_sq_le (by linarith)
+  refine (lintegral_mono hab).trans ?_
+  simpa [mul_pow, ← ofReal_one_add_norm_sq_rpow_eq_sq] using ENNReal.lintegral_mul_le_Lp_mul_Lq
+    volume Real.HolderConjugate.two_two (hw ((k - s) / 2)) ((hw (s / 2)).mul hG.eNorm)
 
 /-- **Moments of functions in `L²((1 + ‖ξ‖²)^s dξ)` are integrable**: if
 `∫ (1 + ‖ξ‖²)^s ‖G‖² < ∞` and `dim E < 2(s - k)`, then `‖ξ‖^k ‖G(ξ)‖` is integrable. -/
@@ -144,16 +123,12 @@ theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
     Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖G ξ‖) := by
   refine ⟨((continuous_norm.pow k).aestronglyMeasurable).mul hG.norm, ?_⟩
-  rw [hasFiniteIntegral_iff_eNorm]
-  have he : ∀ ξ, ‖‖ξ‖ ^ k * ‖G ξ‖‖ₑ = ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ := fun ξ ↦ by
-    rw [eNorm_mul, eNorm_pow, eNorm_norm, eNorm_norm]
-  simp_rw [he]
-  refine (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top ?_ ?_)
-  · refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
-    have := lintegral_one_add_norm_sq_rpow_neg_lt_top (E := E) (s := s - k) hs
-    rw [show -(s - (k : ℝ)) = (k : ℝ) - s by ring] at this
-    exact this.ne
-  · exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin
+  simp only [hasFiniteIntegral_iff_eNorm, eNorm_mul, eNorm_pow, eNorm_norm]
+  have h := lintegral_one_add_norm_sq_rpow_neg_lt_top (E := E) hs
+  rw [neg_sub] at h
+  exact (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top
+    (ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne)
+    (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin))
 
 end CauchySchwarz
 
@@ -169,17 +144,8 @@ theorem tendsto_fourierInv_cocompact (G : E → F) :
 
 /-- `‖𝓕⁻ G (x)‖ ≤ ∫ ‖G‖`. -/
 theorem enorm_fourierInv_le (G : E → F) (x : E) : ‖𝓕⁻ G x‖ₑ ≤ ∫⁻ ξ, ‖G ξ‖ₑ := by
-  rw [Real.fourierInv_eq]
   refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ξ ↦ ?_)
   rw [Circle.smul_def, eNorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
-
-/-- The inverse Fourier transform of `G₁` equals the inverse Fourier transform of `G₂`. -/
-theorem fourierInv_congr_ae {G₁ G₂ : E → F} (h : G₁ =ᵐ[volume] G₂) : 𝓕⁻ G₁ = 𝓕⁻ G₂ := by
-  funext x
-  rw [Real.fourierInv_eq, Real.fourierInv_eq]
-  refine integral_congr_ae ?_
-  filter_upwards [h] with ξ hξ
-  rw [hξ]
 
 /-- If `G₁` is integrable and `G₂` is integrable, then the inverse Fourier transform of `G₁ + G₂`
 equals `𝓕⁻ G₁ + 𝓕⁻ G₂`. -/
@@ -287,18 +253,16 @@ theorem eLpNorm_top_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
   rw [eLpNorm_exponent_top (f := (f : E → F)) (Lp.aestronglyMeasurable f)]
   refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
   filter_upwards [ae_eq_fourierInv_fourierRep hs u h] with x hx
-  rw [hx]
-  exact enorm_fourierInv_fourierRep_le u x
+  simpa [hx] using enorm_fourierInv_fourierRep_le u x
 
 /-- The Sobolev embedding for Schwartz functions: `‖f(x)‖ ≤ C_{E,s} ‖f‖_{H^s}` for every `x`
 (in `ℝ≥0∞`; the constant is finite for `s > d/2`). -/
 theorem enorm_apply_le_enorm_ofSchwartz (f : 𝓢(E, F)) (x : E) :
     ‖f x‖ₑ ≤ sobolevEmbeddingConst E s * ‖(ofSchwartz f : BesselPotentialSpace E F s 2)‖ₑ := by
   have h : f x = 𝓕⁻ (fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) : E → F) x := by
-    rw [fourierInv_congr_ae (coeFn_fourierRep_ofSchwartz f), ← SchwartzMap.fourierInv_coe,
+    rw [Real.fourierInv_congr_ae (coeFn_fourierRep_ofSchwartz f), ← SchwartzMap.fourierInv_coe,
       fourierInv_fourier_eq]
-  rw [h]
-  exact enorm_fourierInv_fourierRep_le _ x
+  simpa [h] using enorm_fourierInv_fourierRep_le _ x
 
 /-- The Sobolev embedding for Schwartz functions: `‖f(x)‖ ≤ C_{E,s} ‖f‖_{H^s}`, `s > d/2`. -/
 theorem norm_apply_le_norm_ofSchwartz (hs : (Module.finrank ℝ E : ℝ) < 2 * s) (f : 𝓢(E, F))
@@ -324,7 +288,7 @@ def toZeroAtInftyₗ (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
       exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_add _ _)
     simp only [FunLike.coe_add, ZeroAtInftyContinuousMap.coe_mk,
       Pi.add_apply]
-    rw [fourierInv_congr_ae h, fourierInv_add_of_integrable (integrable_fourierRep hs u)
+    rw [Real.fourierInv_congr_ae h, fourierInv_add_of_integrable (integrable_fourierRep hs u)
       (integrable_fourierRep hs v), Pi.add_apply]
   map_smul' c u := by
     ext x
@@ -333,7 +297,7 @@ def toZeroAtInftyₗ (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
       exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_smul _ _)
     simp only [FunLike.coe_smul, ZeroAtInftyContinuousMap.coe_mk,
       Pi.smul_apply, RingHom.id_apply]
-    rw [fourierInv_congr_ae h, fourierInv_const_smul, Pi.smul_apply]
+    rw [Real.fourierInv_congr_ae h, fourierInv_const_smul, Pi.smul_apply]
 
 variable (F) in
 /-- **Sobolev embedding `H^s ⊂ C₀`, `s > d/2`**, as a continuous linear map
@@ -394,7 +358,7 @@ theorem exists_contDiff_rep (u : BesselPotentialSpace E F s 2) {n : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - n)) :
     ∃ g : E → F, ContDiff ℝ n g ∧ ∀ φ : 𝓢(E, ℂ), u.toDistribution φ = ∫ x, φ x • g x :=
   ⟨_, contDiff_fourierInv u hs, toDistribution_apply_eq_integral u
-    (integrable_fourierRep (by have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith) u)⟩
+    (integrable_fourierRep (by linarith) u)⟩
 
 /-- **`⋂ₛ H^s ⊂ C^∞`**: a tempered distribution lying in every `H^s` is a `C^∞` function. -/
 theorem exists_smooth_rep {u : 𝓢'(E, F)} (h : ∀ s : ℝ, MemSobolev s 2 u) :
@@ -403,9 +367,9 @@ theorem exists_smooth_rep {u : 𝓢'(E, F)} (h : ∀ s : ℝ, MemSobolev s 2 u) 
   have hrep : ∀ n : ℕ, ContDiff ℝ n (𝓕⁻ (fourierRep u₀ : E → F)) := fun n ↦ by
     set t : ℝ := n + Module.finrank ℝ E + 1
     set v : BesselPotentialSpace E F t 2 := ofMemSobolev (h t)
-    rw [fourierInv_congr_ae (fourierRep_ae_eq u₀ v
-      ((toDistribution_ofMemSobolev _).trans (toDistribution_ofMemSobolev _).symm))]
-    exact contDiff_fourierInv v (by simp only [t]; linarith)
+    rw [funext (Real.fourierInv_congr_ae (fourierRep_ae_eq u₀ v
+      ((toDistribution_ofMemSobolev _).trans (toDistribution_ofMemSobolev _).symm)))]
+    exact contDiff_fourierInv v (by linarith)
   have hint : Integrable (fourierRep u₀ : E → F) := by
     set v : BesselPotentialSpace E F (Module.finrank ℝ E + 1) 2 := ofMemSobolev (h _)
     exact (integrable_fourierRep (by linarith) v).congr (fourierRep_ae_eq v u₀

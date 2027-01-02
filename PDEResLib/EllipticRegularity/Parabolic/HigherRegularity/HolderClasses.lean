@@ -24,6 +24,11 @@ regularity theory this makes the assumptions on the coefficients weaker.
 * `ParabolicHolderOn.spaceFDeriv`: the spatial differential loses one order.
 * `ContDiffOn.parabolicHolderOn`: functions of class `C^{k+1}` in space-time belong to the class.
 * `ParabolicHolderOn.contDiffOn`: the class of the order `2n` is contained in `C^n`.
+
+## References
+
+* O. A. Ladyzhenskaya, V. A. Solonnikov, N. N. Ural'tseva, *Linear and Quasilinear Equations of
+  Parabolic Type*, American Mathematical Society, 1968, Chapter I.
 -/
 
 open Set Filter Metric
@@ -180,13 +185,10 @@ theorem ParabolicHolderOn.add (hU : IsOpen U) : ∀ {k : ℕ} {u v : ℝ × E �
     ParabolicHolderOn α k u U → ParabolicHolderOn α k v U →
       ParabolicHolderOn α k (fun z ↦ u z + v z) U
   | 0, _, _, hu, hv => LocHolderOn.add (X := ParabolicSpace E) hu hv
-  | 1, _, _, hu, hv => ⟨LocHolderOn.add (X := ParabolicSpace E) hu.1 hv.1,
-      fun z hz ↦ (hu.2.1 z hz).add (hv.2.1 z hz),
-      fun a ↦ LocHolderOn.congr (X := ParabolicSpace E)
-        (LocHolderOn.add (X := ParabolicSpace E) (hu.2.2 a) (hv.2.2 a)) hU fun z hz ↦
+  | 1, _, _, hu, hv => ⟨hu.1.add hv.1, fun z hz ↦ (hu.2.1 z hz).add (hv.2.1 z hz),
+      fun a ↦ LocHolderOn.congr (X := ParabolicSpace E) ((hu.2.2 a).add (hv.2.2 a)) hU fun z hz ↦
           congrArg (fun L : E →L[ℝ] _ ↦ L a) (fderiv_fun_add (hu.2.1 z hz) (hv.2.1 z hz))⟩
-  | _ + 2, _, _, hu, hv => ⟨LocHolderOn.add (X := ParabolicSpace E) hu.1 hv.1,
-      fun z hz ↦ (hu.2.1 z hz).add (hv.2.1 z hz),
+  | _ + 2, _, _, hu, hv => ⟨hu.1.add hv.1, fun z hz ↦ (hu.2.1 z hz).add (hv.2.1 z hz),
       fun z hz ↦ (hu.2.2.1 z hz).add (hv.2.2.1 z hz),
       fun a ↦ ((hu.2.2.2.1 a).add hU (hv.2.2.2.1 a)).congr hU fun z hz ↦
         congrArg (fun L : E →L[ℝ] _ ↦ L a) (fderiv_fun_add (hu.2.1 z hz) (hv.2.1 z hz)),
@@ -249,8 +251,7 @@ theorem ParabolicHolderOn.bilin (hU : IsOpen U) (hα : 0 < α) (B : F →L[ℝ] 
       fun z hz ↦ (B.hasFDerivAt_of_bilinear (hu.2.1 z hz).hasFDerivAt
         (hv.2.1 z hz).hasFDerivAt).differentiableAt,
       fun a ↦ LocHolderOn.congr (X := ParabolicSpace E)
-        (LocHolderOn.add (X := ParabolicSpace E)
-          (LocHolderOn.bilin (X := ParabolicSpace E) B hα hu.1 (hv.2.2 a))
+        ((LocHolderOn.bilin (X := ParabolicSpace E) B hα hu.1 (hv.2.2 a)).add
           (LocHolderOn.bilin (X := ParabolicSpace E) B hα (hu.2.2 a) hv.1)) hU
           fun z hz ↦ spaceFDeriv_bilin B (hu.2.1 z hz) (hv.2.1 z hz) a⟩
   | _ + 2, _, _, hu, hv => ⟨LocHolderOn.bilin (X := ParabolicSpace E) B hα hu.1 hv.1,
@@ -331,16 +332,11 @@ theorem _root_.ContDiffOn.locParabolicHolderOn (hu : ContDiffOn ℝ 1 u U) (hU :
   refine ⟨K, K.2, parabolicBall z r, (isOpen_parabolicBall z r).mem_nhds
     (mem_parabolicBall_self z hr), fun y hy w hw ↦ ?_⟩
   have h1 : parabolicDist y w ≤ 1 := by
-    have h2 := (mem_parabolicBall hr).1 hy
-    have h3 := (mem_parabolicBall hr).1 hw
-    linarith [parabolicDist_triangle y z w, parabolicDist_comm w z, hr1.2]
+    linarith [parabolicDist_lt_of_mem_parabolicBall hr hy hw, hr1.2]
   have h4 : dist (α := ℝ × E) y w ≤ parabolicDist y w := by
     refine max_le ((abs_sub_le_sq_parabolicDist y w).trans
       (by nlinarith [parabolicDist_nonneg (E := E) y w])) (le_max_right _ _)
-  have h5 : parabolicDist y w ≤ parabolicDist y w ^ α := by
-    calc parabolicDist y w = parabolicDist y w ^ (1 : ℝ) := (Real.rpow_one _).symm
-      _ ≤ _ := Real.rpow_le_rpow_of_exponent_ge_of_imp (parabolicDist_nonneg _ _) h1 hα1
-          fun _ h ↦ absurd h one_ne_zero
+  have h5 := Real.self_le_rpow_of_le_one (parabolicDist_nonneg y w) h1 hα1
   rw [← dist_eq_norm]
   exact (hK.dist_le_mul y (hV (hrV hy)) w (hV (hrV hw))).trans
     (mul_le_mul_of_nonneg_left (h4.trans h5) K.2)
@@ -387,7 +383,7 @@ theorem ParabolicHolderOn.contDiffOn [FiniteDimensional ℝ E] (hU : IsOpen U) (
     have h5 : ContDiffOn ℝ n (Parabolic.spaceFDeriv u) U := contDiffOn_clm_apply.2 h4
     set D : ℝ × E → ℝ × E →L[ℝ] F := fun z ↦
       ((ContinuousLinearMap.toSpanSingleton ℝ (Parabolic.timeDeriv u z)).coprod
-        (Parabolic.spaceFDeriv u z)) with hD
+        (Parabolic.spaceFDeriv u z))
     have h6 : ∀ z ∈ U, HasFDerivAt u (D z) z := fun z hz ↦ by
       refine (hasStrictFDerivAt_uncurry_coprod (𝕜 := ℝ) (u := z) (f := fun s y ↦ u (s, y))
         (f₁ := fun s y ↦ ContinuousLinearMap.toSpanSingleton ℝ (Parabolic.timeDeriv u (s, y)))
@@ -401,19 +397,11 @@ theorem ParabolicHolderOn.contDiffOn [FiniteDimensional ℝ E] (hU : IsOpen U) (
             (h3.continuousOn.continuousAt (hU.mem_nhds hz))
       · exact h5.continuousOn.continuousAt (hU.mem_nhds hz)
     rw [Nat.cast_add, Nat.cast_one, contDiffOn_succ_iff_fderiv_of_isOpen hU]
-    refine ⟨fun z hz ↦ (h6 z hz).differentiableAt.differentiableWithinAt, by simp, ?_⟩
-    have h7 : D = fun z ↦ (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := F)
-        (Parabolic.timeDeriv u z)).comp (ContinuousLinearMap.fst ℝ ℝ E) +
-          (Parabolic.spaceFDeriv u z).comp (ContinuousLinearMap.snd ℝ ℝ E) := by
-      funext z
-      ext <;> simp [hD]
-    refine ContDiffOn.congr ?_ fun z hz ↦ (h6 z hz).fderiv
-    rw [h7]
-    have h8 : ContDiffOn ℝ n (fun z ↦ ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := F)
-        (Parabolic.timeDeriv u z)) U :=
-      (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := F)).contDiff.comp_contDiffOn h3
-    have h9 := h8.clm_comp (contDiffOn_const (c := ContinuousLinearMap.fst ℝ ℝ E))
-    have h10 := h5.clm_comp (contDiffOn_const (c := ContinuousLinearMap.snd ℝ ℝ E))
-    exact h9.add h10
+    have h7 : ContDiffOn ℝ n D U :=
+      (ContinuousLinearMap.coprodEquivL (S := ℝ) (𝕜 := ℝ) (E := ℝ) (F := E)
+        (G := F)).contDiff.comp_contDiffOn (((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ)
+          (E := F)).contDiff.comp_contDiffOn h3).prodMk h5)
+    exact ⟨fun z hz ↦ (h6 z hz).differentiableAt.differentiableWithinAt, by simp,
+      h7.congr fun z hz ↦ (h6 z hz).fderiv⟩
 
 end EllipticRegularity.Parabolic

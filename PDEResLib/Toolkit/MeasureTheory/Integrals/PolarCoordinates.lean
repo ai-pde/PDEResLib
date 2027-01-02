@@ -192,17 +192,10 @@ theorem euclideanHausdorffMeasure_restrict_sphere (d : ℕ) (c : E) {r : ℝ} (h
   rw [restrict_apply ht, smul_apply, map_apply hm ht, restrict_apply (hm ht)]
   have himg : t ∩ sphere c r = c +ᵥ (r • ((fun ω : E ↦ c + r • ω) ⁻¹' t ∩ sphere 0 1)) := by
     ext x
-    simp only [mem_inter_iff, mem_preimage, mem_sphere_iff_norm, sub_zero, Set.mem_vadd_set,
-      Set.mem_smul_set, vadd_eq_add]
-    constructor
-    · rintro ⟨hx, hxn⟩
-      refine ⟨r • r⁻¹ • (x - c), ⟨r⁻¹ • (x - c), ⟨?_, ?_⟩, rfl⟩, ?_⟩
-      · rwa [smul_inv_smul₀ hr.ne', add_sub_cancel]
-      · rw [norm_smul, hxn, Real.norm_of_nonneg (inv_nonneg.2 hr.le), inv_mul_cancel₀ hr.ne']
-      · rw [smul_inv_smul₀ hr.ne', add_sub_cancel]
-    · rintro ⟨y, ⟨ω, ⟨hω, hωn⟩, rfl⟩, rfl⟩
-      refine ⟨hω, ?_⟩
-      rw [add_sub_cancel_left, norm_smul, hωn, Real.norm_of_nonneg hr.le, mul_one]
+    simp only [Set.mem_vadd_set_iff_neg_vadd_mem, mem_smul_set_iff_inv_smul_mem₀ hr.ne',
+      mem_inter_iff, mem_preimage, smul_inv_smul₀ hr.ne', vadd_eq_add,
+      mem_sphere_iff_norm, sub_zero, norm_smul, norm_inv, Real.norm_of_nonneg hr.le,
+      neg_add_eq_sub, add_sub_cancel, inv_mul_eq_one₀ hr.ne', eq_comm (a := r)]
   rw [himg, measure_vadd, euclideanHausdorffMeasure_smul₀ d hr.ne', ENNReal.smul_def, smul_eq_mul,
     Real.nnNorm_of_nonneg hr.le, ENNReal.ofReal_pow hr.le, ENNReal.coe_pow, smul_eq_mul]
   congr 2

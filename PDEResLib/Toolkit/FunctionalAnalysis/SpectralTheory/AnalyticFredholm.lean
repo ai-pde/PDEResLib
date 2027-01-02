@@ -2,6 +2,8 @@ import PDEResLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszSchauder
 import Mathlib.Analysis.Meromorphic.Basic
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Normed.Module.Complemented
+import Mathlib.Analysis.LocallyConvex.HahnBanach
+import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 
 /-!
 # The analytic Fredholm theorem
@@ -20,9 +22,10 @@ on `Ω` and its residues have finite rank.
 ## Proof
 
 No finite-rank approximation of compact operators is used (it fails in general Banach spaces).
-At `z₁ ∈ Ω`, the Riesz decomposition `X = ker (K − 1)ᵐ ⊕ ran (K − 1)ᵐ` of `K = F z₁` (ascent and
-descent, `RieszSchauder.exists_ascent`, `exists_descent`) gives a finite-rank operator
-`Q = ∑ cᵢ ⊗ eᵢ` (with independent `eᵢ`) such that `M z = 1 − F z + Q` is invertible near `z₁`
+At `z₁ ∈ Ω`, let `N = ker (K − 1)ᵐ` with `K = F z₁` and `m` the ascent
+(`RieszSchauder.exists_ascent`). A projection `Q = ∑ cᵢ ⊗ eᵢ` onto the finite-dimensional space `N`
+(with independent `eᵢ`) makes `1 − K + Q` injective, hence invertible by the Fredholm alternative,
+and then `M z = 1 − F z + Q` is invertible near `z₁`
 (`AnalyticFredholmAux.exists_frk_isUnit`). Then `1 − F z = M z − Q` is invertible iff the analytic
 `k × k` determinant `d z = det (1 − (cᵢ (M z)⁻¹ eⱼ))` is nonzero, and the adjugate formula gives
 `(1 − F z)⁻¹ = (M z)⁻¹ + (d z)⁻¹ • B z` with `B` analytic of rank at most `k`
@@ -67,7 +70,6 @@ theorem frk_sum_smul (Minv : X →L[ℂ] X) (v : Fin k → ℂ) :
   simp only [lin, map_sum, map_smul]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   congr 1
-  simp only [mulVec, dotProduct, cmat, Matrix.of_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
 /-- `frk c e x` equals `lin e (fun j ↦ c j x)`. -/
@@ -86,7 +88,6 @@ theorem apply_sum_smul {M Minv : X →L[ℂ] X} (h1 : M * Minv = 1) (v : Fin k �
 /-- `∑ i, ∑ j, a i j • (w j • y i)` expands as the sum `∑ i, (a *ᵥ w) i • y i`. -/
 theorem sum_double_smul (a : Matrix (Fin k) (Fin k) ℂ) (w : Fin k → ℂ) (y : Fin k → X) :
     ∑ i, ∑ j, a i j • (w j • y i) = ∑ i, (a *ᵥ w) i • y i := by
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [mulVec, dotProduct, Finset.sum_smul, smul_smul]
 
 /-- The candidate inverse of `M − frk c e`. -/
@@ -117,17 +118,10 @@ theorem isUnit_and_inverse {M Minv : X →L[ℂ] X} (h1 : M * Minv = 1) (h2 : Mi
     change (M - frk c e) (ginv Minv A⁻¹ x) = x
     rw [ginv_apply, _root_.sub_apply, map_add, map_add, apply_sum_smul h1, hM, frk_sum_smul,
       frk_apply_eq_lin]
-    have : A *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x)) = fun j ↦ c j (Minv x) := by
-      rw [mulVec_mulVec, mul_nonsing_inv _ hAu, one_mulVec]
-    have h3 := lin_sub e (A⁻¹ *ᵥ fun j ↦ c j (Minv x))
-      (cmat c e Minv *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x)))
-    rw [hAv, this] at h3
-    rw [show x + lin e (A⁻¹ *ᵥ fun j ↦ c j (Minv x)) -
-        (lin e (fun j ↦ c j (Minv x)) + lin e (cmat c e Minv *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x))))
-        = x + (lin e (A⁻¹ *ᵥ fun j ↦ c j (Minv x)) -
-          lin e (cmat c e Minv *ᵥ (A⁻¹ *ᵥ fun j ↦ c j (Minv x)))) -
-          lin e (fun j ↦ c j (Minv x)) by abel, ← h3]
-    abel
+    set w := A⁻¹ *ᵥ fun j ↦ c j (Minv x) with hw
+    have h3 := lin_sub e w (cmat c e Minv *ᵥ w)
+    rw [hAv, hw, mulVec_mulVec, mul_nonsing_inv _ hAu, one_mulVec, ← hw] at h3
+    linear_combination (norm := module) -h3
   have hl : ginv (c := c) (e := e) Minv A⁻¹ * (M - frk c e) = 1 := by
     ext y
     change ginv Minv A⁻¹ ((M - frk c e) y) = y
@@ -196,7 +190,6 @@ theorem analyticAt_apply_vec {Mi : ℂ → X →L[ℂ] X} {z : ℂ} (h : Analyti
 /-- If `Mi` is analytic at `z`, then `fun w ↦ (1 - cmat c e (Mi w)) i j` is analytic at `z`. -/
 theorem analyticAt_entry {Mi : ℂ → X →L[ℂ] X} {z : ℂ} (h : AnalyticAt ℂ Mi z) (i j : Fin k) :
     AnalyticAt ℂ (fun w ↦ (1 - cmat c e (Mi w)) i j) z := by
-  simp only [Matrix.sub_apply, cmat, Matrix.of_apply]
   exact analyticAt_const.sub (((c i).analyticAt _).comp (analyticAt_apply_vec h (e j)))
 
 variable (c e) in
@@ -224,15 +217,12 @@ bop c e (Mi w) (adj w)` is analytic at `z`. -/
 theorem analyticAt_bop {Mi : ℂ → X →L[ℂ] X} {adj : ℂ → Matrix (Fin k) (Fin k) ℂ} {z : ℂ}
     (h : AnalyticAt ℂ Mi z) (hadj : ∀ i j, AnalyticAt ℂ (fun w ↦ adj w i j) z) :
     AnalyticAt ℂ (fun w ↦ bop c e (Mi w) (adj w)) z := by
-  simp only [bop]
   refine Finset.analyticAt_fun_sum _ fun i _ ↦ Finset.analyticAt_fun_sum _ fun j _ ↦ ?_
   refine (hadj i j).smul ?_
   have h1 : AnalyticAt ℂ (fun w ↦ StrongDual.smulRightL ℂ X X (c j) (Mi w (e i))) z :=
     ((StrongDual.smulRightL ℂ X X (c j)).analyticAt _).comp (analyticAt_apply_vec h _)
   have h2 := h1.mul h
-  refine h2.congr (Eventually.of_forall fun w ↦ ?_)
-  ext x
-  simp
+  assumption
 
 /-! ### The Riesz construction at a point -/
 
@@ -246,147 +236,49 @@ theorem pow_add_apply (S : X →L[ℂ] X) (a b : ℕ) (x : X) :
     (S ^ (a + b)) x = (S ^ a) ((S ^ b) x) := by
   rw [pow_add]; rfl
 
-omit [CompleteSpace X] in
-/-- `x` belongs to the kernel of `RieszSchauder.powSub K 1 n` if and only if `((K - (1 : ℂ) • 1) ^
-n) x` vanishes. -/
-theorem mem_ker_powSub (K : X →L[ℂ] X) (n : ℕ) (x : X) :
-    x ∈ LinearMap.ker (RieszSchauder.powSub K 1 n) ↔ ((K - (1 : ℂ) • 1) ^ n) x = 0 :=
-  LinearMap.mem_ker
-
-omit [CompleteSpace X] in
-/-- `x` belongs to the range of `RieszSchauder.powSub K 1 n` if and only if there exists `u` such
-that `((K - (1 : ℂ) • 1) ^ n) u` equals `x`. -/
-theorem mem_range_powSub (K : X →L[ℂ] X) (n : ℕ) (x : X) :
-    x ∈ LinearMap.range (RieszSchauder.powSub K 1 n) ↔ ∃ u, ((K - (1 : ℂ) • 1) ^ n) u = x :=
-  LinearMap.mem_range
-
 /-- A compact operator `K`: `1 − K` plus a finite-rank operator with independent range vectors
 is invertible. -/
 theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
     ∃ (k : ℕ) (c : Fin k → X →L[ℂ] ℂ) (e : Fin k → X), LinearIndependent ℂ e ∧
       IsUnit (1 - K + frk c e) := by
-  obtain ⟨m₁, hm₁⟩ := RieszSchauder.exists_ascent hK one_ne_zero
-  obtain ⟨m₂, hm₂⟩ := RieszSchauder.exists_descent hK one_ne_zero
-  set S : X →L[ℂ] X := K - (1 : ℂ) • 1 with hS
-  set m := max m₁ m₂ + 1 with hm
-  have hker : ∀ n, m ≤ n → ∀ x, (S ^ n) x = 0 ↔ (S ^ m) x = 0 := by
-    intro n hn x
-    rw [← mem_ker_powSub, ← mem_ker_powSub, hm₁ n (by omega), hm₁ m (by omega)]
-  have hran : ∀ n, m ≤ n → ∀ x, (∃ u, (S ^ n) u = x) ↔ ∃ u, (S ^ m) u = x := by
-    intro n hn x
-    rw [← mem_range_powSub, ← mem_range_powSub, hm₂ n (by omega), hm₂ m (by omega)]
-  set N := LinearMap.ker (RieszSchauder.powSub K 1 m) with hN
-  set Rg := LinearMap.range (RieszSchauder.powSub K 1 m) with hRg
-  have memN : ∀ x, x ∈ N ↔ (S ^ m) x = 0 := mem_ker_powSub K m
-  have memR : ∀ x, x ∈ Rg ↔ ∃ u, (S ^ m) u = x := mem_range_powSub K m
+  obtain ⟨m, hm⟩ := RieszSchauder.exists_ascent hK one_ne_zero
+  set N := LinearMap.ker (RieszSchauder.powSub K 1 m)
   have : FiniteDimensional ℂ N := RieszSchauder.finiteDimensional_ker_pow hK one_ne_zero m
-  have hNc : IsClosed (N : Set X) := Submodule.isClosed_of_finiteDimensional N
-  have hRc : IsClosed (Rg : Set X) := RieszSchauder.isClosed_range_pow hK one_ne_zero m
-  have hcomm : ∀ x, S ((S ^ m) x) = (S ^ m) (S x) := fun x ↦
-    DFunLike.congr_fun (Commute.self_pow S m).eq x
-  have hdisj : Disjoint N Rg := by
-    refine Submodule.disjoint_def.mpr fun x hxN hxR ↦ ?_
-    obtain ⟨u, rfl⟩ := (memR x).1 hxR
-    have h2 : (S ^ (m + m)) u = 0 := by rw [pow_add_apply]; exact (memN _).1 hxN
-    exact (hker (m + m) (by omega) u).1 h2
-  have hcodisj : Codisjoint N Rg := by
-    refine codisjoint_iff.mpr (Submodule.eq_top_iff'.mpr fun x ↦ ?_)
-    obtain ⟨v, hv⟩ := (hran (m + m) (by omega) ((S ^ m) x)).2 ⟨x, rfl⟩
-    refine Submodule.mem_sup.mpr ⟨x - (S ^ m) v, ?_, (S ^ m) v, (memR _).2 ⟨v, rfl⟩, by abel⟩
-    rw [memN, map_sub, ← pow_add_apply, hv, sub_self]
-  have hcompl : IsCompl N Rg := ⟨hdisj, hcodisj⟩
-  have htop := Submodule.IsCompl.isTopCompl_of_isClosed hcompl hNc hRc
-  set π := N.projectionOntoL Rg htop with hπ
-  have hπN : ∀ x ∈ N, (π x : X) = x := fun x hx ↦ by
-    rw [hπ, Submodule.projectionOntoL_apply_left htop ⟨x, hx⟩]
-  have hπR : ∀ x ∈ Rg, π x = 0 := fun x hx ↦
-    (Submodule.projectionOntoL_apply_eq_zero_iff htop).2 hx
-  have hπmem : ∀ x, x - (π x : X) ∈ Rg := fun x ↦ by
-    rw [← Submodule.projectionOntoL_apply_eq_zero_iff htop, map_sub]
-    change π x - π (π x : X) = 0
-    rw [Subtype.ext (hπN _ (π x).property), sub_self]
-  set b := Module.finBasis ℂ N with hb
-  refine ⟨Module.finrank ℂ N, fun i ↦ (LinearMap.toContinuousLinearMap (b.coord i)).comp π,
-    fun i ↦ (b i : X), b.linearIndependent.map' N.subtype (Submodule.ker_subtype N), ?_⟩
-  have hfrk : ∀ x, frk (fun i ↦ (LinearMap.toContinuousLinearMap (b.coord i)).comp π)
-      (fun i ↦ (b i : X)) x = (π x : X) := by
-    intro x
-    rw [frk_apply]
+  obtain ⟨π, hπ⟩ := Submodule.ClosedComplemented.of_finiteDimensional N
+  let b := Module.finBasis ℂ N
+  let c (i : Fin (Module.finrank ℂ N)) : X →L[ℂ] ℂ :=
+    LinearMap.toContinuousLinearMap (b.coord i) ∘L π
+  refine ⟨_, c, fun i ↦ (b i : X), b.linearIndependent.map' N.subtype N.ker_subtype, ?_⟩
+  set P := frk c fun i ↦ (b i : X)
+  have hP (x : X) : P x = π x := by
     have h := congrArg Subtype.val (b.sum_repr (π x))
     rw [Submodule.coe_sum] at h
-    refine Eq.trans ?_ h
-    simp
-  -- invariance and nilpotence
-  have hSN : ∀ x ∈ N, S x ∈ N := fun x hx ↦ by
-    rw [memN, ← hcomm, (memN x).1 hx, map_zero]
-  have hSR : ∀ x ∈ Rg, S x ∈ Rg := fun x hx ↦ by
-    obtain ⟨u, rfl⟩ := (memR x).1 hx
-    exact (memR _).2 ⟨S u, (hcomm u).symm⟩
-  have hfixN : ∀ n ∈ N, S n = n → n = 0 := by
-    intro n hn hSn
-    have : ∀ j : ℕ, (S ^ j) n = n := by
-      intro j
-      induction j with
-      | zero => rfl
-      | succ j ih =>
-        rw [pow_succ]
-        change (S ^ j) (S n) = n
-        rw [hSn, ih]
-    rw [← this m]; exact (memN n).1 hn
-  have hkerS : ∀ r, S r = 0 → r ∈ N := fun r hr ↦ by
-    rw [memN, show m = (m - 1) + 1 by omega, pow_add_apply, pow_one, hr, map_zero]
-  set T : X →L[ℂ] X := 1 - K + frk (fun i ↦ (LinearMap.toContinuousLinearMap (b.coord i)).comp π)
-    (fun i ↦ (b i : X)) with hT
-  have hTx : ∀ x, T x = (π x : X) - S x := fun x ↦ by
-    rw [hT, hS]
-    simp [hfrk]
-    abel
-  rw [ContinuousLinearMap.isUnit_iff_bijective]
-  constructor
-  · intro x y hxy
-    rw [← sub_eq_zero]
-    set x' := x - y
-    have h0 : T x' = 0 := by rw [map_sub, hxy, sub_self]
-    set n := (π x' : X) with hn
-    set r := x' - n with hr
-    have hnN : n ∈ N := (π x').property
-    have hrR : r ∈ Rg := hπmem x'
-    have hdec : x' = n + r := by rw [hr]; abel
-    have h1 : (n - S n) - S r = 0 := by
-      rw [← h0, hTx, hdec, map_add, map_add, Submodule.coe_add, hπN n hnN, hπR r hrR,
-        Submodule.coe_zero]
-      abel
-    have hSr : S r = 0 := by
-      have hmemN : S r ∈ N := by
-        rw [show S r = n - S n by rw [sub_eq_zero.mp h1]]
-        exact N.sub_mem hnN (hSN n hnN)
-      exact (Submodule.disjoint_def.mp hdisj) _ hmemN (hSR r hrR)
-    have hr0 : r = 0 := (Submodule.disjoint_def.mp hdisj) _ (hkerS r hSr) hrR
-    have hn0 : n = 0 := hfixN n hnN (by rw [hSr, sub_zero, sub_eq_zero] at h1; exact h1.symm)
-    rw [hdec, hn0, hr0, add_zero]
-  · intro y
-    set n' := (π y : X)
-    set r' := y - n' with hr'
-    have hrR : r' ∈ Rg := hπmem y
-    obtain ⟨u, hu⟩ := (hran (m + 1) (by omega) r').2 ((memR r').1 hrR)
-    set ρ := -((S ^ m) u)
-    have hρR : ρ ∈ Rg := Rg.neg_mem ((memR _).2 ⟨u, rfl⟩)
-    have hTρ : T ρ = r' := by
-      rw [hTx, hπR ρ hρR, Submodule.coe_zero, zero_sub, map_neg, neg_neg, ← hu, pow_succ' S m]
-      rfl
-    -- the `N` part
-    let f : N →ₗ[ℂ] N := (LinearMap.id - (S : X →ₗ[ℂ] X)).restrict
-      (fun x hx ↦ N.sub_mem hx (hSN x hx))
-    have hf : ∀ n : N, (f n : X) = n - S n := fun n ↦ rfl
-    have hfinj : Function.Injective f := by
-      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-      intro n hn
-      have h' : (n : X) - S n = 0 := by rw [← hf, hn, Submodule.coe_zero]
-      exact Subtype.ext (hfixN n n.property (sub_eq_zero.mp h').symm)
-    obtain ⟨n, hn⟩ := LinearMap.injective_iff_surjective.mp hfinj ⟨n', (π y).property⟩
-    refine ⟨(n : X) + ρ, ?_⟩
-    rw [map_add, hTρ, hTx, hπN _ n.property, ← hf, hn, hr']
-    abel
+    exact (frk_apply _ _ x).trans h
+  have hPc : IsCompactOperator P := by
+    rw [show (P : X → X) = (N.subtypeL ∘L π : X →L[ℂ] X) from funext hP]
+    exact ((isCompactOperator_id_iff_finiteDimensional (𝕜 := ℂ)).2 this).comp_clm π |>.clm_comp
+      N.subtypeL
+  -- by the Fredholm alternative for the compact operator `K - P` it is enough to show injectivity
+  have h1 : 1 - K + P = algebraMap ℂ (X →L[ℂ] X) 1 - (K - P) := by rw [map_one]; abel
+  refine h1 ▸ ((hK.sub hPc).hasEigenvalue_or_mem_resolventSet one_ne_zero).resolve_left fun h ↦ ?_
+  obtain ⟨x, hx, hx0⟩ := h.exists_hasEigenvector
+  set S : X →L[ℂ] X := K - (1 : ℂ) • 1
+  have hSx : S x = π x := by
+    have h : K x - P x = (1 : ℂ) • x := Module.End.mem_eigenspace_iff.1 hx
+    rw [hP] at h
+    change K x - (1 : ℂ) • x = _
+    rw [← h, sub_sub_cancel]
+  -- `S x ∈ ker Sᵐ`, so `x ∈ ker Sᵐ⁺¹ = ker Sᵐ` and `S x = π x = x`; hence `x = Sᵐ x = 0`
+  have hxN : x ∈ N := by
+    rw [← hm (m + 1) m.le_succ, RieszSchauder.rs_mem_ker_powSub, pow_succ]
+    exact (congrArg (S ^ m) hSx).trans (RieszSchauder.rs_mem_ker_powSub.1 (π x).property)
+  have hfix : S x = x := hSx.trans (congrArg Subtype.val (hπ ⟨x, hxN⟩))
+  refine hx0 (Eq.trans ?_ (RieszSchauder.rs_mem_ker_powSub.1 hxN))
+  have hj (j : ℕ) : (S ^ j) x = x := by
+    induction j with
+    | zero => rfl
+    | succ j ih => exact (congrArg (S ^ j) hfix).trans ih
+  exact (hj m).symm
 
 end Riesz
 
@@ -451,8 +343,7 @@ theorem nonempty_localData {F : ℂ → X →L[ℂ] X} {z₁ : ℂ} (hF : Analyt
   · simp only [mulVec, dotProduct]
     exact Finset.analyticAt_fun_sum _ fun j _ ↦
       (analyticAt_adjugate hentry i j).mul (((c j).analyticAt _).comp (analyticAt_apply_vec hz x))
-  · rw [hFz]
-    exact ⟨det_ne_zero_of_isUnit he h1, fun hd ↦ (isUnit_and_inverse h1 h2 hd).1⟩
+  · simpa [hFz] using ⟨det_ne_zero_of_isUnit he h1, fun hd ↦ (isUnit_and_inverse h1 h2 hd).1⟩
   · intro hd
     rw [hFz, (isUnit_and_inverse h1 h2 hd).2, ginv_eq, Matrix.inv_def, bop_smul,
       Ring.inverse_eq_inv']
@@ -538,29 +429,6 @@ theorem circleIntegral_clm (L : E →L[ℂ] F') {f : ℂ → E} {c : ℂ} {R : �
   simp [map_smul]
 
 omit [CompleteSpace E] in
-/-- The circle integral of a finite sum is the sum of the circle integrals. -/
-theorem circleIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ → E} {c : ℂ} {R : ℝ}
-    (hf : ∀ i ∈ s, CircleIntegrable (f i) c R) :
-    (∮ z in C(c, R), ∑ i ∈ s, f i z) = ∑ i ∈ s, ∮ z in C(c, R), f i z := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [circleIntegral]
-  | insert a s ha ih =>
-    have hs : CircleIntegrable (fun z ↦ ∑ i ∈ s, f i z) c R := by
-      have : ∀ t : Finset ι, t ⊆ s → CircleIntegrable (fun z ↦ ∑ i ∈ t, f i z) c R := by
-        intro t ht
-        induction t using Finset.induction_on with
-        | empty => simp
-        | insert b t hb ih' =>
-          simp only [Finset.sum_insert hb]
-          exact (hf b (Finset.mem_insert_of_mem (ht (Finset.mem_insert_self b t)))).add
-            (ih' fun x hx ↦ ht (Finset.mem_insert_of_mem hx))
-      exact this s subset_rfl
-    simp only [Finset.sum_insert ha]
-    rw [circleIntegral.integral_add (hf a (Finset.mem_insert_self a s)) hs,
-      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
-
-omit [CompleteSpace E] in
 /-- Cauchy's theorem: the circle integral of a holomorphic function vanishes. -/
 theorem circleIntegral_eq_zero_of_diffOn {f : ℂ → E} {z₀ : ℂ} {ε δ : ℝ} (hε : 0 ≤ ε)
     (hεδ : ε < δ) (hf : DifferentiableOn ℂ f (Metric.ball z₀ δ)) :
@@ -591,8 +459,7 @@ theorem taylor_itds (z₀ : ℂ) (v : ℂ → E) (P : ℕ) (z : ℂ) :
   | zero => simp [itds]
   | succ P ih =>
     have hstep : itds z₀ v P z = itds z₀ v P z₀ + (z - z₀) • itds z₀ v (P + 1) z := by
-      rw [show itds z₀ v (P + 1) = dslope (itds z₀ v P) z₀ from rfl, sub_smul_dslope]
-      abel
+      simp [show itds z₀ v (P + 1) = dslope (itds z₀ v P) z₀ from rfl, sub_smul_dslope]
     rw [Fin.sum_univ_castSucc]
     conv_lhs => rw [ih, hstep]
     simp only [Fin.val_castSucc, Fin.val_last, smul_add, smul_smul, ← pow_succ]
@@ -627,10 +494,7 @@ theorem circleIntegral_mem_span {z₀ : ℂ} {ε δ : ℝ} (hε : 0 < ε) (hεδ
     · rw [mul_left_comm, inv_mul_cancel₀ (hne z hz), mul_one]
   have hψc : ContinuousOn ψ (Metric.sphere z₀ ε) := hψ.continuousOn.mono hsub
   have hgc : ContinuousOn g (Metric.sphere z₀ ε) := by
-    refine continuousOn_pi.mpr fun a ↦ ?_
-    exact (((continuousOn_id.sub continuousOn_const).pow P).inv₀ hne).mul hψc |>.mul
-      ((continuousOn_id.sub continuousOn_const).pow _)
-  have hI1 : CircleIntegrable g z₀ ε := hgc.circleIntegrable hε.le
+    fun_prop
   have hI2 : CircleIntegrable (fun z ↦ L (g z)) z₀ ε :=
     (L.continuous.comp_continuousOn hgc).circleIntegrable hε.le
   have hI3 : CircleIntegrable (fun z ↦ ψ z • itds z₀ v P z) z₀ ε :=
@@ -638,7 +502,7 @@ theorem circleIntegral_mem_span {z₀ : ℂ} {ε δ : ℝ} (hε : 0 < ε) (hεδ
   rw [circleIntegral.integral_congr hε.le heq, circleIntegral.integral_add hI2 hI3,
     circleIntegral_eq_zero_of_diffOn (f := fun z ↦ ψ z • itds z₀ v P z) hε.le hεδ
       (hψ.smul (itds_differentiableOn hδ hv P)),
-    add_zero, circleIntegral_clm L hI1, hL]
+    add_zero, circleIntegral_clm L (hgc.circleIntegrable hε.le), hL]
   simp only [FunLike.coe_sum, Finset.sum_apply,
     ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.proj_apply]
   exact Submodule.sum_mem _ fun a _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
@@ -671,6 +535,34 @@ theorem forall_not_isUnit_one_sub_or_meromorphicOn_inverse (hΩ : IsOpen Ω)
   by_contra hwt
   exact hwnu (hwz fun hwz' ↦ hwt (hwz' ▸ hzt))
 
+/-- The circle integral of `M + ∑ᵢ (z - z₀)⁻ᴾ ψᵢ vᵢ`, with `M`, `ψᵢ` and `vᵢ` holomorphic in a
+larger disc, lies in the span of the iterated difference quotients of the `vᵢ` at `z₀`. -/
+private theorem circleIntegral_add_sum_mem_span {ι : Type*} [Fintype ι] {z₀ : ℂ} {ε δ : ℝ}
+    (hε0 : 0 < ε) (hεδ : ε < δ) (P : ℕ) {R M : ℂ → X} {ψ : ι → ℂ → ℂ} {v : ι → ℂ → X}
+    (hM : DifferentiableOn ℂ M (Metric.ball z₀ δ))
+    (hψ : ∀ i, DifferentiableOn ℂ (ψ i) (Metric.ball z₀ δ))
+    (hv : ∀ i, DifferentiableOn ℂ (v i) (Metric.ball z₀ δ))
+    (hR : Set.EqOn R (fun z ↦ M z + ∑ i, ((z - z₀) ^ P)⁻¹ • ψ i z • v i z)
+      (Metric.sphere z₀ ε)) :
+    (∮ z in C(z₀, ε), R z) ∈ Submodule.span ℂ (Set.range fun p : ι × Fin P ↦
+      AnalyticFredholmAux.itds z₀ (v p.1) (p.2 : ℕ) z₀) := by
+  have hsub : Metric.sphere z₀ ε ⊆ Metric.ball z₀ δ :=
+    Metric.sphere_subset_closedBall.trans (Metric.closedBall_subset_ball hεδ)
+  have hterm (i : ι) : ContinuousOn (fun z ↦ ((z - z₀) ^ P)⁻¹ • ψ i z • v i z)
+      (Metric.sphere z₀ ε) :=
+    (((continuousOn_id.sub continuousOn_const).pow P).inv₀ fun z hz ↦
+      pow_ne_zero _ (sub_ne_zero.2 (Metric.ne_of_mem_sphere hz hε0.ne'))).smul
+        (((hψ i).continuousOn.mono hsub).smul ((hv i).continuousOn.mono hsub))
+  rw [circleIntegral.integral_congr hε0.le hR,
+    circleIntegral.integral_add ((hM.continuousOn.mono hsub).circleIntegrable hε0.le)
+      ((continuousOn_finsetSum _ fun i _ ↦ hterm i).circleIntegrable hε0.le),
+    AnalyticFredholmAux.circleIntegral_eq_zero_of_diffOn hε0.le hεδ hM, zero_add,
+    circleIntegral.integral_fun_sum fun i _ ↦ (hterm i).circleIntegrable hε0.le]
+  refine Submodule.sum_mem _ fun i _ ↦ Submodule.span_mono ?_
+    (AnalyticFredholmAux.circleIntegral_mem_span hε0 hεδ (hψ i) (hv i) P)
+  rintro _ ⟨a, rfl⟩
+  exact ⟨(i, a), rfl⟩
+
 /-- In the regular case, the residues of `(1 − F)⁻¹` have finite rank: small circle integrals of
 the inverse around any point of `Ω` have finite-dimensional range. -/
 theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
@@ -692,9 +584,8 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
     exact (hwev.2.2.2.2.2.1.mp hwu) hw0
   obtain ⟨P, g, hg, hg0, hdeq⟩ :=
     D.ev.self_of_nhds.1.exists_eventuallyEq_pow_smul_ne_zero_iff.mpr hnz
-  have hgne : ∀ᶠ z in 𝓝 z₀, g z ≠ 0 := hg.continuousAt.eventually_ne hg0
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp
-    ((D.ev.and hdeq).and (hgne.and hg.eventually_analyticAt))
+    ((D.ev.and hdeq).and ((hg.continuousAt.eventually_ne hg0).and hg.eventually_analyticAt))
   filter_upwards [Ioo_mem_nhdsGT hδ] with ε hε
   obtain ⟨hε0, hεδ⟩ := hε
   set W := Submodule.span ℂ
@@ -703,10 +594,10 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
   have : FiniteDimensional ℂ W := FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
   refine Submodule.finiteDimensional_of_le (S₂ := W) ?_
   rintro _ ⟨x, rfl⟩
-  have hsub : Metric.sphere z₀ ε ⊆ Metric.ball z₀ δ := fun z hz ↦ by
-    rw [Metric.mem_sphere] at hz; rw [Metric.mem_ball]; linarith
+  have hsub : Metric.sphere z₀ ε ⊆ Metric.ball z₀ δ :=
+    Metric.sphere_subset_closedBall.trans (Metric.closedBall_subset_ball hεδ)
   have hne0 : ∀ z ∈ Metric.sphere z₀ ε, z - z₀ ≠ 0 := fun z hz ↦
-    sub_ne_zero.mpr fun h ↦ by rw [Metric.mem_sphere, h, dist_self] at hz; exact hε0.ne' hz.symm
+    sub_ne_zero.2 (Metric.ne_of_mem_sphere hz hε0.ne')
   have hdne : ∀ z ∈ Metric.sphere z₀ ε, D.d z ≠ 0 := fun z hz ↦ by
     rw [(hball z (hsub hz)).1.2, smul_eq_mul]
     exact mul_ne_zero (pow_ne_zero _ (hne0 z hz)) (hball z (hsub hz)).2.1
@@ -729,11 +620,6 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
     (hball z (hsub hz)).1.1.2.2.2.2.2.2.1 (hdne z hz)
   have hInt : CircleIntegrable (fun z ↦ Ring.inverse (1 - F z)) z₀ ε :=
     (hcont.congr hform).circleIntegrable hε0.le
-  have hterm : ∀ i, ContinuousOn
-      (fun z ↦ ((z - z₀) ^ P)⁻¹ • ((g z)⁻¹ * D.θ x i z) • D.v i z) (Metric.sphere z₀ ε) :=
-    fun i ↦ (((continuousOn_id.sub continuousOn_const).pow P).inv₀ fun z hz ↦
-      pow_ne_zero _ (hne0 z hz)).smul (((hdiffψ i).continuousOn.mono hsub).smul
-        ((hdiffv i).continuousOn.mono hsub))
   have hpt : Set.EqOn (fun z ↦ (ContinuousLinearMap.apply ℂ X x) (Ring.inverse (1 - F z)))
       (fun z ↦ D.Mi z x + ∑ i, ((z - z₀) ^ P)⁻¹ • ((g z)⁻¹ * D.θ x i z) • D.v i z)
       (Metric.sphere z₀ ε) := by
@@ -743,20 +629,9 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
     rw [hb.1.1.2.2.2.2.2.2.1 (hdne z hz)]
     simp only [_root_.add_apply, _root_.smul_apply]
     rw [hb.1.1.2.2.2.2.2.2.2 x, Finset.smul_sum, hb.1.2, smul_eq_mul, mul_inv]
-    congr 1
-    exact Finset.sum_congr rfl fun i _ ↦ by simp only [smul_smul, mul_assoc]
+    simpa using Finset.sum_congr rfl fun i _ ↦ by simp only [smul_smul, mul_assoc]
   change (∮ z in C(z₀, ε), Ring.inverse (1 - F z)) x ∈ W
-  rw [← ContinuousLinearMap.apply_apply x, ← AnalyticFredholmAux.circleIntegral_clm _ hInt,
-    circleIntegral.integral_congr hε0.le hpt,
-    circleIntegral.integral_add ((hdiffMi.continuousOn.mono hsub).circleIntegrable hε0.le)
-      ((continuousOn_finsetSum _ fun i _ ↦ hterm i).circleIntegrable hε0.le),
-    AnalyticFredholmAux.circleIntegral_eq_zero_of_diffOn (f := fun z ↦ D.Mi z x) hε0.le hεδ
-      hdiffMi, zero_add,
-    AnalyticFredholmAux.circleIntegral_finset_sum _ fun i _ ↦ (hterm i).circleIntegrable hε0.le]
-  refine Submodule.sum_mem _ fun i _ ↦ ?_
-  refine Submodule.span_mono ?_
-    (AnalyticFredholmAux.circleIntegral_mem_span hε0 hεδ (hdiffψ i) (hdiffv i) P)
-  rintro _ ⟨a, rfl⟩
-  exact ⟨(i, a), rfl⟩
+  rw [← ContinuousLinearMap.apply_apply x, ← AnalyticFredholmAux.circleIntegral_clm _ hInt]
+  exact circleIntegral_add_sum_mem_span hε0 hεδ P hdiffMi hdiffψ hdiffv hpt
 
 end Spectral

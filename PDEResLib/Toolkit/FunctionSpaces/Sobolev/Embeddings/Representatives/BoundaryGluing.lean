@@ -48,8 +48,7 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
   obtain ⟨g₀, hg₀, hug₀⟩ := h₀
   choose! V hVo hxV g hg hgu using hloc
   have hfc : IsCompact (frontier (Ω : Set E)) :=
-    Metric.isCompact_of_isClosed_isBounded isClosed_frontier
-      (hb.closure.subset frontier_subset_closure)
+    hb.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
   obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun x : frontier (Ω : Set E) ↦ V x)
     (fun x ↦ hVo x x.property) fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩
   obtain ⟨ψ, hψd, -, -, hψ1, hψ0, hψi⟩ := exists_smooth_partition_of_frontier_subset hb
@@ -73,9 +72,8 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
       · set x := ((i : frontier (Ω : Set E)) : E)
         have hVm : MeasurableSet ((Ω : Set E) ∩ V x) :=
           (Ω.isOpen.inter (hVo x i.val.property)).measurableSet
-        have h1 := (ae_restrict_iff' hVm).1 (hgu x i.val.property)
-        rw [ae_restrict_iff' Ω.isOpen.measurableSet]
-        filter_upwards [h1] with y hy hyΩ
+        refine (ae_restrict_iff' Ω.isOpen.measurableSet).2
+          (((ae_restrict_iff' hVm).1 (hgu x i.val.property)).mono fun y hy hyΩ ↦ ?_)
         by_cases hyV : y ∈ V x
         · simp only [w, Option.elim_some]
           rw [hy ⟨hyΩ, hyV⟩]
@@ -100,10 +98,7 @@ theorem exists_contDiff_ae_eq_of_forall_memWkp_of_local_frontier {m : ℕ∞} {�
   refine exists_contDiff_ae_eq_of_local_frontier hb ?_ hloc
   rcases Nat.eq_zero_or_pos (finrank ℝ E) with h0 | hn
   · have : Subsingleton E := Module.finrank_zero_iff.1 h0
-    refine ⟨u, ?_, ae_eq_refl _⟩
-    have e : u = fun _ ↦ u 0 := funext fun x ↦ congrArg u (Subsingleton.elim x 0)
-    rw [e]
-    exact contDiffOn_const
+    exact ⟨u, contDiffOn_const.congr fun x _ ↦ congrArg u (Subsingleton.elim x 0), ae_eq_refl _⟩
   · obtain ⟨g, hg, hug⟩ := exists_contDiffOn_infty_ae_eq hu hp hn
     exact ⟨g, hg.of_le (by exact_mod_cast le_top), hug⟩
 

@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.Operator
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Traces.IntegrationByParts
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.GaussGreenBound
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.SegmentConditionZero
 
@@ -30,12 +30,12 @@ domains, in every dimension and for Banach-valued functions): `u ∈ W^{1,p}(Ω;
 ## Implementation notes
 
 * Design: `Core/Design-Note/TRACES-DESIGN-2026-11-25.md`, decision D4 and wave T2a.
-* (⇒) is `trace_apply_eq_zero_of_mem_WkpZero` (`Traces/Operator.lean`). For (⇐), step A: take
-  test functions `φₙ` on `E` whose restrictions converge to `u` in `W^{1,p}(Ω)`. By the
-  Gauss–Green inequality (`Domains/Boundary/GaussGreenBound.lean`) applied to `ψ φₙ`,
-  `‖∫_Ω (∂_v ψ • φₙ + ψ • ∂_v φₙ)‖ ≤ C ‖v‖ ‖ψ‖_∞ ∫_{∂Ω} ‖φₙ‖ dσ`, and the right-hand side tends to
-  `0` because `φₙ = trace φₙ → trace u = 0` in `Lᵖ(σ)`, hence in `L¹(σ)` (`σ` is finite). So the
-  zero extension of `u` has the zero extension of `Du` as weak differential on `E`. Step B
+* (⇒) is `trace_apply_eq_zero_of_mem_WkpZero` (`Traces/Operator.lean`). For (⇐), step A: by the
+  Gauss–Green inequality (`Domains/Boundary/GaussGreenBound.lean`) applied to `ψ φ`, for test
+  functions `φ`, and by density of their restrictions in `W^{1,p}(Ω)` and continuity of both
+  sides, `‖∫_Ω (∂_v ψ • u + ψ • ∂_v u)‖ ≤ C ‖v‖ ‖ψ‖_{L^q(∂Ω)} ‖trace u‖_{Lᵖ(∂Ω)}` for every
+  `u ∈ W^{1,p}(Ω; F)` (`exists_enorm_setIntegral_fderiv_smul_add_le_trace`). So for `trace u = 0`
+  the zero extension of `u` has the zero extension of `Du` as weak differential on `E`. Step B
   (`HasSegmentCondition.memWkpZero_of_memWkp_indicator`,
   `Calculus/Approximation/SegmentConditionZero.lean`) then gives `u ∈ W₀^{1,p}(Ω)`. No integration
   by parts with traces and no normal is used.
@@ -54,44 +54,72 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {p : ℝ≥0∞} [Fact (1 ≤ p)]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
-/-! ### Approximation by test functions -/
-
-/-- Approximation up to the boundary, bundled: on a Lipschitz domain and for `p < ∞` there are
-test functions `φₙ` on `E` whose restrictions `wₙ` converge to `u` in `W^{1,p}(Ω; F)`; moreover
-`∂_v φₙ → ∂_v u` in `Lᵖ(Ω)` for every direction `v`. -/
-private theorem exists_testFunction_tendsto (hΩ : HasLipschitzBoundary (Ω : Set E)) (hp : p ≠ ⊤)
-    (u : WkpSpace μ Ω p 1 F) :
-    ∃ (φ : ℕ → 𝓓((⊤ : Opens E), F)) (w : ℕ → WkpSpace μ Ω p 1 F),
-      (∀ n, (w n : E → F) =ᵐ[μ.restrict Ω] φ n) ∧ Tendsto w atTop (𝓝 u) ∧
-      ∀ v : E, Tendsto (fun n ↦ eLpNorm (fun x ↦ fderiv ℝ (φ n) x v - weakFDeriv μ Ω u x v) p
-        (μ.restrict Ω)) atTop (𝓝 0) := by
-  obtain ⟨φ, hlim⟩ := u.memWkp.exists_testFunction_tendsto_of_hasLipschitzBoundary Fact.out hp hΩ
-  have hφ1 : ∀ n, ContDiffOn ℝ (1 : ℕ) (φ n) Ω := fun n ↦
-    (φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top)
-  have hφ : ∀ n, MemWkp μ Ω p 1 (φ n) := fun n ↦
-    memWkp_of_contDiffOn (hφ1 n) fun j _ ↦
-      (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _
-  refine ⟨φ, fun n ↦ WkpSpace.ofMemWkp (hφ n), fun n ↦ WkpSpace.coeFn_ofMemWkp _, ?_, fun v ↦ ?_⟩
-  · rw [WkpSpace.tendsto_iff_eLpNorm]
-    intro j hj
-    refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
-    filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (WkpSpace.coeFn_ofMemWkp (hφ n)),
-      weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (hφ1 n) hj] with x h1 h2
-    rw [h1, h2]
-  · have h := ENNReal.Tendsto.const_mul (hlim 1 le_rfl)
-      (Or.inr (ENNReal.ofReal_ne_top (r := ‖v‖)))
-    rw [mul_zero] at h
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ bot_le)
-      fun n ↦ eLpNorm_le_mul_eLpNorm_of_ae_le_mul ?_ (Eventually.of_forall fun x ↦ ?_) p
-    · have hφd : Continuous (fderiv ℝ (φ n)) := (φ n).contDiff.continuous_fderiv (by simp)
-      have hu : AEStronglyMeasurable (weakFDeriv μ Ω (u : E → F)) (μ.restrict Ω) :=
-        (u.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-      exact (hφd.clm_apply continuous_const).aestronglyMeasurable.sub
-        ((ContinuousLinearMap.apply ℝ F v).continuous.comp_aestronglyMeasurable hu)
-    · have h1 := (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x).le_opNorm fun _ ↦ v
-      simpa [iteratedFDeriv_one_apply, weakFDeriv_apply, mul_comm] using h1
-
 /-! ### Integration by parts with zero trace -/
+
+/-- **Gauss–Green inequality with traces**: on a bounded Lipschitz domain, for `1 ≤ p < ∞` and `q`
+Hölder conjugate to `p`, there is `C` such that
+`‖∫_Ω (∂_v ψ • u + ψ • ∂_v u) dμ‖ ≤ C ‖v‖ ‖ψ‖_{L^q(∂Ω)} ‖trace u‖_{Lᵖ(∂Ω)}` for every compactly
+supported `C¹` function `ψ : E → ℝ`, every `v : E` and every `u ∈ W^{1,p}(Ω; F)`. -/
+theorem exists_enorm_setIntegral_fderiv_smul_add_le_trace
+    (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded (Ω : Set E)) {q : ℝ≥0∞}
+    [ENNReal.HolderConjugate p q] (hp : p ≠ ⊤) :
+    ∃ C : ℝ≥0, ∀ ψ : E → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ → ∀ (v : E)
+      (u : WkpSpace μ Ω p 1 F),
+      ‖(∫ x in Ω, fderiv ℝ ψ x v • u x ∂μ) + ∫ x in Ω, ψ x • weakFDeriv μ Ω u x v ∂μ‖ₑ ≤
+        C * ‖v‖ₑ * eLpNorm ψ q (boundaryMeasure (Ω : Set E)) * ‖trace μ Ω p F u‖ₑ := by
+  obtain ⟨C, hC⟩ := hΩ.exists_enorm_setIntegral_fderiv_apply_le (F := F) μ hb
+  refine ⟨C, fun ψ hψ hψc v u ↦ ?_⟩
+  have hDψ : Continuous fun x ↦ fderiv ℝ ψ x v :=
+    (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  have hDψc : HasCompactSupport fun x ↦ fderiv ℝ ψ x v :=
+    (hψc.fderiv (𝕜 := ℝ)).comp_left (g := fun A : E →L[ℝ] ℝ ↦ A v) rfl
+  -- both sides are continuous in `u ∈ W^{1,p}`
+  have hm₁ : MemLp (fun x ↦ fderiv ℝ ψ x v) q μ := hDψ.memLp_of_hasCompactSupport hDψc
+  have hm₂ : MemLp ψ q μ := hψ.continuous.memLp_of_hasCompactSupport hψc
+  have hc₁ : Continuous fun u : WkpSpace μ Ω p 1 F ↦ ∫ x in Ω, fderiv ℝ ψ x v • u x ∂μ :=
+    ((continuous_integral_smul_of_memLp (hm₁.restrict Ω)).comp
+      (WkpSpace.toLpCLM ℝ μ Ω p 1 F).continuous).congr fun u ↦ by simp
+  have hc₂ : Continuous fun u : WkpSpace μ Ω p 1 F ↦
+      ∫ x in Ω, ψ x • weakFDeriv μ Ω u x v ∂μ := by
+    refine ((continuous_integral_smul_of_memLp (hm₂.restrict Ω)).comp
+        (((ContinuousLinearMap.apply ℝ F v).compLpL p (μ.restrict Ω)).comp
+          (WkpSpace.fderivLpCLM μ Ω p F le_rfl)).continuous).congr fun u ↦ integral_congr_ae ?_
+    filter_upwards [(ContinuousLinearMap.apply ℝ F v).coeFn_compLpL
+      (WkpSpace.fderivLpCLM μ Ω p F le_rfl u), WkpSpace.coeFn_fderivLpCLM le_rfl u] with x h1 h2
+    simp only [ContinuousLinearMap.comp_apply, h1, h2, ContinuousLinearMap.apply_apply]
+  have hψq := hΩ.memLp_boundaryMeasure hb hψ.continuous.continuousOn q
+  have hc₃ : Continuous fun u : WkpSpace μ Ω p 1 F ↦
+      C * ‖v‖ₑ * eLpNorm ψ q (boundaryMeasure (Ω : Set E)) * ‖trace μ Ω p F u‖ₑ :=
+    (ENNReal.continuous_const_mul (ENNReal.mul_ne_top (by finiteness) hψq.eLpNorm_ne_top)).comp
+      (continuous_eNorm.comp (trace μ Ω p F).continuous)
+  -- for restrictions of test functions this is the Gauss–Green inequality for `ψ • φ`
+  refine (isClosed_le (continuous_eNorm.comp (hc₁.add hc₂)) hc₃).closure_subset_iff.2 ?_
+    (WkpSpace.dense_setOf_testFunction_of_segmentCondition hp hΩ.hasSegmentCondition u)
+  rintro u ⟨φ, hφ⟩
+  have hφ1 : ContDiff ℝ 1 φ := φ.contDiff.of_le (by exact_mod_cast le_top)
+  have hD : weakFDeriv μ Ω (u : E → F) =ᵐ[μ.restrict Ω] fderiv ℝ φ :=
+    (weakFDeriv_congr_ae hφ).trans (weakFDeriv_ae_eq_fderiv hφ1.contDiffOn)
+  have hi₁ : Integrable (fun x ↦ fderiv ℝ ψ x v • φ x) μ :=
+    (hDψ.smul φ.continuous).integrable_of_hasCompactSupport hDψc.smul_right
+  have hi₂ : Integrable (fun x ↦ ψ x • fderiv ℝ φ x v) μ :=
+    (hψ.continuous.smul ((hφ1.continuous_fderiv one_ne_zero).clm_apply
+      continuous_const)).integrable_of_hasCompactSupport hψc.smul_right
+  have h := hC _ (hψ.smul hφ1) v
+  have e (x : E) : fderiv ℝ (ψ • ⇑φ) x v = fderiv ℝ ψ x v • φ x + ψ x • fderiv ℝ φ x v := by
+    rw [((hψ.differentiable one_ne_zero x).hasFDerivAt.smul
+      (hφ1.differentiable one_ne_zero x).hasFDerivAt).fderiv]
+    simp [add_comm]
+  simp only [e] at h
+  rw [integral_add hi₁.integrableOn hi₂.integrableOn] at h
+  simp only [mem_ofPred_eq, Function.comp_apply, Pi.add_apply]
+  rw [integral_congr_ae (hφ.mono fun x hx ↦ congrArg (fderiv ℝ ψ x v • ·) hx),
+    integral_congr_ae (hD.mono fun x hx ↦ congrArg (fun A : E →L[ℝ] F ↦ ψ x • A v) hx)]
+  refine h.trans ?_
+  rw [mul_assoc _ (eLpNorm _ _ _), Lp.eNorm_def,
+    eLpNorm_congr_ae (trace_ae_eq_of_ae_eq_testFunction hΩ hb hp hφ),
+    ← eLpNorm_one_eq_lintegral_eNorm (hψ.continuous.smul φ.continuous).aestronglyMeasurable]
+  exact mul_le_mul' le_rfl (eLpNorm_smul_le_mul_eLpNorm hψ.continuous.aestronglyMeasurable
+    φ.continuous.aestronglyMeasurable)
 
 /-- **Integration by parts with zero trace**: on a bounded Lipschitz domain, `1 ≤ p < ∞`, if the
 trace of `u ∈ W^{1,p}(Ω; F)` vanishes, then `∫_Ω ∂_v ψ • u dμ = -∫_Ω ψ • ∂_v u dμ` for every
@@ -101,108 +129,11 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
     {u : WkpSpace μ Ω p 1 F} (hu : trace μ Ω p F u = 0) {ψ : E → ℝ} (hψ : ContDiff ℝ 1 ψ)
     (hψc : HasCompactSupport ψ) (v : E) :
     ∫ x in Ω, fderiv ℝ ψ x v • u x ∂μ = -∫ x in Ω, ψ x • weakFDeriv μ Ω u x v ∂μ := by
-  have := hΩ.isFiniteMeasure_boundaryMeasure hb
-  set σ := boundaryMeasure (Ω : Set E)
-  obtain ⟨φ, w, hwφ, hw, hDφ⟩ := exists_testFunction_tendsto (μ := μ) hΩ hp u
-  have hφ1 : ∀ n, ContDiff ℝ 1 (φ n) := fun n ↦ (φ n).contDiff.of_le (by exact_mod_cast le_top)
-  have hψ' : Continuous fun x ↦ fderiv ℝ ψ x v :=
-    (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hψ'c : HasCompactSupport fun x ↦ fderiv ℝ ψ x v := hψc.fderiv_apply ℝ v
-  -- the first term: `∫_Ω ∂_v ψ • φₙ → ∫_Ω ∂_v ψ • u`
-  have hA : Tendsto (fun n ↦ ∫ x in Ω, fderiv ℝ ψ x v • φ n x ∂μ) atTop
-      (𝓝 (∫ x in Ω, fderiv ℝ ψ x v • u x ∂μ)) := by
-    have h := tendsto_setIntegral_smul_of_tendsto_Lp (Ω := Ω) hψ' hψ'c
-      (((WkpSpace.toLpCLM ℝ μ Ω p 1 F).continuous.tendsto u).comp hw)
-    refine h.congr fun n ↦ integral_congr_ae ?_
-    filter_upwards [hwφ n] with x hx
-    simp only [Function.comp_apply, WkpSpace.toLpCLM_apply, hx]
-  -- the second term: `∫_Ω ψ • ∂_v φₙ → ∫_Ω ψ • ∂_v u`
-  have hDu : MemLp (fun x ↦ weakFDeriv μ Ω u x v) p (μ.restrict Ω) :=
-    (ContinuousLinearMap.apply ℝ F v).comp_memLp' (u.memWkp.memLp_weakFDeriv le_rfl)
-  have hDφm : ∀ n, MemLp (fun x ↦ fderiv ℝ (φ n) x v) p (μ.restrict Ω) := fun n ↦
-    (((hφ1 n).continuous_fderiv one_ne_zero).clm_apply continuous_const).memLp_of_hasCompactSupport
-      ((φ n).hasCompactSupport.fderiv_apply ℝ v) |>.restrict _
-  have hB : Tendsto (fun n ↦ ∫ x in Ω, ψ x • fderiv ℝ (φ n) x v ∂μ) atTop
-      (𝓝 (∫ x in Ω, ψ x • weakFDeriv μ Ω u x v ∂μ)) := by
-    have hL : Tendsto (fun n ↦ (hDφm n).toLp _) atTop (𝓝 (hDu.toLp _)) := by
-      rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-      refine (hDφ v).congr fun n ↦ eLpNorm_congr_ae ?_
-      filter_upwards [(hDφm n).coeFn_toLp, hDu.coeFn_toLp] with x h1 h2
-      rw [Pi.sub_apply, h1, h2]
-    have h := tendsto_setIntegral_smul_of_tendsto_Lp (Ω := Ω) hψ.continuous hψc hL
-    refine (h.congr fun n ↦ integral_congr_ae ?_).trans ?_
-    · filter_upwards [(hDφm n).coeFn_toLp] with x hx
-      rw [hx]
-    · refine le_of_eq (congrArg 𝓝 (integral_congr_ae ?_))
-      filter_upwards [hDu.coeFn_toLp] with x hx
-      rw [hx]
-  -- the sum of both terms tends to `0` by the Gauss–Green inequality
-  obtain ⟨C, hC⟩ := hΩ.exists_enorm_setIntegral_fderiv_apply_le (F := F) μ hb
-  obtain ⟨M, hM⟩ := hψ.continuous.bounded_above_of_compact_support hψc
-  have hsplit : ∀ n, ∫ x in Ω, fderiv ℝ (fun y ↦ ψ y • φ n y) x v ∂μ =
-      ∫ x in Ω, fderiv ℝ ψ x v • φ n x ∂μ + ∫ x in Ω, ψ x • fderiv ℝ (φ n) x v ∂μ := by
-    intro n
-    rw [← integral_add]
-    · refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-      have h := ((hψ.differentiable one_ne_zero x).hasFDerivAt.smul
-        ((hφ1 n).differentiable one_ne_zero x).hasFDerivAt).fderiv
-      change fderiv ℝ (ψ • ⇑(φ n)) x v = fderiv ℝ ψ x v • φ n x + ψ x • fderiv ℝ (φ n) x v
-      rw [h]
-      simp [add_comm]
-    · exact (hψ'.smul (φ n).continuous).integrable_of_hasCompactSupport
-        (hψ'c.smul_right) |>.integrableOn
-    · exact (hψ.continuous.smul (((hφ1 n).continuous_fderiv one_ne_zero).clm_apply
-        continuous_const)).integrable_of_hasCompactSupport (hψc.smul_right) |>.integrableOn
-  have hT : Tendsto (fun n ↦ ‖trace μ Ω p F (w n)‖ₑ) atTop (𝓝 0) := by
-    have h := (continuous_eNorm.tendsto _).comp
-      (((trace μ Ω p F).continuous.tendsto u).comp hw)
-    rwa [Function.comp_def, hu, eNorm_zero] at h
-  have hp1 : (1 : ℝ≥0∞) ≤ p := Fact.out
-  have hbound : ∀ n, ‖∫ x in Ω, fderiv ℝ (fun y ↦ ψ y • φ n y) x v ∂μ‖ₑ ≤
-      C * ‖v‖ₑ * (‖M‖ₑ * (‖trace μ Ω p F (w n)‖ₑ * σ univ ^ (1 / (1 : ℝ≥0∞).toReal -
-        1 / p.toReal))) := by
-    intro n
-    refine (hC _ ((hψ.of_le le_rfl).smul (hφ1 n)) v).trans ?_
-    gcongr
-    calc ∫⁻ x, ‖ψ x • φ n x‖ₑ ∂σ ≤ ∫⁻ x, ‖M‖ₑ * ‖φ n x‖ₑ ∂σ := by
-          refine lintegral_mono fun x ↦ ?_
-          rw [eNorm_smul]
-          gcongr
-          rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
-          exact ENNReal.ofReal_le_ofReal ((hM x).trans (le_abs_self M))
-      _ = ‖M‖ₑ * eLpNorm (φ n) 1 σ := by
-          rw [lintegral_const_mul' _ _ eNorm_ne_top,
-            eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
-      _ ≤ _ := by
-          gcongr
-          refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1
-            (φ n).continuous.aestronglyMeasurable).trans_eq ?_
-          rw [Lp.eNorm_def, eLpNorm_congr_ae ((isTrace_trace hΩ hb hp) (φ n) (w n) (hwφ n))]
-  have h0 : Tendsto (fun n ↦ ∫ x in Ω, fderiv ℝ (fun y ↦ ψ y • φ n y) x v ∂μ) atTop (𝓝 0) := by
-    have hlim : Tendsto (fun n ↦ C * ‖v‖ₑ * (‖M‖ₑ * (‖trace μ Ω p F (w n)‖ₑ *
-        σ univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal)))) atTop (𝓝 0) := by
-      have hσ : σ univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / p.toReal) ≠ ⊤ := by
-        refine ENNReal.rpow_ne_top_of_nonneg ?_ (measure_ne_top _ _)
-        have : 1 / p.toReal ≤ 1 := by
-          rcases eq_or_ne p.toReal 0 with h | h
-          · rw [h]; simp
-          · rw [div_le_one (ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp)]
-            rw [← ENNReal.toReal_one]
-            exact ENNReal.toReal_mono hp hp1
-        simpa using this
-      have h1 := ENNReal.Tendsto.mul_const hT (Or.inr hσ)
-      have h2 := ENNReal.Tendsto.const_mul h1 (Or.inr (eNorm_ne_top : ‖M‖ₑ ≠ ⊤))
-      have h3 := ENNReal.Tendsto.const_mul h2 (Or.inr (by finiteness : (C : ℝ≥0∞) * ‖v‖ₑ ≠ ⊤))
-      simpa using h3
-    have h := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun _ ↦ bot_le) hbound
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    simpa [Function.comp_def, toReal_eNorm] using
-      (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
-  have hsum := hA.add hB
-  rw [← funext hsplit] at hsum
-  rw [eq_neg_iff_add_eq_zero]
-  exact tendsto_nhds_unique hsum h0
+  obtain ⟨C, hC⟩ := exists_enorm_setIntegral_fderiv_smul_add_le_trace (μ := μ) (F := F)
+    (q := p.conjExponent) hΩ hb hp
+  have h := hC ψ hψ hψc v u
+  rwa [hu, eNorm_zero, mul_zero, nonpos_iff_eq_zero, eNorm_eq_zero,
+    ← eq_neg_iff_add_eq_zero] at h
 
 /-! ### The zero extension -/
 
@@ -274,8 +205,7 @@ theorem IsTrace.apply_eq_zero_iff (hΩ : HasLipschitzBoundary (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤)
     {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))} (hT : IsTrace μ Ω p T)
     {u : WkpSpace μ Ω p 1 F} : T u = 0 ↔ u ∈ WkpZero μ Ω p 1 F := by
-  rw [hT.eq_trace hΩ hb hp]
-  exact trace_apply_eq_zero_iff hΩ hb hp
+  simpa [hT.eq_trace hΩ hb hp] using trace_apply_eq_zero_iff hΩ hb hp
 
 /-- **`W₀^{1,p} = ker T`**, submodule form, for every trace operator `T` on a bounded Lipschitz
 domain, `1 ≤ p < ∞`. -/

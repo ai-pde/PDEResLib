@@ -51,20 +51,11 @@ theorem exists_smooth_cutoff {K O : Set E} (hK : IsCompact K) (hO : IsOpen O) (h
     ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ O ∧
       EqOn φ 1 K ∧ ∀ x, φ x ∈ Icc (0 : ℝ) 1 := by
   obtain ⟨L, hL, hKL, hLO⟩ := exists_compact_between hK hO hKO
-  have hdisj : Disjoint (interior L)ᶜ K :=
-    Set.disjoint_left.mpr fun x hx hxK ↦ hx (hKL hxK)
-  obtain ⟨f, hf0, hf1, hf01⟩ :=
-    exists_contMDiffMap_zero_one_of_isClosed (n := (⊤ : ℕ∞)) 𝓘(ℝ, E)
-      isOpen_interior.isClosed_compl hK.isClosed hdisj
-  refine ⟨f, contMDiff_iff_contDiff.mp f.contMDiff, ?_, ?_, hf1, hf01⟩
-  · refine HasCompactSupport.intro hL fun x hx ↦ ?_
-    have hmem : x ∈ (interior L)ᶜ := fun hint ↦ hx (interior_subset hint)
-    simpa using hf0 hmem
-  · refine subset_trans (closure_minimal ?_ hL.isClosed) hLO
-    intro x hx
-    by_contra hxL
-    have hmem : x ∈ (interior L)ᶜ := fun hint ↦ hxL (interior_subset hint)
-    exact hx (by simpa using hf0 hmem)
+  obtain ⟨φ, hφ, h01, hs, h1⟩ :=
+    exists_contDiff_support_eq_eq_one_iff isOpen_interior hK.isClosed hKL
+  have hts : tsupport φ ⊆ L := closure_minimal (hs ▸ interior_subset) hL.isClosed
+  exact ⟨φ, hφ, hL.of_isClosed_subset (isClosed_tsupport φ) hts, hts.trans hLO,
+    fun x hx ↦ (h1 x).1 hx, fun x ↦ h01 (mem_range_self x)⟩
 
 omit [FiniteDimensional ℝ E] in
 /-- The product of a `Cⁿ` function supported in the open set `O` with a function which is `Cⁿ`
@@ -91,11 +82,8 @@ omit [FiniteDimensional ℝ E] in
 /-- Functions agreeing on an open set have the same iterated derivatives on it. -/
 theorem iteratedFDeriv_eq_of_eqOn_isOpen {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f g : E → F} {W : Set E} (hW : IsOpen W) (h : EqOn f g W) (n : ℕ) {x : E} (hx : x ∈ W) :
-    iteratedFDeriv ℝ n f x = iteratedFDeriv ℝ n g x := by
-  have hev : f =ᶠ[𝓝 x] g := by
-    filter_upwards [hW.mem_nhds hx] with y hy
-    exact h hy
-  exact (hev.iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds
+    iteratedFDeriv ℝ n f x = iteratedFDeriv ℝ n g x :=
+  ((h.eventuallyEq_of_mem (hW.mem_nhds hx)).iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds
 
 omit [FiniteDimensional ℝ E] in
 /-- **Peeling one derivative along a fixed direction**: for `f ∈ C^{n+1}`,
@@ -104,9 +92,8 @@ theorem iteratedFDeriv_succ_apply_const {f : E → ℝ} {n : ℕ} (hf : ContDiff
     (x e : E) :
     iteratedFDeriv ℝ (n + 1) f x (fun _ ↦ e)
       = iteratedFDeriv ℝ n (fun y ↦ fderiv ℝ f y e) x (fun _ ↦ e) := by
-  rw [iteratedFDeriv_succ_apply_right]
-  have hc : ContDiff ℝ n (fderiv ℝ f) := hf.fderiv_right le_rfl
-  rw [iteratedFDeriv_clm_apply_const_apply hc le_rfl]
+  rw [iteratedFDeriv_succ_apply_right, iteratedFDeriv_clm_apply_const_apply
+    (hf.fderiv_right le_rfl) le_rfl]
   rfl
 
 omit [FiniteDimensional ℝ E] in
@@ -126,11 +113,5 @@ theorem iteratedFDeriv_four_apply_const {f : E → ℝ} (hf : ContDiff ℝ 4 f) 
     (h3.fderiv_right (m := 2) le_rfl).clm_apply contDiff_const
   rw [iteratedFDeriv_succ_apply_const hf, iteratedFDeriv_succ_apply_const h3,
     iteratedFDeriv_two_apply_const h2]
-
-omit [FiniteDimensional ℝ E] in
-/-- A directional derivative of a `C^{n+1}` function is `Cⁿ`. -/
-theorem contDiff_fderiv_apply {f : E → ℝ} {n : WithTop ℕ∞} (hf : ContDiff ℝ (n + 1) f) (e : E) :
-    ContDiff ℝ n (fun y ↦ fderiv ℝ f y e) :=
-  (hf.fderiv_right le_rfl).clm_apply contDiff_const
 
 end PDEResLib

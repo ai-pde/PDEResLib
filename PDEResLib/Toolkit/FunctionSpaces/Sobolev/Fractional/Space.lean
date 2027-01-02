@@ -163,7 +163,7 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     { toFun := fun u : WspSpace μ Ω p s F ↦ (u.ofWspSpace : Lp F p (μ.restrict Ω))
       map_zero' := rfl
       map_add' := fun _ _ ↦ rfl }
-    (fun u v h ↦ by cases u; cases v; exact congrArg toWspSpace (Subtype.ext h)) fun _ _ ↦ rfl
+    (fun u v h ↦ by exact congrArg toWspSpace (Subtype.ext h)) fun _ _ ↦ rfl
 
 /-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
 `WspSpace μ Ω p s F`. -/
@@ -190,13 +190,12 @@ instance : CoeFun (WspSpace μ Ω p s F) (fun _ ↦ E → F) :=
   ⟨fun u ↦ u.toLp⟩
 
 /-- The coercion to functions is the coercion of the class in `Lᵖ`. -/
+@[nolint synTaut]
 theorem coeFn_def (u : WspSpace μ Ω p s F) : (u : E → F) = u.toLp := rfl
 
 /-- An element of the Sobolev space is determined by its class in `Lᵖ`. -/
 theorem toLp_injective : Function.Injective (toLp : WspSpace μ Ω p s F → _) :=
-  fun u v h ↦ by
-    cases u; cases v
-    exact congrArg toWspSpace (Subtype.ext h)
+  fun u v h ↦ by simpa using congrArg toWspSpace (Subtype.ext h)
 
 /-- Extensionality through the class in `Lᵖ`. -/
 @[ext]
@@ -242,6 +241,20 @@ def ofMemWsp {f : E → F} (h : MemWsp μ Ω p s f) : WspSpace μ Ω p s F :=
 theorem coeFn_ofMemWsp {f : E → F} (h : MemWsp μ Ω p s f) :
     (ofMemWsp h : E → F) =ᵐ[μ.restrict Ω] f :=
   h.memLp.coeFn_toLp
+
+/-- If `f = g + h` a.e., then the element of `W^{s,p}(Ω; F)` built from
+`f` is the sum of those built from `g` and `h`. -/
+theorem ofMemWsp_eq_add {f g h : E → F} (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g)
+    (hh : MemWsp μ Ω p s h) (e : f =ᵐ[μ.restrict Ω] g + h) :
+    ofMemWsp hf = ofMemWsp hg + ofMemWsp hh :=
+  ext (((MemLp.toLp_eq_toLp_iff hf.memLp _).2 e).trans (MemLp.toLp_add hg.memLp hh.memLp))
+
+/-- If `f = c • g` a.e., then the element of `W^{s,p}(Ω; F)` built from
+`f` is `c` times the one built from `g`. -/
+theorem ofMemWsp_eq_smul {f g : E → F} {c : ℝ} (hf : MemWsp μ Ω p s f)
+    (hg : MemWsp μ Ω p s g) (e : f =ᵐ[μ.restrict Ω] c • g) :
+    ofMemWsp hf = c • ofMemWsp hg :=
+  ext (((MemLp.toLp_eq_toLp_iff hf.memLp _).2 e).trans (MemLp.toLp_const_smul c hg.memLp))
 
 /-- The underlying element of `W^{⌊s⌋₊,p}(Ω; F)`. -/
 def toWkpSpace (u : WspSpace μ Ω p s F) : WkpSpace μ Ω p ⌊s⌋₊ F :=
@@ -372,8 +385,7 @@ theorem fracDiffQuotLp_of_fract_eq_zero (hs : Int.fract s = 0) (u : WspSpace μ 
 theorem coeFn_fracDiffQuotLp (hs : Int.fract s ≠ 0) (u : WspSpace μ Ω p s F) :
     (u.fracDiffQuotLp : E × E → FrobeniusMultilinear E F ⌊s⌋₊) =ᵐ[(μ.restrict Ω).prod
       (μ.restrict Ω)] fracDiffQuot p (Int.fract s) (u.toWkpSpace.derivLp ⌊s⌋₊ le_rfl) := by
-  rw [fracDiffQuotLp, dite_eq_right hs]
-  exact MemLp.coeFn_toLp _
+  simpa [fracDiffQuotLp, dite_eq_right hs] using MemLp.coeFn_toLp _
 
 /-- For noninteger `s`, `fracDiffQuotLp u` is a.e. the difference quotient of the weak
 differential `x ↦ D^k u x`, measured in `FrobeniusMultilinear E F k`. -/
@@ -512,14 +524,11 @@ theorem norm_eq_add (hp : p ≠ ∞) (u : WspSpace μ Ω p s F) :
 /-- The squared norm of `W^{s,2}(Ω; F)`: `‖u‖² = ‖u‖²_{H^k} + [D^k u]²_{W^{σ,2}}`. -/
 theorem norm_sq_eq_add (u : WspSpace μ Ω 2 s F) :
     ‖u‖ ^ 2 = ‖u.toWkpSpace‖ ^ 2 + ‖u.fracDiffQuotLp‖ ^ 2 := by
-  rw [norm_def, WithLp.prod_norm_sq_eq_of_L2]
-  rfl
+  simp [norm_def, WithLp.prod_norm_sq_eq_of_L2]
 
 /-- The Sobolev norm for `p = ∞`: `‖u‖ = max ‖u‖_{W^{k,∞}} [D^k u]_{W^{σ,∞}}`. -/
 theorem norm_eq_max (u : WspSpace μ Ω ∞ s F) :
-    ‖u‖ = max ‖u.toWkpSpace‖ ‖u.fracDiffQuotLp‖ := by
-  rw [norm_def, WithLp.prod_norm_eq_sup]
-  rfl
+    ‖u‖ = max ‖u.toWkpSpace‖ ‖u.fracDiffQuotLp‖ := rfl
 
 /-- For integer `s`, the Sobolev norm is the `W^{⌊s⌋₊,p}` norm. -/
 theorem norm_of_fract_eq_zero (hs : Int.fract s = 0) (u : WspSpace μ Ω p s F) :
@@ -553,13 +562,12 @@ theorem norm_toLp_le (u : WspSpace μ Ω p s F) : ‖u.toLp‖ ≤ ‖u‖ :=
 noninteger `s`. -/
 theorem homogeneousWspENorm_le_enorm (hs : Int.fract s ≠ 0) (u : WspSpace μ Ω p s F) :
     homogeneousWspENorm μ Ω p s u ≤ ‖u‖ₑ := by
-  rw [← enorm_fracDiffQuotLp hs, ← ofReal_norm, ← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (norm_fracDiffQuotLp_le u)
+  rw [← enorm_fracDiffQuotLp hs]
+  exact eNorm_le_iff_norm_le.2 (norm_fracDiffQuotLp_le u)
 
 /-- `‖u‖_{W^{s,p}} ≤ ‖u‖_{W^{k,p}} + [D^k u]_{W^{σ,p}}` (the norm of the old sum form). -/
 theorem norm_le_add (u : WspSpace μ Ω p s F) :
     ‖u‖ ≤ ‖u.toWkpSpace‖ + ‖u.fracDiffQuotLp‖ := by
-  rw [norm_def, toProdLp_apply]
   calc ‖WithLp.toLp p (u.toWkpSpace, u.fracDiffQuotLp)‖
       = ‖WithLp.toLp p (u.toWkpSpace, 0) + WithLp.toLp p (0, u.fracDiffQuotLp)‖ := by
         rw [← WithLp.toLp_add, Prod.mk_add_mk, add_zero, zero_add]
@@ -790,7 +798,6 @@ theorem inner_fracDiffQuotLp (hs : Int.fract s ≠ 0) (u v : WspSpace μ Ω 2 s 
       (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ u x)) z, fracDiffQuot 2 (Int.fract s)
       (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) z⟫
       ∂(μ.restrict Ω).prod (μ.restrict Ω) := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_fracDiffQuotLp' hs u, coeFn_fracDiffQuotLp' hs v] with z h₁ h₂
   rw [h₁, h₂]
@@ -806,10 +813,6 @@ instance WspSpace.instSecondCountableTopology {E : Type*} [NormedAddCommGroup E]
     {μ : Measure E} [SFinite μ] {Ω : Opens E} {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (p ≠ ∞)]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     [SeparableSpace F] : SecondCountableTopology (WspSpace μ Ω p s F) := by
-  have := UniformSpace.secondCountable_of_separable F
-  have : SecondCountableTopology (WithLp p (WkpSpace μ Ω p ⌊s⌋₊ F ×
-      Lp (FrobeniusMultilinear E F ⌊s⌋₊) p ((μ.restrict Ω).prod (μ.restrict Ω)))) :=
-    (WithLp.homeomorphProd p _ _).isEmbedding.secondCountableTopology
-  exact (WspSpace.toProdLpₗᵢ μ Ω p s F).isometry.isEmbedding.secondCountableTopology
+  simpa using (WspSpace.toProdLpₗᵢ μ Ω p s F).isometry.isEmbedding.secondCountableTopology
 
 end PDEResLib

@@ -101,6 +101,20 @@ theorem lintegral_enorm_le_one (ha : IsAtom a c r) : ∫⁻ x, ‖a x‖ₑ ≤ 
 
 end IsAtom
 
+/-- A continuous functional on `ℓ¹` is the sum of its values on the coordinates:
+`F x = ∑ i, x i F(e_i)`. -/
+theorem hasSum_mul_apply_single {ι : Type*} [DecidableEq ι]
+    (F : StrongDual ℝ (lp (fun _ : ι ↦ ℝ) 1)) (x : lp (fun _ : ι ↦ ℝ) 1) :
+    HasSum (fun i ↦ x i * F (lp.single 1 i 1)) (F x) := by
+  convert (lp.hasSum_single ENNReal.one_ne_top x).map F F.continuous using 2 with i
+  rw [Function.comp_apply, ← smul_eq_mul, ← map_smul, ← lp.single_smul, smul_eq_mul, mul_one]
+
+/-- Continuous functionals on `ℓ¹` which agree on the coordinate vectors are equal. -/
+theorem ext_apply_single {ι : Type*} [DecidableEq ι] {F G : StrongDual ℝ (lp (fun _ : ι ↦ ℝ) 1)}
+    (h : ∀ i, F (lp.single 1 i 1) = G (lp.single 1 i 1)) : F = G :=
+  ContinuousLinearMap.ext fun x ↦ (hasSum_mul_apply_single F x).unique
+    (by simpa only [h] using hasSum_mul_apply_single G x)
+
 /-- An atom has norm at most `1` as an element of `L¹`. -/
 theorem Atom.norm_le_one (a : Atom n) :
     ‖(a.val : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))‖ ≤ 1 := by
@@ -160,15 +174,11 @@ theorem H1.toL1_injective : Function.Injective (H1.toL1 (n := n)) :=
 theorem norm_liftQL_apply_le {M N : Type*} [SeminormedAddCommGroup M] [NormedSpace ℝ M]
     [SeminormedAddCommGroup N] [NormedSpace ℝ N] {S : Submodule ℝ M} (g : M →L[ℝ] N)
     (h : S ≤ g.ker) (x : M ⧸ S) :
-    ‖S.liftQL g h x‖ ≤ ‖g‖ * ‖x‖ := by
-  refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
-  obtain ⟨y, rfl, hy⟩ := Submodule.Quotient.norm_mk_lt x (show 0 < ε / (‖g‖ + 1) by positivity)
-  have hε' : ‖g‖ * (ε / (‖g‖ + 1)) < ε := by
-    rw [← mul_div_assoc, div_lt_iff₀ (by positivity)]; nlinarith [norm_nonneg g]
-  calc ‖S.liftQL g h (Submodule.Quotient.mk y)‖ = ‖g y‖ := rfl
-    _ ≤ ‖g‖ * ‖y‖ := g.le_opNorm y
-    _ ≤ ‖g‖ * (‖(Submodule.Quotient.mk y : M ⧸ S)‖ + ε / (‖g‖ + 1)) := by gcongr
-    _ < ‖g‖ * ‖(Submodule.Quotient.mk y : M ⧸ S)‖ + ε := by rw [mul_add]; linarith
+    ‖S.liftQL g h x‖ ≤ ‖g‖ * ‖x‖ :=
+  (QuotientAddGroup.norm_lift_apply_le
+    (g.toLinearMap.toAddMonoidHom.mkNormedAddGroupHom ‖g‖ g.le_opNorm) h x).trans
+    (mul_le_mul_of_nonneg_right
+      (AddMonoidHom.mkNormedAddGroupHom_norm_le _ (norm_nonneg g) g.le_opNorm) (norm_nonneg x))
 
 /-- The sum map from `ℓ¹` to `L¹` has norm at most `1`. -/
 theorem norm_atomSum_le : ‖atomSum n‖ ≤ 1 :=
@@ -184,7 +194,6 @@ theorem H1.eq_of_toL1_ae_eq {x y : H1 n} {f : EuclideanSpace ℝ (Fin n) → ℝ
     (hx : (H1.toL1 x : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] f)
     (hy : (H1.toL1 y : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] f) : x = y :=
   H1.toL1_injective (Lp.ext (hx.trans hy.symm))
-
 
 /-! ### The pairing with `BMO` -/
 
@@ -349,15 +358,8 @@ theorem functional_eq_zero_of_atomSum_eq_zero (b : Space n ℝ) {x : lp (fun _ :
       ContinuousLinearMap.mul_apply']
     exact integral_congr_ae ((hmem N).coeFn_toLp.mono fun y hy ↦ congrArg (f y * ·) hy)
   have hzero : ∀ N, ∑' a, x a * Λ N a.val = 0 := fun N ↦ by
-    have h := (lp.hasSum_single ENNReal.one_ne_top x).map ((Λ N).comp (atomSum n))
-      ((Λ N).comp (atomSum n)).continuous
-    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, hx, map_zero] at h
-    rw [← h.tsum_eq]
-    refine tsum_congr fun a ↦ ?_
-    have hs : lp.single 1 a (x a) = x a • lp.single (E := fun _ : Atom n ↦ ℝ) 1 a 1 := by
-      rw [← lp.single_smul, smul_eq_mul, mul_one]
-    simp only [Function.comp_apply]
-    rw [hs, map_smul, map_smul, atomSum_single, smul_eq_mul]
+    simpa [atomSum_single, hx] using
+      (hasSum_mul_apply_single ((Λ N).comp (atomSum n)) x).tsum_eq
   have hlim : ∀ a : Atom n, Filter.Tendsto (fun N : ℕ ↦ x a * Λ N a.val) Filter.atTop
       (𝓝 (x a * coeffs b a)) := fun a ↦ by
     refine tendsto_const_nhds.mul ?_
@@ -443,35 +445,29 @@ theorem BddMeanZero.exists_isAtom {φ : EuclideanSpace ℝ (Fin n) → ℝ}
     ∃ a, IsAtom a c r ∧ φ =ᵐ[volume] fun y ↦ B * volume.real (cube c r) * a y := by
   have hQ := volume_real_cube_pos c h.pos
   set φ' := h.aestronglyMeasurable.mk φ
-  set ψ : EuclideanSpace ℝ (Fin n) → ℝ := (cube c r).indicator fun y ↦ trunc B (φ' y)
-  have hψφ : ψ =ᵐ[volume] φ := by
+  have hφ' : StronglyMeasurable φ' := h.aestronglyMeasurable.stronglyMeasurable_mk
+  -- the strongly measurable version of `φ` which is bounded everywhere
+  set s := cube c r ∩ {y | |φ' y| ≤ B}
+  have hs : MeasurableSet s :=
+    (measurableSet_cube c r).inter (measurableSet_le hφ'.norm.measurable measurable_const)
+  have hsφ : s.indicator φ' =ᵐ[volume] φ := by
     filter_upwards [h.aestronglyMeasurable.ae_eq_mk, h.ae_abs_le] with y hy hyB
     by_cases hyQ : y ∈ cube c r
-    · simp only [ψ, φ', Set.indicator_of_mem hyQ, ← hy, trunc]
-      rw [min_eq_left (le_of_abs_le hyB), max_eq_right (neg_le_of_abs_le hyB)]
-    · simp only [ψ, Set.indicator_of_notMem hyQ]
-      exact (Function.notMem_support.mp fun h' ↦ hyQ (h.support_subset h')).symm
-  have hψB : ∀ y, |ψ y| ≤ B := fun y ↦ by
-    by_cases hyQ : y ∈ cube c r
-    · simp only [ψ, Set.indicator_of_mem hyQ]
-      exact abs_le.mpr ⟨le_max_left _ _, max_le (neg_le_self hB.le) (min_le_right _ _)⟩
-    · simp only [ψ, Set.indicator_of_notMem hyQ, abs_zero]; exact hB.le
-  set t := B * volume.real (cube c r)
-  have ht : 0 < t := mul_pos hB hQ
-  have hψm : StronglyMeasurable ψ :=
-    ((continuous_trunc B).comp_stronglyMeasurable
-      h.aestronglyMeasurable.stronglyMeasurable_mk).indicator (measurableSet_cube c r)
-  refine ⟨fun y ↦ t⁻¹ * ψ y, ⟨h.pos, hψm.const_mul _, fun y hy ↦ ?_, fun y ↦ ?_, ?_⟩,
-    hψφ.symm.mono fun y hy ↦ ?_⟩
-  · by_contra hyQ
-    exact hy (by simp only [ψ, Set.indicator_of_notMem hyQ, mul_zero])
-  · rw [abs_mul, abs_inv, abs_of_pos ht]
-    calc t⁻¹ * |ψ y| ≤ t⁻¹ * B := by gcongr; exact hψB y
-      _ = (volume.real (cube c r))⁻¹ := by
-        rw [mul_inv, mul_comm, ← mul_assoc, mul_inv_cancel₀ hB.ne', one_mul]
-  · rw [integral_const_mul, integral_congr_ae hψφ, h.integral_eq_zero, mul_zero]
-  · change φ y = t * (t⁻¹ * ψ y)
-    rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul, hy]
+    · rw [Set.indicator_of_mem (s := s) ⟨hyQ, (congrArg _ hy.symm).trans_le hyB⟩, hy]
+    · rw [Set.indicator_of_notMem (s := s) fun h' ↦ hyQ h'.1,
+        Function.notMem_support.mp fun h' ↦ hyQ (h.support_subset h')]
+  have hsB (y) : |s.indicator φ' y| ≤ B := by
+    by_cases hy : y ∈ s
+    · rw [Set.indicator_of_mem hy]; exact hy.2
+    · rw [Set.indicator_of_notMem hy, abs_zero]; exact hB.le
+  refine ⟨fun y ↦ (B * volume.real (cube c r))⁻¹ * s.indicator φ' y, ⟨h.pos,
+    (hφ'.indicator hs).const_mul _, fun y hy ↦ ?_, fun y ↦ ?_, ?_⟩, hsφ.symm.mono fun y hy ↦ ?_⟩
+  · exact (Set.mem_of_indicator_ne_zero (right_ne_zero_of_mul hy)).1
+  · rw [abs_mul, abs_of_pos (by positivity), inv_mul_le_iff₀ (by positivity),
+      mul_inv_cancel_right₀ hQ.ne']
+    exact hsB y
+  · rw [integral_const_mul, integral_congr_ae hsφ, h.integral_eq_zero, mul_zero]
+  · exact hy.trans (mul_inv_cancel_left₀ (by positivity) _).symm
 
 /-- An atom has norm at most `1` in `H¹`. -/
 theorem H1.norm_mk_single_le (a : Atom n) :
@@ -511,6 +507,19 @@ theorem exists_H1_of_bddMeanZero {φ : EuclideanSpace ℝ (Fin n) → ℝ}
           congrArg (fun z ↦ t * (z * b.toFun y)) hy.1
       _ = φ y * b.toFun y := by rw [show φ y = t * a y from hy.2]; ring
 
+/-- Atoms detect the mean oscillation: for `f` integrable on a cube `Q` there is an atom `a` on `Q`
+with `⨍_Q |f − f_Q| = 2 ∫ a f`. -/
+theorem exists_isAtom_meanOsc_eq {f : EuclideanSpace ℝ (Fin n) → ℝ}
+    {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r) (hf : IntegrableOn f (cube c r)) :
+    ∃ a, IsAtom a c r ∧ meanOsc f (cube c r) = ENNReal.ofReal (2 * ∫ y, a y * f y) := by
+  obtain ⟨φ, hφ, hφf⟩ := exists_bddMeanZero_integral_mul_eq hr hf
+  obtain ⟨a, ha, hφa⟩ := hφ.exists_isAtom one_pos
+  refine ⟨a, ha, ?_⟩
+  rw [meanOsc_eq_ofReal hr hf, ← mul_div_cancel₀ (∫ x in cube c r, _) two_ne_zero, ← hφf,
+    integral_congr_ae (hφa.mono fun y hy ↦ congrArg (· * f y) hy)]
+  simp_rw [one_mul, mul_assoc]
+  rw [integral_const_mul, mul_left_comm, mul_div_cancel_left₀ _ (volume_real_cube_pos c hr).ne']
+
 /-- **Lower bound by testing against atoms**: if a functional `ℓ` on `H¹` is given on atoms by
 integration against `f`, then `‖f‖_BMO ≤ 2 ‖ℓ‖` (test against the sign function
 `sign (f − f_Q) − mean` on each cube). -/
@@ -519,22 +528,12 @@ theorem seminorm_le_of_forall_isAtom {f : EuclideanSpace ℝ (Fin n) → ℝ}
     (hℓ : ∀ a c r (ha : IsAtom a c r),
       ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * f y) :
     seminorm f ≤ ENNReal.ofReal (2 * ‖ℓ‖) := by
-  refine iSup₂_le fun c r ↦ iSup₂_le fun hr _ ↦ ?_
-  obtain ⟨φ, hφ, hφf⟩ := exists_bddMeanZero_integral_mul_eq hr (hf c r hr)
-  obtain ⟨a, ha, hφa⟩ := hφ.exists_isAtom one_pos
-  have hQ := volume_real_cube_pos c hr
-  rw [meanOsc_eq_ofReal hr (hf c r hr)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  rw [div_le_iff₀ hQ]
-  have h1 : ∫ y, φ y * f y = volume.real (cube c r) * ∫ y, a y * f y := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (hφa.mono fun y hy ↦ by
-      simp only at hy ⊢; rw [hy, one_mul, mul_assoc])
-  have h2 : |∫ y, a y * f y| ≤ ‖ℓ‖ := by
-    rw [← hℓ a c r ha, ← Real.norm_eq_abs]
-    exact (ℓ.le_opNorm _).trans (mul_le_of_le_one_right (norm_nonneg _) (H1.norm_mk_single_le _))
-  have h3 := le_abs_self (∫ y, a y * f y)
-  nlinarith
+  refine seminormOn_le_of_forall fun c r hr _ ↦ ?_
+  obtain ⟨a, ha, h⟩ := exists_isAtom_meanOsc_eq hr (hf c r hr)
+  rw [h, ← hℓ a c r ha]
+  gcongr
+  exact (le_abs_self _).trans ((ℓ.le_opNorm _).trans
+    (mul_le_of_le_one_right (norm_nonneg _) (H1.norm_mk_single_le _)))
 
 /-- The pairing map from `BMO` functions to the dual of `H¹` has norm at most `1`. -/
 theorem norm_pairingSpace_le : ‖(pairingSpace (n := n))‖ ≤ 1 :=
@@ -589,17 +588,8 @@ theorem H1.ext {f g : StrongDual ℝ (H1 n)}
       g (Submodule.Quotient.mk (lp.single 1 a 1))) : f = g := by
   ext x
   induction x using Submodule.Quotient.induction_on with | _ y => ?_
-  have hsum := fun (F : StrongDual ℝ (H1 n)) ↦
-    (lp.hasSum_single ENNReal.one_ne_top y).map (F.comp (Submodule.mkQL _))
-      (F.comp (Submodule.mkQL _)).continuous
-  have hs : ∀ a : Atom n, lp.single 1 a (y a) = y a • lp.single (E := fun _ : Atom n ↦ ℝ) 1 a 1 :=
-    fun a ↦ by rw [← lp.single_smul, smul_eq_mul, mul_one]
-  refine (hsum f).unique ?_
-  convert hsum g using 1
-  · funext a
-    simp only [Function.comp_apply, ContinuousLinearMap.coe_comp, Submodule.mkQL_apply,
-      Submodule.mkQ_apply, hs, map_smul, h a]
-  · rfl
+  exact DFunLike.congr_fun (ext_apply_single (F := f.comp (Submodule.mkQL _))
+    (G := g.comp (Submodule.mkQL _)) h) y
 
 /-- "`f` is the `L¹` function of an element of `H¹` of norm at most `X`". -/
 def H1Size (f : EuclideanSpace ℝ (Fin n) → ℝ) (X : ℝ) : Prop :=
@@ -698,22 +688,19 @@ def bddMeanZeroL2 (R : ℝ) :
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [integral_const_mul, hu, mul_zero]
 
-/-- **Representation on a cube**: a bounded functional `ℓ` on `H¹` is given on the atoms of
-`Ω = cube 0 (2^k)` by integration against some `β ∈ L²(Ω)`. (The bounded mean-zero functions on
-`Ω` lie in `H¹` with `‖h‖_{H¹} ≤ C ‖h‖₂`, so `ℓ` is `L²`-bounded on them; extend by
-Hahn–Banach and represent by Riesz.) -/
-theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
-    ∃ β : EuclideanSpace ℝ (Fin n) → ℝ, StronglyMeasurable β ∧
-      IntegrableOn β (cube 0 (2 ^ k)) ∧
-      ∀ a c r (ha : IsAtom a c r), cube c r ⊆ cube 0 (2 ^ k) →
-        ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * β y := by
+/-- **Bounded mean-zero functions of `L²` of a cube are in `H¹`**: extension by zero defines a
+bounded linear map from the bounded mean-zero elements of `L²(cube 0 (2^k))` to `H¹`. -/
+theorem exists_clm_bddMeanZeroL2 (hn : 0 < n) (k : ℤ) :
+    ∃ T : bddMeanZeroL2 n (2 ^ k) →L[ℝ] H1 n, ∀ u,
+      (H1.toL1 (T u) : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] (cube 0 (2 ^ k)).indicator
+        ((u : Lp ℝ 2 (volume.restrict (cube (0 : EuclideanSpace ℝ (Fin n)) (2 ^ k)))) :
+          EuclideanSpace ℝ (Fin n) → ℝ) := by
   set Ω : Set (EuclideanSpace ℝ (Fin n)) := cube 0 (2 ^ k)
   have hΩ : MeasurableSet Ω := measurableSet_cube 0 _
   have : IsFiniteMeasure (volume.restrict Ω) :=
     isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 _)
   set W := bddMeanZeroL2 n (2 ^ k)
   set C := czConst n k
-  -- every `u ∈ W` (extended by zero) is in `H¹` with norm `≤ C ‖u‖₂`
   have hx : ∀ u : W, ∃ x : H1 n, (H1.toL1 x : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume]
       Ω.indicator ((u : Lp ℝ 2 (volume.restrict Ω)) : EuclideanSpace ℝ (Fin n) → ℝ) ∧
       ‖x‖ ≤ C * ‖u‖ := fun u ↦ by
@@ -723,9 +710,7 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
       (integrable_indicator_iff hΩ).mpr ((Lp.memLp _).integrable one_le_two)
     obtain ⟨x, hx, hxn⟩ := exists_H1_of_sq hn k hint (M := max M 0)
       (((ae_restrict_iff' hΩ).mp hM).mono fun y hy ↦ by
-        by_cases hyΩ : y ∈ Ω
-        · rw [Set.indicator_of_mem hyΩ]; exact (hy hyΩ).trans (le_max_left _ _)
-        · rw [Set.indicator_of_notMem hyΩ, abs_zero]; exact le_max_right _ _)
+        by_cases hyΩ : y ∈ Ω <;> simp [hyΩ, hy])
       Set.support_indicator_subset (by rw [integral_indicator hΩ]; exact hu)
     refine ⟨x, hx, hxn.trans_eq ?_⟩
     have hsq : ∫ y, Ω.indicator ((u : Lp ℝ 2 (volume.restrict Ω)) :
@@ -733,9 +718,7 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
       rw [show ‖u‖ = ‖(u : Lp ℝ 2 (volume.restrict Ω))‖ from rfl, L2.norm_sq_eq_integral,
         ← integral_indicator hΩ]
       congr 1; funext y
-      by_cases hyΩ : y ∈ Ω
-      · simp [Set.indicator_of_mem hyΩ]
-      · simp [Set.indicator_of_notMem hyΩ]
+      by_cases hyΩ : y ∈ Ω <;> simp [hyΩ]
     rw [hsq, Real.sqrt_sq (norm_nonneg _)]
   choose X hX hXn using hx
   have hXadd : ∀ u v : W, X (u + v) = X u + X v := fun u v ↦ by
@@ -751,18 +734,25 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
     filter_upwards [indicator_ae_eq_of_ae_restrict hΩ
       (Lp.coeFn_smul t (u : Lp ℝ 2 (volume.restrict Ω)))] with y hy
     rw [Submodule.coe_smul, hy]
-    by_cases hyΩ : y ∈ Ω
-    · simp [Set.indicator_of_mem hyΩ]
-    · simp [Set.indicator_of_notMem hyΩ]
-  let φ : W →ₗ[ℝ] ℝ :=
-    { toFun u := ℓ (X u)
-      map_add' u v := by rw [hXadd, map_add]
-      map_smul' t u := by rw [hXsmul, map_smul]; rfl }
-  let φc : StrongDual ℝ W := φ.mkContinuous (‖ℓ‖ * C) fun u ↦ by
-    calc ‖ℓ (X u)‖ ≤ ‖ℓ‖ * ‖X u‖ := ℓ.le_opNorm _
-      _ ≤ ‖ℓ‖ * (C * ‖u‖) := mul_le_mul_of_nonneg_left (hXn u) (norm_nonneg _)
-      _ = ‖ℓ‖ * C * ‖u‖ := by ring
-  obtain ⟨Φ, hΦ, -⟩ := exists_extension_norm_eq W φc
+    by_cases hyΩ : y ∈ Ω <;> simp [hyΩ]
+  exact ⟨LinearMap.mkContinuous ⟨⟨X, hXadd⟩, hXsmul⟩ C hXn, hX⟩
+
+/-- **Representation on a cube**: a bounded functional `ℓ` on `H¹` is given on the atoms of
+`Ω = cube 0 (2^k)` by integration against some `β ∈ L²(Ω)`. (The bounded mean-zero functions on
+`Ω` lie in `H¹` with `‖h‖_{H¹} ≤ C ‖h‖₂`, so `ℓ` is `L²`-bounded on them; extend by
+Hahn–Banach and represent by Riesz.) -/
+theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
+    ∃ β : EuclideanSpace ℝ (Fin n) → ℝ, StronglyMeasurable β ∧
+      IntegrableOn β (cube 0 (2 ^ k)) ∧
+      ∀ a c r (ha : IsAtom a c r), cube c r ⊆ cube 0 (2 ^ k) →
+        ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * β y := by
+  set Ω : Set (EuclideanSpace ℝ (Fin n)) := cube 0 (2 ^ k)
+  have hΩ : MeasurableSet Ω := measurableSet_cube 0 _
+  have : IsFiniteMeasure (volume.restrict Ω) :=
+    isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 _)
+  set W := bddMeanZeroL2 n (2 ^ k)
+  obtain ⟨T, hT⟩ := exists_clm_bddMeanZeroL2 hn k
+  obtain ⟨Φ, hΦ, -⟩ := exists_extension_norm_eq W (ℓ.comp T)
   set β := (InnerProductSpace.toDual ℝ (Lp ℝ 2 (volume.restrict Ω))).symm Φ
   refine ⟨β, Lp.stronglyMeasurable β, (Lp.memLp β).integrable one_le_two,
     fun a c r ha hsub ↦ ?_⟩
@@ -775,14 +765,13 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
     refine ⟨⟨_, hmem.coeFn_toLp.mono fun y hy ↦ (hy ▸ ha.abs_le y)⟩, ?_⟩
     rw [integral_congr_ae hmem.coeFn_toLp,
       setIntegral_eq_integral_of_forall_compl_eq_zero haΩ, ha.integral_eq_zero]
-  have hXa : X ⟨_, hua⟩ = Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1) := by
-    refine H1.eq_of_toL1_ae_eq (f := a) ((hX _).trans ?_) ?_
+  have hTa : T ⟨_, hua⟩ = Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1) := by
+    refine H1.eq_of_toL1_ae_eq (f := a) ((hT _).trans ?_) ?_
     · refine (indicator_ae_eq_of_ae_restrict hΩ hmem.coeFn_toLp).trans ?_
       rw [Set.indicator_eq_self.mpr fun y hy ↦ by_contra fun h' ↦ hy (haΩ y h')]
     · rw [H1.toL1_mk, atomSum_single]
       exact Integrable.coeFn_toL1 ha.bddMeanZero.integrable
-  calc ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = φc ⟨_, hua⟩ := by
-        rw [← hXa]; rfl
+  calc ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ℓ (T ⟨_, hua⟩) := by rw [hTa]
     _ = Φ (hmem.toLp a) := (hΦ _).symm
     _ = ∫ y in Ω, β y * a y := by
         rw [← InnerProductSpace.toDual_symm_apply, MeasureTheory.L2.inner_def]
@@ -820,91 +809,83 @@ theorem ae_eq_average_of_forall_isAtom {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r) (hf : IntegrableOn f (cube c r))
     (h : ∀ a, IsAtom a c r → ∫ y, a y * f y = 0) :
     ∀ᵐ y ∂volume.restrict (cube c r), f y = ⨍ z in cube c r, f z := by
-  obtain ⟨φ, hφ, hφf⟩ := exists_bddMeanZero_integral_mul_eq hr hf
-  obtain ⟨a, ha, hφa⟩ := hφ.exists_isAtom one_pos
-  have h0 : ∫ y in cube c r, |f y - ⨍ z in cube c r, f z| = 0 := by
-    have : ∫ y, φ y * f y = volume.real (cube c r) * ∫ y, a y * f y := by
-      rw [← integral_const_mul]
-      exact integral_congr_ae (hφa.mono fun y hy ↦ by simp only at hy ⊢; rw [hy]; ring)
-    rw [h a ha, mul_zero, hφf] at this
-    linarith
-  have := (integral_eq_zero_iff_of_nonneg (fun y ↦ abs_nonneg _)
-    (hf.sub (integrableOn_const (volume_cube_lt_top c hr.le).ne)).abs).mp h0
-  exact this.mono fun y hy ↦ sub_eq_zero.mp (abs_eq_zero.mp hy)
+  obtain ⟨a, ha, h'⟩ := exists_isAtom_meanOsc_eq hr hf
+  exact ae_eq_setAverage_of_meanOsc_eq_zero hf (by rw [h', h a ha, mul_zero, ENNReal.ofReal_zero])
 
-/-- **Surjectivity**: every bounded functional on `H¹` is a pairing with some `b ∈ BMO`.
+/-- **Gluing**: measurable functions `f k` with `f j = f k` a.e. on `Ω j` for `j ≤ k`, where the
+measurable sets `Ω k` cover the space, are a.e. on `Ω k` equal to one measurable function. -/
+theorem exists_measurable_glue {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure α} {Ω : ℕ → Set α} (hΩ : ∀ k, MeasurableSet (Ω k)) (hcov : ∀ y, ∃ k, y ∈ Ω k)
+    {f : ℕ → α → β} (hf : ∀ k, Measurable (f k))
+    (h : ∀ j k, j ≤ k → ∀ᵐ y ∂μ, y ∈ Ω j → f j y = f k y) :
+    ∃ b : α → β, Measurable b ∧ ∀ k, ∀ᵐ y ∂μ, y ∈ Ω k → b y = f k y := by
+  classical
+  refine ⟨fun y ↦ f (Nat.find (hcov y)) y, Measurable.find hf hΩ hcov, fun k ↦ ?_⟩
+  filter_upwards [ae_all_iff.mpr fun j ↦ ae_all_iff.mpr fun (hjk : j ≤ k) ↦ h j k hjk]
+    with y hy hyk
+  exact hy _ (Nat.find_min' (hcov y) hyk) (Nat.find_spec (hcov y))
+
+/-- A function on a cube which is annihilated by all atoms of the cube and has integral zero over a
+subcube vanishes almost everywhere on the cube. -/
+private theorem ae_eq_zero_of_forall_isAtom_of_setIntegral_eq_zero {c c₀ : EuclideanSpace ℝ (Fin n)}
+    {r r₀ : ℝ} (hr : 0 < r) (hr₀ : 0 < r₀) (hsub : cube c₀ r₀ ⊆ cube c r)
+    {δ : EuclideanSpace ℝ (Fin n) → ℝ} (hδ : IntegrableOn δ (cube c r))
+    (h : ∀ a, IsAtom a c r → ∫ y, a y * δ y = 0) (h0 : ∫ y in cube c₀ r₀, δ y = 0) :
+    ∀ᵐ y, y ∈ cube c r → δ y = 0 := by
+  have hconst := ae_eq_average_of_forall_isAtom hr hδ h
+  have h1 := integral_congr_ae (ae_restrict_of_ae_restrict_of_subset hsub hconst)
+  rw [h0, setIntegral_const, smul_eq_mul] at h1
+  rw [(mul_eq_zero.mp h1.symm).resolve_left (volume_real_cube_pos c₀ hr₀).ne'] at hconst
+  exact (ae_restrict_iff' (measurableSet_cube c r)).mp hconst
+
+/-- **A representing function**: every bounded functional `ℓ` on `H¹` is given on all atoms by
+integration against one measurable, locally integrable function `b`.
 Represent `ℓ` on each `cube 0 (2^k)` by `β_k` (`exists_rep`), normalize by the average over
-`cube 0 1`; the `β_k` are then compatible (`ae_eq_average_of_forall_isAtom`) and glue to `b`, with
-`‖b‖_BMO ≤ 2 ‖ℓ‖` (`seminorm_le_of_forall_isAtom`), and `⟨b, ·⟩ = ℓ` on atoms. -/
-theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
-  refine LinearMap.range_eq_top.mpr fun ℓ ↦ ?_
+`cube 0 1`; the `β_k` are then compatible (`ae_eq_average_of_forall_isAtom`) and glue to `b`. -/
+theorem exists_rep_integrableOn_cube (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) :
+    ∃ b : EuclideanSpace ℝ (Fin n) → ℝ, Measurable b ∧ (∀ c r, IntegrableOn b (cube c r)) ∧
+      ∀ a c r (ha : IsAtom a c r),
+        ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * b y := by
   set Ω : ℕ → Set (EuclideanSpace ℝ (Fin n)) := fun k ↦ cube 0 ((2 : ℝ) ^ (k : ℤ))
   have hΩpos : ∀ k : ℕ, (0 : ℝ) < 2 ^ (k : ℤ) := fun k ↦ by positivity
   have hΩmono : ∀ {j k : ℕ}, j ≤ k → Ω j ⊆ Ω k := fun hjk ↦
     cube_mono 0 (zpow_le_zpow_right₀ one_le_two (by exact_mod_cast hjk))
-  choose β hβm hβi hβrep using fun k : ℕ ↦ exists_rep hn ℓ (k : ℤ)
-  -- normalization
-  set m : ℕ → ℝ := fun k ↦ ⨍ y in Ω 0, β k y
-  set β' : ℕ → EuclideanSpace ℝ (Fin n) → ℝ := fun k y ↦ β k y - m k
-  have hβ'i : ∀ k, IntegrableOn (β' k) (Ω k) := fun k ↦
-    (hβi k).sub (integrableOn_const (volume_cube_ne_top 0 _))
-  have hβ'rep : ∀ k a c r (ha : IsAtom a c r), cube c r ⊆ Ω k →
-      ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * β' k y := by
-    intro k a c r ha hsub
-    simp only [β', mul_sub]
-    rw [integral_sub (ha.integrable_mul hsub (hβi k)) (ha.bddMeanZero.integrable.mul_const _),
-      integral_mul_const, ha.integral_eq_zero, zero_mul, sub_zero, hβrep k a c r ha hsub]
-  have hβ'0 : ∀ k, ∫ y in Ω 0, β' k y = 0 := fun k ↦ by
-    have := hβi k |>.mono_set (hΩmono (Nat.zero_le k))
-    simp only [β', m]
-    exact setAverage_sub_setAverage (volume_cube_ne_top 0 _) _
+  -- representatives on `Ω k`, normalized to have mean zero on `Ω 0`
+  have hβ (k : ℕ) : ∃ β : EuclideanSpace ℝ (Fin n) → ℝ, Measurable β ∧ IntegrableOn β (Ω k) ∧
+      ∫ y in Ω 0, β y = 0 ∧ ∀ a c r (ha : IsAtom a c r), cube c r ⊆ Ω k →
+        ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * β y := by
+    obtain ⟨β, hm, hi, hrep⟩ := exists_rep hn ℓ (k : ℤ)
+    refine ⟨fun y ↦ β y - ⨍ z in Ω 0, β z, hm.measurable.sub_const _,
+      hi.sub (integrableOn_const (volume_cube_ne_top 0 _)),
+      setAverage_sub_setAverage (volume_cube_ne_top 0 _) _, fun a c r ha hsub ↦ ?_⟩
+    simp only [mul_sub]
+    rw [integral_sub (ha.integrable_mul hsub hi) (ha.bddMeanZero.integrable.mul_const _),
+      integral_mul_const, ha.integral_eq_zero, zero_mul, sub_zero, hrep a c r ha hsub]
+  choose β' hβ'm hβ'i hβ'0 hβ'rep using hβ
   -- compatibility
   have hcomp : ∀ j k, j ≤ k → ∀ᵐ y, y ∈ Ω j → β' j y = β' k y := by
     intro j k hjk
-    have hδi : IntegrableOn (fun y ↦ β' k y - β' j y) (Ω j) :=
-      ((hβ'i k).mono_set (hΩmono hjk)).sub (hβ'i j)
-    have hconst := ae_eq_average_of_forall_isAtom (hΩpos j) hδi fun a ha ↦ by
-      simp only [mul_sub]
-      rw [integral_sub (ha.integrable_mul (subset_refl _) ((hβ'i k).mono_set (hΩmono hjk)))
-        (ha.integrable_mul (subset_refl _) (hβ'i j)), ← hβ'rep k a 0 _ ha (hΩmono hjk),
-        ← hβ'rep j a 0 _ ha (subset_refl _), sub_self]
-    set μδ := ⨍ z in Ω j, (β' k z - β' j z)
-    have hμ : μδ = 0 := by
-      have h1 : ∫ y in Ω 0, (β' k y - β' j y) = ∫ y in Ω 0, μδ :=
-        setIntegral_congr_ae (measurableSet_cube 0 _) ((ae_restrict_iff'
-          (measurableSet_cube 0 _)).mp (ae_restrict_of_ae_restrict_of_subset
-            (hΩmono (Nat.zero_le j)) hconst) |>.mono fun y hy hy0 ↦ hy hy0)
-      rw [integral_sub ((hβ'i k).mono_set (hΩmono (Nat.zero_le k)))
-        ((hβ'i j).mono_set (hΩmono (Nat.zero_le j))), hβ'0, hβ'0, sub_zero, setIntegral_const,
-        smul_eq_mul] at h1
-      exact (mul_eq_zero.mp h1.symm).resolve_left (volume_real_cube_pos 0 (hΩpos 0)).ne'
-    filter_upwards [(ae_restrict_iff' (measurableSet_cube 0 _)).mp hconst] with y hy hyj
-    have := hy hyj
-    rw [hμ, sub_eq_zero] at this
-    exact this.symm
+    have h1 := ae_eq_zero_of_forall_isAtom_of_setIntegral_eq_zero (hΩpos j) (hΩpos 0)
+      (hΩmono (Nat.zero_le j)) (((hβ'i k).mono_set (hΩmono hjk)).sub (hβ'i j)) (fun a ha ↦ by
+        simp only [Pi.sub_apply, mul_sub]
+        rw [integral_sub (ha.integrable_mul (subset_refl _) ((hβ'i k).mono_set (hΩmono hjk)))
+          (ha.integrable_mul (subset_refl _) (hβ'i j)), ← hβ'rep k a 0 _ ha (hΩmono hjk),
+          ← hβ'rep j a 0 _ ha (subset_refl _), sub_self]) (by
+        simp only [Pi.sub_apply]
+        rw [integral_sub ((hβ'i k).mono_set (hΩmono (Nat.zero_le k)))
+          ((hβ'i j).mono_set (hΩmono (Nat.zero_le j))), hβ'0, hβ'0, sub_zero])
+    exact h1.mono fun y hy hyj ↦ (sub_eq_zero.1 (hy hyj)).symm
   -- gluing
-  have hex : ∀ y, ∃ k, y ∈ Ω k := fun y ↦ by
-    obtain ⟨k, hk⟩ := exists_cube_subset_two_pow y 1
-    exact ⟨k, hk fun i ↦ by simp⟩
-  classical
-  set b : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦ β' (Nat.find (hex y)) y
-  have hbm : Measurable b := by
-    convert Measurable.find (f := β') (p := fun k y ↦ y ∈ Ω k)
-      (fun k ↦ (hβm k).measurable.sub_const (m k)) (fun k ↦ measurableSet_cube 0 _) hex
-  have hbk : ∀ k, ∀ᵐ y, y ∈ Ω k → b y = β' k y := fun k ↦ by
-    filter_upwards [ae_all_iff.mpr fun j ↦ ae_all_iff.mpr fun (hjk : j ≤ k) ↦ hcomp j k hjk]
-      with y hy hyk
-    exact hy _ (Nat.find_min' (hex y) hyk) (Nat.find_spec (hex y))
+  obtain ⟨b, hbm, hbk⟩ := exists_measurable_glue (Ω := Ω) (fun k ↦ measurableSet_cube 0 _)
+    (fun y ↦ (exists_cube_subset_two_pow y 1).imp fun k hk ↦ hk fun i ↦ by simp)
+    hβ'm hcomp
   have hbΩ : ∀ k, IntegrableOn b (Ω k) := fun k ↦
     (hβ'i k).congr_fun_ae (((ae_restrict_iff' (measurableSet_cube 0 _)).mpr (hbk k)).mono
       fun y hy ↦ hy.symm)
-  have hbi : ∀ c r, IntegrableOn b (cube c r) := fun c r ↦ by
-    obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
+  refine ⟨b, hbm, fun c r ↦ ?_, fun a c r ha ↦ ?_⟩
+  · obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
     exact (hbΩ k).mono_set hk
-  have hbrep : ∀ a c r (ha : IsAtom a c r),
-      ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * b y := by
-    intro a c r ha
-    obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
+  · obtain ⟨k, hk⟩ := exists_cube_subset_two_pow c r
     rw [hβ'rep k a c r ha hk]
     refine integral_congr_ae ((hbk k).mono fun y hy ↦ ?_)
     beta_reduce
@@ -912,6 +893,14 @@ theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
     · rw [hy hyk]
     · rw [Function.notMem_support.mp fun h' ↦ hyk (hk (ha.support_subset h')), zero_mul,
         zero_mul]
+
+/-- **Surjectivity**: every bounded functional on `H¹` is a pairing with some `b ∈ BMO`.
+Represent `ℓ` on each `cube 0 (2^k)` by `β_k` (`exists_rep`), normalize by the average over
+`cube 0 1`; the `β_k` are then compatible (`ae_eq_average_of_forall_isAtom`) and glue to `b`, with
+`‖b‖_BMO ≤ 2 ‖ℓ‖` (`seminorm_le_of_forall_isAtom`), and `⟨b, ·⟩ = ℓ` on atoms. -/
+theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
+  refine LinearMap.range_eq_top.mpr fun ℓ ↦ ?_
+  obtain ⟨b, hbm, hbi, hbrep⟩ := exists_rep_integrableOn_cube hn ℓ
   have hbBMO : MemBMO b :=
     ⟨fun c r _ _ ↦ hbi c r, (seminorm_le_of_forall_isAtom (fun c r _ ↦ hbi c r) ℓ hbrep).trans_lt
       ENNReal.ofReal_lt_top⟩

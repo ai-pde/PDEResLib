@@ -1,4 +1,5 @@
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.HilleYosida
+import PDEResLib.Toolkit.FunctionalAnalysis.Operators.StrongConvergence
+import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Constructions.Exponential
 
 /-!
 # Pseudo-resolvents with power bounds are resolvents of generators
@@ -15,12 +16,20 @@ and let `R(λ₀)` have dense range for one `λ₀ > ω`. Then `R` is the resolv
 
 * `C0Semigroup.exists_resolvent_eq_of_pseudoResolvent`: the statement above.
 
-## Implementation notes
+## Proof outline
 
-The generator is `A = λ₀ − R(λ₀)⁻¹` on `D(A) = range R(λ₀)`. The range of `R(λ)` does not depend
-on `λ`, and `R(λ₀)` is injective because `μ R(μ) y → y` as `μ → ∞` (first on the dense range,
-then everywhere by the uniform bound `‖μ R(μ)‖ ≤ 2M`). The general-`M` Hille–Yosida theorem
-(`exists_of_hyPowerConditions`) then gives the semigroup.
+The proof is the Yosida approximation, carried out for the pseudo-resolvent itself, so that the
+Hille–Yosida theorem (`exists_of_hyPowerConditions`) is a direct consequence. Let `μₙ = n + 1`.
+
+* `yosidaL n = μₙ R(ω + μₙ)` has powers bounded by `M` and tends strongly to `1`, first on
+  `range R(λ₀)`, then everywhere by the uniform bound;
+* `yosidaK n = μₙ (yosidaL n − 1)` are commuting bounded operators with `‖exp (t yosidaK n)‖ ≤ M`
+  for `t ≥ 0`, and `yosidaK n (R(λ₀) z) → (λ₀ − ω) R(λ₀) z − z`;
+* by `norm_ofBounded_apply_sub_le` the semigroups `exp (t yosidaK n)` converge strongly, uniformly
+  for `t` in compact intervals. The limit has the bound `M`, and its generator takes `R(λ₀) z` to
+  `(λ₀ − ω) R(λ₀) z − z`;
+* multiplication by `e^{ωt}` gives the semigroup `T`, whose generator takes `R(λ) y` to
+  `λ R(λ) y − y` for every `λ > ω`.
 
 ## References
 
@@ -39,6 +48,28 @@ namespace C0Semigroup
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X]
   [IsScalarTower ℝ 𝕜 X] [CompleteSpace X]
 
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- **Strong limits of semigroups.** Let `U n` be `C₀`-semigroups such that `‖U n t‖` is bounded in
+`n` for every `t ≥ 0`. If `U n t y → S t y` uniformly for `t ∈ [0, τ]`, for all `y` and `τ`, then
+`S` is a `C₀`-semigroup. -/
+def ofTendstoUniformlyOn (U : ℕ → C0Semigroup 𝕜 X) (S : ℝ → X →L[𝕜] X)
+    (hU : ∀ t, 0 ≤ t → ∃ C, ∀ n, ‖U n t‖ ≤ C)
+    (h : ∀ y τ, TendstoUniformlyOn (fun n t ↦ U n t y) (fun t ↦ S t y) atTop (Icc 0 τ)) :
+    C0Semigroup 𝕜 X where
+  toFun := S
+  map_zero' := ContinuousLinearMap.ext fun y ↦ tendsto_nhds_unique
+    ((h y 0).tendsto_at ⟨le_rfl, le_rfl⟩) (by simp)
+  map_add' s t hs ht := by
+    have hS {r : ℝ} (hr : 0 ≤ r) (y : X) := (h y r).tendsto_at ⟨hr, le_rfl⟩
+    obtain ⟨C, hC⟩ := hU s hs
+    refine ContinuousLinearMap.ext fun y ↦ tendsto_nhds_unique (hS (add_nonneg hs ht) y) ?_
+    simpa only [(U _).map_add hs ht, mul_apply_eq_comp] using
+      ContinuousLinearMap.tendsto_apply_apply_of_norm_le hC (hS ht y) (hS hs _)
+  continuousOn_apply' y t ht :=
+    ((h y (t + 1)).continuousOn (Frequently.of_forall fun n ↦
+      ((U n).continuousOn_apply y).mono Icc_subset_Ici_self) t ⟨ht, (lt_add_one t).le⟩)
+        |>.mono_of_mem_nhdsWithin (inter_mem_nhdsWithin _ (Iic_mem_nhds (lt_add_one t)))
+
 section PseudoResolvent
 
 variable {R : ℝ → X →L[𝕜] X} {M ω : ℝ}
@@ -51,90 +82,8 @@ private theorem pr_comm
     R lam (R mu x) = R mu (R lam x) := by
   rcases eq_or_ne lam mu with h | h
   · rw [h]
-  · have h1 := hid lam mu hlam hmu x
-    have h2 := hid mu lam hmu hlam x
-    have hne : mu - lam ≠ 0 := sub_ne_zero.2 (Ne.symm h)
-    refine smul_right_injective X hne ?_
-    simp only
-    rw [← h1, show (mu - lam) • R mu (R lam x) = -((lam - mu) • R mu (R lam x)) by
-      rw [← neg_smul, neg_sub], ← h2, neg_sub]
-
-/-- The sequence `μₙ = n + 2|ω| + 1`, with `ω < μₙ ≤ 2 (μₙ − ω)` and `μₙ → ∞`. -/
-private def prMu (ω : ℝ) (n : ℕ) : ℝ := n + (2 * |ω| + 1)
-
-/-- The approximation points lie to the right of `ω`. -/
-private theorem prMu_gt (ω : ℝ) (n : ℕ) : ω < prMu ω n := by
-  have := le_abs_self ω; have := abs_nonneg ω; have : (0 : ℝ) ≤ n := n.cast_nonneg
-  unfold prMu; linarith
-
-/-- The approximation points are at most twice their distance to `ω`. -/
-private theorem prMu_le (ω : ℝ) (n : ℕ) : prMu ω n ≤ 2 * (prMu ω n - ω) := by
-  have := le_abs_self ω; have : (0 : ℝ) ≤ n := n.cast_nonneg; unfold prMu; linarith
-
-/-- The distance of the approximation points to `ω` tends to infinity. -/
-private theorem tendsto_prMu_sub (ω : ℝ) : Tendsto (fun n ↦ prMu ω n - ω) atTop atTop := by
-  unfold prMu
-  exact tendsto_atTop_add_const_right _ _
-    (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-
-omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- `‖R(λ)‖ ≤ M / (λ − ω)`. -/
-private theorem pr_norm_le
-    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
-    {lam : ℝ} (hlam : ω < lam) : ‖R lam‖ ≤ M / (lam - ω) := by
-  simpa using hpow lam hlam 1
-
-omit [CompleteSpace X] in
-/-- `μₙ R(μₙ) y → y` for every `y`. -/
-private theorem pr_tendsto_smul
-    (hid : ∀ lam mu, ω < lam → ω < mu → ∀ x, R lam x - R mu x = (mu - lam) • R lam (R mu x))
-    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
-    {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) (y : X) :
-    Tendsto (fun n ↦ prMu ω n • R (prMu ω n) y) atTop (𝓝 y) := by
-  have hM : 0 ≤ M := by simpa using (norm_nonneg _).trans (hpow lam₀ hlam₀ 0)
-  have hT : ∀ n, ‖prMu ω n • R (prMu ω n)‖ ≤ 2 * M := fun n ↦ by
-    have hd := sub_pos.2 (prMu_gt ω n)
-    have hμ : 0 < prMu ω n := by unfold prMu; positivity
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hμ]
-    calc prMu ω n * ‖R (prMu ω n)‖ ≤ prMu ω n * (M / (prMu ω n - ω)) :=
-          mul_le_mul_of_nonneg_left (pr_norm_le hpow (prMu_gt ω n)) hμ.le
-      _ = M * (prMu ω n / (prMu ω n - ω)) := by ring
-      _ ≤ M * 2 := mul_le_mul_of_nonneg_left (by rw [div_le_iff₀ hd]; exact prMu_le ω n) hM
-      _ = 2 * M := mul_comm _ _
-  have key : ∀ w ∈ range (R lam₀), Tendsto (fun n ↦ (prMu ω n • R (prMu ω n)) w) atTop
-      (𝓝 ((1 : X →L[𝕜] X) w)) := by
-    rintro _ ⟨z, rfl⟩
-    have heq : ∀ n, (prMu ω n • R (prMu ω n)) (R lam₀ z) - R lam₀ z =
-        R (prMu ω n) (lam₀ • R lam₀ z - z) := fun n ↦ by
-      have h := hid (prMu ω n) lam₀ (prMu_gt ω n) hlam₀ z
-      rw [show (prMu ω n • R (prMu ω n)) (R lam₀ z) = prMu ω n • R (prMu ω n) (R lam₀ z) from rfl,
-        _root_.map_sub, ContinuousLinearMap.map_smul_of_tower]
-      rw [show R (prMu ω n) z = R lam₀ z + (lam₀ - prMu ω n) • R (prMu ω n) (R lam₀ z) by
-        rw [← h]; abel]
-      module
-    have h0 : Tendsto (fun n ↦ R (prMu ω n) (lam₀ • R lam₀ z - z)) atTop (𝓝 0) := by
-      refine squeeze_zero_norm (fun n ↦ (R (prMu ω n)).le_of_opNorm_le
-        (pr_norm_le hpow (prMu_gt ω n)) _) ?_
-      simpa using (tendsto_const_nhds.div_atTop (tendsto_prMu_sub ω)).mul_const
-        ‖lam₀ • R lam₀ z - z‖
-    rw [one_apply_eq_self, ← tendsto_sub_nhds_zero_iff]
-    exact h0.congr fun n ↦ (heq n).symm
-  simpa using ContinuousLinearMap.tendsto_apply_of_dense hT hdense key y
-
-omit [CompleteSpace X] in
-/-- A pseudo-resolvent with power bounds and one dense range is injective. -/
-private theorem pr_injective
-    (hid : ∀ lam mu, ω < lam → ω < mu → ∀ x, R lam x - R mu x = (mu - lam) • R lam (R mu x))
-    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
-    {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) :
-    Function.Injective (R lam₀) := by
-  refine (injective_iff_map_eq_zero (R lam₀)).2 fun x hx ↦ ?_
-  have h0 : ∀ n, prMu ω n • R (prMu ω n) x = 0 := fun n ↦ by
-    have h := hid (prMu ω n) lam₀ (prMu_gt ω n) hlam₀ x
-    rw [hx, _root_.map_zero, smul_zero, sub_zero] at h
-    rw [h, smul_zero]
-  exact tendsto_nhds_unique (pr_tendsto_smul hid hpow hlam₀ hdense x)
-    (by simpa only [h0] using tendsto_const_nhds)
+  · refine smul_right_injective X (sub_ne_zero.2 (Ne.symm h)) ?_
+    linear_combination (norm := module) -hid lam mu hlam hmu x - hid mu lam hmu hlam x
 
 omit [CompleteSpace X] in
 /-- `R(λ) y = R(λ₀) (y + (λ₀ − λ) R(λ) y)`: the range of `R(λ)` does not depend on `λ`. -/
@@ -147,6 +96,134 @@ private theorem pr_eq_apply
   rw [_root_.map_add, ContinuousLinearMap.map_smul_of_tower, ← h]
   abel
 
+variable (R ω) in
+/-- The operators `yosidaL n = μₙ R(ω + μₙ)` with `μₙ = n + 1`. -/
+private def yosidaL (n : ℕ) : X →L[𝕜] X := ((n + 1 : ℝ) : 𝕜) • R (ω + (n + 1))
+
+variable (R ω) in
+/-- The Yosida approximants `yosidaK n = μₙ (yosidaL n − 1)` with `μₙ = n + 1`. -/
+private def yosidaK (n : ℕ) : X →L[𝕜] X := ((n + 1 : ℝ) : 𝕜) • (yosidaL R ω n - 1)
+
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- The powers of `yosidaL n` are bounded by `M`. -/
+private theorem norm_yosidaL_pow_le
+    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n) (n k : ℕ) :
+    ‖yosidaL R ω n ^ k‖ ≤ M := by
+  have h := hpow (ω + (n + 1)) (lt_add_of_pos_right ω n.cast_add_one_pos) k
+  rw [add_sub_cancel_left, le_div_iff₀ (by positivity)] at h
+  rwa [yosidaL, smul_pow, norm_smul, norm_pow, RCLike.norm_ofReal, abs_of_pos n.cast_add_one_pos,
+    mul_comm]
+
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- The semigroups `exp (t yosidaK n)` are bounded by `M`. -/
+private theorem isBound_yosidaK
+    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n) (n : ℕ) :
+    (ofBounded (yosidaK R ω n)).IsBound M 0 := fun t ht ↦ by
+  rw [ofBounded_apply, yosidaK, smul_smul, ← RCLike.ofReal_mul, zero_mul, Real.exp_zero, mul_one]
+  exact norm_exp_smul_sub_one_le (norm_yosidaL_pow_le hpow n) (by positivity)
+
+omit [CompleteSpace X] in
+/-- `yosidaL n y → y` for every `y`. -/
+private theorem tendsto_yosidaL
+    (hid : ∀ lam mu, ω < lam → ω < mu → ∀ x, R lam x - R mu x = (mu - lam) • R lam (R mu x))
+    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
+    {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) (y : X) :
+    Tendsto (fun n ↦ yosidaL R ω n y) atTop (𝓝 y) := by
+  have hL (n : ℕ) : ‖yosidaL R ω n‖ ≤ M := by simpa using norm_yosidaL_pow_le hpow n 1
+  refine ContinuousLinearMap.tendsto_apply_of_dense (T' := 1) hL hdense ?_ y
+  rintro _ ⟨z, rfl⟩
+  have h0 : Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1)⁻¹ • yosidaL R ω n ((lam₀ - ω) • R lam₀ z - z))
+      atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun n ↦ (norm_smul_le _ _).trans
+      (mul_le_mul_of_nonneg_left ((yosidaL R ω n).le_of_opNorm_le (hL n) _) (norm_nonneg _))) ?_
+    simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).norm.mul_const
+      (M * ‖(lam₀ - ω) • R lam₀ z - z‖)
+  rw [one_apply_eq_self, ← tendsto_sub_nhds_zero_iff]
+  refine h0.congr fun n ↦ ?_
+  have h := hid (ω + (n + 1)) lam₀ (lt_add_of_pos_right ω n.cast_add_one_pos) hlam₀ z
+  have hn : (n : ℝ) + 1 ≠ 0 := n.cast_add_one_ne_zero
+  rw [yosidaL, smul_apply, smul_apply, ← RCLike.real_smul_eq_coe_smul,
+    ← RCLike.real_smul_eq_coe_smul, inv_smul_smul₀ hn, _root_.map_sub,
+    ContinuousLinearMap.map_smul_of_tower]
+  linear_combination (norm := module) -h
+
+omit [CompleteSpace X] in
+/-- `yosidaK n (R(λ₀) z) → (λ₀ − ω) R(λ₀) z − z`. -/
+private theorem tendsto_yosidaK
+    (hid : ∀ lam mu, ω < lam → ω < mu → ∀ x, R lam x - R mu x = (mu - lam) • R lam (R mu x))
+    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
+    {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) (z : X) :
+    Tendsto (fun n ↦ yosidaK R ω n (R lam₀ z)) atTop (𝓝 ((lam₀ - ω) • R lam₀ z - z)) := by
+  refine (tendsto_yosidaL hid hpow hlam₀ hdense _).congr fun n ↦ ?_
+  have h := hid (ω + (n + 1)) lam₀ (lt_add_of_pos_right ω n.cast_add_one_pos) hlam₀ z
+  simp only [yosidaK, yosidaL, smul_apply, sub_apply, one_apply_eq_self, _root_.map_sub,
+    ContinuousLinearMap.map_smul_of_tower, ← RCLike.real_smul_eq_coe_smul]
+  linear_combination (norm := module) -((n : ℝ) + 1) • h
+
+/-- The strong limit of the semigroups `exp (t yosidaK n)`. -/
+private theorem exists_limit_semigroup
+    (hid : ∀ lam mu, ω < lam → ω < mu → ∀ x, R lam x - R mu x = (mu - lam) • R lam (R mu x))
+    (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
+    {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) :
+    ∃ S : C0Semigroup 𝕜 X, S.IsBound M 0 ∧
+      ∀ z, S.HasGenAt (R lam₀ z) ((lam₀ - ω) • R lam₀ z - z) := by
+  set K := yosidaK R ω
+  set U : ℕ → C0Semigroup 𝕜 X := fun n ↦ ofBounded (K n)
+  have hK := tendsto_yosidaK hid hpow hlam₀ hdense
+  have hU (n : ℕ) : (U n).IsBound M 0 := isBound_yosidaK hpow n
+  have hU' (n : ℕ) {t : ℝ} (ht : 0 ≤ t) : ‖U n t‖ ≤ M := by simpa using hU n t ht
+  have hM : 0 ≤ M := (hU 0).nonneg
+  have hcomm (n m : ℕ) : Commute (K n) (K m) := by
+    have h : Commute (R (ω + (n + 1))) (R (ω + (m + 1))) := ContinuousLinearMap.ext
+      (pr_comm hid (lt_add_of_pos_right ω n.cast_add_one_pos)
+        (lt_add_of_pos_right ω m.cast_add_one_pos))
+    exact ((((h.smul_left _).smul_right _).sub_left (Commute.one_left _)).sub_right
+      (Commute.one_right _)).smul_left _ |>.smul_right _
+  have hdiff (n m : ℕ) (z : X) {t : ℝ} (ht : 0 ≤ t) :=
+    norm_ofBounded_apply_sub_le (hcomm n m) (hU n) (hU m) (R lam₀ z) ht
+  have hlim (t : ℝ) : ∃ S : X →L[𝕜] X, 0 ≤ t → ∀ y, Tendsto (fun n ↦ U n t y) atTop (𝓝 (S y)) := by
+    by_cases ht : 0 ≤ t
+    · have hc := ContinuousLinearMap.cauchySeq_apply_of_dense (fun n ↦ hU' n ht) hdense <| by
+        rintro _ ⟨z, rfl⟩
+        refine cauchySeq_iff_tendsto_dist_atTop_0.2 (squeeze_zero (fun _ ↦ dist_nonneg)
+          (fun p ↦ (dist_eq_norm _ _).trans_le (hdiff p.1 p.2 z ht)) ?_)
+        simpa [dist_eq_norm] using ((cauchySeq_iff_tendsto_dist_atTop_0.1
+          (hK z).cauchySeq).const_mul (M ^ 2)).mul_const t
+      choose f hf using fun y ↦ cauchySeq_tendsto_of_complete (hc y)
+      obtain ⟨L, rfl⟩ := ContinuousLinearMap.exists_coe_eq_of_tendsto (fun n ↦ hU' n ht) hf
+      exact ⟨L, fun _ ↦ hf⟩
+    · exact ⟨0, fun h ↦ absurd h ht⟩
+  choose S hS using hlim
+  have hSM (t : ℝ) (ht : 0 ≤ t) : ‖S t‖ ≤ M :=
+    ContinuousLinearMap.opNorm_le_of_tendsto hM (fun n ↦ hU' n ht) (hS t ht)
+  have herr (n : ℕ) (z : X) {t : ℝ} (ht : 0 ≤ t) : ‖U n t (R lam₀ z) - S t (R lam₀ z)‖ ≤
+      M ^ 2 * ‖K n (R lam₀ z) - ((lam₀ - ω) • R lam₀ z - z)‖ * t :=
+    le_of_tendsto_of_tendsto' (tendsto_const_nhds.sub (hS t ht _)).norm
+      (((tendsto_const_nhds.sub (hK z)).norm.const_mul _).mul_const t) fun m ↦ hdiff n m z ht
+  have hsmall (z : X) : Tendsto (fun n ↦ M ^ 2 * ‖K n (R lam₀ z) - ((lam₀ - ω) • R lam₀ z - z)‖)
+      atTop (𝓝 0) := by
+    simpa using ((tendsto_iff_norm_sub_tendsto_zero.1 (hK z)).const_mul (M ^ 2))
+  have hunif (y : X) (τ : ℝ) :
+      TendstoUniformlyOn (fun n t ↦ U n t y) (fun t ↦ S t y) atTop (Icc 0 τ) := by
+    refine ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense (G := fun n ↦ U n) (G' := S)
+      (s := Icc 0 τ) (fun n t ht ↦ hU' n ht.1) (fun t ht ↦ hSM t ht.1) hdense ?_ y
+    rintro _ ⟨z, rfl⟩
+    refine Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦ (((hsmall z).mul_const τ).eventually_lt_const
+      (by simpa using hε)).mono fun n hn t ht ↦ ?_
+    rw [dist_comm, dist_eq_norm]
+    exact ((herr n z ht.1).trans (by gcongr; exact ht.2)).trans_lt hn
+  refine ⟨ofTendstoUniformlyOn U S (fun t ht ↦ ⟨M, fun n ↦ hU' n ht⟩) hunif,
+    fun t ht ↦ (hSM t ht).trans_eq (by simp), fun z ↦ ?_⟩
+  refine TendstoUniformlyOnFilter.tendsto_of_eventually_tendsto (p := atTop)
+    (F := fun n t ↦ t⁻¹ • (U n t (R lam₀ z) - R lam₀ z)) ?_
+    (Eventually.of_forall fun n ↦ ofBounded_hasGenAt (K n) (R lam₀ z)) (hK z)
+  refine (TendstoUniformlyOn.tendstoUniformlyOnFilter (s := Ioi 0) <|
+    Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦ ((hsmall z).eventually_lt_const hε).mono
+      fun n hn t (ht : 0 < t) ↦ ?_).mono_right inf_le_right
+  rw [dist_comm, dist_eq_norm, ← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
+    Real.norm_of_nonneg ht.le, inv_mul_eq_div]
+  exact ((div_le_iff₀ ht).2 (herr n z ht.le)).trans_lt hn
+
 end PseudoResolvent
 
 /-- **Pseudo-resolvents.** Let `R : ℝ → X →L[𝕜] X` satisfy the resolvent identity
@@ -158,50 +235,15 @@ theorem exists_resolvent_eq_of_pseudoResolvent {R : ℝ → X →L[𝕜] X} {M �
     (hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n)
     {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hdense : Dense (range (R lam₀))) :
     ∃ T : C0Semigroup 𝕜 X, T.IsBound M ω ∧ ∀ lam, ω < lam → ∀ x, T.resolvent lam x = R lam x := by
-  set R₀ : X →ₗ[𝕜] X := (R lam₀ : X →ₗ[𝕜] X)
-  have hinj : Function.Injective R₀ := pr_injective hid hpow hlam₀ hdense
-  set e := LinearEquiv.ofInjective R₀ hinj
-  have he : ∀ (z w : X) (h : w ∈ LinearMap.range R₀), R lam₀ z = w → (e.symm ⟨w, h⟩ : X) = z :=
-    fun z w h hzw ↦ by
-      rw [LinearEquiv.symm_apply_eq]
-      exact Subtype.ext ((LinearEquiv.ofInjective_apply _ _).trans hzw).symm
-  have hRe : ∀ y : LinearMap.range R₀, R lam₀ (e.symm y) = y := fun y ↦ by
-    have h1 : ((e (e.symm y) : LinearMap.range R₀) : X) = R₀ (e.symm y) :=
-      LinearEquiv.ofInjective_apply _ _
-    rw [e.apply_symm_apply] at h1
-    exact h1.symm
-  let A : X →ₗ.[𝕜] X :=
-    { domain := LinearMap.range R₀
-      toFun := (lam₀ : 𝕜) • (LinearMap.range R₀).subtype - e.symm.toLinearMap.comp
-        (LinearMap.id) }
-  have hA : ∀ y : A.domain, A y = lam₀ • (y : X) - (e.symm y : X) := fun y ↦ by
-    rw [RCLike.real_smul_eq_coe_smul (K := 𝕜)]; rfl
-  have hmem : ∀ lam, ω < lam → ∀ y, R lam y ∈ A.domain := fun lam hlam y ↦
-    ⟨y + (lam₀ - lam) • R lam y, (pr_eq_apply hid hlam hlam₀ y).symm⟩
-  have hres : ∀ lam (hlam : ω < lam), HasRealResolventAt A lam (R lam) := by
-    intro lam hlam
-    refine ⟨fun y ↦ ⟨hmem lam hlam y, ?_⟩, fun x ↦ ?_⟩
-    · rw [hA, he (y + (lam₀ - lam) • R lam y) _ _ (pr_eq_apply hid hlam hlam₀ y).symm]
-      module
-    · set z := (e.symm x : X)
-      have hx : (x : X) = R lam₀ z := (hRe x).symm
-      have h := hid lam lam₀ hlam hlam₀ z
-      rw [hA, hx, show (e.symm x : X) = z from rfl,
-        show lam • R lam₀ z - (lam₀ • R lam₀ z - z) = (lam - lam₀) • R lam₀ z + z by module,
-        _root_.map_add, ContinuousLinearMap.map_smul_of_tower,
-        show R lam z = R lam₀ z + (lam₀ - lam) • R lam (R lam₀ z) by rw [← h]; abel]
-      module
-  obtain ⟨T, hTA, hT⟩ := exists_of_hyPowerConditions (A := A) (M := M) (ω := ω)
-    ⟨hdense.mono fun _ hy ↦ by obtain ⟨z, rfl⟩ := hy; exact LinearMap.mem_range_self _ z,
-      fun lam hlam ↦
-      ⟨R lam, hres lam hlam, hpow lam hlam⟩⟩
-  have key : ∀ (u : X) (hu : u ∈ A.domain), ∃ hu' : u ∈ T.generator.domain,
-      T.generator ⟨u, hu'⟩ = A ⟨u, hu⟩ := by
-    rw [hTA]; exact fun u hu ↦ ⟨hu, rfl⟩
-  refine ⟨T, hT, fun lam hlam x ↦ ?_⟩
-  obtain ⟨hu', hgen⟩ := key (R lam x) (hmem lam hlam x)
-  have h1 := resolvent_smul_sub_generator hT hlam ⟨R lam x, hu'⟩
-  rw [hgen, ((hres lam hlam).1 x).2] at h1
-  exact h1
+  obtain ⟨S, hS, hgen⟩ := exists_limit_semigroup hid hpow hlam₀ hdense
+  have hT : (S.rescale (-ω)).IsBound M ω := by simpa using hS.rescale S (-ω)
+  refine ⟨S.rescale (-ω), hT, fun lam hlam x ↦ ?_⟩
+  have h := (hgen (x + (lam₀ - lam) • R lam x)).rescale (μ := -ω)
+  rw [← pr_eq_apply hid hlam hlam₀] at h
+  have hx := (S.rescale (-ω)).mem_domain_of_hasGenAt h
+  have h1 := resolvent_smul_sub_generator hT hlam ⟨R lam x, hx⟩
+  rw [generator_eq_of_hasGenAt _ hx h] at h1
+  refine (congrArg _ ?_).trans h1
+  module
 
 end C0Semigroup

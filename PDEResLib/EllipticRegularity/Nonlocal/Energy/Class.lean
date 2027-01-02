@@ -33,9 +33,16 @@ Thm 1.4) — that verification belongs to the papers.
   Faber–Krahn inequality (`Nonlocal/Energy/FaberKrahn.lean`); `β = d/(4s)`.
 * Measure-to-pointwise: on `B_ρ` with `|B_1 ∖ B_ρ| ≤ μ₀|B_1|/2`, the good term at level `1 − η`
   bounds `|{u > 1 − η/2} ∩ B_ρ| ≲ η` (`volume_superlevel_le`); local boundedness of
-  `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by the dyadic
-  decomposition and recentring (`tail_pos_shift_le`), gives `u ≤ 1 − η/4` on `B_{1/8}(x₀)`;
+  `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by
+  `exists_tail_shift_le`, gives `u ≤ 1 − η/4` on `B_{1/8}(x₀)`;
   countably many such balls cover `B_{1/2}` (`ae_restrict_ball_of_forall`).
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Local behavior of fractional p-minimizers*, Ann. Inst. H.
+  Poincaré Anal. Non Linéaire 33 (2016).
+* M. Cozzi, *Regularity results and Harnack inequalities for minimizers and solutions of nonlocal
+  problems: a unified approach via fractional De Giorgi classes*, J. Funct. Anal. 272 (2017).
 -/
 
 open MeasureTheory Metric
@@ -106,15 +113,12 @@ theorem fdgGoodTerm_comp_affine (s : ℝ) (u : E → ℝ) (k : ℝ) (z c : E) {r
 /-- `T(B_ρ(c)) ⊆ B_r(z)` for `B_ρ(c) ⊆ B_1(0)`, `T y = z + r y`. -/
 theorem ball_affine_subset {z c : E} {r ρ : ℝ} (hr : 0 < r) (h : ball c ρ ⊆ ball (0 : E) 1) :
     ball (z + r • c) (r * ρ) ⊆ ball z r := by
-  intro x hx
-  have e : x = z + r • (r⁻¹ • (x - z)) := by rw [smul_inv_smul₀ hr.ne', add_sub_cancel]
+  refine fun x hx ↦ ?_
+  have e : z + r • (r⁻¹ • (x - z)) = x := by rw [smul_inv_smul₀ hr.ne', add_sub_cancel]
   have hy : r⁻¹ • (x - z) ∈ ball c ρ := by
-    rw [← preimage_affine_ball z c hr ρ, Set.mem_preimage, ← e]
-    exact hx
+    rwa [← preimage_affine_ball z c hr ρ, Set.mem_preimage, e]
   have h1 := h hy
-  rw [← preimage_affine_ball z 0 hr 1, Set.mem_preimage, ← e, smul_zero, add_zero,
-    mul_one] at h1
-  exact h1
+  rwa [← preimage_affine_ball z 0 hr 1, Set.mem_preimage, e, smul_zero, add_zero, mul_one] at h1
 
 /-- The coefficient of the local term: `(rR)^{2(1−s)}/(rR − rρ)² · rᵈ = r^{d−2s} R^{2(1−s)}/(R −
 ρ)²`. -/
@@ -261,11 +265,9 @@ theorem MemFDGPlus.affine {s H : ℝ} {Ω : Set E} {u : E → ℝ} (h : MemFDGPl
   · have h1 : gagliardoBall s (fun x ↦ max (0 * u x + b - k) 0) x₀ ρ = 0 := by
       simp [gagliardoBall]
     have h2 : fdgGoodTerm s (fun y ↦ 0 * u y + b) k x₀ ρ = 0 := by
-      rcases le_or_gt b k with hb | hb
-      · simp [fdgGoodTerm, hb]
-      · simp [fdgGoodTerm, hb.le]
+      rcases le_total b k with hb | hb <;> simp [fdgGoodTerm, hb]
     rw [h1, h2, add_zero]
-    exact bot_le
+    exact zero_le
   change _ ≤ ENNReal.ofReal H * fdgLowerTerms s (fun y ↦ a * u y + b) k x₀ ρ r
   rw [gagliardoBall_max_affine_sub s u ha, fdgGoodTerm_affine s u ha, ← mul_add,
     fdgLowerTerms_affine s u ha, mul_left_comm]
@@ -290,48 +292,27 @@ theorem ae_le_of_memFDGPlus (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 1)
   obtain ⟨C, β, hC, hβ, hunit⟩ := exists_unit_localBound hd hs hs1 hH
   set V := (volume (ball (0 : E) 1)).toReal
   have hV : 0 < V := volume_real_ball_pos d
-  refine ⟨C * V ^ (1 / 2 : ℝ), β, by positivity, hβ, ?_⟩
-  intro x₀ r hr u hu hu2 hmem δ hδ hδ1
-  set û : E → ℝ := fun y ↦ u (x₀ + r • y)
+  refine ⟨C * V ^ (1 / 2 : ℝ), β, by positivity, hβ, fun x₀ r hr u hu hu2 hmem δ hδ hδ1 ↦ ?_⟩
   have hmem' := hmem.comp_affine hr
-  have hcacc : ConcentricCacc s H û := fun ρ R k hρ hρR hR1 _ ↦ by
-    refine le_trans ?_ (hmem' 0 R (ball_subset_ball hR1) ρ hρ hρR k)
-    exact le_self_add
-  -- the energy of `û₊` on `B_1` is `|B_1|` times the average of `u₊²` on `B_r(x₀)`
-  have hint : ∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (û x) 0 ^ 2) =
+  have hb := hunit (fun y ↦ u (x₀ + r • y))
+    (hu.comp (measurableEmbedding_affine x₀ hr.ne').measurable)
+    ((lintegral_mono fun x ↦ ofReal_posPart_sq_le _).trans_lt
+      (lintegral_sq_comp_affine_lt_top hr hu2)).ne
+    (fun ρ R k hρ hρR hR1 _ ↦ le_self_add.trans (hmem' 0 R (ball_subset_ball hR1) ρ hρ hρR k))
+    δ hδ hδ1
+  -- the energy on `B_1` is `|B_1|` times the average of `u₊²` on `B_r(x₀)`
+  have hint : ∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (u (x₀ + r • x)) 0 ^ 2) =
       ENNReal.ofReal V * ⨍⁻ x in ball x₀ r, ENNReal.ofReal (max (u x) 0 ^ 2) ∂volume := by
     have hpre : (fun y ↦ x₀ + r • y) ⁻¹' ball x₀ r = ball 0 1 := by
       simpa only [smul_zero, add_zero, mul_one] using preimage_affine_ball x₀ 0 hr 1
     rw [← setLAverage_comp_affine volume x₀ hr (ball x₀ r), hpre, setLAverage_eq,
       ENNReal.ofReal_toReal measure_ball_lt_top.ne,
       ENNReal.mul_div_cancel (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne]
-  have hfin : ∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (û x) 0 ^ 2) ≠ ⊤ := by
-    have h := setLIntegral_ball_eq_comp_affine (fun x ↦ ENNReal.ofReal (u x ^ 2)) x₀ 0 hr 1
-    rw [smul_zero, add_zero, mul_one] at h
-    have hne : ENNReal.ofReal (r ^ d) ≠ 0 := by simp [hr]
-    rw [h] at hu2
-    refine ne_top_of_le_ne_top (ENNReal.lt_top_of_mul_ne_top_right hu2.ne hne).ne
-      (lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal ?_)
-    rcases le_total (û x) 0 with h0 | h0
-    · rw [max_eq_right h0, zero_pow two_ne_zero]; positivity
-    · rw [max_eq_left h0]
-  have hb := hunit û (hu.comp (measurableEmbedding_affine x₀ hr.ne').measurable) hfin hcacc δ hδ hδ1
-  have htail : fractionalTail d s (fun y ↦ max (û y) 0) 0 (1 / 2) =
-      fractionalTail d s (fun y ↦ max (u y) 0) x₀ (r / 2) := by
-    have h := fractionalTail_comp_affine (s := s) (fun y ↦ max (u y) 0) x₀ 0 hr
-      (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    rw [smul_zero, add_zero, ← div_eq_mul_one_div] at h
-    exact h
-  have hrhs : ENNReal.ofReal (C * δ ^ (-β)) *
-      (∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (û x) 0 ^ 2)) ^ (1 / 2 : ℝ) =
-      ENNReal.ofReal (C * V ^ (1 / 2 : ℝ) * δ ^ (-β)) *
-        (⨍⁻ x in ball x₀ r, ENNReal.ofReal (max (u x) 0 ^ 2) ∂volume) ^ (1 / 2 : ℝ) := by
-    rw [hint, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
-      ENNReal.ofReal_rpow_of_nonneg hV.le (by norm_num), ← mul_assoc,
-      ← ENNReal.ofReal_mul (by positivity)]
-    ring_nf
-  rw [htail, hrhs] at hb
-  rw [show r / 2 = r * (1 / 2) by ring] at hb ⊢
+  rw [fractionalTail_scale (fun y ↦ max (u y) 0) x₀ hr one_half_pos.le, hint,
+    ENNReal.mul_rpow_of_nonneg _ _ one_half_pos.le,
+    ENNReal.ofReal_rpow_of_nonneg hV.le one_half_pos.le, ← mul_assoc (ENNReal.ofReal (C * _)),
+    ← ENNReal.ofReal_mul (by positivity), mul_right_comm C] at hb
+  rw [← mul_one_div r 2]
   exact (ae_restrict_cyl_iff (G := euclidean d) hr one_half_pos).mpr hb
 
 /-- Affine images of square integrable functions on a ball are square integrable. -/
@@ -357,15 +338,9 @@ theorem isScaleInvariantClass_fdgClass {s H : ℝ} :
     IsScaleInvariantClass (euclidean d) (fdgClass (d := d) s H) where
   restrict z r z' r' _ hsub u hu :=
     ⟨hu.1, (lintegral_mono_set hsub).trans_lt hu.2.1, hu.2.2.1.mono hsub, hu.2.2.2.mono hsub⟩
-  rescale z r hr u hu := by
-    refine ⟨hu.1.comp (measurableEmbedding_affine z hr.ne').measurable, ?_,
-      hu.2.2.1.comp_affine hr, hu.2.2.2.comp_affine hr⟩
-    have h := setLIntegral_ball_eq_comp_affine (fun x ↦ ENNReal.ofReal (u x ^ 2)) z 0 hr 1
-    rw [smul_zero, add_zero, mul_one] at h
-    have hne : ENNReal.ofReal (r ^ d) ≠ 0 := by simp [hr]
-    have h2 := hu.2.1
-    rw [h] at h2
-    exact ENNReal.lt_top_of_mul_ne_top_right h2.ne hne
+  rescale z r hr u hu :=
+    ⟨hu.1.comp (measurableEmbedding_affine z hr.ne').measurable,
+      lintegral_sq_comp_affine_lt_top hr hu.2.1, hu.2.2.1.comp_affine hr, hu.2.2.2.comp_affine hr⟩
   affine z r u hu a b ha := by
     refine ⟨(hu.1.const_mul a).add_const b, lintegral_sq_affine_lt_top hu.2.1 a b,
       hu.2.2.1.affine ha b, ?_⟩
@@ -407,13 +382,7 @@ theorem fdgGoodTerm_ge {s : ℝ} (hs : 0 ≤ s) {u : E → ℝ} {ℓ ρ : ℝ} (
 theorem ae_restrict_ball_of_forall {P : E → Prop} {R r : ℝ} (hr : 0 < r)
     (h : ∀ x₀ ∈ ball (0 : E) R, ∀ᵐ y ∂volume.restrict (ball x₀ r), P y) :
     ∀ᵐ y ∂volume.restrict (ball (0 : E) R), P y := by
-  obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense E
-  have hsub : ball (0 : E) R ⊆ ⋃ x ∈ D ∩ ball 0 R, ball x r := fun y hy ↦ by
-    obtain ⟨x, ⟨hxR, hxy⟩, hxD⟩ := hDd.inter_open_nonempty _ (isOpen_ball.inter isOpen_ball)
-      ⟨y, hy, mem_ball_self hr⟩
-    exact Set.mem_biUnion ⟨hxD, hxR⟩ (mem_ball_comm.mp hxy)
-  exact ae_restrict_of_ae_restrict_of_subset hsub
-    ((ae_restrict_biUnion_iff _ (hDc.mono Set.inter_subset_left) _).mpr fun x hx ↦ h x hx.2)
+  exact ae_restrict_of_forall_nhds measurableSet_ball fun z hz ↦ ⟨_, ball_mem_nhds z hr, h z hz⟩
 
 /-- **Measure information on a smaller ball**: if `u ≤ 0` on a fraction `μ₀` of `B_1` and
 `ρ ≥ 1 − μ₀/(2d)`, then `u ≤ 0` on a set of measure `≥ μ₀ |B_1| / 2` inside `B_ρ`. -/
@@ -429,12 +398,12 @@ theorem volume_nonpos_inter_ball_ge (hd : 0 < d) {u : E → ℝ} {μ₀ ρ : ℝ
     (ENNReal.ofReal_toReal measure_ball_lt_top.ne).symm
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hbern : 1 - μ₀ / 2 ≤ ρ ^ d := by
-    have := one_add_mul_le_pow (a := ρ - 1) (by linarith) d
-    have h2 : -(μ₀ / 2) ≤ d * (ρ - 1) := by
-      have : -(μ₀ / (2 * d)) ≤ ρ - 1 := by linarith
-      calc -(μ₀ / 2) = d * -(μ₀ / (2 * d)) := by field_simp
-        _ ≤ d * (ρ - 1) := by gcongr
-    simp only [add_sub_cancel] at this
+    have h1 := one_add_mul_le_pow (a := ρ - 1) (by linarith) d
+    have h2 : d * (1 - ρ) ≤ d * (μ₀ / (2 * d)) := by
+      gcongr
+      linarith
+    rw [show d * (μ₀ / (2 * d)) = μ₀ / 2 by field_simp] at h2
+    rw [add_sub_cancel] at h1
     linarith
   have hann : volume (ball (0 : E) 1 \ ball 0 ρ) ≤ ENNReal.ofReal (μ₀ / 2 * V) := by
     rw [measure_sdiff (ball_subset_ball hρ1) measurableSet_ball.nullMeasurableSet
@@ -466,8 +435,6 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 ≤ s) (hH : 0 ≤ H) {T : Tail
         (volume (ball (0 : E) 1)).toReal / (2 ^ (-((d : ℝ) + 2 * s)) * m) * η) := by
   set V := (volume (ball (0 : E) 1)).toReal
   have hV : 0 < V := volume_real_ball_pos d
-  set ℓ := 1 - η
-  have hℓ : 1 / 2 ≤ ℓ := by simp only [ℓ]; linarith
   set c₁ := r₁ ^ (2 * (1 - s)) / (r₁ - ρ) ^ 2
   set c₂ := (r₁ / (r₁ - ρ)) ^ ((d : ℝ) + 2 * s) * r₁ ^ (-(2 * s))
   set q : ℝ := 2 ^ (-((d : ℝ) + 2 * s))
@@ -477,121 +444,78 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 ≤ s) (hH : 0 ≤ H) {T : Tail
   have hc₂ : 0 ≤ c₂ := by positivity
   have hq : 0 < q := by positivity
   have hC := T.C_pos
+  have hη1 : 1 / 2 ≤ 1 - η := by linarith
   set A := {y | 1 - η / 2 < u y} ∩ ball (0 : E) ρ
   have hA : MeasurableSet A := (measurableSet_lt measurable_const hu).inter measurableSet_ball
   have hAt : volume A ≠ ⊤ := ((measure_mono Set.inter_subset_right).trans_lt measure_ball_lt_top).ne
   -- the truncation is at most `η` in `B_{r₁}`
-  have hw : ∀ᵐ x ∂volume.restrict (ball (0 : E) r₁), max (u x - ℓ) 0 ≤ η := by
+  have hw : ∀ᵐ x ∂volume.restrict (ball (0 : E) r₁), max (u x - (1 - η)) 0 ≤ η := by
     filter_upwards [ae_restrict_of_ae_restrict_of_subset (ball_subset_ball hr₁) h1] with x hx
-    exact max_le (by simp only [ℓ]; linarith) hη.le
+    exact max_le (by linarith) hη.le
   have hvol : volume (ball (0 : E) r₁) ≤ ENNReal.ofReal V := by
-    rw [ENNReal.ofReal_toReal measure_ball_lt_top.ne]; exact measure_mono (ball_subset_ball hr₁)
-  have hI2 : ∫⁻ x in ball (0 : E) r₁, ENNReal.ofReal (max (u x - ℓ) 0 ^ 2) ≤
-      ENNReal.ofReal (η ^ 2 * V) := by
-    calc _ ≤ ∫⁻ _ in ball (0 : E) r₁, ENNReal.ofReal (η ^ 2) := lintegral_mono_ae (by
-          filter_upwards [hw] with x hx
-          exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (le_max_right _ _) hx 2))
-      _ ≤ _ := by
-          rw [setLIntegral_const, ENNReal.ofReal_mul (by positivity)]; gcongr
-  have hI1 : ∫⁻ x in ball (0 : E) r₁, ENNReal.ofReal (max (u x - ℓ) 0) ≤
-      ENNReal.ofReal (η * V) := by
-    calc _ ≤ ∫⁻ _ in ball (0 : E) r₁, ENNReal.ofReal η := lintegral_mono_ae (by
-          filter_upwards [hw] with x hx
-          exact ENNReal.ofReal_le_ofReal hx)
-      _ ≤ _ := by rw [setLIntegral_const, ENNReal.ofReal_mul hη.le]; gcongr
-  -- the tail of the truncation
-  have hTl : fractionalTail d s (fun y ↦ max (u y - ℓ) 0) 0 r₁ ≤
-      ENNReal.ofReal (η * (1 + T.C)) := by
-    have h := T.tail_le_of_abs_le zero_le_one hη.le (f := fun y ↦ max (u y - ℓ) 0)
-      (u := fun y ↦ max (u y - 1) 0) (fun y ↦ by
-        rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _), one_mul]
-        exact max_le (by simp only [ℓ]; linarith [le_max_left (u y - 1) 0])
-          (by linarith [le_max_right (u y - 1) 0])) 0 hr₁0
-    rw [hT] at h
-    have hz : fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 r₁ ≤ ENNReal.ofReal η :=
-      (fractionalTail_le_of_ae_eq_zero hs hr₁0.le hr₁ (by
-        filter_upwards [h1] with y hy; exact max_eq_right (by linarith))).trans htail
-    refine h.trans ?_
-    rw [ENNReal.ofReal_one, one_mul, mul_add, mul_one, ENNReal.ofReal_add hη.le (by positivity)]
-    gcongr
+    rw [ENNReal.ofReal_toReal measure_ball_lt_top.ne]
+    exact measure_mono (ball_subset_ball hr₁)
+  have hI2 := setLIntegral_ofReal_le (sq_nonneg η)
+    (hw.mono fun x hx ↦ pow_le_pow_left₀ (le_max_right _ _) hx 2) hvol
+  have hI1 := setLIntegral_ofReal_le hη.le hw hvol
+  have hTl := fractionalTail_le_ofReal_add hT hη.le hη.le (f := fun y ↦ max (u y - (1 - η)) 0)
+    (.of_forall fun y ↦ abs_max_zero_le_add (b := u y - 1) (by linarith) hη.le) 0 hr₁0
+    ((fractionalTail_le_of_ae_eq_zero hs hr₁0.le hr₁
+      (h1.mono fun y hy ↦ max_eq_right (by linarith))).trans htail)
   -- Chebyshev
   have hcheb : ENNReal.ofReal (η / 2) * volume A ≤
-      ∫⁻ x in ball (0 : E) ρ, ENNReal.ofReal (max (u x - ℓ) 0) := by
+      ∫⁻ x in ball (0 : E) ρ, ENNReal.ofReal (max (u x - (1 - η)) 0) := by
     rw [← setLIntegral_const]
     exact (setLIntegral_mono' hA fun x hx ↦ ENNReal.ofReal_le_ofReal
-      (le_max_of_le_left (by simp only [ℓ]; linarith [hx.1.out]))).trans
-      (lintegral_mono_set Set.inter_subset_right)
-  have hlow := fdgGoodTerm_ge (u := u) (ℓ := ℓ) hs (by linarith) (hρr.le.trans hr₁)
+      (le_max_of_le_left (by linarith [hx.1.out]))).trans
+        (lintegral_mono_set Set.inter_subset_right)
+  have hlow := fdgGoodTerm_ge (u := u) (ℓ := 1 - η) hs (by linarith) (hρr.le.trans hr₁)
     ((measurableSet_le hu measurable_const).inter measurableSet_ball) (fun y hy ↦ hy.1)
     Set.inter_subset_right
-  have hcacc := hP 0 r₁ (ball_subset_ball hr₁) ρ hρ hρr ℓ
-  have key : ENNReal.ofReal (ℓ * q) * ENNReal.ofReal m * (ENNReal.ofReal (η / 2) * volume A) ≤
+  have key : ENNReal.ofReal ((1 - η) * q) * ENNReal.ofReal m * (ENNReal.ofReal (η / 2) * volume A) ≤
       ENNReal.ofReal H * (ENNReal.ofReal c₁ * ENNReal.ofReal (η ^ 2 * V) +
-        ENNReal.ofReal c₂ * ENNReal.ofReal (η * V) * ENNReal.ofReal (η * (1 + T.C))) := by
+        ENNReal.ofReal c₂ * ENNReal.ofReal (η * V) * ENNReal.ofReal (η + η * T.C)) := by
     calc _ ≤ _ := by gcongr
-      _ ≤ _ := hlow
-      _ ≤ _ := le_add_self
-      _ ≤ _ := hcacc
+      _ ≤ _ := hlow.trans (le_add_self.trans (hP 0 r₁ (ball_subset_ball hr₁) ρ hρ hρr (1 - η)))
       _ ≤ _ := by gcongr
   set a := (volume A).toReal
   rw [← ENNReal.ofReal_toReal hAt] at key ⊢
-  simp (disch := positivity) only [← ENNReal.ofReal_mul, ← ENNReal.ofReal_add] at key
   have ha : 0 ≤ a := ENNReal.toReal_nonneg
+  have hη0 : 0 ≤ 1 - η := by linarith
+  simp (disch := positivity) only [← ENNReal.ofReal_mul, ← ENNReal.ofReal_add] at key
   have key' := (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp key
   refine ENNReal.ofReal_le_ofReal ?_
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  set K := c₁ + c₂ * (1 + T.C)
-  have h3 : q * m * a * η / 4 ≤ H * K * η ^ 2 * V := by
-    have : q * m * a * η / 4 ≤ ℓ * q * m * (η / 2 * a) := by
-      have : 0 ≤ q * m * a * η := by positivity
-      nlinarith
-    nlinarith
-  have h4 : q * m * a ≤ 4 * H * K * η * V := by
-    have : (q * m * a) * η ≤ (4 * H * K * η * V) * η := by nlinarith
-    exact le_of_mul_le_mul_right this hη
-  nlinarith [mul_nonneg (mul_nonneg hH (by positivity : (0 : ℝ) ≤ K)) (mul_nonneg hη.le hV.le)]
+  refine le_of_mul_le_mul_right ?_ hη
+  have h3 := mul_le_mul_of_nonneg_right hη1 (by positivity : 0 ≤ q * m * a * η)
+  have h4 : 0 ≤ H * (c₁ + c₂ * (1 + T.C)) * V * η ^ 2 := by positivity
+  linarith
 
-/-- **Tail of the shifted truncation**: if `u ≤ 1` on `B_1`, `Tail((u − 1)₊; 0, 1) ≤ ε` and
-`|x₀| < 1/2`, then `Tail((u − 1 + κ)₊; x₀, 1/8) ≤ C² ε + C κ` (dyadic decomposition and recentring
-of the tail functional). -/
-theorem tail_pos_shift_le {s : ℝ} {T : TailFunctional (euclidean d)}
-    (hT : T.tail = fractionalTail d s) {u : E → ℝ}
-    (h1 : ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) {ε κ : ℝ} (hε : 0 ≤ ε) (hκ : 0 ≤ κ)
-    (htail : fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 1 ≤ ENNReal.ofReal ε) {x₀ : E}
-    (hx₀ : x₀ ∈ ball (0 : E) (1 / 2)) :
-    fractionalTail d s (fun y ↦ max (1 * u y + -(1 - κ)) 0) x₀ (1 / 8) ≤
-      ENNReal.ofReal (T.C ^ 2 * ε + T.C * κ) := by
+variable (d) in
+/-- **The tail of a shifted truncation**: if `u ≤ 1` on `B_1` and `Tail((u − 1)₊; 0, 1) ≤ κ`, then
+`Tail((u − 1 + κ)₊; x₀, ρ) ≤ D κ` for `|x₀| ≤ 1/2` and `ρ ≤ 1`. -/
+theorem exists_tail_shift_le {s : ℝ} (hs : 0 < s) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (u : E → ℝ) (κ : ℝ), 0 < κ →
+      (∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) →
+      fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 1 ≤ ENNReal.ofReal κ →
+      ∀ x₀ : E, ‖x₀‖ ≤ 1 / 2 → ∀ ρ, 0 < ρ → ρ ≤ 1 →
+        fractionalTail d s (fun y ↦ max (u y - (1 - κ)) 0) x₀ ρ ≤ ENNReal.ofReal (D * κ) := by
+  obtain ⟨T, -, hT⟩ := exists_fractionalTail d hs
   have hC := T.C_pos
-  have hx₀' : ‖x₀‖ < 1 / 2 := mem_ball_zero_iff.mp hx₀
-  have hu1 : ∀ z R, ball z R ⊆ ball (0 : E) 1 →
-      ∀ᵐ y ∂volume.restrict (ball z R), |max (u y - 1) 0| ≤ 0 := fun z R hz ↦ by
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hz h1] with y hy
-    rw [max_eq_right (by linarith), abs_zero]
-  have hT1 : fractionalTail d s (fun y ↦ max (u y - 1) 0) x₀ (1 / 8) ≤
-      ENNReal.ofReal (T.C ^ 2 * ε) := by
-    have hdec := T.decomp (fun y ↦ max (u y - 1) 0) x₀ (1 / 8) 2 (fun _ ↦ 0) (by norm_num)
-      fun j hj ↦ hu1 x₀ _ (ball_subset_ball' (by
-        rw [dist_zero_right]; interval_cases j <;> norm_num <;> linarith))
-    have hrec := T.recenter (fun y ↦ max (u y - 1) 0) x₀ hx₀ 0 (hu1 0 1 subset_rfl)
-    rw [hT] at hdec hrec
-    simp only [mul_zero, Finset.sum_const_zero, ENNReal.ofReal_zero, zero_add] at hdec hrec
-    rw [show (2 : ℝ) ^ 2 * (1 / 8) = 1 / 2 by norm_num] at hdec
-    refine hdec.trans ?_
-    calc _ ≤ ENNReal.ofReal T.C * (ENNReal.ofReal T.C * ENNReal.ofReal ε) := by
-          gcongr
-          · exact mul_le_of_le_one_right hC.le (Real.rpow_le_one_of_one_le_of_nonpos one_le_two
-              (by have := T.σ_pos; nlinarith))
-          · exact hrec.trans (mul_le_mul' le_rfl htail)
-      _ = _ := by
-          rw [← ENNReal.ofReal_mul hC.le, ← ENNReal.ofReal_mul hC.le]; ring_nf
-  have h := T.tail_le_of_abs_le zero_le_one hκ (f := fun y ↦ max (1 * u y + -(1 - κ)) 0)
-    (u := fun y ↦ max (u y - 1) 0) (fun y ↦ by
-      rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _), one_mul]
-      exact max_le (by linarith [le_max_left (u y - 1) 0])
-        (by linarith [le_max_right (u y - 1) 0])) x₀ (by norm_num : (0 : ℝ) < 1 / 8)
-  rw [hT, ENNReal.ofReal_one, one_mul] at h
-  refine h.trans ((add_le_add hT1 le_rfl).trans (le_of_eq ?_))
-  rw [← ENNReal.ofReal_add (by positivity) (by positivity), mul_comm κ]
+  refine ⟨2 ^ ((d : ℝ) + 2 * s) + T.C, by positivity, fun u κ hκ h1 htail x₀ hx₀ ρ hρ hρ1 ↦ ?_⟩
+  have h2 : fractionalTail d s (fun y ↦ max (u y - 1) 0) x₀ ρ ≤
+      ENNReal.ofReal (2 ^ ((d : ℝ) + 2 * s) * κ) := by
+    refine (fractionalTail_le_of_dist_le (x := 0) (R := 1) (σ := 1 / 2) hs.le one_pos hρ.le
+      (by norm_num) (by rwa [dist_zero_right, mul_one]) ?_).trans ?_
+    · filter_upwards [h1] with y hy
+      exact max_eq_right (by linarith)
+    · rw [ENNReal.ofReal_mul (p := 2 ^ ((d : ℝ) + 2 * s)) (by positivity)]
+      refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) htail
+      rw [show (1 - 1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.inv_rpow zero_le_two, ← Real.rpow_neg
+        zero_le_two, neg_neg, div_one]
+      exact mul_le_of_le_one_left (by positivity) (Real.rpow_le_one hρ.le hρ1 (by positivity))
+  exact (fractionalTail_le_ofReal_add hT hκ.le (by positivity) (.of_forall fun y ↦
+    abs_max_zero_le_add (by linarith) hκ.le) x₀ hρ h2).trans_eq (by ring_nf)
 
 /-- **Average of the shifted truncation**: if `u ≤ 1` on `B_1` and `|{u > 1 − κ} ∩ B_ρ| ≤ a`, then
 on `B_{1/4}(x₀) ⊆ B_1 ∩ B_ρ`, `⨍ (u − 1 + κ)₊² ≤ κ² 4ᵈ a / |B_1|`. -/
@@ -608,7 +532,7 @@ theorem setLAverage_pos_shift_le {u : E → ℝ} (hu : Measurable u)
   have hAm : MeasurableSet A := (measurableSet_lt measurable_const hu).inter measurableSet_ball
   rw [setLAverage_eq]
   refine ENNReal.div_le_of_le_mul ?_
-  rw [volume_ball_eq x₀ (by norm_num), measureReal_def, ← ENNReal.ofReal_mul (by positivity)]
+  rw [volume_ball_eq x₀ (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
   calc _ ≤ ∫⁻ x in ball x₀ (1 / 4), A.indicator (fun _ ↦ ENNReal.ofReal (κ ^ 2)) x := by
         refine lintegral_mono_ae ?_
         filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub h1,
@@ -617,22 +541,24 @@ theorem setLAverage_pos_shift_le {u : E → ℝ} (hu : Measurable u)
         · rw [Set.indicator_of_mem hxA]
           exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (le_max_right _ _)
             (max_le (by linarith) hκ) 2)
-        · have : u x ≤ 1 - κ := by
-            by_contra hc
-            exact hxA ⟨lt_of_not_ge hc, hsubρ hxb⟩
+        · have : u x ≤ 1 - κ := not_lt.1 fun hc ↦ hxA ⟨hc, hsubρ hxb⟩
           rw [Set.indicator_of_notMem hxA, max_eq_right (by linarith)]
           simp
-    _ = ENNReal.ofReal (κ ^ 2) * volume (A ∩ ball x₀ (1 / 4)) := by
+    _ ≤ ENNReal.ofReal (κ ^ 2) * ENNReal.ofReal a := by
         rw [lintegral_indicator_const hAm, Measure.restrict_apply hAm]
-    _ ≤ ENNReal.ofReal (κ ^ 2) * ENNReal.ofReal a :=
-        mul_le_mul' le_rfl ((measure_mono Set.inter_subset_left).trans hA)
+        exact mul_le_mul' le_rfl ((measure_mono Set.inter_subset_left).trans hA)
     _ = _ := by
-        rw [← ENNReal.ofReal_mul (by positivity)]
+        rw [← ENNReal.ofReal_mul (by positivity), one_div, inv_pow]
         congr 1
-        have h4 : (4 : ℝ) ^ d * (1 / 4) ^ d = 1 := by rw [← mul_pow]; norm_num
-        rw [show κ ^ 2 * (4 ^ d * a / V) * ((1 / 4) ^ d * V) =
-          κ ^ 2 * a * (4 ^ d * (1 / 4) ^ d) * (V / V) by ring, h4, div_self hV.ne']
-        ring
+        change _ = κ ^ 2 * (4 ^ d * a / V) * ((4 ^ d)⁻¹ * V)
+        field_simp
+
+/-- The choice of a small constant: `0 < δ ≤ M` with `D δ ≤ c`. -/
+theorem exists_pos_le_mul_le {M c D : ℝ} (hM : 0 < M) (hc : 0 < c) (hD : 0 ≤ D) :
+    ∃ δ, 0 < δ ∧ δ ≤ M ∧ D * δ ≤ c := by
+  obtain ⟨δ, hδ, h⟩ := exists_pos_mul_lt hc D
+  exact ⟨min M δ, lt_min hM hδ, min_le_left _ _,
+    (mul_le_mul_of_nonneg_left (min_le_right _ _) hD).trans h.le⟩
 
 variable (d) in
 /-- **The nonlocal measure-to-pointwise estimate** for the upper fractional De Giorgi class: a
@@ -652,100 +578,62 @@ theorem exists_ae_le_one_sub_of_memFDGPlus (hd : 0 < d) {s H μ₀ : ℝ} (hs : 
   have hV : 0 < V := volume_real_ball_pos d
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hC := T.C_pos
+  obtain ⟨D, hD, hDt⟩ := exists_tail_shift_le d hs
   -- radii: `|B_1 ∖ B_ρ| ≤ μ₀ |B_1| / 2`, room for the Caccioppoli inequality in `B_{r₁}`
   set ρ := max (7 / 8) (1 - μ₀ / (2 * d))
   have hρ78 : 7 / 8 ≤ ρ := le_max_left _ _
-  have hρ1 : ρ < 1 := by
-    have : 0 < μ₀ / (2 * d) := by positivity
-    exact max_lt (by norm_num) (by linarith)
-  set r₁ := (1 + ρ) / 2
+  have hρ1 : ρ < 1 := max_lt (by norm_num) (sub_lt_self _ (by positivity))
+  obtain ⟨r₁, hρr, hr₁⟩ := exists_between hρ1
   set m := μ₀ / 2 * V
   set K := 8 * H * (r₁ ^ (2 * (1 - s)) / (r₁ - ρ) ^ 2 +
       (r₁ / (r₁ - ρ)) ^ ((d : ℝ) + 2 * s) * r₁ ^ (-(2 * s)) * (1 + T.C)) * V /
     (2 ^ (-((d : ℝ) + 2 * s)) * m)
   have hK : 0 ≤ K := by
-    have : 0 < r₁ - ρ := by simp only [r₁]; linarith
+    have : 0 < r₁ - ρ := by linarith
+    have : 0 < r₁ := by linarith
     positivity
   -- constants: `δ` for the tail, then `η` for the measure of the superlevel set
-  set δ := min 1 (1 / (4 * (T.C ^ 2 + T.C)))
-  have hδ : 0 < δ := lt_min one_pos (by positivity)
-  have hδ1 : δ ≤ 1 := min_le_left _ _
-  have hδC : δ * (T.C ^ 2 + T.C) ≤ 1 / 4 := by
-    have := min_le_right 1 (1 / (4 * (T.C ^ 2 + T.C)))
-    rw [le_div_iff₀ (by positivity)] at this
-    linarith
-  set Q := 16 * (C₁ * δ ^ (-β)) ^ 2 * 4 ^ d * K / V
-  have hQ : 0 ≤ Q := by positivity
-  set η := min (1 / 2) (1 / (Q + 1))
-  have hη : 0 < η := lt_min (by norm_num) (by positivity)
-  have hη2 : η ≤ 1 / 2 := min_le_left _ _
-  have hQη : Q * η ≤ 1 := by
-    have := min_le_right (1 / 2 : ℝ) (1 / (Q + 1))
-    rw [le_div_iff₀ (by positivity)] at this
-    nlinarith
+  obtain ⟨δ, hδ, hδ1, hδC⟩ := exists_pos_le_mul_le one_pos (by norm_num : (0 : ℝ) < 1 / 4)
+    hD.le
+  set B := C₁ * δ ^ (-β)
+  have hB : 0 < B := by positivity
+  obtain ⟨η, hη, hη2, hQη⟩ := exists_pos_le_mul_le one_half_pos (by norm_num : (0 : ℝ) < 1 / 16)
+    (by positivity : 0 ≤ B ^ 2 * (4 ^ d * K / V))
   refine ⟨η / 4, η / 2, by positivity, by positivity, fun u hum hu2 huP h1 htail hmeas ↦ ?_⟩
   -- the good-term estimate: `|{u > 1 − η/2} ∩ B_ρ| ≤ K η`
-  have hS0 := volume_nonpos_inter_ball_ge hd hμ₀.le (by linarith) hρ1.le (le_max_right _ _) hmeas
-  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs.le hH hT hum huP
-    h1 hη hη2 (by linarith)
-    (by simp only [r₁]; linarith) (by simp only [r₁]; linarith) (by positivity)
-    (htail.trans (ENNReal.ofReal_le_ofReal (by linarith))) hS0
-  set A := {y | 1 - η / 2 < u y} ∩ ball (0 : E) ρ
-  have hAm : MeasurableSet A := (measurableSet_lt measurable_const hum).inter measurableSet_ball
-  -- local boundedness of `v = u − (1 − η/2)` on the balls `B_{1/8}(x₀)`, `x₀ ∈ B_{1/2}`
+  have hA := volume_superlevel_le (m := m) hs.le hH hT hum huP h1 hη hη2 (by linarith) hρr hr₁.le
+    (by positivity) (htail.trans (ENNReal.ofReal_le_ofReal (by linarith)))
+    (volume_nonpos_inter_ball_ge hd hμ₀.le (by linarith) hρ1.le (le_max_right _ _) hmeas)
+  -- local boundedness of `u − (1 − η/2)` on the balls `B_{1/8}(x₀)`, `x₀ ∈ B_{1/2}`
   refine ae_restrict_ball_of_forall (r := 1 / 8) (by norm_num) fun x₀ hx₀ ↦ ?_
   have hx₀' : ‖x₀‖ < 1 / 2 := mem_ball_zero_iff.mp hx₀
-  set v : E → ℝ := fun y ↦ 1 * u y + -(1 - η / 2)
   have hsub : ball x₀ (1 / 4) ⊆ ball (0 : E) 1 :=
     ball_subset_ball' (by rw [dist_zero_right]; linarith)
   have hsubρ : ball x₀ (1 / 4) ⊆ ball (0 : E) ρ :=
     ball_subset_ball' (by rw [dist_zero_right]; linarith)
-  have hb := hbd x₀ (1 / 4) (by norm_num) v ((hum.const_mul 1).add_const _)
+  have hb := hbd x₀ (1 / 4) (by norm_num) (fun y ↦ 1 * u y + -(1 - η / 2))
+    ((hum.const_mul 1).add_const _)
     ((lintegral_mono_set hsub).trans_lt (lintegral_sq_affine_lt_top hu2 1 _))
     ((huP.affine zero_le_one _).mono hsub) δ hδ hδ1
   rw [show (1 / 4 : ℝ) / 2 = 1 / 8 by norm_num] at hb
-  have hTv := tail_pos_shift_le hT h1 (by positivity : (0 : ℝ) ≤ η / 2)
-    (by positivity : (0 : ℝ) ≤ η / 2) htail hx₀
-  set m' := (η / 2) ^ 2 * (4 ^ d * (K * η) / V)
-  have hav : ⨍⁻ x in ball x₀ (1 / 4), ENNReal.ofReal (max (v x) 0 ^ 2) ∂volume ≤
-      ENNReal.ofReal m' :=
-    setLAverage_pos_shift_le hum h1 (by positivity) (by positivity) hsub hsubρ hA
-  -- the choice of constants
-  have hx : (C₁ * δ ^ (-β)) ^ 2 * (4 ^ d * (K * η) / V) ≤ 1 / 16 := by
-    calc (C₁ * δ ^ (-β)) ^ 2 * (4 ^ d * (K * η) / V) = Q * η / 16 := by
-          simp only [Q]; field_simp
-      _ ≤ 1 / 16 := by linarith
-  have hsq : C₁ * δ ^ (-β) * Real.sqrt (4 ^ d * (K * η) / V) ≤ 1 / 4 := by
-    rw [← Real.sqrt_sq (by positivity : 0 ≤ C₁ * δ ^ (-β)), ← Real.sqrt_mul (sq_nonneg _)]
-    calc _ ≤ Real.sqrt (1 / 16) := Real.sqrt_le_sqrt hx
-      _ = 1 / 4 := by rw [show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hm' : Real.sqrt m' = η / 2 * Real.sqrt (4 ^ d * (K * η) / V) := by
-    rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
-  have hRHS : ENNReal.ofReal δ * fractionalTail d s (fun y ↦ max (v y) 0) x₀ (1 / 8) +
-      ENNReal.ofReal (C₁ * δ ^ (-β)) *
-        (⨍⁻ x in ball x₀ (1 / 4), ENNReal.ofReal (max (v x) 0 ^ 2) ∂volume) ^ (1 / 2 : ℝ) ≤
-      ENNReal.ofReal (η / 4) := by
-    calc _ ≤ ENNReal.ofReal δ * ENNReal.ofReal (T.C ^ 2 * (η / 2) + T.C * (η / 2)) +
-          ENNReal.ofReal (C₁ * δ ^ (-β)) * ENNReal.ofReal m' ^ (1 / 2 : ℝ) := by
-          gcongr
-      _ = ENNReal.ofReal (δ * (T.C ^ 2 * (η / 2) + T.C * (η / 2)) +
-            C₁ * δ ^ (-β) * Real.sqrt m') := by
-          rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow,
-            ← ENNReal.ofReal_mul hδ.le, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_add (by positivity) (by positivity)]
-      _ ≤ _ := by
-          refine ENNReal.ofReal_le_ofReal ?_
-          rw [hm']
-          have e1 := mul_le_mul_of_nonneg_right hδC (by positivity : (0 : ℝ) ≤ η / 2)
-          have e2 := mul_le_mul_of_nonneg_left hsq (by positivity : (0 : ℝ) ≤ η / 2)
-          calc _ = δ * (T.C ^ 2 + T.C) * (η / 2) +
-                η / 2 * (C₁ * δ ^ (-β) * Real.sqrt (4 ^ d * (K * η) / V)) := by ring
-            _ ≤ 1 / 4 * (η / 2) + η / 2 * (1 / 4) := add_le_add e1 e2
-            _ = η / 4 := by ring
+  have hη0 : 0 ≤ η / 2 := by positivity
+  have hTv := hDt u (η / 2) (by positivity) h1 htail x₀ hx₀'.le (1 / 8) (by norm_num) (by norm_num)
+  have hav := setLAverage_pos_shift_le hum h1 hη0 (by positivity) hsub hsubρ hA
+  simp only [one_mul, ← sub_eq_add_neg] at hb hav
+  have hm' : B * √((η / 2) ^ 2 * (4 ^ d * (K * η) / V)) ≤ η / 8 := by
+    refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).1 ?_
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    calc _ = (η / 2) ^ 2 * (B ^ 2 * (4 ^ d * K / V) * η) := by ring
+      _ ≤ (η / 2) ^ 2 * (1 / 16) := by gcongr
+      _ = _ := by ring
   filter_upwards [hb] with y hy
-  have := (ENNReal.ofReal_le_ofReal_iff (div_nonneg hη.le (by norm_num))).mp (hy.trans hRHS)
-  simp only [v] at this
-  linarith
+  have h := hy.trans (add_le_add (mul_le_mul' le_rfl hTv)
+    (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hav one_half_pos.le)))
+  rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) one_half_pos.le, ← Real.sqrt_eq_rpow,
+    ← ENNReal.ofReal_mul hδ.le, ← ENNReal.ofReal_mul hB.le,
+    ← ENNReal.ofReal_add (by positivity) (by positivity),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
+  linarith [mul_le_mul_of_nonneg_right hδC hη0]
 
 variable (d) in
 /-- **The nonlocal measure-to-pointwise estimate** for fractional De Giorgi classes. -/

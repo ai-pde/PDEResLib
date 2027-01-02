@@ -39,13 +39,11 @@ theorem neumann_compatibility (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hpde : ∀ x ∈ Ω, Δ u x = f x)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x in Ω, f x = ∫ x, g x ∂PDEResLib.boundaryMeasure Ω := by
-  have h1 : ∫ x in Ω, f x = ∫ x in Ω, Δ u x :=
-    setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =
       ∫ x, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω :=
     setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ (hbc x hx).symm
-  rw [h1, h2]
-  exact integral_laplacian_eq_boundary_flux hb hC1 hO hΩO hu
+  simpa [setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm, h2] using
+    integral_laplacian_eq_boundary_flux hb hC1 hO hΩO hu
 
 /-- **Non-existence**: for some continuous `f` (a suitable constant), `Δu = f`, `∂_νu = 1` has no
 `C²` solution on a neighbourhood of `Ω̄`. -/
@@ -55,24 +53,16 @@ theorem exists_continuous_no_neumann_solution (hΩ : IsOpen Ω) (hb : IsBounded 
     ∃ f : E → ℝ, Continuous f ∧ ¬ ∃ u : E → ℝ, ContDiffOn ℝ 2 u O ∧
       (∀ x ∈ Ω, Δ u x = f x) ∧
         ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 1 := by
-  -- Volume of Ω is positive and finite
-  have hfin : volume Ω < ⊤ :=
-    lt_of_le_of_lt (measure_mono subset_closure) hb.isCompact_closure.measure_lt_top
   have hV_pos : 0 < (volume Ω).toReal :=
-    ENNReal.toReal_pos (ne_of_gt (hΩ.measure_pos volume hne)) hfin.ne
-  -- Argue by contradiction: suppose every continuous f admits a C² solution
+    ENNReal.toReal_pos (hΩ.measure_pos volume hne).ne' hb.measure_lt_top.ne
   by_contra hall
   push Not at hall
-  -- Apply to f = 0 and f = 1
   obtain ⟨u₀, hu₀, hpde₀, hbc₀⟩ := hall (fun _ ↦ 0) continuous_const
   obtain ⟨u₁, hu₁, hpde₁, hbc₁⟩ := hall (fun _ ↦ 1) continuous_const
-  -- By neumann_compatibility, ∫_Ω f = ∫_∂Ω 1 for both
   have e₀ := neumann_compatibility hΩ.measurableSet hb hC1 hO hΩO hu₀ hpde₀ hbc₀
   have e₁ := neumann_compatibility hΩ.measurableSet hb hC1 hO hΩO hu₁ hpde₁ hbc₁
-  -- Simplify the constant integrals
   simp only [integral_const, smul_eq_mul, mul_zero, mul_one, Measure.real,
     Measure.restrict_apply_univ] at e₀ e₁
-  -- e₀ : 0 = ... , e₁ : V = ...  ⟹  V = 0, contradicting V > 0
   linarith
 
 /-- **Compatibility for the Neumann problem `Δu − Ku = f`, `∂_νu = g`** (`K ∈ ℝ`): integrating
@@ -86,12 +76,11 @@ theorem neumann_compatibility_helmholtz (hΩ : MeasurableSet Ω) (hb : IsBounded
     (hpde : ∀ x ∈ Ω, Δ u x - K * u x = f x)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x, g x ∂PDEResLib.boundaryMeasure Ω = (∫ x in Ω, f x) + K * ∫ x in Ω, u x := by
-  have hlap : ContinuousOn (Δ u) O := hu.continuousOn_laplacian hO
   have hK : IsCompact (closure Ω) := hb.isCompact_closure
   have hIu : IntegrableOn u Ω :=
     ((hu.continuousOn.mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have hIlap : IntegrableOn (Δ u) Ω :=
-    ((hlap.mono hΩO).integrableOn_compact hK).mono_set subset_closure
+    (((hu.continuousOn_laplacian hO).mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have h1 : ∫ x in Ω, f x = ∫ x in Ω, (Δ u x - K * u x) :=
     setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =

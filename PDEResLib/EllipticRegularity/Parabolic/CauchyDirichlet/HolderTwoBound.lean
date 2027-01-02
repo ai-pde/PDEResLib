@@ -50,19 +50,14 @@ structure ParabolicHolderTwoBound (α M : ℝ) (u : ℝ × E → F) (S : Set (�
 /-- The bounds pass to smaller sets and larger constants. -/
 theorem ParabolicHolderTwoBound.mono (h : ParabolicHolderTwoBound α M u S) (hTS : T ⊆ S)
     (hMN : M ≤ N) : ParabolicHolderTwoBound α N u T :=
-  ⟨HolderBound.mono (X := ParabolicSpace E) h.zero hTS hMN,
-    HolderBound.mono (X := ParabolicSpace E) h.one hTS hMN,
-    HolderBound.mono (X := ParabolicSpace E) h.two hTS hMN,
-    HolderBound.mono (X := ParabolicSpace E) h.time hTS hMN⟩
+  ⟨h.zero.mono hTS hMN, h.one.mono hTS hMN, h.two.mono hTS hMN, h.time.mono hTS hMN⟩
 
 /-- Functions which agree on an open set have the same bounds. -/
 theorem ParabolicHolderTwoBound.congr (h : ParabolicHolderTwoBound α M u U) (hU : IsOpen U)
     (hvu : EqOn v u U) : ParabolicHolderTwoBound α M v U :=
   have h1 := spaceFDeriv_congr hU hvu
-  ⟨HolderBound.congr (X := ParabolicSpace E) h.zero hvu,
-    HolderBound.congr (X := ParabolicSpace E) h.one h1,
-    HolderBound.congr (X := ParabolicSpace E) h.two (spaceFDeriv_congr hU h1),
-    HolderBound.congr (X := ParabolicSpace E) h.time (timeDeriv_congr hU hvu)⟩
+  ⟨h.zero.congr hvu, h.one.congr h1, h.two.congr (spaceFDeriv_congr hU h1),
+    h.time.congr (timeDeriv_congr hU hvu)⟩
 
 /-- The derivatives of the zero function. -/
 theorem derivatives_zero : (timeDeriv fun _ : ℝ × E ↦ (0 : F)) = (fun _ ↦ 0) ∧
@@ -78,7 +73,7 @@ omit [NormedSpace ℝ E] in
 /-- Constant functions of norm zero. -/
 private theorem holderBound_const_zero {G : Type*} [NormedAddCommGroup G] {v : G} (hv : ‖v‖ = 0)
     (S : Set (ℝ × E)) : ParabolicHolderBound α 0 (fun _ : ℝ × E ↦ v) S :=
-  HolderBound.mono (X := ParabolicSpace E) (holderBound_const v) Subset.rfl hv.le
+  (holderBound_const v).mono Subset.rfl hv.le
 
 /-- The bounds of the zero function. -/
 theorem parabolicHolderTwoBound_zero (S : Set (ℝ × E)) :
@@ -98,35 +93,25 @@ theorem ParabolicHolderTwoBound.exists_of_bounds {M₀ M₁ M₂ M₃ : ℝ}
     (h2 : ParabolicHolderBound α M₂ (spaceFDeriv (spaceFDeriv u)) S)
     (h3 : ParabolicHolderBound α M₃ (timeDeriv u) S) :
     ∃ K, ParabolicHolderTwoBound α K u S := by
-  have k0 := HolderBound.nonneg (X := ParabolicSpace E) h0
-  have k1 := HolderBound.nonneg (X := ParabolicSpace E) h1
-  have k2 := HolderBound.nonneg (X := ParabolicSpace E) h2
-  have k3 := HolderBound.nonneg (X := ParabolicSpace E) h3
-  exact ⟨M₀ + M₁ + M₂ + M₃,
-    HolderBound.mono (X := ParabolicSpace E) h0 Subset.rfl (by linarith),
-    HolderBound.mono (X := ParabolicSpace E) h1 Subset.rfl (by linarith),
-    HolderBound.mono (X := ParabolicSpace E) h2 Subset.rfl (by linarith),
-    HolderBound.mono (X := ParabolicSpace E) h3 Subset.rfl (by linarith)⟩
+  have k := h0.nonneg
+  have k' := h1.nonneg
+  exact ⟨M₀ + M₁ + M₂ + M₃, h0.mono Subset.rfl (by linarith [h2.nonneg, h3.nonneg]),
+    h1.mono Subset.rfl (by linarith [h2.nonneg, h3.nonneg]),
+    h2.mono Subset.rfl (by linarith [h3.nonneg]), h3.mono Subset.rfl (by linarith [h2.nonneg])⟩
 
 /-- **The bounds of linear combinations.** -/
 theorem ParabolicHolderTwoBound.add_smul (hU : IsOpen U) (hu : IsC21On u U) (hv : IsC21On v U)
     (h : ParabolicHolderTwoBound α M u U) (h' : ParabolicHolderTwoBound α N v U) (k : ℝ) :
     ParabolicHolderTwoBound α (M + |k| * N) (fun z ↦ u z + k • v z) U := by
   obtain ⟨-, h1, h2, h3⟩ := hu.add_smul hU hv k
-  exact ⟨HolderBound.add (X := ParabolicSpace E) h.zero
-      (HolderBound.const_smul (X := ParabolicSpace E) h'.zero k),
-    HolderBound.congr (X := ParabolicSpace E) (HolderBound.add (X := ParabolicSpace E) h.one
-      (HolderBound.const_smul (X := ParabolicSpace E) h'.one k)) h2,
-    HolderBound.congr (X := ParabolicSpace E) (HolderBound.add (X := ParabolicSpace E) h.two
-      (HolderBound.const_smul (X := ParabolicSpace E) h'.two k)) h3,
-    HolderBound.congr (X := ParabolicSpace E) (HolderBound.add (X := ParabolicSpace E) h.time
-      (HolderBound.const_smul (X := ParabolicSpace E) h'.time k)) h1⟩
+  exact ⟨h.zero.add (h'.zero.const_smul k), (h.one.add (h'.one.const_smul k)).congr h2,
+    (h.two.add (h'.two.const_smul k)).congr h3, (h.time.add (h'.time.const_smul k)).congr h1⟩
 
 /-- Parabolic Hölder bounds on an open set give continuity. -/
 theorem ParabolicHolderBound.continuousOn {E G : Type*} [NormedAddCommGroup E]
     [NormedAddCommGroup G] {w : ℝ × E → G} {U : Set (ℝ × E)} (hw : ParabolicHolderBound α M w U)
     (hα : 0 < α) (hU : IsOpen U) : ContinuousOn w U :=
-  LocParabolicHolderOn.continuousOn (HolderBound.locHolderOn (X := ParabolicSpace E) hw hU) hα
+  LocParabolicHolderOn.continuousOn (hw.locHolderOn hU) hα
 
 /-- Functions with bounds in `C^{2+α,1+α/2}` whose derivatives exist are of class `C^{2,1}`. -/
 theorem ParabolicHolderTwoBound.isC21On {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -263,16 +248,13 @@ theorem exists_parabolicHolderTwoBound_comp (hα : 0 ≤ α) {Φ : E → E'} {B 
   have hle : K * N ≤ (K + 2 * K * M + (2 * M + 3 * M ^ 2) * K) * N := by
     have : 0 ≤ (2 * K * M + (2 * M + 3 * M ^ 2) * K) * N := by positivity
     linarith
-  refine ⟨HolderBound.mono (X := ParabolicSpace E) e0 Subset.rfl hle, ?_, ?_,
-    HolderBound.mono (X := ParabolicSpace E) e3 Subset.rfl hle⟩
-  · refine HolderBound.mono (X := ParabolicSpace E) (HolderBound.congr (X := ParabolicSpace E)
-      (HolderBound.comp_clm (X := ParabolicSpace E) e1 (hΦM.one.comp_snd hα I))
-      fun z hz ↦ (hd z hz).1) Subset.rfl ?_
+  refine ⟨e0.mono Subset.rfl hle, ?_, ?_, e3.mono Subset.rfl hle⟩
+  · refine ((e1.comp_clm (hΦM.one.comp_snd hα I)).congr fun z hz ↦ (hd z hz).1).mono Subset.rfl ?_
     have : 0 ≤ (K + (2 * M + 3 * M ^ 2) * K) * N := by positivity
     linarith
-  · refine HolderBound.mono (X := ParabolicSpace E) (HolderBound.of_apply_apply_eq
+  · refine (HolderBound.of_apply_apply_eq
       (X := ParabolicSpace E) e1 (hΦM.two.comp_snd hα I) e2 (hΦM.one.comp_snd hα I)
-      fun z hz v w ↦ by rw [(hd z hz).2]; rfl) Subset.rfl ?_
+      fun z hz v w ↦ by rw [(hd z hz).2]; rfl).mono Subset.rfl ?_
     have : 0 ≤ (K + 2 * K * M) * N := by positivity
     linarith
 
@@ -292,60 +274,48 @@ theorem exists_parabolicHolderBound_of_cover {G : Type*} [NormedAddCommGroup G] 
   obtain ⟨δ₀, hδ₀, hleb⟩ := lebesgue_number_lemma_of_metric (c := fun x : s ↦ interior (V x)) hK
     (fun x ↦ isOpen_interior) (hs.trans (iUnion₂_subset fun i hi ↦
       subset_iUnion (fun x : s ↦ interior (V x)) ⟨i, hi⟩))
-  obtain ⟨δ, hδ, hδδ₀, hδρ⟩ : ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∀ i ∈ s, δ ^ 2 ≤ ρ i := by
-    have h1 : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ i ∈ s, δ ^ 2 ≤ ρ i := by
-      refine (Finset.eventually_all s).2 fun i hi ↦ ?_
-      have h2 : Tendsto (fun δ : ℝ ↦ δ ^ 2) (𝓝[>] 0) (𝓝 0) := by
-        have : Continuous fun δ : ℝ ↦ δ ^ 2 := by fun_prop
-        simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-      exact h2.eventually_le_const (hρ i (hsK i hi))
-    obtain ⟨δ, ⟨h2, h3⟩, h4⟩ :=
-      (((eventually_mem_nhdsWithin : ∀ᶠ δ in 𝓝[>] (0 : ℝ), δ ∈ Ioi 0).and h1).and
-        (nhdsWithin_le_nhds (Iic_mem_nhds hδ₀))).exists
-    exact ⟨δ, h2, h4, h3⟩
+  have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ i ∈ s, δ ^ 2 ≤ ρ i :=
+    (Finset.eventually_all s).2 fun i hi ↦ (((continuous_pow 2).tendsto' 0 0 (by simp)).mono_left
+      nhdsWithin_le_nhds).eventually_le_const (hρ i (hsK i hi))
+  obtain ⟨δ, hδρ, hδ, hδδ₀⟩ := (hev.and (Ioc_mem_nhdsGT hδ₀)).exists
   set C₁ := ∑ x ∈ s, |C x| with hC₁
   have hC₁0 : 0 ≤ C₁ := Finset.sum_nonneg fun x _ ↦ abs_nonneg _
   have hle : ∀ x ∈ s, C x ≤ C₁ := fun x hx ↦ (le_abs_self _).trans
     (Finset.single_le_sum (f := fun x ↦ |C x|) (fun x _ ↦ abs_nonneg _) hx)
   refine ⟨(1 + 2 * (δ ^ α)⁻¹) * C₁, by positivity, fun J f N hN h ↦ ?_⟩
-  have hloc : ∀ x ∈ B, ∃ i ∈ s, ball x δ ⊆ V i := fun x hx ↦ by
-    obtain ⟨i, hi⟩ := hleb x (hBK hx)
-    exact ⟨i, i.2, (ball_subset_ball hδδ₀).trans (hi.trans interior_subset)⟩
-  have key : ∀ y ∈ J ×ˢ B, ∀ z ∈ J ×ˢ B, y.1 ≤ z.1 → parabolicDist y z < δ →
-      ‖f y - f z‖ ≤ C₁ * N * parabolicDist y z ^ α := fun y hy z hz hyz hd ↦ by
-    obtain ⟨i, hi, hiV⟩ := hloc z.2 hz.2
-    have h1 : |y.1 - z.1| < ρ i := by
-      refine (abs_sub_le_sq_parabolicDist y z).trans_lt (lt_of_lt_of_le ?_ (hδρ i hi))
-      have := parabolicDist_nonneg y z
-      gcongr
-    have h2 := neg_abs_le (y.1 - z.1)
-    have h3 : dist y.2 z.2 < δ := (le_max_right _ _).trans_lt hd
-    refine ((h i (hsK i hi) z.1 hz.1).norm_sub_le y ⟨⟨by linarith, hyz⟩, hiV h3, hy.2⟩ z
-      ⟨⟨by linarith [hρ i (hsK i hi)], le_rfl⟩, hiV (mem_ball_self hδ), hz.2⟩).trans ?_
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hle i hi) hN)
-      (Real.rpow_nonneg (parabolicDist_nonneg y z) _)
+  -- the bounds near a point
+  have hloc : ∀ z ∈ J ×ˢ B, ParabolicHolderBound α (C₁ * N) f
+      (Ioc (z.1 - δ ^ 2) z.1 ×ˢ (ball z.2 δ ∩ B)) := fun z hz ↦ by
+    obtain ⟨i, hi⟩ := hleb z.2 (hBK hz.2)
+    exact (h i (hsK i i.2) z.1 hz.1).mono
+      (prod_mono (Ioc_subset_Ioc_left (by linarith [hδρ i i.2])) (inter_subset_inter_left _
+        ((ball_subset_ball hδδ₀).trans (hi.trans interior_subset))))
+      (mul_le_mul_of_nonneg_right (hle i i.2) hN)
+  have hself : ∀ z ∈ J ×ˢ B, z ∈ Ioc (z.1 - δ ^ 2) z.1 ×ˢ (ball z.2 δ ∩ B) := fun z hz ↦
+    ⟨⟨by linarith [sq_pos_of_pos hδ], le_rfl⟩, mem_ball_self hδ, hz.2⟩
+  have h0 : ∀ z ∈ J ×ˢ B, ‖f z‖ ≤ C₁ * N := fun z hz ↦ (hloc z hz).norm_le z (hself z hz)
+  have hA : 0 ≤ C₁ * N := by positivity
+  have hα' : 0 < δ ^ α := by positivity
   rw [mul_assoc]
-  rcases hα.eq_or_lt with rfl | hα
-  · have h0 : ∀ z ∈ J ×ˢ B, ‖f z‖ ≤ C₁ * N := fun z hz ↦ by
-      obtain ⟨i, hi, hiV⟩ := hloc z.2 hz.2
-      exact ((h i (hsK i hi) z.1 hz.1).norm_le z ⟨⟨by linarith [hρ i (hsK i hi)], le_rfl⟩,
-        hiV (mem_ball_self hδ), hz.2⟩).trans (mul_le_mul_of_nonneg_right (hle i hi) hN)
-    have h1 : 0 ≤ C₁ * N := by positivity
-    refine ⟨by positivity, fun z hz ↦ (h0 z hz).trans ?_, fun y hy z hz ↦ ?_⟩
-    · rw [Real.rpow_zero, inv_one]
-      linarith
-    · rw [Real.rpow_zero, Real.rpow_zero, inv_one, mul_one]
-      exact (norm_sub_le _ _).trans (by linarith [h0 y hy, h0 z hz])
-  refine holderBound_of_local (X := ParabolicSpace E) hδ hα (by positivity) (fun z hz ↦ ?_)
-    fun y hy z hz hyz ↦ ?_
-  · obtain ⟨i, hi, hiV⟩ := hloc z.2 hz.2
-    exact ((h i (hsK i hi) z.1 hz.1).norm_le z ⟨⟨by linarith [hρ i (hsK i hi)], le_rfl⟩,
-      hiV (mem_ball_self hδ), hz.2⟩).trans (mul_le_mul_of_nonneg_right (hle i hi) hN)
-  · rcases le_total y.1 z.1 with h1 | h1
-    · exact key y hy z hz h1 hyz
-    · rw [norm_sub_rev, dist_comm]
-      rw [dist_comm] at hyz
-      exact key z hz y hy h1 hyz
+  refine ⟨by positivity, fun z hz ↦ (h0 z hz).trans (le_mul_of_one_le_left hA
+    (le_add_of_nonneg_right (by positivity))), fun y hy z hz ↦ ?_⟩
+  wlog hyz : y.1 ≤ z.1 generalizing y z
+  · rw [norm_sub_rev, dist_comm]
+    exact this z hz y hy (le_of_not_ge hyz)
+  have hp : 0 ≤ parabolicDist y z ^ α := Real.rpow_nonneg (parabolicDist_nonneg y z) _
+  change _ ≤ (1 + 2 * (δ ^ α)⁻¹) * (C₁ * N) * parabolicDist y z ^ α
+  have e : (1 + 2 * (δ ^ α)⁻¹) * (C₁ * N) * parabolicDist y z ^ α =
+      C₁ * N * parabolicDist y z ^ α + 2 * (C₁ * N) * (parabolicDist y z ^ α / δ ^ α) := by ring
+  rw [e]
+  rcases lt_or_ge (parabolicDist y z) δ with hd | hd
+  · refine ((hloc z hz).norm_sub_le y ⟨⟨?_, hyz⟩, (le_max_right _ _).trans_lt hd, hy.2⟩ z
+      (hself z hz)).trans (le_add_of_nonneg_right (by positivity))
+    have h1 := abs_sub_le_sq_parabolicDist y z
+    nlinarith [neg_abs_le (y.1 - z.1), parabolicDist_nonneg y z]
+  · have h1 : 1 ≤ parabolicDist y z ^ α / δ ^ α :=
+      (one_le_div hα').2 (Real.rpow_le_rpow hδ.le hd hα)
+    linarith [norm_sub_le (f y) (f z), h0 y hy, h0 z hz, mul_le_mul_of_nonneg_left h1 hA,
+      mul_nonneg hA hp]
 
 /-- **Patching of the bounds in `C^{2+α,1+α/2}`**, with uniform constants. -/
 theorem exists_parabolicHolderTwoBound_of_cover {K B : Set E} (hK : IsCompact K) (hBK : B ⊆ K)
@@ -362,13 +332,9 @@ theorem exists_parabolicHolderTwoBound_of_cover {K B : Set E} (hK : IsCompact K)
   have e1 : C₁ * N ≤ (C₁ + C₂ + C₃) * N := by gcongr; linarith
   have e2 : C₂ * N ≤ (C₁ + C₂ + C₃) * N := by gcongr; linarith
   have e3 : C₃ * N ≤ (C₁ + C₂ + C₃) * N := by gcongr; linarith
-  exact ⟨HolderBound.mono (X := ParabolicSpace E) (h1 J _ N hN fun x hx t ht ↦ (h x hx t ht).zero)
-      Subset.rfl e1,
-    HolderBound.mono (X := ParabolicSpace E) (h2 J _ N hN fun x hx t ht ↦ (h x hx t ht).one)
-      Subset.rfl e2,
-    HolderBound.mono (X := ParabolicSpace E) (h3 J _ N hN fun x hx t ht ↦ (h x hx t ht).two)
-      Subset.rfl e3,
-    HolderBound.mono (X := ParabolicSpace E) (h1 J _ N hN fun x hx t ht ↦ (h x hx t ht).time)
-      Subset.rfl e1⟩
+  exact ⟨(h1 J _ N hN fun x hx t ht ↦ (h x hx t ht).zero).mono Subset.rfl e1,
+    (h2 J _ N hN fun x hx t ht ↦ (h x hx t ht).one).mono Subset.rfl e2,
+    (h3 J _ N hN fun x hx t ht ↦ (h x hx t ht).two).mono Subset.rfl e3,
+    (h1 J _ N hN fun x hx t ht ↦ (h x hx t ht).time).mono Subset.rfl e1⟩
 
 end EllipticRegularity.Parabolic

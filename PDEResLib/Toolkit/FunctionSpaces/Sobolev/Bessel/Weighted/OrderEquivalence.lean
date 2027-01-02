@@ -93,12 +93,8 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 theorem enorm_toLp_smulLeftCLM_bracketWeight [NormedSpace ℂ F] (ℓ : ℝ) (g : 𝓢(E, F)) :
     ‖(SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g).toLp 2 (volume : Measure E)‖ₑ =
       eLpNorm (fun x ↦ bracket x ^ ℓ • g x) 2 volume := by
-  rw [Lp.eNorm_def]
-  refine eLpNorm_congr_ae ?_
-  filter_upwards [SchwartzMap.coeFn_toLp (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g)
-    two_ne_zero volume]
-    with x hx
-  rw [hx, smulLeftCLM_bracketWeight_apply]
+  rw [Lp.eNorm_def, eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ two_ne_zero volume)]
+  exact congrArg (eLpNorm · 2 volume) (funext (smulLeftCLM_bracketWeight_apply ℓ g))
 
 omit [InnerProductSpace ℂ F] [CompleteSpace F] in
 /-- If `C ≠ ⊤` and `‖x‖ₑ ≤ C * ‖y‖ₑ`, then the norm of `x` is bounded above by `C.toReal * ‖y‖`.
@@ -106,8 +102,7 @@ omit [InnerProductSpace ℂ F] [CompleteSpace F] in
 theorem norm_le_toReal_mul_of_enorm_le {X Y : Type*} [SeminormedAddCommGroup X]
     [SeminormedAddCommGroup Y] {x : X} {y : Y} {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (h : ‖x‖ₑ ≤ C * ‖y‖ₑ) : ‖x‖ ≤ C.toReal * ‖y‖ := by
-  have := ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
-  rwa [ENNReal.toReal_mul, toReal_eNorm, toReal_eNorm] at this
+  simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
 
 end Schwartz
 
@@ -163,25 +158,16 @@ theorem bracketBesselOfBessel_ofSchwartz (g : 𝓢(E, F)) :
 theorem coe_bracketBesselOfBessel (g : BesselPotentialSpace E F m 2) :
     (bracketBesselOfBessel m ℓ g : 𝓢'(E, F)) = smulLeftCLM F (bracketWeight ℓ)
       (besselPotential E F m (smulLeftCLM F (bracketWeight (-ℓ)) g.toDistribution)) := by
-  have h := (BesselPotentialSpace.denseRange_ofSchwartz (E := E) (F := F) (s := m)
-    (p := 2) (by simp)).equalizer
-    (g := fun g ↦ (bracketBesselOfBessel m ℓ g : 𝓢'(E, F)))
-    (h := fun g ↦ smulLeftCLM F (bracketWeight ℓ)
-      (besselPotential E F m (smulLeftCLM F (bracketWeight (-ℓ)) g.toDistribution)))
-    ((Lp.toTemperedDistributionCLM F volume 2).continuous.comp
+  refine (BesselPotentialSpace.denseRange_ofSchwartz (p := 2) (by simp)).induction_on g
+    (isClosed_eq ((Lp.toTemperedDistributionCLM F volume 2).continuous.comp
       (bracketBesselOfBessel m ℓ).continuous)
-    ((smulLeftCLM F (bracketWeight ℓ)).continuous.comp ((besselPotential E F m).continuous.comp
-      ((smulLeftCLM F (bracketWeight (-ℓ))).continuous.comp
-        BesselPotentialSpace.continuous_toDistribution)))
-    (funext fun f ↦ by
-      simp only [Function.comp_apply]
-      rw [bracketBesselOfBessel_ofSchwartz, BesselPotentialSpace.toDistribution_ofSchwartz,
-        smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _), besselPotential_coe,
-        smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _)]
-      simp only [bracketBesselSchwartz, ContinuousLinearMap.comp_apply,
-        SchwartzMap.toLpCLM_apply]
-      exact Lp.toTemperedDistribution_toLp_eq _)
-  exact congrFun h g
+      ((smulLeftCLM F (bracketWeight ℓ)).continuous.comp ((besselPotential E F m).continuous.comp
+        ((smulLeftCLM F (bracketWeight (-ℓ))).continuous.comp
+          BesselPotentialSpace.continuous_toDistribution)))) fun f ↦ ?_
+  rw [bracketBesselOfBessel_ofSchwartz, BesselPotentialSpace.toDistribution_ofSchwartz,
+    smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _), besselPotential_coe,
+    smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _)]
+  exact Lp.toTemperedDistribution_toLp_eq _
 
 /-- There exists `C` such that for every `g`, the norm of `bracketBesselOfBessel (E := E) (F := F)
 m ℓ g` is bounded above by `C * ‖g‖`. -/
@@ -203,12 +189,7 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 theorem denseRange_toLpCLM_two [NormedSpace ℂ F] :
     DenseRange (SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) := by
   have h := SchwartzMap.denseRange_toLpCLM (E := E) (F := F) (p := 2) (μ := volume) (by simp)
-  have e : ⇑(SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) =
-      ⇑(SchwartzMap.toLpCLM ℝ F 2 (volume : Measure E)) := by
-    funext k
-    simp only [SchwartzMap.toLpCLM_apply]
-  rw [e]
-  exact h
+  assumption
 
 variable (E F) in
 /-- `k ↦ ⟨D⟩^{-m} (⟨v⟩^{-ℓ} k)` on Schwartz functions, with values in `H^m_ℓ`. -/
@@ -218,12 +199,10 @@ def ofBracketBesselSchwartz : 𝓢(E, F) →ₗ[ℂ] WeightedBesselPotentialSpac
       (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) k))
   map_add' k k' := by
     ext1
-    simp only [map_add, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
-      WeightedBesselPotentialSpace.toDistribution_add]
+    simp
   map_smul' c k := by
     ext1
-    simp only [map_smul, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
-      WeightedBesselPotentialSpace.toDistribution_smul, RingHom.id_apply]
+    simp
 
 omit [InnerProductSpace ℂ F] in
 /-- `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) (SchwartzMap.fourierMultiplierCLM F
@@ -240,18 +219,12 @@ theorem exists_norm_ofBracketBesselSchwartz_le : ∃ C, ∀ k : 𝓢(E, F),
     ‖ofBracketBesselSchwartz E F m ℓ k‖ ≤ C * ‖SchwartzMap.toLpCLM ℂ F 2 volume k‖ := by
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_bracket_smul_fourier_smulLeftCLM_le (E := E) (F := F) m ℓ
   refine ⟨C.toReal, fun k ↦ norm_le_toReal_mul_of_enorm_le hC ?_⟩
-  set f := SchwartzMap.fourierMultiplierCLM F (bracketWeight (-m))
-    (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) k)
-  have hf : SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f =
-      SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) k :=
-    fourierMultiplierCLM_bracketWeight_fourierMultiplierCLM_bracketWeight_neg m _
-  have hk : ‖SchwartzMap.toLpCLM ℂ F 2 volume k‖ₑ =
-      eLpNorm (fun x ↦ bracket x ^ ℓ • SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f x)
-        2 volume := by
-    rw [SchwartzMap.toLpCLM_apply, ← enorm_toLp_smulLeftCLM_bracketWeight, hf,
-      smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg_schwartz]
-  rw [hk]
-  exact (enorm_ofSchwartz m ℓ f).trans_le (h f)
+  have h := h (SchwartzMap.fourierMultiplierCLM F (bracketWeight (-m))
+    (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) k))
+  rwa [← enorm_ofSchwartz,
+    fourierMultiplierCLM_bracketWeight_fourierMultiplierCLM_bracketWeight_neg,
+    ← enorm_toLp_smulLeftCLM_bracketWeight,
+    smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg_schwartz] at h
 
 /-- The bounded extension of `k ↦ ⟨D⟩^{-m} (⟨v⟩^{-ℓ} k)` to `L² → H^m_ℓ`. -/
 def ofBracketBesselLp : Lp F 2 (volume : Measure E) →L[ℂ] WeightedBesselPotentialSpace E F m ℓ 2 :=
@@ -278,21 +251,15 @@ theorem exists_norm_ofBracketBesselLp_le :
 theorem toDistribution_ofBracketBesselLp (k : Lp F 2 (volume : Measure E)) :
     (ofBracketBesselLp m ℓ k).toDistribution =
       besselPotential E F (-m) (smulLeftCLM F (bracketWeight (-ℓ)) (k : 𝓢'(E, F))) := by
-  have h := (denseRange_toLpCLM_two (E := E) (F := F)).equalizer
-    (g := fun k ↦ (ofBracketBesselLp m ℓ k).toDistribution)
-    (h := fun k ↦ besselPotential E F (-m) (smulLeftCLM F (bracketWeight (-ℓ)) (k : 𝓢'(E, F))))
-    (WeightedBesselPotentialSpace.continuous_toDistribution.comp
+  refine denseRange_toLpCLM_two.induction_on k
+    (isClosed_eq (WeightedBesselPotentialSpace.continuous_toDistribution.comp
       (ofBracketBesselLp m ℓ).continuous)
-    ((besselPotential E F (-m)).continuous.comp
-      ((smulLeftCLM F (bracketWeight (-ℓ))).continuous.comp
-        (Lp.toTemperedDistributionCLM F volume 2).continuous))
-    (funext fun k ↦ by
-      simp only [Function.comp_apply, SchwartzMap.toLpCLM_apply]
-      rw [ofBracketBesselLp_toLp, Lp.toTemperedDistribution_toLp_eq,
-        smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _),
-        besselPotential_coe]
-      rfl)
-  exact congrFun h k
+      ((besselPotential E F (-m)).continuous.comp
+        ((smulLeftCLM F (bracketWeight (-ℓ))).continuous.comp
+          (Lp.toTemperedDistributionCLM F volume 2).continuous))) fun k ↦ ?_
+  rw [SchwartzMap.toLpCLM_apply, ofBracketBesselLp_toLp, Lp.toTemperedDistribution_toLp_eq,
+    smulLeftCLM_coe_schwartz (hasTemperateGrowth_bracketWeight _), besselPotential_coe]
+  rfl
 
 end Inverse
 
@@ -411,11 +378,9 @@ theorem exists_lp_smulLeftCLM_bracketWeight [NormedSpace ℂ F]
     (Lp.memLp k).of_le
       (((hasTemperateGrowth_bracketWeight a).1.continuous.aestronglyMeasurable).smul
         (Lp.aestronglyMeasurable k)) (Filter.Eventually.of_forall hle)
-  refine ⟨hm.toLp _, smulLeftCLM_toTemperedDistribution_eq_of_ae_eq
-    (hasTemperateGrowth_bracketWeight a) (hm.coeFn_toLp), Lp.norm_le_norm_of_ae_le ?_⟩
-  filter_upwards [hm.coeFn_toLp] with x hx
-  rw [hx]
-  exact hle x
+  exact ⟨hm.toLp _, smulLeftCLM_toTemperedDistribution_eq_of_ae_eq
+    (hasTemperateGrowth_bracketWeight a) hm.coeFn_toLp,
+    Lp.norm_le_norm_of_ae_le (hm.coeFn_toLp.mono fun x hx ↦ hx ▸ hle x)⟩
 
 /-- **Monotonicity in the weight**: `H^m_{ℓ'} ⊂ H^m_ℓ` for `ℓ ≤ ℓ'`. -/
 theorem _root_.PDEResLib.MemWeightedSobolev.mono_weight {ℓ' : ℝ} (h : ℓ ≤ ℓ') {f : 𝓢'(E, F)}
@@ -437,14 +402,13 @@ theorem exists_norm_le_of_weight_le (m : ℝ) {ℓ ℓ' : ℝ} (h : ℓ ≤ ℓ'
   have hv : bracketBesselLp v = k' := by
     rw [bracketBesselLp_eq_iff, ← hk', ← smulLeftCLM_besselPotential_toDistribution, huv,
       smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight, add_sub_cancel]
-  calc ‖v‖ ≤ C₁ * ‖bracketBesselLp v‖ := hC₁ v
-    _ ≤ max C₁ 0 * ‖bracketBesselLp v‖ :=
-        mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
-    _ ≤ max C₁ 0 * (max C₂ 0 * ‖u‖) := by
-        rw [hv]
-        refine mul_le_mul_of_nonneg_left (hk'le.trans ((hC₂ u).trans ?_)) (le_max_right _ _)
-        exact mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
-    _ = max C₁ 0 * max C₂ 0 * ‖u‖ := (mul_assoc _ _ _).symm
+  calc ‖v‖ ≤ C₁ * ‖k'‖ := hv ▸ hC₁ v
+    _ ≤ max C₁ 0 * (C₂ * ‖u‖) :=
+        mul_le_mul (le_max_left _ _) (hk'le.trans (hC₂ u)) (norm_nonneg _) (le_max_right _ _)
+    _ ≤ max C₁ 0 * max C₂ 0 * ‖u‖ := by
+        rw [mul_assoc]
+        gcongr
+        exact le_max_left _ _
 
 /-- The inclusion for a smaller weight exponent, as a plain function. -/
 private def inclusionWeightFun {ℓ' : ℝ} (h : ℓ ≤ ℓ')
@@ -465,10 +429,7 @@ private def inclusionWeightLinear {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
     apply toDistribution_injective
     rw [toDistribution_add, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
       toDistribution_inclusionWeightFun, toDistribution_add]
-  map_smul' c u := by
-    apply toDistribution_injective
-    rw [toDistribution_smul, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
-      toDistribution_smul, RingHom.id_apply]
+  map_smul' c u := rfl
 
 /-- The inclusion for a smaller weight exponent is bounded. -/
 private theorem norm_inclusionWeightLinear_le {ℓ' : ℝ} (h : ℓ ≤ ℓ')

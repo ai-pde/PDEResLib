@@ -11,6 +11,11 @@ Let `u` be a weak solution of `∂ₜu + L_{K(t)} u = f` with `|f| ≤ N` which 
  where `m` is the far mass. Outside the ball `u` may be negative, and only the integral in time of
 the far mass is used. The proof combines the local maximum principle and the weak Harnack
 inequality, whose common quantity is the integral in time of the total mass of `u`.
+
+## References
+
+* M. Strömqvist, *Harnack's inequality for parabolic nonlocal equations*, Ann. Inst. H. Poincaré
+  Anal. Non Linéaire 36 (2019).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib
@@ -62,11 +67,9 @@ theorem exists_parabolicNonlocal_harnack (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
   have h6 : N * R ^ (2 * s) ≤ N * (t' - t₀) := mul_le_mul_of_nonneg_left (by linarith) hN
   have h7 : 0 ≤ ∫ σ in t₀..t', farMass s x₀ R fun y ↦ -u σ y :=
     intervalIntegral.integral_nonneg (by linarith) fun σ _ ↦ farMass_nonneg _ _ _ _
-  calc u t x ≤ C₁ * ((∫ σ in t₀..t₀ + R ^ (2 * s), totalMass s x₀ R (u σ)) + N * R ^ (2 * s)) := hx
-    _ ≤ C₁ * (C₂ * (u t' x' + (∫ σ in t₀..t', farMass s x₀ R fun y ↦ -u σ y) + N * (t' - t₀)) +
-          (u t' x' + (∫ σ in t₀..t', farMass s x₀ R fun y ↦ -u σ y) + N * (t' - t₀))) := by
-        gcongr
-        linarith
-    _ = _ := by ring
+  refine hx.trans ?_
+  rw [mul_assoc]
+  gcongr
+  linarith
 
 end EllipticRegularity

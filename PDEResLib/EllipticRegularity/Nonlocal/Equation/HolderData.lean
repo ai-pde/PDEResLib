@@ -13,6 +13,11 @@ continuous. The kernel need not be symmetric.
   a function of the fractional De Giorgi class.
 * `exists_ae_abs_le_of_isNonlocalWeakSol_of_memLp`: **local boundedness**.
 * `exists_holder_representative_of_isNonlocalWeakSol_of_memLp`: **Hölder continuity**.
+
+## References
+
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms I: Hölder estimates*,
+  Math. Ann. 393 (2025).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib
@@ -64,6 +69,27 @@ theorem exists_mem_fdgClass_ae_abs_sub_le (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ)
   · filter_upwards [he, hhb] with y h1 h2
     rwa [← h1, Pi.sub_apply, sub_sub_cancel]
 
+/-- The triangle inequality for quadratic means: `(⨍ v²)^{1/2} ≤ (⨍ u²)^{1/2} + m` if
+`|v| ≤ |u| + m`. -/
+theorem rpow_laverage_sq_le_add {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+    [NeZero μ] {u v : X → ℝ} (hu : AEMeasurable u μ) {m : ℝ}
+    (h : ∀ᵐ x ∂μ, |v x| ≤ |u x| + m) :
+    (⨍⁻ x, ENNReal.ofReal (v x ^ 2) ∂μ) ^ (1 / 2 : ℝ) ≤
+      (⨍⁻ x, ENNReal.ofReal (u x ^ 2) ∂μ) ^ (1 / 2 : ℝ) + ENNReal.ofReal m := by
+  have e (t : ℝ) : ENNReal.ofReal (t ^ 2) = ENNReal.ofReal |t| ^ (2 : ℝ) := by
+    rw [← sq_abs, ENNReal.ofReal_pow (abs_nonneg _), ENNReal.rpow_two]
+  simp only [e]
+  refine (ENNReal.rpow_le_rpow (laverage_mono_ae (h.mono fun x hx ↦ ENNReal.rpow_le_rpow
+    ((ENNReal.ofReal_le_ofReal hx).trans ENNReal.ofReal_add_le) zero_le_two))
+    one_half_pos.le).trans ?_
+  have h2 := ENNReal.lintegral_Lp_add_le (μ := (μ univ)⁻¹ • μ) (p := 2)
+    ((continuous_abs.measurable.comp_aemeasurable hu).ennreal_ofReal.smul_measure _)
+    (aemeasurable_const (b := ENNReal.ofReal m)) one_le_two
+  have h3 : ((ENNReal.ofReal m) ^ (2 : ℝ)) ^ (1 / 2 : ℝ) = ENNReal.ofReal m := by
+    rw [← ENNReal.rpow_mul, mul_one_div_cancel two_ne_zero, ENNReal.rpow_one]
+  simpa only [laverage, lintegral_const, measure_univ, mul_one, h3, Function.comp_apply,
+    Pi.add_apply] using h2
+
 /-- **Local boundedness of weak solutions** of `L_K u = f`, `f ∈ L^q`, `q ≥ 2`, `q > d/(2s)`:
 `|u| ≤ C ((⨍_{B_R} u²)^{1/2} + Tail(u; z, R/2) + R^{2s − d/q} ‖f‖_{L^q(B_R)})` a.e. on
 `B_{R/2}(z)`. -/
@@ -98,54 +124,17 @@ theorem exists_ae_abs_le_of_isNonlocalWeakSol_of_memLp (hd : 0 < d) (hs : s ∈ 
     linarith
   have hav : (⨍⁻ x in ball z R, ENNReal.ofReal (v x ^ 2) ∂volume) ^ (1 / 2 : ℝ) ≤
       ENNReal.ofReal (2 * N + (2 + T.C) * m) := by
-    have h1 : ⨍⁻ x in ball z R, ENNReal.ofReal (u x ^ 2) ∂volume ≤ ENNReal.ofReal (N ^ 2) := by
-      have h2 := ENNReal.rpow_le_rpow n1 zero_le_two
-      rw [← ENNReal.rpow_mul, one_div_mul_cancel two_ne_zero, ENNReal.rpow_one,
-        ENNReal.ofReal_rpow_of_nonneg hN zero_le_two, Real.rpow_two] at h2
-      exact h2
-    have h3 : ⨍⁻ x in ball z R, ENNReal.ofReal (v x ^ 2) ∂volume ≤
-        ENNReal.ofReal (2 * N ^ 2 + 2 * m ^ 2) := by
-      calc ⨍⁻ x in ball z R, ENNReal.ofReal (v x ^ 2) ∂volume
-          ≤ ⨍⁻ x in ball z R, (ENNReal.ofReal 2 * ENNReal.ofReal (u x ^ 2) +
-              ENNReal.ofReal (2 * m ^ 2)) ∂volume := by
-            rw [setLAverage_eq, setLAverage_eq]
-            refine ENNReal.div_le_div_right (lintegral_mono_ae
-              ((ae_restrict_of_ae hvu).mono fun x hx ↦ ?_)) _
-            rw [← ENNReal.ofReal_mul zero_le_two, ← ENNReal.ofReal_add (by positivity)
-              (by positivity)]
-            refine ENNReal.ofReal_le_ofReal ?_
-            have h4 := pow_le_pow_left₀ (abs_nonneg _) hx 2
-            rw [sq_abs] at h4
-            nlinarith [sq_nonneg (|u x| - m), sq_abs (u x)]
-        _ = ENNReal.ofReal 2 * (⨍⁻ x in ball z R, ENNReal.ofReal (u x ^ 2) ∂volume) +
-              ENNReal.ofReal (2 * m ^ 2) := by
-            have hV0 : volume (ball z R) ≠ 0 := (measure_ball_pos _ _ hR).ne'
-            have hVt : volume (ball z R) ≠ ⊤ := measure_ball_lt_top.ne
-            rw [setLAverage_eq, setLAverage_eq, lintegral_add_right _ measurable_const,
-              lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_const,
-              ENNReal.add_div, mul_div_assoc, ENNReal.mul_div_cancel_right hV0 hVt]
-        _ ≤ ENNReal.ofReal 2 * ENNReal.ofReal (N ^ 2) + ENNReal.ofReal (2 * m ^ 2) := by gcongr
-        _ = _ := by
-            rw [← ENNReal.ofReal_mul zero_le_two, ← ENNReal.ofReal_add (by positivity)
-              (by positivity)]
-    refine (ENNReal.rpow_le_rpow h3 (by norm_num)).trans ?_
-    rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow]
-    refine ENNReal.ofReal_le_ofReal (Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩)
-    have h5 : 2 * N + 2 * m ≤ 2 * N + (2 + T.C) * m := by nlinarith
-    have h6 := pow_le_pow_left₀ (by positivity) h5 2
-    nlinarith [mul_nonneg hN hm, sq_nonneg N, sq_nonneg m]
-  have htail : fractionalTail d s v z (R / 2) ≤ ENNReal.ofReal (2 * N + (2 + T.C) * m) := by
-    refine (fractionalTail_mono_ae (v := fun y ↦ |u y| + m) (hvu.mono fun y hy ↦ ?_)
-      z (R / 2)).trans ?_
-    · rwa [abs_of_nonneg (by positivity : 0 ≤ |u y| + m)]
-    · rw [← hT] at n2 ⊢
-      refine (T.tail_le_of_abs_le zero_le_one hm (u := u) (fun y ↦ ?_) z
-        (by positivity)).trans ?_
-      · rw [abs_of_nonneg (by positivity : 0 ≤ |u y| + m), one_mul]
-      · rw [ENNReal.ofReal_one, one_mul]
-        refine (add_le_add n2 le_rfl).trans ?_
-        rw [← ENNReal.ofReal_add hN (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (by linarith)
+    have : IsFiniteMeasure (volume.restrict (ball z R)) :=
+      isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
+    have : NeZero (volume.restrict (ball z R)) :=
+      ⟨Measure.restrict_eq_zero.not.2 (measure_ball_pos _ _ hR).ne'⟩
+    refine (rpow_laverage_sq_le_add hu.1.weighted.aestronglyMeasurable.aemeasurable.restrict
+      (ae_restrict_of_ae hvu)).trans ((add_le_add n1 le_rfl).trans ?_)
+    rw [← ENNReal.ofReal_add hN hm]
+    exact ENNReal.ofReal_le_ofReal (by nlinarith)
+  have htail : fractionalTail d s v z (R / 2) ≤ ENNReal.ofReal (2 * N + (2 + T.C) * m) :=
+    (fractionalTail_le_ofReal_add hT hm hN hvu z (by positivity) n2).trans
+      (ENNReal.ofReal_le_ofReal (by linarith))
   filter_upwards [h₁ z R hR v hv _ (by positivity) hav htail, ae_restrict_of_ae huv] with y h2 h3
   have h4 : |u y| ≤ |u y - v y| + |v y| := by simpa using abs_add_le (u y - v y) (v y)
   have h5 : 0 ≤ C₁ * (2 + T.C) * C₀ * N := by positivity
@@ -171,10 +160,8 @@ theorem exists_fractionalTail_recenter_le (d : ℕ) (hs : 0 < s) :
   have hzz : x + R • z' = z := by
     simp only [z']
     rw [smul_inv_smul₀ hR.ne', add_sub_cancel]
-  have hz' : z' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2) := by
-    rw [mem_ball_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg hR.le, inv_mul_lt_iff₀ hR,
-      ← dist_eq_norm]
-    linarith [mem_ball.1 hz]
+  have hz' : z' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2) :=
+    inv_smul_sub_mem_ball hR (by rwa [mul_one_div])
   have h1 := T.recenter (fun y ↦ u (x + R • y)) z' hz' M
     ((ae_restrict_cyl_iff (G := euclidean d) hR one_pos (P := fun y ↦ |u y| ≤ M)).1
       (by rwa [mul_one]))
@@ -189,6 +176,35 @@ theorem exists_fractionalTail_recenter_le (d : ℕ) (hs : 0 < s) :
   rw [h2, h3] at h1
   refine h1.trans ((add_le_add le_rfl (mul_le_mul' le_rfl hN')).trans ?_)
   rw [← ENNReal.ofReal_mul hTC.le, ← ENNReal.ofReal_add (by positivity) (by positivity), mul_add]
+
+/-- **Approximation on small balls** by functions of the De Giorgi class: for `z ∈ B_{R/4}(x)` and
+`ρ ≤ R/4` the error on `B_ρ(z)` is at most `C R^γ ‖f‖_q (4ρ/R)^γ`, `γ = 2s − d/q`. -/
+private theorem exists_mem_fdgClass_ae_abs_sub_le_mul_rpow (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1)
+    (hlam : 0 < lam) {q : ℝ≥0∞} (hq : 2 ≤ q) (hqd : d / q.toReal < 2 * s) :
+    ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧ ∀ (Lam A : ℝ) (K : E → E → ℝ), IsNonlocalKernel s lam Lam A K →
+      ∀ (Ω : Set E) (f u : E → ℝ), IsNonlocalWeakSol s Ω K f u →
+      ∀ (x : E) (R : ℝ), 0 < R → A * R ^ (2 * s) ≤ κ → closedBall x R ⊆ Ω → ∀ F : ℝ, 0 ≤ F →
+      MemLp f q (volume.restrict (ball x R)) →
+      eLpNorm f q (volume.restrict (ball x R)) ≤ ENNReal.ofReal F →
+      ∀ z ∈ ball x (R / 4), ∀ ρ, 0 < ρ → ρ ≤ R / 4 →
+        ∃ v ∈ fdgClass (d := d) s (caccioppoliConstSmall d s lam Lam κ) z ρ, ∀ᵐ y : E,
+          |u y - v y| ≤ C * (F * R ^ (2 * s - d / q.toReal)) *
+            (ρ / (R / 4)) ^ (2 * s - d / q.toReal) := by
+  have hγ := sub_pos.2 hqd
+  have hs0 := hs.1
+  obtain ⟨κ, C, hκ, hC, H⟩ := exists_mem_fdgClass_ae_abs_sub_le (d := d) hd hs hlam hq hqd
+  refine ⟨κ, C, hκ, hC, fun Lam A K hK Ω f u hu x R hR hA hRΩ F hF hf hfF z hz ρ hρ hρR ↦ ?_⟩
+  have hA0 := hK.drift_nonneg
+  have hzR : closedBall z ρ ⊆ ball x R := closedBall_subset_ball' (by linarith [mem_ball.1 hz])
+  have hle := Measure.restrict_mono (ball_subset_closedBall.trans hzR) (le_refl volume)
+  obtain ⟨v, hv, huv⟩ := H Lam A K hK Ω f u hu z ρ hρ (le_trans (by gcongr; linarith) hA)
+    (hzR.trans (ball_subset_closedBall.trans hRΩ)) F hF (hf.mono_measure hle)
+    ((eLpNorm_mono_measure f hle).trans hfF)
+  refine ⟨v, hv, huv.mono fun y hy ↦ hy.trans ?_⟩
+  rw [mul_assoc, mul_assoc, mul_assoc, ← Real.mul_rpow hR.le (by positivity)]
+  gcongr
+  rw [mul_div_left_comm, div_div_cancel₀ hR.ne']
+  linarith
 
 /-- **Hölder continuity of weak solutions** of `L_K u = f`, `f ∈ L^q`, `q ≥ 2`, `q > d/(2s)`: `u` is
 a.e. equal on `B_{R/4}(x)` to a function `v` with
@@ -210,7 +226,8 @@ theorem exists_holder_representative_of_isNonlocalWeakSol_of_memLp (hd : 0 < d)
   have hγ : 0 < γ := sub_pos.2 hqd
   obtain ⟨κ₁, C₁, hκ₁, hC₁, hbd⟩ :=
     exists_ae_abs_le_of_isNonlocalWeakSol_of_memLp (d := d) hd hs hlam hLam hq hqd
-  obtain ⟨κ, C₀, hκ, hC₀, H⟩ := exists_mem_fdgClass_ae_abs_sub_le (d := d) hd hs hlam hq hqd
+  obtain ⟨κ, C₀, hκ, hC₀, H⟩ :=
+    exists_mem_fdgClass_ae_abs_sub_le_mul_rpow (d := d) hd hs hlam hq hqd
   obtain ⟨C₂, hC₂, hrec⟩ := exists_fractionalTail_recenter_le d hs.1
   obtain ⟨β, C₃, hβ, hC₃, hdec⟩ := exists_osc_decay_of_forall_exists_mem_fdgClass (d := d) hd hs.1
     hs.2 (caccioppoliConstSmall_nonneg (d := d) (Lam := Lam) hs.2 hlam hLam hκ.le) hγ
@@ -245,38 +262,15 @@ theorem exists_holder_representative_of_isNonlocalWeakSol_of_memLp (hd : 0 < d)
         rw [div_div, show (2 : ℝ) * 2 = 4 by norm_num] at h2
         refine h2.trans (ENNReal.ofReal_le_ofReal ?_)
         have h3 : 0 ≤ C₁ * Y := by positivity
-        have h4 : C₂ * (C₁ * Y + N) ≤ C₂ * (C₁ * Y + Y) := by
-          refine mul_le_mul_of_nonneg_left ?_ hC₂.le
-          simp only [Y]
-          linarith
-        linarith
+        linarith [mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hX : N ≤ Y) hC₂.le]
     have happ : ∀ ρ, 0 < ρ → ρ ≤ R / 4 →
         ∃ v ∈ fdgClass (d := d) s (caccioppoliConstSmall d s lam Lam κ) z ρ,
           ∀ᵐ y, |u y - v y| ≤ C₀ * Y * (ρ / (R / 4)) ^ γ := fun ρ hρ hρR ↦ by
-      have hzR : closedBall z ρ ⊆ ball x R := fun y hy ↦ by
-        rw [mem_ball]
-        linarith [dist_triangle y z x, mem_ball.1 hz, mem_closedBall.1 hy]
-      have hzR' := ball_subset_closedBall.trans hzR
-      have hle : volume.restrict (ball z ρ) ≤ volume.restrict (ball x R) :=
-        Measure.restrict_mono hzR' le_rfl
-      obtain ⟨v, hv, huv⟩ := H Lam A K hK Ω f u hu z ρ hρ (by
-          refine le_trans ?_ (hA.trans (min_le_right _ _))
-          have := hs.1
-          gcongr
-          linarith) (hzR.trans (ball_subset_closedBall.trans hRΩ)) F hF (hf.mono_measure hle)
-        ((eLpNorm_mono_measure f hle).trans hfF)
+      obtain ⟨v, hv, huv⟩ := H Lam A K hK Ω f u hu x R hR (hA.trans (min_le_right _ _)) hRΩ F hF hf
+        hfF z hz ρ hρ hρR
       refine ⟨v, hv, huv.mono fun y hy ↦ hy.trans ?_⟩
-      have h5 : ρ ^ γ = (R / 4) ^ γ * (ρ / (R / 4)) ^ γ := by
-        rw [← Real.mul_rpow hR4.le (by positivity)]
-        congr 1
-        field_simp
-      have h6 : (R / 4) ^ γ ≤ R ^ γ := Real.rpow_le_rpow hR4.le (by linarith) hγ.le
-      calc C₀ * F * ρ ^ γ = C₀ * (F * (R / 4) ^ γ) * (ρ / (R / 4)) ^ γ := by rw [h5]; ring
-        _ ≤ C₀ * (F * R ^ γ) * (ρ / (R / 4)) ^ γ := by gcongr
-        _ ≤ C₀ * Y * (ρ / (R / 4)) ^ γ := by
-          gcongr
-          simp only [Y]
-          linarith
+      gcongr
+      exact le_add_of_nonneg_left hN
     obtain ⟨a, ha⟩ := hdec u z (R / 4) _ (C₀ * Y) hR4 (by positivity) (by positivity) h1 happ r hr
       hrR
     refine ⟨a, ha.mono fun y hy ↦ hy.trans (le_of_eq ?_)⟩

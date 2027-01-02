@@ -15,6 +15,8 @@ point, so that the results hold up to the final time.
 * `IsParabolicViscositySub.of_tendsto`, `IsParabolicOperatorSolution.of_tendsto`: stability.
 * `exists_subseq_tendsto_parabolicSolution`: compactness of solutions in the unit cylinder, up to
   the final time.
+* `exists_limit_isParabolicOperatorSolution`: compactness of the equations together with their
+  solutions.
 
 ## References
 
@@ -59,77 +61,59 @@ theorem IsParabolicViscositySub.of_tendsto (hlL : lam ≤ Lam) (hU : IsPastOpen 
     (hu : TendstoLocallyUniformlyOn us u atTop U) : IsParabolicViscositySub G U u := by
   obtain ⟨J, hJ⟩ : ∃ J : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ, ∀ a b, J a b = ⟪a, b⟫ :=
     ⟨innerSL ℝ, fun _ _ ↦ rfl⟩
-  refine ⟨hu.continuousOn (Frequently.of_forall fun k ↦ (hus k).1), fun z₀ hz₀ φ hφ he hle ↦ ?_⟩
-  have hjet := isPastJet_of_contDiffAt hφ he hle
+  refine ⟨hu.continuousOn (Frequently.of_forall fun k ↦ (hus k).1), fun z₀ hz₀ φ hφ he hle ↦
+    le_of_forall_pos_le_add_const_mul (C := 4 + 4 * (Lam * d)) fun ε hε ↦ ?_⟩
+  have hjet := isPastJet_of_contDiffAt hφ he hle ε hε
   rw [spaceHessian_eq_symmMatrix hφ]
   set Q := spaceFDeriv (spaceFDeriv φ) z₀
   set a := timeDeriv φ z₀
   set p := spaceFDeriv φ z₀
   have hQs := isSymm_symmMatrix Q
-  have key : ∀ ε : ℝ, 0 < ε → a ≤ G (symmMatrix Q) z₀ + 4 * ε + Lam * d * (4 * ε) := by
-    intro ε hε
-    have hGe : ∀ᶠ y in 𝓝 z₀, y ∈ U → dist (G (symmMatrix Q) y) (G (symmMatrix Q) z₀) < ε :=
-      eventually_nhdsWithin_iff.1 ((hGc _ hQs z₀ hz₀).eventually (ball_mem_nhds _ hε))
-    obtain ⟨R₀, hR₀, hin⟩ := exists_closedCylinder_subset z₀ ((hjet ε hε).and hGe)
-    obtain ⟨r, hr, hrU⟩ := hU z₀ hz₀
-    obtain ⟨R, hR, hRR, hRr⟩ : ∃ R > 0, R ≤ R₀ ∧ R < r :=
-      ⟨min R₀ (r / 2), by positivity, min_le_left _ _, (min_le_right _ _).trans_lt (by linarith)⟩
-    set K := closedCylinder z₀ R with hK
-    have hKU : K ⊆ U := (closedCylinder_subset_cylinder z₀ hR.le hRr).trans hrU
-    have hKc : IsCompact K := isCompact_closedCylinder z₀ R
-    have hzK : z₀ ∈ K := mem_closedCylinder_self z₀ hR.le
-    -- the polynomial above `u`
-    set P : ℝ × (𝔼 d) → ℝ := parabPoly z₀ (u z₀) p (Q + (4 * ε) • J) (a - 2 * ε) with hP
-    have hPc : ContDiff ℝ 2 P := contDiff_parabPoly
-    have huP : ∀ y ∈ K, u y ≤ P y - ε * ((z₀.1 - y.1) + ‖y.2 - z₀.2‖ ^ 2) := fun y hy ↦ by
-      have h1 := (hin R hR.le hRR hy).1 hy.1.2
-      simp only [hP, parabPoly, quadPoly, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply,
-        smul_eq_mul, hJ, real_inner_self_eq_norm_sq]
-      linarith
-    have hη : 0 < ε * R ^ 2 / 2 := by positivity
-    have h1 := (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1 (hu.mono hKU)
-    have h2 := (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1
-      ((hG _ hQs).mono hKU)
-    obtain ⟨k, hk1, hk2⟩ := ((Metric.tendstoUniformlyOn_iff.1 h1 _ hη).and
-      (Metric.tendstoUniformlyOn_iff.1 h2 _ hε)).exists
-    obtain ⟨y, hyK, hmax⟩ := hKc.exists_isMaxOn ⟨z₀, hzK⟩
-      (((hus k).1.mono hKU).sub hPc.continuous.continuousOn)
-    have h4 : us k z₀ - P z₀ ≤ us k y - P y := hmax hzK
-    have h5 : P z₀ = u z₀ := by simp [hP, parabPoly, quadPoly]
-    have h6 := hk1 z₀ hzK
-    have h7 := hk1 y hyK
-    rw [Real.dist_eq] at h6 h7
-    have h8 := huP y hyK
-    have hsmall : (z₀.1 - y.1) + ‖y.2 - z₀.2‖ ^ 2 < R ^ 2 := by
-      have h9 : ε * ((z₀.1 - y.1) + ‖y.2 - z₀.2‖ ^ 2) < ε * R ^ 2 := by
-        linarith [(abs_lt.1 h6).2, (abs_lt.1 h7).1]
-      exact lt_of_mul_lt_mul_left h9 hε.le
-    have hy1 : z₀.1 - R ^ 2 < y.1 := by linarith [sq_nonneg ‖y.2 - z₀.2‖]
-    have hy2 : y.2 ∈ ball z₀.2 R := by
-      rw [mem_ball, dist_eq_norm]
-      exact lt_of_pow_lt_pow_left₀ 2 hR.le (by linarith [hyK.1.2])
-    have h9 := (hus k).2 y (hKU hyK) (fun w ↦ P w + (us k y - P y))
-      (hPc.contDiffAt.add contDiffAt_const) (by ring) (by
-        filter_upwards [(continuous_fst.tendsto y).eventually (lt_mem_nhds hy1),
-          (continuous_snd.tendsto y).eventually (isOpen_ball.mem_nhds hy2)] with w hw1 hw2 hwy
-        have h10 : us k w - P w ≤ us k y - P y :=
-          hmax ⟨⟨hw1.le, hwy.trans hyK.1.2⟩, ball_subset_closedBall hw2⟩
-        linarith)
-    have h10 : (fun w ↦ P w + (us k y - P y)) =
-        parabPoly z₀ (u z₀ + (us k y - P y)) p (Q + (4 * ε) • J) (a - 2 * ε) := by
-      ext w
-      simp only [hP, parabPoly, quadPoly]
-      ring
-    rw [h10, timeDeriv_parabPoly, spaceHessian_parabPoly, symmMatrix_add_smul hJ] at h9
-    have h11 := (hGs k y (hKU hyK)).add_smul_one_le hlL hQs (by positivity : 0 ≤ 4 * ε)
-    have h12 := hk2 y hyK
-    have h13 := (hin R hR.le hRR hyK).2 (hKU hyK)
-    rw [Real.dist_eq] at h12 h13
-    linarith [(abs_lt.1 h12).1, (abs_lt.1 h13).2]
-  have h1 : Tendsto (fun ε : ℝ ↦ G (symmMatrix Q) z₀ + 4 * ε + Lam * d * (4 * ε)) (𝓝[>] 0)
-      (𝓝 (G (symmMatrix Q) z₀)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  exact ge_of_tendsto h1 (by filter_upwards [self_mem_nhdsWithin] with ε hε using key ε hε)
+  obtain ⟨R₀, hR₀, hin⟩ := exists_closedCylinder_subset z₀ (hjet.and (eventually_nhdsWithin_iff.1
+    ((hGc _ hQs z₀ hz₀).eventually (ball_mem_nhds _ hε))))
+  obtain ⟨r, hr, hrU⟩ := hU z₀ hz₀
+  obtain ⟨R, hR, hRR, hRr⟩ : ∃ R > 0, R ≤ R₀ ∧ R < r :=
+    ⟨min R₀ (r / 2), by positivity, min_le_left _ _, (min_le_right _ _).trans_lt (by linarith)⟩
+  have hKU := (closedCylinder_subset_cylinder z₀ hR.le hRr).trans hrU
+  have hKc := isCompact_closedCylinder z₀ R
+  -- the polynomial above `u`
+  set P : ℝ × (𝔼 d) → ℝ := parabPoly z₀ (u z₀) p (Q + (4 * ε) • J) (a - 2 * ε) with hP
+  have hPc : ContDiff ℝ 2 P := contDiff_parabPoly
+  have huP : ∀ y ∈ closedCylinder z₀ R,
+      u y ≤ P y - ε * ((z₀.1 - y.1) + ‖y.2 - z₀.2‖ ^ 2) := fun y hy ↦ by
+    have h1 := (hin R hR.le hRR hy).1 hy.1.2
+    simp only [hP, parabPoly, quadPoly, _root_.add_apply, FunLike.coe_smul, Pi.smul_apply,
+      smul_eq_mul, hJ, real_inner_self_eq_norm_sq]
+    linarith
+  have h1 := (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1 (hu.mono hKU)
+  have h2 := (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hKc).1
+    ((hG _ hQs).mono hKU)
+  obtain ⟨k, hk1, hk2⟩ := ((Metric.tendstoUniformlyOn_iff.1 h1 _
+    (by positivity : 0 < ε * R ^ 2 / 2)).and (Metric.tendstoUniformlyOn_iff.1 h2 _ hε)).exists
+  obtain ⟨y, hyK, hy, hmax⟩ := exists_forall_sub_le_and_lt hKc (mem_closedCylinder_self z₀ hR.le)
+    (((hus k).1.mono hKU).sub hPc.continuous.continuousOn) huP
+    (by simp [hP, parabPoly, quadPoly]) hk1
+  have hsmall := lt_of_mul_lt_mul_left hy hε.le
+  have hy1 : z₀.1 - R ^ 2 < y.1 := by linarith [sq_nonneg ‖y.2 - z₀.2‖]
+  have hy2 : y.2 ∈ ball z₀.2 R := by
+    rw [mem_ball, dist_eq_norm]
+    exact lt_of_pow_lt_pow_left₀ 2 hR.le (by linarith [hyK.1.2])
+  have h3 := (hus k).2 y (hKU hyK) (fun w ↦ P w + (us k y - P y))
+    (hPc.contDiffAt.add contDiffAt_const) (by ring) (by
+      filter_upwards [(continuous_fst.tendsto y).eventually (lt_mem_nhds hy1),
+        (continuous_snd.tendsto y).eventually (isOpen_ball.mem_nhds hy2)] with w hw1 hw2 hwy
+      linarith [hmax w ⟨⟨hw1.le, hwy.trans hyK.1.2⟩, ball_subset_closedBall hw2⟩])
+  have h4 : (fun w ↦ P w + (us k y - P y)) =
+      parabPoly z₀ (u z₀ + (us k y - P y)) p (Q + (4 * ε) • J) (a - 2 * ε) := by
+    ext w
+    simp only [hP, parabPoly, quadPoly]
+    ring
+  rw [h4, timeDeriv_parabPoly, spaceHessian_parabPoly, symmMatrix_add_smul hJ] at h3
+  have h5 := (hGs k y (hKU hyK)).add_smul_one_le hlL hQs (by positivity : 0 ≤ 4 * ε)
+  have h6 := hk2 y hyK
+  have h7 := (hin R hR.le hRR hyK).2 (hKU hyK)
+  rw [Real.dist_eq, abs_lt] at h6 h7
+  linarith
 
 /-- **Stability of viscosity solutions** under locally uniform convergence. -/
 theorem IsParabolicOperatorSolution.of_tendsto (hlL : lam ≤ Lam) (hU : IsPastOpen U)
@@ -147,6 +131,32 @@ theorem IsParabolicOperatorSolution.of_tendsto (hlL : lam ≤ Lam) (hU : IsPastO
     (fun M hM ↦ (hGc (-M) hM.neg).neg)
     (fun k ↦ isParabolicViscositySuper_iff_neg.1 (hus k).super)
     (uniformContinuous_neg.comp_tendstoLocallyUniformlyOn hu)
+
+/-- Every point `z` of the unit cylinder, also at the final time, has a neighbourhood whose part up
+to the final time lies in the half of a backward cylinder contained in the unit cylinder. The center
+of this cylinder is slightly later than `z`. -/
+private theorem exists_cylinder_subset_unit {z : ℝ × 𝔼 d} (hz : z ∈ cylinder (0 : ℝ × 𝔼 d) 1) :
+    ∃ (z₀ : ℝ × 𝔼 d) (R : ℝ), 0 < R ∧ cylinder z₀ R ⊆ cylinder 0 1 ∧
+      ∀ᶠ w in 𝓝 z, w.1 ≤ 0 → w ∈ cylinder z₀ (R / 2) := by
+  have hmem (y : ℝ × 𝔼 d) : y ∈ cylinder (0 : ℝ × 𝔼 d) 1 ↔ (-1 < y.1 ∧ y.1 ≤ 0) ∧ ‖y.2‖ < 1 := by
+    simp [cylinder]
+  obtain ⟨⟨h1, h2⟩, h3⟩ := (hmem z).1 hz
+  obtain ⟨R, hR, hR1, hR2⟩ : ∃ R > 0, R ≤ 1 - ‖z.2‖ ∧ R ≤ 1 + z.1 :=
+    ⟨min (1 - ‖z.2‖) (1 + z.1), lt_min (by linarith) (by linarith), min_le_left _ _,
+      min_le_right _ _⟩
+  have hRR : R ^ 2 ≤ R := pow_le_of_le_one hR.le (by linarith) two_ne_zero
+  have hR0 : 0 < R ^ 2 := by positivity
+  refine ⟨(min (z.1 + R ^ 2 / 8) 0, z.2), R, hR, fun w hw ↦ ?_, ?_⟩
+  · have h4 : z.1 ≤ min (z.1 + R ^ 2 / 8) 0 := le_min (by linarith) h2
+    refine (hmem w).2 ⟨⟨by linarith [hw.1.1], hw.1.2.trans (min_le_right _ _)⟩, ?_⟩
+    linarith [norm_le_norm_sub_add w.2 z.2, mem_ball_iff_norm.1 hw.2]
+  · filter_upwards [continuous_fst.continuousAt.eventually
+        (Ioo_mem_nhds (by linarith : z.1 - R ^ 2 / 8 < z.1) (by linarith : z.1 < z.1 + R ^ 2 / 8)),
+      continuous_snd.continuousAt.eventually (ball_mem_nhds z.2 (half_pos hR))] with w hw hw' h0
+    refine ⟨⟨?_, le_min hw.2.le h0⟩, hw'⟩
+    have h5 := min_le_left (z.1 + R ^ 2 / 8) 0
+    change min (z.1 + R ^ 2 / 8) 0 - (R / 2) ^ 2 < w.1
+    linarith [hw.1]
 
 /-- **Compactness of solutions.** Solutions in the unit cylinder of parabolic equations with
 uniformly elliptic operators with `|u_k| ≤ 1` and `|G_k(0, z)| ≤ 1` have a subsequence which
@@ -174,62 +184,62 @@ theorem exists_subseq_tendsto_parabolicSolution (hd : 0 < d) (hl : 0 < lam) (hlL
   obtain ⟨n, hn, u, hu, -⟩ := ArzelaAscoliSeq.exists_subseq_tendstoLocallyUniformlyOn hWo
     (u := fun k y ↦ us k (g y)) (fun k ↦ (hus k).sub.1.comp hg.continuousOn hgW)
     (fun y hy ↦ ⟨1, fun k ↦ hu1 k _ (hgW hy)⟩) (fun y hy ↦ by
-      obtain ⟨⟨h1, h2⟩, h3⟩ := (hmem _).1 (hgW hy)
-      obtain ⟨R, hR, hR1, hR2⟩ : ∃ R > 0, R ≤ 1 - ‖y.2‖ ∧ R ^ 2 ≤ 1 + (g y).1 := by
-        have h4 : 0 < 1 - ‖y.2‖ := sub_pos.2 h3
-        have h5 : 0 < 1 + (g y).1 := by linarith
-        refine ⟨min (1 - ‖y.2‖) √(1 + (g y).1), lt_min h4 (Real.sqrt_pos.2 h5), min_le_left _ _, ?_⟩
-        calc min (1 - ‖y.2‖) √(1 + (g y).1) ^ 2 ≤ √(1 + (g y).1) ^ 2 :=
-              pow_le_pow_left₀ (le_min h4.le (Real.sqrt_nonneg _)) (min_le_right _ _) 2
-          _ = _ := Real.sq_sqrt h5.le
-      have hR0 : 0 < R ^ 2 := by positivity
-      -- the center of the cylinder is slightly later
-      set z₀ : ℝ × 𝔼 d := (min (y.1 + R ^ 2 / 8) 0, y.2) with hz₀
-      have h6 : (g y).1 ≤ z₀.1 := min_le_min_right _ (by linarith)
-      have h7 : z₀.1 ≤ (g y).1 + R ^ 2 / 8 := by
-        simp only [hz₀, g]
-        rcases le_total y.1 0 with h | h
-        · rw [min_eq_left h]
-          exact min_le_left _ _
-        · rw [min_eq_right h]
-          exact (min_le_right _ _).trans (by linarith)
-      have hRB : cylinder z₀ R ⊆ cylinder 0 1 := fun w hw ↦ by
-        refine (hmem w).2 ⟨⟨by linarith [hw.1.1], hw.1.2.trans (min_le_right _ _)⟩, ?_⟩
-        have h8 : ‖w.2 - y.2‖ < R := mem_ball_iff_norm.1 hw.2
-        linarith [norm_le_norm_sub_add w.2 y.2]
+      obtain ⟨z₀, R, hR, hRB, hnear⟩ := exists_cylinder_subset_unit (hgW hy)
+      have hnear' : ∀ᶠ w in 𝓝 y, g w ∈ cylinder z₀ (R / 2) :=
+        (hg.continuousAt.eventually hnear).mono fun w hw ↦ hw (min_le_right _ _)
       have h8 : Tendsto (fun w ↦ C * (parabolicDist (g y) (g w) / R) ^ α * (1 + R ^ 2 * 1)) (𝓝 y)
           (𝓝 0) := by
-        have h9 : Continuous fun w ↦ parabolicDist (g y) (g w) / R := by
+        have h9 : Continuous fun w ↦ C * (parabolicDist (g y) (g w) / R) ^ α * (1 + R ^ 2 * 1) := by
           unfold parabolicDist
-          fun_prop
-        have h10 : Continuous fun w ↦ C * (parabolicDist (g y) (g w) / R) ^ α * (1 + R ^ 2 * 1) :=
-          (continuous_const.mul (h9.rpow_const fun _ ↦ Or.inr hα.le)).mul continuous_const
-        exact h10.tendsto' _ _ (by simp [parabolicDist_self, Real.zero_rpow hα.ne'])
+          fun_prop (disch := exact hα.le)
+        exact h9.tendsto' _ _ (by simp [parabolicDist_self, Real.zero_rpow hα.ne'])
       refine Metric.equicontinuousAt_of_continuity_modulus _ h8 _ ?_
-      have h9 : ∀ᶠ w : ℝ × 𝔼 d in 𝓝 y, dist w y < min (R ^ 2 / 8) (R / 2) :=
-        ball_mem_nhds y (by positivity)
-      have h10 : ∀ w : ℝ × 𝔼 d, dist w y < min (R ^ 2 / 8) (R / 2) →
-          g w ∈ cylinder z₀ (R / 2) := fun w hw ↦ by
-        rw [lt_min_iff, Prod.dist_eq, max_lt_iff, max_lt_iff, Real.dist_eq, abs_lt] at hw
-        refine ⟨⟨?_, min_le_min_right _ (by linarith [hw.1.1.2])⟩, hw.2.2⟩
-        have h11 : (g y).1 - R ^ 2 / 8 < (g w).1 := by
-          simp only [g]
-          refine lt_min ?_ ?_
-          · linarith [hw.1.1.1, min_le_left y.1 0]
-          · linarith [min_le_right y.1 0]
-        change z₀.1 - (R / 2) ^ 2 < (g w).1
-        linarith
-      filter_upwards [h9] with w hw k
+      filter_upwards [hnear'] with w hw k
       rw [Real.dist_eq]
       exact hhol (us k) (fun y ↦ -Gs k 0 y) 1 1 z₀ R hR zero_le_one ((hsub k).mono hRB)
         ((hsup k).mono hRB) ((hGc k).neg.mono hRB)
         (fun z hz ↦ (abs_neg _).trans_le (hG1 k z (hRB hz))) (fun z hz ↦ hu1 k z (hRB hz))
-        (g y) (h10 y (by rw [dist_self]; positivity)) (g w) (h10 w hw))
+        (g y) hnear'.self_of_nhds (g w) hw)
   have hsubW : cylinder (0 : ℝ × 𝔼 d) 1 ⊆ W := fun y hy ↦ by
     obtain ⟨⟨h1, h2⟩, h3⟩ := (hmem y).1 hy
     exact ⟨⟨h1, by linarith⟩, mem_ball_zero_iff.2 h3⟩
   refine ⟨n, hn, u, (hu.mono hsubW).congr fun k y hy ↦ ?_⟩
   have h1 : g y = y := Prod.ext (min_eq_left ((hmem y).1 hy).1.2) rfl
   exact congrArg (us (n k)) h1
+
+/-- **Compactness of the equations together with the solutions.** Let `G_k(M, z)` be uniformly
+elliptic and concave in `M`, with `G_k(0, 0) = 0`, and let `G_k(M, z)` and `G_k(M, 0)` differ by at
+most `(1 + ‖M‖) / (k + 1)`. Then solutions `u_k` of `G_k(D²u, z) − ∂ₜu = 0` in the unit cylinder
+with `|u_k| ≤ 1` have a subsequence which converges to a solution of an equation
+`F(D²u) − ∂ₜu = 0`. -/
+theorem exists_limit_isParabolicOperatorSolution (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
+    (hGs : ∀ k, IsConcaveOperator lam Lam (Gs k) (cylinder 0 1)) (hG0 : ∀ k, Gs k 0 0 = 0)
+    (hus : ∀ k, IsParabolicOperatorSolution (Gs k) (cylinder 0 1) (us k))
+    (hu1 : ∀ k, ∀ z ∈ cylinder (0 : ℝ × 𝔼 d) 1, |us k z| ≤ 1)
+    (hosc : ∀ k, ∀ z ∈ cylinder (0 : ℝ × 𝔼 d) 1, ∀ Q : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ,
+      |Gs k (symmMatrix Q) z - Gs k (symmMatrix Q) 0| ≤ 1 / ((k : ℝ) + 1) * (1 + ‖Q‖)) :
+    ∃ (n : ℕ → ℕ) (F : Matrix (Fin d) (Fin d) ℝ → ℝ) (u : ℝ × (𝔼 d) → ℝ),
+      IsUniformlyElliptic lam Lam F ∧ F 0 = 0 ∧
+      ConcaveOn ℝ {M : Matrix (Fin d) (Fin d) ℝ | M.IsSymm} F ∧
+      IsParabolicOperatorSolution (fun M _ ↦ F M) (cylinder 0 1) u ∧
+      (∀ z ∈ cylinder (0 : ℝ × 𝔼 d) 1, |u z| ≤ 1) ∧
+      (∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm →
+        Tendsto (fun k ↦ Gs (n k) M 0) atTop (𝓝 (F M))) ∧
+      TendstoLocallyUniformlyOn (fun k ↦ us (n k)) u atTop (cylinder 0 1) := by
+  have h0 : (0 : ℝ × 𝔼 d) ∈ cylinder (0 : ℝ × 𝔼 d) 1 := mem_cylinder_self 0 one_pos
+  obtain ⟨hG1, n, hn, F, hF, hF0, hFc, hFlim⟩ :=
+    exists_subseq_tendstoUniformlyOn_operator h0 hl.le hlL hGs hG0 hosc
+  obtain ⟨m, hm, u, hulim⟩ := exists_subseq_tendsto_parabolicSolution hd hl hlL
+    (fun k ↦ (hGs (n k)).elliptic) (fun k ↦ hus (n k))
+    (fun k ↦ (hGs (n k)).continuousOn 0 Matrix.isSymm_zero) (fun k ↦ hG1 (n k))
+    (fun k ↦ hu1 (n k))
+  have hGlim : ∀ M : Matrix (Fin d) (Fin d) ℝ, M.IsSymm → TendstoUniformlyOn
+      (fun k ↦ Gs (n (m k)) M) (fun _ ↦ F M) atTop (cylinder 0 1) := fun M hM v hv ↦
+    hm.tendsto_atTop.eventually (hFlim M hM v hv)
+  exact ⟨fun k ↦ n (m k), F, u, hF, hF0, hFc, .of_tendsto hlL (isPastOpen_cylinder 0 1)
+    (fun k ↦ (hGs (n (m k))).elliptic) (fun M hM ↦ (hGlim M hM).tendstoLocallyUniformlyOn)
+    (fun _ _ ↦ continuousOn_const) (fun k ↦ hus (n (m k))) hulim,
+    fun z hz ↦ le_of_tendsto' (hulim.tendsto_at hz).abs fun k ↦ hu1 (n (m k)) z hz,
+    fun M hM ↦ (hGlim M hM).tendsto_at h0, hulim⟩
 
 end EllipticRegularity.Parabolic

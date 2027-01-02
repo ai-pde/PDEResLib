@@ -278,7 +278,7 @@ theorem norm_commut_le {a : Sp n → (St m →L[ℂ] St m)} {k : ℕ} {C : ℝ} 
 theorem norm_sq_le_sum_norm_apply_single_sq {r : ℕ}
     (A : ContinuousMultilinearMap ℝ (fun _ : Fin r ↦ Sp n) (St m)) :
     ‖A‖ ^ 2 ≤ n ^ r * ∑ s : Fin r → Fin n, ‖A 𝐞[s]‖ ^ 2 := by
-  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_le_sum_norm_apply_single A) 2).trans ?_
+  refine (pow_le_pow_left₀ (norm_nonneg _) A.norm_le_sum_norm_apply_single 2).trans ?_
   refine (sq_sum_le_card_mul_sum_sq (s := Finset.univ)).trans ?_
   simp
 

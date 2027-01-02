@@ -64,8 +64,7 @@ private theorem stronglyMeasurable_cellStep (N : ℕ) (y : Fin N → B) :
     StronglyMeasurable (cellStep a b N y) := by
   have : cellStep a b N y =
       (fun n : ℕ ↦ if h : n < N then y ⟨n, h⟩ else 0) ∘ cellIndex a b N := rfl
-  rw [this]
-  exact StronglyMeasurable.of_discrete.comp_measurable measurable_cellIndex
+  simpa [this] using StronglyMeasurable.of_discrete.comp_measurable measurable_cellIndex
 
 /-- The step functions depend on their values in a `1`-Lipschitz way. -/
 private theorem norm_cellStep_sub_le (N : ℕ) (y y' : Fin N → B) (t : ℝ) :
@@ -103,10 +102,7 @@ private theorem continuous_cellStepLp [Fact (1 ≤ p)] (N : ℕ) :
     ((memLp_cellStep (p := p) N y).aestronglyMeasurable.sub
       (memLp_cellStep (p := p) N y').aestronglyMeasurable) (p := p) (μ := μ)
     (Eventually.of_forall fun t ↦ norm_cellStep_sub_le (a := a) (b := b) N y y' t)
-  have hfin : μ univ ^ p.toReal⁻¹ * ENNReal.ofReal (dist y y') ≠ ∞ :=
-    ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg)
-      (measure_ne_top μ univ)) ENNReal.ofReal_ne_top
-  refine (ENNReal.toReal_mono hfin hb).trans_eq ?_
+  refine (ENNReal.toReal_mono (by finiteness) hb).trans_eq ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal dist_nonneg]
 
 variable [NormedSpace ℝ B]
@@ -147,7 +143,7 @@ theorem totallyBounded_of_integral_of_cellAverage [CompleteSpace B] [Fact (1 ≤
       simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab.le (Nat.succ_le_of_lt n.isLt)
     have h01 : cellPoint a b N n < cellPoint a b N (n + 1) := by
       rw [← sub_pos, cellPoint_succ_sub]
-      exact div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
+      exact div_pos (sub_pos.2 hab) (by positivity)
     exact isCompact_iff_totallyBounded_isComplete.2
       ⟨(hint _ _ h0 h01 h1).closure, isClosed_closure.isComplete⟩
   refine ⟨cellStepLp a b N '' Set.pi univ Q,
@@ -162,8 +158,7 @@ theorem totallyBounded_of_integral_of_cellAverage [CompleteSpace B] [Fact (1 ≤
       ae_restrict_mem measurableSet_Ioo] with t h1 h2 h3
     rw [Pi.sub_apply, Pi.sub_apply, h1, cellStepLp, h2,
       cellStep_cellMean hab hN _ (Ioo_subset_Ioc_self h3)]
-  rw [eLpNorm_congr_ae hae]
-  exact ENNReal.toReal_le_of_le_ofReal hε.le (hNε k)
+  simpa [eLpNorm_congr_ae hae] using ENNReal.toReal_le_of_le_ofReal hε.le (hNε k)
 
 /-! ### Compact embeddings: Ehrling's lemma -/
 
@@ -187,14 +182,12 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
   have hp1 : 1 ≤ p := Fact.out
   set μ := volume.restrict (Ioo a b)
   have hfi : ∀ k, IntegrableOn (f k) (Ioo a b) := fun k ↦ (hf k).integrable hp1
-  have hfi' : ∀ k, IntegrableOn (f k) (Ioc a b) := fun k ↦ by
-    rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]; exact hfi k
-  have hfC' : ∀ k, (eLpNorm (f k) p μ).toReal ≤ C := fun k ↦
-    ENNReal.toReal_le_coe_of_le_coe (hfC k)
+  have hfi' : ∀ k, IntegrableOn (f k) (Ioc a b) := fun k ↦
+    (integrableOn_Ioc_iff_integrableOn_Ioo).2 (hfi k)
   refine totallyBounded_of_integral_of_cellAverage hab
     (fun c d hac hcd hdb ↦ ?_) (fun ε hε ↦ ?_)
   · -- the integrals `∫_c^d i ∘ f k = i (∫_c^d f k)` range in the image of a ball
-    set R := (b - a) ^ (1 - p.toReal⁻¹) * (C : ℝ)
+    set R := |d - c| ^ (1 - p.toReal⁻¹) * (C : ℝ)
     have hsub : (range fun k ↦ ∫ t in c..d, i (f k t)) ⊆ i '' Metric.closedBall 0 R := by
       rintro _ ⟨k, rfl⟩
       have hii : IntervalIntegrable (f k) volume c d :=
@@ -202,78 +195,48 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
           ((hfi' k).mono_set (Ioc_subset_Ioc hac hdb))
       refine ⟨∫ t in c..d, f k t, ?_, (i.intervalIntegral_comp_comm hii).symm⟩
       rw [mem_closedBall_zero_iff]
-      calc ‖∫ t in c..d, f k t‖ ≤ ∫ t in c..d, ‖f k t‖ :=
-            intervalIntegral.norm_integral_le_integral_norm hcd.le
-        _ = ∫ t in Ioc c d, ‖f k t‖ := intervalIntegral.integral_of_le hcd.le
-        _ ≤ ∫ t in Ioc a b, ‖f k t‖ :=
-            setIntegral_mono_set (hfi' k).norm (Eventually.of_forall fun _ ↦ norm_nonneg _)
-              (Eventually.of_forall (Ioc_subset_Ioc hac hdb))
-        _ = ∫ t in Ioo a b, ‖f k t‖ := integral_Ioc_eq_integral_Ioo
-        _ ≤ (b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm (f k) p μ).toReal :=
-            setIntegral_norm_le_eLpNorm hab.le hp1 (hf k)
-        _ ≤ R := mul_le_mul_of_nonneg_left (hfC' k) (Real.rpow_nonneg (sub_nonneg.2 hab.le) _)
+      refine (norm_intervalIntegral_le_of_memLp hp1 (hf k) ⟨hac, hcd.le.trans hdb⟩
+        ⟨hac.trans hcd.le, hdb⟩).trans ?_
+      exact mul_le_mul_of_nonneg_left (ENNReal.toReal_le_coe_of_le_coe (hfC k)) (by positivity)
     exact (hi.isCompact_closure_image_of_bounded Metric.isBounded_closedBall).totallyBounded.subset
       (hsub.trans subset_closure)
   · -- Ehrling's lemma, pointwise in time
     set η := ε / (4 * ((C : ℝ) + 1)) with hη
     have hη0 : 0 < η := by positivity
     obtain ⟨Cη, hCη0, hEhr⟩ := hi.exists_norm_le_mul_add_mul_norm_comp j hj hη0
-    set ε₂ := ε / (2 * (Cη + 1)) with hε₂
-    obtain ⟨N, hN, hNε⟩ := happrox ε₂ (by positivity)
+    obtain ⟨N, hN, hNε⟩ := happrox (ε / (2 * (Cη + 1))) (by positivity)
     refine ⟨N, hN, fun k ↦ ?_⟩
-    set x : ℝ → X := f k - cellAverage a b N (f k) with hx
-    have hxm : AEStronglyMeasurable x μ :=
-      (hf k).aestronglyMeasurable.sub (stronglyMeasurable_cellAverage _).aestronglyMeasurable
-    have hjixm : AEStronglyMeasurable (fun t ↦ j (i (x t))) μ :=
-      (j.comp i).continuous.comp_aestronglyMeasurable hxm
+    have him : AEStronglyMeasurable (fun t ↦ i (f k t)) μ :=
+      i.continuous.comp_aestronglyMeasurable (hf k).aestronglyMeasurable
+    have hxm := (hf k).aestronglyMeasurable.sub
+      (stronglyMeasurable_cellAverage (a := a) (b := b) (N := N) (f k)).aestronglyMeasurable
+    have hym := (j.continuous.comp_aestronglyMeasurable him).sub
+      (stronglyMeasurable_cellAverage (a := a) (b := b) (N := N)
+        fun t ↦ j (i (f k t))).aestronglyMeasurable
     have hpt : ∀ᵐ t ∂μ, ‖((fun t ↦ i (f k t)) - cellAverage a b N fun t ↦ i (f k t)) t‖ ≤
-        ‖η * ‖x t‖ + Cη * ‖j (i (x t))‖‖ := by
+        η * ‖(f k - cellAverage a b N (f k)) t‖ +
+        Cη * ‖((fun t ↦ j (i (f k t))) - cellAverage a b N fun t ↦ j (i (f k t))) t‖ := by
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-      rw [Real.norm_of_nonneg (by positivity), Pi.sub_apply,
-        ← map_cellAverage hab hN i (hfi k) (Ioo_subset_Ioc_self ht), ← map_sub]
-      exact hEhr (x t)
-    have hjx : (fun t ↦ j (i (x t))) =ᵐ[μ]
-        (fun t ↦ j (i (f k t))) - cellAverage a b N fun t ↦ j (i (f k t)) := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-      have h := map_cellAverage hab hN (j.comp i) (hfi k) (Ioo_subset_Ioc_self ht)
-      simp only [ContinuousLinearMap.comp_apply] at h
-      simp only [hx, Pi.sub_apply, map_sub, h]
-    have hxC : eLpNorm x p μ ≤ 2 * C := by
-      refine (eLpNorm_sub_le
-        hp1).trans ?_
-      rw [two_mul]
-      exact add_le_add (hfC k)
-        ((eLpNorm_cellAverage_le hab hN hp1 hp (hf k).aestronglyMeasurable).trans (hfC k))
-    have hjxε : eLpNorm (fun t ↦ j (i (x t))) p μ ≤ ENNReal.ofReal ε₂ := by
-      rw [eLpNorm_congr_ae hjx]; exact hNε k
-    have hsplit : eLpNorm (fun t ↦ η * ‖x t‖ + Cη * ‖j (i (x t))‖) p μ ≤
-        ENNReal.ofReal η * eLpNorm x p μ +
-          ENNReal.ofReal Cη * eLpNorm (fun t ↦ j (i (x t))) p μ := by
-      refine (eLpNorm_add_le hp1).trans ?_
-      gcongr
-      · refine (eLpNorm_const_smul_le (c := η) (f := fun t ↦ ‖x t‖)).trans ?_
-        rw [eLpNorm_norm _ (by fun_prop), Real.eNorm_eq_ofReal hη0.le]
-      · refine (eLpNorm_const_smul_le (c := Cη) (f := fun t ↦ ‖j (i (x t))‖)).trans ?_
-        rw [eLpNorm_norm _ (by fun_prop), Real.eNorm_eq_ofReal hCη0]
-    refine (eLpNorm_mono_ae ((i.continuous.comp_aestronglyMeasurable
-      (hf k).aestronglyMeasurable).sub
-        (stronglyMeasurable_cellAverage _).aestronglyMeasurable) hpt).trans (hsplit.trans ?_)
-    calc ENNReal.ofReal η * eLpNorm x p μ +
-          ENNReal.ofReal Cη * eLpNorm (fun t ↦ j (i (x t))) p μ
-        ≤ ENNReal.ofReal η * (2 * C) + ENNReal.ofReal Cη * ENNReal.ofReal ε₂ := by gcongr
-      _ = ENNReal.ofReal (η * (2 * C) + Cη * ε₂) := by
-        rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hη0.le,
-          ENNReal.ofReal_mul hCη0, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat,
-          ENNReal.ofReal_coe_nnreal]
-      _ ≤ ENNReal.ofReal ε := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        have h1 : η * (2 * C) ≤ ε / 2 := by
-          rw [hη, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-          nlinarith [C.coe_nonneg]
-        have h2 : Cη * ε₂ ≤ ε / 2 := by
-          rw [hε₂, mul_div_assoc', div_le_div_iff₀ (by positivity) two_pos]
-          nlinarith
-        linarith
+      have h := hEhr (f k t - cellAverage a b N (f k) t)
+      rw [map_sub, map_cellAverage hab hN i (hfi k) (Ioo_subset_Ioc_self ht), map_sub,
+        map_cellAverage hab hN j (i.integrable_comp (hfi k)) (Ioo_subset_Ioc_self ht)] at h
+      exact h
+    have hxC : eLpNorm (f k - cellAverage a b N (f k)) p μ ≤ ENNReal.ofReal (2 * C) := by
+      rw [two_mul, ENNReal.ofReal_add C.coe_nonneg C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+      exact (eLpNorm_sub_le hp1).trans (add_le_add (hfC k)
+        ((eLpNorm_cellAverage_le hab hN hp1 hp (hf k).aestronglyMeasurable).trans (hfC k)))
+    refine (eLpNorm_le_of_ae_norm_le_add hp1 (him.sub
+      (stronglyMeasurable_cellAverage _).aestronglyMeasurable) hxm hym hη0.le hCη0 hpt).trans ?_
+    refine (add_le_add (mul_le_mul_right hxC _) (mul_le_mul_right (hNε k) _)).trans ?_
+    rw [← ENNReal.ofReal_mul hη0.le, ← ENNReal.ofReal_mul hCη0,
+      ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h1 : (C : ℝ) / (C + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+    have h2 : Cη / (Cη + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+    calc η * (2 * C) + Cη * (ε / (2 * (Cη + 1)))
+        = ε / 2 * (C / (C + 1)) + ε / 2 * (Cη / (Cη + 1)) := by rw [hη]; field_simp; ring
+      _ ≤ ε / 2 * 1 + ε / 2 * 1 := by gcongr
+      _ = ε := by ring
 
 end TimeDependent
 

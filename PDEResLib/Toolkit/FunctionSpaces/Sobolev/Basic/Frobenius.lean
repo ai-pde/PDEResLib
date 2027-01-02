@@ -1,3 +1,4 @@
+import Mathlib.Analysis.InnerProductSpace.Dual
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Defs
 
 /-!
@@ -136,22 +137,30 @@ private lemma sum_prod_inner_mul_inner (b' : OrthonormalBasis ι' ℝ E₂) (x y
   rw [← b'.sum_inner_mul_inner]
   simp_rw [real_inner_comm (b' _) (y i)]
 
-/-- **Basis independence** of the Frobenius inner product. -/
-theorem frobeniusInnerWith_eq (b : OrthonormalBasis ι ℝ E₂) (b' : OrthonormalBasis ι' ℝ E₂)
-    (j : ℕ) (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₂) :
-    frobeniusInnerWith b j A B = frobeniusInnerWith b' j A B := by
-  unfold frobeniusInnerWith
-  symm
+/-- **Basis independence** of the Frobenius inner product, with values in an inner product space
+over `𝕜`: `∑_s ⟪A (b ∘ s), B (b ∘ s)⟫` is the same for every orthonormal basis `b`. -/
+theorem sum_inner_apply_orthonormalBasis_eq {𝕜 G : Type*} [RCLike 𝕜] [NormedAddCommGroup G]
+    [NormedSpace ℝ G] [InnerProductSpace 𝕜 G] [IsScalarTower ℝ 𝕜 G] (b : OrthonormalBasis ι ℝ E₂)
+    (b' : OrthonormalBasis ι' ℝ E₂) (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) G) :
+    ∑ s : Fin j → ι, inner 𝕜 (A fun i ↦ b (s i)) (B fun i ↦ b (s i)) =
+      ∑ s : Fin j → ι', inner 𝕜 (A fun i ↦ b' (s i)) (B fun i ↦ b' (s i)) := by
+  have hsm (r : ℝ) (x : G) : r • x = (r : 𝕜) • x := RCLike.real_smul_eq_coe_smul r x
   simp_rw [continuousMultilinearMap_apply_eq_sum b A (fun i ↦ b' _),
-    continuousMultilinearMap_apply_eq_sum b B (fun i ↦ b' _), sum_inner, inner_sum,
-    real_inner_smul_left, real_inner_smul_right]
+    continuousMultilinearMap_apply_eq_sum b B (fun i ↦ b' _), hsm, sum_inner, inner_sum,
+    inner_smul_left, inner_smul_right, RCLike.conj_ofReal]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [Finset.sum_comm]
-  simp_rw [← mul_assoc, ← Finset.sum_mul, ← Finset.prod_mul_distrib,
-    sum_prod_inner_mul_inner b' (fun i ↦ b (s i))]
-  rw [Finset.sum_eq_single s (fun s' _ h ↦ by rw [prod_inner_of_ne b (Ne.symm h), zero_mul])
-    (fun h ↦ absurd (mem_univ s) h), prod_inner_self, one_mul]
+  simp_rw [← mul_assoc, ← Finset.sum_mul, ← RCLike.ofReal_mul, ← RCLike.ofReal_sum,
+    ← Finset.prod_mul_distrib, sum_prod_inner_mul_inner b' (fun i ↦ b (s i))]
+  rw [Finset.sum_eq_single s (fun s' _ h ↦ by simp [prod_inner_of_ne b h.symm]) (by simp),
+    prod_inner_self, RCLike.ofReal_one, one_mul]
+
+/-- **Basis independence** of the Frobenius inner product. -/
+theorem frobeniusInnerWith_eq (b : OrthonormalBasis ι ℝ E₂) (b' : OrthonormalBasis ι' ℝ E₂)
+    (j : ℕ) (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₂) :
+    frobeniusInnerWith b j A B = frobeniusInnerWith b' j A B :=
+  sum_inner_apply_orthonormalBasis_eq b b' A B
 
 section Algebra
 
@@ -341,7 +350,7 @@ theorem toFrobenius_ofFrobenius (A : FrobeniusMultilinear E₂ F₂ j) :
 /-- If `A.ofFrobenius = B.ofFrobenius`, then `A` equals `B`. -/
 @[ext]
 theorem ext {A B : FrobeniusMultilinear E₂ F₂ j} (h : A.ofFrobenius = B.ofFrobenius) : A = B := by
-  cases A; cases B; cases h; rfl
+  cases B; cases h; rfl
 
 /-- `(0 : FrobeniusMultilinear E₂ F₂ j).ofFrobenius` vanishes. -/
 @[simp] theorem ofFrobenius_zero : (0 : FrobeniusMultilinear E₂ F₂ j).ofFrobenius = 0 := rfl
@@ -429,8 +438,7 @@ theorem toPiLpStd_apply (A : FrobeniusMultilinear E₂ F₂ j) (s : Fin j → Fi
 theorem toPiLpStd_injective : Function.Injective (toPiLpStd E₂ F₂ j) := by
   refine (injective_iff_map_eq_zero _).2 fun A hA ↦ ext ?_
   refine continuousMultilinearMap_ext_orthonormalBasis (stdOrthonormalBasis ℝ E₂) fun s ↦ ?_
-  have h := congrArg (fun G : PiLp 2 (fun _ : Fin j → Fin (finrank ℝ E₂) ↦ F₂) ↦ G s) hA
-  simpa using h
+  simpa using congrArg (fun G : PiLp 2 (fun _ : Fin j → Fin (finrank ℝ E₂) ↦ F₂) ↦ G s) hA
 
 /-- The **norm** of `FrobeniusMultilinear E₂ F₂ j`, induced by `toPiLpStd`:
 `‖A‖ = (Σ_s ‖A (b ∘ s)‖²)^{1/2}` with `b = stdOrthonormalBasis ℝ E₂`. For an inner-product space
@@ -447,7 +455,6 @@ induced by `toPiLpStd` (`NormedSpace.induced`). -/
 instance instNormedSpace {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F₂] [SMulCommClass ℝ 𝕜 F₂] :
     NormedSpace 𝕜 (FrobeniusMultilinear E₂ F₂ j) where
   norm_smul_le c A := by
-    rw [norm_def, norm_def]
     exact norm_smul_le c (toPiLpStd E₂ F₂ j A)
 
 variable (E₂ F₂ j) in
@@ -461,8 +468,7 @@ def toPiLpStdₗᵢ : FrobeniusMultilinear E₂ F₂ j →ₗᵢ[ℝ]
 theorem norm_eq_sqrt_sum_std (A : FrobeniusMultilinear E₂ F₂ j) :
     ‖A‖ = √(∑ s : Fin j → Fin (finrank ℝ E₂),
       ‖A.ofFrobenius (fun i ↦ stdOrthonormalBasis ℝ E₂ (s i))‖ ^ 2) := by
-  rw [norm_def, PiLp.norm_eq_of_L2]
-  rfl
+  simp [norm_def, PiLp.norm_eq_of_L2]
 
 /-- The squared Frobenius norm is the sum of the squared norms of the values on tuples from the
 standard orthonormal basis. -/
@@ -488,7 +494,6 @@ theorem norm_ofFrobenius_apply_le (A : FrobeniusMultilinear E₂ F₂ j) (v : Fi
         Real.sum_mul_le_sqrt_mul_sqrt _ _ _
     _ = (∏ i, ‖v i‖) * ‖A‖ := by
         rw [← norm_eq_sqrt_sum_std]
-        congr 1
         simp_rw [sq_abs, ← Finset.prod_pow]
         rw [← Fintype.prod_sum (fun i k ↦ ⟪b k, v i⟫ ^ 2)]
         simp_rw [b.sum_sq_inner_right]
@@ -582,11 +587,9 @@ theorem norm_toFrobenius_of_fin_zero (A : ContinuousMultilinearMap ℝ (fun _ : 
     ‖toFrobenius A‖ = ‖A 0‖ := by
   rw [norm_eq_sqrt_sum_std, Fintype.sum_unique, Real.sqrt_sq (norm_nonneg _),
     ofFrobenius_toFrobenius]
-  congr 2
-  exact Subsingleton.elim _ _
+  simp
 
 /-- For `j = 0`, the norm of the constant map with value `y` is `‖y‖`. -/
-@[simp]
 theorem norm_toFrobenius_continuousMultilinearCurryFin0_symm (y : F₂) :
     ‖toFrobenius ((continuousMultilinearCurryFin0 ℝ E₂ F₂).symm y)‖ = ‖y‖ :=
   norm_toFrobenius_of_fin_zero _
@@ -613,9 +616,7 @@ instance instInnerProductSpace : InnerProductSpace 𝕜 (FrobeniusMultilinear E�
   norm_sq_eq_re_inner A := by
     rw [norm_sq_eq_sum_std, map_sum]
     exact Finset.sum_congr rfl fun s _ ↦ (inner_self_eq_norm_sq _).symm
-  conj_inner_symm A B := by
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun s _ ↦ inner_conj_symm _ _
+  conj_inner_symm A B := by simp
   add_left A B C := by
     simp only [ofFrobenius_add, add_apply, inner_add_left, Finset.sum_add_distrib]
   smul_left A B c := by
@@ -643,39 +644,8 @@ on tuples of vectors of any orthonormal basis `b` of `E₂`,
 theorem inner_eq_sum_inner_orthonormalBasis (b : OrthonormalBasis ι ℝ E₂)
     (A B : FrobeniusMultilinear E₂ F₂ j) :
     inner 𝕜 A B = ∑ s : Fin j → ι, inner 𝕜 (A.ofFrobenius fun i ↦ b (s i))
-      (B.ofFrobenius fun i ↦ b (s i)) := by
-  classical
-  rw [inner_eq_sum_inner_ofFrobenius]
-  set b' := stdOrthonormalBasis ℝ E₂
-  have hpars : ∀ s s' : Fin j → ι, ∑ t : Fin j → Fin (Module.finrank ℝ E₂),
-      (∏ i, ⟪b (s i), b' (t i)⟫_ℝ) * ∏ i, ⟪b (s' i), b' (t i)⟫_ℝ =
-        if s = s' then 1 else 0 := by
-    intro s s'
-    simp_rw [← Finset.prod_mul_distrib]
-    rw [← Fintype.prod_sum (fun i k ↦ ⟪b (s i), b' k⟫_ℝ * ⟪b (s' i), b' k⟫_ℝ)]
-    have e : ∀ i, ∑ k, ⟪b (s i), b' k⟫_ℝ * ⟪b (s' i), b' k⟫_ℝ = ⟪b (s i), b (s' i)⟫_ℝ :=
-      fun i ↦ by
-        rw [← b'.sum_inner_mul_inner]
-        exact Finset.sum_congr rfl fun k _ ↦ by rw [real_inner_comm (b' k) (b (s' i))]
-    simp_rw [e]
-    split_ifs with h
-    · subst h
-      exact Finset.prod_eq_one fun i _ ↦ by
-        rw [real_inner_self_eq_norm_sq, b.norm_eq_one, one_pow]
-    · obtain ⟨i, hi⟩ := Function.ne_iff.1 h
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (b.orthonormal.2 hi)
-  have hsm : ∀ (r : ℝ) (x : F₂), r • x = (r : 𝕜) • x := fun r x ↦
-    RCLike.real_smul_eq_coe_smul r x
-  have hA : ∀ (C : FrobeniusMultilinear E₂ F₂ j) (t : Fin j → Fin (Module.finrank ℝ E₂)),
-      C.ofFrobenius (fun i ↦ b' (t i)) = ∑ s : Fin j → ι,
-        (∏ i, ⟪b (s i), b' (t i)⟫_ℝ) • C.ofFrobenius (fun i ↦ b (s i)) := fun C t ↦
-    continuousMultilinearMap_apply_eq_sum b C.ofFrobenius _
-  simp_rw [hA, hsm, sum_inner, inner_sum, inner_smul_left, inner_smul_right, RCLike.conj_ofReal]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun s _ ↦ ?_
-  rw [Finset.sum_comm]
-  simp_rw [← mul_assoc, ← Finset.sum_mul, ← RCLike.ofReal_mul, ← RCLike.ofReal_sum, hpars]
-  simp
+      (B.ofFrobenius fun i ↦ b (s i)) :=
+  sum_inner_apply_orthonormalBasis_eq _ b A.ofFrobenius B.ofFrobenius
 
 end InnerProductScalar
 
@@ -740,31 +710,19 @@ theorem norm_toFrobenius_sq_of_fin_one (b : OrthonormalBasis ι ℝ E₂)
   refine Fintype.sum_congr _ _ fun s ↦ ?_
   congr 3
   funext i
-  rw [Subsingleton.elim i default]
-  rfl
+  simp [Subsingleton.elim i default]
 
 /-- For `j = 1` and scalar values, the Frobenius norm of the multilinear map associated with a
 linear form `ℓ` is the operator norm of `ℓ` (which is also the norm of its Riesz representative,
 the gradient vector). -/
 theorem norm_toFrobenius_continuousMultilinearCurryFin1_symm (ℓ : E₂ →L[ℝ] ℝ) :
     ‖toFrobenius ((continuousMultilinearCurryFin1 ℝ E₂ ℝ).symm ℓ)‖ = ‖ℓ‖ := by
-  classical
-  set b := stdOrthonormalBasis ℝ E₂
-  set N := ‖toFrobenius ((continuousMultilinearCurryFin1 ℝ E₂ ℝ).symm ℓ)‖
-  refine le_antisymm ?_ ?_
-  · -- test `ℓ` against `g = Σ_k ℓ (b k) • b k`, whose norm is `N`
-    set g : E₂ := ∑ k, ℓ (b k) • b k
-    have hk : ∀ k, ⟪b k, g⟫ = ℓ (b k) := fun k ↦ by
-      simp_rw [g, inner_sum, real_inner_smul_right, orthonormal_iff_ite.mp b.orthonormal,
-        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, ite_eq_left (mem_univ _)]
-    have hN : N ^ 2 = ℓ g := by
-      simp [N, g, norm_toFrobenius_sq_of_fin_one b, map_sum, sq]
-    have hg : ‖g‖ = N := by
-      refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
-      simp [← b.sum_sq_inner_right, norm_toFrobenius_sq_of_fin_one b, hk]
-    have h : N ^ 2 ≤ ‖ℓ‖ * N := hN ▸ hg ▸ (le_abs_self _).trans (ℓ.le_opNorm g)
-    nlinarith [norm_nonneg ℓ, (norm_nonneg _ : 0 ≤ N)]
-  · simpa using norm_le_norm_toFrobenius ((continuousMultilinearCurryFin1 ℝ E₂ ℝ).symm ℓ)
+  have := FiniteDimensional.completeSpace ℝ E₂
+  obtain ⟨g, rfl⟩ := (InnerProductSpace.toDual ℝ E₂).surjective ℓ
+  refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+  rw [LinearIsometryEquiv.norm_map, norm_toFrobenius_sq_of_fin_one (stdOrthonormalBasis ℝ E₂),
+    ← (stdOrthonormalBasis ℝ E₂).sum_sq_inner_left]
+  simp
 
 /-- For `j = 1` and scalar values, the Frobenius norm equals the operator norm. This fails for
 vector values in general: the Frobenius norm is then the Hilbert–Schmidt norm
@@ -788,12 +746,9 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 theorem enorm_toFrobenius_sq {j : ℕ} (A : E₂ [×j]→L[ℝ] F₂) :
     ‖FrobeniusMultilinear.toFrobenius A‖ₑ ^ 2 =
       ∑ s : Fin j → Fin (finrank ℝ E₂), ‖A fun i ↦ stdOrthonormalBasis ℝ E₂ (s i)‖ₑ ^ 2 := by
-  have h : ∀ s : Fin j → Fin (finrank ℝ E₂), ‖A fun i ↦ stdOrthonormalBasis ℝ E₂ (s i)‖ₑ ^ 2 =
-      ENNReal.ofReal (‖A fun i ↦ stdOrthonormalBasis ℝ E₂ (s i)‖ ^ 2) := fun s ↦ by
-    rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
-  rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
-    FrobeniusMultilinear.norm_sq_eq_sum_std, ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ sq_nonneg _]
-  simp only [h]
+  simp_rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
+    FrobeniusMultilinear.norm_sq_eq_sum_std,
+    ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ sq_nonneg _]
 
 end Enorm
 

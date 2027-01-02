@@ -95,10 +95,8 @@ theorem norm_ofMemSobolev_le {T : 𝓢'(E, ℂ) → 𝓢'(E, ℂ)} {C : ℝ≥0�
       BesselPotentialSpace E ℂ t p)‖ ≤ C.toReal * ‖u‖ := by
   have h : ‖(ofMemSobolev (MemSobolev.of_distLpNorm_le hC hT u.memSobolev) :
       BesselPotentialSpace E ℂ t p)‖ₑ ≤ C * ‖u‖ₑ := by
-    rw [enorm_eq_distLpNorm, enorm_eq_distLpNorm, toDistribution_ofMemSobolev]
-    exact hT _
-  rw [← toReal_eNorm, ← toReal_eNorm u, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
+    simpa [enorm_eq_distLpNorm, enorm_eq_distLpNorm, toDistribution_ofMemSobolev] using hT _
+  simpa using ENNReal.toReal_mono (ENNReal.mul_ne_top hC eNorm_ne_top) h
 
 variable (s t p) in
 /-- A linear map `T` of tempered distributions with `‖J^t T u‖_p ≤ C ‖J^s u‖_p`, `C < ∞`,

@@ -4,10 +4,10 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 # Mollification with general kernels in the Gagliardo seminorm
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `G` a real
-Banach space and `1 ≤ p < ∞`. `Sobolev/Fractional/Calculus/Density.lean` proves that mollification
-with normed `ContDiffBump` kernels converges in the Gagliardo seminorm and that mollifications have
-a linear translation modulus. This file proves both for general kernels `K : E → ℝ`, with the
-convolution `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
+Banach space and `1 ≤ p < ∞`. This file proves that mollification converges in the Gagliardo
+seminorm and that mollifications have a linear translation modulus, for general kernels `K : E →
+ℝ`; `Sobolev/Fractional/Calculus/Density.lean` applies it to normed `ContDiffBump` kernels. The
+convolution is `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
 `Toolkit/MeasureTheory/Convolution/ApproximateIdentity.lean`.
 
 ## Main results
@@ -27,14 +27,13 @@ convolution `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
 
 ## Implementation notes
 
-* The proof of the seminorm convergence is the one of
-  `PDEResLib.tendsto_fracDiffENorm_normed_convolution_sub`: by the translation form of the
-  seminorm, `[K ⋆ g - g]ᵖ = ∫ ‖K ⋆ g_h - g_h‖ₚᵖ / ‖h‖^{n+sp} dμ(h)` with `g_h = g(· + h) - g`
+* The seminorm convergence follows from the translation form of the seminorm,
+  `[K ⋆ g - g]ᵖ = ∫ ‖K ⋆ g_h - g_h‖ₚᵖ / ‖h‖^{n+sp} dμ(h)` with `g_h = g(· + h) - g`
   (the increments commute with the convolution almost everywhere,
   `PDEResLib.convolution_lsmul_comp_add_sub_ae_eq_increment`), and dominated convergence with the
   bound `(C + 1)ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n+sp}` (Young's inequality), whose integral is `(C + 1)ᵖ [g]ᵖ`.
 * For `K ∈ L¹` the convolution `K ⋆ g` need only exist almost everywhere; it is a.e. strongly
-  measurable (`YoungConvolution.aestronglyMeasurable_convolution`), which is all the seminorm
+  measurable (`MeasureTheory.AEStronglyMeasurable.convolution`), which is all the seminorm
   needs.
 -/
 
@@ -73,11 +72,7 @@ theorem measurable_eLpNorm_comp_add_sub [μ.IsAddLeftInvariant] [SigmaFinite μ]
     ((hu.stronglyMeasurable_mk.comp_measurable (measurable_add_const h)).sub
       hu.stronglyMeasurable_mk).aestronglyMeasurable
   simp_rw [fun h ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hmh h)]
-  refine Measurable.pow_const ?_ _
-  have hm : Measurable fun z : E × E ↦ ‖u₀ (z.2 + z.1) - u₀ z.2‖ₑ ^ p.toReal :=
-    ((hu.stronglyMeasurable_mk.comp_measurable (measurable_snd.add measurable_fst)).sub
-      (hu.stronglyMeasurable_mk.comp_measurable measurable_snd)).eNorm.pow_const _
-  exact hm.lintegral_prod_right' (ν := μ)
+  fun_prop
 
 variable [CompleteSpace G]
 
@@ -99,60 +94,48 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
   have hgh : ∀ h, MemLp (gh h) p μ := fun h ↦
     (hg.comp_measurePreserving (measurePreserving_add_right μ h)).sub hg
   set w : E → ℝ≥0∞ := fun h ↦ ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
-  have hu : ∀ᶠ i in l, AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
-    hKi.mono fun i hi ↦
-      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub
-        hg.aestronglyMeasurable
-  -- the increments of `K i ⋆ g - g` are `K i ⋆ g_h - g_h`
-  have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) -
-      (K i ⋆[lsm, μ] g - g) x) p μ = eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ := by
-    filter_upwards [hKi] with i hi h
-    refine eLpNorm_congr_ae ?_
-    filter_upwards [convolution_lsmul_comp_add_sub_ae_eq_increment hi hg hp h] with x hx
-    simp only [Pi.sub_apply, gh] at hx ⊢
-    rw [← hx]
-    abel
-  refine ENNReal.tendsto_zero_of_tendsto_rpow hq ?_
-  have key : ∀ᶠ i in l, fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g) ^ p.toReal =
-      ∫⁻ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) - (K i ⋆[lsm, μ] g - g) x) p μ
-        ^ p.toReal / w h ∂μ :=
-    hu.mono fun i hi ↦ fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hi
-  refine Tendsto.congr' (key.mono fun i hi ↦ hi.symm) ?_
+  have key : ∀ᶠ i in l,
+      AEMeasurable (fun h ↦ eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ ^ p.toReal / w h) μ ∧
+      ∫⁻ h, eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ ^ p.toReal / w h ∂μ =
+        fracDiffENorm μ univ p s (K i ⋆[lsm, μ] g - g) ^ p.toReal := by
+    filter_upwards [hKi] with i hi
+    have hu : AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
+      (hi.1.convolution _ hg.aestronglyMeasurable).sub hg.aestronglyMeasurable
+    have hinc (h : E) : eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ = eLpNorm (fun x ↦
+        (K i ⋆[lsm, μ] g - g) (x + h) - (K i ⋆[lsm, μ] g - g) x) p μ := by
+      refine eLpNorm_congr_ae ?_
+      filter_upwards [convolution_lsmul_comp_add_sub_ae_eq_increment hi hg hp h] with x hx
+      simp only [Pi.sub_apply, gh] at hx ⊢
+      rw [← hx]
+      abel
+    simp only [hinc]
+    exact ⟨(((measurable_eLpNorm_comp_add_sub hu hp0 hp').pow_const _).div
+      (measurable_eNorm.pow_const _)).aemeasurable,
+      (fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hu).symm⟩
+  refine ENNReal.tendsto_zero_of_tendsto_rpow hq (Tendsto.congr' (key.mono fun i hi ↦ hi.2) ?_)
   rw [← lintegral_zero]
   refine tendsto_lintegral_filter_of_dominated_convergence'
-    (fun h ↦ (C + 1) ^ p.toReal * (eLpNorm (gh h) p μ ^ p.toReal / w h)) ?_ ?_ ?_
-    (ae_of_all _ fun h ↦ ?_)
-  · -- measurability in `h`
-    filter_upwards [hu] with i hi
-    exact (((measurable_eLpNorm_comp_add_sub hi hp0 hp').pow_const _).div
-      (measurable_eNorm.pow_const _)).aemeasurable
-  · -- domination by `(C + 1)ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n + sp}`
-    filter_upwards [hKi, hKC, hinc] with i hi hiC hii
+    (fun h ↦ (C + 1) ^ p.toReal * (eLpNorm (gh h) p μ ^ p.toReal / w h))
+    (key.mono fun i hi ↦ hi.1) ?_ ?_ (ae_of_all _ fun h ↦ ?_)
+  · filter_upwards [hKi, hKC] with i hi hiC
     refine ae_of_all _ fun h ↦ ?_
-    rw [hii h, ← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
+    rw [← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     gcongr
     refine (eLpNorm_sub_le hp).trans ?_
     rw [add_mul, one_mul]
     gcongr
     exact (eLpNorm_convolution_lsmul_le hi.1 (hgh h).aestronglyMeasurable hp).trans (by gcongr)
-  · -- the dominating function integrates to `(C + 1)ᵖ [g]ᵖ`
-    have hC1 : (C + 1) ^ p.toReal ≠ ⊤ :=
-      ENNReal.rpow_ne_top_of_nonneg hq.le (ENNReal.add_ne_top.2 ⟨hC, ENNReal.one_ne_top⟩)
-    rw [lintegral_const_mul' _ _ hC1,
+  · rw [lintegral_const_mul' _ _ (by finiteness),
       ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.aestronglyMeasurable]
-    exact ENNReal.mul_ne_top hC1 (ENNReal.rpow_ne_top_of_nonneg hq.le hgs)
-  · -- pointwise convergence
-    rcases eq_or_ne h 0 with rfl | hh
-    · simpa [ENNReal.zero_rpow_of_pos hq] using tendsto_const_nhds
+    finiteness
+  · rcases eq_or_ne h 0 with rfl | hh
+    · simpa [show gh 0 = 0 by ext; simp [gh], ENNReal.zero_rpow_of_pos hq] using
+        tendsto_const_nhds (x := (0 : ℝ≥0∞))
     have h1 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp
       (tendsto_eLpNorm_convolution_sub hKi hK1 hC hKC htail hp hp' (hgh h))
     rw [ENNReal.zero_rpow_of_pos hq] at h1
     have hw : w h ≠ 0 := (ENNReal.rpow_pos (eNorm_pos.2 hh) eNorm_ne_top).ne'
-    refine (by simpa using ENNReal.Tendsto.div_const h1 (Or.inr hw) :
-      Tendsto (fun i ↦ eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ ^ p.toReal / w h) l
-        (𝓝 0)).congr' ?_
-    filter_upwards [hinc] with i hi
-    rw [hi h]
+    simpa using ENNReal.Tendsto.div_const h1 (Or.inr hw)
 
 /-- **Mollification with nonnegative kernels converges in the Gagliardo seminorm**: as
 `tendsto_fracDiffENorm_convolution_sub`, for (eventually) nonnegative integrable kernels `K i`
@@ -212,8 +195,9 @@ theorem exists_eLpNorm_convolution_comp_add_sub_le_of_lipschitzWith {K : E → �
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ h : E, eLpNorm (fun x ↦ (K ⋆[lsm, μ] f) (x + h) -
       (K ⋆[lsm, μ] f) x) p μ ≤ A * ‖h‖ₑ := by
   refine ⟨2 * μ (tsupport K) * L * eLpNorm f p μ, ?_, fun h ↦ ?_⟩
-  · exact ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.mul_ne_top (by simp)
-      hKc.measure_lt_top.ne) ENNReal.coe_ne_top) hf.eLpNorm_ne_top
+  · have := hKc.measure_lt_top (μ := μ)
+    have := hf.eLpNorm_ne_top
+    finiteness
   · refine (eLpNorm_convolution_comp_add_sub_le
       (hK.continuous.integrable_of_hasCompactSupport hKc) hf hp h).trans ?_
     calc (∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ) * eLpNorm f p μ

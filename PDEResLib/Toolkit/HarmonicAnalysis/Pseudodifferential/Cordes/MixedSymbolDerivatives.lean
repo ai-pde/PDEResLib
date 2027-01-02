@@ -27,9 +27,7 @@ theorem directionalDerivatives_cons (v : V) (l : List V) (f : V → ℂ) :
 
 /-- A directional derivative of a smooth function is smooth. -/
 private theorem contDiff_directionalDerivative {f : V → ℂ}
-    (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x ↦ fderiv ℝ f x v) := by
-  have h : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (by simp)
-  exact h.clm_apply contDiff_const
+    (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x ↦ fderiv ℝ f x v) := by fun_prop
 
 /-- The iterated directional derivatives of a smooth function are smooth. -/
 theorem contDiff_directionalDerivatives (l : List V) {f : V → ℂ} (hf : ContDiff ℝ ∞ f) :
@@ -148,9 +146,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- If `IsMixedDerivativeWord l`, then `l.length` is bounded above by `4`. -/
 theorem IsMixedDerivativeWord.length_le {l : List (I ⊕ I)}
     (hl : IsMixedDerivativeWord l) : l.length ≤ 4 := by
-  have he : (fun x : I ⊕ I ↦ decide (¬ x.isLeft = true)) = Sum.isRight := by
-    funext x
-    cases x <;> rfl
+  have he : (fun x : I ⊕ I ↦ decide (¬ x.isLeft = true)) = Sum.isRight := by simp
   rw [List.length_eq_countP_add_countP Sum.isLeft, he]
   exact Nat.add_le_add hl.1 hl.2
 
@@ -280,19 +276,10 @@ private theorem norm_helmholtzFst_helmholtzSnd_le (f : 𝓢(P, ℂ)) (x : P) {C 
     (h12 : ∀ i j : I, ‖FourierSchwartz.listDeriv (firstWord i ++ secondWord j) f x‖ ≤ C) :
     ‖helmholtzFst (helmholtzSnd f) x‖ ≤ (1 + Module.finrank ℝ E) ^ 2 * C := by
   let d : ℝ := Module.finrank ℝ E
-  have hR : ‖∑ j : I, FourierSchwartz.listDeriv (secondWord j) f x‖ ≤ d * C := by
-    refine (norm_sum_le _ _).trans ?_
-    simpa [d] using Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h2 j)
-  have hC (i : I) : ‖∑ j : I, FourierSchwartz.listDeriv (firstWord i ++ secondWord j) f x‖ ≤
-      d * C := by
-    refine (norm_sum_le _ _).trans ?_
-    simpa [d] using Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h12 i j)
-  have hL : ‖∑ i : I, (FourierSchwartz.listDeriv (firstWord i) f x -
-      ∑ j : I, FourierSchwartz.listDeriv (firstWord i ++ secondWord j) f x)‖ ≤ d * (C + d * C) := by
-    refine (norm_sum_le _ _).trans ?_
-    have h := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) ↦
-      (norm_sub_le _ _).trans (add_le_add (h1 i) (hC i)))
-    simpa [d, mul_add] using h
+  have hs {g : I → ℂ} {B : ℝ} (h : ∀ i, ‖g i‖ ≤ B) : ‖∑ i, g i‖ ≤ d * B :=
+    (norm_sum_le_of_le _ fun i _ ↦ h i).trans_eq (by simp [d])
+  have hR := hs h2
+  have hL := hs fun i ↦ (norm_sub_le _ _).trans (add_le_add (h1 i) (hs (h12 i)))
   simp only [helmholtzFst_helmholtzSnd_expand, sub_apply, sum_apply]
   exact (norm_sub_le _ _).trans
     ((add_le_add ((norm_sub_le _ _).trans (add_le_add h0 hR)) hL).trans_eq (by dsimp [d]; ring))
@@ -328,39 +315,20 @@ theorem exists_lintegral_sq_localSymbol_helmholtz_le (w : 𝓢(E, ℂ))
     simp only [helmholtzFst_helmholtzSnd_expand, sub_apply, sum_apply, hf, hd,
       Finset.sum_const_zero, sub_zero]
   have hpt (x : P) : ‖helmholtzFst (helmholtzSnd f) x‖ ≤ c * M := by
-    have hh (l : List (I ⊕ I)) (hl : IsMixedDerivativeWord l) :=
-      norm_localSymbol_derivatives_le w hw ha hM hK₀ hK p x l hl
-    have h0 := hh [] (by simp [IsMixedDerivativeWord])
-    have h1 (i : I) : ‖FourierSchwartz.listDeriv (firstWord i) f x‖ ≤ 16 * M * K := by
-      rw [← directionalDerivatives_reverse_eq_listDeriv]
-      exact hh [.inl i, .inl i] (by simp [IsMixedDerivativeWord, List.countP_cons])
-    have h2 (j : I) : ‖FourierSchwartz.listDeriv (secondWord j) f x‖ ≤ 16 * M * K := by
-      rw [← directionalDerivatives_reverse_eq_listDeriv]
-      exact hh [.inr j, .inr j] (by simp [IsMixedDerivativeWord, List.countP_cons])
-    have h12 (i j : I) :
-        ‖FourierSchwartz.listDeriv (firstWord i ++ secondWord j) f x‖ ≤ 16 * M * K := by
-      rw [← directionalDerivatives_reverse_eq_listDeriv]
-      exact hh [.inr j, .inr j, .inl i, .inl i]
-        (by simp [IsMixedDerivativeWord, List.countP_cons])
-    refine (norm_helmholtzFst_helmholtzSnd_le f x h0 h1 h2 h12).trans_eq ?_
-    dsimp [c]
-    ring
-  calc
-    _ ≤ ∫⁻ x : P, S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x := by
-      apply lintegral_mono
-      intro x
-      change ‖helmholtzFst (helmholtzSnd f) x‖ₑ ^ 2 ≤
-        S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x
-      by_cases hx : x ∈ S
-      · rw [Set.indicator_of_mem hx, ← ofReal_norm]
-        exact pow_le_pow_left (ENNReal.ofReal_le_ofReal (hpt x)) 2
-      · simp [Set.indicator_of_notMem hx, hzero x hx]
-    _ = _ := by
-      rw [lintegral_indicator hSc.isClosed.measurableSet, lintegral_const,
-        Measure.restrict_apply_univ, ENNReal.ofReal_mul hc]
-      dsimp [D]
-      rw [mul_pow, mul_pow, mul_pow, VolterraKernel.rpow_half_pow_two]
-      ac_rfl
+    have hh (l : List (I ⊕ I)) (hl : IsMixedDerivativeWord l) :
+        ‖FourierSchwartz.listDeriv (l.map blockDirection).reverse f x‖ ≤ 16 * M * K := by
+      rw [← directionalDerivatives_reverse_eq_listDeriv, List.reverse_reverse]
+      exact norm_localSymbol_derivatives_le w hw ha hM hK₀ hK p x l hl
+    refine (norm_helmholtzFst_helmholtzSnd_le f x (hh [] ?_) (fun i ↦ hh [.inl i, .inl i] ?_)
+      (fun j ↦ hh [.inr j, .inr j] ?_)
+      fun i j ↦ hh [.inr j, .inr j, .inl i, .inl i] ?_).trans_eq (by ring)
+    all_goals simp [IsMixedDerivativeWord, List.countP_cons]
+  rw [← eLpNorm_two_sq (SchwartzMap.continuous _).aestronglyMeasurable]
+  refine pow_le_pow_left₀ zero_le ((eLpNorm_le_of_norm_le_of_support_subset
+    (SchwartzMap.continuous _).aestronglyMeasurable (fun x hx ↦ not_not.1 fun h ↦ hx (hzero x h))
+    (.of_forall hpt) 2).trans_eq ?_) 2
+  rw [ENNReal.ofReal_mul hc, ENNReal.toReal_ofNat, ← one_div]
+  ring
 
 end Blocks
 

@@ -44,19 +44,12 @@ theorem dirichletForm_smul_left (c : ℝ) (u w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm (c • u) w = c * dirichletForm u w := by
   rw [dirichletForm_comm, dirichletForm_smul_right, dirichletForm_comm]
 
-/-- `E(c • u) = c² E(u)`. -/
-theorem dirichletEnergy_smul (c : ℝ) (u : WkpSpace volume Ω 2 1 ℝ) :
-    dirichletEnergy (c • u) = c ^ 2 * dirichletEnergy u := by
-  rw [← dirichletForm_self, dirichletForm_smul_left, dirichletForm_smul_right,
-    dirichletForm_self]; ring
-
 /-- **Cauchy–Schwarz for the Dirichlet form**: `a(u,v)² ≤ E(u) E(v)`. -/
 theorem sq_dirichletForm_le (u v : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u v ^ 2 ≤ dirichletEnergy u * dirichletEnergy v := by
   rw [dirichletForm_eq_inner_derivLp, dirichletEnergy_eq_norm_derivLp_sq,
     dirichletEnergy_eq_norm_derivLp_sq, ← mul_pow]
-  rw [← sq_abs]
-  exact pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm _ _) 2
+  simpa using pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm _ _) 2
 
 /-- The Dirichlet form on the Hilbert space `H¹₀(Ω)`, as a continuous bilinear map. -/
 noncomputable def dirichletFormCLM : H1Zero volume Ω ℝ →L[ℝ] H1Zero volume Ω ℝ →L[ℝ] ℝ :=
@@ -68,8 +61,6 @@ noncomputable def dirichletFormCLM : H1Zero volume Ω ℝ →L[ℝ] H1Zero volum
       (fun c u v ↦ (dirichletForm_smul_right u.val c v.val).trans (smul_eq_mul c _).symm))
     (Fintype.card (Fin d))
     (fun u v ↦ by
-      change ‖dirichletForm u.val v.val‖ ≤ (Fintype.card (Fin d)) * ‖u‖ * ‖v‖
-      rw [Real.norm_eq_abs]
       exact (abs_dirichletForm_le u.val v.val).trans_eq (by rw [finrank_euclideanSpace]; rfl))
 
 /-- `dirichletFormCLM (Ω := Ω) u v` equals `dirichletForm u.1 v.1`. -/
@@ -79,7 +70,7 @@ noncomputable def dirichletFormCLM : H1Zero volume Ω ℝ →L[ℝ] H1Zero volum
 /-- `‖u‖²_{L²} = ⟪u,u⟫_{L²}` for the `L²` part of an `H¹` element. -/
 theorem l2Inner_self_eq_norm_sq (u : WkpSpace volume Ω 2 1 ℝ) :
     l2Inner u u = ‖u.toLp‖ ^ 2 := by
-  unfold l2Inner; exact real_inner_self_eq_norm_sq _
+  exact real_inner_self_eq_norm_sq _
 
 /-- Under the Poincaré inequality `‖u‖²_{L²} ≤ C_P ‖Du‖²_{L²}`, the full `H¹` norm is controlled by
 the Dirichlet energy: `‖u‖²_{H¹} ≤ (1 + C_P) E(u)`. -/
@@ -89,7 +80,6 @@ theorem norm_sq_le_one_add_mul_dirichletEnergy_of_norm_toLp_sq_le {Cp : ℝ} (u 
   rw [← dirichletEnergy_eq_norm_derivLp_sq] at hP
   have h := norm_sq_eq_toLp_add_dirichletEnergy u.val
   rw [← HkZero.norm_def] at h
-  rw [h]
   linarith
 
 /-- **Coercivity of the Dirichlet form** on `H¹₀(Ω)` from the Poincaré inequality with constant
@@ -98,14 +88,10 @@ theorem dirichletFormCLM_isCoercive {Cp : ℝ} (hCp : 0 ≤ Cp)
     (hPoincare : ∀ u : H1Zero volume Ω ℝ,
       ‖u.val.toLp‖ ^ 2 ≤ Cp * ‖u.val.derivLp 1 le_rfl‖ ^ 2) :
     IsCoercive (dirichletFormCLM (Ω := Ω)) := by
-  have h1 : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨(1 + Cp)⁻¹, inv_pos.mpr h1, fun u ↦ ?_⟩
-  have hk := norm_sq_le_one_add_mul_dirichletEnergy_of_norm_toLp_sq_le u (hPoincare u)
-  rw [dirichletFormCLM_apply, dirichletForm_self]
-  calc (1 + Cp)⁻¹ * ‖u‖ * ‖u‖ = (1 + Cp)⁻¹ * ‖u‖ ^ 2 := by ring
-    _ ≤ (1 + Cp)⁻¹ * ((1 + Cp) * dirichletEnergy u.val) :=
-        mul_le_mul_of_nonneg_left hk (inv_nonneg.mpr h1.le)
-    _ = dirichletEnergy u.val := by field_simp
+  refine ⟨(1 + Cp)⁻¹, by positivity, fun u ↦ ?_⟩
+  rw [dirichletFormCLM_apply, dirichletForm_self, mul_assoc, ← sq,
+    inv_mul_le_iff₀ (by positivity)]
+  exact norm_sq_le_one_add_mul_dirichletEnergy_of_norm_toLp_sq_le u (hPoincare u)
 
 /-- For bounded `Ω`, the Dirichlet form is coercive on `H¹₀(Ω)`. -/
 theorem dirichletFormCLM_isCoercive_of_isBounded [NeZero d]
@@ -132,11 +118,8 @@ theorem laplaceCoeffs_isSecondOrderOnly : IsSecondOrderOnly (laplaceCoeffs d) :=
 
 /-- The coefficients of the Laplacian are uniformly bounded by one. -/
 theorem laplaceCoeffs_isBounded : (laplaceCoeffs d).IsBounded 1 := by
-  have h := laplaceDriftCoeffs_isBounded (d := d) (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
-    (Mb := 0) (fun _ _ ↦ by simp)
-  have hmax : max (1 : ℝ) 0 = 1 := max_eq_left zero_le_one
-  rw [hmax] at h
-  exact h
+  simpa [laplaceCoeffs] using laplaceDriftCoeffs_isBounded (d := d) (fun _ _ ↦ (0 : ℝ))
+    (fun _ ↦ measurable_const) (Mb := 0) (fun _ _ ↦ by simp)
 
 /-- The Laplace coefficients are uniformly parabolic with ellipticity constant one. -/
 theorem laplaceCoeffs_isUniformlyParabolic : (laplaceCoeffs d).IsUniformlyParabolic Ω 1 :=
@@ -146,25 +129,15 @@ theorem laplaceCoeffs_isUniformlyParabolic : (laplaceCoeffs d).IsUniformlyParabo
 theorem inner_partialDerivLp_eq_integral (u v : H1Zero volume Ω ℝ) (i : Fin d) :
     ⟪u.val.partialDerivLp i le_rfl, v.val.partialDerivLp i le_rfl⟫_ℝ
       = ∫ x in Ω, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x := by
-  rw [L2.inner_def]
-  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-  simp only [Real.inner_apply]
+  simp only [L2.inner_def, Real.inner_apply]
 
 /-- The Dirichlet form is the bilinear form of the Laplace coefficients. -/
 theorem dirichletForm_eq_parabilinform_laplace (u v : H1Zero volume Ω ℝ) :
     dirichletForm u.val v.val = parabilinform (laplaceCoeffs d) u v := by
-  rw [laplaceCoeffs, parabilinform_laplaceDriftCoeffs]
-  have hint : ∀ i : Fin d, Integrable
-      (fun x ↦ u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x)
-      (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
-    fun i ↦ by
-      have hu := Lp.memLp (u.val.partialDerivLp i le_rfl)
-      have hv := Lp.memLp (v.val.partialDerivLp i le_rfl)
-      exact hu.integrable_mul hv
-  simp only [zero_mul, Finset.sum_const_zero, add_zero]
-  rw [integral_finsetSum _ (fun i _ ↦ hint i)]
-  rw [dirichletForm_eq_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ inner_partialDerivLp_eq_integral u v i
+  simp only [laplaceCoeffs, parabilinform_laplaceDriftCoeffs, dirichletForm_eq_sum, zero_mul,
+    Finset.sum_const_zero, add_zero, inner_partialDerivLp_eq_integral]
+  exact (integral_finsetSum _ fun i _ ↦ (Lp.memLp (u.val.partialDerivLp i le_rfl)).integrable_mul
+    (Lp.memLp (v.val.partialDerivLp i le_rfl))).symm
 
 /-- `IsWeakSolutionPoisson` agrees with the divergence-form notion `Elliptic.IsWeakSolution` for
 the Laplace coefficients. -/
@@ -212,8 +185,6 @@ theorem poissonSolOp_isWeakSolution
   set r := HkZero.solutionOperator volume Ω 1 ℝ f
   have h1 := hcoer.continuousLinearEquivOfBilin_apply (hcoer.continuousLinearEquivOfBilin.symm r) v
   rw [ContinuousLinearEquiv.apply_symm_apply] at h1
-  have hS : poissonSolOp hb f = hcoer.continuousLinearEquivOfBilin.symm r := rfl
-  rw [hS, ← dirichletFormCLM_apply (hcoer.continuousLinearEquivOfBilin.symm r) v]
   exact h1.symm.trans (HkZero.inner_solutionOperator (μ := volume) (Ω := Ω) (k := 1) f v)
 
 /-- The weak solution is `S f`. -/

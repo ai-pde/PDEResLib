@@ -29,8 +29,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 omit [FiniteDimensional ℝ V] in
 /-- `C²` regularity of `cos⟪ξ, ·⟫`. -/
 theorem contDiff_cos_inner (ξ : V) : ContDiff ℝ 2 (fun y : V ↦ Real.cos (inner ℝ ξ y)) := by
-  have hu : ContDiff ℝ 2 (fun y : V ↦ inner ℝ ξ y) := ContDiff.inner ℝ contDiff_const contDiff_id
-  exact Real.contDiff_cos.comp hu
+  exact Real.contDiff_cos.comp (ContDiff.inner ℝ contDiff_const contDiff_id)
 
 /-- `Δ cos⟪ξ, ·⟫ = −‖ξ‖² cos⟪ξ, ·⟫`. -/
 theorem laplacian_cos_inner (ξ x : V) :
@@ -41,10 +40,7 @@ theorem laplacian_cos_inner (ξ x : V) :
     simpa only [real_inner_comm] using PDEResLib.Laplace.laplacian_inner_left ξ x
   rw [PDEResLib.Laplace.laplacian_comp Real.contDiff_cos.contDiffAt hu,
     PDEResLib.Laplace.gradient_inner_left, hlin]
-  have h2 : deriv (deriv Real.cos) = fun s ↦ -Real.cos s := by
-    rw [Real.deriv_cos']
-    funext s
-    simp
+  have h2 : deriv (deriv Real.cos) = fun s ↦ -Real.cos s := by simp
   rw [h2]
   ring
 
@@ -78,7 +74,6 @@ theorem hasDerivAt_time_reversal {u : V → ℝ → ℝ}
     (hpde : ∀ (x : V) (t : ℝ), 0 < t → HasDerivAt (u x) (Δ (fun y ↦ u y t) x) t)
     (x : V) {t : ℝ} (ht : t < 0) :
     HasDerivAt (fun s ↦ u x (-s)) (-(Δ (fun y ↦ u y (-t)) x)) t := by
-  have h := (hpde x (-t) (by linarith)).comp t (hasDerivAt_neg t)
-  simpa [Function.comp_def, mul_comm] using h
+  simpa [Function.comp_def, mul_comm] using ((hpde x (-t) (by linarith)).comp t (hasDerivAt_neg t))
 
 end Heat

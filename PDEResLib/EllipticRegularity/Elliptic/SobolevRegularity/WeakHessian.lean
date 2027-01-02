@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.HessianTrace
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageNorms
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
 /-!
@@ -14,6 +15,7 @@ For `u ∈ W^{2,2}` and a constant matrix `A₀` the function `u` is a weak solu
 
 ## Main results
 
+* `hasWeakLineDeriv_weakHessian`: the weak derivatives of `∂_e u`.
 * `isWeakSolution_hessianTrace`: the equation of `u`.
 * `isWeakSolution_weakFDeriv_apply`: the equation of `∂_e u`.
 * `norm_sq_le_sum_apply_sq`: a bilinear form is bounded by its values on an orthonormal basis.
@@ -31,6 +33,29 @@ open PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {Ω Ω' : Opens E} {u : E → ℝ}
 
+/-- **Two Caccioppoli inequalities in a row**: a bound of `N` by `r⁻¹ M + g` and a bound of `M` by
+`(2r)⁻¹ u + 2r g` give a bound of `N` by `r⁻² u + g`. -/
+theorem le_mul_add_of_gradient_bounds {C : ℝ≥0} {r : ℝ} (hr : 0 < r) {N M u g : ℝ≥0∞}
+    (hN : N ≤ C * (ENNReal.ofReal r⁻¹ * M + g))
+    (hM : M ≤ C * (ENNReal.ofReal (2 * r)⁻¹ * u + ENNReal.ofReal (2 * r) * g)) :
+    N ≤ (C * (C * 2 + 1) : ℝ≥0) * (ENNReal.ofReal r⁻¹ ^ 2 * u + g) := by
+  have hrr : ENNReal.ofReal r⁻¹ * ENNReal.ofReal (2 * r) = 2 := by
+    rw [← ENNReal.ofReal_mul (by positivity), show r⁻¹ * (2 * r) = 2 by field_simp,
+      ENNReal.ofReal_ofNat]
+  have h2 : ENNReal.ofReal (2 * r)⁻¹ ≤ ENNReal.ofReal r⁻¹ :=
+    ENNReal.ofReal_le_ofReal (inv_anti₀ hr (by linarith))
+  calc N ≤ C * (ENNReal.ofReal r⁻¹ * (C * (ENNReal.ofReal r⁻¹ * u +
+          ENNReal.ofReal (2 * r) * g)) + g) := hN.trans (by gcongr; exact hM.trans (by gcongr))
+    _ = C * (C * (ENNReal.ofReal r⁻¹ ^ 2 * u) +
+          (C * (ENNReal.ofReal r⁻¹ * ENNReal.ofReal (2 * r)) + 1) * g) := by ring
+    _ ≤ C * ((C * 2 + 1) * (ENNReal.ofReal r⁻¹ ^ 2 * u) + (C * 2 + 1) * g) := by
+        rw [hrr]
+        gcongr
+        exact (le_mul_of_one_le_right zero_le one_le_two).trans le_self_add
+    _ = _ := by
+        push_cast
+        ring
+
 /-- The **weak Hessian** of `u` on `Ω`: `weakHessian Ω u x v w` is `∂_v ∂_w u (x)`. -/
 def weakHessian (Ω : Opens E) (u : E → ℝ) : E → E →L[ℝ] E →L[ℝ] ℝ :=
   weakFDeriv volume Ω (weakFDeriv volume Ω u)
@@ -39,6 +64,12 @@ def weakHessian (Ω : Opens E) (u : E → ℝ) : E → E →L[ℝ] E →L[ℝ] �
 theorem hasWeakFDeriv_weakHessian {p : ℝ≥0∞} (hu : MemWkp volume Ω p 2 u) :
     HasWeakFDeriv volume Ω (weakFDeriv volume Ω u) (weakHessian Ω u) :=
   (MemWkp.weakFDeriv_memWkp (k := 1) hu).hasWeakFDeriv_weakFDeriv le_rfl
+
+/-- The derivative in the direction `v` of `∂_e u` is `∂_v ∂_e u`. -/
+theorem hasWeakLineDeriv_weakHessian {p : ℝ≥0∞} (hu : MemWkp volume Ω p 2 u) (v e : E) :
+    HasWeakLineDeriv volume Ω (fun x ↦ weakFDeriv volume Ω u x e) v
+      fun x ↦ weakHessian Ω u x v e :=
+  ((hasWeakFDeriv_weakHessian hu).continuousLinearMap_comp (ContinuousLinearMap.apply ℝ ℝ e)).2 v
 
 /-- The weak Hessian of a function in `W^{2,p}` is in `L^p`. -/
 theorem memLp_weakHessian {p : ℝ≥0∞} (hu : MemWkp volume Ω p 2 u) :
@@ -83,16 +114,12 @@ theorem integral_mul_weakHessian_comm {p : ℝ≥0∞} (hu : MemWkp volume Ω p 
     (v e : E) :
     ∫ x in Ω, φ x * weakHessian Ω u x v e = ∫ x in Ω, φ x * weakHessian Ω u x e v := by
   have h1 : ∀ v e : E, ∫ x in Ω, φ x * weakHessian Ω u x v e =
-      ∫ x in Ω, fderiv ℝ (∂_{v} φ : 𝓓(Ω, ℝ)) x e * u x := fun v e ↦ by
-    have h2 := (((hasWeakFDeriv_weakHessian hu).continuousLinearMap_comp
-      (ContinuousLinearMap.apply ℝ ℝ e)).2 v).2.2 φ
-    have h3 := ((hu.hasWeakFDeriv_weakFDeriv one_le_two).2 e).2.2 (∂_{v} φ)
-    simp only [ContinuousLinearMap.apply_apply, smul_eq_mul, ContinuousLinearMap.comp_apply,
-      testFunction_lineDerivOp_apply] at h2 h3
-    rw [h3, h2, neg_neg]
+      -∫ x in Ω, fderiv ℝ φ x v * weakFDeriv volume Ω u x e := fun v e ↦ by
+    simpa only [smul_eq_mul, neg_neg] using
+      (congrArg Neg.neg ((hasWeakLineDeriv_weakHessian hu v e).2.2 φ)).symm
+  have hD := (hu.hasWeakFDeriv_weakFDeriv one_le_two).2
   rw [h1, h1]
-  exact integral_congr_ae (ae_of_all _ fun x ↦ by
-    simp only [fderiv_testFunction_lineDerivOp_comm φ v e x])
+  exact congrArg Neg.neg (integral_fderiv_smul_weakLineDeriv_comm (hD e) (hD v) φ)
 
 /-- **Third derivatives commute**, tested with a function: `∫ (∂_v φ) ∂_a ∂_e u` is symmetric in
 `v` and `e`. -/
@@ -101,20 +128,12 @@ theorem integral_fderiv_mul_weakHessian_comm {p : ℝ≥0∞} (hu : MemWkp volum
     ∫ x in Ω, fderiv ℝ φ x v * weakHessian Ω u x a e =
       ∫ x in Ω, fderiv ℝ φ x e * weakHessian Ω u x a v := by
   have h1 : ∀ v e : E, ∫ x in Ω, fderiv ℝ φ x v * weakHessian Ω u x a e =
-      ∫ x in Ω, fderiv ℝ (∂_{a} (∂_{v} φ : 𝓓(Ω, ℝ)) : 𝓓(Ω, ℝ)) x e * u x := fun v e ↦ by
-    have h2 := (((hasWeakFDeriv_weakHessian hu).continuousLinearMap_comp
-      (ContinuousLinearMap.apply ℝ ℝ e)).2 a).2.2 (∂_{v} φ)
-    have h3 := ((hu.hasWeakFDeriv_weakFDeriv one_le_two).2 e).2.2 (∂_{a} (∂_{v} φ : 𝓓(Ω, ℝ)))
-    simp only [ContinuousLinearMap.apply_apply, smul_eq_mul, ContinuousLinearMap.comp_apply,
-      testFunction_lineDerivOp_apply] at h2 h3
-    rw [h3, h2, neg_neg]
-  have h4 : ∀ v : E, (∂_{a} (∂_{v} φ : 𝓓(Ω, ℝ)) : 𝓓(Ω, ℝ)) = ∂_{v} (∂_{a} φ : 𝓓(Ω, ℝ)) := fun v ↦ by
-    ext x
-    rw [testFunction_lineDerivOp_apply, testFunction_lineDerivOp_apply]
-    exact fderiv_testFunction_lineDerivOp_comm φ v a x
-  rw [h1, h1, h4, h4]
-  exact integral_congr_ae (ae_of_all _ fun x ↦ by
-    simp only [fderiv_testFunction_lineDerivOp_comm (∂_{a} φ : 𝓓(Ω, ℝ)) v e x])
+      ∫ x in Ω, fderiv ℝ φ x a * weakHessian Ω u x v e := fun v e ↦
+    integral_fderiv_smul_weakLineDeriv_comm (hasWeakLineDeriv_weakHessian hu a e)
+      (hasWeakLineDeriv_weakHessian hu v e) φ
+  rw [h1, h1]
+  simpa only [testFunction_lineDerivOp_apply] using
+    integral_mul_weakHessian_comm hu (∂_{a} φ : 𝓓(Ω, ℝ)) v e
 
 /-- The flux `A₀ ∇w` in an orthonormal basis. -/
 theorem apply_weakGrad_eq_sum (A₀ : E →L[ℝ] E) (l : E →L[ℝ] ℝ) (w : E → ℝ) (x : E) :
@@ -138,13 +157,8 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The values at a vector of an operator-valued function in `L^p` are in `L^p`. -/
 theorem memLp_clm_apply {X G : Type*} [MeasurableSpace X] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {p : ℝ≥0∞} {ν : Measure X} {H : X → E →L[ℝ] G} (hH : MemLp H p ν) (v : E) :
-    MemLp (fun x ↦ H x v) p ν := by
-  have h1 : AEStronglyMeasurable (fun x ↦ H x v) ν :=
-    (ContinuousLinearMap.apply ℝ G v).continuous.comp_aestronglyMeasurable hH.aestronglyMeasurable
-  have h2 : ∀ x, ‖H x v‖ ≤ ‖v‖ * ‖H x‖ := fun x ↦ by
-    rw [mul_comm]
-    exact (H x).le_opNorm v
-  exact hH.of_le_mul h1 (ae_of_all _ h2)
+    MemLp (fun x ↦ H x v) p ν :=
+  (ContinuousLinearMap.apply ℝ G v).comp_memLp' hH
 
 /-- **The equation of `u ∈ W^{2,2}`** for a constant matrix: `−∇·(A₀ ∇u) = −tr(A₀ D²u)`. -/
 theorem isWeakSolution_hessianTrace (hu : MemWkp volume Ω 2 2 u) (A₀ : E →L[ℝ] E) :
@@ -172,10 +186,7 @@ theorem isWeakSolution_hessianTrace (hu : MemWkp volume Ω 2 2 u) (A₀ : E →L
     _ = ∑ i, -∫ x in Ω, φ x * weakHessian Ω u x (e i) (A₀ (e i)) := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [← integral_mul_weakHessian_comm hu]
-        have h2 := (((hasWeakFDeriv_weakHessian hu).continuousLinearMap_comp
-          (ContinuousLinearMap.apply ℝ ℝ (e i))).2 (A₀ (e i))).2.2 φ
-        simpa only [ContinuousLinearMap.apply_apply, smul_eq_mul,
-          ContinuousLinearMap.comp_apply] using h2
+        exact (hasWeakLineDeriv_weakHessian hu _ _).2.2 φ
     _ = dataForm Ω (fun x ↦ -hessianTrace A₀ (weakHessian Ω u x)) 0 φ := by
         rw [Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ ↦ iφ _ _, ← integral_neg]
         refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
@@ -218,28 +229,19 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem norm_sq_le_sum_apply_sq {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (B : E →L[ℝ] E →L[ℝ] ℝ) : ‖B‖ ^ 2 ≤ ∑ i, ‖B.flip (b i)‖ ^ 2 := by
   have h0 : 0 ≤ ∑ i, ‖B.flip (b i)‖ ^ 2 := by positivity
-  suffices h : ‖B‖ ≤ √(∑ i, ‖B.flip (b i)‖ ^ 2) from
-    (pow_le_pow_left₀ (norm_nonneg B) h 2).trans_eq (Real.sq_sqrt h0)
-  refine B.opNorm_le_bound₂ (Real.sqrt_nonneg _) fun v w ↦ ?_
-  have h1 : B v w = ∑ i, inner ℝ (b i) w * B.flip (b i) v := by
+  suffices h : ‖B.flip‖ ≤ √(∑ i, ‖B.flip (b i)‖ ^ 2) by
+    rw [← ContinuousLinearMap.opNorm_flip]
+    exact (pow_le_pow_left₀ (ContinuousLinearMap.opNorm_nonneg _) h 2).trans_eq (Real.sq_sqrt h0)
+  refine B.flip.opNorm_le_bound (Real.sqrt_nonneg _) fun w ↦ ?_
+  have h1 : B.flip w = ∑ i, (inner ℝ (b i) w : ℝ) • B.flip (b i) := by
     conv_lhs => rw [← b.sum_repr' w]
-    simp only [map_sum, map_smul, smul_eq_mul, ContinuousLinearMap.flip_apply]
-  have h2 : ∑ i, ‖(inner ℝ (b i) w : ℝ)‖ ^ 2 = ‖w‖ ^ 2 := b.sum_sq_norm_inner_right w
-  calc ‖B v w‖ ≤ ∑ i, ‖(inner ℝ (b i) w : ℝ)‖ * (‖B.flip (b i)‖ * ‖v‖) := by
+    simp only [map_sum, map_smul]
+  calc ‖B.flip w‖ ≤ ∑ i, ‖(inner ℝ (b i) w : ℝ)‖ * ‖B.flip (b i)‖ := by
         rw [h1]
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-        rw [norm_mul]
-        gcongr
-        exact (B.flip (b i)).le_opNorm v
-    _ = (∑ i, ‖(inner ℝ (b i) w : ℝ)‖ * ‖B.flip (b i)‖) * ‖v‖ := by
-        rw [Finset.sum_mul]
-        exact Finset.sum_congr rfl fun i _ ↦ by ring
-    _ ≤ (√(∑ i, ‖(inner ℝ (b i) w : ℝ)‖ ^ 2) * √(∑ i, ‖B.flip (b i)‖ ^ 2)) * ‖v‖ := by
-        gcongr
-        exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-    _ = _ := by
-        rw [h2, Real.sqrt_sq (norm_nonneg w)]
-        ring
+        exact (norm_sum_le _ _).trans_eq (by simp only [norm_smul])
+    _ ≤ √(∑ i, ‖(inner ℝ (b i) w : ℝ)‖ ^ 2) * √(∑ i, ‖B.flip (b i)‖ ^ 2) :=
+        Real.sum_mul_le_sqrt_mul_sqrt _ _ _
+    _ = _ := by rw [b.sum_sq_norm_inner_right w, Real.sqrt_sq (norm_nonneg w), mul_comm]
 
 /-! ### The trace with a nearby matrix -/
 
@@ -268,14 +270,12 @@ omit [MeasurableSpace E] [BorelSpace E] in
 theorem memLp_hessianTrace_of_norm_le {p : ℝ≥0∞} {A : X → E →L[ℝ] E} {H : X → E →L[ℝ] E →L[ℝ] ℝ}
     {M : ℝ} (hA : AEStronglyMeasurable A ν) (hM : ∀ᵐ x ∂ν, ‖A x‖ ≤ M) (hH : MemLp H p ν) :
     MemLp (fun x ↦ hessianTrace (A x) (H x)) p ν := by
-  have h1 : ∀ᵐ x ∂ν, ‖hessianTrace (A x) (H x)‖ ≤ finrank ℝ E * M * ‖H x‖ := by
-    filter_upwards [hM] with x hx
-    have h2 : ‖A x‖ * ‖H x‖ ≤ M * ‖H x‖ :=
-      mul_le_mul_of_nonneg_right hx (ContinuousLinearMap.opNorm_nonneg _)
-    rw [mul_assoc]
-    exact (abs_hessianTrace_le (A x) (H x)).trans (mul_le_mul_of_nonneg_left h2 (by positivity))
-  exact MemLp.of_le_mul (E := ℝ) (F := E →L[ℝ] E →L[ℝ] ℝ) hH
-    (aestronglyMeasurable_hessianTrace hA hH.aestronglyMeasurable) h1
+  refine MemLp.of_le_mul (E := ℝ) (F := E →L[ℝ] E →L[ℝ] ℝ) (c := finrank ℝ E * M) hH
+    (aestronglyMeasurable_hessianTrace hA hH.aestronglyMeasurable) ?_
+  filter_upwards [hM] with x hx
+  refine (abs_hessianTrace_le (A x) (H x)).trans ?_
+  rw [mul_assoc]
+  gcongr
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The difference of a number and the trace with a nearby matrix. -/
@@ -284,20 +284,16 @@ theorem enorm_sub_hessianTrace_le {A A₀ : E →L[ℝ] E} {ω : ℝ} (h : ‖A 
     ‖t - hessianTrace A₀ H‖ₑ ≤
       ‖t - hessianTrace A H‖ₑ + ENNReal.ofReal (finrank ℝ E * ω) * ‖H‖ₑ := by
   have hω : 0 ≤ ω := (norm_nonneg _).trans h
-  rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_add (by positivity) (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have h1 := abs_hessianTrace_le (A - A₀) H
-  rw [hessianTrace_sub_left] at h1
-  have h2 : t - hessianTrace A₀ H =
-      (t - hessianTrace A H) + (hessianTrace A H - hessianTrace A₀ H) := by ring
-  calc ‖t - hessianTrace A₀ H‖
-      ≤ ‖t - hessianTrace A H‖ + ‖hessianTrace A H - hessianTrace A₀ H‖ := by
-        rw [h2]
-        exact norm_add_le _ _
-    _ ≤ ‖t - hessianTrace A H‖ + finrank ℝ E * (‖A - A₀‖ * ‖H‖) := by gcongr; exact h1
-    _ ≤ ‖t - hessianTrace A H‖ + finrank ℝ E * (ω * ‖H‖) := by gcongr
-    _ = _ := by ring
+  have h1 : t - hessianTrace A₀ H = (t - hessianTrace A H) + hessianTrace (A - A₀) H := by
+    rw [hessianTrace_sub_left]
+    ring
+  rw [h1]
+  refine (eNorm_add_le _ _).trans ?_
+  gcongr
+  rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ((abs_hessianTrace_le (A - A₀) H).trans ?_)
+  rw [mul_assoc]
+  gcongr
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The trace with a nearby matrix. -/
@@ -315,28 +311,20 @@ theorem eLpNorm_sub_hessianTrace_le {A : X → E →L[ℝ] E} {A₀ : E →L[ℝ
     eLpNorm (fun x ↦ g x - hessianTrace A₀ (H x)) p ν ≤
       eLpNorm (fun x ↦ g x - hessianTrace (A x) (H x)) p ν +
         ENNReal.ofReal (finrank ℝ E * ω) * eLpNorm H p ν := by
-  have m1 : AEStronglyMeasurable (fun x ↦ g x - hessianTrace (A x) (H x)) ν :=
-    hg.sub (aestronglyMeasurable_hessianTrace hA hH)
-  have m2 : AEStronglyMeasurable (fun x ↦ g x - hessianTrace A₀ (H x)) ν :=
-    hg.sub (aestronglyMeasurable_hessianTrace (aestronglyMeasurable_const (b := A₀)) hH)
-  have h1 : eLpNorm (fun x ↦ g x - hessianTrace A₀ (H x)) p ν ≤ eLpNorm
-      ((fun x ↦ ‖g x - hessianTrace (A x) (H x)‖) + (finrank ℝ E * ω) • fun x ↦ ‖H x‖) p ν := by
-    refine eLpNorm_mono_ae_real m2 ?_
+  have h1 : ∀ x, g x - hessianTrace A₀ (H x) =
+      (g x - hessianTrace (A x) (H x)) + hessianTrace (A x - A₀) (H x) := fun x ↦ by
+    rw [hessianTrace_sub_left]
+    ring
+  have h2 : ∀ᵐ x ∂ν, ‖hessianTrace (A x - A₀) (H x)‖ ≤ finrank ℝ E * ω * ‖H x‖ := by
     filter_upwards [hω] with x hx
-    have h0 : 0 ≤ ω := (norm_nonneg _).trans hx
-    have h2 := enorm_sub_hessianTrace_le hx (g x) (H x)
-    rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity)] at h2
-    have h3 : 0 ≤ ‖g x - hessianTrace (A x) (H x)‖ + finrank ℝ E * ω * ‖H x‖ := by positivity
-    exact (ENNReal.ofReal_le_ofReal_iff h3).1 h2
-  refine h1.trans ((eLpNorm_add_le hp).trans (add_le_add (eLpNorm_norm _ m1).le ?_))
-  rw [eLpNorm_const_smul, eLpNorm_norm (F := E →L[ℝ] E →L[ℝ] ℝ) H hH, Real.eNorm_eq_ofReal_abs]
-  rcases eq_or_ne ν 0 with rfl | h
-  · simp
-  · have := ae_neBot.2 h
-    obtain ⟨x, hx⟩ := hω.exists
-    have h0 : 0 ≤ ω := (norm_nonneg _).trans hx
-    rw [abs_of_nonneg (by positivity)]
+    refine (abs_hessianTrace_le (A x - A₀) (H x)).trans ?_
+    rw [mul_assoc]
+    gcongr
+  have m1 : AEStronglyMeasurable (fun _ : X ↦ A₀) ν := aestronglyMeasurable_const
+  refine (eLpNorm_mono (hg.sub (aestronglyMeasurable_hessianTrace m1 hH)) fun x ↦
+    (congrArg norm (h1 x)).le).trans ((eLpNorm_add_le hp).trans (add_le_add le_rfl ?_))
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (G := E →L[ℝ] E →L[ℝ] ℝ)
+    (aestronglyMeasurable_hessianTrace (hA.sub m1) hH) h2 p
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The `L^p` norm of the trace with a nearby matrix. -/
@@ -373,19 +361,9 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- A bilinear form is bounded by the sum of its values on an orthonormal basis. -/
 theorem norm_le_sum_flip_apply {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     (B : E →L[ℝ] E →L[ℝ] ℝ) : ‖B‖ ≤ ∑ i, ‖B.flip (b i)‖ := by
-  refine B.opNorm_le_bound₂ (Finset.sum_nonneg fun i _ ↦ norm_nonneg _) fun v w ↦ ?_
-  have h1 : B v w = ∑ i, inner ℝ (b i) w * B.flip (b i) v := by
-    conv_lhs => rw [← b.sum_repr' w]
-    simp only [map_sum, map_smul, smul_eq_mul, ContinuousLinearMap.flip_apply]
-  rw [h1, Finset.sum_mul, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  have h2 : ‖(inner ℝ (b i) w : ℝ)‖ ≤ ‖w‖ := by
-    simpa only [b.norm_eq_one, one_mul] using norm_inner_le_norm (𝕜 := ℝ) (b i) w
-  calc ‖inner ℝ (b i) w * B.flip (b i) v‖ ≤ ‖w‖ * (‖B.flip (b i)‖ * ‖v‖) := by
-        rw [norm_mul]
-        gcongr
-        exact (B.flip (b i)).le_opNorm v
-    _ = _ := by ring
+  have h0 : ∀ i ∈ Finset.univ, 0 ≤ ‖B.flip (b i)‖ := fun i _ ↦ norm_nonneg _
+  exact (sq_le_sq₀ (ContinuousLinearMap.opNorm_nonneg _) (Finset.sum_nonneg h0)).1
+    ((norm_sq_le_sum_apply_sq b B).trans (Finset.sum_sq_le_sq_sum_of_nonneg h0))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The sum of the squares of the values on an orthonormal basis is comparable to the square of the
@@ -394,21 +372,15 @@ theorem enorm_sq_le_sum_and_sum_le {ι : Type*} [Fintype ι] (b : OrthonormalBas
     (B : E →L[ℝ] E →L[ℝ] ℝ) :
     ‖B‖ₑ ^ 2 ≤ ∑ i, ‖B.flip (b i)‖ₑ ^ 2 ∧
       ∑ i, ‖B.flip (b i)‖ₑ ^ 2 ≤ Fintype.card ι * ‖B‖ₑ ^ 2 := by
-  constructor
-  · calc ‖B‖ₑ ^ 2 = ENNReal.ofReal (‖B‖ ^ 2) := enorm_sq_eq_ofReal B
-      _ ≤ ENNReal.ofReal (∑ i, ‖B.flip (b i)‖ ^ 2) :=
-          ENNReal.ofReal_le_ofReal (norm_sq_le_sum_apply_sq b B)
-      _ = _ := by
-          rw [ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
-          exact Finset.sum_congr rfl fun i _ ↦ (enorm_sq_eq_ofReal _).symm
-  · have h1 : ∀ i, ‖B.flip (b i)‖ₑ ^ 2 ≤ ‖B‖ₑ ^ 2 := fun i ↦ by
-      gcongr
-      rw [← ofReal_norm, ← ofReal_norm]
-      refine ENNReal.ofReal_le_ofReal ?_
-      calc ‖B.flip (b i)‖ ≤ ‖B.flip‖ * ‖b i‖ := B.flip.le_opNorm _
-        _ = ‖B‖ := by rw [b.norm_eq_one, mul_one, ContinuousLinearMap.opNorm_flip]
-    calc ∑ i, ‖B.flip (b i)‖ₑ ^ 2 ≤ ∑ _i : ι, ‖B‖ₑ ^ 2 := Finset.sum_le_sum fun i _ ↦ h1 i
-      _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have h1 : ‖B‖ₑ ^ 2 = ENNReal.ofReal (‖B‖ ^ 2) := enorm_sq_eq_ofReal B
+  simp only [h1, enorm_sq_eq_ofReal (B.flip _)]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
+  refine ⟨ENNReal.ofReal_le_ofReal (norm_sq_le_sum_apply_sq b B), ?_⟩
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity), ← nsmul_eq_mul]
+  refine ENNReal.ofReal_le_ofReal (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_)
+  gcongr
+  exact (B.flip.le_opNorm _).trans_eq (by
+    rw [b.norm_eq_one, mul_one, ContinuousLinearMap.opNorm_flip])
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The data `(t − tr(A₀ H)) e_i` in terms of `t − tr(A H)` and `H`. -/
@@ -419,17 +391,10 @@ theorem sum_enorm_sub_hessianTrace_smul_le {ι : Type*} [Fintype ι] (b : Orthon
         2 * Fintype.card ι * ‖t - hessianTrace A H‖ₑ ^ 2 := by
   have h2 : ∀ i, ‖(t - hessianTrace A₀ H) • b i‖ₑ = ‖t - hessianTrace A₀ H‖ₑ := fun i ↦ by
     rw [← ofReal_norm, norm_smul, b.norm_eq_one, mul_one, ofReal_norm]
-  have h3 := ENNReal.rpow_add_le_mul_rpow_add_rpow ‖t - hessianTrace A H‖ₑ
-    (ENNReal.ofReal (finrank ℝ E * ω) * ‖H‖ₑ) one_le_two
-  rw [show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] at h3
-  simp only [ENNReal.rpow_two] at h3
   simp only [h2, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  calc (Fintype.card ι : ℝ≥0∞) * ‖t - hessianTrace A₀ H‖ₑ ^ 2
-      ≤ Fintype.card ι * (2 * (‖t - hessianTrace A H‖ₑ ^ 2 +
-          (ENNReal.ofReal (finrank ℝ E * ω) * ‖H‖ₑ) ^ 2)) := by
-        gcongr
-        exact (pow_le_pow_left₀ zero_le (enorm_sub_hessianTrace_le h t H) 2).trans h3
-    _ = _ := by ring
+  refine (mul_le_mul' le_rfl ((pow_le_pow_left₀ zero_le (enorm_sub_hessianTrace_le h t H) 2).trans
+    (ennreal_add_sq_le _ _))).trans_eq ?_
+  ring
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The data of the equations for the derivatives `∂_i u` in terms of `tr(A D²u)` and `D²u`. -/
@@ -439,6 +404,43 @@ theorem sum_enorm_hessianTrace_smul_le {ι : Type*} [Fintype ι] (b : Orthonorma
       2 * Fintype.card ι * ENNReal.ofReal (finrank ℝ E * ω) ^ 2 * ‖H‖ₑ ^ 2 +
         2 * Fintype.card ι * ‖hessianTrace A H‖ₑ ^ 2 := by
   simpa only [zero_sub, neg_smul, eNorm_neg] using sum_enorm_sub_hessianTrace_smul_le b h 0 H
+
+/-- The sum of the squares of the values of a bilinear form on the standard basis is at most
+`2 d ‖B‖²`. -/
+theorem sum_enorm_flip_sq_le (d : ℕ+)
+    (B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) :
+    ∑ i, ‖B.flip (stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin d)) i)‖ₑ ^ 2 ≤
+      (2 * d : ℝ≥0) * ‖B‖ₑ ^ 2 := by
+  refine (enorm_sq_le_sum_and_sum_le _ B).2.trans ?_
+  rw [Fintype.card_fin, finrank_euclideanSpace_fin]
+  push_cast
+  gcongr
+  exact le_mul_of_one_le_left zero_le one_le_two
+
+/-- **The trace with a nearby matrix for small tolerances.** For every `δ > 0` there is `ω₀ > 0`
+such that `∑ |(t − tr(A₀ B)) eᵢ|² ≤ δ ∑ |B(·, eᵢ)|² + 2 d |t − tr(A B)|²` if `|A − A₀| ≤ ω₀`. -/
+theorem exists_sum_enorm_sub_hessianTrace_smul_le (d : ℕ+) {δ : ℝ≥0} (hδ : 0 < δ) :
+    ∃ ω₀ : ℝ, 0 < ω₀ ∧ ∀ {A A₀ : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)},
+      ‖A - A₀‖ ≤ ω₀ → ∀ (t : ℝ)
+      (B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ),
+      ∑ i, ‖(t - hessianTrace A₀ B) • stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin d)) i‖ₑ ^ 2 ≤
+        δ * ∑ i, ‖B.flip (stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin d)) i)‖ₑ ^ 2 +
+          (2 * d : ℝ≥0) * ‖t - hessianTrace A B‖ₑ ^ 2 := by
+  have hd : (0 : ℝ) < (d : ℕ) := by exact_mod_cast d.pos
+  obtain ⟨ω₀, hω0, hωδ⟩ := exists_mul_ofReal_sq_eq (c := 2 * (d : ℕ)) (by positivity) hδ hd
+  push_cast at hωδ
+  refine ⟨ω₀, hω0, fun {A A₀} h t B ↦ ?_⟩
+  have h1 : (Fintype.card (Fin (finrank ℝ (EuclideanSpace ℝ (Fin d)))) : ℝ≥0∞) = (d : ℕ) := by simp
+  have h3 : 2 * ((d : ℕ) : ℝ≥0∞) *
+      ENNReal.ofReal (finrank ℝ (EuclideanSpace ℝ (Fin d)) * ω₀) ^ 2 = δ := by
+    rw [finrank_euclideanSpace_fin]
+    exact hωδ
+  have h2 := sum_enorm_sub_hessianTrace_smul_le (stdOrthonormalBasis ℝ _) h t B
+  rw [h1, h3] at h2
+  refine h2.trans (add_le_add (mul_le_mul' le_rfl (enorm_sq_le_sum_and_sum_le _ B).1)
+    (le_of_eq ?_))
+  push_cast
+  rfl
 
 /-- The `L^q` norm of the weak Hessian is at most the sum of those of the gradients of `∂_i u`. -/
 theorem eLpNorm_weakHessian_le_sum {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)

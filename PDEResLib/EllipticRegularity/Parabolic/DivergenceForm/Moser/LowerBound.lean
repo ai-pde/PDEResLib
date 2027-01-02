@@ -89,16 +89,14 @@ private theorem laverage_half_le {z : ℝ × EuclideanSpace ℝ (Fin d)} {R K : 
     (hK : 0 ≤ K) {F : ℝ × EuclideanSpace ℝ (Fin d) → ℝ≥0∞}
     (h : ∫⁻ y in cylinder z (R / 2), F y ≤ ENNReal.ofReal (K * R ^ 2) * volume (ball z.2 R)) :
     ⨍⁻ y in cylinder z (R / 2), F y ≤ ENNReal.ofReal (4 * 2 ^ (d : ℕ) * K) := by
-  obtain ⟨h0, ht⟩ := volume_cylinder_ne_zero_and_ne_top z (half_pos hR)
   rw [setLAverage_eq]
   refine ENNReal.div_le_of_le_mul (h.trans_eq ?_)
-  rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc, sub_sub_cancel,
-    ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-  conv_lhs => rw [show R = 2 * (R / 2) by ring, Measure.addHaar_ball_mul volume z.2 zero_le_two,
-    finrank_euclideanSpace_fin, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-  rw [Measure.addHaar_ball_center volume z.2]
+  rw [volume_cylinder z (half_pos hR), Measure.addHaar_ball volume z.2 hR.le,
+    finrank_euclideanSpace_fin, ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity), pow_add, div_pow, div_pow]
   congr 2
-  ring
+  field_simp
+  norm_num
 
 /-- The first two derivatives of the truncated logarithm satisfy `0 ≤ g`, `g² ≤ g'`. -/
 private theorem logFun_deriv_bounds (hε : 0 < ε) :

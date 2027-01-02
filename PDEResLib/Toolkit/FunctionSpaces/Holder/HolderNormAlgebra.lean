@@ -134,19 +134,10 @@ theorem holderSeminorm_mul_le :
 
 /-- **Hölder product inequality**: `‖fg‖_{C^{0,γ}(A)} ≤ ‖f‖_{C^{0,γ}(A)} ‖g‖_{C^{0,γ}(A)}`. -/
 theorem holderENorm_mul_le :
-    holderENorm γ (fun x ↦ u x * v x) A ≤ holderENorm γ u A * holderENorm γ v A := by
-  unfold holderENorm
-  calc supENorm (fun x ↦ u x * v x) A + holderSeminorm γ (fun x ↦ u x * v x) A
-      ≤ supENorm u A * supENorm v A
-          + (supENorm u A * holderSeminorm γ v A + supENorm v A * holderSeminorm γ u A) :=
-        add_le_add supENorm_mul_le holderSeminorm_mul_le
-    _ ≤ supENorm u A * supENorm v A + supENorm u A * holderSeminorm γ v A
-          + holderSeminorm γ u A * supENorm v A + holderSeminorm γ u A * holderSeminorm γ v A := by
-        rw [mul_comm (supENorm v A)]
-        calc _ = supENorm u A * supENorm v A + supENorm u A * holderSeminorm γ v A
-              + holderSeminorm γ u A * supENorm v A := by ring
-          _ ≤ _ := le_self_add
-    _ = (supENorm u A + holderSeminorm γ u A) * (supENorm v A + holderSeminorm γ v A) := by ring
+    holderENorm γ (fun x ↦ u x * v x) A ≤ holderENorm γ u A * holderENorm γ v A :=
+  (add_le_add supENorm_mul_le holderSeminorm_mul_le).trans
+    (le_iff_exists_add.2 ⟨holderSeminorm γ u A * holderSeminorm γ v A, by
+      rw [holderENorm, holderENorm]; ring⟩)
 
 /-! ### Boundary values of continuous functions -/
 

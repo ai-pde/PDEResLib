@@ -82,7 +82,6 @@ theorem LipschitzAtlas.exists_lintegral_boundaryMeasure_le (A : LipschitzAtlas �
     ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
       ∫⁻ x, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω ≤
         C * ∫⁻ x in Ω, (‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p) ∂μ := by
-  have := A.fintype
   have hr : A.r / 2 ≤ A.r := by linarith [A.r_pos]
   have hh : A.h / 2 ≤ A.h := by linarith [A.h_pos]
   have key : ∀ i, ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
@@ -133,31 +132,15 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
       ((C ^ (1 / p.toReal) : ℝ≥0) : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) +
         eLpNorm D p (μ.restrict Ω)) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  have hq1 : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]
-    exact ENNReal.toReal_mono hp' hp
+  have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
   have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq1
-  have hr0 : 0 ≤ 1 / p.toReal := by positivity
-  have hr1 : 1 / p.toReal ≤ 1 := by rw [div_le_one hq0]; exact hq1
-  have hpow : ∀ a : ℝ≥0∞, (a ^ p.toReal) ^ (1 / p.toReal) = a := fun a ↦ by
-    rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
-  have hpow' : ∀ a : ℝ≥0∞, (a ^ (1 / p.toReal)) ^ p.toReal = a := fun a ↦ by
-    rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' huσ,
-    ENNReal.coe_rpow_of_nonneg _ hr0]
-  calc (∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω) ^ (1 / p.toReal)
-      ≤ ((C : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
-          eLpNorm D p (μ.restrict Ω) ^ p.toReal)) ^ (1 / p.toReal) := by
-        refine ENNReal.rpow_le_rpow (h.trans_eq ?_) hr0
-        rw [lintegral_add_left' (huΩ.eNorm.pow_const _),
-          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' huΩ,
-          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hD, hpow', hpow']
-    _ = (C : ℝ≥0∞) ^ (1 / p.toReal) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
-          eLpNorm D p (μ.restrict Ω) ^ p.toReal) ^ (1 / p.toReal) :=
-        ENNReal.mul_rpow_of_nonneg _ _ hr0
-    _ ≤ _ := by
-        refine mul_le_mul_right ((ENNReal.rpow_add_le_add_rpow _ _ hr0 hr1).trans_eq ?_) _
-        rw [hpow, hpow]
+  rw [lintegral_add_left' (huΩ.eNorm.pow_const _), ← eLpNorm_rpow_toReal_eq_lintegral hp0 hp' huσ,
+    ← eLpNorm_rpow_toReal_eq_lintegral hp0 hp' huΩ,
+    ← eLpNorm_rpow_toReal_eq_lintegral hp0 hp' hD] at h
+  rw [← ENNReal.rpow_le_rpow_iff hq0, ENNReal.mul_rpow_of_nonneg _ _ hq0.le,
+    ENNReal.coe_rpow_of_nonneg _ (by positivity), ← ENNReal.rpow_mul,
+    one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
+  exact h.trans (by gcongr; exact ENNReal.add_rpow_le_rpow_add _ _ hq1)
 
 /-- **Trace inequality** for `C¹` functions on a bounded Lipschitz domain (Evans §5.5, Theorem 1,
 for Lipschitz domains): for an additive Haar measure `μ` and `1 ≤ p < ∞` there is `C` with
@@ -168,9 +151,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le (h : HasLipschitz
     ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
       eLpNorm u p (boundaryMeasure Ω) ≤
         C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (fderiv ℝ u) p (μ.restrict Ω)) := by
-  have hq1 : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]
-    exact ENNReal.toReal_mono hp' hp
+  have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
   obtain ⟨C, hC⟩ := h.exists_lintegral_boundaryMeasure_le (F := F) hb μ hq1
   refine ⟨C ^ (1 / p.toReal), fun u hu ↦ ?_⟩
   exact eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
@@ -260,17 +241,13 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le_enorm
   refine ⟨2 * C, fun φ u hu ↦ ?_⟩
   obtain rfl := eq_testRestrict hu
   set w := testRestrict μ Ω p F φ
-  have h1 : eLpNorm φ p (μ.restrict Ω) ≤ ‖w‖ₑ := by
-    rw [← eLpNorm_congr_ae (coeFn_testRestrict (p := p) φ), ← Lp.eNorm_def,
-      eNorm_le_iff_norm_le]
-    exact WkpSpace.norm_toLp_le w
-  have h2 : eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) ≤ ‖w‖ₑ := by
-    have hm := w.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl
-    have hfin := hm.eLpNorm_ne_top
-    rw [eLpNorm_congr_norm_ae ((φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable)
-      hm.aestronglyMeasurable (enorm_weakFDeriv_testRestrict (p := p) φ), ← ofReal_norm,
-      ← ENNReal.ofReal_toReal hfin]
-    exact ENNReal.ofReal_le_ofReal (WkpSpace.toReal_eLpNorm_le_norm w le_rfl)
+  have h1 : eLpNorm φ p (μ.restrict Ω) ≤ ‖w‖ₑ :=
+    (eLpNorm_congr_ae (coeFn_testRestrict (p := p) φ)).ge.trans w.eLpNorm_le_enorm
+  have h2 : eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) ≤ ‖w‖ₑ :=
+    (eLpNorm_congr_norm_ae (φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable
+      (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+      (enorm_weakFDeriv_testRestrict (p := p) φ)).trans_le
+        (w.eLpNorm_weakIteratedFDeriv_le_enorm le_rfl)
   calc eLpNorm φ p (boundaryMeasure (Ω : Set E))
       ≤ C * (eLpNorm φ p (μ.restrict Ω) + eLpNorm (fderiv ℝ φ) p (μ.restrict Ω)) :=
         hC φ (φ.contDiff.of_le (by exact_mod_cast le_top))
@@ -294,9 +271,7 @@ def trace : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))
 
 /-- If a trace operator exists, `trace` is one. -/
 theorem isTrace_trace_of_exists (h : ∃ T, IsTrace μ Ω p (F := F) T) :
-    IsTrace μ Ω p (trace μ Ω p F) := by
-  rw [trace, dite_eq_left h]
-  exact h.choose_spec
+    IsTrace μ Ω p (trace μ Ω p F) := by simpa [trace, dite_eq_left h] using h.choose_spec
 
 variable [μ.IsAddHaarMeasure]
 
@@ -369,28 +344,15 @@ theorem IsTrace.ae_eq_of_continuousOn (hΩ : HasLipschitzBoundary (Ω : Set E))
   have h1 : Tendsto (fun n ↦ T (testRestrict μ Ω p F (φ n))) atTop (𝓝 (T u)) :=
     (T.continuous.tendsto u).comp (tendsto_testRestrict hlim)
   have h2 : Tendsto (fun n ↦ T (testRestrict μ Ω p F (φ n))) atTop (𝓝 (hmv.toLp v)) := by
-    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm', ENNReal.tendsto_nhds_zero]
-    intro ε hε
-    set M := boundaryMeasure (Ω : Set E) univ ^ p.toReal⁻¹
-    have hM : M ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg)
-      (measure_ne_top _ univ)
-    have hδ : ∀ᶠ δ in 𝓝 (0 : ℝ), M * ENNReal.ofReal δ < ε := by
-      have ht : Tendsto (fun δ : ℝ ↦ M * ENNReal.ofReal δ) (𝓝 0) (𝓝 0) := by
-        simpa using ENNReal.Tendsto.const_mul (ENNReal.tendsto_ofReal (tendsto_id (x := 𝓝 0)))
-          (Or.inr hM)
-      exact ht.eventually (gt_mem_nhds hε)
-    obtain ⟨δ, hδε, hδ0⟩ := ((hδ.filter_mono nhdsWithin_le_nhds).and
-      (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
-    filter_upwards [Metric.tendstoUniformlyOn_iff.1 hunif δ hδ0] with n hn
-    refine (eLpNorm_le_of_ae_bound (C := δ)
-      ((Lp.aestronglyMeasurable (T (testRestrict μ Ω p F (φ n)))).sub
-        (Lp.aestronglyMeasurable (hmv.toLp v))) ?_).trans hδε.le
+    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+    refine tendsto_eLpNorm_zero_of_forall_eventually_norm_le (fun n ↦
+      (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) fun δ hδ ↦ ?_
+    filter_upwards [Metric.tendstoUniformlyOn_iff.1 hunif δ hδ] with n hn
     filter_upwards [hT (φ n) _ (coeFn_testRestrict (φ n)), hmv.coeFn_toLp,
       ae_mem_frontier_boundaryMeasure] with x h1 h2 h3
     rw [Pi.sub_apply, h1, h2, ← dist_eq_norm, dist_comm]
     exact (hn x (frontier_subset_closure h3)).le
-  rw [tendsto_nhds_unique h1 h2]
-  exact hmv.coeFn_toLp
+  simpa [tendsto_nhds_unique h1 h2] using hmv.coeFn_toLp
 
 /-- **Restriction property of `trace`** on a bounded Lipschitz domain (`1 ≤ p < ∞`): if `u = v`
 a.e. in `Ω` with `v` continuous on `closure Ω`, then `trace u = v` σ-a.e. on `∂Ω`. -/
@@ -436,8 +398,7 @@ theorem trace_apply_eq_zero_of_mem_WkpZero {u : WkpSpace μ Ω p 1 F}
     (hu : u ∈ WkpZero μ Ω p 1 F) : trace μ Ω p F u = 0 := by
   by_cases h : ∃ T, IsTrace μ Ω p (F := F) T
   · exact (isTrace_trace_of_exists h).apply_eq_zero_of_mem_WkpZero hu
-  · rw [trace, dite_eq_right h]
-    rfl
+  · simp [trace, dite_eq_right h]
 
 /-- The `Lᵖ(σ)` norm of the trace of a function with a representative `v` continuous on
 `closure Ω` is the `Lᵖ(σ)` norm of `v`. -/
@@ -445,8 +406,7 @@ theorem enorm_trace_apply_eq (hΩ : HasLipschitzBoundary (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {u : WkpSpace μ Ω p 1 F} {v : E → F}
     (hv : ContinuousOn v (closure (Ω : Set E))) (huv : (u : E → F) =ᵐ[μ.restrict Ω] v) :
     ‖trace μ Ω p F u‖ₑ = eLpNorm v p (boundaryMeasure (Ω : Set E)) := by
-  rw [Lp.eNorm_def]
-  exact eLpNorm_congr_ae (trace_ae_eq_of_continuousOn hΩ hb hp hv huv)
+  simpa [Lp.eNorm_def] using eLpNorm_congr_ae (trace_ae_eq_of_continuousOn hΩ hb hp hv huv)
 
 end Operator
 
@@ -464,7 +424,6 @@ theorem HasLipschitzBoundary.inner_toLp_boundaryMeasure {Ω : Set E} (hΩ : HasL
     (hv : ContinuousOn v (frontier Ω)) :
     ⟪(hΩ.memLp_boundaryMeasure hb hu 2).toLp u, (hΩ.memLp_boundaryMeasure hb hv 2).toLp v⟫ =
       ∫ x, ⟪u x, v x⟫ ∂boundaryMeasure Ω := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [(hΩ.memLp_boundaryMeasure hb hu 2).coeFn_toLp,
     (hΩ.memLp_boundaryMeasure hb hv 2).coeFn_toLp] with x h1 h2
@@ -496,7 +455,6 @@ theorem inner_trace_trace (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBoun
     (hv' : ContinuousOn v' (closure (Ω : Set E))) (huv : (u : E → F) =ᵐ[μ.restrict Ω] v)
     (hwv : (w : E → F) =ᵐ[μ.restrict Ω] v') :
     ⟪trace μ Ω 2 F u, trace μ Ω 2 F w⟫ = ∫ x, ⟪v x, v' x⟫ ∂boundaryMeasure (Ω : Set E) := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [trace_ae_eq_of_continuousOn hΩ hb ENNReal.ofNat_ne_top hv huv,
     trace_ae_eq_of_continuousOn hΩ hb ENNReal.ofNat_ne_top hv' hwv] with x h1 h2

@@ -19,6 +19,11 @@ on almost every time slice for the Cauchy–Dirichlet problem.
 * `exists_dirichletForm`: the form is bounded.
 * `garding_dirichletForm`: **Gårding's inequality**.
 * `norm_h1Zero_le`: the norm of `H¹₀(Ω)` in terms of `‖u‖₂` and `‖∇u‖₂`.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Section 8.2.
 -/
 
 open MeasureTheory TopologicalSpace Filter Set Module
@@ -153,6 +158,42 @@ theorem exists_dirichletForm (hA : IsEllipticCoeff Ω lam Lam A)
     hv.memLp.integrable_mul (memLp_drift hb hB hu)
   rw [add_apply, add_apply, h1, h2, integral_add h3 h4]
 
+/-- The square of the norm of `H¹₀(Ω)` is at most `2 (1 + n) ∫ (u² + |∇u|²)`. -/
+private theorem sq_norm_h1Zero_le (u : H1Zero volume Ω ℝ) :
+    ‖u‖ ^ 2 ≤ 2 * (1 + finrank ℝ E) * ((∫ x in Ω, (u : WkpSpace volume Ω 2 1 ℝ) x ^ 2) +
+      ∫ x in Ω, ‖weakFDeriv volume Ω (u : WkpSpace volume Ω 2 1 ℝ) x‖ ^ 2) := by
+  have hu := (memWkpZero_coe u).memWkp
+  have h1 := pow_le_pow_left₀ (norm_nonneg _) (norm_h1Zero_le u) 2
+  rw [L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hu.memLp,
+    L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two (hu.memLp_weakFDeriv le_rfl)]
+  set p := (eLpNorm (u : WkpSpace volume Ω 2 1 ℝ) 2 (volume.restrict (Ω : Set E))).toReal
+  set s := (eLpNorm (weakFDeriv volume Ω (u : WkpSpace volume Ω 2 1 ℝ)) 2
+    (volume.restrict (Ω : Set E))).toReal
+  have h2 : √(finrank ℝ E : ℝ) ^ 2 = finrank ℝ E := Real.sq_sqrt (Nat.cast_nonneg _)
+  calc ‖u‖ ^ 2 ≤ (p + √(finrank ℝ E) * s) ^ 2 := h1
+    _ ≤ 2 * p ^ 2 + 2 * (√(finrank ℝ E) ^ 2 * s ^ 2) := by
+        linarith [sq_nonneg (p - √(finrank ℝ E) * s)]
+    _ ≤ _ := by
+        rw [h2]
+        linarith [sq_nonneg s, mul_nonneg (Nat.cast_nonneg (α := ℝ) (finrank ℝ E)) (sq_nonneg p)]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- **Young's inequality for the drift**: if `|β| ≤ B`, then
+`lam/2 |ℓ|² − B²/(2 lam) w² ≤ ℓ(V) + w ℓ(β)` for a vector `V` with `ℓ(V) ≥ lam |ℓ|²`. -/
+private theorem sub_le_apply_add_mul_apply {ℓ : E →L[ℝ] ℝ} {V β : E} {w : ℝ} (hlam : 0 < lam)
+    (hV : lam * ‖ℓ‖ ^ 2 ≤ ℓ V) (hβ : ‖β‖ ≤ B) :
+    lam / 2 * ‖ℓ‖ ^ 2 - B ^ 2 / (2 * lam) * w ^ 2 ≤ ℓ V + w * ℓ β := by
+  have h1 : |w * ℓ β| ≤ |w| * (‖ℓ‖ * B) := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (ℓ.le_opNorm_of_le hβ) (abs_nonneg w)
+  have h2 : (lam * ‖ℓ‖ - B * |w|) ^ 2 / (2 * lam) =
+      lam / 2 * ‖ℓ‖ ^ 2 + B ^ 2 / (2 * lam) * w ^ 2 - |w| * (‖ℓ‖ * B) := by
+    rw [← sq_abs w]
+    field_simp
+    ring
+  have h3 : 0 ≤ (lam * ‖ℓ‖ - B * |w|) ^ 2 / (2 * lam) := by positivity
+  linarith [(abs_le.1 h1).1]
+
 /-- **Gårding's inequality** for the form of the equation. -/
 theorem garding_dirichletForm (hA : IsEllipticCoeff Ω lam Lam A)
     (hb : AEStronglyMeasurable b (volume.restrict Ω))
@@ -165,73 +206,32 @@ theorem garding_dirichletForm (hA : IsEllipticCoeff Ω lam Lam A)
         (B ^ 2 / (2 * lam) + 1) * ‖HkZero.toLpCLM ℝ volume Ω 1 ℝ u‖ ^ 2 := by
   have hlam := hA.lam_pos
   set ν := volume.restrict (Ω : Set E)
-  set w : E → ℝ := ((u : WkpSpace volume Ω 2 1 ℝ) : E → ℝ) with hw
+  set w : E → ℝ := ((u : WkpSpace volume Ω 2 1 ℝ) : E → ℝ)
   have hwW : MemWkp volume Ω 2 1 w := (memWkpZero_coe u).memWkp
   have hDL := hwW.memLp_weakFDeriv le_rfl
-  have hI1 : Integrable (fun x ↦ ‖weakFDeriv volume Ω w x‖ ^ 2) ν :=
-    hDL.integrable_norm_pow two_ne_zero
-  have hI2 : Integrable (fun x ↦ w x ^ 2) ν := hwW.memLp.integrable_sq
-  -- the norms as integrals
-  have hN0 : ‖HkZero.toLpCLM ℝ volume Ω 1 ℝ u‖ ^ 2 = ∫ x, w x ^ 2 ∂ν := by
-    rw [L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hwW.memLp, HkZero.toLpCLM_apply,
-      Lp.norm_def]
-  have hN : ‖u‖ ^ 2 ≤ 2 * (1 + finrank ℝ E) *
-      ((∫ x, w x ^ 2 ∂ν) + ∫ x, ‖weakFDeriv volume Ω w x‖ ^ 2 ∂ν) := by
-    have h1 : ‖u‖ ≤ (eLpNorm w 2 ν).toReal +
-        √(finrank ℝ E) * (eLpNorm (weakFDeriv volume Ω w) 2 ν).toReal := norm_h1Zero_le u
-    rw [L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hwW.memLp,
-      L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two hDL]
-    set p := (eLpNorm w 2 ν).toReal
-    set s := (eLpNorm (weakFDeriv volume Ω w) 2 ν).toReal
-    have hn : (0 : ℝ) ≤ finrank ℝ E := Nat.cast_nonneg _
-    have h4 : √(finrank ℝ E : ℝ) ^ 2 = finrank ℝ E := Real.sq_sqrt hn
-    have h5 : ‖u‖ ^ 2 ≤ (p + √(finrank ℝ E) * s) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-    have h6 : 0 ≤ (finrank ℝ E : ℝ) * p ^ 2 := by positivity
-    calc ‖u‖ ^ 2 ≤ (p + √(finrank ℝ E) * s) ^ 2 := h5
-      _ ≤ 2 * p ^ 2 + 2 * (√(finrank ℝ E) ^ 2 * s ^ 2) := by
-          linarith [sq_nonneg (p - √(finrank ℝ E) * s)]
-      _ ≤ _ := by
-          rw [h4]
-          linarith [sq_nonneg s]
-  -- the pointwise inequality
+  have hI1 := (hDL.integrable_norm_pow two_ne_zero).const_mul (lam / 2)
+  have hI2 := hwW.memLp.integrable_sq.const_mul (B ^ 2 / (2 * lam))
   have hlow : (lam / 2) * (∫ x, ‖weakFDeriv volume Ω w x‖ ^ 2 ∂ν) -
       B ^ 2 / (2 * lam) * ∫ x, w x ^ 2 ∂ν ≤
       ∫ x, (weakFDeriv volume Ω w x (A x (weakGrad Ω w x)) +
         w x * weakFDeriv volume Ω w x (b x)) ∂ν := by
-    rw [← integral_const_mul, ← integral_const_mul,
-      ← integral_sub (hI1.const_mul _) (hI2.const_mul _)]
-    refine integral_mono_ae ((hI1.const_mul _).sub (hI2.const_mul _))
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_sub hI1 hI2]
+    refine integral_mono_ae (hI1.sub hI2)
       ((memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 hDL
         (hA.memLp_flux hwW))).add (hwW.memLp.integrable_mul (memLp_drift hb hB hwW))) ?_
-    filter_upwards [hA.lower, hB] with x h1 h2
-    have h3 := h1 (weakGrad Ω w x)
-    rw [real_inner_comm, inner_weakGrad, norm_weakGrad] at h3
-    set G := ‖weakFDeriv volume Ω w x‖
-    have hG : 0 ≤ G := norm_nonneg _
-    have h4 : |w x * weakFDeriv volume Ω w x (b x)| ≤ |w x| * (G * B) := by
-      rw [abs_mul]
-      gcongr
-      refine (Real.norm_eq_abs _).symm.trans_le (((weakFDeriv volume Ω w x).le_opNorm _).trans ?_)
-      gcongr
-    have h5 : |w x| * (G * B) ≤ lam / 2 * G ^ 2 + B ^ 2 / (2 * lam) * w x ^ 2 := by
-      have h6 : 0 ≤ (lam * G - B * |w x|) ^ 2 / (2 * lam) := by positivity
-      have h7 : (lam * G - B * |w x|) ^ 2 / (2 * lam) =
-          lam / 2 * G ^ 2 + B ^ 2 / (2 * lam) * w x ^ 2 - |w x| * (G * B) := by
-        rw [← sq_abs (w x)]
-        field_simp
-        ring
-      linarith
-    have h8 := (abs_le.1 h4).1
-    change lam / 2 * G ^ 2 - B ^ 2 / (2 * lam) * w x ^ 2 ≤ _
-    linarith
+    filter_upwards [hA.ae_mul_sq_le_weakFDeriv_apply w, hB] with x h1 h2
+    exact sub_le_apply_add_mul_apply hlam h1 h2
+  have hN0 : ‖HkZero.toLpCLM ℝ volume Ω 1 ℝ u‖ ^ 2 = ∫ x, w x ^ 2 ∂ν := by
+    rw [L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hwW.memLp, HkZero.toLpCLM_apply,
+      Lp.norm_def]
   rw [hN0]
+  have hN := sq_norm_h1Zero_le u
   set X := ∫ x, w x ^ 2 ∂ν
   set Y := ∫ x, ‖weakFDeriv volume Ω w x‖ ^ 2 ∂ν
   have hX : 0 ≤ X := integral_nonneg fun x ↦ by positivity
   have hY : 0 ≤ Y := integral_nonneg fun x ↦ by positivity
   set m := min (lam / 2) 1
   have hm : 0 < m := lt_min (by positivity) one_pos
-  have hn : (0 : ℝ) < 2 * (1 + finrank ℝ E) := by positivity
   have h1 : m / (2 * (1 + finrank ℝ E)) * ‖u‖ ^ 2 ≤ m * (X + Y) := by
     calc _ ≤ m / (2 * (1 + finrank ℝ E)) * (2 * (1 + finrank ℝ E) * (X + Y)) := by gcongr
       _ = _ := by field_simp

@@ -57,8 +57,7 @@ theorem bump_nonneg (x : E) : 0 ≤ bump x := expNegInvGlue.nonneg _
 
 /-- `bump (0 : E)` is positive. -/
 theorem bump_zero_pos : 0 < bump (0 : E) := by
-  unfold bump; rw [norm_zero]; norm_num
-  exact expNegInvGlue.pos_of_pos one_pos
+  unfold bump; simpa using expNegInvGlue.pos_of_pos one_pos
 
 /-- The support of `(bump : E → ℝ)` is contained in `closedBall 0 1`. -/
 theorem support_bump_subset : Function.support (bump : E → ℝ) ⊆ closedBall 0 1 := by
@@ -162,7 +161,6 @@ theorem std_real :
 theorem tsupport_std_subset_Icc : tsupport (std (volume : Measure ℝ)) ⊆ Icc (-1) 1 := by
   refine (tsupport_std_subset volume).trans ?_
   intro x hx
-  rw [mem_closedBall_zero_iff, Real.norm_eq_abs, abs_le] at hx
-  exact ⟨hx.1, hx.2⟩
+  simpa [mem_closedBall_zero_iff, Real.norm_eq_abs, abs_le] using hx
 
 end StandardMollifier

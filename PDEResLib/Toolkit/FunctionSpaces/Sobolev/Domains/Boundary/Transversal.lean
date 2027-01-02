@@ -57,12 +57,34 @@ private theorem GraphChart.exists_inner_neg_v_outwardNormal_ge
   rw [hinner, mul_one_div, one_le_div hψ]
   calc ‖L ∘L π - c.ℓ‖ ≤ ‖L ∘L π‖ + ‖c.ℓ‖ := norm_sub_le _ _
     _ ≤ ‖L‖ * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ := by
-        gcongr
-        exact ContinuousLinearMap.opNorm_comp_le _ _
+        simpa using ContinuousLinearMap.opNorm_comp_le _ _
     _ ≤ K * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ := by
         gcongr
         exact hK _ hπx
     _ ≤ _ := by linarith
+
+/-- A partition of unity turns functions `m i` into a compactly supported vector field
+`X = ∑ᵢ ψᵢ mᵢ (-vᵢ)`, whose normal component at a frontier point is an average of the values
+`m i x ⟪-vᵢ, ν x⟫`, taken over the charts whose half-size cylinder contains `x`. -/
+private theorem GraphAtlas.exists_field {R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop}
+    (A : GraphAtlas R Ω) {k : ℕ∞} {m : A.ι → E → ℝ} (hm : ∀ i, ContDiff ℝ k (m i)) :
+    ∃ X : E → E, ContDiff ℝ k X ∧ HasCompactSupport X ∧ ∀ x ∈ frontier Ω, ∃ t : A.ι → ℝ,
+      (∀ i, 0 ≤ t i) ∧ ∑ i, t i = 1 ∧
+      (∀ i, t i ≠ 0 → x ∈ (A.chart i).cylinder (A.r / 2) (A.h / 2)) ∧
+      ⟪X x, outwardNormal Ω x⟫ = ∑ i, t i * (m i x * ⟪-(A.chart i).v, outwardNormal Ω x⟫) := by
+  obtain ⟨ψ, hψ, hψc, hψ01, hsum, hnone, hsome⟩ := A.exists_smooth_partition isOpen_univ
+    (subset_univ _)
+  refine ⟨fun x ↦ ∑ i, (ψ (some i) x * m i x) • -(A.chart i).v,
+    ContDiff.sum fun i _ ↦ (((hψ _).of_le (by exact_mod_cast le_top)).mul (hm i)).smul
+      contDiff_const,
+    HasCompactSupport.intro (isCompact_iUnion fun i ↦ hψc (some i)) fun x hx ↦
+      Finset.sum_eq_zero fun i _ ↦ ?_,
+    fun x hx ↦ ⟨fun i ↦ ψ (some i) x, fun i ↦ (hψ01 _ x).1, ?_,
+      fun i hi ↦ (hsome i (subset_tsupport _ hi)).1, ?_⟩⟩
+  · rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (mem_iUnion.2 ⟨i, h'⟩), zero_mul, zero_smul]
+  · rw [← hsum x (frontier_subset_closure hx), Fintype.sum_option,
+      image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (hnone h'), zero_add]
+  · simp only [sum_inner, real_inner_smul_left, mul_assoc]
 
 /-- **A transversal vector field**: on a bounded set with `C¹` boundary there is a smooth,
 compactly supported vector field `X` with `1 ≤ ⟪X x, ν x⟫` at every frontier point. -/
@@ -70,46 +92,18 @@ theorem HasCkBoundary.exists_transversal_field (h : HasCkBoundary 1 Ω) (hb : Is
     ∃ X : E → E, ContDiff ℝ ∞ X ∧ HasCompactSupport X ∧
       ∀ x ∈ frontier Ω, 1 ≤ ⟪X x, outwardNormal Ω x⟫ := by
   obtain ⟨A⟩ := HasGraphBoundary.nonempty_graphAtlas h hb.isCompact_closure
-  obtain ⟨ψ, hψ, hψc, hψ01, hsum, hnone, hsome⟩ := A.exists_smooth_partition isOpen_univ
-    (subset_univ _)
   choose M hM0 hM using fun i ↦ (A.chart i).exists_inner_neg_v_outwardNormal_ge
-  refine ⟨fun x ↦ ∑ i, (M i * ψ (some i) x) • -(A.chart i).v,
-    ContDiff.sum fun i _ ↦ (contDiff_const.mul (hψ _)).smul contDiff_const,
-    HasCompactSupport.intro (isCompact_iUnion fun i ↦ hψc (some i)) fun x hx ↦ ?_,
-    fun x hx ↦ ?_⟩
-  · refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (mem_iUnion.2 ⟨i, h'⟩), mul_zero,
-      zero_smul]
-  have hnone0 : ψ none x = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (hnone h')
-  have hs := hsum x (frontier_subset_closure hx)
-  rw [Fintype.sum_option, hnone0, zero_add] at hs
-  rw [sum_inner, ← hs]
+  obtain ⟨X, hX, hXc, hXν⟩ := A.exists_field (k := ⊤) (m := fun i _ ↦ M i) fun _ ↦ contDiff_const
+  refine ⟨X, hX, hXc, fun x hx ↦ ?_⟩
+  obtain ⟨t, ht0, ht1, htx, htν⟩ := hXν x hx
+  rw [htν, ← ht1]
   refine Finset.sum_le_sum fun i _ ↦ ?_
-  rw [real_inner_smul_left]
-  by_cases h0 : ψ (some i) x = 0
+  rcases eq_or_ne (t i) 0 with h0 | h0
   · simp [h0]
-  have hxc := (hsome i (subset_tsupport _ h0)).1
-  have hxc' : x ∈ (A.chart i).cylinder ((A.chart i).r / 2) (A.chart i).h := by
-    rw [A.chart_r, A.chart_h]
-    exact (A.chart i).cylinder_mono le_rfl (by linarith [A.h_pos]) hxc
-  have h1 := hM i x hx hxc'
-  have h2 := (hψ01 (some i) x).1
-  nlinarith
+  exact le_mul_of_one_le_right (ht0 i) (hM i x hx ((A.chart i).cylinder_mono (by rw [A.chart_r])
+    (by rw [A.chart_h]; linarith [A.h_pos]) (htx i h0)))
 
 /-! ### Unit transversal fields on `C²` domains -/
-
-omit [FiniteDimensional ℝ E] in
-/-- The norm of a linear functional in an orthonormal basis: `‖L‖ = √(Σⱼ (L bⱼ)²)`. -/
-private theorem norm_eq_sqrt_sum_sq {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
-    [CompleteSpace E] (L : E →L[ℝ] ℝ) : ‖L‖ = √(∑ j, L (b j) ^ 2) := by
-  rw [← (InnerProductSpace.toDual ℝ E).symm.norm_map L, eq_comm, Real.sqrt_eq_iff_mul_self_eq
-    (Finset.sum_nonneg fun j _ ↦ sq_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_mul_norm,
-    ← b.sum_inner_mul_inner]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have e : ⟪(InnerProductSpace.toDual ℝ E).symm L, b j⟫ = L (b j) :=
-    InnerProductSpace.toDual_symm_apply
-  rw [e, real_inner_comm, e, sq]
 
 /-- On the cylinder of a chart where `g` is differentiable, `⟪-v, ν⟫ = 1 / ‖Dg(π x) ∘ π - ℓ‖`. -/
 private theorem GraphChart.inner_neg_v_outwardNormal {R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop}
@@ -126,51 +120,28 @@ theorem HasCkBoundary.exists_unit_transversal_field (h : HasCkBoundary 2 Ω) (hb
     ∃ α : E → E, ContDiff ℝ 1 α ∧ HasCompactSupport α ∧
       ∀ x ∈ frontier Ω, ⟪α x, outwardNormal Ω x⟫ = 1 := by
   obtain ⟨A⟩ := HasGraphBoundary.nonempty_graphAtlas h hb.isCompact_closure
-  obtain ⟨ψ, hψ, hψc, -, hsum, hnone, hsome⟩ := A.exists_smooth_partition isOpen_univ
-    (subset_univ _)
-  set b := stdOrthonormalBasis ℝ E
-  -- `N i x = ‖Dgᵢ(πᵢ x) ∘ πᵢ - ℓᵢ‖`, of class `C¹`
-  set N : A.ι → E → ℝ := fun i x ↦
-    √(∑ j, (fderiv ℝ (A.chart i).g (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)
-      (kerProjAlong (A.chart i).ℓ (A.chart i).hv (b j)) - (A.chart i).ℓ (b j)) ^ 2)
-  have hN : ∀ i x, N i x = ‖fderiv ℝ (A.chart i).g (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)
-      ∘L kerProjAlong (A.chart i).ℓ (A.chart i).hv - (A.chart i).ℓ‖ :=
-    fun i x ↦ by rw [norm_eq_sqrt_sum_sq b]; rfl
-  have hg2 : ∀ i, ContDiff ℝ 2 (A.chart i).g := fun i ↦ by exact_mod_cast (A.chart i).mem_class
-  have hNC : ∀ i, ContDiff ℝ 1 (N i) := fun i ↦ by
-    refine ContDiff.sqrt (ContDiff.sum fun j _ ↦ ?_) fun x ↦ ?_
-    · exact ((((hg2 i).fderiv_right (m := 1) (by norm_num)).comp
-        (kerProjAlong (A.chart i).ℓ (A.chart i).hv).contDiff).clm_apply
-        contDiff_const |>.sub contDiff_const).pow 2
-    · have h0 := norm_pos_iff.2 ((A.chart i).sub_ne_zero (fderiv ℝ (A.chart i).g
-        (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)))
-      rw [norm_eq_sqrt_sum_sq b, Real.sqrt_pos] at h0
-      exact h0.ne'
-  refine ⟨fun x ↦ ∑ i, (ψ (some i) x * N i x) • -(A.chart i).v,
-    ContDiff.sum fun i _ ↦ (((hψ _).of_le (by exact_mod_cast le_top)).mul (hNC i)).smul
-      contDiff_const,
-    HasCompactSupport.intro (isCompact_iUnion fun i ↦ hψc (some i)) fun x hx ↦ ?_,
-    fun x hx ↦ ?_⟩
-  · refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (mem_iUnion.2 ⟨i, h'⟩), zero_mul,
-      zero_smul]
-  have hnone0 : ψ none x = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (hnone h')
-  have hs := hsum x (frontier_subset_closure hx)
-  rw [Fintype.sum_option, hnone0, zero_add] at hs
-  rw [sum_inner, ← hs]
+  have hg2 i : ContDiff ℝ 2 (A.chart i).g := by exact_mod_cast (A.chart i).mem_class
+  -- the functions `‖Dgᵢ(πᵢ x) ∘ πᵢ - ℓᵢ‖` are of class `C¹`
+  obtain ⟨X, hX, hXc, hXν⟩ := A.exists_field (k := 1) (m := fun i x ↦
+    ‖fderiv ℝ (A.chart i).g (kerProjAlong (A.chart i).ℓ (A.chart i).hv x) ∘L
+      kerProjAlong (A.chart i).ℓ (A.chart i).hv - (A.chart i).ℓ‖) fun i ↦ by
+    have hF := ((((hg2 i).fderiv_right (m := 1) (by norm_num)).comp
+      (kerProjAlong (A.chart i).ℓ (A.chart i).hv).contDiff).clm_comp
+        (contDiff_const (c := kerProjAlong (A.chart i).ℓ (A.chart i).hv))).sub
+          (contDiff_const (c := (A.chart i).ℓ))
+    let e : E ≃ₗᵢ[ℝ] StrongDual ℝ E := InnerProductSpace.toDual ℝ E
+    simpa only [Function.comp_def, LinearIsometryEquiv.norm_map, WithTop.coe_one] using
+      (e.symm.contDiff.comp hF).norm ℝ fun x ↦
+        e.symm.map_eq_zero_iff.not.2 ((A.chart i).sub_ne_zero _)
+  refine ⟨X, hX, hXc, fun x hx ↦ ?_⟩
+  obtain ⟨t, -, ht1, htx, htν⟩ := hXν x hx
+  rw [htν, ← ht1]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [real_inner_smul_left]
-  by_cases h0 : ψ (some i) x = 0
+  rcases eq_or_ne (t i) 0 with h0 | h0
   · simp [h0]
-  have hxc := (hsome i (subset_tsupport _ h0)).1
-  have hxc' : x ∈ (A.chart i).cylinder (A.chart i).r (A.chart i).h := by
-    rw [A.chart_r, A.chart_h]
-    exact (A.chart i).cylinder_mono (by linarith [A.r_pos]) (by linarith [A.h_pos]) hxc
-  rw [(A.chart i).inner_neg_v_outwardNormal hx hxc'
-    (((hg2 i).differentiable (by norm_num)) _), hN]
-  have hpos := norm_pos_iff.2 ((A.chart i).sub_ne_zero (fderiv ℝ (A.chart i).g
-    (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)))
-  field_simp
+  rw [(A.chart i).inner_neg_v_outwardNormal hx ((A.chart i).cylinder_mono
+    (by rw [A.chart_r]; linarith [A.r_pos]) (by rw [A.chart_h]; linarith [A.h_pos]) (htx i h0))
+    ((hg2 i).differentiable two_ne_zero _), mul_one_div_cancel
+      (norm_ne_zero_iff.2 ((A.chart i).sub_ne_zero _)), mul_one]
 
 end PDEResLib

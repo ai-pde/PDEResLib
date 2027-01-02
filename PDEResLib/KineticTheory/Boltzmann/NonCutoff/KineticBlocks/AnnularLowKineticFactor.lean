@@ -115,7 +115,7 @@ theorem exists_norm_fourierInv_dilate_mul_fourier_low_kineticPower_le
   have hi : Integrable (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) volume :=
     (m.integrable.comp_smul (inv_ne_zero hN.ne')).mul_bdd
       (FourierL2.continuous_fourier_of_integrable hΦ).aestronglyMeasurable
-      (ae_of_all _ (FourierL2.norm_fourier_le _))
+      (ae_of_all _ (Real.norm_fourier_le_integral_norm _))
   have hvol : (∫ ξ : Vel d, M ξ) = N ^ d * ∫ ξ : Vel d, ‖m ξ‖ := by
     change (∫ ξ : Vel d, (fun x : Vel d ↦ ‖m x‖) (N⁻¹ • ξ)) = _
     rw [Measure.integral_comp_smul volume (fun x : Vel d ↦ ‖m x‖) N⁻¹,
@@ -192,7 +192,7 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_annular_low_kineticPower_le
     have hi : Integrable (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ) :=
       (m.integrable.comp_smul (inv_ne_zero hN₀.ne')).mul_bdd
         (FourierL2.continuous_fourier_of_integrable (hΦ q hq)).aestronglyMeasurable
-        (ae_of_all _ (FourierL2.norm_fourier_le (Φ q)))
+        (ae_of_all _ (Real.norm_fourier_le_integral_norm (Φ q)))
     exact FourierL2.continuous_fourierInv_of_integrable hi
   have hE : Measurable E :=
     (((measurable_norm.pow_const p).complex_ofReal.mul (hW γ hγ).measurable).sub
@@ -379,7 +379,7 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
     have hF : Integrable (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 (Φ γ) ξ) volume :=
       (m.integrable.comp_smul (inv_ne_zero hN₀.ne')).mul_bdd
       (FourierL2.continuous_fourier_of_integrable hΦ).aestronglyMeasurable
-      (ae_of_all _ (FourierL2.norm_fourier_le _))
+      (ae_of_all _ (Real.norm_fourier_le_integral_norm _))
     exact (continuous_norm.rpow_const (fun _ ↦ Or.inr hp.le)).mul
       (FourierL2.continuous_fourierInv_of_integrable hF).norm
   have hs (v : Vel d) : ‖W (γ + p) v‖ ≤ D * N ^ (-b) :=

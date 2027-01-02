@@ -95,19 +95,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `closedBall c R` is continuous on `[-R, R]`. -/
 theorem continuousOn_sphericalMean_of_continuousOn {u : E → ℝ} {c : E} {R : ℝ}
     (hu : ContinuousOn u (closedBall c R)) : ContinuousOn (sphericalMean u c) (Icc (-R) R) := by
-  have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
-  have hS : MeasurableSet (sphere (0 : E) 1) := isClosed_sphere.measurableSet
-  obtain ⟨C, hC⟩ := (isCompact_closedBall c R).exists_bound_of_continuousOn hu
-  have hmem : ∀ t ∈ Icc (-R) R, ∀ w ∈ sphere (0 : E) 1, c + t • w ∈ closedBall c R :=
-    fun t ht w hw ↦ add_smul_mem_closedBall c hw (abs_le.mpr ht)
-  refine continuousOn_of_dominated (bound := fun _ ↦ C) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
-    (integrable_const C) ?_
-  · exact (hu.comp (by fun_prop : Continuous fun w : E ↦ c + t • w).continuousOn
-      fun w hw ↦ hmem t ht w hw).aestronglyMeasurable hS
-  · exact ae_restrict_of_forall_mem hS fun w hw ↦ hC _ (hmem t ht w hw)
-  · exact ae_restrict_of_forall_mem hS fun w hw ↦
-      hu.comp (by fun_prop : Continuous fun t : ℝ ↦ c + t • w).continuousOn
-        fun t ht ↦ hmem t ht w hw
+  have hφ : Continuous fun p : E × ℝ ↦ c + p.2 • p.1 := by fun_prop
+  exact ParametricIntegral.continuousOn_setIntegral_of_continuousOn (f := fun w t ↦ u (c + t • w))
+    (isCompact_sphere 0 1) subset_rfl isClosed_sphere.measurableSet
+    (euclideanHausdorffMeasure_sphere_lt_top 0 one_pos).ne isCompact_Icc
+    (hu.comp hφ.continuousOn fun p hp ↦ add_smul_mem_closedBall c hp.1 (abs_le.mpr hp.2))
 
 /-! ### From the ball to the sphere mean value property -/
 
@@ -118,7 +110,6 @@ theorem sphere_mean_value_of_ball_mean_value [Nontrivial E] {u : E → ℝ} {c :
     (hmv : ∀ r : ℝ, 0 < r → r ≤ R → u c = ⨍ y in ball c r, u y) {r : ℝ} (hr : 0 < r)
     (hrR : r < R) : u c = ⨍ y in sphere c r, u y ∂μHE[finrank ℝ E - 1] := by
   set n := finrank ℝ E with hn_def
-  have hn : n - 1 + 1 = n := Nat.sub_add_cancel finrank_pos
   set α := (volume : Measure E).real (ball 0 1) with hα_def
   set φ : ℝ → ℝ := fun ρ ↦ ρ ^ (n - 1) * sphericalMean u c ρ with hφ_def
   have hφc : ContinuousOn φ (Icc (-R) R) :=
@@ -137,9 +128,8 @@ theorem sphere_mean_value_of_ball_mean_value [Nontrivial E] {u : E → ℝ} {c :
         setIntegral_sphere_eq_sphericalMean u c hρ.1, ← h1]
     ring
   have hderiv1 : HasDerivAt (fun s ↦ ∫ ρ in (0 : ℝ)..s, φ ρ) (φ r) r := by
-    have hsub : uIcc (0 : ℝ) r ⊆ Icc (-R) R := by
-      rw [uIcc_of_le hr.le]
-      exact Icc_subset_Icc (by linarith) hrR.le
+    have hsub : uIcc (0 : ℝ) r ⊆ Icc (-R) R :=
+      uIcc_subset_Icc ⟨by linarith, by linarith⟩ ⟨by linarith, hrR.le⟩
     refine intervalIntegral.integral_hasDerivAt_right (hφc.mono hsub).intervalIntegrable ?_
       (hφc.continuousAt (Icc_mem_nhds (by linarith) hrR))
     have hsub' : Ioo (0 : ℝ) R ⊆ Icc (-R) R := fun _ hρ ↦ ⟨by linarith [hρ.1], hρ.2.le⟩
@@ -152,11 +142,8 @@ theorem sphere_mean_value_of_ball_mean_value [Nontrivial E] {u : E → ℝ} {c :
     hderiv1.unique hderiv2
   have hS : (n : ℝ) * α = (μHE[n - 1] : Measure E).real (sphere 0 1) := by
     simpa using finrank_mul_measureReal_ball (0 : E) one_pos
-  have hrn : r ^ (n - 1) ≠ 0 := pow_ne_zero _ hr.ne'
-  have hψ : sphericalMean u c r = n * α * u c := by
-    apply mul_left_cancel₀ hrn
-    rw [key]
-    ring
+  have hψ : sphericalMean u c r = n * α * u c :=
+    mul_left_cancel₀ (pow_ne_zero (n - 1) hr.ne') (by linarith)
   rw [setAverage_sphere_eq_sphericalMean u c hr, hψ, ← hS,
     inv_mul_cancel_left₀ (hS ▸ measureReal_sphere_pos (0 : E) one_pos).ne']
 
@@ -186,24 +173,27 @@ theorem integral_radialKernel_mul_eq [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {u
     ← hmv ρ hρ.1 hρ.2, smul_eq_mul]
   ring
 
-/-- The mass `∫_{B(x,ε)} η_ε(x − t) dt` of the radial kernel is positive. -/
-theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : E) :
-    0 < ∫ t in ball x ε, radialKernel ε hε (x - t) := by
+/-- The mass `∫_{B(x,ε)} η_ε(x − t) dt` of the radial kernel is at least `|B(x, ε/2)|`, because
+`η_ε = 1` on the half ball. -/
+theorem measureReal_ball_half_le_setIntegral_radialKernel {ε : ℝ} (hε : 0 < ε) (x : E) :
+    (volume : Measure E).real (ball x (ε / 2)) ≤ ∫ t in ball x ε, radialKernel ε hε (x - t) := by
   have hηc : Continuous (fun t : E ↦ radialKernel ε hε (x - t)) :=
     (contDiff_radialKernel ε hε).continuous.comp (continuous_const.sub continuous_id)
   have h1 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t) =
       (volume : Measure E).real (ball x (ε / 2)) := by
-    rw [setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦ radialKernel_eq_one ε hε
-      (by rw [← dist_eq_norm, dist_comm]; exact (mem_ball.mp ht).le), setIntegral_const,
-      smul_eq_mul, mul_one]
-  have h2 : ∫ t in ball x (ε / 2), radialKernel ε hε (x - t) ≤
-      ∫ t in ball x ε, radialKernel ε hε (x - t) :=
-    setIntegral_mono_set ((hηc.continuousOn.integrableOn_compact (isCompact_closedBall x ε)
-      ).mono_set ball_subset_closedBall) (ae_of_all _ fun t ↦ radialKernel_nonneg ε hε _)
-      (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
-  rw [h1] at h2
-  exact lt_of_lt_of_le (ENNReal.toReal_pos (measure_ball_pos volume x (by positivity)).ne'
-    measure_ball_lt_top.ne) h2
+    rw [setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦
+      radialKernel_eq_one ε hε (mem_ball_iff_norm'.1 ht).le, setIntegral_const, smul_eq_mul,
+      mul_one]
+  rw [← h1]
+  exact setIntegral_mono_set ((hηc.continuousOn.integrableOn_compact (isCompact_closedBall x ε)
+    ).mono_set ball_subset_closedBall) (ae_of_all _ fun t ↦ radialKernel_nonneg ε hε _)
+    (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
+
+/-- The mass `∫_{B(x,ε)} η_ε(x − t) dt` of the radial kernel is positive. -/
+theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : E) :
+    0 < ∫ t in ball x ε, radialKernel ε hε (x - t) :=
+  (ENNReal.toReal_pos (measure_ball_pos volume x (by positivity)).ne'
+    measure_ball_lt_top.ne).trans_le (measureReal_ball_half_le_setIntegral_radialKernel hε x)
 
 /-! ### Smoothness and harmonicity -/
 
@@ -233,21 +223,14 @@ theorem contDiffOn_of_sphere_mean_value [Nontrivial E] {Ω : Set E} (hΩ : IsOpe
   have hc_eq : ∀ x : E, ∫ t in ball x ε, η (x - t) = c := by
     intro x
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero, integral_sub_left_eq_self η volume x]
-    intro t ht
-    apply radialKernel_eq_zero
-    rw [← dist_eq_norm, dist_comm]
-    exact not_lt.mp fun h ↦ ht (mem_ball.mpr h)
+    exact fun t ht ↦ radialKernel_eq_zero ε hε (not_lt.1 (mem_ball_iff_norm'.not.1 ht))
   have hc : 0 < c := hc_eq x₀ ▸ integral_radialKernel_pos hε x₀
   refine ⟨ball x₀ (R / 4), isOpen_ball, mem_ball_self (by positivity), ?_⟩
   have hsmooth : ContDiff ℝ ∞ (fun x ↦ c⁻¹ * (η ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ũ) x) :=
     contDiff_const.mul hconv
   refine hsmooth.contDiffOn.congr fun x hx ↦ ?_
-  have hxK : closedBall x ε ⊆ K := by
-    intro t ht
-    have h1 : dist t x ≤ ε := mem_closedBall.mp ht
-    have h2 : dist x x₀ < R / 4 := mem_ball.mp hx.2
-    rw [hK_def, mem_closedBall]
-    linarith [dist_triangle t x x₀]
+  have hxK : closedBall x ε ⊆ K :=
+    closedBall_subset_closedBall' (by linarith [mem_ball.1 hx.2])
   have hconvx : (η ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ũ) x = u x * c := by
     rw [convolution_eq_swap]
     simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul]
@@ -255,13 +238,9 @@ theorem contDiffOn_of_sphere_mean_value [Nontrivial E] {Ω : Set E} (hΩ : IsOpe
       ← integral_radialKernel_mul_eq hε (hu.mono (hxK.trans hKΩ)) fun ρ hρ hρε ↦
         hmv x hx.1 ρ hρ ((closedBall_subset_closedBall hρε.le).trans (hxK.trans hKΩ))]
     · refine setIntegral_congr_fun isOpen_ball.measurableSet fun t ht ↦ ?_
-      change η (x - t) * ũ t = η (x - t) * u t
       rw [hũ_def, indicator_of_mem (hxK (ball_subset_closedBall ht))]
     · intro t ht
-      rw [hη_def, radialKernel_eq_zero ε hε ?_, zero_mul]
-      rw [← dist_eq_norm, dist_comm]
-      exact not_lt.mp fun h ↦ ht (mem_ball.mpr h)
-  change u x = c⁻¹ * (η ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ũ) x
+      rw [hη_def, radialKernel_eq_zero ε hε (not_lt.1 (mem_ball_iff_norm'.not.1 ht)), zero_mul]
   rw [hconvx, mul_comm, mul_assoc, mul_inv_cancel₀ hc.ne', mul_one]
 
 /-- **Continuous functions with the spherical mean value property are smooth and harmonic.** -/

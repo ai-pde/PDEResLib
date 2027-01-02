@@ -49,8 +49,9 @@ private theorem lp_key (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤
   nlinarith [hdiss x]
 
 omit [CompleteSpace X] in
-/-- The lower bound `(λ − ω) ‖x‖ ≤ ‖λ x − A x‖`. -/
-private theorem lp_lower (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2)
+/-- The lower bound `(λ − ω) ‖x‖ ≤ ‖λ x − A x‖` for an `ω`-dissipative operator `A`. -/
+theorem le_norm_smul_sub_of_re_inner_le
+    (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2)
     (lam : ℝ) (x : A.domain) : (lam - ω) * ‖(x : X)‖ ≤ ‖lam • (x : X) - A x‖ := by
   have hk := lp_key hdiss lam x
   have hcs := re_inner_le_norm (𝕜 := 𝕜) (lam • (x : X) - A x) (x : X)
@@ -66,69 +67,42 @@ private theorem lp_step (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 �
   choose R hR using hr₁
   have hd : 0 < lam₁ - ω := sub_pos.2 h₁
   have hRlip : ∀ z z' : X, ‖(R z : X) - R z'‖ ≤ ‖z - z'‖ / (lam₁ - ω) := fun z z' ↦ by
-    have h := lp_lower hdiss lam₁ (R z - R z')
+    have h := le_norm_smul_sub_of_re_inner_le hdiss lam₁ (R z - R z')
     have heq : lam₁ • ((R z - R z' : A.domain) : X) - A (R z - R z') = z - z' := by
-      calc lam₁ • ((R z - R z' : A.domain) : X) - A (R z - R z')
-          = (lam₁ • (R z : X) - A (R z)) - (lam₁ • (R z' : X) - A (R z')) := by
-            rw [LinearPMap.map_sub, Submodule.coe_sub, smul_sub]; abel
-        _ = z - z' := by rw [hR, hR]
+      rw [LinearPMap.map_sub, Submodule.coe_sub]
+      linear_combination (norm := module) hR z - hR z'
     rw [heq, Submodule.coe_sub] at h
     rw [le_div_iff₀ hd]; linarith
   intro y
   set c := lam - lam₁
   set K : ℝ := |c| / (lam₁ - ω)
-  have hK0 : 0 ≤ K := div_nonneg (abs_nonneg _) hd.le
-  have hK1 : K < 1 := (div_lt_one hd).2 hlam
   let f : X → X := fun z ↦ y - c • (R z : X)
-  have hf : ContractingWith ⟨K, hK0⟩ f := by
-    refine ⟨by exact_mod_cast hK1, LipschitzWith.of_dist_le_mul fun z z' ↦ ?_⟩
+  have hf : ContractingWith ⟨K, div_nonneg (abs_nonneg _) hd.le⟩ f := by
+    refine ⟨by exact_mod_cast ((div_lt_one hd).2 hlam), LipschitzWith.of_dist_le_mul fun z z' ↦ ?_⟩
     simp only [dist_eq_norm, f]
     calc ‖y - c • (R z : X) - (y - c • (R z' : X))‖ = |c| * ‖(R z : X) - R z'‖ := by
           rw [sub_sub_sub_cancel_left, ← smul_sub, norm_smul, Real.norm_eq_abs, norm_sub_rev]
       _ ≤ |c| * (‖z - z'‖ / (lam₁ - ω)) := mul_le_mul_of_nonneg_left (hRlip z z') (abs_nonneg _)
-      _ = K * ‖z - z'‖ := by simp only [K]; ring
+      _ = K * ‖z - z'‖ := by ring
   set z := ContractingWith.fixedPoint f hf
-  have hz : f z = z := ContractingWith.fixedPoint_isFixedPt (f := f) hf
-  refine ⟨R z, ?_⟩
-  have hsplit : lam • (R z : X) - A (R z) = (lam₁ • (R z : X) - A (R z)) + c • (R z : X) := by
-    simp only [c, sub_smul]; abel
-  rw [hsplit, hR z]
-  calc z + c • (R z : X) = (y - c • (R z : X)) + c • (R z : X) := by
-        rw [show y - c • (R z : X) = z from hz]
-    _ = y := sub_add_cancel _ _
-
-/-- Doubling: if `λ − A` is onto on `(ω, b)`, it is onto on `(ω, 2b − ω)`. -/
-private theorem lp_double (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2)
-    {b : ℝ} (h : ∀ lam, ω < lam → lam < b → ∀ y : X, ∃ x : A.domain, lam • (x : X) - A x = y) :
-    ∀ lam, ω < lam → lam < 2 * b - ω → ∀ y : X, ∃ x : A.domain, lam • (x : X) - A x = y := by
-  intro lam hlam hlam2
-  have h₁ : ω < ((lam + ω) / 2 + b) / 2 := by linarith
-  exact lp_step hdiss h₁ (h _ h₁ (by linarith)) (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩)
+  have hz : y - (lam - lam₁) • (R z : X) = z := ContractingWith.fixedPoint_isFixedPt (f := f) hf
+  exact ⟨R z, by linear_combination (norm := module) hR z - hz⟩
 
 /-- Surjectivity of `λ − A` for every `λ > ω`, from one `λ₀ > ω`. -/
 private theorem lp_surj (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2)
     {lam₀ : ℝ} (hlam₀ : ω < lam₀) (hrange : ∀ y : X, ∃ x : A.domain, lam₀ • (x : X) - A x = y)
     (lam : ℝ) (hlam : ω < lam) : ∀ y : X, ∃ x : A.domain, lam • (x : X) - A x = y := by
-  set d := lam₀ - ω
-  have hd : 0 < d := sub_pos.2 hlam₀
-  have hP : ∀ n : ℕ, ∀ mu, ω < mu → mu < ω + 2 ^ (n + 1) * d →
-      ∀ y : X, ∃ x : A.domain, mu • (x : X) - A x = y := by
-    intro n
-    induction n with
-    | zero =>
-      intro mu hmu hmu2
-      simp only [zero_add, pow_one, d] at hmu2
-      exact lp_step hdiss hlam₀ hrange (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩)
-    | succ n ih =>
-      intro mu hmu hmu2
-      refine lp_double hdiss ih mu hmu ?_
-      rw [pow_succ] at hmu2; linarith
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((lam - ω) / d) (by norm_num : (1 : ℝ) < 2)
-  refine hP n lam hlam ?_
-  have h1 : lam - ω < 2 ^ n * d := by rwa [div_lt_iff₀ hd] at hn
-  have h2 : (2 : ℝ) ^ n * d ≤ 2 ^ (n + 1) * d := by
-    rw [pow_succ]; nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) n]
-  linarith
+  have hd : 0 < lam₀ - ω := sub_pos.2 hlam₀
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((lam - ω) / (lam₀ - ω))
+    (by norm_num : (1 : ℝ) < 3 / 2)
+  rw [div_lt_iff₀ hd] at hn
+  induction n generalizing lam with
+  | zero => exact lp_step hdiss hlam₀ hrange (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩)
+  | succ n ih =>
+    refine lp_step (lam₁ := ω + (lam - ω) * (2 / 3)) hdiss (by linarith) (ih _ (by linarith) ?_)
+      (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩)
+    rw [pow_succ] at hn
+    linarith
 
 /-- In a Hilbert space the domain of a dissipative operator with the range condition is dense. -/
 private theorem lp_dense (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2)
@@ -141,10 +115,9 @@ private theorem lp_dense (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 �
   have horth : ⟪(x : X), y⟫_𝕜 = 0 := (Submodule.mem_orthogonal _ _).1 hy _ x.property
   have hk := lp_key hdiss lam₀ x
   rw [hx, ← inner_conj_symm, horth, _root_.map_zero, _root_.map_zero] at hk
-  have hsq : ‖(x : X)‖ ^ 2 ≤ 0 := by nlinarith
   have hx0 : x = 0 := by
     rw [← Submodule.coe_eq_zero, ← norm_eq_zero]
-    exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm hsq (sq_nonneg _))
+    exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by nlinarith) (sq_nonneg _))
   rw [← hx, hx0, LinearPMap.map_zero, Submodule.coe_zero, smul_zero, sub_zero]
 
 end Dissipative
@@ -155,7 +128,8 @@ theorem exists_generator_eq_of_re_inner_le (A : X →ₗ.[𝕜] X) (ω : ℝ)
     (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2) {lam₀ : ℝ}
     (hlam₀ : ω < lam₀) (hrange : ∀ y : X, ∃ x : A.domain, lam₀ • (x : X) - A x = y) :
     ∃ T : C0Semigroup 𝕜 X, T.generator = A ∧ T.IsBound 1 ω :=
-  exists_of_resolvent ⟨lp_dense hdiss hlam₀ hrange, fun lam _ x ↦ lp_lower hdiss lam x,
+  exists_of_resolvent ⟨lp_dense hdiss hlam₀ hrange,
+    fun lam _ x ↦ le_norm_smul_sub_of_re_inner_le hdiss lam x,
     fun lam hlam ↦ lp_surj hdiss hlam₀ hrange lam hlam⟩
 
 omit [CompleteSpace X] in
@@ -167,22 +141,15 @@ theorem re_inner_generator_le (T : C0Semigroup 𝕜 X) {ω : ℝ} (hT : T.IsBoun
     (RCLike.continuous_re.tendsto _).comp ((T.hasGenAt_generator x).inner tendsto_const_nhds)
   have hd : HasDerivAt (fun h : ℝ ↦ Real.exp (ω * h)) ω 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).const_mul ω).exp
-  rw [hasDerivAt_iff_tendsto_slope] at hd
   have h2 : Tendsto (fun h : ℝ ↦ h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2) (𝓝[>] 0)
       (𝓝 (ω * ‖(x : X)‖ ^ 2)) := by
-    refine ((hd.mono_left (nhdsWithin_mono _
-      (show Set.Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh ↦ hh.ne'))).mul_const _).congr
-      fun h ↦ ?_
-    simp [slope, smul_eq_mul]
+    simpa using hd.tendsto_slope_zero_right.mul_const (‖(x : X)‖ ^ 2)
   refine le_of_tendsto_of_tendsto h1 h2 (eventually_nhdsWithin_of_forall fun h (hh : 0 < h) ↦ ?_)
-  change re ⟪h⁻¹ • (T h x - x), (x : X)⟫_𝕜 ≤ h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2
+  simp only
   rw [lp_re_inner_real_smul, inner_sub_left, map_sub, inner_self_eq_norm_sq]
   have hle : re ⟪T h x, (x : X)⟫_𝕜 ≤ Real.exp (ω * h) * ‖(x : X)‖ ^ 2 := by
     refine (re_inner_le_norm _ _).trans ?_
-    have := hT.norm_apply_le hh.le (x : X)
-    rw [one_mul] at this
-    nlinarith [norm_nonneg (x : X)]
-  have hinv : 0 ≤ h⁻¹ := inv_nonneg.2 hh.le
-  nlinarith
+    nlinarith [norm_nonneg (x : X), hT.norm_apply_le hh.le (x : X)]
+  nlinarith [inv_nonneg.2 hh.le]
 
 end C0Semigroup

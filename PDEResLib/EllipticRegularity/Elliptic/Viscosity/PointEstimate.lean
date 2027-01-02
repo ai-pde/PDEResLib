@@ -17,6 +17,10 @@ import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
   the dyadic cubes of side `2^{−(d+4)}` that meet it; on each, the rescaled function satisfies the
   dyadic point estimate, so `measure_gt_le_rpow` (`Foundations/Mechanisms/Harnack.lean`) gives the
   decay of `|{u > t} ∩ Q|`; summing over the cubes and the layer-cake formula give the bound.
+
+## References
+
+* L. A. Caffarelli, X. Cabré, *Fully Nonlinear Elliptic Equations*, AMS, 1995, Chapter 4.
 -/
 
 open MeasureTheory Metric
@@ -50,75 +54,44 @@ theorem dyadicPointEstimate_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : l
           volume {y | y ∈ (euclideanUnitCube d).top ∧ v' y ≤ M}) := by
   obtain ⟨M, ε₀, c, hM, hε₀, hc, hest⟩ := measure_estimate_isPucciSuper hd hl hlL hθ0 hθ hr
   have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
-  set μ₀ := min (c / (2 * r) ^ d) (1 / 2) with hμ₀
-  have hμ₀0 : 0 < μ₀ := lt_min (by positivity) (by norm_num)
+  set μ₀ := min (c / (2 * r) ^ d) (1 / 2)
+  have hμ₀0 : 0 < μ₀ := by positivity
   refine ⟨M, μ₀, ε₀, hM, hμ₀0, (min_le_right _ _).trans_lt (by norm_num), hε₀,
-    fun Ω v f a hv hfc hv0 hΩ ha hva hf v' hv' ↦ ⟨?_, ?_⟩⟩
-  · -- the estimate on a cube `Q` of generation `k + 1`, applied at the scale `ρ = s / (2r)`
-    rintro k Q hQ t ht ⟨x, hxP, hxt⟩
-    have hP := (euclideanUnitCube d).parent_mem k Q hQ
-    have hQP := (euclideanUnitCube d).subset_parent k Q hQ
-    have hQtop := (euclideanUnitCube d).subset_top hQ
-    have hxtop := (euclideanUnitCube d).subset_top hP hxP
-    obtain ⟨m, -, rfl⟩ := hQ
-    obtain ⟨m', -, hP'⟩ := hP
-    set s : ℝ := ((2 : ℝ) ^ (k + 1))⁻¹ with hs
+    fun Ω v f a hv hfc hv0 hΩ ha hva hf v' hv' ↦ ?_⟩
+  -- the estimate on a cube `Q` of side `s`, applied at the scale `ρ = s / (2r)`
+  have key : ∀ (k : ℕ) (m : Fin d → ℤ) (t : ℝ), dyadicCube k m ⊆ (euclideanUnitCube d).top →
+      0 < t → a ≤ t → (∃ x ∈ ball (dyadicCenter k m) (θ * (((2 : ℝ) ^ k)⁻¹ / (2 * r))), v x ≤ t) →
+      ENNReal.ofReal μ₀ * volume (dyadicCube k m) ≤
+        volume {y | y ∈ dyadicCube k m ∧ v' y ≤ M * t} := by
+    intro k m t hQ ht hat hx
+    set s : ℝ := ((2 : ℝ) ^ k)⁻¹ with hs
     have hs0 : 0 < s := by positivity
-    have hs1 : s ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two)
-    have hsk : ((2 : ℝ) ^ k)⁻¹ = 2 * s := by rw [hs, pow_succ]; field_simp
-    set cQ := dyadicCenter (k + 1) m
-    set ρ := s / (2 * r) with hρ
-    have hρ0 : 0 < ρ := by positivity
-    have hxc : ‖x - cQ‖ ≤ d * (2 * s) := by
-      rw [← hsk]
-      rw [hP'] at hxP hQP
-      exact norm_sub_le_of_mem_dyadicCube hxP (hQP (dyadicCenter_mem _ _))
-    have hvx : v x ≤ t := hv' x hxtop ▸ hxt
-    have hta : a ≤ t := (hva x hxtop).trans hvx
-    have hf' : ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * t) :=
-      calc ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω)
-          ≤ ENNReal.ofReal (1 / (2 * r)) * eLpNorm f d (volume.restrict Ω) := by
-            gcongr; exact div_le_div_of_nonneg_right hs1 (by positivity)
-        _ ≤ ENNReal.ofReal (ε₀ * a) := hf
-        _ ≤ ENNReal.ofReal (ε₀ * t) := by gcongr
-    have key := hest Ω v f cQ ρ t hρ0 ht hv hfc hv0
-      ((closedBall_subset_closedBall (div_le_div_of_nonneg_right hs1 (by positivity))).trans
-        (hΩ cQ (hQtop (dyadicCenter_mem _ _))))
-      ⟨x, by
-        rw [mem_ball, dist_eq_norm]
-        refine hxc.trans_lt ?_
-        rw [hρ, mul_div_assoc', lt_div_iff₀ (by positivity)]
-        nlinarith, hvx⟩ hf'
-    calc ENNReal.ofReal μ₀ * volume (dyadicCube (k + 1) m)
-        ≤ ENNReal.ofReal (c * ρ ^ d) := by
-          rw [volume_dyadicCube, ← ENNReal.ofReal_mul hμ₀0.le]
-          refine ENNReal.ofReal_le_ofReal ?_
-          rw [hρ, div_pow]
-          calc μ₀ * s ^ d ≤ c / (2 * r) ^ d * s ^ d :=
-                mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)
-            _ = _ := by ring
-      _ ≤ _ := key
-      _ ≤ _ := measure_mono fun y ⟨hy, hyv⟩ ↦ by
-          have hyQ : y ∈ dyadicCube (k + 1) m := ball_dyadicCenter_subset (k + 1) m
-            (by rwa [show r * ρ = s / 2 by rw [hρ]; field_simp] at hy)
-          exact ⟨hyQ, (hv' y (hQtop hyQ)).symm ▸ hyv⟩
-  · rintro ⟨y, hy, hy1⟩ ha1
-    have hc₀ : unitCenter d ∈ (euclideanUnitCube d).top := dyadicCenter_mem 0 0
-    have key := hest Ω v f (unitCenter d) (1 / (2 * r)) 1 (by positivity) one_pos hv hfc hv0
-      (hΩ _ hc₀) ⟨y, by rwa [mul_one_div], hy1⟩
-      (hf.trans (by gcongr))
-    calc ENNReal.ofReal μ₀ * volume (euclideanUnitCube d).top
-        ≤ ENNReal.ofReal (c * (1 / (2 * r)) ^ d) := by
-          rw [show (euclideanUnitCube d).top = dyadicCube 0 0 from rfl, volume_dyadicCube]
-          simp only [pow_zero, inv_one, one_pow, ENNReal.ofReal_one, mul_one]
-          refine ENNReal.ofReal_le_ofReal ?_
-          rw [div_pow, one_pow, ← div_eq_mul_one_div]
-          exact min_le_left _ _
-      _ ≤ _ := key
-      _ ≤ _ := measure_mono fun y' ⟨hy', hyv⟩ ↦ by
-          have hyQ : y' ∈ (euclideanUnitCube d).top := ball_dyadicCenter_subset 0 0
-            (by rwa [show r * (1 / (2 * r)) = ((2 : ℝ) ^ 0)⁻¹ / 2 by field_simp] at hy')
-          exact ⟨hyQ, (hv' y' hyQ).symm ▸ by simpa using hyv⟩
+    have hsr : s / (2 * r) ≤ 1 / (2 * r) := by
+      gcongr
+      exact inv_le_one_of_one_le₀ (one_le_pow₀ one_le_two)
+    have h1 := hest Ω v f (dyadicCenter k m) (s / (2 * r)) t (by positivity) ht hv hfc hv0
+      ((closedBall_subset_closedBall hsr).trans (hΩ _ (hQ (dyadicCenter_mem _ _)))) hx
+      (le_trans (by gcongr) (hf.trans (by gcongr)))
+    rw [volume_dyadicCube, ← ENNReal.ofReal_mul hμ₀0.le]
+    refine le_trans (ENNReal.ofReal_le_ofReal ?_) (h1.trans (measure_mono fun y ⟨hy, hyv⟩ ↦ ?_))
+    · calc μ₀ * s ^ d ≤ c / (2 * r) ^ d * s ^ d := by gcongr; exact min_le_left _ _
+        _ = _ := by rw [div_pow]; ring
+    · have hyQ := ball_dyadicCenter_subset k m
+        (by rwa [show r * (s / (2 * r)) = s / 2 by field_simp] at hy)
+      exact ⟨hyQ, (hv' y (hQ hyQ)).trans_le hyv⟩
+  refine ⟨?_, fun hy ha1 ↦ ?_⟩
+  · rintro k Q hQ t ht ⟨x, hxP, hxt⟩
+    have hxtop := (euclideanUnitCube d).subset_top ((euclideanUnitCube d).parent_mem k Q hQ) hxP
+    have hvx : v x ≤ t := (hv' x hxtop).symm.trans_le hxt
+    obtain ⟨m, rfl, hm⟩ := exists_eq_dyadicCube_of_mem_parent hQ hxP
+    refine key (k + 1) m t ((euclideanUnitCube d).subset_top hQ) ht ((hva x hxtop).trans hvx)
+      ⟨x, ?_, hvx⟩
+    have hs : 0 < ((2 : ℝ) ^ (k + 1))⁻¹ := by positivity
+    rw [mem_ball_iff_norm, mul_div_assoc', lt_div_iff₀ (by positivity)]
+    nlinarith
+  · have h := key 0 0 1 subset_rfl one_pos ha1 (by simpa [div_eq_mul_inv] using hy)
+    rw [mul_one] at h
+    exact h
 
 /-! ### The `L^ε` estimate -/
 
@@ -141,6 +114,106 @@ theorem natCast_mul_inv_two_pow_le (d : ℕ) : (d : ℝ) * ((2 : ℝ) ^ (d + 4))
   norm_num
   linarith
 
+/-- **The distribution function on small cubes.** Let `u ∈ S̄(λ, Λ, f)` in `B_1` with `u ≥ 1/2`,
+`u ≤ 1` somewhere in `B_{1/4}` and `‖f‖_{L^d(B_1)} ≤ ε₁`. Then `|{u > t} ∩ Q| ≤ C t^{−ε} |Q|` for
+every dyadic cube `Q` of side `2^{−(d+4)}` which meets `B_{1/4}`. -/
+private theorem volume_gt_dyadicCube_le (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
+    ∃ ε C ε₁ : ℝ, 0 < ε ∧ 0 < C ∧ 0 < ε₁ ∧ ∀ u f U : E → ℝ,
+      IsPucciSuper lam Lam f (ball 0 1) u → ContinuousOn f (ball 0 1) →
+      (∀ x ∈ ball (0 : E) 1, 1 / 2 ≤ u x) → (∃ x ∈ ball (0 : E) (1 / 4), u x ≤ 1) →
+      eLpNorm f d (volume.restrict (ball (0 : E) 1)) ≤ ENNReal.ofReal ε₁ →
+      Measurable U → (∀ y ∈ ball (0 : E) 1, U y = u y) → ∀ m : Fin d → ℤ,
+      (dyadicCube (d + 4) m ∩ ball (0 : E) (1 / 4)).Nonempty → ∀ t : ℝ, 0 < t →
+      volume {y | y ∈ dyadicCube (d + 4) m ∧ t < U y} ≤
+        ENNReal.ofReal (C * t ^ (-ε)) * volume (dyadicCube (d + 4) m) := by
+  -- cubes of side `σ = 2^{−N}`, `N = d + 4`; the estimate on `Q₀` at the ratio `r = 8σ/11`
+  have hdσ := natCast_mul_inv_two_pow_le d
+  set σ : ℝ := ((2 : ℝ) ^ (d + 4))⁻¹ with hσ
+  have hσ0 : 0 < σ := by positivity
+  obtain ⟨r, hr0, hσr⟩ : ∃ r : ℝ, 0 < r ∧ σ / (2 * r) = 11 / 16 :=
+    ⟨8 * σ / 11, by positivity, by field_simp; norm_num⟩
+  have hrσ : r = 8 * σ / 11 := by field_simp at hσr; linarith
+  obtain ⟨M, μ₀, ε₀, hM, hμ₀, hμ₀1, hε₀, hpt⟩ := dyadicPointEstimate_of_isPucciSuper hd hl hlL
+    (θ := 7 / 8) (by norm_num) (by norm_num) hr0 (by rw [hrσ]; nlinarith)
+  obtain ⟨ε, C, hε, hC, hLε⟩ := measure_gt_le_rpow (X := E) (μ := volume) hM hμ₀ hμ₀1
+  refine ⟨ε, C, ε₀ / 2, hε, hC, by positivity,
+    fun u f U hu hfc hu0 ⟨x, hx, hux⟩ hf hUm hU m ⟨p, hpQ, hp⟩ t ht ↦ ?_⟩
+  set a : E := WithLp.toLp 2 fun i ↦ (m i : ℝ) / 2 ^ (d + 4)
+  set T : E → E := fun y ↦ a + σ • y with hT
+  have hTc : Continuous T := by fun_prop
+  have hTQ := mem_top_iff_affine_mem_dyadicCube (d := d) (d + 4) m
+  have hTn (y y' : E) : ‖T y' - T y‖ = σ * ‖y' - y‖ := norm_add_smul_sub_add_smul a hσ0.le y' y
+  have hTtop : ∀ y ∈ (euclideanUnitCube d).top, ‖T y‖ < 5 / 16 := fun y hy ↦ by
+    linarith [norm_le_norm_sub_add (T y) p, mem_ball_zero_iff.1 hp,
+      norm_sub_le_of_mem_dyadicCube ((hTQ y).1 hy) hpQ]
+  have hΩ : ∀ y ∈ (euclideanUnitCube d).top, closedBall y (1 / (2 * r)) ⊆ T ⁻¹' ball 0 1 := by
+    intro y hy y' hy'
+    have h1 : σ * ‖y' - y‖ ≤ σ * (1 / (2 * r)) := by gcongr; exact mem_closedBall_iff_norm.1 hy'
+    rw [mul_one_div, hσr, ← hTn] at h1
+    rw [Set.mem_preimage, mem_ball_zero_iff]
+    linarith [norm_le_norm_sub_add (T y') (T y), hTtop y hy]
+  have hTB : ∀ y ∈ (euclideanUnitCube d).top, T y ∈ ball (0 : E) 1 := fun y hy ↦
+    hΩ y hy (mem_closedBall_self (by positivity))
+  obtain ⟨hpte, htop⟩ := hpt _ _ _ (1 / 2) (hu.comp_affine a hσ0)
+    (continuousOn_const.mul (hfc.comp hTc.continuousOn fun _ h ↦ h))
+    (fun y hy ↦ le_trans (by norm_num) (hu0 _ hy)) hΩ (by norm_num) (fun y hy ↦ hu0 _ (hTB y hy))
+    (by
+      rw [eLpNorm_sq_mul_comp_affine hd a hσ0 (hfc.aestronglyMeasurable measurableSet_ball),
+        ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), one_div_mul_eq_div, hσr]
+      refine (mul_le_mul_right hf _).trans ?_
+      rw [← ENNReal.ofReal_mul (by norm_num)]
+      exact ENNReal.ofReal_le_ofReal (by linarith)) (fun y ↦ U (T y)) fun y hy ↦ hU _ (hTB y hy)
+  -- `x` pulled back lies near the center of `Q₀`
+  have hxy : T (σ⁻¹ • (x - a)) = x := by simp [hT, smul_smul, hσ0.ne']
+  have hmeas := hLε (euclideanUnitCube d) (fun y ↦ U (T y)) (hUm.comp hTc.measurable)
+    hpte.toDyadicPointEstimate (htop ⟨σ⁻¹ • (x - a), by
+      rw [mem_ball_iff_norm, ← mul_lt_mul_iff_right₀ hσ0, ← hTn, hxy, mul_div_assoc', mul_comm σ,
+        mul_div_assoc, hσr]
+      linarith [norm_sub_le x (T (unitCenter d)), hTtop _ (dyadicCenter_mem 0 0),
+        mem_ball_zero_iff.1 hx], hux.trans_eq' (congrArg u hxy.symm)⟩ (by norm_num)) t ht
+  have hpre : T ⁻¹' dyadicCube (d + 4) m = (euclideanUnitCube d).top :=
+    Set.ext fun y ↦ (hTQ y).symm
+  rw [volume_eq_preimage_affine a hσ0, volume_eq_preimage_affine a hσ0 (dyadicCube _ m), hpre,
+    mul_left_comm]
+  refine mul_le_mul_right ?_ _
+  refine (measure_mono ?_).trans hmeas
+  exact fun y hy ↦ ⟨hpre.le hy.1, hy.2⟩
+
+/-- **Summation over cubes.** A bound `|{u > t} ∩ Q| ≤ A |Q|` for all dyadic cubes `Q` of side
+`2^{−(d+4)}` which meet `B_{1/4}` gives `|{u > t} ∩ B_{1/4}| ≤ 4ᵈ A |B_{1/4}|`. -/
+private theorem volume_gt_ball_le {U : E → ℝ} {t : ℝ} {A : ENNReal}
+    (h : ∀ m : Fin d → ℤ, (dyadicCube (d + 4) m ∩ ball (0 : E) (1 / 4)).Nonempty →
+      volume {y | y ∈ dyadicCube (d + 4) m ∧ t < U y} ≤ A * volume (dyadicCube (d + 4) m)) :
+    volume {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y} ≤
+      A * (ENNReal.ofReal (4 ^ d) * volume (ball (0 : E) (1 / 4))) := by
+  set S := {m : Fin d → ℤ | (dyadicCube (d + 4) m ∩ ball (0 : E) (1 / 4)).Nonempty}
+  have hcube : ∀ m : Fin d → ℤ, dyadicCube (d + 4) m = (⟨-(d + 4 : ℕ), m⟩ : DyadicCube d).set :=
+    fun m ↦ dyadicCube_eq_set _ _
+  have hcover : {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y} ⊆
+      ⋃ m : S, {y | y ∈ dyadicCube (d + 4) m.val ∧ t < U y} := by
+    rintro y ⟨hy, hyt⟩
+    have hym : y ∈ dyadicCube (d + 4) (DyadicCube.cubeAt (-(d + 4 : ℕ)) y).m :=
+      (hcube _).ge (DyadicCube.mem_cubeAt _ y)
+    exact Set.mem_iUnion.2 ⟨⟨_, y, hym, hy⟩, hym, hyt⟩
+  have hdisj : Pairwise (Function.onFun Disjoint fun m : S ↦ dyadicCube (d + 4) m.val) :=
+    fun m m' hne ↦ Set.disjoint_left.2 fun y h1 h2 ↦ hne (Subtype.ext
+      (congrArg DyadicCube.m (DyadicCube.eq_of_mem_of_mem (Q := ⟨-(d + 4 : ℕ), m.val⟩)
+        (Q' := ⟨-(d + 4 : ℕ), m'.val⟩) rfl ((hcube m.val).le h1) ((hcube m'.val).le h2))))
+  have hunion : (⋃ m : S, dyadicCube (d + 4) m.val) ⊆ ball (0 : E) 1 := by
+    refine Set.iUnion_subset fun ⟨m, p, hpQ, hp⟩ y hy ↦ mem_ball_zero_iff.2 ?_
+    linarith [norm_le_norm_sub_add y p, mem_ball_zero_iff.1 hp, natCast_mul_inv_two_pow_le d,
+      norm_sub_le_of_mem_dyadicCube hy hpQ]
+  calc _ ≤ ∑' m : S, A * volume (dyadicCube (d + 4) m.val) :=
+        (measure_mono hcover).trans ((measure_iUnion_le _).trans
+          (tsum_le_tsum fun m ↦ h m m.property))
+    _ = A * volume (⋃ m : S, dyadicCube (d + 4) m.val) := by
+        rw [ENNReal.tsum_mul_left, measure_iUnion hdisj fun m ↦ measurableSet_dyadicCube _ _]
+    _ ≤ A * volume (ball (0 : E) 1) := by gcongr
+    _ = _ := by
+        have h4 := preimage_affine_ball_zero (0 : E) (by norm_num : (0 : ℝ) < 4) (1 / 4)
+        rw [mul_one_div_cancel (by norm_num)] at h4
+        rw [volume_eq_preimage_affine 0 (by norm_num : (0 : ℝ) < 4) (ball 0 1), h4]
+
 /-- **The `L^ε` estimate** for supersolutions at unit scale (Caffarelli–Cabré, Lemma 4.6). -/
 theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
     ∃ ε C ε₁ : ℝ, 0 < ε ∧ 0 < C ∧ 0 < ε₁ ∧ ∀ u f : E → ℝ,
@@ -149,182 +222,42 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
       eLpNorm f d (volume.restrict (ball (0 : E) 1)) ≤ ENNReal.ofReal ε₁ →
       ∫⁻ y in ball (0 : E) (1 / 4), ENNReal.ofReal (u y ^ ε) ≤
         ENNReal.ofReal C * volume (ball (0 : E) (1 / 4)) := by
-  -- cubes of side `σ = 2^{−N}`, `N = d + 4`; the estimate on `Q₀` at the ratio `r = 8σ/11`
-  set N := d + 4
-  set σ : ℝ := ((2 : ℝ) ^ N)⁻¹ with hσ
-  have hσ0 : 0 < σ := by positivity
-  have hdσ : d * σ ≤ 1 / 16 := natCast_mul_inv_two_pow_le d
-  set r : ℝ := 8 * σ / 11 with hr
-  have hr0 : 0 < r := by positivity
-  have hσr : σ / (2 * r) = 11 / 16 := by rw [hr]; field_simp; norm_num
-  have hθr : 4 * d * r < 7 / 8 := by rw [hr]; nlinarith
-  obtain ⟨M, μ₀, ε₀, hM, hμ₀, hμ₀1, hε₀, hpt⟩ := dyadicPointEstimate_of_isPucciSuper hd hl hlL
-    (θ := 7 / 8) (by norm_num) (by norm_num) hr0 hθr
-  obtain ⟨ε, C₁, hε, hC₁, hLε⟩ := measure_gt_le_rpow (X := E) (μ := volume) hM hμ₀ hμ₀1
+  obtain ⟨ε, C, ε₁, hε, hC, hε₁, hcube⟩ := volume_gt_dyadicCube_le hd hl hlL
   obtain ⟨C', hC', hlayer⟩ :=
-    setLIntegral_rpow_le_of_measure_gt_le (X := E) (μ := volume) hε (C := C₁ * 4 ^ d)
+    setLIntegral_rpow_le_of_measure_gt_le (X := E) (μ := volume) hε (C := C * 4 ^ d)
       (by positivity)
-  refine ⟨ε / 2, 2 ^ (ε / 2) * C', ε₀, by positivity, by positivity, hε₀,
+  refine ⟨ε / 2, 2 ^ (ε / 2) * C', ε₁, by positivity, by positivity, hε₁,
     fun u f hu hfc hu0 x hx hux hf ↦ ?_⟩
-  -- `ũ = (u + 1)/2 ≥ 1/2`, extended by `0` outside `B_1` to a measurable `U`
-  set ũ : E → ℝ := fun y ↦ 1 / 2 * u y + 1 / 2 with hũdef
-  have hũ : IsPucciSuper lam Lam (fun y ↦ 1 / 2 * f y) (ball 0 1) ũ :=
-    hu.affine hl hlL (by norm_num) (1 / 2)
+  have hB : ball (0 : E) (1 / 4) ⊆ ball 0 1 := ball_subset_ball (by norm_num)
+  -- `v = (u + 1)/2 ≥ 1/2`, extended by `0` outside `B_1` to a measurable `U`
+  have hv := hu.affine hl hlL (by norm_num : (0 : ℝ) ≤ 1 / 2) (1 / 2)
   classical
-  set U : E → ℝ := (ball (0 : E) 1).piecewise ũ 0 with hUdef
-  have hUm : Measurable U := hũ.1.measurable_piecewise continuousOn_const measurableSet_ball
-  have hU : ∀ y ∈ ball (0 : E) 1, U y = ũ y := fun y hy ↦ Set.piecewise_eq_of_mem _ _ _ hy
-  -- the cubes meeting `B_{1/4}`
-  set S := {m : Fin d → ℤ | (dyadicCube N m ∩ ball (0 : E) (1 / 4)).Nonempty}
-  have hnear : ∀ m ∈ S, ∀ y ∈ dyadicCube N m, ‖y‖ < 1 / 4 + d * σ := by
-    rintro m ⟨p, hpQ, hp⟩ y hy
-    rw [mem_ball_zero_iff] at hp
-    calc ‖y‖ ≤ ‖y - p‖ + ‖p‖ := norm_le_norm_sub_add y p
-      _ < d * σ + 1 / 4 := add_lt_add_of_le_of_lt (norm_sub_le_of_mem_dyadicCube hy hpQ) hp
-      _ = _ := add_comm _ _
-  -- the distribution of `U` on each cube
-  have hcube : ∀ m ∈ S, ∀ t : ℝ, 0 < t → volume {y | y ∈ dyadicCube N m ∧ t < U y} ≤
-      ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (dyadicCube N m) := by
-    intro m hm t ht
-    set a : E := WithLp.toLp 2 fun i ↦ (m i : ℝ) / 2 ^ N
-    set T : E → E := fun y ↦ a + σ • y with hT
-    have hTQ := mem_top_iff_affine_mem_dyadicCube (d := d) N m
-    have hTn : ∀ y y', ‖T y' - T y‖ = σ * ‖y' - y‖ := fun y y' ↦ by
-      rw [hT, add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hσ0.le]
-    have hTtop : ∀ y ∈ (euclideanUnitCube d).top, ‖T y‖ < 1 / 4 + d * σ := fun y hy ↦
-      hnear m hm _ ((hTQ y).1 hy)
-    have hΩ : ∀ y ∈ (euclideanUnitCube d).top, closedBall y (1 / (2 * r)) ⊆ T ⁻¹' ball 0 1 := by
-      intro y hy y' hy'
-      rw [mem_closedBall, dist_eq_norm] at hy'
-      rw [Set.mem_preimage, mem_ball_zero_iff]
-      have h1 : σ * ‖y' - y‖ ≤ 11 / 16 := by
-        rw [← hσr]
-        exact (mul_le_mul_of_nonneg_left hy' hσ0.le).trans_eq (by ring)
-      calc ‖T y'‖ ≤ ‖T y' - T y‖ + ‖T y‖ := norm_le_norm_sub_add _ _
-        _ < 1 := by rw [hTn]; linarith [hTtop y hy]
-    have hTU : ∀ y ∈ (euclideanUnitCube d).top, U (T y) = ũ (T y) := fun y hy ↦
-      hU _ (hΩ y hy (mem_closedBall_self (by positivity)))
-    have hv := hũ.comp_affine a hσ0
-    have hfT : ENNReal.ofReal (1 / (2 * r)) *
-        eLpNorm (fun x ↦ σ ^ 2 * (1 / 2 * f (a + σ • x))) d
-        (volume.restrict ((fun x ↦ a + σ • x) ⁻¹' ball 0 1)) ≤ ENNReal.ofReal (ε₀ * (1 / 2)) := by
-      rw [show (fun x ↦ σ ^ 2 * (1 / 2 * f (a + σ • x))) =
-          (σ ^ 2 * (1 / 2)) • fun x ↦ f (a + σ • x)
-          by funext x; simp [mul_assoc],
-        eLpNorm_const_smul, eLpNorm_comp_affine hd a hσ0, Real.eNorm_of_nonneg (by positivity),
-        ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_mul (by positivity)]
-      swap
-      · exact hfc.aestronglyMeasurable measurableSet_ball
-      calc _ ≤ ENNReal.ofReal (1 / (2 * r) * (σ ^ 2 * (1 / 2)) * σ⁻¹) * ENNReal.ofReal ε₀ := by
-            gcongr
-        _ = ENNReal.ofReal (11 / 32 * ε₀) := by
-            rw [← ENNReal.ofReal_mul (by positivity)]
-            congr 1
-            rw [hr]; field_simp; norm_num
-        _ ≤ _ := ENNReal.ofReal_le_ofReal (by linarith)
-    obtain ⟨hpte, htop⟩ := hpt (T ⁻¹' ball 0 1) (fun y ↦ ũ (T y))
-      (fun y ↦ σ ^ 2 * (1 / 2 * f (T y))) (1 / 2) hv
-      (continuousOn_const.mul (continuousOn_const.mul
-        (hfc.comp (by fun_prop : Continuous T).continuousOn fun _ h ↦ h)))
-      (fun y hy ↦ by have := hu0 _ hy; simp only [hũdef]; positivity) hΩ (by norm_num)
-      (fun y hy ↦ by
-        have := hu0 _ (hΩ y hy (mem_closedBall_self (by positivity)))
-        simp only [hũdef]; linarith)
-      hfT (fun y ↦ U (T y)) hTU
-    -- `x` pulled back lies near the center of `Q₀`
-    have hxy : T (σ⁻¹ • (x - a)) = x := by simp [hT, smul_smul, hσ0.ne']
-    have hstart := htop ⟨σ⁻¹ • (x - a), by
-      rw [mem_ball, dist_eq_norm]
-      have hc := hTtop _ (dyadicCenter_mem 0 0)
-      have h1 : σ * ‖σ⁻¹ • (x - a) - unitCenter d‖ < σ * (7 / 8 / (2 * r)) := by
-        rw [← hTn, hxy, mul_div_assoc', mul_comm σ, mul_div_assoc, hσr]
-        calc ‖x - T (unitCenter d)‖ ≤ ‖x‖ + ‖T (unitCenter d)‖ := norm_sub_le _ _
-          _ < 1 / 4 + (1 / 4 + d * σ) := add_lt_add (mem_ball_zero_iff.1 hx) hc
-          _ ≤ 7 / 8 * (11 / 16) := by linarith
-      exact lt_of_mul_lt_mul_left h1 hσ0.le, by
-        show ũ (T _) ≤ 1
-        rw [hxy]; simp only [hũdef]; linarith⟩ (by norm_num)
-    have hmeas := hLε (euclideanUnitCube d) (fun y ↦ U (T y)) (hUm.comp (by fun_prop))
-      hpte.toDyadicPointEstimate hstart t ht
-    have hpre : {y | y ∈ (euclideanUnitCube d).top ∧ t < U (T y)} =
-        T ⁻¹' {y | y ∈ dyadicCube N m ∧ t < U y} := by
-      ext y
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, hTQ y]
-      rfl
-    rw [hpre, volume_preimage_affine a hσ0,
-      show (euclideanUnitCube d).top = dyadicCube 0 0 from rfl, volume_dyadicCube] at hmeas
-    simp only [pow_zero, inv_one, one_pow, ENNReal.ofReal_one, mul_one] at hmeas
-    rw [volume_dyadicCube, ← hσ]
-    calc volume {y | y ∈ dyadicCube N m ∧ t < U y}
-        = ENNReal.ofReal (σ ^ d) * (ENNReal.ofReal (σ ^ (-(d : ℝ))) *
-            volume {y | y ∈ dyadicCube N m ∧ t < U y}) := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), Real.rpow_neg hσ0.le,
-            Real.rpow_natCast, mul_inv_cancel₀ (by positivity), ENNReal.ofReal_one, one_mul]
-      _ ≤ ENNReal.ofReal (σ ^ d) * ENNReal.ofReal (C₁ * t ^ (-ε)) := by gcongr
-      _ = _ := mul_comm _ _
-  -- sum over the cubes
-  have hdist : ∀ t : ℝ, 0 < t → volume {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y} ≤
-      ENNReal.ofReal (C₁ * 4 ^ d * t ^ (-ε)) * volume (ball (0 : E) (1 / 4)) := by
-    intro t ht
-    have hcover : {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y} ⊆
-        ⋃ m : S, {y | y ∈ dyadicCube N m.val ∧ t < U y} := by
-      rintro y ⟨hy, hyt⟩
-      set m := (DyadicCube.cubeAt (-(N : ℤ)) y).m
-      have hym : y ∈ dyadicCube N m := by
-        rw [dyadicCube_eq_set]
-        exact (show (⟨-(N : ℤ), m⟩ : DyadicCube d) = DyadicCube.cubeAt (-(N : ℤ)) y from
-          DyadicCube.ext (by simp) rfl) ▸ DyadicCube.mem_cubeAt _ y
-      exact Set.mem_iUnion.2 ⟨⟨m, y, hym, hy⟩, hym, hyt⟩
-    have hdisj : Pairwise (Function.onFun Disjoint fun m : S ↦ dyadicCube N m.val) := by
-      intro m m' hne
-      refine Set.disjoint_left.2 fun y h1 h2 ↦ hne (Subtype.ext ?_)
-      dsimp only at h1 h2
-      rw [dyadicCube_eq_set] at h1 h2
-      exact congrArg DyadicCube.m (DyadicCube.eq_of_mem_of_mem (Q := ⟨-(N : ℤ), m.val⟩)
-        (Q' := ⟨-(N : ℤ), m'.val⟩) rfl h1 h2)
-    have hunion : (⋃ m : S, dyadicCube N m.val) ⊆ ball (0 : E) 1 := by
-      refine Set.iUnion_subset fun m y hy ↦ ?_
-      rw [mem_ball_zero_iff]
-      linarith [hnear m m.property y hy]
-    have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-    have hball :
-        volume (ball (0 : E) 1) = ENNReal.ofReal (4 ^ d) * volume (ball (0 : E) (1 / 4)) := by
-      rw [Measure.addHaar_ball volume 0 (by norm_num : (0 : ℝ) ≤ 1 / 4), finrank_euclideanSpace_fin,
-        ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-      norm_num
-    calc volume {y | y ∈ ball (0 : E) (1 / 4) ∧ t < U y}
-        ≤ ∑' m : S, volume {y | y ∈ dyadicCube N m.val ∧ t < U y} :=
-          (measure_mono hcover).trans (measure_iUnion_le _)
-      _ ≤ ∑' m : S, ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (dyadicCube N m.val) :=
-          tsum_le_tsum fun m ↦ hcube m m.property t ht
-      _ = ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (⋃ m : S, dyadicCube N m.val) := by
-          rw [ENNReal.tsum_mul_left, measure_iUnion hdisj fun m ↦ by
-            rw [dyadicCube_eq_set]; exact DyadicCube.measurableSet_set _]
-      _ ≤ ENNReal.ofReal (C₁ * t ^ (-ε)) * volume (ball (0 : E) 1) := by gcongr
-      _ = _ := by
-          rw [hball, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          ring
+  set U : E → ℝ := (ball (0 : E) 1).piecewise (fun y ↦ 1 / 2 * u y + 1 / 2) 0
+  have hUm : Measurable U := hv.1.measurable_piecewise continuousOn_const measurableSet_ball
+  have hU : ∀ y ∈ ball (0 : E) 1, U y = 1 / 2 * u y + 1 / 2 := fun y hy ↦
+    Set.piecewise_eq_of_mem _ _ _ hy
+  have hf' : eLpNorm (fun y ↦ 1 / 2 * f y) d (volume.restrict (ball (0 : E) 1)) ≤
+      ENNReal.ofReal ε₁ := by
+    change eLpNorm ((1 / 2 : ℝ) • f) _ _ ≤ _
+    rw [eLpNorm_const_smul, Real.eNorm_of_nonneg (by norm_num)]
+    exact (mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.2 (by norm_num))).trans hf
   have hlay := hlayer (ball 0 (1 / 4)) U measurableSet_ball hUm
-    (fun y hy ↦ by
-      have hy1 : y ∈ ball (0 : E) 1 := ball_subset_ball (by norm_num) hy
-      rw [hU y hy1]; have := hu0 y hy1; simp only [hũdef]; positivity) hdist
+    (fun y hy ↦ by rw [hU y (hB hy)]; linarith [hu0 y (hB hy)]) fun t ht ↦ by
+      refine (volume_gt_ball_le fun m hm ↦ hcube _ _ U hv (continuousOn_const.mul hfc)
+        (fun y hy ↦ by linarith [hu0 y hy]) ⟨x, hx, by linarith⟩ hf' hUm hU m hm t ht).trans_eq ?_
+      rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_right_comm]
   -- compare `u ≤ 2U`
   calc ∫⁻ y in ball (0 : E) (1 / 4), ENNReal.ofReal (u y ^ (ε / 2))
       ≤ ∫⁻ y in ball (0 : E) (1 / 4),
           ENNReal.ofReal (2 ^ (ε / 2)) * ENNReal.ofReal (U y ^ (ε / 2)) := by
         refine setLIntegral_mono' measurableSet_ball fun y hy ↦ ?_
-        have hy1 : y ∈ ball (0 : E) 1 := ball_subset_ball (by norm_num) hy
-        have h0 := hu0 y hy1
-        rw [← ENNReal.ofReal_mul (by positivity), ← Real.mul_rpow (by norm_num)
-          (by rw [hU y hy1]; simp only [hũdef]; positivity)]
-        refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow h0 ?_ (by positivity))
-        rw [hU y hy1]; simp only [hũdef]; linarith
-    _ = ENNReal.ofReal (2 ^ (ε / 2)) *
-          ∫⁻ y in ball (0 : E) (1 / 4), ENNReal.ofReal (U y ^ (ε / 2)) :=
-        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+        have h0 := hu0 y (hB hy)
+        rw [hU y (hB hy), ← ENNReal.ofReal_mul (by positivity),
+          ← Real.mul_rpow two_pos.le (by positivity)]
+        gcongr
+        linarith
     _ ≤ ENNReal.ofReal (2 ^ (ε / 2)) * (ENNReal.ofReal C' * volume (ball (0 : E) (1 / 4))) := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         gcongr
     _ = _ := by rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
 

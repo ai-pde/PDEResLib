@@ -194,7 +194,6 @@ theorem summable_weighted_mFourierCoeff {f : EuclideanSpace ℝ (Fin n) → ℂ}
       (isCompact_closedBall 0 (n + 1)) Metric.ball_subset_closedBall (subset_univ _)).congr_ae
       (ae_restrict_of_ae hlift.symm)
   have hs := (memHs_of_memWkp_comp_toTorus cube_subset_ball hW).mono hk
-  unfold MemHs at hs
   refine (summable_congr fun k ↦ ?_).1 hs
   rw [mFourierCoeff_toLp]
 
@@ -239,8 +238,6 @@ theorem toC_ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff �
     toC hs (ofPeriodic f hf hp s) = torusOf f hf.continuous hp := by
   have : (volume : Measure UnitAddCircle).IsAddHaarMeasure :=
     inferInstanceAs (AddCircle.haarAddCircle.IsAddHaarMeasure)
-  have : (volume : Measure (UnitAddTorus (Fin n))).IsOpenPosMeasure :=
-    inferInstanceAs ((Measure.pi fun _ ↦ (volume : Measure UnitAddCircle)).IsOpenPosMeasure)
   apply ContinuousMap.toLp_injective (p := 2) (μ := volume) (E := ℂ) (𝕜 := ℂ)
   rw [toLp_toC, toL2_ofPeriodic]
 

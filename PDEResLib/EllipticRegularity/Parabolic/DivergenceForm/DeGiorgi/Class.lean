@@ -120,11 +120,9 @@ private theorem energy_ball {C₀ ρ r : ℝ} {x₀ : EuclideanSpace ℝ (Fin d)
   · refine setLIntegral_le_of_le_indicator (s := ball z.2 R) (t := ball x₀ r)
       measurableSet_ball measurableSet_ball fun x _ ↦ ?_
     by_cases hx : x ∈ ball x₀ r
-    · rw [indicator_of_mem hx]
-      refine ENNReal.ofReal_le_ofReal (mul_le_of_le_one_left (sq_nonneg _) ?_)
-      exact pow_le_one₀ (hηI x).1 (hηI x).2
-    · rw [hη0 x hx]
-      simp
+    · simpa only [indicator_of_mem hx] using ENNReal.ofReal_le_ofReal
+        (mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ (hηI x).1 (hηI x).2))
+    · simp [hη0 x hx]
   · rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine setLIntegral_le_of_le_indicator (s := Ioc t₁ t₂ ×ˢ ball z.2 R)
       (t := Ioc t₁ t₂ ×ˢ ball x₀ r) (measurableSet_Ioc.prod measurableSet_ball)
@@ -137,14 +135,10 @@ private theorem energy_ball {C₀ ρ r : ℝ} {x₀ : EuclideanSpace ℝ (Fin d)
         rw [← div_pow]
         exact pow_le_pow_left₀ (norm_nonneg _) (hDη _) 2
       have e2 : B ^ 2 * η y.2 ^ 2 ≤ κ ^ 2 / (r - ρ) ^ 2 := by
-        rw [le_div_iff₀ (by positivity)]
-        have h1 : B * (r - ρ) ≤ κ :=
-          (mul_le_mul_of_nonneg_left (by linarith) hB).trans hκ
-        calc B ^ 2 * η y.2 ^ 2 * (r - ρ) ^ 2 ≤ B ^ 2 * 1 * (r - ρ) ^ 2 := by
-              gcongr
-              exact pow_le_one₀ (hηI _).1 (hηI _).2
-          _ = (B * (r - ρ)) ^ 2 := by ring
-          _ ≤ κ ^ 2 := pow_le_pow_left₀ (mul_nonneg hB hd.le) h1 2
+        rw [← mul_pow, ← div_pow]
+        refine pow_le_pow_left₀ (mul_nonneg hB (hηI _).1) ?_ 2
+        exact (mul_le_of_le_one_right hB (hηI _).2).trans ((le_div_iff₀ hd).2
+          ((mul_le_mul_of_nonneg_left (by linarith) hB).trans hκ))
       rw [Real.rpow_neg hd.le, Real.rpow_two, pdgConst]
       calc 8 * Lam ^ 2 / lam * ‖fderiv ℝ η y.2‖ ^ 2 + 2 * B ^ 2 / lam * η y.2 ^ 2
           = 8 * Lam ^ 2 / lam * ‖fderiv ℝ η y.2‖ ^ 2 + 2 / lam * (B ^ 2 * η y.2 ^ 2) := by ring
@@ -152,8 +146,7 @@ private theorem energy_ball {C₀ ρ r : ℝ} {x₀ : EuclideanSpace ℝ (Fin d)
             gcongr
         _ = _ := by ring
     · have hx : y.2 ∉ ball x₀ r := fun hx ↦ hy ⟨hyR.1, hx⟩
-      rw [hη0 _ hx, hηD0 _ hx]
-      simp
+      simp [hη0 _ hx, hηD0 _ hx]
 
 /-- **Weak subsolutions are in `PDG⁺`** on the cylinder `Q_R(z)`, with a constant depending only on
 the dimension, the ellipticity constants and a bound `κ` of `B R`. The gradient is normalized by

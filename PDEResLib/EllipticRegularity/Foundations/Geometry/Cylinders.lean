@@ -22,9 +22,13 @@ different families of "cylinders". A `CylinderGeometry` on a measure space `(X, 
 * `kinetic d` — `Q_r(t, x, v) = {(s, y, w) : t − r² < s ≤ t, |y − x − (s − t) v| < r³, |w − v| < r}`
   in `ℝ × ℝᵈ × ℝᵈ`, with the Galilean scaling `T(s, y, w) = (t + r² s, x + r³ y + r² s v, v + r w)`,
   `𝒬 = 4d + 2`.
+
+`ae_restrict_of_forall_nhds` passes from properties that hold almost everywhere near every point,
+for example on small cylinders, to a whole set. `ae_le_of_forall_pos_le_add` removes an arbitrary
+error from a bound that holds almost everywhere.
 -/
 
-open MeasureTheory Metric
+open MeasureTheory Metric Topology
 
 noncomputable section
 
@@ -82,16 +86,10 @@ theorem surjective_affine (a : E) {c : ℝ} (hc : c ≠ 0) :
 /-- For `c > 0`, the affine map `y ↦ a + c y` sends `B_ρ(0)` onto `B_{cρ}(a)`. -/
 theorem image_affine_ball (a : E) {c : ℝ} (hc : 0 < c) (ρ : ℝ) :
     (fun y : E ↦ a + c • y) '' ball 0 ρ = ball a (c * ρ) := by
-  ext q
-  simp only [Set.mem_image, mem_ball, dist_eq_norm, sub_zero]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hc.le]
-    exact mul_lt_mul_of_pos_left hy hc
-  · intro hq
-    refine ⟨c⁻¹ • (q - a), ?_, by rw [smul_inv_smul₀ hc.ne', add_sub_cancel]⟩
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hc.le), inv_mul_lt_iff₀ hc]
-    exact hq
+  rw [← Set.image_preimage_eq (ball a (c * ρ)) (surjective_affine a hc.ne')]
+  congr 1
+  ext y
+  simp [dist_eq_norm, norm_smul, abs_of_pos hc, hc]
 
 /-- For `c > 0`, the affine map `y ↦ a + c y` pushes an additive Haar measure `μ` forward to
 `c^{−dim E} μ`. -/
@@ -107,14 +105,7 @@ theorem map_affine_addHaar [MeasurableSpace E] [BorelSpace E] [FiniteDimensional
 /-- For `c > 0`, the map `s ↦ t + c s` sends `(−a, 0]` onto `(t − c a, t]`. -/
 theorem image_affine_Ioc (t : ℝ) {c : ℝ} (hc : 0 < c) (a : ℝ) :
     (fun s ↦ t + c * s) '' Set.Ioc (-a) 0 = Set.Ioc (t - c * a) t := by
-  ext q
-  constructor
-  · rintro ⟨s, ⟨h1, h2⟩, rfl⟩
-    constructor <;> nlinarith
-  · rintro ⟨h1, h2⟩
-    refine ⟨(q - t) / c, ⟨?_, ?_⟩, by field_simp; ring⟩
-    · rw [lt_div_iff₀ hc]; linarith
-    · rw [div_le_iff₀ hc]; linarith
+  simpa [add_comm t, neg_add_eq_sub] using Set.image_affine_Ioc hc t (-a) 0
 
 /-- `r^{−a} r^{−b} = r^{−(a+b)}` for `r > 0`, inside `ENNReal.ofReal`. -/
 theorem ofReal_rpow_neg_mul {r : ℝ} (hr : 0 < r) (a b : ℝ) :
@@ -340,5 +331,23 @@ def kinetic (d : ℕ) :
       exact (congrArg norm (by abel)).trans_le norm_add₃_le
     refine ⟨by nlinarith, h2.trans hz2, by nlinarith, ?_⟩
     linarith [norm_sub_norm_le q.2.2 z.2.2]
+
+/-- **Localization of properties that hold almost everywhere**: if every point of `S` has a
+neighborhood on which `P` holds almost everywhere, then `P` holds almost everywhere on `S`. -/
+theorem ae_restrict_of_forall_nhds {X : Type*} [TopologicalSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] {μ : Measure X} {S : Set X} (hS : MeasurableSet S) {P : X → Prop}
+    (h : ∀ z ∈ S, ∃ V ∈ 𝓝 z, ∀ᵐ y ∂μ.restrict V, P y) : ∀ᵐ y ∂μ.restrict S, P y := by
+  rw [ae_restrict_iff' hS, ae_iff]
+  refine measure_null_of_locally_null _ fun z hz ↦ ?_
+  obtain ⟨V, hV, hP⟩ := h z (Classical.not_imp.1 hz).1
+  exact ⟨{y | ¬P y} ∩ V, Filter.mem_of_superset (Filter.inter_mem self_mem_nhdsWithin
+    (mem_nhdsWithin_of_mem_nhds hV)) fun y hy ↦ ⟨(Classical.not_imp.1 hy.1).2, hy.2⟩,
+    measure_mono_null subset_rfl (le_antisymm ((Measure.le_restrict_apply _ _).trans_eq hP) bot_le)⟩
+
+/-- An almost everywhere bound with an arbitrary error. -/
+theorem ae_le_of_forall_pos_le_add {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → ℝ}
+    {c : ℝ} (h : ∀ η, 0 < η → ∀ᵐ x ∂μ, f x ≤ c + η) : ∀ᵐ x ∂μ, f x ≤ c :=
+  eventually_le_const_iff_forall_gt_eventually_lt_const.2 fun b hb ↦
+    (h ((b - c) / 2) (by linarith)).mono fun x hx ↦ by linarith
 
 end EllipticRegularity

@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.MeasureTheory.Convolution.ApproximateIdentity
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 
 /-!
@@ -170,14 +171,21 @@ theorem convex_shrinkOpens (hΩ : Convex ℝ (Ω : Set E)) (ε : ℝ) :
   have h2 : y + w ∈ (Ω : Set E) := hy (by rwa [mem_closedBall, dist_eq_norm, add_sub_cancel_left])
   convert hΩ h1 h2 ha hb hab using 1
   rw [smul_add, smul_add, add_add_add_comm, ← add_smul, hab, one_smul]
-  simp only [w]
-  abel
+  simp [w]
 
 end Shrink
 
 /-! ### Locality of convolution -/
 
 section Locality
+
+omit [FiniteDimensional ℝ E] in
+/-- The derivative of a reflected and translated function `y ↦ f (x - y)`, as it occurs in
+convolution integrals. -/
+theorem _root_.HasFDerivAt.comp_const_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : E → F} {f' : E →L[ℝ] F} {x y : E} (hf : HasFDerivAt f f' (x - y)) :
+    HasFDerivAt (fun y ↦ f (x - y)) (-f') y := by
+  simpa [Function.comp_def] using hf.comp y ((hasFDerivAt_id y).const_sub x)
 
 variable [MeasurableSpace E] {K G H : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
@@ -335,7 +343,7 @@ theorem iteratedFDeriv_convolution_lsmul {f : E → G} (hf : LocallyIntegrableOn
   | succ j ih =>
     intro x hx
     have hkj : ContDiff ℝ ∞ (iteratedFDeriv ℝ j k) := hk.iteratedFDeriv_right (by
-      rw [← WithTop.coe_natCast, ← WithTop.coe_add]; simp)
+      simp)
     have hkjs : support (iteratedFDeriv ℝ j k) ⊆ closedBall 0 r :=
       (support_iteratedFDeriv_subset j).trans (closure_minimal hks isClosed_closedBall)
     have heq : iteratedFDeriv ℝ j (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) =ᶠ[𝓝 x]
@@ -388,12 +396,19 @@ theorem bumpOfRadius_rOut_eq_two_mul_rIn (ε : ℝ) :
   split_ifs <;> dsimp only <;> ring
 
 variable (E) in
-/-- The radius of `bumpOfRadius E ε` tends to `0` as `ε → 0⁺`. For the standard mollifier sequence
-`bumpOfRadius E (1 / (n + 1))`, compose with `tendsto_one_div_add_atTop_nhds_zero_nat`. -/
+/-- The radius of `bumpOfRadius E ε` tends to `0` as `ε → 0⁺`. -/
 theorem tendsto_bumpOfRadius_rOut :
     Tendsto (fun ε ↦ (bumpOfRadius E ε).rOut) (𝓝[>] 0) (𝓝 0) :=
   (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).congr'
     (eventually_nhdsWithin_of_forall fun _ hε ↦ (bumpOfRadius_rOut hε).symm)
+
+variable (E) in
+/-- The radii of the standard mollifier sequence `bumpOfRadius E (1 / (n + 1))` tend to `0`. -/
+theorem tendsto_bumpOfRadius_one_div_rOut :
+    Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
+  (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
+    ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
+      .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
 
 end BumpOfRadius
 
@@ -470,23 +485,8 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Borel
 theorem lintegral_mul_rpow_le {w h : E → ℝ≥0∞} (hw : Measurable w) (hh : Measurable h)
     (hw1 : ∫⁻ t, w t ∂μ = 1) {q : ℝ} (hq : 1 ≤ q) :
     (∫⁻ t, w t * h t ∂μ) ^ q ≤ ∫⁻ t, w t * h t ^ q ∂μ := by
-  have hq0 : 0 < q := by linarith
-  have hexp1 : (0 : ℝ) ≤ 1 / q := by positivity
-  have hexp2 : (0 : ℝ) ≤ 1 - 1 / q := by
-    rw [sub_nonneg, div_le_one hq0]
-    exact hq
-  have hH := ENNReal.lintegral_mul_norm_pow_le (μ := μ)
-    ((hw.mul (hh.pow_const q)).aemeasurable) hw.aemeasurable hexp1 hexp2 (by ring)
-  have hc : (fun t ↦ (w t * h t ^ q) ^ (1 / q) * w t ^ (1 - 1 / q)) = fun t ↦ w t * h t := by
-    funext t
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hexp1, ← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne',
-      ENNReal.rpow_one, mul_right_comm, ← ENNReal.rpow_add_of_nonneg _ _ hexp1 hexp2,
-      show 1 / q + (1 - 1 / q) = 1 by ring, ENNReal.rpow_one]
-  simp only [Pi.mul_apply] at hH
-  rw [hc, hw1, ENNReal.one_rpow, mul_one] at hH
-  calc (∫⁻ t, w t * h t ∂μ) ^ q ≤ ((∫⁻ t, w t * h t ^ q ∂μ) ^ (1 / q)) ^ q :=
-        ENNReal.rpow_le_rpow hH hq0.le
-    _ = _ := by rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
+  simpa [hw1] using
+    lintegral_mul_rpow_le_lintegral_rpow_mul (ν := μ) hw.aemeasurable hh.aemeasurable hq
 
 /-- **Young's inequality for mollifiers**: mollification does not increase the `Lᵖ` norm,
 `‖φ.normed μ ⋆ f‖_p ≤ ‖f‖_p` for `1 ≤ p ≤ ∞` (the case of the probability kernel `φ.normed μ` of
@@ -529,9 +529,7 @@ theorem tendsto_eLpNorm_restrict_normed_convolution_sub {Ω : Opens E} {K : Set 
   have hg : MemLp (L.indicator f) p μ :=
     (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
       (hf.mono_measure (Measure.restrict_mono hsub le_rfl))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) (Eventually.of_forall fun _ ↦ bot_le)
-    ?_
+  refine tendsto_nhds_bot_mono (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) ?_
   filter_upwards [hφ.eventually (Iio_mem_nhds hδ)] with i hi
   refine le_of_eq_of_le (eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet
     fun x hx ↦ ?_)) (eLpNorm_mono_measure _ Measure.restrict_le_self)
@@ -552,74 +550,19 @@ variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasur
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {p : ℝ≥0∞} {f : E → F}
 
-/-- A Young-type bound for a bounded kernel supported in a ball: `‖κ ⋆ g‖_p ≤ C ‖g‖_p`. -/
-private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [NormedAddCommGroup G₁]
-    [NormedSpace ℝ G₁] [NormedAddCommGroup H₁] [NormedSpace ℝ H₁] [NormedAddCommGroup K₁]
-    [NormedSpace ℝ K₁] (L : G₁ →L[ℝ] H₁ →L[ℝ] K₁) {κ : E → G₁} {r : ℝ}
-    (hr : 0 < r) (hκs : support κ ⊆ closedBall 0 r) {B : ℝ} (hB : ∀ t, ‖κ t‖ ≤ B) {g : E → H₁}
-    (hp : 1 ≤ p) (hg : MemLp g p μ)
-    (hm : AEStronglyMeasurable (κ ⋆[L, μ] g) μ) :
-    ∃ C : ℝ, eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal C * eLpNorm g p μ := by
-  let ψ : ContDiffBump (0 : E) := ⟨r, 2 * r, hr, by linarith⟩
-  have hc : 0 < ∫ x, ψ x ∂μ := ψ.integral_pos
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  have hκψ : ∀ t, ‖κ t‖ ≤ B * (∫ x, ψ x ∂μ) * ψ.normed μ t := fun t ↦ by
-    by_cases ht : t ∈ closedBall (0 : E) r
-    · rw [ψ.normed_def, ψ.one_of_mem_closedBall ht, mul_one_div, mul_div_assoc, div_self hc.ne',
-        mul_one]
-      exact hB t
-    · rw [notMem_support.1 fun h ↦ ht (hκs h), norm_zero]
-      exact mul_nonneg (mul_nonneg hB0 hc.le) (ψ.nonneg_normed t)
-  have hgl : LocallyIntegrable (fun x ↦ ‖g x‖) μ := hg.norm.locallyIntegrable hp
-  have hex := (ψ.hasCompactSupport_normed (μ := μ)).convolutionExists_left
-    (ContinuousLinearMap.lsmul ℝ ℝ) (ψ.continuous_normed (μ := μ)) hgl
-  set c := ‖L‖ * (B * ∫ x, ψ x ∂μ)
-  have hc0 : 0 ≤ c := by positivity
-  refine ⟨c, ?_⟩
-  calc eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal c *
-        eLpNorm (ψ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x ↦ ‖g x‖) p μ := by
-        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x ↦ ?_) _
-        rw [convolution_def, convolution_def]
-        refine (norm_integral_le_of_norm_le ((hex x).integrable.const_mul c)
-          (Eventually.of_forall fun t ↦ ?_)).trans ?_
-        · calc ‖L (κ t) (g (x - t))‖ ≤ ‖L‖ * ‖κ t‖ * ‖g (x - t)‖ := L.le_opNorm₂ _ _
-            _ ≤ ‖L‖ * (B * (∫ x, ψ x ∂μ) * ψ.normed μ t) * ‖g (x - t)‖ := by
-                gcongr; exact hκψ t
-            _ = c * (ContinuousLinearMap.lsmul ℝ ℝ (ψ.normed μ t) ‖g (x - t)‖) := by
-                simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, c]; ring
-        · rw [integral_const_mul]
-          exact mul_le_mul_of_nonneg_left (le_abs_self _) hc0
-    _ ≤ ENNReal.ofReal c * eLpNorm g p μ := by
-        gcongr
-        refine (eLpNorm_normed_convolution_le ψ hp hg.aestronglyMeasurable.norm).trans ?_
-        rw [eLpNorm_norm _ hg.aestronglyMeasurable]
-
 omit [CompleteSpace F] in
 /-- The derivatives of the mollification of an `Lᵖ` function, `1 ≤ p < ∞`, are in `Lᵖ(E)`. -/
 theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp : 1 ≤ p)
     (hf : MemLp f p μ) (j : ℕ) :
     MemLp (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p μ := by
-  have hloc := hf.locallyIntegrable hp
-  have hsm : ContDiff ℝ ∞ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
-    (φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _ φ.contDiff_normed hloc
-  have heq : iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) =
+  rw [show iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) =
       iteratedFDeriv ℝ j (φ.normed μ) ⋆[ContinuousMultilinearMap.smulRightL ℝ
-        (fun _ : Fin j ↦ E) F, μ] f := funext fun x ↦
-    iteratedFDeriv_normed_convolution (Ω := ⊤) φ (hloc.locallyIntegrableOn _) (by simp) j
+        (fun _ : Fin j ↦ E) F, μ] f from funext fun x ↦ iteratedFDeriv_normed_convolution (Ω := ⊤)
+    φ ((hf.locallyIntegrable hp).locallyIntegrableOn _) (by simp) j]
   have hc : Continuous (iteratedFDeriv ℝ j (φ.normed μ)) :=
     φ.contDiff_normed.continuous_iteratedFDeriv (by exact_mod_cast le_top)
-  obtain ⟨B, hB⟩ := hc.bounded_above_of_compact_support
-    ((φ.hasCompactSupport_normed (μ := μ)).iteratedFDeriv j)
-  have hm :=
-    (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
-    (μ := μ)
-  obtain ⟨C, hC⟩ := eLpNorm_convolution_le_of_bounded
-    (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j ↦ E) F) φ.rOut_pos
-    ((support_iteratedFDeriv_subset j).trans φ.tsupport_normed_eq.subset) hB hp hf
-    (heq ▸ hm)
-  rw [← heq] at hC
-  exact (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2
-    (hC.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top))
+  exact YoungConvolution.memLp_convolution_bilin μ _ hp le_rfl (by rw [inv_one, add_comm])
+    (hc.memLp_of_hasCompactSupport ((φ.hasCompactSupport_normed (μ := μ)).iteratedFDeriv j)) hf
 
 end LpDeriv
 

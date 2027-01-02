@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Data.Int.Log
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -49,8 +50,7 @@ theorem norm_zero_le_dyadic_of_norm_sub_le {F : Type*} [SeminormedAddCommGroup F
       (norm_add_le _ _).trans (add_le_add (norm_sum_le _ _) le_rfl)
     _ ≤ C * ((2 : ℝ) ^ n) ^ (-m) * (∑ j ∈ Finset.range n, ((2 : ℝ) ^ j) ^ (m - b)) +
         D * ((2 : ℝ) ^ n) ^ (-b) := by
-      rw [Finset.mul_sum]
-      exact add_le_add (Finset.sum_le_sum hstep) hend
+      simpa [Finset.mul_sum] using add_le_add (Finset.sum_le_sum hstep) hend
     _ ≤ C * ((2 : ℝ) ^ n) ^ (-m) *
         (((2 : ℝ) ^ n) ^ (m - b) / ((2 : ℝ) ^ (m - b) - 1)) +
         D * ((2 : ℝ) ^ n) ^ (-b) :=
@@ -81,7 +81,6 @@ theorem le_mul_one_add_rpow_of_le_dyadic {x b C D y : ℝ} (hx : 0 ≤ x) (hb : 
   rw [mul_assoc]
   by_cases hlarge : 1 ≤ x
   · obtain ⟨n, hn, hn'⟩ := exists_nat_pow_near hlarge (by norm_num : (1 : ℝ) < 2)
-    have hN : 1 ≤ (2 : ℝ) ^ n := one_le_pow₀ (by norm_num)
     have hxs : 1 + x ≤ 4 * (2 : ℝ) ^ n := by rw [pow_succ] at hn'; linarith
     exact (hdyadic n hn).trans (mul_le_mul (le_add_of_nonneg_right hD)
       (hscale (pow_pos two_pos _) hxs) (Real.rpow_nonneg (by positivity) _) hsum)
@@ -124,8 +123,7 @@ theorem zpow_sub_mul_le {m : ℕ} (hm : 0 < m) {ρ : ℝ} (hρ : 0 < ρ) (j : �
   have hA : ((2 : ℝ) ^ Int.log 2 ρ⁻¹) ^ m ≤ 1 / ρ ^ m := by
     rw [one_div, ← inv_pow]; exact pow_le_pow_left₀ hpos.le h2 m
   have hB : (1 : ℝ) / 2 ^ (j * m) ≤ (1 / 2) ^ j := by
-    rw [one_div_pow, one_div, one_div]
-    exact inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) (by nlinarith))
+    simpa using inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) (by nlinarith))
   exact mul_le_mul hA hB (by positivity) (by positivity)
 
 /-- `2^{km} (2^k ρ)^{−N} ≤ ρ^{−m} 2^{−j}` for `k = k₀ + 1 + j`, `k₀ = ⌊log₂ ρ⁻¹⌋`, `m < N`. -/
@@ -140,7 +138,6 @@ theorem zpow_div_zpow_mul_pow_le {m N : ℕ} (hmN : m < N) {ρ : ℝ} (hρ : 0 <
     have := mul_lt_mul_of_pos_right h2 hρ
     rwa [inv_mul_cancel₀ hρ.ne'] at this
   obtain ⟨p, rfl⟩ : ∃ p : ℕ, N = m + p := ⟨N - m, by omega⟩
-  have hp1 : 1 ≤ p := by omega
   have hb : (2 : ℝ) ^ (j : ℤ) = 2 ^ j := zpow_natCast 2 j
   have e1 : (2 : ℝ) ^ (k₀ + 1 + j) = a * 2 ^ j := by rw [zpow_add₀ two_ne_zero, hb]
   have e2 : (2 : ℝ) ^ ((k₀ + 1 + j) * m) = (a * 2 ^ j) ^ m := by
@@ -184,7 +181,6 @@ theorem tsum_zpow_mul_div_one_add_pow_le {m N : ℕ} (hm : 0 < m) (hmN : m < N) 
   · intro j
     rw [← ofReal_half, ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
-    have hk : (0 : ℝ) < 2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ := by positivity
     calc (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ + 1 + j) * m) / (1 + 2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ) ^ N
         ≤ (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ + 1 + j) * m) / (2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ) ^ N := by
           gcongr
@@ -217,8 +213,7 @@ theorem sum_range_pow_mul_sum_range_abs_mul_add_le
     _ = (∑ k ∈ Finset.range M, q ^ k) * (A * B) := (Finset.sum_mul ..).symm
     _ ≤ _ := by
       have hgeo : ∑ k ∈ Finset.range M, q ^ k ≤ (1 - q)⁻¹ := by
-        rw [← tsum_geometric_of_lt_one hq hq₁]
-        exact (summable_geometric_of_lt_one hq hq₁).sum_le_tsum _ (fun _ _ ↦ pow_nonneg hq _)
-      exact mul_le_mul_of_nonneg_right hgeo (by dsimp [A, B]; positivity)
+        simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := M) hq hq₁
+      exact mul_le_mul_of_nonneg_right hgeo (by positivity)
 
 end DyadicSums

@@ -95,8 +95,6 @@ theorem sum_convolution_schwartz {ι : Type*} (s : Finset ι) (K : ι → 𝓢(V
       (((∑ i ∈ s, K i : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x := by
   simp only [convolution_def]
   rw [← integral_finsetSum s fun i _ ↦ convolutionExistsAt_schwartz (K i) hh x]
-  congr 1
-  ext t
   simp
 
 /-- `‖K ⋆ h‖_r ≤ ‖K‖_1 ‖h‖_r` (Young). -/
@@ -156,11 +154,7 @@ theorem measurable_eLpNorm_translate_sub (hp : p ≠ ⊤) {h : V → ℂ}
   have hmeas (t : V) : AEStronglyMeasurable (fun x ↦ g (x - t) - g x) volume :=
     ((hg.comp_measurable (measurable_id.sub_const t)).sub hg).aestronglyMeasurable
   simp_rw [fun t ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hmeas t)]
-  refine Measurable.pow_const ?_ _
-  refine Measurable.lintegral_prod_right' (f := fun z : V × V ↦ ‖g (z.2 - z.1) - g z.2‖ₑ ^
-    p.toReal) ?_
-  exact (((hg.measurable.comp (measurable_snd.sub measurable_fst)).sub
-    (hg.measurable.comp measurable_snd)).eNorm).pow_const _
+  fun_prop
 
 /-- Change of variables `t = R⁻¹ y` in a lower integral. -/
 theorem lintegral_comp_smul_mul {φ : V → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :
@@ -252,9 +246,8 @@ theorem blockOp_ofFun (j : ℕ) {h : V → ℂ} (hh : MemLp h p volume) :
       volume] ((hh.toLp h : Lp ℂ p (volume : Measure V)) : V → ℂ)) p volume := by
     rw [← kernel, hconv]
     exact χ.memLp_blockFn j hh
-  rw [blockOp, ofFun, fourierMultiplierCLM_coe_Lp _ _ hq, ofFun]
-  congr 1
-  exact MemLp.toLp_congr _ _ (by rw [← kernel, hconv])
+  rw [blockOp, ofFun, fourierMultiplierCLM_coe_Lp _ _ hq, ofFun,
+    MemLp.toLp_congr _ (χ.memLp_blockFn j hh) (by rw [← kernel, hconv])]
 
 /-- If `h` belongs to $L^{p}$ with respect to `volume`, then `distLpNorm p (χ.blockOp j (ofFun p
 hh))` equals the $L^{p}$ seminorm of `χ.blockFn j h` for `volume`. -/
@@ -307,24 +300,17 @@ theorem tendsto_lowFn (hp : p ≠ ⊤) {h : V → ℂ} (hh : MemLp h p volume) :
   set G : V → ℝ≥0∞ := fun t ↦ eLpNorm (fun x ↦ h (x - t) - h x) p volume with hG
   have hGm : Measurable G := measurable_eLpNorm_translate_sub hp hh.aestronglyMeasurable
   have hG0 : Tendsto G (𝓝 0) (𝓝 0) := PDEResLib.tendsto_eLpNorm_comp_sub_sub Fact.out hp hh
-  have hGle : ∀ t, G t ≤ 2 * eLpNorm h p volume := by
-    intro t
-    have hmp := measurePreserving_sub_right (volume : Measure V) t
-    calc G t ≤ eLpNorm (fun x ↦ h (x - t)) p volume + eLpNorm h p volume :=
-          eLpNorm_sub_le Fact.out
-      _ = 2 * eLpNorm h p volume := by
-          rw [show (fun x ↦ h (x - t)) = h ∘ fun x ↦ x - t from rfl,
-            eLpNorm_comp_measurePreserving hh.aestronglyMeasurable hmp, two_mul]
+  have hGle (t) : G t ≤ 2 * eLpNorm h p volume := (eLpNorm_sub_le Fact.out).trans_eq <| by
+    rw [show (fun x ↦ h (x - t)) = h ∘ fun x ↦ x - t from rfl, eLpNorm_comp_measurePreserving
+      hh.aestronglyMeasurable (measurePreserving_sub_right volume t), two_mul]
   have hlim : Tendsto (fun N : ℕ ↦ ∫⁻ y, ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) atTop (𝓝 0) := by
     have hfin : ∫⁻ y, ‖K₀ y‖ₑ * (2 * eLpNorm h p volume) ≠ ⊤ := by
       rw [lintegral_mul_const' _ _ (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hh.eLpNorm_ne_top)]
       exact ENNReal.mul_ne_top K₀.integrable.2.ne
         (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hh.eLpNorm_ne_top)
-    have hc : ∀ y : V, Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹ • y) atTop (𝓝 0) := by
-      intro y
-      have h1 : Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹) atTop (𝓝 0) :=
-        tendsto_inv_atTop_zero.comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
-      simpa using h1.smul_const y
+    have hc (y : V) : Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹ • y) atTop (𝓝 0) := by
+      simpa using (tendsto_inv_atTop_zero.comp
+        (tendsto_pow_atTop_atTop_of_one_lt (one_lt_two : (1 : ℝ) < 2))).smul_const y
     have := tendsto_lintegral_of_dominated_convergence
       (F := fun (N : ℕ) y ↦ ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) (f := fun _ ↦ 0)
       (fun y ↦ ‖K₀ y‖ₑ * (2 * eLpNorm h p volume))

@@ -17,6 +17,7 @@ The predicate `HolderTwoBound α M f S` says that `f`, `Df` and `D²f` are bound
 * `exists_holderTwoBound_comp`: composition with a map in `C^{2,α}`, with uniform constants.
 * `exists_holderTwoBound_of_cover`: patching, with uniform constants.
 * `ContDiffHolderOn.exists_holderTwoBound`: functions in `C^{2,α}_loc` on bounded sets.
+* `contDiffHolderOn_two_comp`: compositions of maps in `C^{2,α}_loc`.
 * `exists_lipschitz_of_isBounded`: `C¹` maps are Lipschitz on bounded sets.
 -/
 
@@ -156,27 +157,8 @@ theorem fderiv_fderiv_comp_apply {f : E' → F} {Φ : E → E'} {x : E} (hf : Co
 /-- The bound of a composition of operator-valued functions. -/
 theorem HolderBound.comp_clm {X : Type*} [PseudoMetricSpace X] {S : Set X} {P : X → E' →L[ℝ] F}
     {T : X → E →L[ℝ] E'} (hP : HolderBound α M P S) (hT : HolderBound α N T S) :
-    HolderBound α (2 * (M * N)) (fun x ↦ (P x).comp (T x)) S := by
-  have hM := hP.nonneg
-  have hN := hT.nonneg
-  refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-  · have h1 : ‖(P x).comp (T x)‖ ≤ M * N := (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_mul (hP.norm_le x hx) (hT.norm_le x hx) (norm_nonneg _) hM)
-    have : 0 ≤ M * N := by positivity
-    linarith
-  · have h1 : (P x).comp (T x) - (P y).comp (T y) =
-        (P x).comp (T x - T y) + (P x - P y).comp (T y) := by
-      ext v
-      simp
-    rw [h1]
-    calc _ ≤ ‖P x‖ * ‖T x - T y‖ + ‖P x - P y‖ * ‖T y‖ := (norm_add_le _ _).trans
-          (add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
-            (ContinuousLinearMap.opNorm_comp_le _ _))
-      _ ≤ M * (N * dist x y ^ α) + M * dist x y ^ α * N := by
-          gcongr
-          exacts [hP.norm_le x hx, hT.norm_sub_le x hx y hy, hP.norm_sub_le x hx y hy,
-            hT.norm_le y hy]
-      _ = _ := by ring
+    HolderBound α (2 * (M * N)) (fun x ↦ (P x).comp (T x)) S :=
+  hP.bilin_of_opNorm_le_one (ContinuousLinearMap.norm_compL_le ℝ E E' F) hT
 
 /-- The bound of a function `G` with values in the bilinear maps which is given by
 `G(v, w) = P (Q(v, w)) + R(T v, T w)`. -/
@@ -227,8 +209,7 @@ theorem HolderBound.of_apply_apply_eq {X : Type*} [PseudoMetricSpace X] {S : Set
     refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add t1 t2))
       ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add t3 t4))
         t5))).trans_eq ?_)
-    rw [← hD]
-    ring
+    linarith
 
 /-- **Composition with a map in `C^{2,α}`.** The constant depends on the bounds of the map only. -/
 theorem exists_holderTwoBound_comp (hα : 0 ≤ α) {Φ : E → E'} {T : Set E'} (hS : IsOpen S)
@@ -259,5 +240,24 @@ theorem exists_holderTwoBound_comp (hα : 0 ≤ α) {Φ : E → E'} {T : Set E'}
       fderiv_fderiv_comp_apply (hfa x hx) (hΦa x hx) v w).mono Subset.rfl ?_
     have : 0 ≤ (K + 2 * K * M) * N := by positivity
     linarith
+
+/-- Compositions of maps in `C^{2,α}_loc`. -/
+theorem contDiffHolderOn_two_comp [ProperSpace E] [ProperSpace E'] (hα : 0 < α)
+    (hα1 : α ≤ 1) {f : E' → F} {Φ : E → E'} (hf : ContDiffHolderOn 2 α f univ)
+    (hΦ : ContDiffHolderOn 2 α Φ univ) : ContDiffHolderOn 2 α (f ∘ Φ) univ := by
+  have hf1 : ContDiff ℝ 2 f := contDiffOn_univ.1 hf.1
+  have hΦ1 : ContDiff ℝ 2 Φ := contDiffOn_univ.1 hΦ.1
+  refine (contDiffHolderOn_two_iff isOpen_univ hα).2 ⟨(hf1.comp hΦ1).contDiffOn, fun x _ ↦ ?_⟩
+  have hb : IsBounded (Φ '' ball x 1) :=
+    ((isCompact_closedBall x 1).image hΦ1.continuous).isBounded.subset
+      (image_mono ball_subset_closedBall)
+  obtain ⟨r, hr⟩ := hb.subset_ball 0
+  obtain ⟨M, hM⟩ := hΦ.exists_holderTwoBound hα hα1 (isBounded_ball (x := x) (r := 1))
+  obtain ⟨N, hN⟩ := hf.exists_holderTwoBound hα hα1 (isBounded_ball (x := (0 : E')) (r := r))
+  obtain ⟨L, hL, hΦL⟩ := exists_lipschitz_of_isBounded (hΦ1.of_le one_le_two)
+    (isBounded_ball (x := x) (r := 1))
+  obtain ⟨C, -, hC⟩ := exists_holderTwoBound_comp (F := F) hα.le isOpen_ball isOpen_ball
+    (mapsTo_iff_image_subset.2 hr) hΦ1.contDiffOn hM hL hΦL
+  exact (hC f N hf1.contDiffOn hN).two.locHolderOn isOpen_ball x (mem_ball_self one_pos)
 
 end PDEResLib

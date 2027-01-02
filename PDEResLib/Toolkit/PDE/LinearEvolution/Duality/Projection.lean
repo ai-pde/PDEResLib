@@ -150,8 +150,7 @@ theorem projV_projV (N : ℕ) (v : V) : Q.projV N (Q.projV N v) = Q.projV N v :=
 theorem norm_proj_le (N : ℕ) (h : H) : ‖Q.proj N h‖ ≤ ‖h‖ := by
   have h1 : ‖Q.proj N h‖ ^ 2 = ⟪h, Q.proj N h⟫ := by
     rw [← real_inner_self_eq_norm_sq, Q.inner_proj_left, Q.proj_proj]
-  have h2 := real_inner_le_norm h (Q.proj N h)
-  nlinarith [norm_nonneg (Q.proj N h), norm_nonneg h]
+  nlinarith [norm_nonneg (Q.proj N h), norm_nonneg h, real_inner_le_norm h (Q.proj N h)]
 
 /-- For `ℓ ∈ H'` with Riesz representative `y`, `‖ℓ ∘ (1 − P N)‖ ≤ ‖y − P N y‖`. -/
 theorem norm_comp_id_sub_proj_le (N : ℕ) (ℓ : StrongDual ℝ H) :
@@ -177,12 +176,10 @@ theorem norm_comp_id_sub_proj_le_two_mul (N : ℕ) (ℓ : StrongDual ℝ H) :
 
 /-- `ℓ ∘ (1 − P N) → 0` in `H'` for every `ℓ ∈ H'`. -/
 theorem tendsto_norm_comp_id_sub_proj (ℓ : StrongDual ℝ H) :
-    Tendsto (fun N ↦ ‖ℓ.comp (ContinuousLinearMap.id ℝ H - Q.proj N)‖) atTop (𝓝 0) := by
-  set y := (InnerProductSpace.toDual ℝ H).symm ℓ
-  have h : Tendsto (fun N ↦ ‖y - Q.proj N y‖) atTop (𝓝 0) := by
-    have := ((tendsto_const_nhds (x := y)).sub (Q.tendsto_proj y)).norm
-    simpa using this
-  exact squeeze_zero (fun N ↦ norm_nonneg _) (fun N ↦ Q.norm_comp_id_sub_proj_le N ℓ) h
+    Tendsto (fun N ↦ ‖ℓ.comp (ContinuousLinearMap.id ℝ H - Q.proj N)‖) atTop (𝓝 0) :=
+  squeeze_zero (fun N ↦ norm_nonneg _) (fun N ↦ Q.norm_comp_id_sub_proj_le N ℓ) (by
+    simpa using ((tendsto_const_nhds (x := (InnerProductSpace.toDual ℝ H).symm ℓ)).sub
+      (Q.tendsto_proj ((InnerProductSpace.toDual ℝ H).symm ℓ))).norm)
 
 /-! ### The truncated skew form -/
 
@@ -208,13 +205,11 @@ theorem projSkewForm_apply_of_mem (N : ℕ) {v : V} (hv : v ∈ Q.skewForm.domai
 /-- On the range of `P_V N`, `σ_N = σ`. -/
 theorem projSkewForm_apply_of_projV_eq (N : ℕ) {v : V} (hv : Q.projV N v = v) :
     Q.projSkewForm N v = Q.skewForm ⟨v, hv ▸ Q.projV_mem_domain N v⟩ := by
-  rw [projSkewForm_apply]
   exact congrArg Q.skewForm (Subtype.ext hv)
 
 /-- `σ_N(v, P N h) = σ_N(v, h)`. -/
 theorem projSkewForm_apply_proj (N : ℕ) (v : V) (h : H) :
     Q.projSkewForm N v (Q.proj N h) = Q.projSkewForm N v h := by
-  rw [projSkewForm_apply]
   exact (Q.skewForm_projV N ⟨_, Q.projV_mem_domain N v⟩ h).symm.trans
     (congrArg (fun f : StrongDual ℝ H ↦ f h)
       (congrArg Q.skewForm (Subtype.ext (Q.projV_projV N v))))
@@ -230,8 +225,7 @@ theorem abs_projSkewForm_self_le (N : ℕ) (v : V) :
   rw [e]
   refine (Q.abs_skewForm_self_le d).trans (mul_le_mul_of_nonneg_left ?_ Q.skewConst_nonneg)
   have h1 : Q.incWH (Q.incVW d) = Q.proj N (Q.ι v) := Q.ι_projV N v
-  rw [h1]
-  exact pow_le_pow_left₀ (norm_nonneg _) (Q.norm_proj_le N _) 2
+  simpa [h1] using pow_le_pow_left₀ (norm_nonneg _) (Q.norm_proj_le N _) 2
 
 /-! ### The truncated problems -/
 
@@ -335,15 +329,7 @@ theorem memLp_adjointDual_of_continuous {h : ℝ → V} (hh : h ∈ backwardTest
     {g : ℝ → StrongDual ℝ H} (hg : Continuous g) :
     MemLp (fun t ↦ -((innerSL ℝ (Q.ι (deriv h t))).comp Q.incWH) - (g t).comp Q.incWH +
       (Q.gardingForm t).flip (h t)) 2 Q.μ := by
-  have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
-  have hdc := continuous_deriv_of_mem_backwardTests hh
-  have h1 : MemLp (fun t ↦ (innerSL ℝ (Q.ι (deriv h t))).comp Q.incWH) 2 Q.μ :=
-    memLp_of_continuousOn_Icc (((innerSL ℝ).continuous.comp (Q.ι.continuous.comp hdc)).clm_comp
-      continuous_const).continuousOn
-  have h2 : MemLp (fun t ↦ (g t).comp Q.incWH) 2 Q.μ :=
-    memLp_of_continuousOn_Icc (hg.clm_comp continuous_const).continuousOn
-  exact MemLp.add (ε := StrongDual ℝ W) (MemLp.sub (E := StrongDual ℝ W)
-    (MemLp.neg (E := StrongDual ℝ W) h1) h2) ((Q.projected 0).memLp_gardingForm_flip hc)
+  exact (Q.projected 0).memLp_adjoint_of_continuous hh hg
 
 /-- The truncation error `σ(h, (1 − P N) ·)` tends to zero in `L²(0, T; W')`. -/
 private theorem tendsto_integral_norm_sq_error {g : ℝ → StrongDual ℝ H} (hg : Continuous g) :
@@ -351,36 +337,24 @@ private theorem tendsto_integral_norm_sq_error {g : ℝ → StrongDual ℝ H} (h
       ‖((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH‖ ^ 2) atTop
       (𝓝 0) := by
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hg.continuousOn (s := Icc 0 Q.T))
-  set K := ‖Q.incWH‖
-  have hK : 0 ≤ K := norm_nonneg _
-  have hle : ∀ N t, ‖((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH‖ ≤
-      ‖(g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)‖ * K := fun N t ↦
+  have hle (N : ℕ) (t : ℝ) :
+      ‖((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH‖ ≤
+        ‖(g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)‖ * ‖Q.incWH‖ :=
     ContinuousLinearMap.opNorm_comp_le _ _
-  set e : ℕ → ℝ → ℝ := fun N t ↦
-    ‖((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH‖ ^ 2 with he
-  have hmeas : ∀ N, AEStronglyMeasurable (e N) Q.μ := fun N ↦
-    (((hg.clm_comp continuous_const).clm_comp continuous_const).norm.pow 2).aestronglyMeasurable
-  have hbound : ∀ N, ∀ᵐ t ∂Q.μ, ‖e N t‖ ≤ (2 * S * K) ^ 2 := fun N ↦
-    ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ by
-      have h1 := hle N t
-      have h2 := Q.norm_comp_id_sub_proj_le_two_mul N (g t)
-      have h3 := hS t (Ioo_subset_Icc_self ht)
-      have h4 := norm_nonneg (((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH)
-      have h5 : ‖((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH‖ ≤
-          2 * S * K := h1.trans (by nlinarith [norm_nonneg (g t)])
-      rw [Real.norm_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ h4 h5 2
-  have hpt : ∀ᵐ t ∂Q.μ, Tendsto (fun N ↦ e N t) atTop (𝓝 0) := Eventually.of_forall fun t ↦ by
-    have h1 : Tendsto (fun N ↦ ‖(g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)‖ * K)
-        atTop (𝓝 0) := by
-      simpa using (Q.tendsto_norm_comp_id_sub_proj (g t)).mul_const K
-    have h2 := (squeeze_zero (fun N ↦ norm_nonneg _) (fun N ↦ hle N t) h1).pow 2
-    rw [zero_pow two_ne_zero] at h2
-    exact h2
-  have hlim := tendsto_integral_of_dominated_convergence (fun _ ↦ (2 * S * K) ^ 2) hmeas
-    (integrable_const _) hbound hpt
-  rw [integral_zero] at hlim
-  exact hlim
+  have hc (N : ℕ) : Continuous fun t ↦
+      ‖((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH‖ ^ 2 :=
+    ((hg.clm_comp continuous_const).clm_comp continuous_const).norm.pow 2
+  rw [show 𝓝 (0 : ℝ) = 𝓝 (∫ _, 0 ∂Q.μ) by simp]
+  refine tendsto_integral_of_dominated_convergence (μ := Q.μ) (fun _ ↦ (2 * S * ‖Q.incWH‖) ^ 2)
+    (fun N ↦ (hc N).aestronglyMeasurable) (integrable_const _)
+    (fun N ↦ ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ?_) (ae_of_all _ fun t ↦ ?_)
+  · rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have := hS t (Ioo_subset_Icc_self ht)
+    refine pow_le_pow_left₀ (norm_nonneg _) ((hle N t).trans ?_) 2
+    gcongr
+    linarith [Q.norm_comp_id_sub_proj_le_two_mul N (g t)]
+  · simpa using (squeeze_zero (fun N ↦ norm_nonneg _) (fun N ↦ hle N t)
+      (by simpa using (Q.tendsto_norm_comp_id_sub_proj (g t)).mul_const ‖Q.incWH‖)).pow 2
 
 /-- **Existence of weak solutions with an unbounded skew form.** For `u₀ ∈ H` and
 `F ∈ L²(0, T; W')` there is a weak solution `u ∈ L²(0, T; W)` of `∂ₜ u + S u + B(t) u = F`,
@@ -392,89 +366,26 @@ theorem exists_weak_solution (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : Mem
       (∀ᵐ t ∂Q.μ, ‖Q.incWH (u t)‖ ^ 2 ≤ Q.energyBound u₀ F) ∧
       Q.gardingConst * (∫ t in Ioo 0 Q.T, ‖u t‖ ^ 2) ≤ Q.energyBound u₀ F := by
   choose U hU hH hX using fun N ↦ Q.exists_projected_solution N u₀ hF
-  set E := Q.energyBound u₀ F
-  have hc0 := Q.gardingConst_pos
-  have hE0 : 0 ≤ E := (mul_nonneg hc0.le (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
-    by positivity)).trans (hX 0)
-  have hUn : ∀ N, ‖U N‖ ≤ √(E / Q.gardingConst) := fun N ↦ by
-    rw [← Real.sqrt_sq (norm_nonneg (U N))]
-    exact Real.sqrt_le_sqrt (by
-      rw [norm_sq_eq_integral_norm_sq, le_div_iff₀ hc0]; linarith [hX N])
-  obtain ⟨s, u, hs, hconv⟩ := exists_weakTendsto_subseq_of_norm_le hUn
-  have hs' : Tendsto s atTop atTop := hs.tendsto_atTop
-  refine ⟨u, fun h hh hd hg ↦ ?_, ?_, ?_⟩
-  · -- the weak form
-    set g : ℝ → StrongDual ℝ H := fun t ↦ Q.skewForm ⟨h t, hd t⟩
-    have hA := Q.memLp_adjointDual_of_continuous hh hg
-    set A := l2Rep Q.μ (fun t ↦ -((innerSL ℝ (Q.ι (deriv h t))).comp Q.incWH) -
-      (g t).comp Q.incWH + (Q.gardingForm t).flip (h t))
-    have hDc : ∀ N, Continuous (fun t ↦
-        ((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH) := fun N ↦
-      (hg.clm_comp continuous_const).clm_comp continuous_const
-    have hD : ∀ N, MemLp (fun t ↦
-        ((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH) 2 Q.μ := fun N ↦
-      memLp_of_continuousOn_Icc (hDc N).continuousOn
-    set D : ℕ → Lp W 2 Q.μ := fun N ↦ l2Rep Q.μ (fun t ↦
-      ((g t).comp (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH)
-    -- the weak form of the truncated problems in `L²` pairings
-    have hid : ∀ N, ⟪U N, A⟫ + ⟪U N, D N⟫ =
-        ⟪u₀, Q.ι (h 0)⟫ + ∫ t in Ioo 0 Q.T, F t (Q.incVW (h t)) := fun N ↦ by
-      have e := hU N h hh
-      rw [inner_l2Rep hA, inner_l2Rep (hD N),
-        ← integral_add (integrable_apply_of_memLp hA _) (integrable_apply_of_memLp (hD N) _)]
-      refine Eq.trans ?_ e
-      refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
-      simp only [projected_incWH, projected_ι, projected_skewForm, projected_gardingForm,
-        Q.projSkewForm_apply_of_mem N (hd t), add_apply,
-        sub_apply, neg_apply,
-        ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, innerSL_apply_apply,
-        ContinuousLinearMap.flip_apply, map_sub, g]
-      rw [real_inner_comm]
+  obtain ⟨s, u, hs, hconv, hu⟩ := exists_weakTendsto_subseq_of_energy_bound Q.incWH
+    Q.gardingConst_pos hX hH
+  refine ⟨u, fun h hh hd hg ↦ ?_, hu⟩
+  have hA := Q.memLp_adjointDual_of_continuous hh hg
+  have hD (N : ℕ) : MemLp (fun t ↦ ((Q.skewForm ⟨h t, hd t⟩).comp
+      (ContinuousLinearMap.id ℝ H - Q.proj N)).comp Q.incWH) 2 Q.μ :=
+    memLp_of_continuousOn_Icc
+      ((hg.clm_comp continuous_const).clm_comp continuous_const).continuousOn
+  have heq := inner_eq_of_weakTendsto_of_add_eq (r := 0)
+    (ℓ := ⟪u₀, Q.ι (h 0)⟫ + ∫ t in Ioo 0 Q.T, F t (Q.incVW (h t))) hconv
+    ((tendsto_norm_l2Rep hD (Q.tendsto_integral_norm_sq_error hg)).comp hs.tendsto_atTop)
+    tendsto_const_nhds fun k ↦ by
+      -- the weak form of the truncated problems in `L²` pairings
+      rw [Pi.zero_apply, add_zero, inner_l2Rep hA, inner_l2Rep (hD (s k)),
+        ← integral_add (integrable_apply_of_memLp hA _) (integrable_apply_of_memLp (hD _) _)]
+      refine Eq.trans (integral_congr_ae (ae_of_all _ fun t ↦ ?_)) (hU (s k) h hh)
+      simp [Q.projSkewForm_apply_of_mem (s k) (hd t), real_inner_comm]
       ring
-    -- `‖D N‖ → 0`
-    have hDn : Tendsto (fun N ↦ ‖D N‖) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun N ↦ ‖D N‖ ^ 2) atTop (𝓝 0) :=
-        (Q.tendsto_integral_norm_sq_error hg).congr fun N ↦ (norm_l2Rep_sq (hD N)).symm
-      have h2 := ((Real.continuous_sqrt.tendsto 0).comp h1)
-      simp only [Function.comp_def, Real.sqrt_zero] at h2
-      exact h2.congr fun N ↦ Real.sqrt_sq (norm_nonneg _)
-    have T1 : Tendsto (fun k ↦ ⟪U (s k), A⟫) atTop (𝓝 ⟪u, A⟫) := hconv.tendsto_inner A
-    have T2 : Tendsto (fun k ↦ ⟪U (s k), D (s k)⟫) atTop (𝓝 0) := by
-      refine squeeze_zero_norm (fun k ↦ ?_)
-        (by simpa using (hDn.comp hs').const_mul √(E / Q.gardingConst))
-      rw [Real.norm_eq_abs]
-      exact (abs_real_inner_le_norm _ _).trans
-        (mul_le_mul_of_nonneg_right (hUn (s k)) (norm_nonneg _))
-    have hlim := T1.add T2
-    rw [add_zero] at hlim
-    have heq : ⟪u, A⟫ = ⟪u₀, Q.ι (h 0)⟫ + ∫ t in Ioo 0 Q.T, F t (Q.incVW (h t)) :=
-      tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun k ↦ (hid (s k)).symm)
-    rw [← heq, inner_l2Rep hA]
-    refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
-    simp only [add_apply, sub_apply,
-      neg_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
-      ContinuousLinearMap.flip_apply, g]
-    rw [real_inner_comm]
-  · -- the a.e. bound in `H`
-    have hmap := hconv.map (Q.incWH.compLpL 2 Q.μ)
-    have hb := ae_norm_le_of_weakTendsto hmap (C := √E) fun k ↦ by
-      filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := 2) (μ := Q.μ) Q.incWH (U (s k)),
-        hH (s k)] with t h1 h3
-      rw [h1]
-      exact Real.le_sqrt_of_sq_le h3
-    filter_upwards [hb, ContinuousLinearMap.coeFn_compLpL (p := 2) (μ := Q.μ) Q.incWH u]
-      with t h1 h2
-    rw [h2] at h1
-    calc ‖Q.incWH (u t)‖ ^ 2 ≤ √E ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-      _ = E := Real.sq_sqrt hE0
-  · -- the `L²(W)` bound
-    have h1 := hconv.norm_le_of_frequently (Frequently.of_forall fun k ↦ hUn (s k))
-    rw [← norm_sq_eq_integral_norm_sq]
-    have h2 : ‖u‖ ^ 2 ≤ E / Q.gardingConst := by
-      calc ‖u‖ ^ 2 ≤ √(E / Q.gardingConst) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-        _ = E / Q.gardingConst := Real.sq_sqrt (div_nonneg hE0 hc0.le)
-    rw [le_div_iff₀ hc0] at h2
-    linarith
+  rw [← heq, inner_l2Rep hA]
+  exact integral_congr_ae (ae_of_all _ fun t ↦ by simp [real_inner_comm])
 
 end ProjectedEvolutionData
 

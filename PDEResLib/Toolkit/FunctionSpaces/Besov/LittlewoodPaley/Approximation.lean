@@ -63,37 +63,21 @@ theorem norm_iteratedFDeriv_co_le (i : ℕ) (y : V) :
 theorem norm_iteratedFDeriv_co_comp_le {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (i : ℕ) (x : V) :
     ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ ≤
       c * (1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)) * (1 + ‖x‖) := by
-  set B := 1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0) with hB
-  have hB0 : 0 ≤ B := by positivity
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · rw [norm_iteratedFDeriv_zero]
-    by_cases hx : c * ‖x‖ ≤ 1
-    · rw [χ.co_eq_zero (by rwa [norm_smul, Real.norm_of_nonneg hc0.le]), norm_zero]
-      positivity
-    · push Not at hx
-      have h0 := χ.norm_iteratedFDeriv_co_le 0 (c • x)
-      rw [norm_iteratedFDeriv_zero] at h0
-      calc ‖χ.co (c • x)‖ ≤ B := h0
-        _ ≤ B * (c * ‖x‖) := le_mul_of_one_le_right hB0 hx.le
-        _ ≤ c * B * (1 + ‖x‖) := by nlinarith [norm_nonneg x]
-  · set L : V →L[ℝ] V := c • ContinuousLinearMap.id ℝ V with hL
-    have hLn : ‖L‖ ≤ c := by
-      rw [hL, norm_smul, Real.norm_of_nonneg hc0.le]
-      exact mul_le_of_le_one_right hc0.le ContinuousLinearMap.norm_id_le
-    have hcomp : (fun y ↦ χ.co (c • y)) = χ.co ∘ L := rfl
-    rw [hcomp, L.iteratedFDeriv_comp_right χ.contDiff_co x (by exact_mod_cast le_top)]
-    calc ‖(iteratedFDeriv ℝ i χ.co (L x)).compContinuousLinearMap fun _ ↦ L‖
-        ≤ ‖iteratedFDeriv ℝ i χ.co (L x)‖ * ∏ _ : Fin i, ‖L‖ :=
-          ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
-      _ ≤ B * c ^ i := by
-          rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-          exact mul_le_mul (χ.norm_iteratedFDeriv_co_le i _)
-            (pow_le_pow_left₀ (norm_nonneg _) hLn i) (by positivity) hB0
-      _ ≤ B * c := by
-          refine mul_le_mul_of_nonneg_left ?_ hB0
-          calc c ^ i ≤ c ^ 1 := pow_le_pow_of_le_one hc0.le hc1 hi
-            _ = c := pow_one c
-      _ ≤ c * B * (1 + ‖x‖) := by nlinarith [norm_nonneg x, mul_nonneg hc0.le hB0]
+  have hB := χ.norm_iteratedFDeriv_co_le i (c • x)
+  rw [iteratedFDeriv_comp_const_smul c (χ.contDiff_co.of_le (by exact_mod_cast le_top)), norm_smul,
+    norm_pow, Real.norm_of_nonneg hc0.le, mul_right_comm]
+  -- the first factor is at most `c (1 + ‖x‖)`, unless `i = 0` and `χ.co` vanishes at `c x`
+  by_cases h : c ^ i ≤ c * (1 + ‖x‖)
+  · exact mul_le_mul h hB (norm_nonneg _) (by positivity)
+  have hc : c ≤ c * (1 + ‖x‖) := le_mul_of_one_le_right hc0.le (by simp)
+  obtain rfl : i = 0 := by
+    by_contra hi
+    exact h ((pow_le_of_le_one hc0.le hc1 hi).trans hc)
+  have hx : ‖c • x‖ ≤ 1 := by
+    rw [norm_smul, Real.norm_of_nonneg hc0.le]
+    linarith [not_le.1 h, pow_zero c]
+  rw [norm_iteratedFDeriv_zero, χ.co_eq_zero hx, norm_zero, mul_zero]
+  positivity
 
 /-- Every Schwartz seminorm of `η(c ·) φ` is `O(c)`. -/
 theorem seminorm_co_smul_le (φ : 𝓢(V, ℂ)) (k n : ℕ) {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (x : V) :
@@ -104,33 +88,18 @@ theorem seminorm_co_smul_le (φ : 𝓢(V, ℂ)) (k n : ℕ) {c : ℝ} (hc0 : 0 <
   have hg : ContDiff ℝ ∞ fun y ↦ χ.co (c • y) :=
     χ.contDiff_co.comp (contDiff_const_smul c)
   have hL := norm_iteratedFDeriv_smul_le hg (φ.smooth ⊤) x (n := n) (by exact_mod_cast le_top)
-  rw [Finset.mul_sum]
-  calc ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (fun y ↦ χ.co (c • y) • φ y) x‖
-      ≤ ‖x‖ ^ k * ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-          ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ * ‖iteratedFDeriv ℝ (n - i) φ x‖ :=
-        mul_le_mul_of_nonneg_left hL (by positivity)
-    _ = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-          ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ *
-            (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖) := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ ↦ by ring
-    _ ≤ _ := by
-        refine Finset.sum_le_sum fun i _ ↦ ?_
-        set B := 1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)
-        have h1 := χ.norm_iteratedFDeriv_co_comp_le hc0 hc1 i x
-        have h2 := SchwartzMap.le_seminorm ℝ k (n - i) φ x
-        have h3 := SchwartzMap.le_seminorm ℝ (k + 1) (n - i) φ x
-        have hD : 0 ≤ ‖iteratedFDeriv ℝ (n - i) φ x‖ := norm_nonneg _
-        have hxk : 0 ≤ ‖x‖ ^ k := by positivity
-        have hch : (0 : ℝ) ≤ n.choose i := Nat.cast_nonneg _
-        calc (n.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun y ↦ χ.co (c • y)) x‖ *
-              (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖)
-            ≤ (n.choose i : ℝ) * (c * B * (1 + ‖x‖)) *
-              (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖) := by gcongr
-          _ = c * ((n.choose i : ℝ) * B * (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖ +
-              ‖x‖ ^ (k + 1) * ‖iteratedFDeriv ℝ (n - i) φ x‖)) := by ring
-          _ ≤ c * ((n.choose i : ℝ) * B * (SchwartzMap.seminorm ℝ k (n - i) φ +
-              SchwartzMap.seminorm ℝ (k + 1) (n - i) φ)) := by gcongr
+  refine (mul_le_mul_of_nonneg_left hL (by positivity)).trans ?_
+  rw [Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  set B := 1 + SchwartzMap.seminorm ℝ 0 i (χ.lowSchwartz 0)
+  have h1 := χ.norm_iteratedFDeriv_co_comp_le hc0 hc1 i x
+  have h2 := SchwartzMap.le_seminorm ℝ k (n - i) φ x
+  have h3 := SchwartzMap.le_seminorm ℝ (k + 1) (n - i) φ x
+  calc _ ≤ ‖x‖ ^ k * ((n.choose i : ℝ) * (c * B * (1 + ‖x‖)) *
+          ‖iteratedFDeriv ℝ (n - i) φ x‖) := by gcongr
+    _ = c * ((n.choose i : ℝ) * B * (‖x‖ ^ k * ‖iteratedFDeriv ℝ (n - i) φ x‖ +
+          ‖x‖ ^ (k + 1) * ‖iteratedFDeriv ℝ (n - i) φ x‖)) := by ring
+    _ ≤ _ := by gcongr
 
 /-- **Cutoff approximation in `𝓢`**: `χ(2^{-N} ·) φ → φ` in the Schwartz topology. -/
 theorem tendsto_smulLeft_lowSchwartz (φ : 𝓢(V, ℂ)) :
@@ -143,9 +112,7 @@ theorem tendsto_smulLeft_lowSchwartz (φ : 𝓢(V, ℂ)) :
   have hM0 : 0 ≤ M := Finset.sum_nonneg fun i _ ↦ by positivity
   -- `2^{-N} M → 0`
   have hlim : Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹ * M) atTop (𝓝 0) := by
-    have : Tendsto (fun N : ℕ ↦ ((1 : ℝ) / 2) ^ N) atTop (𝓝 0) :=
-      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-    simpa [one_div, inv_pow] using this.mul_const M
+    simpa using (tendsto_pow_atTop_atTop_of_one_lt one_lt_two).inv_tendsto_atTop.mul_const M
   filter_upwards [hlim.eventually (gt_mem_nhds hε)] with N hN
   set c : ℝ := ((2 : ℝ) ^ N)⁻¹ with hc
   have hc0 : 0 < c := by positivity

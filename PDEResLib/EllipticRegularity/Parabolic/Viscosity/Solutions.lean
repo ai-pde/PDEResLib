@@ -127,28 +127,40 @@ theorem IsParabolicPucciSuper.mono_rhs (hu : IsParabolicPucciSuper lam Lam f U u
     dsimp only at h1 ⊢
     linarith [hfg z hz]⟩
 
+/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
+equation. -/
+theorem isParabolicViscositySuper_iff_neg :
+    IsParabolicViscositySuper G U u ↔
+      IsParabolicViscositySub (fun M z ↦ -G (-M) z) U fun z ↦ -u z := by
+  have hd : ∀ φ : ℝ × (𝔼 d) → ℝ, ∀ z, timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := fun φ z ↦ by
+    simpa using timeDeriv_const_mul_add φ (-1) 0 z
+  constructor
+  · refine fun hu ↦ ⟨hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
+    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simp [← he])
+      (hle.mono fun y hy ht ↦ by linarith [hy ht])
+    rw [spaceHessian_neg, hd] at h
+    dsimp only
+    linarith
+  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
+    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
+    dsimp only at h
+    rw [spaceHessian_neg, neg_neg, hd] at h
+    linarith
+
+/-- A function is a viscosity subsolution if and only if its negative is a supersolution of the dual
+equation. -/
+theorem isParabolicViscositySub_iff_neg :
+    IsParabolicViscositySub G U u ↔
+      IsParabolicViscositySuper (fun M z ↦ -G (-M) z) U fun z ↦ -u z := by
+  simp only [isParabolicViscositySuper_iff_neg, neg_neg]
+
 /-- `−u` is a supersolution for `f` if and only if `u` is a subsolution for `−f`. -/
 theorem isParabolicPucciSuper_neg_iff :
     IsParabolicPucciSuper lam Lam f U u ↔
       IsParabolicPucciSub lam Lam (fun z ↦ -f z) U (fun z ↦ -u z) := by
-  have ht : ∀ (φ : ℝ × (𝔼 d) → ℝ) z, timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := fun φ z ↦
-    deriv.fun_neg
-  constructor
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg, fun z hz φ hφ he hle ↦ ?_⟩
-    have h1 := hu z hz (fun y ↦ -φ y) hφ.neg (by rw [← he, neg_neg])
-      (hle.mono fun y hy h ↦ by linarith [hy h])
-    dsimp only at h1 ⊢
-    rw [spaceHessian_neg, ht, pucciMinus_eq_neg_pucciPlus, neg_neg] at h1
-    linarith
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg.congr fun z _ ↦ by simp, fun z hz φ hφ he hle ↦ ?_⟩
-    have h1 := hu z hz (fun y ↦ -φ y) hφ.neg (by simp [he])
-      (hle.mono fun y hy h ↦ by simpa using hy h)
-    dsimp only at h1 ⊢
-    rw [spaceHessian_neg, ht] at h1
-    rw [pucciMinus_eq_neg_pucciPlus]
-    linarith
+  unfold IsParabolicPucciSuper IsParabolicPucciSub
+  rw [isParabolicViscositySuper_iff_neg]
+  simp only [pucciMinus_eq_neg_pucciPlus, neg_neg, neg_sub, sub_neg_eq_add, add_comm]
 
 /-- `u` is a subsolution for `f` if and only if `−u` is a supersolution for `−f`. -/
 theorem isParabolicPucciSub_neg_iff :
@@ -156,31 +168,6 @@ theorem isParabolicPucciSub_neg_iff :
       IsParabolicPucciSuper lam Lam (fun z ↦ -f z) U (fun z ↦ -u z) := by
   rw [isParabolicPucciSuper_neg_iff]
   simp only [neg_neg]
-
-/-- Multiplication by a positive number and addition of a constant. -/
-theorem IsParabolicPucciSuper.affine (hu : IsParabolicPucciSuper lam Lam f U u) {a : ℝ}
-    (ha : 0 < a) (b : ℝ) :
-    IsParabolicPucciSuper lam Lam (fun z ↦ a * f z) U (fun z ↦ a * u z + b) := by
-  refine ⟨(continuousOn_const.mul hu.1).add continuousOn_const, fun z hz φ hφ he hle ↦ ?_⟩
-  have h1 := hu.2 z hz (fun y ↦ a⁻¹ * φ y + -(a⁻¹ * b))
-    ((contDiffAt_const.mul hφ).add contDiffAt_const) (by rw [← he]; field_simp; ring)
-    (hle.mono fun y hy h ↦ by
-      have h2 := mul_le_mul_of_nonneg_left (hy h) (inv_nonneg.2 ha.le)
-      rw [mul_add, ← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul] at h2
-      linarith)
-  dsimp only at h1 ⊢
-  rw [spaceHessian_const_mul_add, timeDeriv_const_mul_add,
-    pucciMinus_smul (inv_nonneg.2 ha.le)] at h1
-  have h2 := mul_le_mul_of_nonneg_left h1 ha.le
-  rw [mul_sub, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul, one_mul] at h2
-  exact h2
-
-/-- Multiplication by a positive number and addition of a constant. -/
-theorem IsParabolicPucciSub.affine (hu : IsParabolicPucciSub lam Lam f U u) {a : ℝ}
-    (ha : 0 < a) (b : ℝ) :
-    IsParabolicPucciSub lam Lam (fun z ↦ a * f z) U (fun z ↦ a * u z + b) := by
-  rw [isParabolicPucciSub_neg_iff] at hu ⊢
-  convert hu.affine ha (-b) using 2 <;> ring
 
 /-- The **parabolic affine map** `(t, x) ↦ (t₀ + r² t, x₀ + r x)`. -/
 def parabolicMap (z₀ : ℝ × 𝔼 d) (r : ℝ) (z : ℝ × 𝔼 d) : ℝ × 𝔼 d :=
@@ -192,71 +179,111 @@ theorem contDiff_parabolicMap (z₀ : ℝ × 𝔼 d) (r : ℝ) {n : WithTop ℕ�
   unfold parabolicMap
   fun_prop
 
+/-- The parabolic affine map with scale `1` is a translation. -/
+theorem parabolicMap_one (z₀ : ℝ × 𝔼 d) : parabolicMap z₀ 1 = (· + z₀) := by
+  ext z <;> simp [parabolicMap, add_comm]
+
+/-- The inverse of a parabolic affine map: `(t, x)` is the image of `((t − t₀)/r², (x − x₀)/r)`. -/
+theorem parabolicMap_div_smul (z₀ z : ℝ × 𝔼 d) {r : ℝ} (hr : r ≠ 0) :
+    parabolicMap z₀ r ((z.1 - z₀.1) / r ^ 2, r⁻¹ • (z.2 - z₀.2)) = z := by
+  ext1
+  · simp only [parabolicMap]
+    field_simp
+    ring
+  · simp [parabolicMap, smul_smul, hr]
+
+/-- The preimage of a cylinder `(s, t] × B_ρ` under a parabolic affine map. -/
+theorem preimage_parabolicMap_Ioc_prod_ball (z₀ : ℝ × 𝔼 d) {r : ℝ} (hr : 0 < r) (a b ρ : ℝ)
+    (x : 𝔼 d) :
+    parabolicMap z₀ r ⁻¹'
+      (Ioc (z₀.1 + r ^ 2 * a) (z₀.1 + r ^ 2 * b) ×ˢ ball (z₀.2 + r • x) (r * ρ)) =
+      Ioc a b ×ˢ ball x ρ := by
+  have hr2 : 0 < r ^ 2 := by positivity
+  ext z
+  simp [parabolicMap, dist_smul₀, abs_of_pos hr, hr, hr2]
+
+/-- The preimage of a closed cylinder `[s, t] × B̄_ρ` under a parabolic affine map. -/
+theorem preimage_parabolicMap_Icc_prod_closedBall (z₀ : ℝ × 𝔼 d) {r : ℝ} (hr : 0 < r) (a b ρ : ℝ)
+    (x : 𝔼 d) :
+    parabolicMap z₀ r ⁻¹'
+      (Icc (z₀.1 + r ^ 2 * a) (z₀.1 + r ^ 2 * b) ×ˢ closedBall (z₀.2 + r • x) (r * ρ)) =
+      Icc a b ×ˢ closedBall x ρ := by
+  have hr2 : 0 < r ^ 2 := by positivity
+  ext z
+  simp [parabolicMap, dist_smul₀, abs_of_pos hr, hr, hr2]
+
+/-- `D²[φ ∘ F] = r² (D²φ) ∘ F` in space for a parabolic affine map `F` with the scale `r`. -/
+theorem spaceHessian_comp_parabolicMap (φ : ℝ × (𝔼 d) → ℝ) (z₀ : ℝ × 𝔼 d) (r : ℝ) (z : ℝ × 𝔼 d) :
+    spaceHessian (fun y ↦ φ (parabolicMap z₀ r y)) z =
+      r ^ 2 • spaceHessian φ (parabolicMap z₀ r z) := by
+  have h := hessian_comp_smul_add (fun x ↦ φ (z₀.1 + r ^ 2 * z.1, x)) r z₀.2 z.2
+  simp only [add_comm _ z₀.2] at h
+  exact h
+
+/-- `∂ₜ[φ ∘ F] = r² (∂ₜφ) ∘ F` for a parabolic affine map `F` with the scale `r`. -/
+theorem timeDeriv_comp_parabolicMap (φ : ℝ × (𝔼 d) → ℝ) (z₀ : ℝ × 𝔼 d) (r : ℝ) (z : ℝ × 𝔼 d) :
+    timeDeriv (fun y ↦ φ (parabolicMap z₀ r y)) z =
+      r ^ 2 * timeDeriv φ (parabolicMap z₀ r z) := by
+  refine (deriv_comp_mul_left (r ^ 2) (fun s ↦ φ (z₀.1 + s, z₀.2 + r • z.2)) z.1).trans ?_
+  rw [deriv_comp_const_add (f := fun s ↦ φ (s, z₀.2 + r • z.2))]
+  rfl
+
+/-- **Parabolic affine changes of variables** in a viscosity supersolution, with a multiple and a
+constant. -/
+theorem IsParabolicViscositySuper.comp_affine_add (hu : IsParabolicViscositySuper G U u)
+    (z₀ : ℝ × 𝔼 d) {c r : ℝ} (hc0 : 0 < c) (hr : 0 < r) (b : ℝ) :
+    IsParabolicViscositySuper
+      (fun M z ↦ c * r ^ 2 * G ((c * r ^ 2)⁻¹ • M) (parabolicMap z₀ r z))
+      (parabolicMap z₀ r ⁻¹' U) (fun z ↦ c * u (parabolicMap z₀ r z) + b) := by
+  refine ⟨(continuousOn_const.mul (hu.1.comp (contDiff_parabolicMap z₀ r
+    (n := 0)).continuous.continuousOn fun _ hz ↦ hz)).add continuousOn_const,
+    fun z hz φ hφ he hle ↦ ?_⟩
+  -- the inverse map
+  obtain ⟨T, hT⟩ : ∃ T : ℝ × (𝔼 d) → ℝ × 𝔼 d,
+    T = parabolicMap (-(r⁻¹ ^ 2 * z₀.1), -(r⁻¹ • z₀.2)) r⁻¹ := ⟨_, rfl⟩
+  have hTs : ContDiff ℝ 2 T := hT ▸ contDiff_parabolicMap _ _
+  obtain ⟨hTm, hmT⟩ : (∀ y, parabolicMap z₀ r (T y) = y) ∧ ∀ y, T (parabolicMap z₀ r y) = y := by
+    constructor <;> refine fun y ↦ Prod.ext ?_ ?_ <;>
+      simp [hT, parabolicMap, mul_add, smul_smul, hr.ne']
+  have h1 := hu.2 _ hz (fun y ↦ c⁻¹ * φ (T y) + -(c⁻¹ * b))
+    ((contDiffAt_const.mul (ContDiffAt.comp _ (by rwa [hmT]) hTs.contDiffAt)).add
+      contDiffAt_const) (by
+      rw [hmT, ← he, mul_add, inv_mul_cancel_left₀ hc0.ne', add_neg_cancel_right])
+    (((hTs.continuous.tendsto' _ _ (hmT z)).eventually hle).mono fun y hy h ↦ by
+      have h3 := hy (by
+        rw [← hmT z]
+        simp only [hT, parabolicMap] at h ⊢
+        gcongr)
+      simp only [hTm] at h3
+      rw [← mul_neg, ← mul_add, inv_mul_le_iff₀ hc0]
+      linarith)
+  rw [spaceHessian_const_mul_add, timeDeriv_const_mul_add, hT, spaceHessian_comp_parabolicMap,
+    timeDeriv_comp_parabolicMap, ← hT, hmT, smul_smul, ← mul_assoc, inv_pow, ← mul_inv,
+    inv_mul_eq_div, le_div_iff₀' (by positivity)] at h1
+  exact h1
+
 /-- **Parabolic affine changes of variables** in a viscosity supersolution, with a multiple. -/
 theorem IsParabolicViscositySuper.comp_affine (hu : IsParabolicViscositySuper G U u)
     (z₀ : ℝ × 𝔼 d) {c r : ℝ} (hc0 : 0 < c) (hr : 0 < r) :
     IsParabolicViscositySuper
       (fun M z ↦ c * r ^ 2 * G ((c * r ^ 2)⁻¹ • M) (parabolicMap z₀ r z))
       (parabolicMap z₀ r ⁻¹' U) (fun z ↦ c * u (parabolicMap z₀ r z)) := by
-  have hc := (contDiff_parabolicMap z₀ r (n := 0)).continuous
-  refine ⟨continuousOn_const.mul (hu.1.comp hc.continuousOn fun _ hz ↦ hz),
-    fun z hz φ hφ he hle ↦ ?_⟩
-  -- the inverse map
-  set T : ℝ × (𝔼 d) → ℝ × 𝔼 d := fun y ↦
-    (r⁻¹ ^ 2 * y.1 + -(r⁻¹ ^ 2 * z₀.1), r⁻¹ • y.2 + -(r⁻¹ • z₀.2)) with hT
-  have hTs : ContDiff ℝ 2 T := by fun_prop
-  have hTm : ∀ y, parabolicMap z₀ r (T y) = y := fun y ↦ by
-    ext1
-    · simp only [parabolicMap, hT]
-      field_simp
-      ring
-    · simp [parabolicMap, hT, smul_add, smul_smul, hr.ne']
-  have hmT : ∀ y, T (parabolicMap z₀ r y) = y := fun y ↦ by
-    ext1
-    · simp only [parabolicMap, hT]
-      field_simp
-      ring
-    · simp [parabolicMap, hT, smul_add, smul_smul, hr.ne']
-  have hψ : ContDiffAt ℝ 2 (fun y ↦ φ (T y)) (parabolicMap z₀ r z) :=
-    ContDiffAt.comp (f := T) _ (by rwa [hmT]) hTs.contDiffAt
-  have hlim : Tendsto T (𝓝 (parabolicMap z₀ r z)) (𝓝 z) := hTs.continuous.tendsto' _ _ (hmT z)
-  have hψ' : ContDiffAt ℝ 2 (fun y ↦ c⁻¹ * φ (T y) + 0) (parabolicMap z₀ r z) :=
-    (contDiffAt_const.mul hψ).add contDiffAt_const
-  have h1 := hu.2 _ hz _ hψ'
-    (by simp only [hmT]; rw [← he, inv_mul_cancel_left₀ hc0.ne', add_zero])
-    ((hlim.eventually hle).mono fun y hy h ↦ by
-      have h2 : (T y).1 ≤ z.1 := by
-        rw [← hmT z]
-        simp only [hT]
-        gcongr
-      have h3 := hy h2
-      simp only [hTm] at h3
-      rwa [add_zero, inv_mul_le_iff₀ hc0])
-  have h3 : spaceHessian (fun y ↦ φ (T y)) (parabolicMap z₀ r z) = r⁻¹ ^ 2 • spaceHessian φ z := by
-    have h4 : (T (parabolicMap z₀ r z)).1 = z.1 := congrArg Prod.fst (hmT z)
-    have h5 : (T (parabolicMap z₀ r z)).2 = z.2 := congrArg Prod.snd (hmT z)
-    simp only [hT] at h4 h5
-    rw [spaceHessian]
-    simp only [hT, h4]
-    rw [hessian_comp_smul_add (fun x ↦ φ (z.1, x)), h5]
-    rfl
-  have h4 : timeDeriv (fun y ↦ φ (T y)) (parabolicMap z₀ r z) = r⁻¹ ^ 2 * timeDeriv φ z := by
-    have h4 : (T (parabolicMap z₀ r z)).1 = z.1 := congrArg Prod.fst (hmT z)
-    have h5 : (T (parabolicMap z₀ r z)).2 = z.2 := congrArg Prod.snd (hmT z)
-    simp only [hT] at h4 h5
-    have h6 : HasDerivAt (fun s ↦ φ (s, z.2)) (timeDeriv φ z)
-        (r⁻¹ ^ 2 * (parabolicMap z₀ r z).1 + -(r⁻¹ ^ 2 * z₀.1)) := by
-      rw [h4]
-      exact ((contDiffAt_slice_time hφ).differentiableAt two_ne_zero).hasDerivAt
-    have h7 : HasDerivAt (fun s : ℝ ↦ r⁻¹ ^ 2 * s + -(r⁻¹ ^ 2 * z₀.1)) (r⁻¹ ^ 2 * 1)
-        (parabolicMap z₀ r z).1 := ((hasDerivAt_id _).const_mul _).add_const _
-    have h8 := HasDerivAt.scomp (h := fun s : ℝ ↦ r⁻¹ ^ 2 * s + -(r⁻¹ ^ 2 * z₀.1)) _ h6 h7
-    rw [timeDeriv]
-    simp only [hT, h5]
-    simpa [Function.comp_def] using h8.deriv
-  rw [spaceHessian_const_mul_add, timeDeriv_const_mul_add, h3, h4, smul_smul, ← mul_assoc, inv_pow,
-    ← mul_inv, inv_mul_eq_div, le_div_iff₀' (by positivity)] at h1
-  exact h1
+  simpa using hu.comp_affine_add z₀ hc0 hr 0
+
+/-- Multiplication by a positive number and addition of a constant. -/
+theorem IsParabolicPucciSuper.affine (hu : IsParabolicPucciSuper lam Lam f U u) {a : ℝ}
+    (ha : 0 < a) (b : ℝ) :
+    IsParabolicPucciSuper lam Lam (fun z ↦ a * f z) U (fun z ↦ a * u z + b) := by
+  simpa [IsParabolicPucciSuper, parabolicMap_one, mul_sub, pucciMinus_smul (inv_nonneg.2 ha.le),
+    mul_inv_cancel_left₀ ha.ne'] using
+    IsParabolicViscositySuper.comp_affine_add hu 0 ha one_pos b
+
+/-- Multiplication by a positive number and addition of a constant. -/
+theorem IsParabolicPucciSub.affine (hu : IsParabolicPucciSub lam Lam f U u) {a : ℝ}
+    (ha : 0 < a) (b : ℝ) :
+    IsParabolicPucciSub lam Lam (fun z ↦ a * f z) U (fun z ↦ a * u z + b) := by
+  rw [isParabolicPucciSub_neg_iff] at hu ⊢
+  convert hu.affine ha (-b) using 2 <;> ring
 
 /-- **Parabolic affine changes of variables** for supersolutions of the Pucci inequality. -/
 theorem IsParabolicPucciSuper.comp_affine (z₀ : ℝ × 𝔼 d) {r : ℝ} (hr : 0 < r)

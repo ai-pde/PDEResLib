@@ -12,6 +12,11 @@ assumption holds on small balls, so `∇u ∈ L^p_loc`.
 
 * `exists_eLpNorm_weakFDeriv_le_of_isWeakSolution`: the **interior `W^{1,p}` estimate**.
 * `IsWeakSolution.memLp_weakFDeriv_of_continuousOn`: the regularity for continuous coefficients.
+
+## References
+
+* L. A. Caffarelli, I. Peral, *On `W^{1,p}` estimates for elliptic equations in divergence form*,
+  Comm. Pure Appl. Math. 51 (1998).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology
@@ -26,6 +31,34 @@ open PDEResLib CylinderGeometry
 variable {d : ℕ+}
 
 local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
+
+/-- The product `B R` is small for small radii `R > 0`. -/
+theorem eventually_mul_lt_nhdsGT (B : ℝ) {ω : ℝ} (hω : 0 < ω) : ∀ᶠ R in 𝓝[>] (0 : ℝ), B * R < ω :=
+  nhdsWithin_le_nhds ((continuous_const_mul B).tendsto' 0 0 (mul_zero B) |>.eventually_lt_const hω)
+
+/-- On small balls with centre in `Ω` the values of a continuous function are close to the value at
+the centre. -/
+theorem eventually_ball_subset_norm_sub_lt {G : Type*} [NormedAddCommGroup G] {Ω : Opens (𝔼 d)}
+    {A : (𝔼 d) → G} (hc : ContinuousOn A Ω) {x : 𝔼 d} (hx : x ∈ Ω) {ω : ℝ} (hω : 0 < ω) (M : ℝ) :
+    ∀ᶠ R in 𝓝[>] (0 : ℝ), ∀ y ∈ ball x (M * R), y ∈ Ω ∧ ‖A y - A x‖ < ω := by
+  have h1 : ∀ᶠ y in 𝓝 x, y ∈ Ω ∧ ‖A y - A x‖ < ω := (Ω.isOpen.eventually_mem hx).and (by
+    simpa only [dist_eq_norm] using
+      Metric.tendsto_nhds.1 (hc.continuousAt (Ω.isOpen.mem_nhds hx)) ω hω)
+  obtain ⟨ε, hε, h2⟩ := Metric.eventually_nhds_iff_ball.1 h1
+  filter_upwards [eventually_mul_lt_nhdsGT M hε] with R hR y hy
+  exact h2 y (ball_subset_ball hR.le hy)
+
+/-- The contribution of a bounded drift with `B R ≤ ω`: `R |l(b)| ≤ ω |l|` if `|b| ≤ B`. -/
+theorem ofReal_mul_enorm_apply_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (l : E →L[ℝ] ℝ) {b : E} {B R ω : ℝ} (hR : 0 ≤ R) (hb : ‖b‖ ≤ B) (hBR : B * R ≤ ω) :
+    ENNReal.ofReal R * ‖l b‖ₑ ≤ ENNReal.ofReal ω * ‖l‖ₑ := by
+  have hB : 0 ≤ B := (norm_nonneg b).trans hb
+  rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hR,
+    ← ENNReal.ofReal_mul ((mul_nonneg hB hR).trans hBR)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  calc R * ‖l b‖ ≤ R * (‖l‖ * B) := by gcongr; exact l.le_opNorm_of_le hb
+    _ = B * R * ‖l‖ := by ring
+    _ ≤ _ := by gcongr
 
 /-- **Interior `W^{1,p}` estimate**, `2 < p < ∞`. Let `u` be a weak solution of
 `−∇·(A ∇u) + b·∇u = f − ∇·F` in `B_{2R}(x₀)`. If `|A − A₀| ≤ ω₀` for a constant matrix `A₀` and
@@ -82,12 +115,8 @@ theorem exists_eLpNorm_weakFDeriv_le_of_isWeakSolution (d : ℕ+) {lam : ℝ} (h
       refine ENNReal.ofReal_le_ofReal (((A₀ - A x).le_of_opNorm_le (c := ω₀) ?_ _).trans_eq ?_)
       · rwa [norm_sub_rev]
       · rw [norm_weakGrad]
-    · rw [sub_sub_cancel_left, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hω0.le,
-        ← ENNReal.ofReal_mul hR.le, norm_neg]
-      refine ENNReal.ofReal_le_ofReal ?_
-      calc R * ‖Du x (b x)‖ ≤ R * (‖Du x‖ * B) := by gcongr; exact (Du x).le_opNorm_of_le hx2
-        _ = B * R * ‖Du x‖ := by ring
-        _ ≤ _ := by gcongr
+    · rw [sub_sub_cancel_left, eNorm_neg]
+      exact ofReal_mul_enorm_apply_le (Du x) hR.le hx2 hBR
 
 /-- **`W^{1,p}` regularity for continuous coefficients**, `2 < p < ∞`. If `u` is a weak solution of
 `−∇·(A ∇u) + b·∇u = f − ∇·F` in `Ω` with a continuous elliptic matrix `A`, a bounded drift, and
@@ -103,23 +132,11 @@ theorem IsWeakSolution.memLp_weakFDeriv_of_continuousOn {Ω : Opens (𝔼 d)} {l
     exists_eLpNorm_weakFDeriv_le_of_isWeakSolution d hA.lam_pos Lam hp
   refine memLp_restrict_of_isCompact hK fun x hx ↦ ?_
   obtain ⟨hlow, hup⟩ := hA.of_continuousOn hc (hKΩ hx)
-  have hnhds : (Ω : Set (𝔼 d)) ∩ {y | ‖A y - A x‖ < ω₀} ∈ 𝓝 x :=
-    inter_mem (Ω.isOpen.mem_nhds (hKΩ hx))
-      ((((hc.continuousAt (Ω.isOpen.mem_nhds (hKΩ hx))).sub continuousAt_const).norm.eventually_lt
-        continuousAt_const (by simpa using hω₀)))
-  obtain ⟨ρ, hρ, hρΩ⟩ := Metric.mem_nhds_iff.1 hnhds
-  set R := min (ρ / 2) (ω₀ / (|B| + 1)) with hR
-  have hR0 : 0 < R := by positivity
-  have hRρ' : R ≤ ρ / 2 := min_le_left _ _
-  have hRρ : ball x (2 * R) ⊆ ball x ρ := ball_subset_ball (by linarith)
-  have hsub : ball x (2 * R) ⊆ Ω := fun y hy ↦ (hρΩ (hRρ hy)).1
+  obtain ⟨R, hRΩ, hBR, hR0⟩ := ((eventually_ball_subset_norm_sub_lt hc (hKΩ hx) hω₀ 2).and
+    ((eventually_mul_lt_nhdsGT B hω₀).and self_mem_nhdsWithin)).exists
+  have hR0 : 0 < R := hR0
+  have hsub : ball x (2 * R) ⊆ Ω := fun y hy ↦ (hRΩ y hy).1
   have hle : (⟨ball x (2 * R), isOpen_ball⟩ : Opens (𝔼 d)) ≤ Ω := hsub
-  have hBR : B * R ≤ ω₀ := by
-    calc B * R ≤ (|B| + 1) * (ω₀ / (|B| + 1)) := by
-          gcongr
-          · linarith [le_abs_self B]
-          · exact min_le_right _ _
-      _ = ω₀ := by field_simp
   have hfin : IsFiniteMeasure (volume.restrict (ball x (2 * R))) :=
     ⟨by simp [measure_ball_lt_top]⟩
   have hres : volume.restrict (ball x (2 * R)) ≤ volume.restrict (Ω : Set (𝔼 d)) :=
@@ -127,22 +144,21 @@ theorem IsWeakSolution.memLp_weakFDeriv_of_continuousOn {Ω : Opens (𝔼 d)} {l
   have hp2 : (2 : ℝ≥0∞) ≤ p := by exact_mod_cast hp.le
   have hu' := hu.mono hle
   have key := hmain x R A (A x) b F f u B hR0 hu' (hA.mono hle) hlow hup
-    ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun y hy ↦ (hρΩ (hRρ hy)).2.le))
-    (hb.mono_measure hres) (ae_mono hres hB) hBR ((hf.mono_measure hres).mono_exponent hp2)
+    ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun y hy ↦ (hRΩ y hy).2.le))
+    (hb.mono_measure hres) (ae_mono hres hB) hBR.le ((hf.mono_measure hres).mono_exponent hp2)
     ((hF.mono_measure hres).mono_exponent hp2)
   have h2R : 0 < 2 * R := by positivity
   have hB' : ball x R ⊆ ball x (2 * R) := ball_subset_ball (by linarith)
-  have hDu := hu'.1.memLp_weakFDeriv le_rfl
-  have h1 : MemLp (weakFDeriv volume ⟨ball x (2 * R), isOpen_ball⟩ u) p
-      ((euclidean d).avgMeasure x R) := by
-    refine (memLp_iff_eLpNorm_of_ne_zero (by positivity)).2 (key.trans_lt ?_)
-    refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2
-      ⟨ENNReal.add_lt_top.2 ⟨((memLp_avgMeasure_iff (G := euclidean d) h2R).2 hDu).eLpNorm_lt_top,
-        ((memLp_avgMeasure_iff (G := euclidean d) h2R).2 (hF.mono_measure hres)).eLpNorm_lt_top⟩,
-      ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        ((memLp_avgMeasure_iff (G := euclidean d) h2R).2 (hf.mono_measure hres)).eLpNorm_lt_top⟩)
-  refine ⟨ball x R, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x hR0),
-    ((memLp_avgMeasure_iff (G := euclidean d) hR0).1 h1).ae_eq ?_⟩
-  exact ae_restrict_of_ae_restrict_of_subset hB' (weakFDeriv_ae_eq_of_le hu.1 hle)
+  have hfin {G : Type} [NormedAddCommGroup G] {g : (𝔼 d) → G} {q : ℝ≥0∞}
+      (hg : MemLp g q (volume.restrict (ball x (2 * R)))) :
+      eLpNorm g q ((euclidean d).avgMeasure x (2 * R)) ≠ ∞ :=
+    ((memLp_avgMeasure_iff (G := euclidean d) h2R).2 hg).eLpNorm_ne_top
+  have h1 := hfin (hu'.1.memLp_weakFDeriv le_rfl)
+  have h2 := hfin (hF.mono_measure hres)
+  have h3 := hfin (hf.mono_measure hres)
+  exact ⟨ball x R, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x hR0),
+    memLp_restrict_of_eLpNorm_avgMeasure_lt_top (G := euclidean d) (two_pos.trans hp).ne' hR0
+      (key.trans_lt (by finiteness))
+      (ae_restrict_of_ae_restrict_of_subset hB' (weakFDeriv_ae_eq_of_le hu.1 hle))⟩
 
 end EllipticRegularity

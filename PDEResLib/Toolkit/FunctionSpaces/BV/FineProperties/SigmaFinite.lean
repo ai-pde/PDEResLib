@@ -71,6 +71,16 @@ theorem IsSigmaFiniteSet.union (hS : IsSigmaFiniteSet m S) (hT : IsSigmaFiniteSe
   rw [union_eq_iUnion]
   exact .iUnion fun b ↦ by cases b <;> assumption
 
+/-- The restriction of a measure to a measurable `σ`-finite set is a `σ`-finite measure. -/
+theorem IsSigmaFiniteSet.sigmaFinite_restrict (h : IsSigmaFiniteSet m S) (hS : MeasurableSet S) :
+    SigmaFinite (m.restrict S) := by
+  obtain ⟨s, h1, h2⟩ := h
+  refine ⟨⟨⟨fun i ↦ s i ∪ Sᶜ, fun _ ↦ mem_univ _, fun i ↦ ?_, ?_⟩⟩⟩
+  · rw [Measure.restrict_apply' hS, union_inter_distrib_right, compl_inter_self, union_empty]
+    exact (measure_mono inter_subset_left).trans_lt (h1 i)
+  · rw [← iUnion_union, eq_univ_iff_forall]
+    exact fun x ↦ (em (x ∈ S)).imp (fun hx ↦ h2 hx) id
+
 end SigmaFinite
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -92,19 +102,25 @@ private theorem measure_div_le_setLAverage (hu : AEStronglyMeasurable u μ)
   have hm : AEMeasurable (fun y ↦ ‖u y - w (y - x)‖ₑ) (μ.restrict (closedBall x r)) :=
     (hu.restrict.sub (hw.comp_measurable
       (measurable_id.sub_const x)).aestronglyMeasurable).eNorm
-  have h1 := mul_meas_ge_le_lintegral₀ hm (ENNReal.ofReal δ)
-  have h2 : μ D ≤ μ.restrict (closedBall x r)
-      {y | ENNReal.ofReal δ ≤ ‖u y - w (y - x)‖ₑ} := by
+  have h1 : μ D ≤ (∫⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ∂μ) / ENNReal.ofReal δ := by
+    refine le_trans ?_ (meas_ge_le_lintegral_div hm (ENNReal.ofReal_pos.2 hδ).ne'
+      ENNReal.ofReal_ne_top)
     rw [Measure.restrict_apply' measurableSet_closedBall]
     refine measure_mono fun y hy ↦ ⟨?_, hD hy⟩
     rw [mem_ofPred_eq, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (h y hy)
-  have hδ' := ENNReal.ofReal_pos.2 hδ
-  rw [setLAverage_eq, ← mul_div_assoc]
+  rw [setLAverage_eq, ← mul_div_assoc, mul_comm, ← div_eq_mul_inv]
   gcongr
-  rw [mul_comm, ← div_eq_mul_inv, ENNReal.le_div_iff_mul_le (.inl hδ'.ne')
-    (.inl ENNReal.ofReal_ne_top), mul_comm]
-  exact (mul_le_mul_right h2 _).trans h1
+
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- The density of `T` at `x` is `0` in terms of real numbers iff it is `0` in `[0, ∞]`. -/
+private theorem tendsto_density_iff : Tendsto (fun r ↦ μ.real (T ∩ closedBall x r) /
+    μ.real (closedBall x r)) (𝓝[>] (0 : ℝ)) (𝓝 0) ↔
+      Tendsto (fun r ↦ μ (T ∩ closedBall x r) / μ (closedBall x r)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  simp only [measureReal_def, ← ENNReal.toReal_div, ← ENNReal.toReal_zero]
+  refine ENNReal.tendsto_toReal_iff (fun r ↦ ne_top_of_le_ne_top ENNReal.one_ne_top ?_)
+    ENNReal.zero_ne_top
+  exact (ENNReal.div_le_div_right (measure_mono inter_subset_right) _).trans ENNReal.div_self_le_one
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- If `u` has at `x` a profile equal to `p` on a nonempty open cone and `u` stays away from `p`
@@ -117,19 +133,8 @@ theorem HasProfile.not_tendsto_density [NormedSpace ℝ E] [FiniteDimensional �
     ¬ Tendsto (fun r ↦ μ.real (T ∩ closedBall x r) / μ.real (closedBall x r)) (𝓝[>] (0 : ℝ))
       (𝓝 0) := by
   intro h0
-  have h1 : Tendsto (fun r ↦ μ (T ∩ closedBall x r) / μ (closedBall x r)) (𝓝[>] (0 : ℝ))
-      (𝓝 0) := by
-    have h2 := ENNReal.tendsto_ofReal h0
-    rw [ENNReal.ofReal_zero] at h2
-    refine h2.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with r hr
-    have hpos : 0 < μ.real (closedBall x r) :=
-      ENNReal.toReal_pos (measure_closedBall_pos μ x hr).ne' measure_closedBall_lt_top.ne
-    rw [ENNReal.ofReal_div_of_pos hpos, measureReal_def, measureReal_def, ENNReal.ofReal_toReal
-        (measure_ne_top_of_subset inter_subset_right measure_closedBall_lt_top.ne),
-      ENNReal.ofReal_toReal measure_closedBall_lt_top.ne]
   have h3 := (ENNReal.Tendsto.const_mul (a := (ENNReal.ofReal δ)⁻¹) h
-    (.inr (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hδ).ne'))).add h1
+    (.inr (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hδ).ne'))).add (tendsto_density_iff.1 h0)
   rw [mul_zero, add_zero] at h3
   refine coneFraction_ne_zero (μ := μ) (x := x) hCo hCn hC (le_antisymm (ge_of_tendsto h3 ?_)
     zero_le)
@@ -139,11 +144,8 @@ theorem HasProfile.not_tendsto_density [NormedSpace ℝ E] [FiniteDimensional �
     (D := (closedBall x r ∩ {y | y - x ∈ C}) \ T) (fun y hy ↦ hy.1.1) fun y hy ↦ ?_) le_rfl)
   · rw [← ENNReal.add_div]
     gcongr
-    refine (measure_mono (t := (closedBall x r ∩ {y | y - x ∈ C}) \ T ∪ T ∩ closedBall x r)
-      fun y hy ↦ ?_).trans (measure_union_le _ _)
-    by_cases hyT : y ∈ T
-    · exact .inr ⟨hyT, hy.1⟩
-    · exact .inl ⟨hy, hyT⟩
+    refine (measure_mono fun y hy ↦ ?_).trans (measure_union_le _ _)
+    exact (em (y ∈ T)).symm.imp (fun h ↦ ⟨hy, h⟩) fun h ↦ ⟨h, hy.1⟩
   · rw [hp _ hy.1.2]
     exact hT y hy.2
 
@@ -153,16 +155,11 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] i
 theorem HasApproxLimit.tendsto_density (hu : AEStronglyMeasurable u μ)
     (h : HasApproxLimit μ u x p) (hδ : 0 < δ) (hT : ∀ y ∈ T, δ ≤ ‖u y - p‖) :
     Tendsto (fun r ↦ μ.real (T ∩ closedBall x r) / μ.real (closedBall x r)) (𝓝[>] (0 : ℝ))
-      (𝓝 0) := by
-  have hc : (ENNReal.ofReal δ)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hδ).ne'
-  have h3 := ENNReal.Tendsto.const_mul (a := (ENNReal.ofReal δ)⁻¹) h (.inr hc)
-  rw [mul_zero] at h3
-  have h4 := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3
-    (fun _ ↦ zero_le) fun r ↦ measure_div_le_setLAverage (w := fun _ ↦ p) hu
-      stronglyMeasurable_const hδ (D := T ∩ closedBall x r) inter_subset_right
+      (𝓝 0) :=
+  tendsto_density_iff.2 <| tendsto_zero_of_le_const_mul
+    (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hδ).ne') h <| .of_forall fun _ ↦
+      measure_div_le_setLAverage (w := fun _ ↦ p) hu stronglyMeasurable_const hδ inter_subset_right
         fun y hy ↦ hT y hy.1
-  refine ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h4).congr fun r ↦ ?_
-  rw [Function.comp_apply, ENNReal.toReal_div, measureReal_def, measureReal_def]
 
 end Density
 
@@ -177,11 +174,8 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAd
 theorem essentialBoundary_compl (A : Set E) :
     essentialBoundary μ Aᶜ = essentialBoundary μ A := by
   ext x
-  have h1 (r : ℝ) : Aᶜ ∩ closedBall x r = closedBall x r \ A := by
-    rw [sdiff_eq, inter_comm]
-  have h2 (r : ℝ) : closedBall x r \ Aᶜ = A ∩ closedBall x r := by
-    rw [sdiff_eq, compl_compl, inter_comm]
-  simp only [essentialBoundary, mem_ofPred_eq, h1, h2]
+  simp only [essentialBoundary, mem_ofPred_eq, Set.sdiff_eq, compl_compl,
+    inter_comm (closedBall x _)]
   exact and_comm
 
 /-- An approximate jump point of `u` lies in the essential boundary of `{u > t}` for every level `t`
@@ -190,42 +184,24 @@ theorem HasApproxJump.mem_essentialBoundary (hu : AEStronglyMeasurable u μ)
     (h : HasApproxJump μ u x a b ν) (ht : (a < t ∧ t < b) ∨ (b < t ∧ t < a)) :
     x ∈ essentialBoundary μ {y | t < u y} := by
   obtain ⟨hν, -, hp⟩ := h
-  have hw := stronglyMeasurable_stepProfile ν a b
-  have hνν : (0 : ℝ) < ⟪ν, ν⟫ := by rw [real_inner_self_eq_norm_sq, hν]; norm_num
-  -- the two open half-spaces
-  have o1 : IsOpen {z : E | 0 < ⟪z, ν⟫} := isOpen_lt (by fun_prop) (by fun_prop)
-  have o2 : IsOpen {z : E | ⟪z, ν⟫ < 0} := isOpen_lt (by fun_prop) (by fun_prop)
-  have n1 : {z : E | 0 < ⟪z, ν⟫}.Nonempty := ⟨ν, hνν⟩
-  have n2 : {z : E | ⟪z, ν⟫ < 0}.Nonempty :=
-    ⟨-ν, by rw [mem_ofPred_eq, inner_neg_left]; linarith⟩
-  have c1 : ∀ t : ℝ, 0 < t → ∀ z ∈ {z : E | 0 < ⟪z, ν⟫}, t • z ∈ {z : E | 0 < ⟪z, ν⟫} :=
-    fun t ht z hz ↦ by
-      rw [mem_ofPred_eq, real_inner_smul_left]
-      exact mul_pos ht hz
-  have c2 : ∀ t : ℝ, 0 < t → ∀ z ∈ {z : E | ⟪z, ν⟫ < 0}, t • z ∈ {z : E | ⟪z, ν⟫ < 0} :=
-    fun t ht z hz ↦ by
-      rw [mem_ofPred_eq, real_inner_smul_left]
-      exact mul_neg_of_pos_of_neg ht hz
-  have p1 : ∀ z ∈ {z : E | 0 < ⟪z, ν⟫}, stepProfile ν a b z = a := fun z hz ↦ ite_eq_left hz
-  have p2 : ∀ z ∈ {z : E | ⟪z, ν⟫ < 0}, stepProfile ν a b z = b :=
-    fun z hz ↦ ite_eq_right (not_lt.2 (le_of_lt hz))
-  have e (r : ℝ) : closedBall x r \ {y | t < u y} = {y | t < u y}ᶜ ∩ closedBall x r := by
-    rw [sdiff_eq, inter_comm]
-  have far {c : ℝ} (hc : t < c) : ∀ y ∉ {y | t < u y}, c - t ≤ ‖u y - c‖ := fun y hy ↦ by
-    have h1 : u y ≤ t := not_lt.1 hy
-    rw [Real.norm_eq_abs, abs_sub_comm]
-    exact le_trans (by linarith) (le_abs_self _)
-  have far' {c : ℝ} (hc : c < t) : ∀ y ∉ {y | t < u y}ᶜ, t - c ≤ ‖u y - c‖ := fun y hy ↦ by
-    have h1 : t < u y := not_not.1 hy
-    rw [Real.norm_eq_abs]
-    exact le_trans (by linarith) (le_abs_self _)
+  have hν' : ‖-ν‖ = 1 := by rw [norm_neg, hν]
+  have key {m : E} {c δ : ℝ} {T : Set E} (hm : ‖m‖ = 1)
+      (hc : ∀ z, 0 < ⟪z, m⟫ → stepProfile ν a b z = c) (hδ : 0 < δ)
+      (hT : ∀ y ∉ T, δ ≤ ‖u y - c‖) : ¬ Tendsto (fun r ↦ μ.real (T ∩ closedBall x r) /
+        μ.real (closedBall x r)) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+    hp.not_tendsto_density (C := {z | 0 < ⟪z, m⟫}) hu (stronglyMeasurable_stepProfile ν a b)
+      (isOpen_lt (by fun_prop) (by fun_prop)) ⟨m, by simp [hm]⟩
+      (fun t ht z hz ↦ by simpa [real_inner_smul_left, ht] using hz) hc hδ hT
+  have far {c : ℝ} : ∀ y ∉ {y | t < u y}, c - t ≤ ‖u y - c‖ := fun y hy ↦
+    le_abs.2 (.inr (by linarith [show u y ≤ t from not_lt.1 hy]))
+  have far' {c : ℝ} : ∀ y ∉ {y | t < u y}ᶜ, t - c ≤ ‖u y - c‖ := fun y hy ↦
+    le_abs.2 (.inl (by linarith [show t < u y from not_not.1 hy]))
+  simp only [essentialBoundary, mem_ofPred_eq, Set.sdiff_eq, inter_comm (closedBall x _)]
   rcases ht with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · refine ⟨hp.not_tendsto_density hu hw o2 n2 c2 p2 (sub_pos.2 h2) (far h2), ?_⟩
-    simp only [e]
-    exact hp.not_tendsto_density hu hw o1 n1 c1 p1 (sub_pos.2 h1) (far' h1)
-  · refine ⟨hp.not_tendsto_density hu hw o1 n1 c1 p1 (sub_pos.2 h2) (far h2), ?_⟩
-    simp only [e]
-    exact hp.not_tendsto_density hu hw o2 n2 c2 p2 (sub_pos.2 h1) (far' h1)
+  · exact ⟨key hν' (fun _ ↦ stepProfile_of_neg) (sub_pos.2 h2) far,
+      key hν (fun _ ↦ stepProfile_of_pos) (sub_pos.2 h1) far'⟩
+  · exact ⟨key hν (fun _ ↦ stepProfile_of_pos) (sub_pos.2 h2) far,
+      key hν' (fun _ ↦ stepProfile_of_neg) (sub_pos.2 h1) far'⟩
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- A point of the essential boundary of `{u > t}` at which `u` has an approximate limit is a point
@@ -233,16 +209,12 @@ where this limit is `t`. -/
 theorem HasApproxLimit.eq_of_mem_essentialBoundary (hu : AEStronglyMeasurable u μ)
     (h : HasApproxLimit μ u x a) (hx : x ∈ essentialBoundary μ {y | t < u y}) : a = t := by
   rcases lt_trichotomy a t with h1 | h1 | h1
-  · refine absurd (h.tendsto_density hu (sub_pos.2 h1) fun y (hy : t < u y) ↦ ?_) hx.1
-    rw [Real.norm_eq_abs]
-    exact le_trans (by linarith) (le_abs_self _)
+  · exact absurd (h.tendsto_density hu (sub_pos.2 h1) fun y (hy : t < u y) ↦
+      le_abs.2 (.inl (by linarith))) hx.1
   · exact h1
-  · have h2 := h.tendsto_density (T := {y | t < u y}ᶜ) hu (sub_pos.2 h1) fun y hy ↦ by
-      have h3 : u y ≤ t := not_lt.1 hy
-      rw [Real.norm_eq_abs, abs_sub_comm]
-      exact le_trans (by linarith) (le_abs_self _)
-    refine absurd (h2.congr fun r ↦ ?_) hx.2
-    rw [sdiff_eq, inter_comm]
+  · rw [← essentialBoundary_compl] at hx
+    exact absurd (h.tendsto_density hu (sub_pos.2 h1) fun y hy ↦
+      le_abs.2 (.inr (by linarith [show u y ≤ t from not_lt.1 hy]))) hx.1
 
 /-- For `u ∈ L¹(Ω)` and `t ≠ 0` one of the sets `{u > t}`, `{u ≤ t}` has finite measure in `Ω`. So
 if `{u > t}` has finite perimeter, one of the two indicator functions belongs to `BV(Ω)`. -/
@@ -277,13 +249,10 @@ theorem isSigmaFiniteSet_essentialBoundary_superlevel (hn : 2 ≤ finrank ℝ E)
     · rfl
     · exact (essentialBoundary_compl _).symm
   rw [e]
-  refine ((isSigmaFiniteSet_of_measure_lt_top
-    (hausdorffMeasure_reducedBoundary_lt_top hn hAm hAu)).union
-      (isSigmaFiniteSet_of_measure_lt_top ((hausdorffMeasure_essentialBoundary_diff_reducedBoundary
-        hn hAm hAu).trans_lt ENNReal.zero_lt_top))).mono fun x hx ↦ ?_
-  by_cases h : x ∈ reducedBoundary μ Ω A
-  · exact .inl h
-  · exact .inr ⟨hx, h⟩
+  exact ((isSigmaFiniteSet_of_measure_lt_top ((
+    hausdorffMeasure_essentialBoundary_diff_reducedBoundary hn hAm hAu).trans_lt
+      ENNReal.zero_lt_top)).union (isSigmaFiniteSet_of_measure_lt_top
+        (hausdorffMeasure_reducedBoundary_lt_top hn hAm hAu))).mono (subset_sdiff_union _ _)
 
 /-- The perimeter measure of a superlevel set vanishes on every set whose intersection with the
 essential boundary is `μH[n - 1]`-null. -/
@@ -302,11 +271,9 @@ theorem perimeterMeasure_superlevel_eq_zero (hn : 2 ≤ finrank ℝ E)
   rw [e.2]
   have h1 : perimeterMeasure μ Ω A (S ∩ essentialBoundary μ A) = 0 :=
     hAu.variationMeasure_absolutelyContinuous_hausdorffMeasure hn hS
-  refine measure_mono_null (fun x hx ↦ ?_)
-    (measure_union_null h1 (perimeterMeasure_compl_reducedBoundary hAu))
-  by_cases h : x ∈ reducedBoundary μ Ω A
-  · exact .inl ⟨hx, reducedBoundary_subset_essentialBoundary hn hAm hAu h⟩
-  · exact .inr h
+  rw [← measure_inter_conull (perimeterMeasure_compl_reducedBoundary hAu)]
+  exact measure_mono_null (inter_subset_inter_right S
+    (reducedBoundary_subset_essentialBoundary hn hAm hAu)) h1
 
 end Superlevel
 
@@ -384,18 +351,9 @@ private theorem variationMeasure_eq_zero_of_hasApproxLimit {v : E → ℝ} (hn :
   have hAd : Pairwise (Function.onFun Disjoint A) := fun s t hst ↦ disjoint_left.2 fun x h1 h2 ↦
     hst (HasApproxLimit.unique hvm (hasProfile_iff_meanOsc.2 h1.2) (hasProfile_iff_meanOsc.2 h2.2))
   have hcount : {t : ℝ | 0 < m (A t)}.Countable := by
-    obtain ⟨s, hs, hSs⟩ := hσ
-    refine (countable_iUnion fun i ↦ ?_).mono (s₁ := {t : ℝ | 0 < m (A t)})
-      (s₂ := ⋃ i, {t : ℝ | 0 < m.restrict (toMeasurable m (s i)) (A t)}) fun t ht ↦ ?_
-    · have : IsFiniteMeasure (m.restrict (toMeasurable m (s i))) :=
-        ⟨by rw [Measure.restrict_apply_univ, measure_toMeasurable]; exact hs i⟩
-      exact Measure.countable_meas_pos_of_disjoint_iUnion hA hAd
-    · by_contra h
-      simp only [mem_iUnion, mem_ofPred_eq, not_exists, not_lt, nonpos_iff_eq_zero] at h
-      refine (ne_of_gt ht) (measure_mono_null (fun x hx ↦ ?_) (measure_iUnion_null fun i ↦
-        (Measure.restrict_apply (hA t)).symm.trans (h i)))
-      obtain ⟨i, hi⟩ := mem_iUnion.1 (hSs hx.1)
-      exact mem_iUnion.2 ⟨i, hx, subset_toMeasurable m _ hi⟩
+    have := hσ.sigmaFinite_restrict hS
+    simpa only [Measure.restrict_eq_self m (show A _ ⊆ S from inter_subset_left)] using
+      Measure.countable_meas_pos_of_disjoint_iUnion (μ := m.restrict S) hA hAd
   refine hv.variationMeasure_eq_zero_of_forall hS ?_
   filter_upwards [hv.ae_perimeter_superlevel_lt_top, Measure.ae_ne volume (0 : ℝ),
     hcount.ae_notMem volume] with t h1 h2 h3
@@ -432,12 +390,7 @@ theorem MemBV.variationMeasure_eq_zero_of_isSigmaFiniteSet (hn : 2 ≤ finrank �
       ⟨(mem_approxDiscontinuitySet_congr (indicator_eventuallyEq hx.2)).1 h, hx.2⟩
     obtain ⟨a, ha⟩ : ∃ a, HasApproxLimit μ u' x a := not_not.1 h1
     exact ⟨⟪b i, a⟫, HasProfile.inner_left ha (b i)⟩
-  rw [variationMeasure_congr_ae e]
-  refine measure_mono_null (fun x hx ↦ ?_)
-    (measure_union_null h0 (variationMeasure_compl (μ := μ) (Ω := Ω) (u := u')))
-  by_cases h : x ∈ (Ω : Set E)
-  · exact .inl ⟨hx, h⟩
-  · exact .inr h
+  rwa [variationMeasure_congr_ae e, ← measure_inter_conull variationMeasure_compl]
 
 /-- **The Cantor part does not charge `σ`-finite sets**, up to the points of `S_u \ J_u`. -/
 theorem MemBV.cantorVariation_eq_zero_of_isSigmaFiniteSet (hn : 2 ≤ finrank ℝ E)

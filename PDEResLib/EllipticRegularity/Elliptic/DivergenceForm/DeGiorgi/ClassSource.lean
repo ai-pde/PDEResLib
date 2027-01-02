@@ -81,23 +81,21 @@ theorem dataTau_lt (hdq : (d : ℝ) < 2 * q) (hds : (d : ℝ) < s) : dataTau d q
   have h2 : 4 / (d : ℝ) = 2 / d + 2 / d := by ring
   linarith
 
+/-- The inequality `1/q < 1/2 + 1/d` between the exponents for `q > 1` and `q > d/2`. -/
+private theorem one_div_lt_half_add_one_div (hq : 1 < q) (hdq : (d : ℝ) < 2 * q) :
+    1 / (q : ℝ) < 1 / 2 + 1 / d := by
+  have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
+  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have h1 : 1 / (q : ℝ) < 1 := (div_lt_one (by linarith)).2 hq'
+  have h2 : 1 / (q : ℝ) < 2 / d := (div_lt_div_iff₀ (by linarith) hd).2 (by linarith)
+  linear_combination h1 / 2 + h2 / 2
+
 /-- The loss `τ` is at most one for `s ≥ 2`, `q > 1` and `q > d/2`. -/
 theorem dataTau_le_one (hq : 1 < q) (hdq : (d : ℝ) < 2 * q) (hs : 2 ≤ s) :
     dataTau d q s ≤ 1 := by
-  have hd : (1 : ℝ) ≤ d := by exact_mod_cast d.pos
-  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hs' : (2 : ℝ) ≤ s := by exact_mod_cast hs
   refine max_le ((div_le_one (by linarith)).2 hs') ?_
-  rcases le_or_gt (d : ℝ) 2 with h2 | h2
-  · have h3 : 1 ≤ 2 / (d : ℝ) := (one_le_div (by linarith)).2 h2
-    have h4 : 2 / (q : ℝ) ≤ 2 := (div_le_iff₀ (by linarith)).2 (by linarith)
-    linarith
-  · have h3 : 2 / (q : ℝ) ≤ 4 / d := by
-      rw [div_le_div_iff₀ (by linarith) (by linarith)]
-      linarith
-    have h4 : 2 / (d : ℝ) ≤ 1 := (div_le_one (by linarith)).2 h2.le
-    have h5 : 4 / (d : ℝ) = 2 / d + 2 / d := by ring
-    linarith
+  linear_combination 2 * (one_div_lt_half_add_one_div hq hdq).le
 
 /-- The power `β` is positive for `s > d` and `q > d/2`. -/
 theorem dataBeta_pos (hdq : (d : ℝ) < 2 * q) (hds : (d : ℝ) < s) : 0 < dataBeta d q s := by
@@ -145,7 +143,7 @@ private def unitVol (d : ℕ+) : ℝ :=
 
 /-- The volume of the unit ball is positive. -/
 private theorem unitVol_pos : 0 < unitVol d :=
-  ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  volume_real_ball_pos d
 
 /-- A power of the measure `α` of a subset of `B_r`, compared with the source term of the class: if
 `σ ≤ τ ≤ 1` then `α^{1−σ} ≤ |B_1|^{−σ} r^{−dσ} |B_r| (α/|B_r|)^{1−τ}`. -/
@@ -158,9 +156,7 @@ private theorem rpow_measure_le {σ τ r : ℝ} (hστ : σ ≤ τ) (hτ : τ �
   have hV0 : V ≠ 0 := (measure_ball_pos volume x hr).ne'
   have hVt : V ≠ ⊤ := measure_ball_lt_top.ne
   have hVe : V = ENNReal.ofReal (r ^ (d : ℝ) * unitVol d) := by
-    rw [hV, Measure.addHaar_ball_of_pos volume x hr, finrank_euclideanSpace_fin,
-      ENNReal.ofReal_mul (by positivity), unitVol, ENNReal.ofReal_toReal measure_ball_lt_top.ne]
-    norm_cast
+    exact_mod_cast volume_ball_eq x hr
   have h1 : V ^ (-σ) = ENNReal.ofReal (unitVol d ^ (-σ) * r ^ (-((d : ℝ) * σ))) := by
     rw [hVe, ENNReal.ofReal_rpow_of_pos (by positivity), Real.mul_rpow (by positivity) hv.le,
       ← Real.rpow_mul hr.le, mul_comm, mul_neg]
@@ -184,6 +180,41 @@ private theorem rpow_radius_le {β β' r R : ℝ} (hβ : β ≤ β') (hr : 0 < r
   rw [Real.div_rpow hr.le hR.le, Real.div_rpow hr.le hR.le, div_le_iff₀ (by positivity)] at h1
   exact h1
 
+/-- One source term on `B_r ⊆ B_R` with an exponent `e = (1 − σ)/2` of the measure `α` of the level
+set and the scaling exponent `m = 1 − dσ/2`, where `σ ≤ τ ≤ 1` and `β ≤ m`. -/
+private theorem source_summand_le {σ τ β m e c n r : ℝ} (hστ : σ ≤ τ) (hτ : τ ≤ 1)
+    (he : e = (1 - σ) / 2) (hm : m = 1 - d * σ / 2) (hβ : β ≤ m) (hc : 0 ≤ c) (hn : 0 ≤ n)
+    (hr : 0 < r) (hrR : r ≤ R) {α : ℝ≥0∞} (hα : α ≤ volume (ball x r)) :
+    ENNReal.ofReal c * (α ^ e * ENNReal.ofReal n) ^ 2 ≤
+      ENNReal.ofReal (c * unitVol d ^ (-σ) * (R ^ m * n / R ^ β * r ^ β / r) ^ 2) *
+        (volume (ball x r) * (α / volume (ball x r)) ^ (1 - τ)) := by
+  have hv := unitVol_pos (d := d)
+  have hR := hr.trans_le hrR
+  have h1 : (α ^ e) ^ 2 = α ^ (1 - σ) := by
+    rw [← ENNReal.rpow_mul_natCast, he, Nat.cast_ofNat, div_mul_cancel₀ _ two_ne_zero]
+  have h2 : r ^ (-((d : ℝ) * σ)) = (r ^ m / r) ^ 2 := by
+    rw [← Real.rpow_sub_one hr.ne', ← Real.rpow_mul_natCast hr.le, hm]
+    congr 1
+    push_cast
+    ring
+  have h3 := rpow_measure_le (d := d) hστ hτ hr hα
+  rw [h2] at h3
+  calc _ = ENNReal.ofReal c * (α ^ (1 - σ) * ENNReal.ofReal (n ^ 2)) := by
+        rw [mul_pow, h1, ENNReal.ofReal_pow hn]
+    _ ≤ ENNReal.ofReal c * (ENNReal.ofReal (unitVol d ^ (-σ) * (r ^ m / r) ^ 2) *
+          (volume (ball x r) * (α / volume (ball x r)) ^ (1 - τ)) * ENNReal.ofReal (n ^ 2)) := by
+        gcongr
+    _ = ENNReal.ofReal (c * unitVol d ^ (-σ) * (r ^ m * n / r) ^ 2) *
+          (volume (ball x r) * (α / volume (ball x r)) ^ (1 - τ)) := by
+        rw [show c * unitVol d ^ (-σ) * (r ^ m * n / r) ^ 2 =
+          c * (unitVol d ^ (-σ) * (r ^ m / r) ^ 2) * n ^ 2 by ring,
+          ENNReal.ofReal_mul (p := c * _) (by positivity), ENNReal.ofReal_mul hc]
+        ring
+    _ ≤ _ := by
+        have h4 : r ^ m * n ≤ R ^ m * n / R ^ β * r ^ β :=
+          (mul_le_mul_of_nonneg_right (rpow_radius_le hβ hr hrR) hn).trans_eq (by ring)
+        gcongr
+
 /-- The two source terms on `B_r ⊆ B_R`, combined into the source term of the class. -/
 private theorem source_term_le (hq : 1 < q) (hdq : (d : ℝ) < 2 * q) (hs : 2 ≤ s) {c₁ c₂ : ℝ}
     (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (S : ℝ≥0) {r nF nf : ℝ} (hr : 0 < r) (hrR : r ≤ R)
@@ -197,85 +228,32 @@ private theorem source_term_le (hq : 1 < q) (hdq : (d : ℝ) < 2 * q) (hs : 2 �
           r ^ dataBeta d q s / r) ^ (2 : ℝ)) *
         (volume (ball x r) * (α / volume (ball x r)) ^ (1 - dataTau d q s)) := by
   have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast one_pos.trans hq
-  have hs0 : (0 : ℝ) < s := by exact_mod_cast two_pos.trans_le hs
   have hR := hr.trans_le hrR
   have hv := unitVol_pos (d := d)
   have hτ := dataTau_le_one hq hdq hs
-  set W := volume (ball x r) * (α / volume (ball x r)) ^ (1 - dataTau d q s)
-  set β := dataBeta d q s
-  set a₁ := unitVol d ^ (-(2 / (s : ℝ)))
-  set a₂ := unitVol d ^ (-(2 / (q : ℝ) - 2 / (d : ℝ)))
-  -- the powers of the level set
-  have h1 : (α ^ (1 / 2 - 1 / (s : ℝ))) ^ 2 ≤
-      ENNReal.ofReal (a₁ * (r ^ (1 - (d : ℝ) / s) / r) ^ 2) * W := by
-    have := rpow_measure_le (d := d) (τ := dataTau d q s) (le_max_left _ _) hτ hr hα
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    convert this using 2
-    · push_cast
-      ring
-    · rw [← Real.rpow_sub_one hr.ne', ← Real.rpow_natCast, ← Real.rpow_mul hr.le]
-      congr 3
-      push_cast
-      ring
-  have h2 : (α ^ (1 / (d : ℝ) + 1 / 2 - 1 / (q : ℝ))) ^ 2 ≤
-      ENNReal.ofReal (a₂ * (r ^ (2 - (d : ℝ) / q) / r) ^ 2) * W := by
-    have := rpow_measure_le (d := d) (τ := dataTau d q s) (le_max_right _ _) hτ hr hα
-    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-    convert this using 2
-    · push_cast
-      ring
-    · rw [← Real.rpow_sub_one hr.ne', ← Real.rpow_natCast, ← Real.rpow_mul hr.le]
-      congr 3
-      push_cast
-      field_simp
-      ring
-  -- the powers of the radius
-  set P := r ^ β / R ^ β * (R ^ (1 - (d : ℝ) / s) * nF)
-  set Q := r ^ β / R ^ β * (R ^ (2 - (d : ℝ) / q) * nf)
-  have h3 : r ^ (1 - (d : ℝ) / s) * nF ≤ P := by
-    have := rpow_radius_le (β := β) (min_le_left _ _) hr hrR
-    exact (mul_le_mul_of_nonneg_right this hnF).trans_eq (by ring)
-  have h4 : r ^ (2 - (d : ℝ) / q) * nf ≤ Q := by
-    have := rpow_radius_le (β := β) (min_le_right _ _) hr hrR
-    exact (mul_le_mul_of_nonneg_right this hnf).trans_eq (by ring)
-  have hP : 0 ≤ P := by positivity
-  have hQ : 0 ≤ Q := by positivity
-  have h5 : c₁ * (a₁ * (r ^ (1 - (d : ℝ) / s) / r) ^ 2) * nF ^ 2 +
-      c₂ * (S ^ 2 * (a₂ * (r ^ (2 - (d : ℝ) / q) / r) ^ 2)) * nf ^ 2 ≤
-      (c₁ * a₁ + c₂ * S ^ 2 * a₂) * ((P + Q) / r) ^ 2 := by
-    have h6 : ((r ^ (1 - (d : ℝ) / s) * nF) / r) ^ 2 ≤ ((P + Q) / r) ^ 2 := by
-      gcongr
-      linarith
-    have h7 : ((r ^ (2 - (d : ℝ) / q) * nf) / r) ^ 2 ≤ ((P + Q) / r) ^ 2 := by
-      gcongr
-      linarith
-    have h8 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ c₁ * a₁)
-    have h9 := mul_le_mul_of_nonneg_left h7 (by positivity : 0 ≤ c₂ * S ^ 2 * a₂)
-    rw [add_mul]
-    refine le_of_eq_of_le ?_ (add_le_add h8 h9)
+  have h1 := source_summand_le (e := 1 / 2 - 1 / (s : ℝ)) (m := 1 - (d : ℝ) / s)
+    (β := dataBeta d q s) (le_max_left _ _ : _ ≤ dataTau d q s) hτ (by ring) (by ring)
+    (min_le_left _ _) hc₁ hnF hr hrR hα
+  have h2 := source_summand_le (e := 1 / (d : ℝ) + 1 / 2 - 1 / (q : ℝ)) (m := 2 - (d : ℝ) / q)
+    (β := dataBeta d q s) (le_max_right _ _ : _ ≤ dataTau d q s) hτ (by ring)
+    (by field_simp; ring) (min_le_right _ _) (by positivity : 0 ≤ c₂ * S ^ 2) hnf hr hrR hα
+  have e : ENNReal.ofReal c₂ * (S * α ^ (1 / (d : ℝ) + 1 / 2 - 1 / (q : ℝ)) *
+      ENNReal.ofReal nf) ^ 2 = ENNReal.ofReal (c₂ * S ^ 2) *
+        (α ^ (1 / (d : ℝ) + 1 / 2 - 1 / (q : ℝ)) * ENNReal.ofReal nf) ^ 2 := by
+    rw [ENNReal.ofReal_mul hc₂, ENNReal.ofReal_pow S.coe_nonneg, ENNReal.ofReal_coe_nnreal]
     ring
-  have h10 : (√(c₁ * a₁ + c₂ * S ^ 2 * a₂) *
-      (R ^ (1 - (d : ℝ) / s) * nF + R ^ (2 - (d : ℝ) / q) * nf) / R ^ β * r ^ β / r) ^ (2 : ℝ) =
-      (c₁ * a₁ + c₂ * S ^ 2 * a₂) * ((P + Q) / r) ^ 2 := by
-    rw [Real.rpow_two, ← Real.sq_sqrt (by positivity : 0 ≤ c₁ * a₁ + c₂ * S ^ 2 * a₂), ← mul_pow,
-      Real.sq_sqrt (by positivity)]
-    congr 1
-    ring
-  rw [h10]
-  refine le_trans ?_ (mul_le_mul' (ENNReal.ofReal_le_ofReal h5) le_rfl)
-  rw [ENNReal.ofReal_add (by positivity) (by positivity), add_mul]
-  refine add_le_add ?_ ?_
-  · rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hc₁, ENNReal.ofReal_pow hnF, mul_pow]
-    calc _ ≤ ENNReal.ofReal c₁ * (ENNReal.ofReal (a₁ * (r ^ (1 - (d : ℝ) / s) / r) ^ 2) * W *
-          ENNReal.ofReal nF ^ 2) := by gcongr
-      _ = _ := by ring
-  · rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hc₂, ENNReal.ofReal_pow hnf, mul_pow,
-      mul_pow, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow S.coe_nonneg,
-      ENNReal.ofReal_coe_nnreal]
-    calc _ ≤ ENNReal.ofReal c₂ * (S ^ 2 * (ENNReal.ofReal (a₂ * (r ^ (2 - (d : ℝ) / q) / r) ^ 2) *
-          W) * ENNReal.ofReal nf ^ 2) := by gcongr
-      _ = _ := by ring
+  rw [e]
+  refine (add_le_add h1 h2).trans ?_
+  rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
+  have hP : 0 ≤ R ^ (1 - (d : ℝ) / s) * nF := by positivity
+  have hQ : 0 ≤ R ^ (2 - (d : ℝ) / q) * nf := by positivity
+  have h3 (K X : ℝ) (hK : 0 ≤ K) : (√K * X / R ^ dataBeta d q s * r ^ dataBeta d q s / r) ^
+      (2 : ℝ) = K * (X / R ^ dataBeta d q s * r ^ dataBeta d q s / r) ^ 2 := by
+    rw [Real.rpow_two, show √K * X / R ^ dataBeta d q s * r ^ dataBeta d q s / r =
+      √K * (X / R ^ dataBeta d q s * r ^ dataBeta d q s / r) by ring, mul_pow, Real.sq_sqrt hK]
+  rw [h3 _ _ (by positivity), add_mul]
+  gcongr <;> linarith
 
 /-! ### Membership in the classes -/
 
@@ -289,25 +267,12 @@ theorem exists_sobolev_dual (d : ℕ+) (hq : 1 < q) (hdq : (d : ℝ) < 2 * q) :
         (∀ᵐ x ∂volume.restrict (U : Set (EuclideanSpace ℝ (Fin d))), x ∉ V → v x = 0) →
         eLpNorm v p (volume.restrict U) ≤ S * volume V ^ (1 / (d : ℝ) + 1 / 2 - 1 / (q : ℝ)) *
           eLpNorm (weakFDeriv volume U v) 2 (volume.restrict U) := by
-  have hd : (1 : ℝ) ≤ d := by exact_mod_cast d.pos
-  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hc : q.HolderConjugate q.conjExponent := .conjExponent hq
   have hinv : 1 / (q.conjExponent : ℝ) = 1 - 1 / q := by
     have := hc.coe.inv_add_inv_eq_one
     rw [one_div, one_div]
     linarith
-  -- `1/q < 1/2 + 1/d`
-  have hqd : 1 / (q : ℝ) < 1 / 2 + 1 / d := by
-    rcases le_or_gt (d : ℝ) 2 with h2 | h2
-    · have h3 : 1 / 2 ≤ 1 / (d : ℝ) := one_div_le_one_div_of_le (by linarith) h2
-      have h4 : 1 / (q : ℝ) < 1 := (div_lt_one (by linarith)).2 hq'
-      linarith
-    · have h3 : 1 / (q : ℝ) < 2 / d := by
-        rw [div_lt_div_iff₀ (by linarith) (by linarith)]
-        linarith
-      have h4 : 1 / (d : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos h2.le
-      have h5 : 2 / (d : ℝ) = 1 / d + 1 / d := by ring
-      linarith
+  have hqd := one_div_lt_half_add_one_div hq hdq
   obtain ⟨S, hS⟩ := exists_eLpNorm_le_measure_rpow_mul_of_exponents
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (p := 2) (r := q.conjExponent) one_le_two
     hc.symm.lt.le (by simp) (by

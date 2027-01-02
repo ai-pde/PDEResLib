@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
+import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
 
 /-!
 # The exponential `exp(tB)` of a bounded operator
@@ -6,6 +6,10 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
 `C0Semigroup.ofBounded B`: the uniformly continuous semigroup `t ↦ exp (t B)` of a bounded operator
 `B`; its generator is `B` on all of `X`, and `‖exp (t B)‖ ≤ e^{‖B‖ t}`. In finite dimensions this is
 the matrix exponential.
+
+The exponential series also gives the bounds `‖exp L‖ ≤ M eᶜ` when `‖Lᵏ‖ ≤ M cᵏ` for all `k`, and
+`‖exp (s (L − 1))‖ ≤ M` for `s ≥ 0` when `‖Lᵏ‖ ≤ M` for all `k`. They are the stability estimates
+for the Yosida and the Chernoff approximations.
 -/
 
 open Filter Topology Set
@@ -17,19 +21,44 @@ namespace C0Semigroup
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X]
   [IsScalarTower ℝ 𝕜 X] [CompleteSpace X]
 
+/-- The algebra of bounded operators as a normed `ℚ`-algebra (needed by
+`NormedSpace.exp_add_of_commute`). -/
+local instance : NormedAlgebra ℚ (X →L[𝕜] X) := NormedAlgebra.restrictScalars ℚ 𝕜 _
+
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
-/-- `‖exp x‖ ≤ e^{‖x‖}` in the operator algebra (series bound; `‖1‖ ≤ 1` there). -/
-private theorem norm_exp_clm_le (x : X →L[𝕜] X) : ‖NormedSpace.exp x‖ ≤ Real.exp ‖x‖ := by
-  have hs := NormedSpace.exp_series_hasSum_exp' (𝕂 := 𝕜) x
-  have hr : HasSum (fun n : ℕ ↦ ‖x‖ ^ n / (n.factorial : ℝ)) (Real.exp ‖x‖) := by
-    rw [Real.exp_eq_exp_ℝ]
-    exact NormedSpace.expSeries_div_hasSum_exp (‖x‖)
-  refine hs.norm_le_of_bounded hr fun n ↦ ?_
-  rw [norm_smul, norm_inv, RCLike.norm_natCast, div_eq_inv_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  rcases n with _ | n
-  · simpa [ContinuousLinearMap.one_def] using ContinuousLinearMap.norm_id_le
-  · exact norm_pow_le' x n.succ_pos
+/-- If `‖Lᵏ‖ ≤ M cᵏ` for all `k`, then `‖exp L‖ ≤ M eᶜ`. -/
+theorem norm_exp_le_of_norm_pow_le {L : X →L[𝕜] X} {M c : ℝ} (hL : ∀ k, ‖L ^ k‖ ≤ M * c ^ k) :
+    ‖NormedSpace.exp L‖ ≤ M * Real.exp c := by
+  have hr : HasSum (fun n : ℕ ↦ c ^ n / (n.factorial : ℝ)) (Real.exp c) := by
+    simpa [Real.exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp c
+  refine (NormedSpace.exp_series_hasSum_exp' (𝕂 := 𝕜) L).norm_le_of_bounded (hr.mul_left M)
+    fun n ↦ ?_
+  rw [norm_smul, norm_inv, RCLike.norm_natCast, mul_div_assoc', inv_mul_eq_div]
+  gcongr
+  exact hL n
+
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- `exp (s (L − 1)) = e⁻ˢ exp (s L)` for real `s`. -/
+theorem exp_smul_sub_one (L : X →L[𝕜] X) (s : ℝ) :
+    NormedSpace.exp ((s : 𝕜) • (L - 1)) =
+      ((Real.exp (-s) : ℝ) : 𝕜) • NormedSpace.exp ((s : 𝕜) • L) := by
+  have h := NormedSpace.algebraMap_exp_comm (𝕂 := ℝ) (𝔸 := 𝕜) (-s)
+  rw [show (s : 𝕜) • (L - 1) = algebraMap 𝕜 (X →L[𝕜] X) (algebraMap ℝ 𝕜 (-s)) + (s : 𝕜) • L by
+      simp [Algebra.algebraMap_eq_smul_one, smul_sub]; abel,
+    NormedSpace.exp_add_of_commute (Algebra.commute_algebraMap_left _ _),
+    ← NormedSpace.algebraMap_exp_comm, ← h, ← Real.exp_eq_exp_ℝ, Algebra.algebraMap_eq_smul_one,
+    smul_mul_assoc, one_mul, RCLike.algebraMap_eq_ofReal]
+
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- If `‖Lᵏ‖ ≤ M` for all `k`, then `‖exp (s (L − 1))‖ ≤ M` for `s ≥ 0`. -/
+theorem norm_exp_smul_sub_one_le {L : X →L[𝕜] X} {M : ℝ} (hL : ∀ k, ‖L ^ k‖ ≤ M) {s : ℝ}
+    (hs : 0 ≤ s) : ‖NormedSpace.exp ((s : 𝕜) • (L - 1))‖ ≤ M := by
+  rw [exp_smul_sub_one, norm_smul, RCLike.norm_ofReal, Real.abs_exp]
+  refine (mul_le_mul_of_nonneg_left (norm_exp_le_of_norm_pow_le (M := M) (c := s) fun k ↦ ?_)
+    (Real.exp_pos _).le).trans_eq (by rw [mul_left_comm, ← Real.exp_add]; simp)
+  rw [smul_pow, norm_smul, norm_pow, RCLike.norm_ofReal, abs_of_nonneg hs, mul_comm]
+  gcongr
+  exact hL k
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- The derivative of `v ↦ exp (v B)` is `exp (u B) B`. -/
@@ -43,11 +72,7 @@ def ofBounded (B : X →L[𝕜] X) : C0Semigroup 𝕜 X where
   map_zero' := by simp
   map_add' s t hs ht := by
     rw [RCLike.ofReal_add, add_smul]
-    have hb : ∀ y : X →L[𝕜] X, y ∈ Metric.eball (0 : X →L[𝕜] X)
-        (NormedSpace.expSeries 𝕜 (X →L[𝕜] X)).radius := fun y ↦ by
-      rw [NormedSpace.expSeries_radius_eq_top]; exact Metric.mem_eball.2 (edist_lt_top _ _)
-    exact NormedSpace.exp_add_of_commute_of_mem_ball
-      ((Commute.refl B).smul_left _ |>.smul_right _) (hb _) (hb _)
+    exact NormedSpace.exp_add_of_commute ((Commute.refl B).smul_left _ |>.smul_right _)
   continuousOn_apply' x := by
     have hc : Continuous fun u : 𝕜 ↦ NormedSpace.exp (u • B) :=
       continuous_iff_continuousAt.2 fun u ↦ (hasDerivAt_exp_smul_clm B u).continuousAt
@@ -63,8 +88,11 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 theorem ofBounded_isBound (B : X →L[𝕜] X) : (ofBounded B).IsBound 1 ‖B‖ := by
   intro t ht
   rw [one_mul, ofBounded_apply]
-  refine (norm_exp_clm_le _).trans (Real.exp_le_exp.2 (le_of_eq ?_))
-  rw [norm_smul, RCLike.norm_ofReal, abs_of_nonneg ht, mul_comm]
+  have h := norm_exp_le_of_norm_pow_le (L := (t : 𝕜) • B) (M := 1) (c := ‖B‖ * t) fun k ↦ ?_
+  · rwa [one_mul] at h
+  rcases k with _ | k
+  · simpa [ContinuousLinearMap.one_def] using ContinuousLinearMap.norm_id_le
+  · simpa [norm_smul, abs_of_nonneg ht, mul_comm] using norm_pow_le' ((t : 𝕜) • B) k.succ_pos
 
 /-- Every `x` has generator value `B x` for `exp (t B)`. -/
 theorem ofBounded_hasGenAt (B : X →L[𝕜] X) (x : X) : (ofBounded B).HasGenAt x (B x) := by
@@ -72,14 +100,11 @@ theorem ofBounded_hasGenAt (B : X →L[𝕜] X) (x : X) : (ofBounded B).HasGenAt
   rw [zero_smul, NormedSpace.exp_zero, one_mul, hasDerivAt_iff_tendsto_slope] at hd
   have hof : Tendsto (fun h : ℝ ↦ (h : 𝕜)) (𝓝[>] 0) (𝓝[≠] (0 : 𝕜)) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · have := (RCLike.continuous_ofReal (K := 𝕜)).tendsto 0
-      rw [RCLike.ofReal_zero] at this
-      exact this.mono_left nhdsWithin_le_nhds
+    · simpa using ((RCLike.continuous_ofReal (K := 𝕜)).tendsto 0).mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
       exact RCLike.ofReal_ne_zero.2 hh.ne'
   have hcont : Continuous fun L : X →L[𝕜] X ↦ L x := continuous_id.clm_apply continuous_const
-  have hev := (hcont.tendsto B).comp (hd.comp hof)
-  refine hev.congr fun h ↦ ?_
+  refine ((hcont.tendsto B).comp (hd.comp hof)).congr fun h ↦ ?_
   simp only [Function.comp_apply, slope, sub_zero, zero_smul, NormedSpace.exp_zero,
     FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply, Pi.sub_apply, vsub_eq_sub,
     ofBounded_apply]
@@ -93,5 +118,26 @@ theorem ofBounded_generator_domain (B : X →L[𝕜] X) : (ofBounded B).generato
 theorem ofBounded_generator_apply (B : X →L[𝕜] X) (x : (ofBounded B).generator.domain) :
     (ofBounded B).generator x = B x :=
   (ofBounded B).generator_eq_of_hasGenAt x.property (ofBounded_hasGenAt B x)
+
+/-- **Comparison of two exponentials.** If `K` and `L` commute and `‖exp (t K)‖, ‖exp (t L)‖ ≤ M`
+for `t ≥ 0`, then `‖exp (t K) x − exp (t L) x‖ ≤ M² ‖K x − L x‖ t` for `t ≥ 0`. -/
+theorem norm_ofBounded_apply_sub_le {K L : X →L[𝕜] X} (hKL : Commute K L) {M : ℝ}
+    (hK : (ofBounded K).IsBound M 0) (hL : (ofBounded L).IsBound M 0) (x : X) {t : ℝ}
+    (ht : 0 ≤ t) : ‖ofBounded K t x - ofBounded L t x‖ ≤ M ^ 2 * ‖K x - L x‖ * t := by
+  have hderiv (s : ℝ) (hs : s ∈ Ico 0 t) : HasDerivWithinAt
+      (fun r ↦ ofBounded L (t - r) (ofBounded K r x))
+      (ofBounded L (t - s) (ofBounded K s (K x - L x))) (Ici s) s := by
+    have hd (B : X →L[𝕜] X) (y : X) : y ∈ (ofBounded B).generator.domain :=
+      (ofBounded B).mem_domain_of_hasGenAt (ofBounded_hasGenAt B y)
+    refine ((ofBounded L).hasDerivWithinAt_sub_apply hs.2 (((ofBounded K).hasDerivWithinAt_apply
+      ⟨x, hd K x⟩ hs.1).mono (Ici_subset_Ici.2 hs.1)) (hd L _)).congr_deriv ?_
+    rw [ofBounded_generator_apply, ofBounded_generator_apply, _root_.map_sub (ofBounded K s)]
+    congr 2
+    exact DFunLike.congr_fun ((hKL.symm.smul_right (s : 𝕜)).exp_right).eq x
+  simpa using norm_image_sub_le_of_norm_deriv_right_le_segment
+    ((ofBounded L).continuousOn_sub_apply (((ofBounded K).continuousOn_apply x).mono
+      Icc_subset_Ici_self)) hderiv (fun s hs ↦ (hL.norm_apply_le (sub_nonneg.2 hs.2.le) _).trans <|
+        by simpa [sq, mul_assoc, -_root_.map_sub] using
+          mul_le_mul_of_nonneg_left (hK.norm_apply_le hs.1 (K x - L x)) hL.nonneg) t ⟨ht, le_rfl⟩
 
 end C0Semigroup

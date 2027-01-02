@@ -31,11 +31,8 @@ theorem exists_weakTendsto_subseq_of_norm_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] {x : ℕ → E} {C : ℝ} (h : ∀ n, ‖x n‖ ≤ C) :
     ∃ (s : ℕ → ℕ) (y : E), StrictMono s ∧ WeakTendsto (fun n ↦ x (s n)) y := by
   let S := (Submodule.span ℝ (Set.range x)).topologicalClosure
-  have hS : IsClosed (S : Set E) := Submodule.isClosed_topologicalClosure _
-  have : CompleteSpace S := hS.isComplete.completeSpace_coe
   have : TopologicalSpace.SeparableSpace S := by
     apply TopologicalSpace.IsSeparable.separableSpace
-    rw [Submodule.topologicalClosure_coe]
     exact (Set.countable_range x).isSeparable.span.closure
   let y (n : ℕ) : S :=
     ⟨x n, Submodule.le_topologicalClosure _ (Submodule.subset_span (Set.mem_range_self n))⟩
@@ -45,12 +42,8 @@ theorem exists_weakTendsto_subseq_of_norm_le {E : Type*} [NormedAddCommGroup E]
 /-- If `WeakTendsto f u` and `WeakTendsto f v`, then `u` equals `v`. -/
 private theorem eq_of_weakTendsto_of_weakTendsto {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] {f : ℕ → Y} {u v : Y} (hu : WeakTendsto f u) (hv : WeakTendsto f v) :
-    u = v := by
-  by_contra hn
-  obtain ⟨L, _, hL⟩ := exists_dual_vector ℝ (u - v) (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hn))
-  have h₀ : L (u - v) = 0 := by rw [map_sub, tendsto_nhds_unique (hu L) (hv L), sub_self]
-  rw [h₀] at hL
-  exact hn (sub_eq_zero.mp (norm_eq_zero.mp hL.symm))
+    u = v :=
+  (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun L ↦ tendsto_nhds_unique (hu L) (hv L)
 
 /-- **Lift of a strong limit in a closed convex constraint.** If `‖fₙ‖ ≤ A`, `fₙ ∈ C` with `C`
 closed and convex, and `I fₙ → u`, then `u = I v` for some `v ∈ C` with `‖v‖ ≤ A`. -/

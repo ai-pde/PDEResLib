@@ -75,11 +75,9 @@ theorem tendsto_integral_mul_of_tendsto_inner {F : ℕ → L²}
     simp_rw [mul_assoc]
     rw [integral_const_mul]
     simp
-  have h1 := (Complex.continuous_ofReal.tendsto 0).comp hre
-  have h2 := ((Complex.continuous_ofReal.tendsto 0).comp him).mul_const Complex.I
-  have h3 := h1.add h2
-  simp only [Function.comp_def, Complex.re_add_im, Complex.ofReal_zero, zero_mul, add_zero] at h3
-  exact h3
+  simpa [Complex.re_add_im] using
+    ((Complex.continuous_ofReal.tendsto 0).comp hre).add
+      (((Complex.continuous_ofReal.tendsto 0).comp him).mul_const Complex.I)
 
 /-! ### Multiplication by a Schwartz function on the Fourier side -/
 
@@ -136,7 +134,7 @@ theorem fourier_mul_fourierInv_eq_conv (φ : 𝓢(𝔼, ℂ)) (F : L²) (ξ : �
   have h1 : (fun x ↦ φ x * (𝓕⁻ (ψ.toLp 2 volume : L²) : L²) x) =ᵐ[volume]
       fun x ↦ φ x * 𝓕⁻ (ψ : 𝔼 → ℂ) x := by
     filter_upwards [FourierL2.coeFn_fourierInv_ae_eq _ (ψ.integrable.congr hψ.symm)] with x hx
-    rw [hx, FourierPositiveBounded.fourierInv_congr_ae hψ x]
+    rw [hx, Real.fourierInv_congr_ae hψ x]
   rw [conv_congr_right hψ, Real.fourier_congr_ae h1, fourier_mul_fourierInv_schwartz]
 
 /-! ### The commutator with a bounded function -/
@@ -299,6 +297,77 @@ theorem lintegral_fourierComm_compl_ball_le (φ : 𝓢(𝔼, ℂ)) (s : BoundedS
         refine (ConvolutionMultiplierCompact.eLpNorm_conv_le hK.aestronglyMeasurable hg).trans_eq ?_
         rw [Lp.eNorm_def, ← eLpNorm_norm (f := F) (Lp.aestronglyMeasurable F)]
 
+/-- Pointwise bound of the commutator on the Fourier side:
+`|(φ̂ ∗ (s F) - s (φ̂ ∗ F))(ξ)| ≤ 2 ‖s‖_∞ ‖φ̂‖₂ ‖F‖₂`. -/
+theorem norm_fourierComm_le (φ : 𝓢(𝔼, ℂ)) (s : BoundedSymbol 𝔼) (F : L²) (ξ : 𝔼) :
+    ‖fourierComm φ s F ξ‖ ≤
+      2 * s.bound * (eLpNorm (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume).toReal * ‖F‖ := by
+  have hβ : MemLp (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume := (𝓕 φ).memLp 2 two_ne_zero volume
+  have hB := s.bound_nonneg
+  have h1 := ConvolutionL2.norm_conv_le hβ (Lp.memLp (mulL2 s F)) ξ
+  have h2 := ConvolutionL2.norm_conv_le hβ (Lp.memLp F) ξ
+  rw [← Lp.norm_def] at h1 h2
+  set D : ℝ := (eLpNorm (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume).toReal
+  calc _ ≤ ‖conv (𝓕 φ : 𝓢(𝔼, ℂ)) (mulL2 s F) ξ‖ + ‖s.m ξ‖ * ‖conv (𝓕 φ : 𝓢(𝔼, ℂ)) F ξ‖ := by
+        rw [← norm_mul]; exact norm_sub_le _ _
+    _ ≤ D * (s.bound * ‖F‖) + s.bound * (D * ‖F‖) := by
+        gcongr
+        · exact h1.trans (by gcongr; exact norm_mulL2_le s F)
+        · exact s.norm_le ξ
+    _ = _ := by ring
+
+/-- If `F k → 0` weakly in `L²` with `‖F k‖ ≤ M`, and `|s(ξ) - s(η)| ≤ Λ |ξ - η| / |ξ|`, then
+`∫ |φ̂ ∗ (s F k) - s (φ̂ ∗ F k)|² → 0`. -/
+theorem tendsto_lintegral_fourierComm (φ : 𝓢(𝔼, ℂ)) (s : BoundedSymbol 𝔼) {Λ : ℝ} (hΛ : 0 ≤ Λ)
+    (hs : ∀ ξ η, ξ ≠ 0 → ‖s.m ξ - s.m η‖ ≤ Λ * ‖ξ - η‖ / ‖ξ‖) {F : ℕ → L²}
+    (hF0 : ∀ v : L², Tendsto (fun k ↦ ⟪F k, v⟫_ℝ) atTop (𝓝 0)) {M : ℝ} (hFM : ∀ k, ‖F k‖ ≤ M) :
+    Tendsto (fun k ↦ ∫⁻ ξ, ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) atTop (𝓝 0) := by
+  have hB := s.bound_nonneg
+  have hβ : MemLp (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume := (𝓕 φ).memLp 2 two_ne_zero volume
+  have hker (ξ : 𝔼) : MemLp (fun η ↦ (𝓕 φ : 𝓢(𝔼, ℂ)) (ξ - η) * (s.m η - s.m ξ)) 2 volume := by
+    refine MemLp.of_le_mul (c := 2 * s.bound) (memLp_sub_left hβ ξ)
+      ((memLp_sub_left hβ ξ).aestronglyMeasurable.mul
+        (s.measurable.sub_const _).aestronglyMeasurable) (ae_of_all _ fun η ↦ ?_)
+    rw [norm_mul, mul_comm]
+    gcongr
+    exact (norm_sub_le _ _).trans (by linarith [s.norm_le η, s.norm_le ξ])
+  have hpt (ξ : 𝔼) : Tendsto (fun k ↦ ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) atTop (𝓝 0) := by
+    simp_rw [fourierComm_eq_integral]
+    have h1 := (tendsto_integral_mul_of_tendsto_inner hF0 (hker ξ)).eNorm
+    simpa using ENNReal.Tendsto.pow (n := 2) h1
+  have hmeas (k : ℕ) : AEMeasurable (fun ξ ↦ ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) volume :=
+    ((Lp.aestronglyMeasurable _).congr (fourier_commL2_ae_eq φ s (F k))).eNorm.pow_const 2
+  have hball (R : ℝ) : Tendsto (fun k ↦ ∫⁻ ξ in Metric.closedBall 0 R,
+      ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) atTop (𝓝 0) := by
+    rw [← lintegral_zero (μ := (volume : Measure 𝔼).restrict (Metric.closedBall 0 R))]
+    refine tendsto_lintegral_of_dominated_convergence'
+      (fun _ ↦ ENNReal.ofReal (2 * s.bound * (eLpNorm (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume).toReal * M) ^ 2)
+      (fun k ↦ (hmeas k).restrict)
+      (fun k ↦ ae_of_all _ fun ξ ↦ ?_) ?_ (ae_of_all _ hpt)
+    · refine pow_le_pow_left ?_ 2
+      rw [← ofReal_norm]
+      exact ENNReal.ofReal_le_ofReal
+        ((norm_fourierComm_le φ s (F k) ξ).trans (by gcongr; exact hFM k))
+    · rw [setLIntegral_const]
+      exact ENNReal.mul_ne_top (by finiteness) measure_closedBall_lt_top.ne
+  rw [ENNReal.tendsto_nhds_zero]
+  intro ε hε
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have htail : Tendsto (fun N : ℕ ↦ (eLpNorm (tailKernel φ s.bound Λ ((N : ℝ) + 1)) 1 volume *
+      ENNReal.ofReal M) ^ 2) atTop (𝓝 0) := by
+    have h1 := ENNReal.Tendsto.mul_const (tendsto_eLpNorm_tailKernel φ s.bound_nonneg hΛ)
+      (b := ENNReal.ofReal M) (.inr ENNReal.ofReal_ne_top)
+    simpa using ENNReal.Tendsto.pow (n := 2) h1
+  obtain ⟨N, hN⟩ := ((ENNReal.tendsto_nhds_zero.1 htail) (ε / 2) hε2).exists
+  filter_upwards [(ENNReal.tendsto_nhds_zero.1 (hball ((N : ℝ) + 1))) (ε / 2) hε2] with k hk
+  rw [← lintegral_add_compl _ (Metric.isClosed_closedBall (x := (0 : 𝔼))
+    (ε := (N : ℝ) + 1)).measurableSet, ← ENNReal.add_halves ε]
+  refine add_le_add hk (le_trans ?_ hN)
+  refine (lintegral_fourierComm_compl_ball_le φ s hs hΛ (F k) (by positivity)).trans ?_
+  gcongr
+  rw [← ofReal_norm]
+  exact ENNReal.ofReal_le_ofReal (hFM k)
+
 /-- **Commutators with Schwartz functions are compact**: `[φ, T_s]` is a compact operator on `L²`
 for a bounded symbol with `|s(ξ) - s(η)| ≤ Λ |ξ - η| / |ξ|`. -/
 theorem isCompactOperator_commL2 (φ : 𝓢(𝔼, ℂ)) (s : BoundedSymbol 𝔼) {Λ : ℝ} (hΛ : 0 ≤ Λ)
@@ -317,85 +386,17 @@ theorem isCompactOperator_commL2 (φ : 𝓢(𝔼, ℂ)) (s : BoundedSymbol 𝔼)
     simpa using (hweak v).sub_const ⟪A, v⟫_ℝ
   set M' : ℝ := M + ‖A‖
   have hFM (k : ℕ) : ‖F k‖ ≤ M' := (norm_sub_le _ _).trans (add_le_add_left (hM' _) _)
-  have hdiff (k : ℕ) : ‖commL2 (ofSchwartz φ) s (u (σ k)) - commL2 (ofSchwartz φ) s (𝓕⁻ A)‖ₑ ^ 2 =
-      ∫⁻ ξ, ‖fourierComm φ s (F k) ξ‖ₑ ^ 2 := by
+  have hdiff (k : ℕ) : edist (commL2 (ofSchwartz φ) s (u (σ k))) (commL2 (ofSchwartz φ) s (𝓕⁻ A)) =
+      (∫⁻ ξ, ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
     have e1 : u (σ k) - 𝓕⁻ A = 𝓕⁻ (F k) := by
       rw [fourierInv_sub_L2, FourierTransform.fourierInv_fourier_eq]
-    rw [← map_sub, e1, ← eNorm_fourier_L2, Lp.eNorm_def,
-      PDEResLib.eLpNorm_two_sq (Lp.aestronglyMeasurable _)]
-    refine lintegral_congr_ae ?_
-    filter_upwards [fourier_commL2_ae_eq φ s (F k)] with ξ hξ
-    rw [hξ]
-  -- pointwise convergence and a uniform bound
-  have hβ : MemLp (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume := (𝓕 φ).memLp 2 two_ne_zero volume
-  have hker (ξ : 𝔼) : MemLp (fun η ↦ (𝓕 φ : 𝓢(𝔼, ℂ)) (ξ - η) * (s.m η - s.m ξ)) 2 volume := by
-    refine MemLp.of_le_mul (c := 2 * s.bound) (memLp_sub_left hβ ξ)
-      ((memLp_sub_left hβ ξ).aestronglyMeasurable.mul
-        (s.measurable.sub_const _).aestronglyMeasurable) (ae_of_all _ fun η ↦ ?_)
-    rw [norm_mul, mul_comm]
-    gcongr
-    exact (norm_sub_le _ _).trans (by linarith [s.norm_le η, s.norm_le ξ])
-  have hpt (ξ : 𝔼) : Tendsto (fun k ↦ ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) atTop (𝓝 0) := by
-    simp_rw [fourierComm_eq_integral]
-    have h1 := (tendsto_integral_mul_of_tendsto_inner hF0 (hker ξ)).eNorm
-    simpa using ENNReal.Tendsto.pow (n := 2) h1
-  set D : ℝ := (eLpNorm (𝓕 φ : 𝓢(𝔼, ℂ)) 2 volume).toReal
-  have hbd (k : ℕ) (ξ : 𝔼) : ‖fourierComm φ s (F k) ξ‖ ≤ 2 * s.bound * D * M' := by
-    have hB := s.bound_nonneg
-    have h1 := ConvolutionL2.norm_conv_le hβ (Lp.memLp (mulL2 s (F k))) ξ
-    have h2 := ConvolutionL2.norm_conv_le hβ (Lp.memLp (F k)) ξ
-    rw [← Lp.norm_def] at h1 h2
-    have h3 := (norm_mulL2_le s (F k)).trans (mul_le_mul_of_nonneg_left (hFM k) hB)
-    have hD : 0 ≤ D := ENNReal.toReal_nonneg
-    calc _ ≤ ‖conv (𝓕 φ : 𝓢(𝔼, ℂ)) (mulL2 s (F k)) ξ‖ +
-          ‖s.m ξ‖ * ‖conv (𝓕 φ : 𝓢(𝔼, ℂ)) (F k) ξ‖ := by
-          rw [← norm_mul]; exact norm_sub_le _ _
-      _ ≤ D * (s.bound * M') + s.bound * (D * M') := by
-          gcongr
-          · exact h1.trans (by gcongr)
-          · exact s.norm_le ξ
-          · exact h2.trans (by gcongr; exact hFM k)
-      _ = _ := by ring
-  have hmeas (k : ℕ) : AEMeasurable (fun ξ ↦ ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) volume :=
-    ((Lp.aestronglyMeasurable _).congr (fourier_commL2_ae_eq φ s (F k))).eNorm.pow_const 2
-  have hball (R : ℝ) : Tendsto (fun k ↦ ∫⁻ ξ in Metric.closedBall 0 R,
-      ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) atTop (𝓝 0) := by
-    rw [← lintegral_zero (μ := (volume : Measure 𝔼).restrict (Metric.closedBall 0 R))]
-    refine tendsto_lintegral_of_dominated_convergence'
-      (fun _ ↦ ENNReal.ofReal (2 * s.bound * D * M') ^ 2) (fun k ↦ (hmeas k).restrict)
-      (fun k ↦ ae_of_all _ fun ξ ↦ ?_) ?_ (ae_of_all _ hpt)
-    · refine pow_le_pow_left ?_ 2
-      rw [← ofReal_norm]
-      exact ENNReal.ofReal_le_ofReal (hbd k ξ)
-    · rw [setLIntegral_const]
-      exact ENNReal.mul_ne_top (by finiteness) measure_closedBall_lt_top.ne
-  -- conclusion
-  have hsq : Tendsto (fun k ↦ ∫⁻ ξ, ‖fourierComm φ s (F k) ξ‖ₑ ^ 2) atTop (𝓝 0) := by
-    rw [ENNReal.tendsto_nhds_zero]
-    intro ε hε
-    have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
-    have htail : Tendsto (fun N : ℕ ↦ (eLpNorm (tailKernel φ s.bound Λ ((N : ℝ) + 1)) 1 volume *
-        ENNReal.ofReal M') ^ 2) atTop (𝓝 0) := by
-      have h1 := ENNReal.Tendsto.mul_const (tendsto_eLpNorm_tailKernel φ s.bound_nonneg hΛ)
-        (b := ENNReal.ofReal M') (.inr ENNReal.ofReal_ne_top)
-      simpa using ENNReal.Tendsto.pow (n := 2) h1
-    obtain ⟨N, hN⟩ := ((ENNReal.tendsto_nhds_zero.1 htail) (ε / 2) hε2).exists
-    filter_upwards [(ENNReal.tendsto_nhds_zero.1 (hball ((N : ℝ) + 1))) (ε / 2) hε2] with k hk
-    rw [← lintegral_add_compl _ (Metric.isClosed_closedBall (x := (0 : 𝔼))
-      (ε := (N : ℝ) + 1)).measurableSet, ← ENNReal.add_halves ε]
-    refine add_le_add hk (le_trans ?_ hN)
-    refine (lintegral_fourierComm_compl_ball_le φ s hs hΛ (F k) (by positivity)).trans ?_
-    gcongr
-    rw [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (hFM k)
-  simp_rw [← hdiff] at hsq
-  rw [tendsto_iff_edist_tendsto_0]
-  simp_rw [eDist_eq_eNorm_sub]
-  have h2 := ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0).comp hsq
-  rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h2
-  refine h2.congr fun k ↦ ?_
-  simp only [Function.comp_apply]
-  rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-  norm_num
+    have h := fourier_commL2_ae_eq φ s (F k)
+    rw [eDist_eq_eNorm_sub, ← map_sub, e1, ← eNorm_fourier_L2, Lp.eNorm_def, eLpNorm_congr_ae h,
+      ← PDEResLib.eLpNorm_two_sq ((Lp.aestronglyMeasurable _).congr h), ← ENNReal.rpow_natCast,
+      ← ENNReal.rpow_mul]
+    norm_num
+  simpa [tendsto_iff_edist_tendsto_0, hdiff, Function.comp_def] using
+    ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0).comp
+      (tendsto_lintegral_fourierComm φ s hΛ hs hF0 hFM)
 
 end BMO

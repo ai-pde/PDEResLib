@@ -87,21 +87,19 @@ theorem add_smul (h : IsResolvent α Ω μ g w) (h' : IsResolvent α Ω μ g' w'
   obtain ⟨K', hK'⟩ := h'.exists_bound
   have h1 : ContDiffOn ℝ 2 (fun x ↦ k • w' x) (Ω : Set (𝔼 d)) :=
     h'.isClassicalSolution.contDiffOn.const_smul k
-  have h2 : HolderTwoBound α (K + |k| * K') (fun x ↦ w x + k • w' x) Ω :=
-    hK.add Ω.isOpen h.isClassicalSolution.contDiffOn h1 (hK'.const_smul k)
   have h3 : ∀ x ∈ Ω, ellipticOperator (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 (fun _ ↦ -μ)
       (fun x ↦ w x + k • w' x) x = -(g x + k • g' x) := fun x hx ↦ by
     rw [ellipticOperator_add Ω.isOpen h.isClassicalSolution.contDiffOn h1 hx,
       ellipticOperator_smul, h.operator_eq hx, h'.operator_eq hx, smul_eq_mul, smul_eq_mul]
     ring
-  have h4 : EllipticRegularity.IsClassicalSolution Ω (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0
-      (fun _ ↦ -μ) (fun x ↦ -(g x + k • g' x)) fun x ↦ w x + k • w' x :=
-    { contDiffOn := h.isClassicalSolution.contDiffOn.add h1
-      equation := h3 }
-  exact { isClassicalSolution := h4
-          exists_bound := ⟨_, h2⟩
-          tendsto_zero := fun x hx ↦ by
-            simpa using (h.tendsto_zero x hx).add ((h'.tendsto_zero x hx).const_smul k) }
+  exact ⟨⟨h.isClassicalSolution.contDiffOn.add h1, h3⟩,
+    ⟨_, hK.add Ω.isOpen h.isClassicalSolution.contDiffOn h1 (hK'.const_smul k)⟩, fun x hx ↦ by
+      simpa using (h.tendsto_zero x hx).add ((h'.tendsto_zero x hx).const_smul k)⟩
+
+/-- Differences. -/
+theorem sub (h : IsResolvent α Ω μ g w) (h' : IsResolvent α Ω μ g' w') :
+    IsResolvent α Ω μ (fun x ↦ g x - g' x) fun x ↦ w x - w' x := by
+  simpa only [neg_one_smul, ← sub_eq_add_neg] using h.add_smul h' (-1)
 
 /-- A change of the parameter. -/
 theorem change_parameter (h : IsResolvent α Ω μ g w) (ν : ℝ) :
@@ -122,15 +120,11 @@ private theorem le_div (hΩb : IsBounded (Ω : Set (𝔼 d))) (hμ : 0 < μ) (hS
     have h3 : ellipticOperator (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 (fun _ ↦ -μ)
         (fun _ ↦ -(S / μ)) y = S := by
       have h4 : fderiv ℝ (fun _ : 𝔼 d ↦ -(S / μ)) = 0 := funext fun x ↦ fderiv_const_apply _
-      have h5 : fderiv ℝ (0 : (𝔼 d) → (𝔼 d) →L[ℝ] ℝ) y = 0 := fderiv_const_apply _
-      rw [ellipticOperator, h4, h5]
-      simp only [hessianTrace, Pi.zero_apply, zero_apply, Finset.sum_const_zero, map_zero, add_zero,
-        zero_add]
-      field_simp
+      simp [ellipticOperator, h4, hessianTrace, mul_div_cancel₀ _ hμ.ne']
     rw [ellipticOperator_add Ω.isOpen h.isClassicalSolution.contDiffOn e1 hy, h.operator_eq hy, h3]
     linarith [hg y hy]
   have h1 := hmax (fun _ ↦ ContinuousLinearMap.id ℝ (𝔼 d)) 0 (fun _ ↦ -μ) _ 0 le_rfl
-    (fun _ _ ξ ↦ by rw [one_mul]; exact (real_inner_self_eq_norm_sq ξ).ge) (fun _ _ ↦ by simp)
+    (fun _ _ ↦ one_mul_sq_le_inner_id) (fun _ _ ↦ by simp)
     (fun _ _ ↦ by linarith) (h.isClassicalSolution.contDiffOn.add e1) hop (fun y hy ε hε ↦ by
       filter_upwards [(h.tendsto_zero y hy).eventually_lt_const hε] with z hz
       have : 0 ≤ S / μ := by positivity
@@ -141,12 +135,8 @@ private theorem le_div (hΩb : IsBounded (Ω : Set (𝔼 d))) (hμ : 0 < μ) (hS
 theorem abs_le (hΩb : IsBounded (Ω : Set (𝔼 d))) (hμ : 0 < μ) (h : IsResolvent α Ω μ g w)
     (hg : ∀ x ∈ Ω, |g x| ≤ S) {x : 𝔼 d} (hx : x ∈ Ω) : |w x| ≤ S / μ := by
   have hS : 0 ≤ S := (abs_nonneg _).trans (hg x hx)
-  have h0 := (h.add_smul h (-1)).add_smul h (-1)
-  have h1 := h0.le_div hΩb hμ hS (fun y hy ↦ by
-    have := (_root_.abs_le.1 (hg y hy)).1
-    simp only [smul_eq_mul]
-    linarith) hx
-  simp only [smul_eq_mul] at h1
+  have h1 := ((h.sub h).sub h).le_div hΩb hμ hS
+    (fun y hy ↦ by linarith [(_root_.abs_le.1 (hg y hy)).1]) hx
   exact _root_.abs_le.2 ⟨by linarith,
     h.le_div hΩb hμ hS (fun y hy ↦ (le_abs_self _).trans (hg y hy)) hx⟩
 
@@ -154,27 +144,16 @@ end IsResolvent
 
 section Estimates
 
-/-- The identity is elliptic and symmetric. -/
-private theorem id_bounds : (∀ ξ : 𝔼 d, 1 * ‖ξ‖ ^ 2 ≤
-    inner ℝ (ContinuousLinearMap.id ℝ (𝔼 d) ξ) ξ) ∧ ∀ ξ η : 𝔼 d,
-      inner ℝ (ContinuousLinearMap.id ℝ (𝔼 d) ξ) η = inner ℝ ξ (ContinuousLinearMap.id ℝ (𝔼 d) η) :=
-  ⟨fun ξ ↦ by rw [one_mul]; exact (real_inner_self_eq_norm_sq ξ).ge, fun _ _ ↦ rfl⟩
-
-/-- Constant functions as coefficients. -/
-private theorem holderBound_const_of_le {G : Type*} [NormedAddCommGroup G] {v : G} {r : ℝ}
-    (hv : ‖v‖ ≤ r) : HolderBound α r (fun _ : 𝔼 d ↦ v) (Ω : Set (𝔼 d)) :=
-  (holderBound_const v).mono Subset.rfl hv
-
 /-- **Existence for the resolvent equation.** -/
 theorem exists_isResolvent (hΩb : IsBounded (Ω : Set (𝔼 d))) (hα : 0 < α) (hα1 : α < 1)
     (hbd : HasHolderBoundary 2 α (Ω : Set (𝔼 d))) {μ N : ℝ} (hμ : 0 ≤ μ) {g : (𝔼 d) → ℝ}
     (hg : HolderBound α N g Ω) : ∃ w, IsResolvent α Ω μ g w := by
   obtain ⟨w, h1, h2, h3⟩ := exists_isClassicalSolution_of_zero_boundary hΩb hα hα1 hbd one_pos
-    (fun _ _ ↦ id_bounds.1) (fun _ _ ↦ id_bounds.2)
+    (fun _ _ ↦ one_mul_sq_le_inner_id) (fun _ _ _ _ ↦ rfl)
     (holderBound_const_of_le (r := 1 + μ)
-      (ContinuousLinearMap.norm_id_le.trans (le_add_of_nonneg_right hμ)))
-    (holderBound_const_of_le (v := (0 : 𝔼 d)) (by rw [norm_zero]; positivity))
-    (holderBound_const_of_le (v := -μ) (by rw [norm_neg, Real.norm_of_nonneg hμ]; linarith))
+      (ContinuousLinearMap.norm_id_le.trans (le_add_of_nonneg_right hμ)) _)
+    (holderBound_const_of_le (v := (0 : 𝔼 d)) (by rw [norm_zero]; positivity) _)
+    (holderBound_const_of_le (v := -μ) (by rw [norm_neg, Real.norm_of_nonneg hμ]; linarith) _)
     (fun _ _ ↦ neg_nonpos.2 hμ) hg.neg
   exact ⟨w, h1, h2, h3⟩
 
@@ -186,10 +165,10 @@ theorem exists_isResolvent_holderTwoBound (hΩb : IsBounded (Ω : Set (𝔼 d)))
   obtain ⟨C, hC, h⟩ := exists_dirichlet_estimate hΩb hα hα1 hbd one_pos 1
   refine ⟨C, hC, fun g w N hw hg ↦ ?_⟩
   obtain ⟨K, hK⟩ := hw.exists_bound
-  exact h _ _ _ _ w N K (fun _ _ ↦ id_bounds.1) (fun _ _ ↦ id_bounds.2)
-    (holderBound_const_of_le ContinuousLinearMap.norm_id_le)
-    (holderBound_const_of_le (v := (0 : 𝔼 d)) (by rw [norm_zero]; exact zero_le_one))
-    (holderBound_const_of_le (v := (-1 : ℝ)) (by simp)) (fun _ _ ↦ by norm_num)
+  exact h _ _ _ _ w N K (fun _ _ ↦ one_mul_sq_le_inner_id) (fun _ _ _ _ ↦ rfl)
+    (holderBound_const_of_le ContinuousLinearMap.norm_id_le _)
+    (holderBound_const_of_le (v := (0 : 𝔼 d)) (norm_zero.trans_le zero_le_one) _)
+    (holderBound_const_of_le (v := (-1 : ℝ)) (by simp) _) (fun _ _ ↦ by norm_num)
     hw.isClassicalSolution hK hw.tendsto_zero hg.neg
 
 /-- **The Hölder bound for bounded data** for the resolvent equation with `μ = 1`. -/
@@ -197,34 +176,17 @@ theorem exists_isResolvent_holderBound (hΩb : IsBounded (Ω : Set (𝔼 d))) (h
     (hα1 : α < 1) (hbd : HasHolderBoundary 2 α (Ω : Set (𝔼 d))) :
     ∃ C, 0 ≤ C ∧ ∀ (g w : (𝔼 d) → ℝ) (S : ℝ), 0 ≤ S → IsResolvent α Ω 1 g w →
       (∀ x ∈ Ω, |g x| ≤ S) → HolderBound α (C * S) w Ω := by
-  obtain ⟨C, hC, h⟩ := exists_lipschitz_bound hΩb hα hα1 hbd one_pos id_bounds.1 id_bounds.2
-    (c₀ := -1) (by norm_num)
-  obtain ⟨D, hD⟩ := hΩb.exists_norm_le
-  set D' := 2 * |D| with hD'
-  have hD0 : 0 ≤ D' := by positivity
-  refine ⟨1 + C * D' ^ (1 - α), by positivity, fun g w S hS hw hg ↦ ⟨by positivity, fun x hx ↦ ?_,
-    fun x hx y hy ↦ ?_⟩⟩
-  · have h1 := hw.abs_le hΩb one_pos hg hx
-    rw [div_one] at h1
-    refine h1.trans (le_mul_of_one_le_left hS (le_add_of_nonneg_right (by positivity)))
-  · have h1 := h _ w S hS hw.isClassicalSolution (fun x hx ↦ by rw [abs_neg]; exact hg x hx)
-      hw.tendsto_zero x hx y hy
-    have h2 : dist x y ≤ D' := by
-      rw [dist_eq_norm, hD']
-      linarith [norm_sub_le x y, hD x hx, hD y hy, le_abs_self D]
-    have h3 : dist x y ≤ D' ^ (1 - α) * dist x y ^ α := by
-      rcases (dist_nonneg (x := x) (y := y)).eq_or_lt with h4 | h4
-      · rw [← h4]
-        positivity
-      calc dist x y = dist x y ^ (1 - α) * dist x y ^ α := by
-            rw [← Real.rpow_add h4, sub_add_cancel, Real.rpow_one]
-        _ ≤ _ := by gcongr
-    refine h1.trans ?_
-    calc C * S * dist x y ≤ C * S * (D' ^ (1 - α) * dist x y ^ α) := by gcongr
-      _ = C * D' ^ (1 - α) * S * dist x y ^ α := by ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_left zero_le_one
+  obtain ⟨C, hC, h⟩ := exists_lipschitz_bound hΩb hα hα1 hbd one_pos one_mul_sq_le_inner_id
+    (fun _ _ ↦ rfl) (c₀ := -1) (by norm_num)
+  refine ⟨2 + C, by positivity, fun g w S hS hw hg ↦ ?_⟩
+  have h0 : ∀ x ∈ Ω, |w x| ≤ S := fun x hx ↦ by simpa using hw.abs_le hΩb one_pos hg hx
+  rw [add_mul]
+  refine ⟨by positivity, fun x hx ↦ (h0 x hx).trans (by linarith [mul_nonneg hC hS]),
+    fun x hx y hy ↦ ?_⟩
+  exact le_add_mul_rpow_of_le hα.le hα1.le (by positivity) (by positivity) dist_nonneg
+    ((abs_sub _ _).trans (by linarith [h0 x hx, h0 y hy])) fun _ ↦
+      h _ w S hS hw.isClassicalSolution (fun x hx ↦ by rw [abs_neg]; exact hg x hx)
+        hw.tendsto_zero x hx y hy
 
 end Estimates
 
@@ -276,6 +238,11 @@ theorem add_smul (hu : IsEuler α Ω h f u) (hv : IsEuler α Ω h g v) (c : ℝ)
   simp only [smul_eq_mul]
   ring
 
+/-- Differences. -/
+theorem sub (hu : IsEuler α Ω h f u) (hv : IsEuler α Ω h g v) :
+    IsEuler α Ω h (fun t x ↦ f t x - g t x) fun t x ↦ u t x - v t x := by
+  simpa only [neg_one_smul, ← sub_eq_add_neg] using hu.add_smul hv (-1)
+
 /-- Translations to later times. -/
 theorem shift (hu : IsEuler α Ω h f u) (hs : 0 ≤ s) :
     IsEuler α Ω h (fun t ↦ f (t - s)) fun t ↦ u (t - s) := by
@@ -302,24 +269,15 @@ theorem abs_taylor_le (hΩb : IsBounded (Ω : Set (𝔼 d))) (hh : 0 < h) (hu : 
     (hv : IsEuler α Ω h g v) (hs : 0 ≤ s)
     (hf : ∀ t, ∀ x ∈ Ω, |f t x - f (t - s) x - s * g t x| ≤ B) (t : ℝ) {x : 𝔼 d} (hx : x ∈ Ω) :
     |u t x - u (t - s) x - s * v t x| ≤ B := by
-  have h1 := (hu.add_smul (hu.shift hs) (-1)).add_smul hv (-s)
-  have h2 := h1.abs_le (S := B) hΩb hh (fun t x hx ↦ by
-    have := hf t x hx
-    simp only [smul_eq_mul, neg_mul, one_mul]
-    rwa [← sub_eq_add_neg, ← sub_eq_add_neg]) t hx
-  simp only [smul_eq_mul, neg_mul, one_mul] at h2
-  rwa [← sub_eq_add_neg, ← sub_eq_add_neg] at h2
+  have h1 := ((hu.sub (hu.shift hs)).add_smul hv (-s)).abs_le (S := B) hΩb hh (fun t x hx ↦ by
+    simpa only [neg_mul, smul_eq_mul, ← sub_eq_add_neg] using hf t x hx) t hx
+  simpa only [neg_mul, smul_eq_mul, ← sub_eq_add_neg] using h1
 
 /-- **The increments in time.** If `|f(t) − f(t − s)| ≤ B`, then `|u(t) − u(t − s)| ≤ B`. -/
 theorem abs_sub_shift_le (hΩb : IsBounded (Ω : Set (𝔼 d))) (hh : 0 < h) (hu : IsEuler α Ω h f u)
     (hs : 0 ≤ s) (hf : ∀ t, ∀ x ∈ Ω, |f t x - f (t - s) x| ≤ B) (t : ℝ) {x : 𝔼 d} (hx : x ∈ Ω) :
-    |u t x - u (t - s) x| ≤ B := by
-  have h2 := (hu.add_smul (hu.shift hs) (-1)).abs_le (S := B) hΩb hh (fun t x hx ↦ by
-    have := hf t x hx
-    simp only [smul_eq_mul, neg_mul, one_mul]
-    rwa [← sub_eq_add_neg]) t hx
-  simp only [smul_eq_mul, neg_mul, one_mul] at h2
-  rwa [← sub_eq_add_neg] at h2
+    |u t x - u (t - s) x| ≤ B :=
+  (hu.sub (hu.shift hs)).abs_le hΩb hh hf t hx
 
 /-- The difference quotient with the step of the scheme is close to the solution for the time
 derivative of the data. -/
@@ -341,20 +299,13 @@ theorem abs_sub_le_of_steps (hΩb : IsBounded (Ω : Set (𝔼 d))) (hh : 0 < h) 
     (hv : IsEuler α Ω k g v)
     (hf : ∀ s, 0 < s → ∀ t, ∀ x ∈ Ω, |f t x - f (t - s) x - s * g t x| ≤ B * s ^ 2) (t : ℝ)
     {x : 𝔼 d} (hx : x ∈ Ω) : |u t x - u' t x| ≤ B * (h + k) := by
-  have h2 := (hu.add_smul (hu'.change_step h) (-1)).abs_le (S := B * (h + k)) hΩb hh
-    (fun t x hx ↦ by
-      have h3 := hu'.abs_diffQuot_sub_le hΩb hk hv hh (hf h hh) t hx
-      have h4 := hu'.abs_diffQuot_sub_le hΩb hk hv hk (hf k hk) t hx
-      set a := 1 / h * (u' t x - u' (t - h) x) with ha
-      set b := 1 / k * (u' t x - u' (t - k) x) with hb
-      have h5 : f t x + (-1 : ℝ) • (f t x + (a - b)) = (b - v t x) - (a - v t x) := by
-        rw [smul_eq_mul]
-        ring
-      rw [h5]
-      refine (abs_sub _ _).trans ?_
-      linarith) t hx
-  simp only [smul_eq_mul, neg_mul, one_mul] at h2
-  rwa [← sub_eq_add_neg] at h2
+  refine (hu.sub (hu'.change_step h)).abs_le hΩb hh (fun t x hx ↦ ?_) t hx
+  have h3 := hu'.abs_diffQuot_sub_le hΩb hk hv hh (hf h hh) t hx
+  have h4 := hu'.abs_diffQuot_sub_le hΩb hk hv hk (hf k hk) t hx
+  rw [sub_add_cancel_left, abs_neg]
+  refine (abs_sub_le _ (v t x) _).trans ?_
+  rw [abs_sub_comm (v t x)]
+  linarith
 
 end IsEuler
 
@@ -363,14 +314,10 @@ theorem exists_isEuler (hΩb : IsBounded (Ω : Set (𝔼 d))) (hα : 0 < α) (h�
     (hbd : HasHolderBoundary 2 α (Ω : Set (𝔼 d))) {h : ℝ} (hh : 0 < h) {f : ℝ → (𝔼 d) → ℝ}
     (hf : ∀ t, ∃ N, HolderBound α N (f t) Ω) (hf0 : ∀ t ≤ 0, ∀ x ∈ Ω, f t x = 0) :
     ∃ u, IsEuler α Ω h f u := by
-  have hres : ∀ g : (𝔼 d) → ℝ, ∃ w, (∃ N, HolderBound α N g Ω) →
-      IsResolvent α Ω (1 + 1 / h) g w := fun g ↦ by
-    by_cases hg : ∃ N, HolderBound α N g Ω
-    · obtain ⟨N, hN⟩ := hg
-      obtain ⟨w, hw⟩ := exists_isResolvent hΩb hα hα1 hbd (by positivity : 0 ≤ 1 + 1 / h) hN
-      exact ⟨w, fun _ ↦ hw⟩
-    · exact ⟨0, fun h ↦ (hg h).elim⟩
-  choose R hR using hres
+  have hres : ∀ g : (𝔼 d) → ℝ, (∃ N, HolderBound α N g Ω) →
+      ∃ w, IsResolvent α Ω (1 + 1 / h) g w := fun g ⟨_, hN⟩ ↦
+    exists_isResolvent hΩb hα hα1 hbd (by positivity) hN
+  choose! R hR using hres
   -- the values after `n` steps
   let V : ℕ → ℝ → (𝔼 d) → ℝ := fun n ↦
     n.rec (fun _ _ ↦ 0) fun _ W t ↦ R fun x ↦ f t x + 1 / h * W (t - h) x
@@ -394,7 +341,7 @@ theorem exists_isEuler (hΩb : IsBounded (Ω : Set (𝔼 d))) (hα : 0 < α) (h�
   · have h3 : ⌈t / h⌉₊ = 0 := Nat.ceil_eq_zero.2 (div_nonpos_of_nonpos_of_nonneg ht hh.le)
     have h4 : IsResolvent α Ω (1 + 1 / h) (fun _ ↦ 0) fun _ ↦ (0 : ℝ) := by
       have h5 := hR (fun _ ↦ 0) ⟨_, holderBound_const 0⟩
-      exact (h5.add_smul h5 (-1)).congr (fun x _ ↦ by simp) fun x _ ↦ by simp
+      exact (h5.sub h5).congr (fun x _ ↦ by simp) fun x _ ↦ by simp
     refine h4.congr (fun x hx ↦ ?_) fun x _ ↦ ?_
     · simp only [h2, h3, Nat.zero_sub, hV0, hf0 t ht x hx, mul_zero, add_zero]
     · simp only [h3, hV0]

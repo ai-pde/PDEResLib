@@ -83,13 +83,8 @@ private theorem cr_cexp_tendsto_one (c : ℂ) :
 private theorem cr_cexp_slope (z : ℂ) :
     Tendsto (fun h : ℝ ↦ h⁻¹ • (Complex.exp (-(z * (h : ℂ))) - 1)) (𝓝[>] 0) (𝓝 (-z)) := by
   have hd : HasDerivAt (fun s : ℝ ↦ Complex.exp (-(z * (s : ℂ)))) (-z) 0 := by
-    have h1 : HasDerivAt (fun s : ℝ ↦ -(z * (s : ℂ))) (-(z * 1)) 0 :=
-      ((hasDerivAt_id (0 : ℝ)).ofReal_comp.const_mul z).neg
-    have h2 := h1.cexp
-    convert h2 using 1
-    simp
-  have := hd.tendsto_slope_zero_right
-  simpa using this
+    simpa using (((hasDerivAt_id (0 : ℝ)).ofReal_comp.const_mul z).neg).cexp
+  simpa using hd.tendsto_slope_zero_right
 
 omit [CompleteSpace X] in
 /-- The difference quotients of `cRescale` and of `T`. -/
@@ -97,17 +92,13 @@ private theorem cr_quot_eq (T : C0Semigroup ℂ X) (z : ℂ) (x : X) (h : ℝ) :
     h⁻¹ • (T.cRescale z h x - x) = Complex.exp (-(z * (h : ℂ))) • (h⁻¹ • (T h x - x)) +
       (h⁻¹ • (Complex.exp (-(z * (h : ℂ))) - 1)) • x := by
   rw [cRescale_apply, smul_assoc, smul_comm (Complex.exp _) h⁻¹, ← smul_add]
-  congr 1
-  rw [smul_sub, sub_smul, one_smul]
-  abel
+  simp [smul_sub, sub_smul, one_smul]
 
 omit [CompleteSpace X] in
 /-- If `A x = y`, the generator of `T.cRescale z` sends `x` to `y − z x`. -/
 theorem hasGenAt_cRescale {x y : X} (h : T.HasGenAt x y) :
     (T.cRescale z).HasGenAt x (y - z • x) := by
-  have h1 := (cr_cexp_tendsto_one (-z)).smul h
-  have h2 := (cr_cexp_slope z).smul_const x
-  have h3 := h1.add h2
+  have h3 := ((cr_cexp_tendsto_one (-z)).smul h).add ((cr_cexp_slope z).smul_const x)
   rw [one_smul, neg_smul, ← sub_eq_add_neg] at h3
   refine h3.congr' (Eventually.of_forall fun r ↦ ?_)
   change _ = r⁻¹ • (T.cRescale z r x - x)
@@ -120,9 +111,6 @@ theorem hasGenAt_of_cRescale {x u : X} (h : (T.cRescale z).HasGenAt x u) :
   have h1 := (cr_cexp_tendsto_one z).smul (h.sub ((cr_cexp_slope z).smul_const x))
   rw [one_smul, neg_smul, sub_neg_eq_add] at h1
   refine h1.congr' (Eventually.of_forall fun r ↦ ?_)
-  change Complex.exp (z * (r : ℂ)) •
-      (r⁻¹ • (T.cRescale z r x - x) - (r⁻¹ • (Complex.exp (-(z * (r : ℂ))) - 1)) • x) =
-    r⁻¹ • (T r x - x)
   rw [cr_quot_eq T z x r, add_sub_cancel_right, smul_smul, ← Complex.exp_add,
     show z * (r : ℂ) + -(z * (r : ℂ)) = 0 by ring, Complex.exp_zero, one_smul]
 
@@ -182,8 +170,7 @@ omit [CompleteSpace X] in
 theorem integrableOn_complexResolvent (hT : T.IsBound M ω) (hz : ω < z.re) (x : X) :
     IntegrableOn (fun t : ℝ ↦ Complex.exp (-(z * (t : ℂ))) • T t x) (Ioi 0) := by
   have h := integrableOn_resolvent (sbRot_isBound hT z.im) hz x
-  refine h.congr_fun (fun t _ ↦ ?_) measurableSet_Ioi
-  exact sb_integrand t x
+  exact h.congr_fun (fun t _ ↦ sb_integrand t x) measurableSet_Ioi
 
 /-- The semigroup bound gives a resolvent at the indicated spectral parameter. -/
 private theorem sb_hasResolventAt (hT : T.IsBound M ω) (hz : ω < z.re) :
@@ -196,35 +183,21 @@ private theorem sb_hasResolventAt (hT : T.IsBound M ω) (hz : ω < z.re) :
   refine ⟨fun y ↦ ?_, fun x ↦ ?_⟩
   · have hm := U.resolvent_mem_domain hUb hz y
     have hm' : U.resolvent z.re y ∈ T.generator.domain := mem_domain_cRescale_iff.1 hm
-    refine ⟨hm', ?_⟩
-    have hgen := cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) hm'
+    have hgen : U.generator ⟨_, hm⟩ = _ :=
+      cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) hm'
     have hspec := U.smul_sub_generator_resolvent hUb hz y
+    rw [sb_rsmul, ← hzs] at hspec
+    refine ⟨hm', ?_⟩
     change z • U.resolvent z.re y - T.generator ⟨U.resolvent z.re y, hm'⟩ = y
-    have hg' : T.generator ⟨U.resolvent z.re y, hm'⟩ =
-        U.generator ⟨U.resolvent z.re y, hm⟩ + ((z.im : ℂ) * Complex.I) • U.resolvent z.re y := by
-      rw [show U.generator ⟨U.resolvent z.re y, hm⟩ =
-        U.generator ⟨U.resolvent z.re y, mem_domain_cRescale_iff.2 hm'⟩ from rfl, hgen]
-      abel
-    calc z • U.resolvent z.re y - T.generator ⟨U.resolvent z.re y, hm'⟩
-        = z • U.resolvent z.re y - (U.generator ⟨U.resolvent z.re y, hm⟩ +
-            ((z.im : ℂ) * Complex.I) • U.resolvent z.re y) := by rw [hg']
-      _ = z.re • U.resolvent z.re y - U.generator ⟨U.resolvent z.re y, hm⟩ := by
-          rw [sb_rsmul, ← hzs]; module
-      _ = y := hspec
+    linear_combination (norm := module) hspec + hgen
   · have hxU : (x : X) ∈ U.generator.domain := mem_domain_cRescale_iff.2 x.property
-    have hgen := cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) x.property
+    have hgen : U.generator ⟨x, hxU⟩ = T.generator x - _ :=
+      cRescale_generator_apply (z := (z.im : ℂ) * Complex.I) x.property
     have hspec := U.resolvent_smul_sub_generator hUb hz ⟨x, hxU⟩
+    rw [hgen, sb_rsmul, ← hzs] at hspec
     change U.resolvent z.re (z • (x : X) - T.generator x) = x
-    have harg : z • (x : X) - T.generator x =
-        z.re • (x : X) - U.generator ⟨x, hxU⟩ := by
-      rw [show U.generator ⟨x, hxU⟩ =
-        U.generator ⟨x, mem_domain_cRescale_iff.2 x.property⟩ from rfl, hgen,
-        sb_rsmul, ← hzs]
-      have : T.generator ⟨(x : X), x.property⟩ = T.generator x := rfl
-      rw [this]
-      module
-    rw [harg]
-    exact hspec
+    convert hspec using 2
+    module
 
 /-- If `T.IsBound M ω` and `ω < z.re`, then `z` belongs to `Spectral.resolventSet T.generator`. -/
 theorem mem_resolventSet_generator (hT : T.IsBound M ω) (hz : ω < z.re) :
@@ -243,21 +216,15 @@ theorem resolvent_generator_ofReal (hT : T.IsBound M ω) {lam : ℝ} (hlam : ω 
   ext x
   rw [resolvent_generator_apply hT hz, resolventCLM_apply]
   unfold complexResolvent resolvent
-  congr 1
-  funext t
-  rw [sb_rsmul, Complex.ofReal_exp]
-  push_cast
-  rfl
+  simp [sb_rsmul, Complex.ofReal_exp]
 
 /-- If `T.IsBound M ω` and `ω < z.re`, then the norm of `Spectral.resolvent T.generator z` is
 bounded above by `M / (z.re - ω)`. -/
 theorem norm_resolvent_generator_le (hT : T.IsBound M ω) (hz : ω < z.re) :
     ‖Spectral.resolvent T.generator z‖ ≤ M / (z.re - ω) := by
   rw [(sb_hasResolventAt hT hz).resolvent_eq]
-  have hM : 0 ≤ M / (z.re - ω) := div_nonneg hT.nonneg (sub_pos.2 hz).le
-  refine ContinuousLinearMap.opNorm_le_bound _ hM fun x ↦ ?_
-  rw [resolventCLM_apply]
-  exact norm_resolvent_le (sbRot_isBound hT z.im) hz x
+  refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hT.nonneg (sub_pos.2 hz).le) fun x ↦ ?_
+  simpa using norm_resolvent_le (sbRot_isBound hT z.im) hz x
 
 /-- The spectral bound is at most the growth bound: `σ(A) ⊆ {Re z ≤ ω}`. -/
 theorem spectrum_generator_subset (hT : T.IsBound M ω) :

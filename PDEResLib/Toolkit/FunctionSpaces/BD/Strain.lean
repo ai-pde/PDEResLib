@@ -105,28 +105,17 @@ def strainVariation (μ : Measure E) (Ω : Opens E) (u : E → E) : ℝ≥0∞ :
 theorem strainVariation_le_iff (hu : LocallyIntegrableOn u Ω μ) {C : ℝ≥0∞} :
     strainVariation μ Ω u ≤ C ↔ ∀ Φ : 𝓓(Ω, HSHom E E), (∀ x, HSHom.transpose (Φ x) = Φ x) →
       (∀ x, ‖Φ x‖ ≤ 1) → ENNReal.ofReal (∫ x in Ω, ⟪u x, fieldDiv Φ x⟫ ∂μ) ≤ C := by
+  have key (Φ : 𝓓(Ω, HSHom E E)) :
+      strainFunctional μ Ω u (-Φ) = ∫ x in Ω, ⟪u x, fieldDiv (symTest Φ) x⟫ ∂μ := by
+    rw [map_neg, strainFunctional_apply_eq hu, neg_neg]
   rw [strainVariation, functionalMass_le_iff]
-  constructor
-  · intro h Φ hs hΦ
-    have e : symTest (-Φ) = -Φ := by
-      ext x : 1
-      rw [symTest_apply, FunLike.coe_neg, Pi.neg_apply, map_neg, HSHom.sym_eq_self_iff.2 (hs x)]
-    have h1 := h (-Φ) (-Φ).tsupport_subset fun x ↦ by
-      rw [FunLike.coe_neg, Pi.neg_apply, norm_neg]
-      exact hΦ x
-    rw [strainFunctional_apply, e, map_neg, gradFunctional_apply hu, neg_neg] at h1
-    exact h1
-  · intro h Φ _ hΦ
-    have e : symTest (-Φ) = -symTest Φ := by
-      ext x : 1
-      rw [symTest_apply, FunLike.coe_neg, FunLike.coe_neg, Pi.neg_apply, Pi.neg_apply, map_neg,
-        symTest_apply]
-    have h1 := h (symTest (-Φ)) (fun x ↦ HSHom.transpose_sym _) fun x ↦ by
-      rw [symTest_apply, FunLike.coe_neg, Pi.neg_apply]
-      exact (HSHom.norm_sym_le _).trans (by rw [norm_neg]; exact hΦ x)
-    rw [strainFunctional_apply]
-    refine le_trans (le_of_eq ?_) h1
-    rw [← neg_neg (∫ x in Ω, _ ∂μ), ← gradFunctional_apply hu, e, map_neg, neg_neg]
+  refine ⟨fun h Φ hs hΦ ↦ ?_, fun h Φ _ hΦ ↦ ?_⟩
+  · have h1 := h (-Φ) (-Φ).tsupport_subset fun x ↦ by simpa using hΦ x
+    rwa [key, show symTest Φ = Φ from TestFunction.ext fun x ↦ HSHom.sym_eq_self_iff.2 (hs x)]
+      at h1
+  · have h1 := h (symTest (-Φ)) (fun x ↦ HSHom.transpose_sym _) fun x ↦
+      (HSHom.norm_sym_le _).trans (by simpa using hΦ x)
+    rwa [← key, neg_neg] at h1
 
 /-- **The strain is controlled by the gradient**: `|Eu|(Ω) ≤ |Du|(Ω)`. -/
 theorem strainVariation_le_variation (hu : LocallyIntegrableOn u Ω μ) :
@@ -291,8 +280,7 @@ end MemBD
 /-! ### Weakly differentiable fields -/
 
 /-- The strain functional of a weakly differentiable field. -/
-theorem HasWeakFDeriv.strainFunctional_eq [μ.IsAddHaarMeasure] {Du : E → E →L[ℝ] E}
-    (h : HasWeakFDeriv μ Ω u Du)
+theorem HasWeakFDeriv.strainFunctional_eq {Du : E → E →L[ℝ] E} (h : HasWeakFDeriv μ Ω u Du)
     (Φ : 𝓓(Ω, HSHom E E)) : strainFunctional μ Ω u Φ =
       ∫ x in Ω, ⟪HSHom.sym (HSHom.ofCLM E E (Du x)), Φ x⟫ ∂μ := by
   rw [strainFunctional_apply_eq h.locallyIntegrableOn, h.setIntegral_inner_fieldDiv_eq_neg, neg_neg]

@@ -46,6 +46,30 @@ and an affine function of the space variable supports `u` from the past. -/
 def parabolicContact (a b : ℝ) (u : ℝ × (𝔼 d) → ℝ) : Set (ℝ × 𝔼 d) :=
   {z | z ∈ Ioc a b ×ˢ ball (0 : 𝔼 d) 1 ∧ u z < 0 ∧ ∃ p : 𝔼 d, SupportsPast a u z p}
 
+/-- **Size of an affine function from its half-spaces.** Let `α ≥ −|v| r` and `B ≥ 0`. If `8h ≤ B`
+whenever `h > 0` and `h ≤ α + ⟪v, y⟫` on the part of `B_{7r}` in a half-space `{⟪ν, y⟫ ≥ 2r}`,
+`|ν| = 1`, then `|v| r ≤ B` and `|α| ≤ B`. -/
+private theorem norm_mul_le_and_abs_le_of_halfspace (hd : 0 < d) {v : 𝔼 d} {α r B : ℝ} (hr : 0 < r)
+    (hB : 0 ≤ B) (hα : -(‖v‖ * r) ≤ α)
+    (h : ∀ (ν : 𝔼 d) (h : ℝ), ‖ν‖ = 1 → 0 < h →
+      (∀ y : 𝔼 d, ‖y‖ < 7 * r → 2 * r ≤ ⟪ν, y⟫ → h ≤ α + ⟪v, y⟫) → 8 * h ≤ B) :
+    ‖v‖ * r ≤ B ∧ |α| ≤ B := by
+  have hv : 8 * (‖v‖ * r) ≤ B := by
+    rcases (norm_nonneg v).eq_or_lt with h0 | h0
+    · rwa [← h0, zero_mul, mul_zero]
+    refine h (‖v‖⁻¹ • v) (‖v‖ * r) ?_ (by positivity) fun y _ h2 ↦ ?_
+    · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h0.ne']
+    · rw [real_inner_smul_left, le_inv_mul_iff₀ h0] at h2
+      linarith
+  have hv0 : 0 ≤ ‖v‖ * r := by positivity
+  refine ⟨by linarith, abs_le.2 ⟨by linarith, ?_⟩⟩
+  by_contra! hcon
+  have h1 := h (EuclideanSpace.single ⟨0, hd⟩ 1) (α / 8) (by simp) (by linarith) fun y hy _ ↦ by
+    have h2 := (abs_le.1 (abs_real_inner_le_norm v y)).1
+    have h3 : ‖v‖ * ‖y‖ ≤ ‖v‖ * (7 * r) := by gcongr
+    linarith
+  linarith
+
 /-- **Variation of the supporting functions.** For a supersolution, the slopes and heights of the
 supporting functions vary by at most `C (sup f⁺) r` and `C (sup f⁺) r²` in cylinders of size `r`. -/
 theorem exists_supportVariation (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
@@ -59,93 +83,49 @@ theorem exists_supportVariation (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) 
   obtain ⟨δ, hδ, hδD⟩ := exists_forall_deepContact hcont hinit hlat hm
   filter_upwards [Ioo_mem_nhdsGT (lt_min one_pos (by positivity : 0 < δ / (K + 7)))]
     with r ⟨hr, hr1⟩ z₀ hz₀ z₁ hz₁ p₀ p₁ hp₀ hp₁ ht hx A hA
-  have hr1' : r < 1 := hr1.trans_le (min_le_left _ _)
-  have hrδ : (K + 7) * r < δ := by
-    have := hr1.trans_le (min_le_right _ _)
-    rwa [lt_div_iff₀ (by linarith), mul_comm] at this
+  rw [lt_min_iff, lt_div_iff₀' (by linarith)] at hr1
   have hr2 : 0 < r ^ 2 := by positivity
-  have hrr : r ^ 2 ≤ r := by nlinarith
-  have hKr : K * r ^ 2 ≤ K * r := by gcongr
+  have hKr : K * r ^ 2 ≤ K * r := by gcongr; nlinarith [hr1.1]
   have hKr0 : 0 < K * r := by positivity
   obtain ⟨hz₀t, hz₀x⟩ := hδD z₀ hz₀
-  have hballs : ∀ y ∈ ball z₀.2 (7 * r), y ∈ ball (0 : 𝔼 d) 1 := fun y hy ↦ by
-    rw [mem_ball, dist_eq_norm] at hy
-    rw [mem_ball_zero_iff]
-    have := norm_le_norm_add_norm_sub' y z₀.2
-    linarith
-  have hcyl : Icc (z₀.1 - K * r ^ 2) z₀.1 ×ˢ ball z₀.2 (7 * r) ⊆ Ioc a b ×ˢ ball 0 1 :=
-    fun q hq ↦ ⟨⟨by linarith [hq.1.1], hq.1.2.trans hz₀.1.1.2⟩, hballs _ hq.2⟩
+  have hballs : ball z₀.2 (7 * r) ⊆ ball (0 : 𝔼 d) 1 :=
+    ball_subset_ball' (by rw [dist_zero_right]; linarith [hr1.2])
+  have hat : ∀ s ∈ Icc (z₀.1 - K * r ^ 2) z₀.1, a < s := fun s hs ↦ by linarith [hs.1, hr1.2]
   have hA0 : 0 ≤ A := le_trans (by positivity) (hA z₀ (mem_closedBall_self (by positivity)))
-  have hAr : 0 ≤ A * r ^ 2 := by positivity
-  set v : 𝔼 d := p₁ - p₀ with hv
-  set α : ℝ := u z₁ + ⟪p₁, z₀.2 - z₁.2⟫ - u z₀ with hα
-  have hsum : ∀ y : 𝔼 d,
-      u z₁ + ⟪p₁, y - z₁.2⟫ = ⟪p₀, y⟫ + (u z₀ - ⟪p₀, z₀.2⟫) + (α + ⟪v, y - z₀.2⟫) := fun y ↦ by
-    simp only [hα, hv, inner_sub_right, inner_sub_left]
+  have hsum : ∀ y : 𝔼 d, u z₁ + ⟪p₁, y - z₁.2⟫ = innerSL ℝ p₀ y + (u z₀ - ⟪p₀, z₀.2⟫) +
+      (u z₁ + ⟪p₁, z₀.2 - z₁.2⟫ - u z₀ + ⟪p₁ - p₀, y - z₀.2⟫) := fun y ↦ by
+    simp only [innerSL_apply_apply, inner_sub_right, inner_sub_left]
     ring
-  have hat : ∀ s ∈ Icc (z₀.1 - K * r ^ 2) z₀.1, a ≤ s := fun s hs ↦ by linarith [hs.1]
-  -- the barrier lemma
-  have key : ∀ (ν : 𝔼 d) (h : ℝ), ‖ν‖ = 1 → 0 < h →
-      (∀ y ∈ ball z₀.2 (7 * r), 2 * r ≤ ⟪ν, y - z₀.2⟫ → h ≤ α + ⟪v, y - z₀.2⟫) →
-      8 * h ≤ A * r ^ 2 := by
-    intro ν h hν hh hH
+  have hsum₀ : ∀ y : 𝔼 d, u z₀ + ⟪p₀, y - z₀.2⟫ = innerSL ℝ p₀ y + (u z₀ - ⟪p₀, z₀.2⟫) :=
+    fun y ↦ by
+      rw [innerSL_apply_apply, inner_sub_right]
+      ring
+  have hα : -(‖p₁ - p₀‖ * r) ≤ u z₁ + ⟪p₁, z₀.2 - z₁.2⟫ - u z₀ := by
+    have h1 : u z₀ + ⟪p₀, z₁.2 - z₀.2⟫ ≤ u z₁ := hp₀ z₁.1 ⟨hz₁.1.1.1, ht.2⟩ z₁.2 hz₁.1.2
+    have h2 := hsum z₁.2
+    rw [sub_self, inner_zero_right, ← hsum₀] at h2
+    have h3 := (real_inner_le_norm (p₁ - p₀) (z₁.2 - z₀.2)).trans
+      (mul_le_mul_of_nonneg_left hx (norm_nonneg _))
+    linarith
+  have key := norm_mul_le_and_abs_le_of_halfspace hd hr (by positivity : 0 ≤ A * r ^ 2) hα
+    fun ν h hν hh hH ↦ by
+    -- the barrier lemma
     obtain ⟨q, hq, hfq⟩ := hbar u f _ (innerSL ℝ p₀) (u z₀ - ⟪p₀, z₀.2⟫) z₀.1 z₁.1 r h z₀.2 ν hu hr
-      hh hν ht.1 ht.2 hcyl (fun q hq ↦ by
-        have := hp₀ q.1 ⟨hat _ hq.1, hq.1.2⟩ q.2 (ball_subset_closedBall (hballs _ hq.2))
-        rw [inner_sub_right] at this
-        rw [innerSL_apply_apply]
-        linarith) (by rw [innerSL_apply_apply]; ring) (fun s hs y hy h2 ↦ by
-        have h3 := hp₁ s ⟨hat s ⟨hs.1, hs.2.trans ht.2⟩, hs.2⟩ y
-          (ball_subset_closedBall (hballs _ hy))
-        rw [hsum] at h3
-        rw [innerSL_apply_apply]
-        linarith [hH y hy h2])
+      hh hν ht.1 ht.2
+      (prod_mono (fun s hs ↦ ⟨hat s hs, hs.2.trans hz₀.1.1.2⟩) hballs)
+      (fun q hq ↦ (hsum₀ q.2).symm.trans_le
+        (hp₀ q.1 ⟨(hat _ hq.1).le, hq.1.2⟩ q.2 (ball_subset_closedBall (hballs hq.2))))
+      (by rw [← hsum₀, sub_self, inner_zero_right, add_zero]) fun s hs y hy h2 ↦ by
+        linarith [hsum y, hH (y - z₀.2) (mem_ball_iff_norm.1 hy) h2,
+          hp₁ s ⟨(hat s ⟨hs.1, hs.2.trans ht.2⟩).le, hs.2⟩ y (ball_subset_closedBall (hballs hy))]
     have h1 := hA q (by
-      rw [mem_closedBall, Prod.dist_eq, max_le_iff]
-      constructor
-      · rw [Real.dist_eq, abs_le]
-        constructor <;> linarith [hq.1.1, hq.1.2]
-      · linarith [mem_ball.1 hq.2])
-    have h2 : 8 / κ * (κ * h / r ^ 2) ≤ A :=
-      (mul_le_mul_of_nonneg_left (hfq.trans (le_max_left _ 0)) (by positivity)).trans h1
+      rw [mem_closedBall, Prod.dist_eq, max_le_iff, Real.dist_eq, abs_le]
+      exact ⟨⟨by linarith [hq.1.1], by linarith [hq.1.2]⟩, by linarith [mem_ball.1 hq.2]⟩)
+    have h2 := (mul_le_mul_of_nonneg_left (hfq.trans (le_max_left _ 0))
+      (by positivity : 0 ≤ 8 / κ)).trans h1
     have h3 : 8 / κ * (κ * h / r ^ 2) = 8 * h / r ^ 2 := by field_simp
     rwa [h3, div_le_iff₀ hr2] at h2
-  have hα1 : 0 ≤ α + ⟪v, z₁.2 - z₀.2⟫ := by
-    have h1 := hp₀ z₁.1 ⟨hz₁.1.1.1, ht.2⟩ z₁.2 hz₁.1.2
-    have h2 := hsum z₁.2
-    rw [sub_self, inner_zero_right] at h2
-    rw [inner_sub_right] at h1
-    have h3 : u (z₁.1, z₁.2) = u z₁ := rfl
-    linarith
-  have hαv : -(‖v‖ * r) ≤ α := by
-    have h1 := real_inner_le_norm v (z₁.2 - z₀.2)
-    have h2 : ‖v‖ * ‖z₁.2 - z₀.2‖ ≤ ‖v‖ * r := by gcongr
-    linarith
-  -- the slopes
-  have hslope : 8 * (‖v‖ * r) ≤ A * r ^ 2 := by
-    rcases (norm_nonneg v).eq_or_lt with h0 | h0
-    · rw [← h0]
-      linarith
-    refine key (‖v‖⁻¹ • v) (‖v‖ * r) ?_ (by positivity) fun y _ h2 ↦ ?_
-    · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h0.ne']
-    · rw [real_inner_smul_left] at h2
-      have h3 := mul_le_mul_of_nonneg_left h2 h0.le
-      rw [← mul_assoc ‖v‖ ‖v‖⁻¹, mul_inv_cancel₀ h0.ne', one_mul] at h3
-      linarith
-  refine ⟨?_, abs_le.2 ⟨by linarith [mul_nonneg (norm_nonneg v) hr.le], ?_⟩⟩
-  · have h1 : ‖v‖ * r ≤ A * r * r := by linarith [mul_nonneg (norm_nonneg v) hr.le]
-    exact le_of_mul_le_mul_right h1 hr
-  -- the heights
-  by_contra hcon
-  push Not at hcon
-  have h1 := key (EuclideanSpace.single ⟨0, hd⟩ 1) (α / 8) (by simp) (by linarith) fun y hy _ ↦ by
-    have h2 := (abs_le.1 (abs_real_inner_le_norm v (y - z₀.2))).1
-    have h3 : ‖v‖ * ‖y - z₀.2‖ ≤ ‖v‖ * (7 * r) := by
-      gcongr
-      rw [← dist_eq_norm]
-      exact (mem_ball.1 hy).le
-    linarith
-  linarith
+  refine ⟨le_of_mul_le_mul_right (key.1.trans_eq (by ring)) hr, key.2⟩
 
 /-- **The parabolic Alexandrov–Bakelman–Pucci estimate.** -/
 theorem abp (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
@@ -163,60 +143,42 @@ theorem abp (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rcases le_or_gt 0 (u z) with h | h
   · rw [max_eq_right (by linarith), ENNReal.ofReal_zero]
     exact bot_le
-  set m := -u z with hm
-  have hm0 : 0 < m := by linarith
-  set W : Set (ℝ × 𝔼 d) := Icc a b ×ˢ closedBall 0 1 with hW
-  have hWc : IsClosed W := isClosed_Icc.prod isClosed_closedBall
+  have hm0 : 0 < -u z := neg_pos.2 h
   -- a continuous extension of `f`
-  obtain ⟨g, hg⟩ := ContinuousMap.exists_restrict_eq hWc ⟨W.domRestrict f, hf.domRestrict⟩
-  have hgf : ∀ q ∈ W, g q = f q := fun q hq ↦ congrArg (fun F ↦ F ⟨q, hq⟩) hg
-  have hsub : Ioc a b ×ˢ ball (0 : 𝔼 d) 1 ⊆ W :=
+  obtain ⟨g, hg⟩ := ContinuousMap.exists_restrict_eq (isClosed_Icc.prod isClosed_closedBall)
+    ⟨(Icc a b ×ˢ closedBall (0 : 𝔼 d) 1).domRestrict f, hf.domRestrict⟩
+  have hgf : ∀ q ∈ Icc a b ×ˢ closedBall (0 : 𝔼 d) 1, g q = f q :=
+    fun q hq ↦ congrArg (fun F ↦ F ⟨q, hq⟩) hg
+  have hsub : Ioc a b ×ˢ ball (0 : 𝔼 d) 1 ⊆ Icc a b ×ˢ closedBall (0 : 𝔼 d) 1 :=
     Set.prod_mono Ioc_subset_Icc_self ball_subset_closedBall
-  have hu' : IsParabolicPucciSuper lam Lam g (Ioc a b ×ˢ ball 0 1) u :=
-    hu.mono_rhs fun q hq ↦ (hgf q (hsub hq)).ge
-  have h1 := hcov a b m M u (fun q ↦ C₁ * max (g q) 0) hcont hinit hm0
-    ⟨z, hz, by rw [hm, neg_neg]⟩ hM.le (by fun_prop) (fun q ↦ by positivity)
-    (hvar a b m u g hu' hcont hinit hlat hm0)
+  have h1 := hcov a b (-u z) M u (fun q ↦ C₁ * max (g q) 0) hcont hinit hm0
+    ⟨z, hz, (neg_neg _).symm⟩ hM.le (by fun_prop) (fun q ↦ by positivity)
+    (hvar a b _ u g (hu.mono_rhs fun q hq ↦ (hgf q (hsub hq)).ge) hcont hinit hlat hm0)
   -- the deep contact set is contained in the contact set
-  obtain ⟨δ, hδ, hδD⟩ := exists_forall_deepContact hcont hinit hlat hm0
-  have hDS : deepContact a b u m ⊆ parabolicContact a b u := fun q hq ↦ by
+  have hDS : deepContact a b u (-u z) ⊆ parabolicContact a b u := fun q hq ↦ by
+    obtain ⟨δ, hδ, hδD⟩ := exists_forall_deepContact hcont hinit hlat hm0
     obtain ⟨h2, h3⟩ := hδD q hq
     obtain ⟨p, -, hp⟩ := hq.2.2
     exact ⟨⟨⟨by linarith, hq.1.1.2⟩, mem_ball_zero_iff.2 (by linarith)⟩, by linarith [hq.2.1],
       p, hp⟩
-  have hSW : parabolicContact a b u ⊆ W := fun q hq ↦ hsub hq.1
-  set D := deepContact a b u m
-  have hDm : MeasurableSet D := (isCompact_deepContact hcont).measurableSet
-  have hDW : D ⊆ W := hDS.trans hSW
-  have hfm : AEStronglyMeasurable (fun q ↦ max (f q) 0) (volume.restrict D) :=
-    ((hf.mono hDW).sup continuousOn_const).aestronglyMeasurable hDm
-  have hN : eLpNorm (fun q ↦ max (f q) 0) (d + 1 : ℕ) (volume.restrict D) ^ (d + 1) =
-      ∫⁻ q in D, ENNReal.ofReal (max (f q) 0) ^ (d + 1) := by
-    have := eLpNorm_nnreal_pow_eq_lintegral (p := ((d + 1 : ℕ) : ℝ≥0)) (by positivity) hfm
-    simp only [ENNReal.coe_natCast, NNReal.coe_natCast, ENNReal.rpow_natCast] at this
-    rw [this]
-    simp_rw [Real.eNorm_of_nonneg (le_max_right _ _)]
-  have h2 : ∫⁻ q in D, ENNReal.ofReal (C₁ * max (g q) 0) ^ (d + 1) =
-      ENNReal.ofReal C₁ ^ (d + 1) *
-        eLpNorm (fun q ↦ max (f q) 0) (d + 1 : ℕ) (volume.restrict D) ^ (d + 1) := by
-    rw [hN, ← lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)]
+  have hDm : MeasurableSet (deepContact a b u (-u z)) := (isCompact_deepContact hcont).measurableSet
+  have h2 : ∫⁻ q in deepContact a b u (-u z), ENNReal.ofReal (C₁ * max (g q) 0) ^ (d + 1) =
+      ENNReal.ofReal C₁ ^ (d + 1) * eLpNorm (fun q ↦ max (f q) 0) (d + 1 : ℕ)
+        (volume.restrict (deepContact a b u (-u z))) ^ (d + 1) := by
+    rw [eLpNorm_max_zero_pow_eq_lintegral d.succ_ne_zero
+      ((hf.mono fun q (hq : q ∈ deepContact a b u _) ↦ hq.1).aestronglyMeasurable hDm),
+      ← lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)]
     refine setLIntegral_congr_fun hDm fun q hq ↦ ?_
-    simp only [hgf q (hDW hq)]
+    simp only [hgf q hq.1]
     rw [ENNReal.ofReal_mul hC₁.le, mul_pow]
-  rw [max_eq_left hm0.le, ← ENNReal.pow_le_pow_left_iff d.succ_ne_zero]
-  calc ENNReal.ofReal m ^ (d + 1)
-      ≤ ENNReal.ofReal C₂ * (ENNReal.ofReal C₁ ^ (d + 1) *
-          eLpNorm (fun q ↦ max (f q) 0) (d + 1 : ℕ) (volume.restrict D) ^ (d + 1)) := by
-        rw [← h2]
-        exact h1
-    _ ≤ ENNReal.ofReal (max 1 C₂) ^ (d + 1) * (ENNReal.ofReal C₁ ^ (d + 1) *
-          eLpNorm (fun q ↦ max (f q) 0) (d + 1 : ℕ)
-            (volume.restrict (parabolicContact a b u)) ^ (d + 1)) := by
-        gcongr
-        rw [← ENNReal.ofReal_pow (by positivity)]
-        exact ENNReal.ofReal_le_ofReal ((le_max_right 1 C₂).trans
-          (le_self_pow₀ (le_max_left _ _) d.succ_ne_zero))
-    _ = _ := by rw [ENNReal.ofReal_mul (by positivity), mul_pow, mul_pow, mul_assoc]
+  rw [h2] at h1
+  rw [max_eq_left hm0.le, ← ENNReal.pow_le_pow_left_iff d.succ_ne_zero,
+    ENNReal.ofReal_mul (by positivity), mul_assoc, mul_pow, mul_pow]
+  refine h1.trans (mul_le_mul' ?_ ?_)
+  · rw [← ENNReal.ofReal_pow (by positivity)]
+    exact ENNReal.ofReal_le_ofReal ((le_max_right 1 C₂).trans
+      (le_self_pow₀ (le_max_left _ _) d.succ_ne_zero))
+  · gcongr
 
 /-- **Maximum principle.** A supersolution with `f ≤ 0` which is nonnegative on the parabolic
 boundary is nonnegative. -/

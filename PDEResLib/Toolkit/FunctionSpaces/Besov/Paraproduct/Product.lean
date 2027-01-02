@@ -66,23 +66,9 @@ theorem tsum_intExt_rpow (a : ℕ → ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
 
 /-- Shifting a sequence (by an integer, extending by zero) does not increase its `ℓ^q` norm. -/
 theorem eLpNorm_count_intExt_shift_le (a : ℕ → ℝ≥0∞) (m : ℤ) :
-    eLpNorm (fun j : ℕ ↦ intExt a (j + m)) q Measure.count ≤ eLpNorm a q Measure.count := by
-  rcases eq_or_ne q 0 with rfl | hq0
-  · simp [eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
-  rcases eq_or_ne q ∞ with rfl | hqt
-  · rw [eLpNorm_count_top, eLpNorm_count_top]
-    refine iSup_le fun j ↦ ?_
-    unfold intExt
-    split_ifs
-    · exact le_iSup a _
-    · exact zero_le
-  have hr : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
-  rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  calc ∑' j : ℕ, intExt a (j + m) ^ q.toReal ≤ ∑' n : ℤ, intExt a n ^ q.toReal :=
-        tsum_comp_le_tsum_of_injective (f := fun j : ℕ ↦ (j : ℤ) + m)
-          (fun x y h ↦ by simpa using h) (fun n ↦ intExt a n ^ q.toReal)
-    _ = ∑' k, a k ^ q.toReal := tsum_intExt_rpow a hr
+    eLpNorm (fun j : ℕ ↦ intExt a (j + m)) q Measure.count ≤ eLpNorm a q Measure.count :=
+  eLpNorm_count_le_of_reindex a _ (fun j ↦ ((j : ℤ) + m).toNat) (fun j ↦ 0 ≤ (j : ℤ) + m)
+    (by omega) fun _ ↦ le_rfl
 
 /-- **Minkowski's inequality for countable sums in `ℓ^q`**. -/
 theorem eLpNorm_count_tsum_le (F : ℕ → ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
@@ -111,10 +97,7 @@ theorem eLpNorm_count_conv_le (c : ℤ → ℝ≥0∞) (a : ℕ → ℝ≥0∞) 
     eLpNorm (fun j : ℕ ↦ ∑' m : ℤ, c m * intExt a (j + m)) q Measure.count ≤
       (∑' m, c m) * eLpNorm a q Measure.count := by
   set e : ℕ ≃ ℤ := Equiv.intEquivNat.symm
-  have h1 : ∀ j : ℕ, ∑' m : ℤ, c m * intExt a (j + m) =
-      ∑' n : ℕ, c (e n) * intExt a (j + e n) := fun j ↦
-    (e.tsum_eq (fun m ↦ c m * intExt a (j + m))).symm
-  simp_rw [h1]
+  simp_rw [← e.tsum_eq fun m ↦ c m * intExt a (_ + m)]
   calc eLpNorm (fun j : ℕ ↦ ∑' n : ℕ, c (e n) * intExt a (j + e n)) q Measure.count
       ≤ ∑' n, eLpNorm (fun j : ℕ ↦ c (e n) * intExt a (j + e n)) q Measure.count :=
         eLpNorm_count_tsum_le (fun n j ↦ c (e n) * intExt a (j + e n)) hq
@@ -228,15 +211,8 @@ theorem sum_mul_sum_eq_paraproduct_add {R : Type*} [CommSemiring R] (X Y : ℕ �
   have hsplit : ∀ k, (∑ i ∈ Finset.range (k - 2), Y i) * X k +
       X k * ∑ i ∈ Finset.Icc (k - 2) (k + 2), Y i = X k * ∑ i ∈ Finset.range (k + 3), Y i := by
     intro k
-    rw [mul_comm, ← mul_add, ← Finset.sum_union]
-    · congr 2
-      ext i
-      simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc]
-      omega
-    · rw [Finset.disjoint_left]
-      intro i
-      simp only [Finset.mem_range, Finset.mem_Icc]
-      omega
+    rw [mul_comm, ← mul_add, show Finset.Icc (k - 2) (k + 2) = Finset.Ico (k - 2) (k + 3) from rfl,
+      Finset.sum_range_add_sum_Ico _ (by omega)]
   simp_rw [hsplit]
   rw [Finset.sum_mul]
   have h2 : ∀ k ∈ Finset.range (N + 1), X k * ∑ i ∈ Finset.range (N + 2 + 1), Y i =
@@ -271,7 +247,7 @@ theorem ofFun_congr {u v : V → ℂ} (hu : MemLp u p volume) (hv : MemLp v p vo
 theorem ofFun_add {u v : V → ℂ} (hu : MemLp u p volume) (hv : MemLp v p volume) :
     ofFun p (hu.add hv) = ofFun p hu + ofFun p hv := by
   rw [ofFun, ofFun, ofFun, MemLp.toLp_add]
-  exact coe_Lp_add _ _
+  exact PDEResLib.coe_lp_add _ _
 
 /-- The distribution of a finite sum of `L^p` functions is the sum of the distributions. -/
 theorem ofFun_sum {ι : Type*} (s : Finset ι) {F : ι → V → ℂ}
@@ -390,20 +366,13 @@ theorem eLpNorm_blockFn_lowPart_mul_le (j k : ℕ) {a b : V → ℂ} (ha : MemLp
       if j ≤ k + 4 then χ.blockConst * χ.lowConst 1 * eLpNorm a ∞ volume *
         eLpNorm (χ.blockFn k b) p volume else 0 := by
   split_ifs with hjk
-  · have hm : MemLp (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
-      (χ.memLp_lowPart k ha).fun_mul (χ.memLp_blockFn k hb)
-    calc eLpNorm (χ.blockFn j (fun y ↦ χ.lowPart k a y * χ.blockFn k b y)) p volume
-        ≤ χ.blockConst * eLpNorm (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
-          χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable
-      _ ≤ χ.blockConst * (eLpNorm (χ.lowPart k a) ∞ volume *
-            eLpNorm (χ.blockFn k b) p volume) := by
-          gcongr
-          exact eLpNorm_mul_le_top_mul (χ.memLp_lowPart k ha).aestronglyMeasurable
-      _ ≤ χ.blockConst * (χ.lowConst 1 * eLpNorm a ∞ volume *
-            eLpNorm (χ.blockFn k b) p volume) := by
-          gcongr
-          exact χ.eLpNorm_lowPart_le k ha
-      _ = _ := by ring
+  · have hl := χ.memLp_lowPart k ha
+    have hm : MemLp (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
+      hl.fun_mul (χ.memLp_blockFn k hb)
+    refine (χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable).trans ?_
+    rw [mul_assoc χ.blockConst, mul_assoc χ.blockConst]
+    exact mul_le_mul_right ((eLpNorm_mul_le_top_mul hl.aestronglyMeasurable).trans
+      (mul_le_mul_left (χ.eLpNorm_lowPart_le k ha) _)) _
   · rw [χ.blockFn_lowPart_mul_blockFn (Or.inr (by omega)) ha hbi, eLpNorm_zero]
 
 /-- **Remainder blocks**: `‖Δ_j(Δ_k a · Δ̃_k b)‖_p ≤ C_Δ² ‖a‖_∞ ∑_{|i−k|≤2} ‖Δ_i b‖_p`, and the
@@ -414,21 +383,13 @@ theorem eLpNorm_blockFn_mul_nearPart_le (j k : ℕ) {a b : V → ℂ} (ha : MemL
       if j ≤ k + 4 then χ.blockConst * χ.blockConst * eLpNorm a ∞ volume *
         ∑ i ∈ Finset.Icc (k - 2) (k + 2), eLpNorm (χ.blockFn i b) p volume else 0 := by
   split_ifs with hjk
-  · have hm : MemLp (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
-      (χ.memLp_blockFn k ha).fun_mul (χ.memLp_nearPart k hb)
-    calc eLpNorm (χ.blockFn j (fun y ↦ χ.blockFn k a y * χ.nearPart k b y)) p volume
-        ≤ χ.blockConst * eLpNorm (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
-          χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable
-      _ ≤ χ.blockConst * (eLpNorm (χ.blockFn k a) ∞ volume *
-            eLpNorm (χ.nearPart k b) p volume) := by
-          gcongr
-          exact eLpNorm_mul_le_top_mul (χ.memLp_blockFn k ha).aestronglyMeasurable
-      _ ≤ χ.blockConst * (χ.blockConst * eLpNorm a ∞ volume *
-            ∑ i ∈ Finset.Icc (k - 2) (k + 2), eLpNorm (χ.blockFn i b) p volume) := by
-          gcongr
-          · exact χ.eLpNorm_blockFn_le k ha.aestronglyMeasurable
-          · exact χ.eLpNorm_nearPart_le k
-      _ = _ := by ring
+  · have hl := χ.memLp_blockFn k ha
+    have hm : MemLp (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
+      hl.fun_mul (χ.memLp_nearPart k hb)
+    refine (χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable).trans ?_
+    rw [mul_assoc χ.blockConst, mul_assoc χ.blockConst]
+    exact mul_le_mul_right ((eLpNorm_mul_le_top_mul hl.aestronglyMeasurable).trans
+      (mul_le_mul' (χ.eLpNorm_blockFn_le k ha.aestronglyMeasurable) (χ.eLpNorm_nearPart_le k))) _
   · rw [χ.blockFn_blockFn_mul_nearPart (by omega) ha hbi, eLpNorm_zero]
 
 /-- `S_N f · S_{N+2} g → f g` in `L^p`, `p < ∞`, for `f, g ∈ L^p ∩ L^∞`. -/
@@ -453,22 +414,10 @@ theorem tendsto_eLpNorm_mul_sub_lowFn_mul (hp : p ≠ ∞) {f g : V → ℂ} (hf
     funext x
     simp only [Pi.sub_apply, Pi.add_apply]
     ring
-  have hSf := χ.memLp_lowFn N hf
-  have hSfi := χ.memLp_lowFn N hfi
-  have hSg := χ.memLp_lowFn (N + 2) hg
-  rw [heq]
-  refine (eLpNorm_add_le Fact.out).trans (add_le_add ?_ ?_)
-  · calc eLpNorm (fun x ↦ (f x - χ.lowFn N f x) * g x) p volume
-        ≤ eLpNorm (f - χ.lowFn N f) p volume * eLpNorm g ∞ volume :=
-          eLpNorm_mul_le_mul_top hg.aestronglyMeasurable
-      _ = _ := by rw [eLpNorm_sub_comm]
-  · calc eLpNorm (fun x ↦ χ.lowFn N f x * (g x - χ.lowFn (N + 2) g x)) p volume
-        ≤ eLpNorm (χ.lowFn N f) ∞ volume * eLpNorm (g - χ.lowFn (N + 2) g) p volume :=
-          eLpNorm_mul_le_top_mul hSf.aestronglyMeasurable
-      _ ≤ _ := by
-          rw [eLpNorm_sub_comm]
-          gcongr
-          exact χ.eLpNorm_lowFn_le N hfi.aestronglyMeasurable
+  rw [heq, eLpNorm_sub_comm _ f, eLpNorm_sub_comm _ g]
+  exact (eLpNorm_add_le Fact.out).trans (add_le_add (eLpNorm_mul_le_mul_top hg.aestronglyMeasurable)
+    ((eLpNorm_mul_le_top_mul (χ.memLp_lowFn N hf).aestronglyMeasurable).trans
+      (mul_le_mul_left (χ.eLpNorm_lowFn_le N hfi.aestronglyMeasurable) _)))
 
 end Estimates
 
@@ -485,6 +434,87 @@ theorem besovNorm_ofFun_eq {h : V → ℂ} (hh : MemLp h p volume) :
   funext k
   rw [besovSeq, χ.distLpNorm_blockOp_ofFun]
 
+/-- **Bony's decomposition of a block**: `‖Δ_j(S_N f · S_{N+2} g)‖_p` is at most the sum over `k` of
+the norms of `Δ_j(S_{k−3}f · Δ_k g)`, `Δ_j(S_{k−3}g · Δ_k f)` and `Δ_j(Δ_k f · Δ̃_k g)`. -/
+theorem eLpNorm_blockFn_lowFn_mul_lowFn_le (j N : ℕ) {f g : V → ℂ} (hf : MemLp f p volume)
+    (hfi : MemLp f ⊤ volume) (hg : MemLp g p volume) (hgi : MemLp g ⊤ volume) :
+    eLpNorm (χ.blockFn j fun x ↦ χ.lowFn N f x * χ.lowFn (N + 2) g x) p volume ≤
+      ∑ k ∈ Finset.range (N + 3),
+          eLpNorm (χ.blockFn j fun y ↦ χ.lowPart k f y * χ.blockFn k g y) p volume +
+        ∑ k ∈ Finset.range (N + 1),
+          eLpNorm (χ.blockFn j fun y ↦ χ.lowPart k g y * χ.blockFn k f y) p volume +
+        ∑ k ∈ Finset.range (N + 1),
+          eLpNorm (χ.blockFn j fun y ↦ χ.blockFn k f y * χ.nearPart k g y) p volume := by
+  set L₁ : ℕ → V → ℂ := fun k y ↦ χ.lowPart k f y * χ.blockFn k g y
+  set L₂ : ℕ → V → ℂ := fun k y ↦ χ.lowPart k g y * χ.blockFn k f y
+  set R : ℕ → V → ℂ := fun k y ↦ χ.blockFn k f y * χ.nearPart k g y
+  have h₁ : ∀ k, MemLp (L₁ k) p volume := fun k ↦
+    (χ.memLp_lowPart k hfi).fun_mul (χ.memLp_blockFn k hg)
+  have h₂ : ∀ k, MemLp (L₂ k) p volume := fun k ↦
+    (χ.memLp_lowPart k hgi).fun_mul (χ.memLp_blockFn k hf)
+  have h₃ : ∀ k, MemLp (R k) p volume := fun k ↦
+    (χ.memLp_blockFn k hfi).fun_mul (χ.memLp_nearPart k hg)
+  have hdec : (fun x ↦ χ.lowFn N f x * χ.lowFn (N + 2) g x) =
+      ∑ k ∈ Finset.range (N + 1), (L₂ k + R k) + ∑ k ∈ Finset.range (N + 3), L₁ k :=
+    χ.lowFn_mul_lowFn_eq_paraproduct_add N hf hg
+  rw [hdec]
+  calc _ ≤ eLpNorm (χ.blockFn j (∑ k ∈ Finset.range (N + 1), (L₂ k + R k))) p volume +
+          eLpNorm (χ.blockFn j (∑ k ∈ Finset.range (N + 3), L₁ k)) p volume :=
+        χ.eLpNorm_blockFn_add_le j (memLp_finsetSum' _ fun k _ ↦ (h₂ k).add (h₃ k))
+          (memLp_finsetSum' _ fun k _ ↦ h₁ k)
+    _ ≤ ∑ k ∈ Finset.range (N + 1), (eLpNorm (χ.blockFn j (L₂ k)) p volume +
+            eLpNorm (χ.blockFn j (R k)) p volume) +
+          ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L₁ k)) p volume :=
+        add_le_add ((χ.eLpNorm_blockFn_sum_le j _ fun k ↦ (h₂ k).add (h₃ k)).trans
+          (Finset.sum_le_sum fun k _ ↦ χ.eLpNorm_blockFn_add_le j (h₂ k) (h₃ k)))
+          (χ.eLpNorm_blockFn_sum_le j _ h₁)
+    _ = _ := by rw [Finset.sum_add_distrib]; ring
+
+/-- The convolution `∑_m c_m (2^{ks} Z_k)_{k = j+m}` with the weights `c_m = convCoeff s m`. -/
+private def weightConv (s : ℝ) (Z : ℕ → ℝ≥0∞) (j : ℕ) : ℝ≥0∞ :=
+  ∑' m : ℤ, convCoeff s m * intExt (fun k ↦ weight s k * Z k) (j + m)
+
+/-- `‖weightConv (K W)‖_{ℓ^q} ≤ (∑_m c_m) K ‖(2^{ks} W_k)_k‖_{ℓ^q}`. -/
+private theorem eLpNorm_count_weightConv_le (hq : 1 ≤ q) (K : ℝ≥0∞) (W : ℕ → ℝ≥0∞) :
+    eLpNorm (weightConv s fun k ↦ K * W k) q Measure.count ≤
+      (∑' m : ℤ, convCoeff s m) * (K * eLpNorm (fun k ↦ weight s k * W k) q Measure.count) := by
+  refine (eLpNorm_count_conv_le _ _ hq).trans_eq ?_
+  rw [← eLpNorm_count_const_mul K (fun k ↦ weight s k * W k)]
+  simp only [mul_left_comm]
+
+/-- `2^{js} ‖Δ_j(f g)‖_p` is bounded by three convolutions, one for each part of Bony's
+decomposition. -/
+private theorem weight_mul_eLpNorm_blockFn_mul_le (hs : 0 < s) (hp : p ≠ ⊤) (j : ℕ) {f g : V → ℂ}
+    (hf : MemLp f p volume) (hfi : MemLp f ⊤ volume) (hg : MemLp g p volume)
+    (hgi : MemLp g ⊤ volume) (hfg : MemLp (fun x ↦ f x * g x) p volume) :
+    weight s j * eLpNorm (χ.blockFn j fun x ↦ f x * g x) p volume ≤
+      weightConv s (fun k ↦ χ.blockConst * χ.lowConst 1 * eLpNorm f ⊤ volume *
+          eLpNorm (χ.blockFn k g) p volume) j +
+        weightConv s (fun k ↦ χ.blockConst * χ.lowConst 1 * eLpNorm g ⊤ volume *
+          eLpNorm (χ.blockFn k f) p volume) j +
+        weightConv s (fun k ↦ χ.blockConst * χ.blockConst * eLpNorm f ⊤ volume *
+          ∑ i ∈ Finset.Icc (k - 2) (k + 2), eLpNorm (χ.blockFn i g) p volume) j := by
+  set P : ℕ → V → ℂ := fun N x ↦ χ.lowFn N f x * χ.lowFn (N + 2) g x with hP
+  have hlim : Tendsto (fun N ↦ weight s j * (χ.blockConst *
+      eLpNorm ((fun x ↦ f x * g x) - P N) p volume)) atTop (𝓝 0) := by
+    simpa only [mul_zero, hP] using ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul
+      (χ.tendsto_eLpNorm_mul_sub_lowFn_mul hp hf hfi hg hgi) (Or.inr χ.blockConst_ne_top))
+      (Or.inr (show weight s j ≠ ⊤ from ENNReal.ofReal_ne_top))
+  refine ge_of_tendsto' (by simpa using hlim.const_add _) fun N ↦ ?_
+  have hPm : MemLp (P N) p volume := (χ.memLp_lowFn N hfi).fun_mul (χ.memLp_lowFn (N + 2) hg)
+  have h := χ.eLpNorm_blockFn_add_le j hPm (hfg.sub hPm)
+  rw [add_sub_cancel] at h
+  refine (mul_le_mul_right (h.trans (add_le_add (χ.eLpNorm_blockFn_lowFn_mul_lowFn_le j N hf hfi hg
+    hgi) (χ.eLpNorm_blockFn_le j (hfg.sub hPm).aestronglyMeasurable))) _).trans ?_
+  simp only [mul_add]
+  gcongr
+  · exact sum_weight_le_tsum_conv hs.le _ j fun k _ ↦
+      χ.eLpNorm_blockFn_lowPart_mul_le j k hfi hg hgi
+  · exact sum_weight_le_tsum_conv hs.le _ j fun k _ ↦
+      χ.eLpNorm_blockFn_lowPart_mul_le j k hgi hf hfi
+  · exact sum_weight_le_tsum_conv hs.le _ j fun k _ ↦
+      χ.eLpNorm_blockFn_mul_nearPart_le j k hfi hg hgi
+
 /-- **Tame product estimate.** -/
 theorem exists_besovNorm_mul_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f g : V → ℂ} (hf : MemLp f p volume) (_hfi : MemLp f ⊤ volume)
@@ -497,141 +527,27 @@ theorem exists_besovNorm_mul_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   set K1 := χ.blockConst * χ.lowConst 1 with hK1
   set K2 := χ.blockConst * χ.blockConst with hK2
   have hSc_ne : Sc ≠ ∞ := tsum_convCoeff_ne_top hs
-  refine ⟨Sc * K1 + Sc * (K2 * Sc), ?_, ?_⟩
-  · have h1 : K1 ≠ ∞ := ENNReal.mul_ne_top χ.blockConst_ne_top (χ.lowConst_ne_top 1)
-    have h2 : K2 ≠ ∞ := ENNReal.mul_ne_top χ.blockConst_ne_top χ.blockConst_ne_top
-    exact ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top hSc_ne h1,
-      ENNReal.mul_ne_top hSc_ne (ENNReal.mul_ne_top h2 hSc_ne)⟩
+  have hK1 : K1 ≠ ∞ := ENNReal.mul_ne_top χ.blockConst_ne_top (χ.lowConst_ne_top 1)
+  have hK2 : K2 ≠ ∞ := ENNReal.mul_ne_top χ.blockConst_ne_top χ.blockConst_ne_top
+  refine ⟨Sc * K1 + Sc * (K2 * Sc), by finiteness, ?_⟩
   intro f g hf hfi hg hgi hfg
-  set F := eLpNorm f ⊤ volume with hF
-  set G := eLpNorm g ⊤ volume with hG
-  set A : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k f) p volume with hA
-  set B : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k g) p volume with hB
-  rw [χ.besovNorm_ofFun_eq hf, χ.besovNorm_ofFun_eq hg]
-  -- the bound sequence: three convolutions
-  set T : (ℕ → ℝ≥0∞) → ℕ → ℝ≥0∞ := fun Z j ↦
-    ∑' m : ℤ, convCoeff s m * intExt (fun k ↦ weight s k * Z k) (j + m) with hT
-  set Z1 : ℕ → ℝ≥0∞ := fun k ↦ K1 * F * B k with hZ1
-  set Z2 : ℕ → ℝ≥0∞ := fun k ↦ K1 * G * A k with hZ2
-  set Z3 : ℕ → ℝ≥0∞ := fun k ↦ K2 * F * ∑ i ∈ Finset.Icc (k - 2) (k + 2), B i with hZ3
-  set β : ℕ → ℝ≥0∞ := fun j ↦ T Z1 j + T Z2 j + T Z3 j with hβ
-  -- the approximations `S_N f · S_{N+2} g`
-  set P : ℕ → V → ℂ := fun N x ↦ χ.lowFn N f x * χ.lowFn (N + 2) g x with hP
-  have hPm : ∀ N, MemLp (P N) p volume := fun N ↦
-    (χ.memLp_lowFn N hfi).fun_mul (χ.memLp_lowFn (N + 2) hg)
-  set e : ℕ → ℝ≥0∞ := fun N ↦ eLpNorm ((fun x ↦ f x * g x) - P N) p volume with he
-  -- pointwise bound for each `N`
-  have hpt : ∀ N j, χ.besovSeq s p (ofFun p hfg) j ≤ β j + weight s j * (χ.blockConst * e N) := by
-    intro N j
-    have hsplit : (fun x ↦ f x * g x) = P N + ((fun x ↦ f x * g x) - P N) := by
-      rw [add_sub_cancel]
-    have h1 : eLpNorm (χ.blockFn j (fun x ↦ f x * g x)) p volume ≤
-        eLpNorm (χ.blockFn j (P N)) p volume + χ.blockConst * e N := by
-      calc eLpNorm (χ.blockFn j (fun x ↦ f x * g x)) p volume
-          = eLpNorm (χ.blockFn j (P N + ((fun x ↦ f x * g x) - P N))) p volume := by
-            rw [← hsplit]
-        _ ≤ eLpNorm (χ.blockFn j (P N)) p volume +
-              eLpNorm (χ.blockFn j ((fun x ↦ f x * g x) - P N)) p volume :=
-            χ.eLpNorm_blockFn_add_le j (hPm N) (hfg.sub (hPm N))
-        _ ≤ _ := add_le_add le_rfl (χ.eLpNorm_blockFn_le j (hfg.sub (hPm N)).aestronglyMeasurable)
-    -- the three groups of Bony's decomposition
-    set L1 : ℕ → V → ℂ := fun k y ↦ χ.lowPart k f y * χ.blockFn k g y with hL1
-    set L2 : ℕ → V → ℂ := fun k y ↦ χ.lowPart k g y * χ.blockFn k f y with hL2
-    set R : ℕ → V → ℂ := fun k y ↦ χ.blockFn k f y * χ.nearPart k g y with hR
-    have hL1m : ∀ k, MemLp (L1 k) p volume := fun k ↦
-      (χ.memLp_lowPart k hfi).fun_mul (χ.memLp_blockFn k hg)
-    have hL2m : ∀ k, MemLp (L2 k) p volume := fun k ↦
-      (χ.memLp_lowPart k hgi).fun_mul (χ.memLp_blockFn k hf)
-    have hRm : ∀ k, MemLp (R k) p volume := fun k ↦
-      (χ.memLp_blockFn k hfi).fun_mul (χ.memLp_nearPart k hg)
-    have h2 : eLpNorm (χ.blockFn j (P N)) p volume ≤
-        ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume +
-        ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (L2 k)) p volume +
-        ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (R k)) p volume := by
-      have hdec : P N = ∑ k ∈ Finset.range (N + 1), (L2 k + R k) +
-          ∑ k ∈ Finset.range (N + 3), L1 k := χ.lowFn_mul_lowFn_eq_paraproduct_add N hf hg
-      rw [hdec]
-      calc eLpNorm (χ.blockFn j (∑ k ∈ Finset.range (N + 1), (L2 k + R k) +
-            ∑ k ∈ Finset.range (N + 3), L1 k)) p volume
-          ≤ eLpNorm (χ.blockFn j (∑ k ∈ Finset.range (N + 1), (L2 k + R k))) p volume +
-              eLpNorm (χ.blockFn j (∑ k ∈ Finset.range (N + 3), L1 k)) p volume :=
-            χ.eLpNorm_blockFn_add_le j (memLp_finsetSum' _ fun k _ ↦ (hL2m k).add (hRm k))
-              (memLp_finsetSum' _ fun k _ ↦ hL1m k)
-        _ ≤ ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (L2 k + R k)) p volume +
-              ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume :=
-            add_le_add (χ.eLpNorm_blockFn_sum_le j _ fun k ↦ (hL2m k).add (hRm k))
-              (χ.eLpNorm_blockFn_sum_le j _ hL1m)
-        _ ≤ ∑ k ∈ Finset.range (N + 1), (eLpNorm (χ.blockFn j (L2 k)) p volume +
-                eLpNorm (χ.blockFn j (R k)) p volume) +
-              ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume := by
-            gcongr with k
-            exact χ.eLpNorm_blockFn_add_le j (hL2m k) (hRm k)
-        _ = _ := by
-            rw [Finset.sum_add_distrib]
-            ring
-    have h3 : weight s j * ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume ≤
-        T Z1 j :=
-      sum_weight_le_tsum_conv hs.le _ j fun k _ ↦ χ.eLpNorm_blockFn_lowPart_mul_le j k hfi hg hgi
-    have h4 : weight s j * ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (L2 k)) p volume ≤
-        T Z2 j :=
-      sum_weight_le_tsum_conv hs.le _ j fun k _ ↦ χ.eLpNorm_blockFn_lowPart_mul_le j k hgi hf hfi
-    have h5 : weight s j * ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (R k)) p volume ≤
-        T Z3 j :=
-      sum_weight_le_tsum_conv hs.le _ j fun k _ ↦ χ.eLpNorm_blockFn_mul_nearPart_le j k hfi hg hgi
-    calc χ.besovSeq s p (ofFun p hfg) j
-        = weight s j * eLpNorm (χ.blockFn j (fun x ↦ f x * g x)) p volume := by
-          rw [besovSeq, χ.distLpNorm_blockOp_ofFun]
-      _ ≤ weight s j * (∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume +
-            ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (L2 k)) p volume +
-            ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (R k)) p volume +
-            χ.blockConst * e N) := by
-          gcongr
-          exact h1.trans (add_le_add_left h2 _)
-      _ = weight s j * ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume +
-            weight s j * ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (L2 k)) p volume +
-            weight s j * ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (R k)) p volume +
-            weight s j * (χ.blockConst * e N) := by ring
-      _ ≤ T Z1 j + T Z2 j + T Z3 j + weight s j * (χ.blockConst * e N) := by
-          gcongr
-      _ = β j + weight s j * (χ.blockConst * e N) := rfl
-  -- let `N → ∞`
-  have he0 : Tendsto e atTop (𝓝 0) := χ.tendsto_eLpNorm_mul_sub_lowFn_mul hp hf hfi hg hgi
-  have hlim : ∀ j, χ.besovSeq s p (ofFun p hfg) j ≤ β j := by
-    intro j
-    have ht : Tendsto (fun N ↦ β j + weight s j * (χ.blockConst * e N)) atTop
-        (𝓝 (β j + weight s j * (χ.blockConst * 0))) :=
-      tendsto_const_nhds.add (ENNReal.Tendsto.const_mul
-        (ENNReal.Tendsto.const_mul he0 (Or.inr χ.blockConst_ne_top))
-        (Or.inr ENNReal.ofReal_ne_top))
-    simp only [mul_zero, add_zero] at ht
-    exact ge_of_tendsto' ht fun N ↦ hpt N j
-  -- `ℓ^q` bounds for the three convolutions
-  set nb := eLpNorm (fun k ↦ weight s k * B k) q Measure.count with hnb
-  set na := eLpNorm (fun k ↦ weight s k * A k) q Measure.count with hna
-  have hTZ : ∀ (K : ℝ≥0∞) (W : ℕ → ℝ≥0∞),
-      eLpNorm (T fun k ↦ K * W k) q Measure.count ≤
-        Sc * (K * eLpNorm (fun k ↦ weight s k * W k) q Measure.count) := by
-    intro K W
-    refine (eLpNorm_count_conv_le _ _ hq).trans_eq ?_
-    rw [← eLpNorm_count_const_mul K (fun k ↦ weight s k * W k)]
-    congr 2
-    funext k
-    ring
-  have hT1 : eLpNorm (T Z1) q Measure.count ≤ Sc * (K1 * F * nb) := hTZ (K1 * F) B
-  have hT2 : eLpNorm (T Z2) q Measure.count ≤ Sc * (K1 * G * na) := hTZ (K1 * G) A
-  have hT3 : eLpNorm (T Z3) q Measure.count ≤ Sc * (K2 * F * (Sc * nb)) :=
-    (hTZ (K2 * F) fun k ↦ ∑ i ∈ Finset.Icc (k - 2) (k + 2), B i).trans
-      (by gcongr; exact eLpNorm_count_nearSum_le hs hq B)
-  calc χ.besovNorm s p q (ofFun p hfg)
-      ≤ eLpNorm β q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j ↦ by simpa using hlim j
-    _ ≤ eLpNorm (T Z1) q Measure.count + eLpNorm (T Z2) q Measure.count +
-          eLpNorm (T Z3) q Measure.count := by
-        refine (eLpNorm_add_le hq).trans ?_
-        gcongr
-        exact eLpNorm_add_le hq
-    _ ≤ Sc * (K1 * F * nb) + Sc * (K1 * G * na) + Sc * (K2 * F * (Sc * nb)) := by
-        gcongr
+  rw [χ.besovNorm_ofFun_eq hf, χ.besovNorm_ofFun_eq hg, χ.besovNorm_ofFun_eq hfg]
+  set F := eLpNorm f ⊤ volume
+  set G := eLpNorm g ⊤ volume
+  set A : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k f) p volume
+  set B : ℕ → ℝ≥0∞ := fun k ↦ eLpNorm (χ.blockFn k g) p volume
+  set na := eLpNorm (fun k ↦ weight s k * A k) q Measure.count
+  set nb := eLpNorm (fun k ↦ weight s k * B k) q Measure.count
+  have h₃ := (eLpNorm_count_weightConv_le (s := s) hq (K2 * F) fun k ↦
+    ∑ i ∈ Finset.Icc (k - 2) (k + 2), B i).trans
+      (mul_le_mul_right (mul_le_mul_right (eLpNorm_count_nearSum_le hs hq B) _) _)
+  calc _ ≤ eLpNorm ((weightConv s (fun k ↦ K1 * F * B k) + weightConv s fun k ↦ K1 * G * A k) +
+          weightConv s fun k ↦ K2 * F * ∑ i ∈ Finset.Icc (k - 2) (k + 2), B i) q Measure.count :=
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j ↦ by
+          simpa using χ.weight_mul_eLpNorm_blockFn_mul_le hs hp j hf hfi hg hgi hfg
+    _ ≤ Sc * (K1 * F * nb) + Sc * (K1 * G * na) + Sc * (K2 * F * (Sc * nb)) :=
+        (eLpNorm_add_le hq).trans (add_le_add ((eLpNorm_add_le hq).trans (add_le_add
+          (eLpNorm_count_weightConv_le hq _ B) (eLpNorm_count_weightConv_le hq _ A))) h₃)
     _ = (Sc * K1 + Sc * (K2 * Sc)) * (F * nb) + Sc * K1 * (na * G) := by ring
     _ ≤ (Sc * K1 + Sc * (K2 * Sc)) * (F * nb) + (Sc * K1 + Sc * (K2 * Sc)) * (na * G) := by
         gcongr

@@ -16,6 +16,11 @@ level sets forward in time.
 
 * `MemPFDGPlus`, `MemPFDGMinus`: the classes.
 * `IsParabolicNonlocalSub.memPFDGPlus`: subsolutions of `∂ₜu + L_{K(t)} u ≤ 0` are in the class.
+
+## References
+
+* L. Caffarelli, C. H. Chan, A. Vasseur, *Regularity theory for parabolic nonlinear integral
+  operators*, J. Amer. Math. Soc. 24 (2011).
 -/
 
 open MeasureTheory Metric Set Filter Topology PDEResLib
@@ -56,6 +61,11 @@ theorem MemPFDGPlus.congr {v : ℝ → E → ℝ} (h : MemPFDGPlus s μ H I Ω u
   obtain rfl : u = v := funext₂ huv
   exact h
 
+/-- The backward time intervals `[t₀ − r^{2s}, t₀]` increase with `r`. -/
+theorem Icc_sub_rpow_subset (hs : 0 < s) {r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (t₀ : ℝ) :
+    Icc (t₀ - r ^ (2 * s)) t₀ ⊆ Icc (t₀ - R ^ (2 * s)) t₀ :=
+  Icc_subset_Icc_left (by gcongr)
+
 /-- The interval `[t₀ + λ a, t₀ + λ b]` is the image of `[a, b]`. -/
 theorem image_time_affine_Icc {l : ℝ} (hl : 0 < l) (t₀ a b : ℝ) :
     (fun τ ↦ t₀ + l * τ) '' Icc a b = Icc (t₀ + l * a) (t₀ + l * b) := by
@@ -66,25 +76,30 @@ theorem image_time_affine_Icc {l : ℝ} (hl : 0 < l) (t₀ a b : ℝ) :
 theorem setLIntegral_Icc_eq_comp_affine (F : ℝ → ℝ≥0∞) (t₀ : ℝ) {l : ℝ} (hl : 0 < l) (a b : ℝ) :
     ∫⁻ t in Icc (t₀ + l * a) (t₀ + l * b), F t =
       ENNReal.ofReal l * ∫⁻ τ in Icc a b, F (t₀ + l * τ) := by
-  have hinj : Function.Injective fun τ ↦ t₀ + l * τ := fun x y h ↦ by
-    simpa [hl.ne'] using h
+  have hinj : Function.Injective fun τ ↦ t₀ + l * τ := fun x y h ↦ by simpa [hl.ne'] using h
   have h := setLIntegral_comp_affine volume t₀ hl ((fun τ ↦ t₀ + l * τ) '' Icc a b) F
   simp only [smul_eq_mul, Module.finrank_self, Nat.cast_one] at h
   rw [preimage_image_eq _ hinj, image_time_affine_Icc hl] at h
   rw [h, ← mul_assoc, ← ENNReal.ofReal_mul hl.le, Real.rpow_neg_one, mul_inv_cancel₀ hl.ne',
     ENNReal.ofReal_one, one_mul]
 
+/-- Change of variables in time for properties which hold almost everywhere, on a set `J` of times
+which is mapped into `I`. -/
+theorem ae_restrict_comp_affine {P : ℝ → Prop} (t₀ : ℝ) {l : ℝ} (hl : 0 < l) {J : Set ℝ}
+    (hI : MeasurableSet I) (hJ : MeasurableSet J) (hJI : ∀ τ ∈ J, t₀ + l * τ ∈ I)
+    (h : ∀ᵐ t ∂volume.restrict I, P t) : ∀ᵐ τ ∂volume.restrict J, P (t₀ + l * τ) := by
+  rw [ae_restrict_iff' hI] at h
+  rw [ae_restrict_iff' hJ]
+  have hq := (measurePreserving_add_left volume t₀).quasiMeasurePreserving.comp
+    (Measure.quasiMeasurePreserving_smul volume hl.ne')
+  exact (hq.ae h).mono fun τ h1 hτ ↦ h1 (hJI τ hτ)
+
 /-- Change of variables in time for properties which hold almost everywhere. -/
 theorem ae_restrict_Icc_comp_affine {P : ℝ → Prop} (t₀ : ℝ) {l : ℝ} (hl : 0 < l) {a b : ℝ}
     (h : ∀ᵐ t ∂volume.restrict (Icc (t₀ + l * a) (t₀ + l * b)), P t) :
-    ∀ᵐ τ ∂volume.restrict (Icc a b), P (t₀ + l * τ) := by
-  rw [ae_restrict_iff' measurableSet_Icc] at h ⊢
-  have hq := (measurePreserving_add_left volume t₀).quasiMeasurePreserving.comp
-    (Measure.quasiMeasurePreserving_smul volume hl.ne')
-  filter_upwards [hq.ae h] with τ h1 hτ
-  refine h1 ?_
-  rw [← image_time_affine_Icc hl]
-  exact mem_image_of_mem _ hτ
+    ∀ᵐ τ ∂volume.restrict (Icc a b), P (t₀ + l * τ) :=
+  ae_restrict_comp_affine t₀ hl measurableSet_Icc measurableSet_Icc
+    (fun _ hτ ↦ image_time_affine_Icc hl t₀ a b ▸ mem_image_of_mem _ hτ) h
 
 /-- **Rescaling**: if `u` is in the class on `I × Ω`, then `(τ, y) ↦ u(t₀ + r^{2s} τ, z + r y)` is
 in the class with the same constants, on sets which are mapped into `I` and `Ω`. -/
@@ -94,14 +109,12 @@ theorem MemPFDGPlus.comp_affine {r : ℝ} (hr : 0 < r) (t₀ : ℝ) (z : E)
     MemPFDGPlus s μ H I' Ω' fun τ y ↦ u (t₀ + r ^ (2 * s) * τ) (z + r • y) := by
   intro x₀ R hR ρ hρ hρR k a b hab hab'
   have hl : 0 < r ^ (2 * s) := by positivity
-  have hball : ball (z + r • x₀) (r * R) ⊆ Ω := fun x hx ↦ by
-    have hx' : r⁻¹ • (x - z) ∈ ball x₀ R := by
-      rw [mem_ball, dist_eq_norm] at hx ⊢
-      rw [show r⁻¹ • (x - z) - x₀ = r⁻¹ • (x - (z + r • x₀)) by
-        rw [← sub_sub, smul_sub r⁻¹ (x - z), inv_smul_smul₀ hr.ne'], norm_smul, norm_inv,
-        Real.norm_of_nonneg hr.le, inv_mul_lt_iff₀ hr]
-      exact hx
-    simpa only [smul_inv_smul₀ hr.ne', add_sub_cancel] using hΩ _ (hR hx')
+  have hball : ball (z + r • x₀) (r * R) ⊆ Ω := by
+    have h1 := smul_ball hr.ne' x₀ R
+    rw [Real.norm_of_nonneg hr.le] at h1
+    rw [← vadd_eq_add, ← Metric.vadd_ball, ← h1]
+    rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
+    exact hΩ y (hR hy)
   have hsub : Icc (t₀ + r ^ (2 * s) * a) (t₀ + r ^ (2 * s) * b) ⊆ I := by
     rw [← image_time_affine_Icc hl]
     rintro _ ⟨τ, hτ, rfl⟩
@@ -137,6 +150,27 @@ theorem MemPFDGPlus.affine (h : MemPFDGPlus s μ H I Ω u) {a : ℝ} (ha : 0 < a
     mul_left_comm (ENNReal.ofReal μ), mul_left_comm (ENNReal.ofReal H), ← mul_add, ← mul_add]
   exact mul_le_mul' le_rfl hmain
 
+/-- The integral of `η² w²` is at most the integral of `w²` over the larger ball. -/
+private theorem ofReal_integral_cutoff_sq_le {η w : E → ℝ} {x₀ : E} {r : ℝ}
+    (hη0 : ∀ x, 0 ≤ η x) (hη1 : ∀ x, η x ≤ 1) (hη : ∀ x ∉ ball x₀ r, η x = 0) :
+    ENNReal.ofReal (∫ x, η x ^ 2 * w x ^ 2) ≤ ∫⁻ x in ball x₀ r, ENNReal.ofReal (w x ^ 2) := by
+  refine (ofReal_integral_le_lintegral _).trans ?_
+  rw [← lintegral_indicator measurableSet_ball]
+  refine lintegral_mono fun x ↦ ?_
+  by_cases hx : x ∈ ball x₀ r
+  · rw [indicator_of_mem hx]
+    exact ENNReal.ofReal_le_ofReal (mul_le_of_le_one_left (sq_nonneg _)
+      (pow_le_one₀ (hη0 x) (hη1 x)))
+  · simp [hη x hx]
+
+/-- The integral of `w²` over the smaller ball is at most the integral of `η² w²`. -/
+private theorem setLIntegral_sq_le_ofReal_integral_cutoff {η w : E → ℝ} {x₀ : E} {ρ : ℝ}
+    (hη : ∀ x ∈ ball x₀ ρ, η x = 1) (hi : Integrable fun x ↦ η x ^ 2 * w x ^ 2) :
+    ∫⁻ x in ball x₀ ρ, ENNReal.ofReal (w x ^ 2) ≤ ENNReal.ofReal (∫ x, η x ^ 2 * w x ^ 2) := by
+  rw [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun x ↦ by positivity)]
+  refine (setLIntegral_mono' measurableSet_ball fun x hx ↦ ?_).trans (setLIntegral_le_lintegral _ _)
+  rw [hη x hx, one_pow, one_mul]
+
 /-- **Weak subsolutions are in the upper parabolic De Giorgi class** on balls of radius at most
 `R₀`. For symmetric kernels the constants do not depend on `R₀`. -/
 theorem IsParabolicNonlocalSub.memPFDGPlus (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
@@ -147,100 +181,64 @@ theorem IsParabolicNonlocalSub.memPFDGPlus (hd : 0 < d) (hs : 0 < s) (hs1 : s < 
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   obtain ⟨t₀, hKt⟩ := hK.kernel.exists
   have hlam := hKt.lam_pos
-  have hLam : 0 ≤ Lam := hlam.le.trans (hKt.le hd)
   have hr0 : 0 < r := hρ.trans hρr
-  have hrR : r ≤ R := by
-    have hR0 := pos_of_mem_ball (hr (mem_ball_self hr0))
-    have h := Metric.diam_mono hr isBounded_ball
-    rw [Metric.diam_ball_eq _ hr0.le, Metric.diam_ball_eq _ hR0.le] at h
-    linarith
+  have hrR : r ≤ R :=
+    radius_le_of_ball_subset (d := ⟨d, hd⟩) (pos_of_mem_ball (hr (mem_ball_self hr0))) hr
   obtain ⟨η, hη⟩ := exists_isCaccioppoliCutoff x₀ hρr
   obtain ⟨hη1, hη2, hη3⟩ := hη.sq
-  have hηr : tsupport (fun x ↦ η x ^ 2) ⊆ ball x₀ r :=
-    hη3.trans (closedBall_subset_ball (by linarith))
+  have hmid : closedBall x₀ ((r + ρ) / 2) ⊆ ball z R :=
+    (closedBall_subset_ball (by linarith)).trans hr
   have hv := hu.1.max_sub hs k
-  have hP := hu.integral_sq_posPart_add_le hd hs hs1 hK isOpen_ball hη1 hη2 (hηr.trans hr)
+  have hP := hu.integral_sq_posPart_add_le hd hs hs1 hK isOpen_ball hη1 hη2 (hη3.trans hmid)
     (fun x ↦ sq_nonneg _) hab hI k
   have hE := hu.1.integrableOn_nonlocalForm_cutoff hd hs hs1 hK isOpen_ball hv hη1 hη2
-    (hηr.trans hr) hab hI
-  rw [intervalIntegral.integral_of_le hab, ← integral_Icc_eq_integral_Ioc] at hP
-  set e : ℝ → ℝ := fun t ↦ nonlocalForm (K t) (u t) fun x ↦ η x ^ 2 * max (u t x - k) 0 with he
+    (hη3.trans hmid) hab hI
+  rw [intervalIntegral.integral_of_le hab, ← integral_Icc_eq_integral_Ioc,
+    integral_eq_lintegral_pos_part_sub_lintegral_neg_part hE] at hP
+  set e : ℝ → ℝ := fun t ↦ nonlocalForm (K t) (u t) fun x ↦ η x ^ 2 * max (u t x - k) 0
   -- the slices
   have hslice : ∀ᵐ t ∂volume.restrict (Icc a b),
       ENNReal.ofReal (lam / 2) * (gagliardoBall s (fun x ↦ max (u t x - k) 0) x₀ ρ +
         fdgGoodTerm s (u t) k x₀ ρ) + 2 * ENNReal.ofReal (-e t) ≤
       ENNReal.ofReal (lam / 2 * caccioppoliConst d s lam Lam A R₀) *
         fdgLowerTerms s (u t) k x₀ ρ r + 2 * ENNReal.ofReal (e t) := by
-    have hsub : closedBall x₀ ((r + (r + ρ) / 2) / 2) ⊆ ball z R :=
-      (closedBall_subset_ball (by linarith)).trans hr
-    filter_upwards [hu.1.ae_hasLocalEnergy hsub (isCompact_closedBall _ _) hI,
+    filter_upwards [hu.1.ae_hasLocalEnergy (C := closedBall x₀ ((r + (r + ρ) / 2) / 2))
+      ((closedBall_subset_ball (by linarith)).trans hr) (isCompact_closedBall _ _) hI,
       ae_restrict_of_ae hK.kernel] with t h1 h2
-    have h3 : closedBall x₀ ((r + ρ) / 2) ⊆ interior (closedBall x₀ ((r + (r + ρ) / 2) / 2)) :=
-      (closedBall_subset_ball (by linarith)).trans ball_subset_interior_closedBall
-    refine (h1.caccioppoli_form hd hs hs1 h2 isOpen_interior hρ hρr h3 hη k).trans ?_
-    refine add_le_add_left ((caccioppoli_terms_le hs.le hs1 hlam hLam h2.drift_nonneg hρ hρr
-      (hrR.trans hR) _ x₀ _ _).trans (le_of_eq ?_)) _
+    refine (h1.caccioppoli_form hd hs hs1 h2 isOpen_interior hρ hρr
+      ((closedBall_subset_ball (by linarith)).trans ball_subset_interior_closedBall) hη k).trans
+      (add_le_add_left ((caccioppoli_terms_le hs.le hs1 hlam (hlam.le.trans (hKt.le hd))
+        h2.drift_nonneg hρ hρr (hrR.trans hR) _ x₀ _ _).trans_eq ?_) _)
     rw [ENNReal.ofReal_mul (half_pos hlam).le, mul_assoc (ENNReal.ofReal (lam / 2))]
     rfl
   -- integration in time
   have hint := lintegral_mono_ae hslice
-  have hm1 : AEMeasurable (fun t ↦ 2 * ENNReal.ofReal (-e t)) (volume.restrict (Icc a b)) :=
-    hE.neg.aemeasurable.ennreal_ofReal.const_mul 2
-  have hm2 : AEMeasurable (fun t ↦ 2 * ENNReal.ofReal (e t)) (volume.restrict (Icc a b)) :=
-    hE.aemeasurable.ennreal_ofReal.const_mul 2
-  rw [lintegral_add_right' _ hm1, lintegral_add_right' _ hm2,
-    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
-    at hint
+  rw [lintegral_add_right' (g := fun t ↦ 2 * ENNReal.ofReal (-e t)) _
+      (hE.neg.aemeasurable.ennreal_ofReal.const_mul 2),
+    lintegral_add_right' _ (hE.aemeasurable.ennreal_ofReal.const_mul 2)] at hint
+  simp only [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    lintegral_const_mul' _ _ ENNReal.ofNat_ne_top] at hint
+  have hJ : ∫⁻ t in Icc a b, ENNReal.ofReal (-e t) ≠ ⊤ := hE.neg.lintegral_lt_top.ne
+  have hJ' : ∫⁻ t in Icc a b, ENNReal.ofReal (e t) ≠ ⊤ := hE.lintegral_lt_top.ne
   set J := ∫⁻ t in Icc a b, ENNReal.ofReal (-e t)
   set J' := ∫⁻ t in Icc a b, ENNReal.ofReal (e t)
-  have hJ : J ≠ ⊤ := hE.neg.lintegral_lt_top.ne
-  have hJ' : J' ≠ ⊤ := hE.lintegral_lt_top.ne
   have hX : ENNReal.ofReal (∫ x, η x ^ 2 * max (u b x - k) 0 ^ 2) + 2 * J' ≤
       ENNReal.ofReal (∫ x, η x ^ 2 * max (u a x - k) 0 ^ 2) + 2 * J := by
-    have h1 := integral_eq_lintegral_pos_part_sub_lintegral_neg_part hE
-    have hb0 : 0 ≤ ∫ x, η x ^ 2 * max (u b x - k) 0 ^ 2 := integral_nonneg fun x ↦ by positivity
-    have ha0 : 0 ≤ ∫ x, η x ^ 2 * max (u a x - k) 0 ^ 2 := integral_nonneg fun x ↦ by positivity
-    rw [← ENNReal.toReal_le_toReal (by finiteness) (by finiteness),
-      ENNReal.toReal_add (by finiteness) (by finiteness),
-      ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal hb0, ENNReal.toReal_ofReal ha0, ENNReal.toReal_ofNat]
-    linarith
-  have hXa : ENNReal.ofReal (∫ x, η x ^ 2 * max (u a x - k) 0 ^ 2) ≤
-      ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u a x - k) 0 ^ 2) := by
-    refine (ofReal_integral_le_lintegral _).trans ?_
-    rw [← lintegral_indicator measurableSet_ball]
-    refine lintegral_mono fun x ↦ ?_
-    by_cases hx : x ∈ ball x₀ r
-    · rw [indicator_of_mem hx]
-      exact ENNReal.ofReal_le_ofReal (mul_le_of_le_one_left (sq_nonneg _)
-        (pow_le_one₀ (hη.nonneg x) (hη.le_one x)))
-    · have : η x = 0 := hη.eq_zero x fun h ↦ hx (ball_subset_ball (by linarith) h)
-      simp [this]
-  have hXb : ∫⁻ x in ball x₀ ρ, ENNReal.ofReal (max (u b x - k) 0 ^ 2) ≤
-      ENNReal.ofReal (∫ x, η x ^ 2 * max (u b x - k) 0 ^ 2) := by
-    have hs1 : tsupport η ⊆ closedBall x₀ ((r + ρ) / 2) := closure_minimal (fun x hx ↦ by
-      by_contra h1
-      exact hx (hη.eq_zero x fun h' ↦ h1 (ball_subset_closedBall h'))) isClosed_closedBall
-    have hi : Integrable fun x ↦ η x ^ 2 * max (u b x - k) 0 ^ 2 := by
-      have := ((hv.cutoff_memLp_tendsto hη.lipschitz.continuous
-        ((isCompact_closedBall x₀ _).of_isClosed_subset (isClosed_tsupport _) hs1)
-        (hs1.trans ((closedBall_subset_ball (by linarith)).trans hr))).1 b
-        (hI (right_mem_Icc.2 hab))).integrable_sq
-      simpa only [mul_pow] using this
-    rw [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun x ↦ by positivity)]
-    refine (setLIntegral_mono' measurableSet_ball fun x hx ↦ ?_).trans (setLIntegral_le_lintegral _
-      _)
-    rw [hη.eq_one x hx, one_pow, one_mul]
+    have h1 (c : ℝ) : 0 ≤ ∫ x, η x ^ 2 * max (u c x - k) 0 ^ 2 := by positivity
+    rw [← ENNReal.ofReal_toReal (a := 2 * J) (by finiteness),
+      ← ENNReal.ofReal_toReal (a := 2 * J') (by finiteness), ← ENNReal.ofReal_add (h1 _)
+      ENNReal.toReal_nonneg, ← ENNReal.ofReal_add (h1 _) ENNReal.toReal_nonneg]
+    simp only [ENNReal.toReal_mul, ENNReal.toReal_ofNat]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
+  have hXa := ofReal_integral_cutoff_sq_le (w := fun x ↦ max (u a x - k) 0) (r := r) hη.nonneg
+    hη.le_one fun x hx ↦ hη.eq_zero x fun h ↦ hx (ball_subset_ball (by linarith) h)
+  have hi := (memLp_cutoff_mul (M := 1) hη.lipschitz.continuous
+    (fun x ↦ abs_le.2 ⟨by linarith [hη.nonneg x], hη.le_one x⟩) measurableSet_closedBall
+    (fun x hx ↦ hη.eq_zero x fun h ↦ hx (ball_subset_closedBall h))
+    (hv.memLp _ hmid (isCompact_closedBall _ _) b (hI (right_mem_Icc.2 hab)))).1.integrable_sq
+  simp only [mul_pow] at hi
   refine (ENNReal.add_le_add_iff_right (a := 2 * J + 2 * J') (by finiteness)).1 ?_
-  calc _ = (∫⁻ x in ball x₀ ρ, ENNReal.ofReal (max (u b x - k) 0 ^ 2)) + 2 * J' +
-        (ENNReal.ofReal (lam / 2) * (∫⁻ t in Icc a b,
-          (gagliardoBall s (fun x ↦ max (u t x - k) 0) x₀ ρ + fdgGoodTerm s (u t) k x₀ ρ)) +
-            2 * J) := by ring
-    _ ≤ (∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u a x - k) 0 ^ 2)) + 2 * J +
-        (ENNReal.ofReal (lam / 2 * caccioppoliConst d s lam Lam A R₀) *
-          (∫⁻ t in Icc a b, fdgLowerTerms s (u t) k x₀ ρ r) + 2 * J') :=
-        add_le_add ((add_le_add_left hXb _).trans (hX.trans (add_le_add_left hXa _))) hint
-    _ = _ := by ring
+  convert add_le_add ((add_le_add_left (setLIntegral_sq_le_ofReal_integral_cutoff hη.eq_one hi)
+    _).trans (hX.trans (add_le_add_left hXa _))) hint using 1 <;> ring
 
 end EllipticRegularity

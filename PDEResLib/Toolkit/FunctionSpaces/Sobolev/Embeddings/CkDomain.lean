@@ -52,7 +52,7 @@ theorem HasCkBoundary.exists_eLpNorm_sobolevConjugate_le (F : Type*) [NormedAddC
       eLpNorm f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by
-    exact_mod_cast (zero_le_one.trans (le_of_lt (by exact_mod_cast hp))).trans_lt hpn)
+    exact_mod_cast p.coe_nonneg.trans_lt hpn)
   exact ((hΩ.hasLipschitzBoundary hm).hasConeCondition hΩb).exists_eLpNorm_sobolevConjugate_le
     μ F hp hpn
 
@@ -61,13 +61,11 @@ theorem MemWkp.memLp_sobolevConjugate_of_hasCkBoundary {μ : Measure E} [μ.IsAd
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] (hm : 1 ≤ m)
     (hΩ : HasCkBoundary m (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) {p : ℝ≥0}
     (hp : 1 < p) (hpn : (p : ℝ) < finrank ℝ E) {f : E → F} (hf : MemWkp μ Ω p 1 f) :
-    MemLp f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) := by
-  obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_le μ F hm hΩb hp hpn
-  refine (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2
-    (sobolevConjugate_pos (zero_lt_one.trans hp) (by exact_mod_cast hpn)).ne')).2
-    ((hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_))
-  exact ENNReal.add_lt_top.2 ⟨hf.memLp.eLpNorm_lt_top,
-    (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩
+    MemLp f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) :=
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by
+    exact_mod_cast p.coe_nonneg.trans_lt hpn)
+  hf.memLp_sobolevConjugate_of_hasConeCondition μ F
+    ((hΩ.hasLipschitzBoundary hm).hasConeCondition hΩb) hp hpn
 
 /-- **The critical Sobolev embedding `W^{1,1}(Ω) ↪ L^{n/(n-1)}(Ω)` on bounded `C^m` domains**,
 `m ≥ 1`, `n = dim E ≥ 2`: there is `C < ∞` with
@@ -87,13 +85,10 @@ values). -/
 theorem MemWkp.memLp_sobolevConjugate_one_of_hasCkBoundary {μ : Measure E} [μ.IsAddHaarMeasure]
     (hm : 1 ≤ m) (hΩ : HasCkBoundary m (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (hn : 2 ≤ finrank ℝ E) {f : E → ℝ} (hf : MemWkp μ Ω 1 1 f) :
-    MemLp f (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) := by
-  obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_one_le μ hm hΩb hn
-  refine (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2
-    (sobolevConjugate_pos one_pos (by exact_mod_cast Nat.lt_of_succ_le hn)).ne')).2
-    ((hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_))
-  exact ENNReal.add_lt_top.2 ⟨hf.memLp.eLpNorm_lt_top,
-    (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩
+    MemLp f (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) :=
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  hf.memLp_sobolevConjugate_one_of_hasConeCondition μ
+    ((hΩ.hasLipschitzBoundary hm).hasConeCondition hΩb) hn
 
 end Critical
 

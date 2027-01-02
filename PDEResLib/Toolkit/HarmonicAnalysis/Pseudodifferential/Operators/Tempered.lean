@@ -47,15 +47,10 @@ theorem IsSymbol.transposeSymbol (ha : IsSymbol 1 0 m a) :
     IsSymbol 1 0 m (transposeSymbol a) := by
   let N : E × E →L[ℝ] E × E :=
     (ContinuousLinearMap.fst ℝ E E).prod (-ContinuousLinearMap.snd ℝ E E)
-  have h1 : IsSymbol 1 0 m fun z : E × E ↦ a (z.1, -z.2) := by
-    refine isSymbol_iff_family.2 (((isSymbol_iff_family.1 ha).comp_clm
-      (fun z ↦ bracket_rpow_nonneg _ _) (fun _ ↦ N) (A := 1) (B := 1) (fun _ z ↦ ?_) zero_le_one
-      fun _ z v ↦ ?_))
-    · rw [one_mul, bracket_rpow_eq, bracket_rpow_eq]
-      exact (congrArg (fun t ↦ (1 + t ^ 2) ^ (m / 2)) (norm_neg z.2)).le
-    · rw [one_mul, symbolSeminorm_one_zero, symbolSeminorm_one_zero]
-      simp only [N, bracket, ContinuousLinearMap.prod_apply, ContinuousLinearMap.coe_fst',
-        neg_apply, ContinuousLinearMap.coe_snd', norm_neg, le_refl]
+  have h1 : IsSymbol 1 0 m fun z : E × E ↦ a (z.1, -z.2) :=
+    isSymbol_iff_family.2 ((isSymbol_iff_family.1 ha).comp_clm (fun z ↦ bracket_rpow_nonneg _ _)
+      (fun _ ↦ N) (A := 1) (by simp [N, bracket_neg]) zero_le_one
+      (by simp [N, symbolSeminorm_one_zero, bracket_neg]))
   let L : (F →L[ℂ] G) →L[ℝ] ℂ →L[ℂ] F →L[ℂ] G :=
     (ContinuousLinearMap.lsmul ℂ ℂ (E := F →L[ℂ] G)).flip.restrictScalars ℝ
   exact IsSymbol.clm_comp (G := ℂ →L[ℂ] F →L[ℂ] G) L h1

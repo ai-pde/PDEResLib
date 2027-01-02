@@ -12,6 +12,11 @@ boundary.
 * `isStableKernel_fracLaplacian`: the kernel of `−(−Δ)ˢ` is homogeneous of order `2 s`.
 * `exists_holder_dirichlet_fracLaplacian`: the regularity of order `s`.
 * `exists_holder_quotient_fracLaplacian`: the regularity of the quotient.
+
+## References
+
+* X. Ros-Oton, J. Serra, *The Dirichlet problem for the fractional Laplacian: regularity up to the
+  boundary*, J. Math. Pures Appl. 101 (2014).
 -/
 
 open MeasureTheory Metric Set PDEResLib

@@ -81,7 +81,6 @@ theorem inner_ofContinuousDomain_toLp (hb : IsBounded (Ω : Set E)) {f : E → �
     (hf : Continuous f) {w : WkpSpace volume Ω 2 1 ℝ} {v : E → ℝ}
     (hwv : (w : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] v) :
     ⟪ofContinuousDomain hb hf, w.toLp⟫ = ∫ x in Ω, f x * v x := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [ofContinuousDomain_ae_eq hb hf, hwv] with x h1 h2
   rw [Real.inner_apply, h1]
@@ -95,7 +94,6 @@ theorem inner_ofContinuousBoundary_trace (hΩ : HasLipschitzBoundary (Ω : Set E
     (hwv : (w : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] v) :
     ⟪ofContinuousBoundary hΩ hb hg, trace volume Ω 2 ℝ w⟫ =
       ∫ x, g x * v x ∂boundaryMeasure (Ω : Set E) := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [ofContinuousBoundary_ae_eq hΩ hb hg,
     trace_ae_eq_of_continuousOn hΩ hb ENNReal.ofNat_ne_top hv hwv] with x h1 h2

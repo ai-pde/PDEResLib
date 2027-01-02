@@ -67,61 +67,46 @@ theorem isLocalSupergraph_iff_orthogonal
       Ω ∩ U ⊆ {x | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) ≤ ⟪x, ν⟫} := by
   constructor
   · rintro ⟨ℓ, v, hv, g, U, hg, hgR, hU, hx₀, hsub, hsup⟩
-    have hnv : 0 < ‖v‖ := norm_pos_iff.2 (ne_zero_of_apply_eq_one hv)
+    have hv0 := ne_zero_of_apply_eq_one hv
+    have hnv : 0 < ‖v‖ := norm_pos_iff.2 hv0
     set ν := ‖v‖⁻¹ • v with hν_def
-    have hν : ‖ν‖ = 1 := by
-      rw [hν_def, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnv.ne']
+    have hν : ‖ν‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hv0
+    set P := (ℝ ∙ ν)ᗮ.orthogonalProjectionOnto
     set φ := (kerProjAlong ℓ hv).comp (ℝ ∙ ν)ᗮ.subtypeL
     set f := ℓ.comp (ℝ ∙ ν)ᗮ.subtypeL
     -- the new graph function, and the identity relating the two graph conditions
-    have key : ∀ x, ‖v‖ * (g (φ ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x)) -
-        f ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x)) - ⟪x, ν⟫ =
-          ‖v‖ * (g (kerProjAlong ℓ hv x) - ℓ x) := by
-      intro x
-      have hP := coe_orthogonalProjectionOnto_orthogonal_singleton hν x
-      have hs : ⟪x, ν⟫ • ν = (⟪x, ν⟫ * ‖v‖⁻¹) • v := by rw [hν_def, smul_smul]
-      have h1 : φ ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) = kerProjAlong ℓ hv x := by
-        simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, hP, hs,
+    have key (x : E) : ‖v‖ * (g (φ (P x)) - f (P x)) - ⟪x, ν⟫ =
+        ‖v‖ * (g (kerProjAlong ℓ hv x) - ℓ x) := by
+      have hP : (P x : E) = x - (⟪x, ν⟫ * ‖v‖⁻¹) • v := by
+        rw [mul_smul, ← hν_def, coe_orthogonalProjectionOnto_orthogonal_singleton hν]
+      have h1 : φ (P x) = kerProjAlong ℓ hv x := by
+        simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, hP,
           kerProjAlong_sub_smul]
-      have h2 : f ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) = ℓ x - ⟪x, ν⟫ * ‖v‖⁻¹ := by
-        simp only [f, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, hP, hs, map_sub,
+      have h2 : f (P x) = ℓ x - ⟪x, ν⟫ * ‖v‖⁻¹ := by
+        simp only [f, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, hP, map_sub,
           map_smul, hv, smul_eq_mul, mul_one]
       rw [h1, h2]
       field_simp
       ring
-    refine ⟨ν, hν, fun y ↦ ‖v‖ * (g (φ y) - f y), U,
-      continuous_const.mul ((hg.comp φ.continuous).sub f.continuous), hR _ _ φ f _ hnv g hgR, hU,
+    refine ⟨ν, hν, fun y ↦ ‖v‖ * (g (φ y) - f y), U, by fun_prop, hR _ _ φ f _ hnv g hgR, hU,
       hx₀, fun x ⟨hxU, hx⟩ ↦ hsub ⟨hxU, ?_⟩, fun x hx ↦ ?_⟩
-    · by_contra hle
-      have := mul_nonneg hnv.le (sub_nonneg.2 (not_lt.1 hle))
-      linarith [key x]
-    · have := mul_nonpos_of_nonneg_of_nonpos hnv.le (sub_nonpos.2 (hsup hx))
-      simp only [mem_ofPred_eq]
-      linarith [key x]
+    · exact sub_neg.1 (neg_of_mul_neg_right (key x ▸ sub_neg.2 hx) hnv.le)
+    · exact sub_nonpos.1 (key x ▸ mul_nonpos_of_nonneg_of_nonpos hnv.le (sub_nonpos.2 (hsup hx)))
   · rintro ⟨ν, hν, g, U, hg, hgR, hU, hx₀, hsub, hsup⟩
     have hv : innerSL ℝ ν ν = 1 := by
       rw [innerSL_apply_apply, real_inner_self_eq_norm_sq, hν, one_pow]
     set φ := (ℝ ∙ ν)ᗮ.orthogonalProjectionOnto.comp
       (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ)).subtypeL
-    have key : ∀ x, 1 * (g (φ (kerProjAlong (innerSL ℝ ν) hv x)) -
-        (0 : LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) (kerProjAlong (innerSL ℝ ν) hv x))
-        = g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) := by
-      intro x
-      have : φ (kerProjAlong (innerSL ℝ ν) hv x) = (ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x := by
-        ext1
-        simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply]
-        rw [coe_kerProjAlong_innerSL, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
-      rw [this, zero_apply, sub_zero, one_mul]
-    have hℓ : ∀ x, innerSL ℝ ν x = ⟪x, ν⟫ := fun x ↦ by
-      rw [innerSL_apply_apply, real_inner_comm]
-    refine ⟨innerSL ℝ ν, ν, hv, fun y ↦ 1 * (g (φ y) -
-      (0 : LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) y), U, ?_,
-      hR _ _ φ 0 1 one_pos g hgR, hU, hx₀, fun x ⟨hxU, hx⟩ ↦ hsub ⟨hxU, ?_⟩, fun x hx ↦ ?_⟩
-    · exact continuous_const.mul ((hg.comp φ.continuous).sub continuous_const)
-    · simp only [key, hℓ] at hx
-      exact hx
-    · simp only [mem_ofPred_eq, key, hℓ]
-      exact hsup hx
+    have key (x : E) : φ (kerProjAlong (innerSL ℝ ν) hv x) =
+        (ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x := by
+      simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply]
+      rw [coe_kerProjAlong_innerSL, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
+    have hℓ (x : E) : innerSL ℝ ν x = ⟪x, ν⟫ := by rw [innerSL_apply_apply, real_inner_comm]
+    have hgφ := hR _ _ φ 0 1 one_pos g hgR
+    simp only [zero_apply, sub_zero, one_mul] at hgφ
+    refine ⟨innerSL ℝ ν, ν, hv, fun y ↦ g (φ y), U, hg.comp φ.continuous, hgφ, hU, hx₀, ?_, ?_⟩
+    · simpa only [key, hℓ] using hsub
+    · simpa only [key, hℓ] using hsup
 
 /-- **Orthogonal form of a graph boundary**, for classes stable under `g ↦ c (g ∘ φ - f)`. -/
 theorem hasGraphBoundary_iff_orthogonal

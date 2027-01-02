@@ -55,6 +55,16 @@ theorem abs_integral_inner_le {f g : α → F} (hf : Integrable f μ) (hg : ∀ 
   exact (abs_real_inner_le_norm _ _).trans
     ((mul_le_mul_of_nonneg_left (hg x) (norm_nonneg _)).trans_eq (mul_one _))
 
+/-- The pairing with a function bounded by `1` is `1`-Lipschitz for the `L¹` norm. -/
+theorem dist_integral_inner_le {a b g : α → F} (ha : Integrable a μ) (hb : Integrable b μ)
+    (hg : StronglyMeasurable g) (hg1 : ∀ x, ‖g x‖ ≤ 1) :
+    dist (∫ x, ⟪a x, g x⟫ ∂μ) (∫ x, ⟪b x, g x⟫ ∂μ) ≤ (eLpNorm (a - b) 1 μ).toReal := by
+  rw [Real.dist_eq, ← integral_sub
+    (integrable_inner_of_norm_le ha hg.aestronglyMeasurable (.of_forall hg1))
+    (integrable_inner_of_norm_le hb hg.aestronglyMeasurable (.of_forall hg1))]
+  simp only [← inner_sub_left]
+  exact abs_integral_inner_le (ha.sub hb) hg1
+
 /-- The sign of an integrable function realises its norm. -/
 theorem exists_integral_inner_eq (f : α → F) (hf : Integrable f μ) :
     ∃ g : α → F, StronglyMeasurable g ∧ (∀ x, ‖g x‖ ≤ 1) ∧
@@ -80,6 +90,18 @@ variable {f : ℕ → α → F} {f₀ f₁ : α → F}
 theorem comp_strictMono (h : TendstoWeakL1 f f₀ μ) {φ : ℕ → ℕ} (hφ : StrictMono φ) :
     TendstoWeakL1 (fun n ↦ f (φ n)) f₀ μ :=
   fun g hg hg1 ↦ (h g hg hg1).comp hφ.tendsto_atTop
+
+/-- Weak convergence is compatible with differences. -/
+theorem sub {f' : ℕ → α → F} (h : TendstoWeakL1 f f₀ μ) (h' : TendstoWeakL1 f' f₁ μ)
+    (hf : ∀ n, Integrable (f n) μ) (hf' : ∀ n, Integrable (f' n) μ) (hf₀ : Integrable f₀ μ)
+    (hf₁ : Integrable f₁ μ) : TendstoWeakL1 (fun n ↦ f n - f' n) (f₀ - f₁) μ := fun g hg hg1 ↦ by
+  have e {a b : α → F} (ha : Integrable a μ) (hb : Integrable b μ) :
+      ∫ x, ⟪(a - b) x, g x⟫ ∂μ = ∫ x, ⟪a x, g x⟫ ∂μ - ∫ x, ⟪b x, g x⟫ ∂μ := by
+    simp only [Pi.sub_apply, inner_sub_left]
+    exact integral_sub (integrable_inner_of_norm_le ha hg.aestronglyMeasurable (.of_forall hg1))
+      (integrable_inner_of_norm_le hb hg.aestronglyMeasurable (.of_forall hg1))
+  simp only [e (hf _) (hf' _), e hf₀ hf₁]
+  exact (h g hg hg1).sub (h' g hg hg1)
 
 /-- Weak convergence against bounded functions. -/
 theorem tendsto_integral (h : TendstoWeakL1 f f₀ μ) {g : α → F} (hg : StronglyMeasurable g) {C : ℝ}
@@ -116,15 +138,49 @@ theorem ae_eq (h : TendstoWeakL1 f f₀ μ) (h' : TendstoWeakL1 f f₁ μ) (hf�
     rw [integral_sub (integrable_inner_of_norm_le hf₀ hg.aestronglyMeasurable hb)
       (integrable_inner_of_norm_le hf₁ hg.aestronglyMeasurable hb),
       tendsto_nhds_unique (h g hg hg1) (h' g hg hg1), sub_self]
-  rw [h1] at e
-  have h2 : eLpNorm (f₀ - f₁) 1 μ = 0 := by
-    have h3 := (memLp_one_iff_integrable.2 (hf₀.sub hf₁)).eLpNorm_ne_top
-    exact ((ENNReal.toReal_eq_zero_iff _).1 e.symm).resolve_right h3
-  have h4 := (eLpNorm_eq_zero_iff one_ne_zero).1 h2
-  filter_upwards [h4] with x hx
-  exact sub_eq_zero.1 hx
+  have h2 := ((ENNReal.toReal_eq_zero_iff _).1 (e.symm.trans h1)).resolve_right
+    (memLp_one_iff_integrable.2 (hf₀.sub hf₁)).eLpNorm_ne_top
+  exact (sub_ae_eq_zero _ _).1 ((eLpNorm_eq_zero_iff one_ne_zero).1 h2)
 
 end TendstoWeakL1
+
+/-- **Interchange of limits.** If for every `k` the sequence `G k` converges weakly in `L¹` and
+`‖f n - G k n‖_{L¹} ≤ ε k` for all `n`, with `ε k → 0`, then `f` converges weakly in `L¹`. -/
+theorem exists_tendstoWeakL1_of_approx [CompleteSpace F] {f : ℕ → α → F} {G : ℕ → ℕ → α → F}
+    {h : ℕ → α → F} (hf : ∀ n, Integrable (f n) μ) (hG : ∀ k n, Integrable (G k n) μ)
+    (hh : ∀ k, Integrable (h k) μ) (hw : ∀ k, TendstoWeakL1 (G k) (h k) μ) {ε : ℕ → ℝ}
+    (hε0 : ∀ k, 0 ≤ ε k) (hε : Tendsto ε atTop (𝓝 0))
+    (hd : ∀ k n, eLpNorm (f n - G k n) 1 μ ≤ ENNReal.ofReal (ε k)) :
+    ∃ f₀ : α → F, Integrable f₀ μ ∧ TendstoWeakL1 f f₀ μ := by
+  have hh' (k : ℕ) := memLp_one_iff_integrable.2 (hh k)
+  -- the limits `h k` form a Cauchy sequence
+  have hcau (k m : ℕ) : dist ((hh' k).toLp (h k)) ((hh' m).toLp (h m)) ≤ ε k + ε m := by
+    rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp]
+    refine ENNReal.toReal_le_of_le_ofReal (add_nonneg (hε0 k) (hε0 m)) ?_
+    refine ((hw k).sub (hw m) (hG k) (hG m) (hh k) (hh m)).eLpNorm_le
+      (fun n ↦ (hG k n).sub (hG m n)) ((hh k).sub (hh m)) (Frequently.of_forall fun n ↦ ?_)
+    simpa [ENNReal.ofReal_add (hε0 k) (hε0 m), add_comm] using
+      (eLpNorm_sub_le le_rfl).trans (add_le_add (hd m n) (hd k n))
+  obtain ⟨f₀, hlim⟩ := cauchySeq_tendsto_of_complete <|
+    cauchySeq_iff_tendsto_dist_atTop_0 (u := fun k ↦ (hh' k).toLp (h k)) |>.2 <|
+      squeeze_zero (fun _ ↦ dist_nonneg) (fun p : ℕ × ℕ ↦ hcau p.1 p.2) (by
+        simpa [prod_atTop_atTop_eq] using (hε.comp tendsto_fst).add (hε.comp tendsto_snd))
+  have hf₀ : Integrable f₀ μ := L1.integrable_coeFn f₀
+  refine ⟨f₀, hf₀, fun g hg hg1 ↦ ?_⟩
+  refine TendstoUniformlyOnFilter.tendsto_of_eventually_tendsto
+    (F := fun k n ↦ ∫ x, ⟪G k n x, g x⟫ ∂μ) (L := fun k ↦ ∫ x, ⟪h k x, g x⟫ ∂μ) ?_
+    (.of_forall fun k ↦ hw k g hg hg1) (tendsto_iff_dist_tendsto_zero.2 (squeeze_zero
+      (fun _ ↦ dist_nonneg) (fun k ↦ (dist_integral_inner_le (hh k) hf₀ hg hg1).trans_eq ?_)
+      (tendsto_iff_dist_tendsto_zero.1 hlim)))
+  · refine Metric.tendstoUniformlyOnFilter_iff.2 fun δ hδ ↦ ?_
+    filter_upwards [(hε.eventually_lt_const hδ).prod_inl _] with p hp
+    exact ((dist_integral_inner_le (hf _) (hG _ _) hg hg1).trans
+      (ENNReal.toReal_le_of_le_ofReal (hε0 _) (hd _ _))).trans_lt hp
+  · rw [dist_eq_norm, Lp.norm_def]
+    congr 1
+    refine eLpNorm_congr_ae ?_
+    filter_upwards [Lp.coeFn_sub ((hh' k).toLp (h k)) f₀, (hh' k).coeFn_toLp] with x h1 h2
+    rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
 
 /-! ### Compactness -/
 
@@ -139,44 +195,37 @@ private theorem exists_subseq_of_bounded_two {G : ℕ → α → F} {s : Set α}
     (hM : ∀ n, eLpNorm (G n) 2 μ ≤ M) :
     ∃ (φ : ℕ → ℕ) (h : α → F), StrictMono φ ∧ Integrable h μ ∧
       TendstoWeakL1 (fun n ↦ G (φ n)) h μ := by
-  have hb (n : ℕ) : ‖(hG n).toLp‖ ≤ M := by
-    rw [Lp.norm_toLp]
-    exact ENNReal.toReal_le_coe_of_le_coe (hM n)
+  have hb (n : ℕ) : ‖(hG n).toLp‖ ≤ M := by simpa using ENNReal.toReal_le_coe_of_le_coe (hM n)
   obtain ⟨φ, y, hφ, hy⟩ := exists_weakTendsto_subseq_of_norm_le hb
-  have hyi : Integrable (s.indicator y) μ := by
-    refine (integrable_indicator_iff hs).2 ?_
-    have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-    exact ((Lp.memLp y).restrict s).integrable (by norm_num)
+  have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+  have hyi : Integrable (s.indicator y) μ :=
+    (integrable_indicator_iff hs).2 (((Lp.memLp y).restrict s).integrable one_le_two)
   refine ⟨φ, s.indicator y, hφ, hyi, fun g hg hg1 ↦ ?_⟩
   have hgs : MemLp (s.indicator g) 2 μ :=
-    (memLp_indicator_iff_restrict hs.nullMeasurableSet).2 <| by
-      have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
-      exact MemLp.of_bound hg.aestronglyMeasurable 1 (.of_forall hg1)
+    (memLp_indicator_iff_restrict hs.nullMeasurableSet).2
+      (.of_bound hg.aestronglyMeasurable 1 (.of_forall hg1))
   let g' : Lp F 2 μ := hgs.toLp
   have hg' : g' =ᵐ[μ] s.indicator g := hgs.coeFn_toLp
   have h1 := hy.tendsto_inner g'
   simp only [L2.inner_def] at h1
-  have e1 : ∫ x, ⟪y x, g' x⟫ ∂μ = ∫ x, ⟪s.indicator y x, g x⟫ ∂μ := by
+  have e {a b : α → F} (hab : s.indicator a =ᵐ[μ] b) :
+      ∫ x, ⟪a x, g' x⟫ ∂μ = ∫ x, ⟪b x, g x⟫ ∂μ := by
     refine integral_congr_ae ?_
-    filter_upwards [hg'] with x hx
-    rw [hx]
+    filter_upwards [hg', hab] with x hx hx'
+    rw [hx, ← hx']
     by_cases hxs : x ∈ s <;> simp [hxs]
-  have e2 (n : ℕ) : ∫ x, ⟪(hG (φ n)).toLp (G (φ n)) x, g' x⟫ ∂μ = ∫ x, ⟪G (φ n) x, g x⟫ ∂μ := by
-    refine integral_congr_ae ?_
-    filter_upwards [hg', (hG (φ n)).coeFn_toLp] with x hx hx'
-    rw [hx, hx']
-    by_cases hxs : x ∈ s
-    · simp [hxs]
-    · simp [hxs, hGs (φ n) x hxs]
-  simp only [e1, e2] at h1
-  exact h1
+  rw [e .rfl] at h1
+  refine h1.congr fun n ↦ e ?_
+  filter_upwards [(hG (φ n)).coeFn_toLp] with x hx
+  by_cases hxs : x ∈ s <;> simp [hxs, hx, hGs]
 
 omit [InnerProductSpace ℝ F] [CompleteSpace F] in
 /-- The truncation step: a uniformly integrable and tight sequence is uniformly close in `L¹` to a
 sequence which is bounded and carried by a set of finite measure. -/
 private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable f 1 μ)
     (ht : UnifTight f 1 μ) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
-    ∃ (G : ℕ → α → F) (s : Set α) (M : ℝ≥0), MeasurableSet s ∧ μ s < ⊤ ∧ (∀ n, MemLp (G n) 2 μ) ∧
+    ∃ (G : ℕ → α → F) (s : Set α) (M : ℝ≥0), MeasurableSet s ∧ μ s < ⊤ ∧
+      (∀ n, Integrable (G n) μ) ∧ (∀ n, MemLp (G n) 2 μ) ∧
       (∀ n, ∀ x ∉ s, G n x = 0) ∧ (∀ n, eLpNorm (G n) 2 μ ≤ M) ∧
         ∀ n, eLpNorm (f n - G n) 1 μ ≤ ε := by
   have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
@@ -187,8 +236,6 @@ private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable
   have hA (n : ℕ) : NullMeasurableSet (A n) μ :=
     nullMeasurableSet_le aemeasurable_const (hfm n).nnNorm.aemeasurable
   let G : ℕ → α → F := fun n ↦ s.indicator ((A n)ᶜ.indicator (f n))
-  have hGm (n : ℕ) : AEStronglyMeasurable (G n) μ :=
-    ((hfm n).indicator₀ (hA n).compl).indicator hs
   have hw (n : ℕ) (x : α) : ‖(A n)ᶜ.indicator (f n) x‖ ≤ C := by
     by_cases hx : x ∈ A n
     · rw [indicator_of_notMem (not_not.2 hx), norm_zero]
@@ -204,10 +251,11 @@ private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable
       (.of_forall (hw n))).trans_eq ?_
     rw [Measure.restrict_apply_univ]
   refine ⟨G, s, M.toNNReal, hs, hμs, fun n ↦
+    ((memLp_one_iff_integrable.1 (hf.memLp one_ne_zero n)).indicator₀ (hA n).compl).indicator hs,
+    fun n ↦
     (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hM n).trans_lt hMt.lt_top),
     fun n x hx ↦ indicator_of_notMem hx _, fun n ↦ ?_, fun n ↦ ?_⟩
-  · rw [ENNReal.coe_toNNReal hMt]
-    exact hM n
+  · simpa only [ENNReal.coe_toNNReal hMt] using hM n
   · have e : f n - G n = sᶜ.indicator (f n) + s.indicator ((A n).indicator (f n)) := by
       funext x
       by_cases hx : x ∈ s <;> by_cases hx' : x ∈ A n <;> simp [G, hx, hx']
@@ -223,20 +271,8 @@ theorem exists_subseq_tendstoWeakL1 {f : ℕ → α → F} (hf : UniformIntegrab
     ∃ (φ : ℕ → ℕ) (f₀ : α → F), StrictMono φ ∧ Integrable f₀ μ ∧
       TendstoWeakL1 (fun n ↦ f (φ n)) f₀ μ := by
   have hfi (n : ℕ) : Integrable (f n) μ := memLp_one_iff_integrable.1 (hf.memLp one_ne_zero n)
-  let ε : ℕ → ℝ≥0∞ := fun k ↦ (1 / 2) ^ k
-  have hε (k : ℕ) : 0 < ε k := ENNReal.pow_pos (by norm_num) k
-  have hεt (k : ℕ) : ε k ≠ ⊤ := ENNReal.pow_ne_top (by norm_num)
-  have hε0 : Tendsto ε atTop (𝓝 0) := ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by
-    rw [one_div]; exact ENNReal.inv_lt_one.2 (by norm_num))
-  choose G s M hs hμs hG hGs hM hd using fun k ↦ exists_truncation hf ht (hε k).ne'
-  have hGi (k n : ℕ) : Integrable (G k n) μ := by
-    have : IsFiniteMeasure (μ.restrict (s k)) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact hμs k⟩
-    have e : (s k).indicator (G k n) = G k n := indicator_eq_self.2 fun x hx ↦ by
-      by_contra h
-      exact hx (hGs k n x h)
-    rw [← e, integrable_indicator_iff (hs k)]
-    exact ((hG k n).restrict (s k)).integrable (by norm_num)
+  choose G s M hs hμs hGi hG hGs hM hd using fun k : ℕ ↦
+    exists_truncation hf ht (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := k))).ne'
   -- one subsequence for all truncation levels
   obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall
     (P := fun k φ ↦ ∃ h : α → F, Integrable h μ ∧ TendstoWeakL1 (fun n ↦ G k (φ n)) h μ)
@@ -248,61 +284,10 @@ theorem exists_subseq_tendstoWeakL1 {f : ℕ → α → F} (hf : UniformIntegrab
     (fun k φ m ⟨h, hi, hw⟩ ↦ ⟨h, hi, fun g hg hg1 ↦
       (tendsto_add_atTop_iff_nat m).1 (hw g hg hg1)⟩)
   choose h hhi hhw using hP
-  -- the limits form a Cauchy sequence
-  have hcau (k m : ℕ) : eLpNorm (h k - h m) 1 μ ≤ ε k + ε m := by
-    have hw : TendstoWeakL1 (fun n ↦ G k (φ n) - G m (φ n)) (h k - h m) μ := fun g hg hg1 ↦ by
-      have hb : ∀ᵐ x ∂μ, ‖g x‖ ≤ 1 := .of_forall hg1
-      have e {a b : α → F} (ha : Integrable a μ) (hb' : Integrable b μ) :
-          ∫ x, ⟪(a - b) x, g x⟫ ∂μ = ∫ x, ⟪a x, g x⟫ ∂μ - ∫ x, ⟪b x, g x⟫ ∂μ := by
-        simp only [Pi.sub_apply, inner_sub_left]
-        exact integral_sub (integrable_inner_of_norm_le ha hg.aestronglyMeasurable hb)
-          (integrable_inner_of_norm_le hb' hg.aestronglyMeasurable hb)
-      simp only [e (hGi _ _) (hGi _ _), e (hhi _) (hhi _)]
-      exact (hhw k g hg hg1).sub (hhw m g hg hg1)
-    refine hw.eLpNorm_le (fun n ↦ (hGi _ _).sub (hGi _ _)) ((hhi k).sub (hhi m))
-      (Eventually.frequently (.of_forall fun n ↦ ?_))
-    have e : G k (φ n) - G m (φ n) = (f (φ n) - G m (φ n)) - (f (φ n) - G k (φ n)) := by abel
-    rw [e, add_comm]
-    exact (eLpNorm_sub_le le_rfl).trans (add_le_add (hd m _) (hd k _))
-  obtain ⟨f₀, hf₀, hlim⟩ := Lp.cauchy_complete_eLpNorm le_rfl
-    (fun k ↦ memLp_one_iff_integrable.2 (hhi k)) (B := fun k ↦ 3 * ε k)
-    (by
-      rw [ENNReal.tsum_mul_left]
-      refine ENNReal.mul_ne_top (by norm_num) ?_
-      rw [ENNReal.tsum_geometric]
-      norm_num)
-    fun N n m hn hm ↦ (hcau n m).trans_lt <| by
-      have hmono {i : ℕ} (hi : N ≤ i) : ε i ≤ ε N := pow_le_pow_right_of_le_one (by norm_num) hi
-      calc ε n + ε m ≤ ε N + ε N := add_le_add (hmono hn) (hmono hm)
-        _ = 2 * ε N := (two_mul _).symm
-        _ < 3 * ε N := ENNReal.mul_lt_mul_left (hε N).ne' (hεt N) (by norm_num)
-  have hf₀i := memLp_one_iff_integrable.1 hf₀
-  refine ⟨φ, f₀, hφ, hf₀i, fun g hg hg1 ↦ ?_⟩
-  have hb : ∀ᵐ x ∂μ, ‖g x‖ ≤ 1 := .of_forall hg1
-  have hdiff {a b : α → F} (ha : Integrable a μ) (hb' : Integrable b μ) :
-      |∫ x, ⟪a x, g x⟫ ∂μ - ∫ x, ⟪b x, g x⟫ ∂μ| ≤ (eLpNorm (a - b) 1 μ).toReal := by
-    rw [← integral_sub (integrable_inner_of_norm_le ha hg.aestronglyMeasurable hb)
-      (integrable_inner_of_norm_le hb' hg.aestronglyMeasurable hb)]
-    simp only [← inner_sub_left]
-    exact abs_integral_inner_le (ha.sub hb') hg1
-  rw [Metric.tendsto_atTop]
-  intro δ hδ
-  have h1 : ∀ᶠ k in atTop, (ε k).toReal < δ / 3 ∧ (eLpNorm (h k - f₀) 1 μ).toReal < δ / 3 := by
-    have a1 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hε0
-    have a2 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim
-    rw [ENNReal.toReal_zero] at a1 a2
-    exact (a1.eventually (gt_mem_nhds (by positivity))).and
-      (a2.eventually (gt_mem_nhds (by positivity)))
-  obtain ⟨k, hk1, hk2⟩ := h1.exists
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 (hhw k g hg hg1) (δ / 3) (by positivity)
-  refine ⟨N, fun n hn ↦ ?_⟩
-  have b1 : |∫ x, ⟪f (φ n) x, g x⟫ ∂μ - ∫ x, ⟪G k (φ n) x, g x⟫ ∂μ| < δ / 3 :=
-    ((hdiff (hfi _) (hGi _ _)).trans (ENNReal.toReal_mono (hεt k) (hd k _))).trans_lt hk1
-  have b2 := hN n hn
-  have b3 := (hdiff (hhi k) hf₀i).trans_lt hk2
-  rw [Real.dist_eq] at b2 ⊢
-  rw [abs_lt] at b1 b2 b3 ⊢
-  constructor <;> linarith [b1.1, b1.2, b2.1, b2.2, b3.1, b3.2]
+  obtain ⟨f₀, hf₀, hw⟩ := exists_tendstoWeakL1_of_approx (fun n ↦ hfi (φ n))
+    (fun k n ↦ hGi k (φ n)) hhi hhw (fun k ↦ Nat.one_div_pos_of_nat.le)
+    tendsto_one_div_add_atTop_nhds_zero_nat fun k n ↦ hd k (φ n)
+  exact ⟨φ, f₀, hφ, hf₀, hw⟩
 
 end Compactness
 

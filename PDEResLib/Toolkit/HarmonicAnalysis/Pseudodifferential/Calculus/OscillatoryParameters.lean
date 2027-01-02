@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.Calculus.OscillatoryFubini
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
 
 /-!
 # Oscillatory integrals that depend on parameters
@@ -9,7 +10,8 @@ smooth function of `p`, and its derivatives are the oscillatory integrals of the
 
 ## Main results
 
-* `iteratedFDeriv_iteratedFDeriv_apply`: derivatives of `z ↦ Dⁿf(z)[V]` in terms of those of `f`.
+* `exists_iteratedFDeriv_iteratedFDeriv_apply_eq`: derivatives of `z ↦ Dⁿf(z)[V]` in terms of
+  those of `f`.
 * `exists_norm_oscIntegral_le_mul`: bounds for families of amplitudes with weights.
 * `IsParamAmplitude.contDiff_oscIntegral`: smooth dependence on the parameter.
 * `IsParamAmplitude.iteratedFDeriv_oscIntegral_apply`: **differentiation under the
@@ -53,8 +55,8 @@ theorem contDiff_iteratedFDeriv_apply_const (hf : ContDiff ℝ ∞ f) {n : ℕ} 
 
 /-- The derivatives of `z ↦ Dⁿf(z)[V]` are derivatives of `f` of higher order. The new list of
 directions `W` consists of the directions in `u` and in `V`. -/
-theorem iteratedFDeriv_iteratedFDeriv_apply (hf : ContDiff ℝ ∞ f) {n : ℕ} (V : Fin n → Z) (j : ℕ)
-    (z : Z) (u : Fin j → Z) : ∃ W : Fin (j + n) → Z,
+theorem exists_iteratedFDeriv_iteratedFDeriv_apply_eq (hf : ContDiff ℝ ∞ f) {n : ℕ}
+    (V : Fin n → Z) (j : ℕ) (z : Z) (u : Fin j → Z) : ∃ W : Fin (j + n) → Z,
       iteratedFDeriv ℝ j (fun z ↦ iteratedFDeriv ℝ n f z V) z u = iteratedFDeriv ℝ (j + n) f z W ∧
         ∀ s : Z → ℝ, ∏ k, s (W k) = (∏ k, s (u k)) * ∏ k, s (V k) := by
   induction n generalizing f with
@@ -96,10 +98,8 @@ theorem fderiv_iteratedFDeriv_apply (hf : ContDiff ℝ ∞ f) {n : ℕ} (V : Fin
 
 /-- The derivative along the line `t ↦ z + t u`. -/
 theorem hasDerivAt_comp_line (hf : ContDiff ℝ ∞ f) (z u : Z) (t : ℝ) :
-    HasDerivAt (fun t : ℝ ↦ f (z + t • u)) (fderiv ℝ f (z + t • u) u) t := by
-  have h1 : HasDerivAt (fun t : ℝ ↦ z + t • u) u t := by
-    simpa using ((hasDerivAt_id t).smul_const u).const_add z
-  exact (hf.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt t h1
+    HasDerivAt (fun t : ℝ ↦ f (z + t • u)) (fderiv ℝ f (z + t • u) u) t :=
+  (hf.differentiable (by simp) _).hasFDerivAt.comp_add_smul
 
 end Directional
 
@@ -117,45 +117,30 @@ theorem exists_norm_oscIntegral_le_mul [FiniteDimensional ℝ E] [MeasurableSpac
     (h : ∀ n : ℕ, ∃ C : ℝ, ∀ i q (v : Fin n → E × E),
       ‖iteratedFDeriv ℝ n (B i) q v‖ ≤ C * (c i * pairBracket q ^ M) * ∏ j, ‖v j‖) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i, ‖oscIntegral (B i)‖ ≤ C * c i := by
-  have h1 : IsAmplitude M fun (k : ι × Set.Ioi (0 : ℝ)) q ↦ (c k.1 + k.2)⁻¹ • B k.1 q := by
-    refine ⟨fun k ↦ (hB k.1).const_smul _, fun n ↦ ?_⟩
+  have h1 : IsAmplitude M fun i q ↦ (c i)⁻¹ • B i q := by
+    refine ⟨fun i ↦ (hB i).const_smul _, fun n ↦ ?_⟩
     obtain ⟨C, hC⟩ := h n
-    refine ⟨max C 0, fun k q v ↦ ?_⟩
-    have hk : 0 < c k.1 + k.2 := add_pos_of_nonneg_of_pos (hc _) k.2.property
+    refine ⟨max C 0, fun i q v ↦ ?_⟩
     have hq := pairBracket_rpow_nonneg q M
-    have h2 : iteratedFDeriv ℝ n (fun q ↦ (c k.1 + k.2 : ℝ)⁻¹ • B k.1 q) q
-        = (c k.1 + k.2 : ℝ)⁻¹ • iteratedFDeriv ℝ n (B k.1) q :=
-      iteratedFDeriv_const_smul_apply' ((hB k.1).contDiffAt.of_le (by exact_mod_cast le_top))
-    rw [h2, smul_apply, norm_smul, norm_inv, Real.norm_of_nonneg hk.le, inv_mul_le_iff₀ hk]
-    refine (hC k.1 q v).trans ?_
-    have h3 : c k.1 ≤ c k.1 + k.2 := le_add_of_nonneg_right k.2.property.le
-    have h4 := hc k.1
-    calc C * (c k.1 * pairBracket q ^ M) * ∏ j, ‖v j‖
-        ≤ max C 0 * ((c k.1 + k.2) * pairBracket q ^ M) * ∏ j, ‖v j‖ := by
+    rw [iteratedFDeriv_const_smul_apply' ((hB i).contDiffAt.of_le (by exact_mod_cast le_top)),
+      smul_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 (hc i))]
+    calc (c i)⁻¹ * ‖iteratedFDeriv ℝ n (B i) q v‖
+        ≤ (c i)⁻¹ * (max C 0 * (c i * pairBracket q ^ M) * ∏ j, ‖v j‖) := by
+          have := hc i
           gcongr
-          exact le_max_left _ _
-      _ = _ := by
-          simp only [coe_normSeminorm]
-          ring
+          exact (hC i q v).trans (by gcongr; exact le_max_left _ _)
+      _ = ((c i)⁻¹ * c i) * (max C 0 * pairBracket q ^ M * ∏ j, ‖v j‖) := by ring
+      _ ≤ _ := mul_le_of_le_one_left (by positivity) inv_mul_le_one
+  have h2 (i : ι) : B i = fun q ↦ (c i : ℂ) • (c i)⁻¹ • B i q := by
+    ext q
+    rcases eq_or_ne (c i) 0 with h0 | h0
+    · obtain ⟨C, hC⟩ := h 0
+      simpa [h0] using hC i q 0
+    · rw [Complex.coe_smul, smul_inv_smul₀ h0]
   obtain ⟨C, hC0, hC⟩ := h1.exists_norm_oscIntegral_le
   refine ⟨C, hC0, fun i ↦ ?_⟩
-  have h5 (ε : ℝ) (hε : 0 < ε) : ‖oscIntegral (B i)‖ ≤ C * (c i + ε) := by
-    have hk : 0 < c i + ε := add_pos_of_nonneg_of_pos (hc _) hε
-    have h6 : IsAmplitude M fun _ : Unit ↦ B i := by
-      have h7 := HasSymbolBounds.clm_comp ((c i + ε) • ContinuousLinearMap.id ℝ H)
-        (HasSymbolBounds.reindex h1 fun _ : Unit ↦ (i, ⟨ε, hε⟩))
-        fun q ↦ pairBracket_rpow_nonneg _ _
-      simpa only [smul_apply, ContinuousLinearMap.id_apply, smul_inv_smul₀ hk.ne'] using h7
-    have h7 := h6.oscIntegral_smul (((c i + ε)⁻¹ : ℝ) : ℂ) ()
-    have h8 := hC (i, ⟨ε, hε⟩)
-    simp only [Complex.coe_smul] at h7
-    rw [h7, norm_smul, norm_inv, Real.norm_of_nonneg hk.le, inv_mul_le_iff₀ hk] at h8
-    linarith
-  have h6 : Tendsto (fun ε ↦ C * (c i + ε)) (𝓝[>] 0) (𝓝 (C * (c i + 0))) :=
-    ((continuous_const.mul (continuous_const.add continuous_id)).tendsto _).mono_left
-      nhdsWithin_le_nhds
-  rw [add_zero] at h6
-  exact ge_of_tendsto h6 (by filter_upwards [self_mem_nhdsWithin] with ε hε using h5 ε hε)
+  rw [h2 i, h1.oscIntegral_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (hc i), mul_comm]
+  exact mul_le_mul_of_nonneg_right (hC i) (hc i)
 
 /-! ### Smooth dependence -/
 
@@ -207,11 +192,9 @@ private theorem oscStep_iterate (hA : IsParamAmplitude w M A) (hw : ∀ p, 0 ≤
   induction K with
   | zero => simpa using hA
   | succ K ih =>
-    have h := HasSymbolBounds.oscStep_prodMk hw (fun z u ↦ by simp [Prod.norm_def])
-      (fun z v ↦ norm_snd_le v) ih
-    simp only [Function.iterate_succ_apply']
-    push_cast
-    rwa [← sub_sub]
+    simpa only [Function.iterate_succ_apply', Nat.cast_succ, ← sub_sub] using
+      HasSymbolBounds.oscStep_prodMk hw (fun z u ↦ by simp [Prod.norm_def])
+        (fun z v ↦ norm_snd_le v) ih
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace H]
 
@@ -224,34 +207,20 @@ theorem contDiff_oscIntegral (hA : IsParamAmplitude w M A) (hw : ∀ p, 0 ≤ w 
   have h1 (p : P) : (oscIntegral fun q ↦ A (p, q))
       = ∫ q, oscPhase q • oscStep^[K] (fun q ↦ A (p, q)) q :=
     (hA.isAmplitude hw (ι := Unit) (p := fun _ ↦ p) fun _ ↦ le_rfl).oscIntegral_eq hK ()
-  simp only [h1]
-  have h2 (q : E × E) (n : ℕ) (p : P) :
-      iteratedFDeriv ℝ n (fun p ↦ oscPhase q • oscStep^[K] (fun q ↦ A (p, q)) q) p
-        = oscPhase q • iteratedFDeriv ℝ n (fun p ↦ oscStep^[K] (fun q ↦ A (p, q)) q) p :=
-    iteratedFDeriv_const_smul_apply' ((hsm.comp
-      (contDiff_id.prodMk contDiff_const)).contDiffAt.of_le (by exact_mod_cast le_top))
-  refine contDiff_integral_of_dominated
-    (fun q ↦ contDiff_const.smul (hsm.comp (contDiff_id.prodMk contDiff_const)))
-    (fun n p ↦ ?_) fun n p₀ ↦ ?_
-  · simp only [h2]
-    exact (continuous_oscPhase.smul ((continuous_iteratedFDeriv_prodMk hsm n).comp
-      (continuous_const.prodMk continuous_id))).aestronglyMeasurable
-  · obtain ⟨C, hC1, hC⟩ := hAK.exists_bound (weight_nonneg hw) n
-    refine ⟨{p | w p < w p₀ + 1}, (isOpen_lt hwc continuous_const).mem_nhds (by simp),
-      fun q ↦ C * ((w p₀ + 1) * pairBracket q ^ (M - K)),
-      ((integrable_pairBracket_rpow hK).const_mul _).const_mul _, fun q p hp ↦ ?_⟩
-    have hq := pairBracket_rpow_nonneg q (M - K)
-    have hw0 := hw p₀
-    rw [h2, norm_smul, norm_oscPhase, one_mul]
-    refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun v ↦ ?_
-    rw [iteratedFDeriv_prodMk_left hsm]
-    refine (hC n le_rfl () (p, q) _).trans ?_
-    have hv (i : Fin n) : normSeminorm ℝ (P × (E × E)) (ContinuousLinearMap.inl ℝ P (E × E) (v i))
-        = ‖v i‖ := by simp
-    change C * (w p * pairBracket q ^ (M - K)) * _ ≤ C * ((w p₀ + 1) * pairBracket q ^ (M - K)) * _
-    gcongr with i
-    · exact (Set.mem_ofPred.1 hp).le
-    · exact (hv i).le
+  have hb (q : E × E) := Real.rpow_pos_of_pos (pairBracket_pos q) (M - K)
+  have hbc := continuous_pairBracket_rpow (E := E) (M - K)
+  -- Normalize the integrand by its decay in `q`.
+  have h2 := HasSymbolBounds.integral (μ := volume) (hAK.smul_prodMk hw (fun q ↦ (hb q).le)
+    (c := fun q ↦ ((pairBracket q ^ (M - K))⁻¹ : ℝ) • oscPhase q) fun q ↦ by
+      rw [norm_smul, norm_oscPhase, mul_one, norm_inv, Real.norm_of_nonneg (hb q).le,
+        inv_mul_cancel₀ (hb q).ne']) hw hwc (r := fun _ ↦ 1) continuous_const (by simp)
+    (integrable_pairBracket_rpow hK) fun _ n p ↦ ?_
+  · simpa only [h1, smul_assoc, smul_inv_smul₀ (hb _).ne'] using h2.contDiff ()
+  · exact (((hbc.inv₀ fun q ↦ (hb q).ne').smul continuous_oscPhase).smul
+      ((continuous_iteratedFDeriv_prodMk hsm n).comp
+        (Continuous.prodMk_right p))).aestronglyMeasurable.congr (.of_forall fun q ↦
+          (iteratedFDeriv_const_smul_apply' ((hsm.comp (contDiff_id.prodMk
+            contDiff_const)).contDiffAt.of_le (by exact_mod_cast le_top))).symm)
 
 /-- The increment of an oscillatory integral along a segment of parameters. -/
 private theorem oscIntegral_add_smul (hA : IsParamAmplitude w M A) (hw : ∀ p, 0 ≤ w p)

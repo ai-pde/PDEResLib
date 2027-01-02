@@ -95,30 +95,21 @@ theorem starProjection_macroscopic (x : E) : macroscopic.starProjection x = vec 
   · refine Submodule.mem_span_singleton.2 ⟨x 0, ?_⟩
     ext i; fin_cases i <;> simp [vec]
   · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
-    rw [inner_eq]
-    simp [vec]
+    simp [inner_eq]
+
+/-- Macroscopic vectors `(u, w)` satisfy `w = 0`. -/
+private theorem apply_one_of_mem_macroscopic {x : E} (hx : x ∈ macroscopic) : x 1 = 0 := by
+  rw [← Submodule.starProjection_eq_self_iff.2 hx, starProjection_macroscopic]
+  rfl
 
 /-- `‖(1 - P) (u, w)‖² = w²`. -/
 private theorem norm_sq_sub_starProjection (x : E) :
     ‖x - macroscopic.starProjection x‖ ^ 2 = x 1 ^ 2 := by
-  rw [starProjection_macroscopic, norm_sq_eq]
-  simp [vec]
+  simp [starProjection_macroscopic, norm_sq_eq]
 
 /-- The transport is closed. -/
-theorem isClosed_transport (k : ℝ) : (transport k).IsClosed := by
-  have hc : Continuous fun x : E ↦ vec (-(k * x 1)) (k * x 0) :=
-    (transportMap k).continuous_of_finiteDimensional
-  have : ((transport k).graph : Set (E × E)) = {p | p.2 = vec (-(k * p.1 1)) (k * p.1 0)} := by
-    ext p
-    simp only [SetLike.mem_coe, LinearPMap.mem_graph_iff, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨y, h1, h2⟩
-      rw [← h2, ← h1, transport_apply]
-    · intro h
-      exact ⟨⟨p.1, mem_transport_domain k _⟩, rfl, by rw [transport_apply, h]⟩
-  change IsClosed ((transport k).graph : Set (E × E))
-  rw [this]
-  exact isClosed_eq continuous_snd (hc.comp continuous_fst)
+theorem isClosed_transport (k : ℝ) : (transport k).IsClosed :=
+  (transport k).graph.isClosed_of_finiteDimensional
 
 /-- The transport is skew. -/
 theorem skew_transport (k : ℝ) (u v : (transport k).domain) :
@@ -141,11 +132,7 @@ theorem starProjection_collision (x : E) : macroscopic.starProjection (collision
 /-- (H2) with `λM = 1` for `|k| ≥ 1`. -/
 theorem macroscopic_coercivity {k : ℝ} (hk : 1 ≤ |k|) (u : (transport k).domain)
     (hu : (u : E) ∈ macroscopic) : 1 * ‖(u : E)‖ ^ 2 ≤ ‖transport k u‖ ^ 2 := by
-  have h1 : (u : E) 1 = 0 := by
-    have := starProjection_macroscopic u
-    rw [Submodule.starProjection_eq_self_iff.2 hu] at this
-    rw [this]; rfl
-  rw [norm_sq_eq, norm_sq_eq, transport_apply, h1]
+  rw [norm_sq_eq, norm_sq_eq, transport_apply, apply_one_of_mem_macroscopic hu]
   simp only [vec_zero, vec_one, mul_zero, neg_zero]
   have : 1 ≤ k ^ 2 := by nlinarith [sq_abs k, abs_nonneg k]
   nlinarith [sq_nonneg ((u : E) 0)]
@@ -153,11 +140,7 @@ theorem macroscopic_coercivity {k : ℝ} (hk : 1 ≤ |k|) (u : (transport k).dom
 /-- (H3): `P T P = 0`. -/
 theorem starProjection_transport (k : ℝ) (u : (transport k).domain)
     (hu : (u : E) ∈ macroscopic) : macroscopic.starProjection (transport k u) = 0 := by
-  have h1 : (u : E) 1 = 0 := by
-    have := starProjection_macroscopic u
-    rw [Submodule.starProjection_eq_self_iff.2 hu] at this
-    rw [this]; rfl
-  rw [starProjection_macroscopic, transport_apply, h1]
+  rw [starProjection_macroscopic, transport_apply, apply_one_of_mem_macroscopic hu]
   ext i; fin_cases i <;> simp [vec]
 
 /-- **The compensator** of the macroscopic transport: `A (u, w) = (k w/(1 + k²), 0)`. -/
@@ -165,10 +148,8 @@ theorem compensator_apply (k : ℝ) (x : E) :
     ((transport k).compStarProjection macroscopic).compensator x =
       vec (k * x 1 / (1 + k ^ 2)) 0 := by
   have hS := LinearPMap.isClosed_compStarProjection (U := macroscopic) (isClosed_transport k)
-  have hmem : ∀ y : E, y ∈ ((transport k).compStarProjection macroscopic).domain :=
-    fun y ↦ mem_transport_domain k _
-  have hk : (1 + k ^ 2) ≠ 0 := by positivity
-  refine (LinearPMap.eq_compensator_apply hS ⟨_, hmem _⟩ fun φ ↦ ?_).symm
+  refine (LinearPMap.eq_compensator_apply hS ⟨_, (fun y ↦ mem_transport_domain k _) _⟩ fun φ ↦
+    ?_).symm
   simp only [LinearPMap.compStarProjection_apply, transport_apply, starProjection_macroscopic,
     vec_zero, vec_one, inner_eq]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -199,10 +180,8 @@ theorem auxiliary_bound (k : ℝ) (x : (transport k).domain)
     simp [starProjection_macroscopic]
   rw [h0]
   have e1 : ‖vec (k * 0 / (1 + k ^ 2)) 0‖ = 0 := by
-    rw [mul_zero, zero_div]
-    exact norm_eq_zero.2 (by ext i; fin_cases i <;> rfl)
+    simpa using norm_eq_zero.2 (by ext i; fin_cases i <;> rfl)
   rw [e1, zero_add]
-  have hp : 0 < 1 + k ^ 2 := by positivity
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
   rw [mul_pow, norm_sq_sub_starProjection, norm_sq_eq]
   simp only [vec_zero, vec_one, collision_apply]

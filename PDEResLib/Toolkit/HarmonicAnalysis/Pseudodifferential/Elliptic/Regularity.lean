@@ -77,19 +77,11 @@ theorem IsElliptic.exists_norm_le (h : IsElliptic m a) (ha : IsSymbol 1 0 m a) (
   have hu' : MemSobolev (s + m) 2 u := (hbk u).symm ▸ h1.sub h2
   refine ⟨hu', ?_⟩
   have h3 : BesselPotentialSpace.ofMemSobolev hu' = BesselPotentialSpace.ofMemSobolev h1
-      + (-1 : ℂ) • BesselPotentialSpace.ofMemSobolev h2 := by
-    refine BesselPotentialSpace.ext ?_
-    change u = pseudodiffOpDistrib b (pseudodiffOpDistrib a u)
-      + (-1 : ℂ) • pseudodiffOpDistrib k u
-    rw [neg_smul, one_smul, ← sub_eq_add_neg]
-    exact hbk u
-  have hn1 := norm_nonneg (BesselPotentialSpace.ofMemSobolev hPu)
-  have hn2 := norm_nonneg (BesselPotentialSpace.ofMemSobolev hu)
+      - BesselPotentialSpace.ofMemSobolev h2 := BesselPotentialSpace.ext (hbk u)
   rw [h3, mul_add]
-  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-  · exact h1'.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hn1)
-  · rw [norm_smul, norm_neg, norm_one, one_mul]
-    exact h2'.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hn2)
+  refine (norm_sub_le _ _).trans (add_le_add (h1'.trans ?_) (h2'.trans ?_))
+  · exact mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
+  · exact mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)
 
 /-- **Elliptic regularity**: if `u ∈ H^t` for some `t` and `P u ∈ H^s` for an elliptic operator `P`
 of order `m`, then `u ∈ H^{s+m}`. -/

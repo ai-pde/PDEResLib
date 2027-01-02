@@ -39,19 +39,10 @@ theorem contDiff_det (n : WithTop ℕ∞) :
     ContDiff ℝ n (fun M : E →L[ℝ] E ↦ LinearMap.det (M : E →ₗ[ℝ] E)) := by
   classical
   let b := Module.finBasis ℝ E
-  have hrepr : (fun M : E →L[ℝ] E ↦ LinearMap.det (M : E →ₗ[ℝ] E)) =
-      fun M : E →L[ℝ] E ↦ Matrix.det (LinearMap.toMatrix b b (M : E →ₗ[ℝ] E)) := by
-    funext M; rw [LinearMap.det_toMatrix]
-  rw [hrepr]
-  simp_rw [Matrix.det_apply']
-  refine ContDiff.sum fun σ _ ↦ contDiff_const.mul (contDiff_prod fun i _ ↦ ?_)
-  have hentry : (fun M : E →L[ℝ] E ↦ LinearMap.toMatrix b b (M : E →ₗ[ℝ] E) (σ i) i) =
-      fun M ↦ ((LinearMap.toContinuousLinearMap (b.coord (σ i))).comp
-        (ContinuousLinearMap.apply ℝ E (b i))) M := by
-    funext M
-    simp [LinearMap.toMatrix_apply, Module.Basis.coord_apply]
-  rw [hentry]
-  exact ContinuousLinearMap.contDiff _
+  simp_rw [← LinearMap.det_toMatrix b, Matrix.det_apply', LinearMap.toMatrix_apply]
+  exact ContDiff.sum fun σ _ ↦ contDiff_const.mul (contDiff_prod fun i _ ↦
+    ((LinearMap.toContinuousLinearMap (b.coord (σ i))).comp
+      (ContinuousLinearMap.apply ℝ E (b i))).contDiff)
 
 /-- The determinant is differentiable at every operator. -/
 theorem differentiableAt_det (M : E →L[ℝ] E) :
@@ -65,29 +56,17 @@ theorem hasDerivAt_det_one_add_smul (H : E →L[ℝ] E) :
       (LinearMap.trace ℝ E (H : E →ₗ[ℝ] E)) 0 := by
   classical
   let b := Module.finBasis ℝ E
-  let A := LinearMap.toMatrix b b (H : E →ₗ[ℝ] E)
-  let p : ℝ[X] := (Matrix.det (1 + (X : ℝ[X]) • A.map C)).divX.divX
-  have hfun : ∀ r : ℝ, LinearMap.det (((1 : E →L[ℝ] E) + r • H : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-      1 + Matrix.trace A * r + p.eval r * r ^ 2 := by
-    intro r
-    rw [← LinearMap.det_toMatrix b]
-    have : LinearMap.toMatrix b b (((1 : E →L[ℝ] E) + r • H : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-        1 + r • A := by
-      simp [A, ContinuousLinearMap.one_def, map_add, map_smul]
-    rw [this, Matrix.det_one_add_smul]
-  have htr : Matrix.trace A = LinearMap.trace ℝ E (H : E →ₗ[ℝ] E) :=
-    (LinearMap.trace_eq_matrix_trace ℝ b _).symm
-  simp_rw [hfun]
-  have h1 : HasDerivAt (fun r : ℝ ↦ 1 + Matrix.trace A * r) (Matrix.trace A * 1) 0 :=
-    ((hasDerivAt_id (0 : ℝ)).const_mul (Matrix.trace A)).const_add (1 : ℝ)
-  have h2 : HasDerivAt (fun r : ℝ ↦ p.eval r * r ^ 2)
-      (p.derivative.eval 0 * 0 ^ 2 + p.eval 0 * (↑(2 : ℕ) * (0 : ℝ) ^ (2 - 1))) 0 :=
-    (p.hasDerivAt 0).mul (hasDerivAt_pow 2 (0 : ℝ))
-  have h3 : HasDerivAt (fun r : ℝ ↦ 1 + Matrix.trace A * r + p.eval r * r ^ 2)
-      (Matrix.trace A * 1 + (p.derivative.eval 0 * 0 ^ 2 +
-        p.eval 0 * (↑(2 : ℕ) * (0 : ℝ) ^ (2 - 1)))) 0 := h1.add h2
-  rw [← htr]
-  exact h3.congr_deriv (by simp)
+  have h := (Matrix.det (1 + (X : ℝ[X]) •
+    (LinearMap.toMatrix b b (H : E →ₗ[ℝ] E)).map C)).hasDerivAt 0
+  rw [Matrix.derivative_det_one_add_X_smul, ← LinearMap.trace_eq_matrix_trace] at h
+  refine h.congr_of_eventuallyEq (.of_forall fun r ↦ ?_)
+  beta_reduce
+  rw [← LinearMap.det_toMatrix b, ← coe_evalRingHom, RingHom.map_det]
+  congr 1
+  ext i j
+  suffices (1 : Matrix _ _ ℝ) i j = eval r ((1 : Matrix _ _ ℝ[X]) i j) by
+    simp [ContinuousLinearMap.one_def, this, mul_comm r]
+  by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
 
 /-- **Derivative of the determinant at the identity**: `D det(1) = tr`. -/
 theorem hasFDerivAt_det_one :
@@ -97,12 +76,7 @@ theorem hasFDerivAt_det_one :
   ext H
   have hline : HasDerivAt (fun r : ℝ ↦ (1 : E →L[ℝ] E) + r • H) H 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const H).const_add (1 : E →L[ℝ] E)
-  have hd' : HasFDerivAt (fun M : E →L[ℝ] E ↦ LinearMap.det (M : E →ₗ[ℝ] E))
-      (fderiv ℝ (fun M : E →L[ℝ] E ↦ LinearMap.det (M : E →ₗ[ℝ] E)) 1)
-      ((fun r : ℝ ↦ (1 : E →L[ℝ] E) + r • H) 0) := by
-    simpa using hd
-  have h1 := hd'.comp_hasDerivAt (0 : ℝ) hline
-  exact ((hasDerivAt_det_one_add_smul H).unique h1).symm ▸ rfl
+  exact (hasDerivAt_det_one_add_smul H).unique (hd.comp_hasDerivAt_of_eq 0 hline (by simp))
 
 /-- **Derivative of the determinant at an invertible operator**:
 `D det(M₀) H = det M₀ · tr (M₀⁻¹ H)`. -/
@@ -112,24 +86,15 @@ theorem hasFDerivAt_det {M₀ : E →L[ℝ] E} (h : IsUnit M₀) :
         (traceCLM (E := E)).comp (ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (Ring.inverse M₀))) M₀ := by
   set L : (E →L[ℝ] E) →L[ℝ] (E →L[ℝ] E) :=
     ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (Ring.inverse M₀) with hLdef
-  have hL : L M₀ = 1 := by
-    simp only [hLdef, ContinuousLinearMap.mul_apply']
-    exact Ring.inverse_mul_cancel _ h
-  have hid : (fun M : E →L[ℝ] E ↦ LinearMap.det (M : E →ₗ[ℝ] E)) =
-      fun M ↦ LinearMap.det (M₀ : E →ₗ[ℝ] E) * LinearMap.det ((L M : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
-    funext M
-    simp only [hLdef, ContinuousLinearMap.mul_apply']
-    rw [ContinuousLinearMap.toLinearMap_mul, map_mul, ← mul_assoc, ← map_mul,
-      ← ContinuousLinearMap.toLinearMap_mul, Ring.mul_inverse_cancel _ h,
-      ContinuousLinearMap.toLinearMap_one, map_one, one_mul]
-  rw [hid]
-  have h1 : HasFDerivAt (fun M : E →L[ℝ] E ↦ LinearMap.det ((L M : E →L[ℝ] E) : E →ₗ[ℝ] E))
-      ((traceCLM (E := E)).comp L) M₀ := by
-    have hd : HasFDerivAt (fun M : E →L[ℝ] E ↦ LinearMap.det (M : E →ₗ[ℝ] E))
-        (traceCLM (E := E)) (L M₀) := by
-      rw [hL]; exact hasFDerivAt_det_one
-    exact hd.comp M₀ L.hasFDerivAt
-  exact h1.const_mul _
+  have hL : L M₀ = 1 := by simpa [hLdef] using Ring.inverse_mul_cancel _ h
+  have hid (M : E →L[ℝ] E) : LinearMap.det (M : E →ₗ[ℝ] E) =
+      LinearMap.det (M₀ : E →ₗ[ℝ] E) * LinearMap.det ((L M : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
+    rw [← map_mul, ← ContinuousLinearMap.toLinearMap_mul, hLdef, ContinuousLinearMap.mul_apply',
+      Ring.mul_inverse_cancel_left _ _ h]
+  rw [funext hid]
+  have hd := hasFDerivAt_det_one (E := E)
+  rw [← hL] at hd
+  exact (hd.comp M₀ L.hasFDerivAt).const_mul _
 
 /-- **Jacobi's formula.** For a curve `M` of operators differentiable at `t` with `M t`
 invertible, `(det ∘ M)'(t) = det M(t) · tr (M(t)⁻¹ M'(t))`. -/

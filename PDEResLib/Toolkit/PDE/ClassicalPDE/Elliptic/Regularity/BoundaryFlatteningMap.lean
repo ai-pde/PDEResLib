@@ -67,34 +67,23 @@ theorem flattenInv_flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
     flattenInv x0 γ (flatten x0 γ x) = x := by
   funext i
   by_cases hi : i = Fin.last n
-  · subst hi
-    simp only [flattenInv, ite_true, flatten_last]
-    have : (fun j ↦ flatten x0 γ x (Fin.castSucc j) + x0 (Fin.castSucc j)) = Fin.init x := by
-      funext j
-      rw [flatten_castSucc]
-      simp [Fin.init]
-    rw [this]
-    ring
-  · simp only [flattenInv, flatten, hi, ite_false]
-    ring
+  · have h : (fun j ↦ flatten x0 γ x (Fin.castSucc j) + x0 (Fin.castSucc j)) = Fin.init x := by
+      simp [flatten_castSucc, Fin.init_def]
+    simp [flattenInv, hi, flatten_last, h]
+  · simp [flattenInv, flatten, hi]
 
 /-- The inverse flattening map is a right inverse. -/
 theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
     flatten x0 γ (flattenInv x0 γ y) = y := by
   funext i
   by_cases hi : i = Fin.last n
-  · subst hi
-    simp only [flatten, ite_true]
-    have h1 : flattenInv x0 γ y (Fin.last n) =
-        y (Fin.last n) + γ (fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j)) := by
-      simp [flattenInv]
-    have h2 : Fin.init (flattenInv x0 γ y) = fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j) := by
-      funext j
-      simp [Fin.init, flattenInv, (Fin.castSucc_lt_last j).ne]
-    rw [h1, h2]
-    ring
-  · simp only [flatten, flattenInv, hi, ite_false]
-    ring
+  · have h : Fin.init (flattenInv x0 γ y) =
+        fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j) := by
+      simp [Fin.init_def, flattenInv, (Fin.castSucc_lt_last _).ne]
+    subst hi
+    rw [flatten_last, h]
+    simp [flattenInv]
+  · simp [flatten, flattenInv, hi]
 
 /-- The flattening map is bijective. -/
 theorem flatten_bijective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) : Function.Bijective (flatten x0 γ) :=
@@ -122,55 +111,20 @@ theorem initCLM_apply (x : E n) : initCLM n x = Fin.init x := rfl
 /-- The flattening map is as smooth as the graph. -/
 theorem contDiff_flatten {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ k γ) :
     ContDiff ℝ k (flatten x0 γ) := by
-  rw [contDiff_pi]
-  intro i
-  by_cases hi : i = Fin.last n
-  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x (Fin.last n) - γ (initCLM n x) := by
-      funext x
-      simp [flatten, hi, initCLM_apply]
-    rw [this]
-    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
-  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
-      funext x
-      simp [flatten, hi]
-    rw [this]
-    exact (contDiff_apply ℝ (fun _ ↦ ℝ) i).sub contDiff_const
+  refine contDiff_pi.2 fun i ↦ ?_
+  by_cases hi : i = Fin.last n <;> simp only [flatten, hi, ite_true, ite_false]
+  · exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
+  · fun_prop
 
 /-- The inverse flattening map is as smooth as the graph. -/
 theorem contDiff_flattenInv {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) → ℝ}
     (hγ : ContDiff ℝ k γ) : ContDiff ℝ k (flattenInv x0 γ) := by
-  rw [contDiff_pi]
-  intro i
-  by_cases hi : i = Fin.last n
-  · have : (fun y : E n ↦ flattenInv x0 γ y i) =
-        fun y ↦ y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
-      funext y
-      simp only [flattenInv, hi, ite_true]
-      congr 2
-    rw [this]
-    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).add
-      (hγ.comp ((initCLM n).contDiff.add contDiff_const))
-  · have : (fun y : E n ↦ flattenInv x0 γ y i) = fun y ↦ y i + x0 i := by
-      funext y
-      simp [flattenInv, hi]
-    rw [this]
-    exact (contDiff_apply ℝ (fun _ ↦ ℝ) i).add contDiff_const
+  refine contDiff_pi.2 fun i ↦ ?_
+  by_cases hi : i = Fin.last n <;> simp only [flattenInv, hi, ite_true, ite_false] <;> fun_prop
 
 /-- The flattening map of a continuous graph is continuous. -/
 theorem continuous_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
-    Continuous (flatten x0 γ) := by
-  refine continuous_pi fun i ↦ ?_
-  by_cases hi : i = Fin.last n
-  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x (Fin.last n) - γ (Fin.init x) := by
-      funext x
-      simp [flatten, hi]
-    rw [this]
-    exact (continuous_apply _).sub (hγ.comp (initCLM n).continuous)
-  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
-      funext x
-      simp [flatten, hi]
-    rw [this]
-    exact (continuous_apply _).sub continuous_const
+    Continuous (flatten x0 γ) := contDiff_zero.1 (contDiff_flatten x0 (contDiff_zero.2 hγ))
 
 /-- The flattening map of a continuous graph is measurable. -/
 theorem measurable_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
@@ -179,21 +133,7 @@ theorem measurable_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Cont
 
 /-- The inverse flattening map of a continuous graph is continuous. -/
 theorem continuous_flattenInv (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
-    Continuous (flattenInv x0 γ) := by
-  refine continuous_pi fun i ↦ ?_
-  by_cases hi : i = Fin.last n
-  · have : (fun y : E n ↦ flattenInv x0 γ y i) =
-        fun y ↦ y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
-      funext y
-      simp only [flattenInv, hi, ite_true]
-      congr 2
-    rw [this]
-    exact (continuous_apply _).add (hγ.comp ((initCLM n).continuous.add continuous_const))
-  · have : (fun y : E n ↦ flattenInv x0 γ y i) = fun y ↦ y i + x0 i := by
-      funext y
-      simp [flattenInv, hi]
-    rw [this]
-    exact (continuous_apply _).add continuous_const
+    Continuous (flattenInv x0 γ) := contDiff_zero.1 (contDiff_flattenInv x0 (contDiff_zero.2 hγ))
 
 /-- `Φ` as a measurable equivalence of `ℝᵈ` (inverse `Ψ`). -/
 noncomputable def flattenEquiv (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
@@ -227,29 +167,11 @@ theorem shearCLM_apply (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (h : E n) (i : Fin 
 theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Differentiable ℝ γ) (x : E n) :
     HasFDerivAt (flatten x0 γ) (shearCLM (fderiv ℝ γ (Fin.init x))) x := by
   refine hasFDerivAt_pi'' fun i ↦ ?_
-  have hproj : (ContinuousLinearMap.proj i).comp (shearCLM (fderiv ℝ γ (Fin.init x))) =
-      if i = Fin.last n then ContinuousLinearMap.proj (Fin.last n) -
-        (fderiv ℝ γ (Fin.init x)).comp (initCLM n) else ContinuousLinearMap.proj i := by
-    simp only [shearCLM]
-    rw [ContinuousLinearMap.proj_pi]
-  rw [hproj]
-  by_cases hi : i = Fin.last n
-  · subst hi
-    simp only [ite_true]
-    have h1 : (fun x : E n ↦ flatten x0 γ x (Fin.last n)) =
-        fun x ↦ x (Fin.last n) - γ (initCLM n x) := by
-      funext x
-      rw [flatten_last, initCLM_apply]
-    rw [h1]
-    have hγ' : HasFDerivAt γ (fderiv ℝ γ (Fin.init x)) (initCLM n x) :=
-      (hγ _).hasFDerivAt
-    exact (hasFDerivAt_apply (Fin.last n) x).sub (hγ'.comp x (initCLM n).hasFDerivAt)
-  · simp only [hi, ite_false]
-    have h1 : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
-      funext x
-      simp [flatten, hi]
-    rw [h1]
-    exact (hasFDerivAt_apply i x).sub_const _
+  rw [shearCLM, ContinuousLinearMap.proj_pi]
+  by_cases hi : i = Fin.last n <;> simp only [flatten, hi, ite_true, ite_false]
+  · exact (hasFDerivAt_apply (Fin.last n) x).sub
+      ((hγ (initCLM n x)).hasFDerivAt.comp x (initCLM n).hasFDerivAt)
+  · exact (hasFDerivAt_apply i x).sub_const _
 
 /-- The Jacobian matrix of `Φ` (rows `∂Φ^k/∂x_i`): identity block, last row `(−∇γ, 1)`. -/
 noncomputable def shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
@@ -260,11 +182,9 @@ theorem det_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : (shearMatrix ℓ
   have hlt : (shearMatrix ℓ).BlockTriangular OrderDual.toDual := by
     intro i j hij
     have hij' : i < j := hij
-    have hi : i ≠ Fin.last n := (hij'.trans_le (Fin.le_last j)).ne
-    have hij'' : i ≠ j := hij'.ne
     simp only [shearMatrix, LinearMap.toMatrix'_apply, ContinuousLinearMap.coe_coe, shearCLM_apply,
-      hi, ite_false]
-    simp [hij'']
+      (hij'.trans_le (Fin.le_last j)).ne, ite_false]
+    simp [hij'.ne]
   rw [Matrix.det_of_isLowerTriangular _ hlt]
   refine Finset.prod_eq_one fun i _ ↦ ?_
   simp only [shearMatrix, LinearMap.toMatrix'_apply, ContinuousLinearMap.coe_coe, shearCLM_apply]
@@ -297,24 +217,15 @@ theorem lintegral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : 
     (flatten_injective x0 γ).injOn g
   rw [image_univ_of_surjective (flatten_surjective x0 γ), Measure.restrict_univ] at h
   rw [h]
-  refine lintegral_congr fun x ↦ ?_
-  rw [det_shearCLM, abs_one, ENNReal.ofReal_one, one_mul]
+  exact lintegral_congr fun x ↦ by rw [det_shearCLM, abs_one, ENNReal.ofReal_one, one_mul]
 
 /-- **`Φ` preserves Lebesgue measure** (the source's "in particular"). -/
 theorem measurePreserving_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ) :
     MeasurePreserving (flatten x0 γ) volume volume := by
-  refine ⟨measurable_flatten x0 hγ.continuous, ?_⟩
-  ext s hs
-  have hc := lintegral_comp_flatten x0 (hγ.differentiable one_ne_zero)
-    (s.indicator (1 : E n → ENNReal))
-  rw [Measure.map_apply (measurable_flatten x0 hγ.continuous) hs,
-    ← lintegral_indicator_one (measurable_flatten x0 hγ.continuous hs),
-    ← lintegral_indicator_one hs,
-    ← hc]
-  refine lintegral_congr fun x ↦ ?_
-  by_cases hx : flatten x0 γ x ∈ s
-  · simp [hx]
-  · simp [hx]
+  have hm := measurable_flatten x0 hγ.continuous
+  refine ⟨hm, Measure.ext fun s hs ↦ ?_⟩
+  rw [Measure.map_apply hm hs, ← lintegral_indicator_one (hm hs), ← lintegral_indicator_one hs]
+  exact lintegral_comp_flatten x0 (hγ.differentiable one_ne_zero) (s.indicator 1)
 
 /-- **Change of variables for Bochner integrals**: `∫ g(Φ(x)) dx = ∫ g(y) dy`. -/
 theorem integral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ)
@@ -379,25 +290,10 @@ theorem vecMul_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (ξ : E n) :
   simp only [vecMul, dotProduct, Fin.sum_univ_castSucc, shearMatrix_apply']
   have hne : ∀ k : Fin n, (Fin.castSucc k = Fin.last n) = False := fun k ↦ by
     simp [(Fin.castSucc_lt_last k).ne]
-  simp only [hne, ite_false, ite_true]
   refine Fin.lastCases ?_ (fun j' ↦ ?_) j
-  · rw [Fin.snoc_last, init_e_last, map_zero, sub_zero, e_apply, ite_eq_left rfl, mul_one]
-    have : ∀ k : Fin n, ξ (Fin.castSucc k) * e (Fin.last n) (Fin.castSucc k) = 0 := by
-      intro k
-      rw [e_apply, ite_eq_right (Fin.castSucc_lt_last k).ne, mul_zero]
-    simp [this]
+  · simp [Fin.snoc_last, init_e_last, map_zero, sub_zero, e_apply, mul_one]
   · rw [Fin.snoc_castSucc, init_e_castSucc]
-    have h1 : e (Fin.castSucc j') (Fin.last n) = 0 := by
-      rw [e_apply, ite_eq_right (Fin.castSucc_lt_last j').ne']
-    have h2 : ∀ k : Fin n, ξ (Fin.castSucc k) * e (Fin.castSucc j') (Fin.castSucc k)
-        = if k = j' then ξ (Fin.castSucc j') else 0 := by
-      intro k
-      rw [e_apply]
-      by_cases hk : k = j'
-      · subst hk; simp
-      · simp [Fin.castSucc_inj, hk]
-    simp only [h1, h2, Finset.sum_ite_eq', Finset.mem_univ, ite_true, zero_sub, mul_neg]
-    ring
+    simp [e_apply, (Fin.castSucc_lt_last _).ne', sub_eq_add_neg]
 
 open Matrix in
 /-- `|DΦᵀ ξ|² ≥ |ξ|² / (2 |∇γ|² + 2)`, where `|∇γ|² = Σⱼ (∂ⱼγ)²`. -/
@@ -418,12 +314,8 @@ theorem dotProduct_vecMul_shearMatrix_ge (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (
   have hsum : ∑ j : Fin n, ξ (Fin.castSucc j) * ξ (Fin.castSucc j) ≤
       2 * ∑ j : Fin n, (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) *
         (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) + 2 * b ^ 2 * L2 := by
-    calc ∑ j : Fin n, ξ (Fin.castSucc j) * ξ (Fin.castSucc j)
-        ≤ ∑ j : Fin n, (2 * ((ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) *
-            (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1))) + 2 * b ^ 2 * ℓ (Pi.single j 1) ^ 2) :=
-          Finset.sum_le_sum fun j _ ↦ hpt j
-      _ = _ := by
-          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum fun j _ ↦ hpt j
   set S : ℝ := ∑ j : Fin n, (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) *
     (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) with hS
   have hSnn : 0 ≤ S := Finset.sum_nonneg fun j _ ↦ mul_self_nonneg _

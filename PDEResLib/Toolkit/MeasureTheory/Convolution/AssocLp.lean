@@ -72,7 +72,6 @@ theorem convolution_assoc_mulC_of_memLp {k₁ k₂ f : G → ℂ} {p r : ℝ≥0
     (k₁ ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] k₂) ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] f =
       k₁ ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] (k₂ ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] f) := by
   funext x₀
-  rw [convolution_mulC_eq, convolution_mulC_eq, convolution_mulC_eq, convolution_mulC_eq]
   exact convolution_assoc_of_memLp μ hpr hk₁ hk₂ hf x₀
 
 end YoungConvolution

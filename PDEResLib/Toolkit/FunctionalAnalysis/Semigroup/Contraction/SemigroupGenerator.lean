@@ -46,23 +46,21 @@ theorem unique {u v v' : X} (h : HasGeneratorAt S u v) (h' : HasGeneratorAt S u 
 /-- The generator of `S` takes `0` to `0`. -/
 theorem zero : HasGeneratorAt S 0 0 := by
   have : (fun h : ℝ ↦ h⁻¹ • (S h 0 - 0)) = fun _ ↦ 0 := by
-    funext h; simp
+    simp
   unfold HasGeneratorAt; rw [this]; exact tendsto_const_nhds
 
 /-- If the generator of `S` takes `u` to `v` and the generator of `S` takes `u'` to `v'`, then the
 generator of `S` takes `u + u'` to `v + v'`. -/
 theorem add {u v u' v' : X} (h : HasGeneratorAt S u v) (h' : HasGeneratorAt S u' v') :
     HasGeneratorAt S (u + u') (v + v') := by
-  have := Filter.Tendsto.add h h'
-  refine this.congr fun r ↦ ?_
+  refine (Filter.Tendsto.add h h').congr fun r ↦ ?_
   simp only [map_add, smul_sub, smul_add]
   abel
 
 /-- If the generator of `S` takes `u` to `v`, then the generator of `S` takes `c • u` to `c • v`.
 -/
 theorem smul {u v : X} (c : ℝ) (h : HasGeneratorAt S u v) : HasGeneratorAt S (c • u) (c • v) := by
-  have := Filter.Tendsto.const_smul h c
-  refine this.congr fun r ↦ ?_
+  refine (Filter.Tendsto.const_smul h c).congr fun r ↦ ?_
   simp only [map_smul, smul_sub, smul_comm r⁻¹ c]
 
 /-- The generator relation is compatible with differences. -/
@@ -92,7 +90,6 @@ noncomputable def generatorFun (S : ℝ → X →L[ℝ] X) (u : X) : X :=
 /-- On the domain, the generator function gives the value of the generator. -/
 theorem hasGeneratorAt_generatorFun {S : ℝ → X →L[ℝ] X} {u : X} (hu : u ∈ generatorDomain S) :
     HasGeneratorAt S u (generatorFun S u) := by
-  have : Nonempty X := ⟨0⟩
   exact tendsto_nhds_limUnder hu
 
 /-- The generator function equals any value of the generator. -/
@@ -136,10 +133,8 @@ theorem hasGeneratorAt_apply (hS : IsContractionSemigroup S) {u v : X} (h : HasG
   rw [map_smul, map_sub]
   congr 2
   have h1 : S (r + t) = (S r).comp (S t) := hS.map_add r t hr' ht
-  have h2 : S (t + r) = (S t).comp (S r) := hS.map_add t r ht hr'
   rw [add_comm] at h1
-  rw [h1] at h2
-  exact (congrArg (fun T : X →L[ℝ] X ↦ T u) h2).symm
+  simpa [h1] using (congrArg (fun T : X →L[ℝ] X ↦ T u) (hS.map_add t r ht hr')).symm
 
 /-- `S(t) u ∈ D(A)` for `u ∈ D(A)`, `t ≥ 0`. -/
 theorem apply_mem_generatorDomain (hS : IsContractionSemigroup S) {u : X}
@@ -158,10 +153,8 @@ theorem hasDerivWithinAt_Ioi (hS : IsContractionSemigroup S) {u v : X} (h : HasG
     {t : ℝ} (ht : 0 ≤ t) : HasDerivWithinAt (fun s ↦ S s u) (S t v) (Ioi t) t := by
   rw [hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi]
   have hsub : Tendsto (fun s : ℝ ↦ s - t) (𝓝[>] t) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
-      (eventually_nhdsWithin_of_forall fun s hs ↦ mem_Ioi.2 (sub_pos.2 hs))
-    exact ((continuous_id.sub continuous_const).tendsto' t 0 (sub_self t)).mono_left
-      nhdsWithin_le_nhds
+    simpa using (by fun_prop : Continuous fun s ↦ s - t).continuousWithinAt.tendsto_nhdsWithin
+      (s := Ioi t) (t := Ioi 0) (x := t) fun s hs ↦ sub_pos.2 hs
   have := (hS.hasGeneratorAt_apply h ht).comp hsub
   refine this.congr' (eventually_nhdsWithin_of_forall fun s hs ↦ ?_)
   simp only [Function.comp, slope_def_module]
@@ -193,14 +186,10 @@ noncomputable def integralOp (hS : IsContractionSemigroup S) {t : ℝ} (ht : 0 �
   LinearMap.mkContinuous
     { toFun := fun w ↦ ∫ s in (0:ℝ)..t, S s w
       map_add' := fun w w' ↦ by
-        change (∫ s in (0:ℝ)..t, S s (w + w')) = (∫ s in (0:ℝ)..t, S s w) + ∫ s in (0:ℝ)..t, S s w'
         rw [← intervalIntegral.integral_add (hS.intervalIntegrable ht w)
           (hS.intervalIntegrable ht w')]
         exact integral_congr fun s _ ↦ (S s).map_add w w'
-      map_smul' := fun c w ↦ by
-        change (∫ s in (0:ℝ)..t, S s (c • w)) = c • ∫ s in (0:ℝ)..t, S s w
-        rw [← intervalIntegral.integral_smul]
-        exact integral_congr fun s _ ↦ (S s).map_smul c w }
+      map_smul' := fun c w ↦ by simp}
     t (fun w ↦ by
       have := norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := ‖w‖)
         (f := fun s ↦ S s w) (fun s hs ↦ by

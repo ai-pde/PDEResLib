@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Equation.Testing
-import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.MonotoneDirection
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.OneDimensional
 
 /-!
 # From test functions in time to pairs of times
@@ -17,7 +17,9 @@ inequality it controls the integrals of a convex function of the solution over t
 
 ## Implementation notes
 
-The exceptional set of times does not depend on the pair `(t₁, t₂)`.
+The exceptional set of times does not depend on the pair `(t₁, t₂)`. In the one-dimensional
+statement the sum of `m` and a primitive of `G` is nonincreasing in the sense of distributions, and
+`exists_ae_monotone_inner` applies.
 
 ## References
 
@@ -42,93 +44,51 @@ theorem exists_forall_add_integral_le {T₀ T₁ : ℝ} {m G : ℝ → ℝ}
       (∀ t, 0 ≤ χ t) → ∫ t in Ioo T₀ T₁, χ t * G t ≤ ∫ t in Ioo T₀ T₁, deriv χ t * m t) :
     ∃ S : Set ℝ, (∀ᵐ t ∂volume.restrict (Ioo T₀ T₁), t ∈ S) ∧ S ⊆ Ioo T₀ T₁ ∧
       ∀ t₁ ∈ S, ∀ t₂ ∈ S, t₁ ≤ t₂ → m t₂ + ∫ t in t₁..t₂, G t ≤ m t₁ := by
-  set m' : ℝ → ℝ := (Ioo T₀ T₁).indicator m
-  set G' : ℝ → ℝ := (Ioo T₀ T₁).indicator G
-  have hm' : Integrable m' := (integrable_indicator_iff measurableSet_Ioo).2 hm
-  have hG' : Integrable G' := (integrable_indicator_iff measurableSet_Ioo).2 hG
-  set ρ : ℕ → ContDiffBump (0 : ℝ) := fun n ↦ bumpOfRadius ℝ (1 / ((n : ℝ) + 1))
-  have hρr (n : ℕ) : (ρ n).rOut = 1 / ((n : ℝ) + 1) := bumpOfRadius_rOut Nat.one_div_pos_of_nat
-  have hρ : Tendsto (fun n ↦ (ρ n).rOut) atTop (𝓝 0) := by
-    simp only [hρr]
-    exact tendsto_one_div_add_atTop_nhds_zero_nat
-  set M : ℕ → ℝ → ℝ := fun n ↦ (ρ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] m'
-  set Γ : ℕ → ℝ → ℝ := fun n ↦ (ρ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] G'
-  have hsm (n : ℕ) : ContDiff ℝ ∞ ((ρ n).normed (volume : Measure ℝ)) := (ρ n).contDiff_normed
-  have hae : ∀ᵐ t, Tendsto (fun n ↦ M n t) atTop (𝓝 (m' t)) :=
-    ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable (K := 2) hρ
-      (.of_forall fun n ↦ (bumpOfRadius_rOut_eq_two_mul_rIn _).le) hm'.locallyIntegrable
-  have hΓc (n : ℕ) : Continuous (Γ n) :=
-    (ρ n).hasCompactSupport_normed.continuous_convolution_left _ (hsm n).continuous
-      hG'.locallyIntegrable
-  have hMd (n : ℕ) (t : ℝ) : HasDerivAt (M n)
-      ((deriv ((ρ n).normed volume) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] m') t) t :=
-    (ρ n).hasCompactSupport_normed.hasDerivAt_convolution_left _ ((hsm n).of_le (by simp))
-      hm'.locallyIntegrable t
-  refine ⟨{t | Tendsto (fun n ↦ M n t) atTop (𝓝 (m' t))} ∩ Ioo T₀ T₁, ?_, inter_subset_right, ?_⟩
-  · filter_upwards [ae_restrict_of_ae hae, ae_restrict_mem measurableSet_Ioo] with t h1 h2
-    exact ⟨h1, h2⟩
-  rintro t₁ ⟨h1, ht₁⟩ t₂ ⟨h2, ht₂⟩ h12
-  have e1 : m' t₁ = m t₁ := indicator_of_mem ht₁ _
-  have e2 : m' t₂ = m t₂ := indicator_of_mem ht₂ _
-  rw [mem_ofPred_eq, e1] at h1
-  rw [mem_ofPred_eq, e2] at h2
-  have hsub : uIoc t₁ t₂ ⊆ Ioo T₀ T₁ := by
-    rw [uIoc_of_le h12]
-    exact fun t ht ↦ ⟨ht₁.1.trans ht.1, ht.2.trans_lt ht₂.2⟩
-  have hΓlim : Tendsto (fun n ↦ ∫ t in t₁..t₂, Γ n t) atTop (𝓝 (∫ t in t₁..t₂, G t)) := by
-    have hL : Tendsto (fun n ↦ eLpNorm (Γ n - G') 1 volume) atTop (𝓝 0) :=
-      tendsto_eLpNorm_normed_convolution_sub hρ le_rfl (by simp)
-        (memLp_one_iff_integrable.2 hG')
-    have eG : ∫ t in t₁..t₂, G t = ∫ t in Ioc t₁ t₂, G' t := by
-      rw [intervalIntegral.integral_of_le h12]
-      refine setIntegral_congr_fun measurableSet_Ioc fun t ht ↦ ?_
-      exact (indicator_of_mem (hsub (by rwa [uIoc_of_le h12])) _).symm
-    simp only [eG, intervalIntegral.integral_of_le h12]
-    refine tendsto_integral_of_L1' _ (.of_forall fun n ↦
-      (hΓc n).integrableOn_Icc.mono_set Ioc_subset_Icc_self) ?_
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL (fun _ ↦ zero_le)
-      fun n ↦ eLpNorm_mono_measure _ Measure.restrict_le_self
-  have hr : 0 < min (t₁ - T₀) (T₁ - t₂) := lt_min (sub_pos.2 ht₁.1) (sub_pos.2 ht₂.2)
-  have hstep : ∀ᶠ n in atTop, M n t₂ + ∫ t in t₁..t₂, Γ n t ≤ M n t₁ := by
-    filter_upwards [hρ.eventually (Iio_mem_nhds hr)] with n hn
-    have hder : ∀ t ∈ Icc t₁ t₂,
-        (deriv ((ρ n).normed volume) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] m') t ≤ -Γ n t := by
-      intro t ht
-      set χ : ℝ → ℝ := fun s ↦ (ρ n).normed volume (t - s)
-      have hχ : ContDiff ℝ ∞ χ := (hsm n).comp (contDiff_const.sub contDiff_id)
-      have hs : Function.support χ ⊆ closedBall t (ρ n).rOut := fun s hs ↦ by
-        have := support_normed_subset_closedBall (ρ n) (μ := volume) hs
-        rwa [mem_closedBall_zero_iff, ← dist_eq_norm, dist_comm] at this
-      have hts : tsupport χ ⊆ closedBall t (ρ n).rOut := closure_minimal hs isClosed_closedBall
-      have hball : closedBall t (ρ n).rOut ⊆ Ioo T₀ T₁ := by
-        rw [Real.closedBall_eq_Icc]
-        have h3 := (lt_min_iff.1 hn)
-        exact fun s hs ↦ ⟨by linarith [hs.1, ht.1, h3.1], by linarith [hs.2, ht.2, h3.2]⟩
-      have h4 := h χ hχ ((isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _) hts)
-        (hts.trans hball) fun s ↦ (ρ n).nonneg_normed _
-      have hdχ (s : ℝ) : deriv χ s = -deriv ((ρ n).normed volume) (t - s) :=
-        deriv_comp_const_sub _ _ _
-      have h5 : ∫ s in Ioo T₀ T₁, χ s * G s = Γ n t := by
-        rw [← integral_indicator measurableSet_Ioo]
-        refine Eq.trans ?_ (convolution_eq_swap _).symm
-        refine integral_congr_ae (.of_forall fun s ↦ ?_)
-        by_cases hs : s ∈ Ioo T₀ T₁ <;> simp [G', χ, hs]
-      have h6 : ∫ s in Ioo T₀ T₁, deriv χ s * m s =
-          -(deriv ((ρ n).normed volume) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] m') t := by
-        rw [← integral_indicator measurableSet_Ioo, convolution_eq_swap, ← integral_neg]
-        refine integral_congr_ae (.of_forall fun s ↦ ?_)
-        by_cases hs : s ∈ Ioo T₀ T₁ <;> simp [m', hdχ, hs]
-      linarith [h4.trans_eq h6, h5]
-    have hi : IntervalIntegrable (fun t ↦ -Γ n t) volume t₁ t₂ :=
-      (hΓc n).neg.intervalIntegrable _ _
-    have hle := intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le h12
-      (g := M n) (g' := deriv ((ρ n).normed volume) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] m')
-      (φ := fun t ↦ -Γ n t) (fun t _ ↦ (hMd n t).continuousAt.continuousWithinAt)
-      (fun t _ ↦ (hMd n t).hasDerivWithinAt)
-      ((hΓc n).neg.integrableOn_Icc) (fun t ht ↦ hder t ⟨ht.1.le, ht.2.le⟩)
-    rw [intervalIntegral.integral_neg] at hle
+  rcases le_or_gt T₁ T₀ with hT | hT
+  · exact ⟨∅, by simp [Ioo_eq_empty_of_le hT], empty_subset _, by simp⟩
+  have hG' : Integrable ((Ioo T₀ T₁).indicator G) :=
+    (integrable_indicator_iff measurableSet_Ioo).2 hG
+  -- the sum of `m` and a primitive of `G` is nonincreasing
+  set P : ℝ → ℝ := fun t ↦ ∫ s in T₀..t, (Ioo T₀ T₁).indicator G s
+  have hP : Continuous P :=
+    intervalIntegral.continuous_primitive (fun _ _ ↦ hG'.intervalIntegrable) _
+  have hPi : IntegrableOn P (Ioo T₀ T₁) := hP.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+  let Ω : Opens ℝ := ⟨Ioo T₀ T₁, isOpen_Ioo⟩
+  have hle : ∀ w : ℝ, 0 ≤ inner ℝ w (-1 : ℝ) → ∀ φ : 𝓓(Ω, ℝ), (∀ y, 0 ≤ φ y) →
+      ∫ t in Ω, fderiv ℝ φ t w * (m + P) t ≤ 0 := by
+    intro w hw φ hφ
+    have hφs : tsupport φ ⊆ Ioo T₀ T₁ := φ.tsupport_subset
+    obtain ⟨C, hC⟩ := φ.hasCompactSupport.deriv.exists_bound_of_continuous
+      (φ.contDiff.continuous_deriv (by simp))
+    have hi {g : ℝ → ℝ} (hg : IntegrableOn g (Ioo T₀ T₁) volume) :
+        IntegrableOn (fun t ↦ deriv φ t * g t) (Ioo T₀ T₁) := Integrable.bdd_mul hg
+      (φ.contDiff.continuous_deriv (by simp)).aestronglyMeasurable (.of_forall hC)
+    have h1 := setIntegral_deriv_smul_primitive hG' (fun t ht ↦ indicator_of_notMem ht G)
+      (φ.contDiff.of_le (by simp)) hφs
+    have h2 : ∫ t in Ioo T₀ T₁, φ t • (Ioo T₀ T₁).indicator G t = ∫ t in Ioo T₀ T₁, φ t * G t :=
+      setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by simp only [indicator_of_mem ht,
+        smul_eq_mul]
+    have h3 : ∫ t in Ioo T₀ T₁, fderiv ℝ φ t w * (m + P) t =
+        w * ((∫ t in Ioo T₀ T₁, deriv φ t * m t) + ∫ t in Ioo T₀ T₁, deriv φ t * P t) := by
+      rw [← integral_add (hi hm) (hi hPi), ← integral_const_mul]
+      refine integral_congr_ae (.of_forall fun t ↦ ?_)
+      simp only [fderiv_eq_smul_deriv, smul_eq_mul, Pi.add_apply]
+      ring
+    refine h3.trans_le (mul_nonpos_of_nonpos_of_nonneg (by simpa using hw) ?_)
+    simp only [smul_eq_mul] at h1 h2
+    linarith [h φ φ.contDiff φ.hasCompactSupport hφs hφ]
+  obtain ⟨N, hN, hle⟩ := exists_ae_monotone_inner (convex_Ioo _ _) (hm.add hPi) hle
+  refine ⟨Ioo T₀ T₁ \ N, ?_, sdiff_subset, fun t₁ h1 t₂ h2 h12 ↦ ?_⟩
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo,
+      ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hN)] with t h1 h2 using ⟨h1, h2⟩
+  · have h3 : m t₂ + P t₂ ≤ m t₁ + P t₁ := hle t₂ h2 t₁ h1 (by simpa using h12)
+    have h4 : P t₂ - P t₁ = ∫ t in t₁..t₂, G t := by
+      rw [intervalIntegral.integral_interval_sub_left hG'.intervalIntegrable
+        hG'.intervalIntegrable]
+      refine intervalIntegral.integral_congr fun t ht ↦ indicator_of_mem ?_ G
+      rw [uIcc_of_le h12] at ht
+      exact ⟨h1.1.1.trans_le ht.1, ht.2.trans_lt h2.1.2⟩
     linarith
-  exact le_of_tendsto_of_tendsto (h2.add hΓlim) h1 hstep
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -142,32 +102,33 @@ theorem restrict_timeCylinder (T₀ T₁ : ℝ) (Ω : Opens E) :
 variable {T₀ T₁ : ℝ} {Ω : Opens E} {u P w : ℝ × E → ℝ} {R : ℝ × E → E}
   {Dw : ℝ × E → E →L[ℝ] ℝ} {ζ : E → ℝ}
 
+/-- The tested field with a bounded weight with bounded gradient is integrable. -/
+theorem integrable_weighted_field (hw : MemL2H1 T₀ T₁ Ω w Dw) (hζ : ContDiff ℝ ∞ ζ) {N N' : ℝ}
+    (hζN : ∀ x, ‖ζ x‖ ≤ N) (hζD : ∀ x, ‖fderiv ℝ ζ x‖ ≤ N')
+    (hP : MemLp P 2 (volume.restrict (timeCylinder T₀ T₁ Ω)))
+    (hR : MemLp R 2 (volume.restrict (timeCylinder T₀ T₁ Ω))) :
+    IntegrableOn (fun z ↦ (ζ z.2 • Dw z + w z • fderiv ℝ ζ z.2) (R z) + P z * (ζ z.2 * w z))
+      (timeCylinder T₀ T₁ Ω) := by
+  have b1 : MemLp (fun z : ℝ × E ↦ ζ z.2) ⊤ (volume.restrict (timeCylinder T₀ T₁ Ω)) :=
+    memLp_top_of_bound (hζ.continuous.comp continuous_snd).aestronglyMeasurable N
+      (.of_forall fun z ↦ hζN z.2)
+  have b2 : MemLp (fun z : ℝ × E ↦ fderiv ℝ ζ z.2) ⊤ (volume.restrict (timeCylinder T₀ T₁ Ω)) :=
+    memLp_top_of_bound ((hζ.continuous_fderiv (by simp)).comp continuous_snd).aestronglyMeasurable
+      N' (.of_forall fun z ↦ hζD z.2)
+  have c1 := (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp_deriv
+  have c2 := (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hw.memLp b2
+  have c3 := (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp
+  exact (integrable_clm_apply (c1.add c2) hR).add (hP.integrable_mul c3)
+
 /-- The integrand of the tested inequality is integrable. -/
 private theorem integrableOn_tested (hP : MemLp P 2 (volume.restrict (timeCylinder T₀ T₁ Ω)))
     (hR : MemLp R 2 (volume.restrict (timeCylinder T₀ T₁ Ω))) (hw : MemL2H1 T₀ T₁ Ω w Dw)
     (hζ : ContDiff ℝ ∞ ζ) (hζc : HasCompactSupport ζ) :
     IntegrableOn (fun z ↦ (ζ z.2 • Dw z + w z • fderiv ℝ ζ z.2) (R z) + P z * (ζ z.2 * w z))
       (timeCylinder T₀ T₁ Ω) := by
-  set Q := timeCylinder T₀ T₁ Ω
-  have hζD : Continuous (fderiv ℝ ζ) := hζ.continuous_fderiv (by simp)
   obtain ⟨M, hM⟩ := hζc.exists_bound_of_continuous hζ.continuous
-  obtain ⟨M', hM'⟩ := (hζc.fderiv ℝ).exists_bound_of_continuous hζD
-  have hζm : AEStronglyMeasurable (fun z : ℝ × E ↦ ζ z.2) (volume.restrict (Q : Set (ℝ × E))) :=
-    (hζ.continuous.comp continuous_snd).aestronglyMeasurable
-  have b1 : MemLp (fun z : ℝ × E ↦ ζ z.2) ⊤ (volume.restrict (Q : Set (ℝ × E))) :=
-    memLp_top_of_bound hζm M (.of_forall fun z ↦ hM z.2)
-  have b2 : MemLp (fun z : ℝ × E ↦ fderiv ℝ ζ z.2) ⊤ (volume.restrict (Q : Set (ℝ × E))) :=
-    memLp_top_of_bound (hζD.comp continuous_snd).aestronglyMeasurable M'
-      (.of_forall fun z ↦ hM' z.2)
-  have c1 : MemLp (fun z ↦ ζ z.2 • Dw z) 2 (volume.restrict (Q : Set (ℝ × E))) :=
-    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp_deriv
-  have c2 : MemLp (fun z ↦ w z • fderiv ℝ ζ z.2) 2 (volume.restrict (Q : Set (ℝ × E))) :=
-    (ContinuousLinearMap.lsmul ℝ ℝ).memLp_of_bilin 2 hw.memLp b2
-  have c3 : MemLp (fun z ↦ ζ z.2 * w z) 2 (volume.restrict (Q : Set (ℝ × E))) :=
-    (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 2 b1 hw.memLp
-  exact (memLp_one_iff_integrable.1 ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1
-      (MemLp.add c1 c2) hR)).add
-      (memLp_one_iff_integrable.1 ((ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hP c3))
+  obtain ⟨M', hM'⟩ := (hζc.fderiv ℝ).exists_bound_of_continuous (hζ.continuous_fderiv (by simp))
+  exact integrable_weighted_field hw hζ hM hM' hP hR
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The differential of a product of a function of time and a function of space. -/

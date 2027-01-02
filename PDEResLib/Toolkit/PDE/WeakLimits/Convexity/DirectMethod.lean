@@ -12,6 +12,7 @@ functions `u ∈ W^{1,p}(Ω; F)` with prescribed boundary values.
 
 ## Main results
 
+* `PDEResLib.eLpNorm_le_of_mul_rpow_le_add`: the `Lᵖ` bound from coercivity of the integrand.
 * `PDEResLib.exists_forall_le_of_weakLsc`: the abstract **direct method**.
 * `PDEResLib.WkpSpace.lintegral_convex_fderiv_le_liminf`: `∫_Ω G(Du)` is weakly lower
   semicontinuous on `W^{1,p}`.
@@ -28,6 +29,24 @@ namespace PDEResLib
 
 open WeakConv
 
+/-- **Coercivity**: if `c |f|ᵖ ≤ g + C` almost everywhere with `c > 0` and `0 < p < ∞`, then
+`‖f‖_p ≤ (c⁻¹ (∫ g⁺ + C⁺ ν(α)))^{1/p}`. -/
+theorem eLpNorm_le_of_mul_rpow_le_add {α V : Type*} [MeasurableSpace α] {ν : Measure α}
+    [NormedAddCommGroup V] {p : ℝ≥0∞} (hp : p ≠ 0) (hp' : p ≠ ⊤) {f : α → V}
+    (hf : AEStronglyMeasurable f ν) {g : α → ℝ} {c C : ℝ} (hc : 0 < c)
+    (h : ∀ᵐ x ∂ν, c * ‖f x‖ ^ p.toReal ≤ g x + C) :
+    eLpNorm f p ν ≤ ((ENNReal.ofReal c)⁻¹ * (∫⁻ x, ENNReal.ofReal (g x) ∂ν +
+      ENNReal.ofReal C * ν univ)) ^ (1 / p.toReal) := by
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp hp' hf]
+  refine ENNReal.rpow_le_rpow ?_ (by positivity)
+  rw [← ENNReal.div_eq_inv_mul, ENNReal.le_div_iff_mul_le (by simp [hc]) (by simp), mul_comm,
+    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_const,
+    ← lintegral_add_right _ measurable_const]
+  refine lintegral_mono_ae (h.mono fun x hx ↦ ?_)
+  rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) ENNReal.toReal_nonneg,
+    ← ENNReal.ofReal_mul hc.le]
+  exact (ENNReal.ofReal_le_ofReal hx).trans ENNReal.ofReal_add_le
+
 /-- The **direct method**: let `J ≥ 0` be sequentially weakly lower semicontinuous on `K`, let `K`
 be nonempty and sequentially weakly closed, and suppose that bounded sequences have weakly
 convergent subsequences. If the sets `{J ≤ M} ∩ K` are bounded for finite `M`, then `J` has a
@@ -41,30 +60,21 @@ theorem exists_forall_le_of_weakLsc {X : Type*} [NormedAddCommGroup X] [NormedSp
       J a ≤ liminf (fun n ↦ J (x n)) atTop)
     (hc : ∀ M : ℝ≥0∞, M ≠ ⊤ → ∃ R : ℝ, ∀ x ∈ K, J x ≤ M → ‖x‖ ≤ R) :
     ∃ a ∈ K, ∀ x ∈ K, J a ≤ J x := by
-  rcases eq_or_ne (⨅ x ∈ K, J x) ⊤ with ht | ht
+  obtain ⟨u, -, hu, huK⟩ := exists_seq_tendsto_sInf (hne.image J) (OrderBot.bddBelow _)
+  choose x hxK hx using huK
+  rcases eq_or_ne (sInf (J '' K)) ⊤ with ht | ht
   · obtain ⟨a, ha⟩ := hne
-    refine ⟨a, ha, fun x hx ↦ ?_⟩
-    rw [show J x = ⊤ from top_le_iff.1 (ht ▸ iInf₂_le x hx)]
-    exact le_top
-  set m := ⨅ x ∈ K, J x with hm
-  have hex (n : ℕ) : ∃ x ∈ K, J x < m + ((n : ℝ≥0∞) + 1)⁻¹ := by
-    have : m < m + ((n : ℝ≥0∞) + 1)⁻¹ :=
-      ENNReal.lt_add_right ht (ENNReal.inv_ne_zero.2 (by finiteness))
-    simpa only [hm, iInf_lt_iff, exists_prop] using this
-  choose x hxK hx using hex
-  have hb (n : ℕ) : J (x n) ≤ m + 1 :=
-    (hx n).le.trans (by gcongr; exact ENNReal.inv_le_one.2 le_add_self)
-  obtain ⟨R, hR⟩ := hc (m + 1) (by finiteness)
-  obtain ⟨φ, a, hφ, ha⟩ := hX x R fun n ↦ hR _ (hxK n) (hb n)
-  refine ⟨a, hK _ a (fun n ↦ hxK _) ha, fun y hy ↦ ?_⟩
-  refine ((hJ _ a (fun n ↦ hxK _) ha).trans ?_).trans (show m ≤ J y from iInf₂_le y hy)
-  have hlim : Tendsto (fun n : ℕ ↦ m + ((φ n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 m) := by
-    have h1 : Tendsto (fun n : ℕ ↦ ((n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) := by
-      have := (tendsto_add_atTop_iff_nat 1).2 ENNReal.tendsto_inv_nat_nhds_zero
-      simpa using this
-    simpa using (h1.comp hφ.tendsto_atTop).const_add m
-  rw [← hlim.liminf_eq]
-  exact liminf_le_liminf (.of_forall fun n ↦ (hx (φ n)).le)
+    exact ⟨a, ha, fun x hx ↦ le_top.trans (ht.ge.trans (sInf_le ⟨x, hx, rfl⟩))⟩
+  -- `J` is bounded on the tail of the minimising sequence `x`
+  obtain ⟨M, hmM, hM⟩ := exists_between (lt_top_iff_ne_top.2 ht)
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hu.eventually_le_const hmM)
+  obtain ⟨R, hR⟩ := hc M hM.ne
+  obtain ⟨φ, a, hφ, ha⟩ := hX (fun n ↦ x (n + N)) R fun n ↦
+    hR _ (hxK _) ((hx _).trans_le (hN _ (Nat.le_add_left N n)))
+  refine ⟨a, hK _ a (fun n ↦ hxK _) ha, fun y hy ↦ (hJ _ a (fun n ↦ hxK _) ha).trans ?_⟩
+  simp only [hx]
+  exact ((hu.comp (tendsto_add_atTop_nat N)).comp hφ.tendsto_atTop).liminf_eq.trans_le
+    (sInf_le ⟨y, hy, rfl⟩)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
@@ -113,7 +123,7 @@ private theorem exists_norm_le_of_mem_WkpZero [Nontrivial E]
       eLpNorm w p (μ.restrict Ω) :=
     eLpNorm_congr_norm_ae (w.memWkp.memLp_weakIteratedFDeriv (Nat.zero_le _)).aestronglyMeasurable
       (Lp.aestronglyMeasurable _) (.of_forall fun x ↦ by
-        rw [weakIteratedFDeriv_zero_apply]; simp)
+        simp)
   refine (WkpSpace.norm_le_sum_eLpNorm w).trans ?_
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, Real.sqrt_one, one_mul]
@@ -135,8 +145,6 @@ theorem WkpSpace.exists_minimizer [Nontrivial E] (hΩ : Bornology.IsBounded (Ω 
       ∀ v : WkpSpace μ Ω p 1 F, v - g ∈ WkpZero μ Ω p 1 F →
         ∫⁻ x in Ω, ENNReal.ofReal (G (weakFDeriv μ Ω u x)) ∂μ ≤
           ∫⁻ x in Ω, ENNReal.ofReal (G (weakFDeriv μ Ω v x)) ∂μ := by
-  have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans hp).ne' hp'
-  have hμΩ : μ Ω ≠ ⊤ := hΩ.measure_lt_top.ne
   set D := WkpSpace.fderivLpCLM μ Ω p F (k := 1) le_rfl
   refine exists_forall_le_of_weakLsc (K := {u | u - g ∈ WkpZero μ Ω p 1 F})
     (fun x M hM ↦ exists_subseq_weakTendsto hp hp' x hM)
@@ -150,37 +158,20 @@ theorem WkpSpace.exists_minimizer [Nontrivial E] (hΩ : Bornology.IsBounded (Ω 
     rw [mem_ofPred_eq, this]
     exact add_mem (Submodule.smul_mem _ a hu) (Submodule.smul_mem _ b hv)
   · obtain ⟨C₁, hC₁, h1⟩ := exists_norm_le_of_mem_WkpZero (μ := μ) (F := F) (p := p) hΩ
-    set B : ℝ≥0∞ := (ENNReal.ofReal c)⁻¹ * (M + ENNReal.ofReal C * μ Ω)
-    have hB : B ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 (by simpa using hc0))
-      (ENNReal.add_ne_top.2 ⟨hM, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hμΩ⟩)
-    refine ⟨C₁ * ((B ^ (1 / p.toReal)).toReal + ‖D g‖) + ‖g‖, fun u hu hJ ↦ ?_⟩
-    have h2 : ∫⁻ x in Ω, ‖D u x‖ₑ ^ p.toReal ∂μ ≤ B := by
-      have h3 : ENNReal.ofReal c * ∫⁻ x in Ω, ‖D u x‖ₑ ^ p.toReal ∂μ ≤
-          M + ENNReal.ofReal C * μ Ω := by
-        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        calc ∫⁻ x in Ω, ENNReal.ofReal c * ‖D u x‖ₑ ^ p.toReal ∂μ
-            ≤ ∫⁻ x in Ω, (ENNReal.ofReal (G (weakFDeriv μ Ω u x)) + ENNReal.ofReal C) ∂μ := by
-              refine lintegral_mono_ae ?_
-              filter_upwards [WkpSpace.coeFn_fderivLpCLM le_rfl u] with x hx
-              rw [show D u x = _ from hx, ← ofReal_norm,
-                ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp0.le,
-                ← ENNReal.ofReal_mul hc0.le]
-              exact (ENNReal.ofReal_le_ofReal (hgr _)).trans ENNReal.ofReal_add_le
-          _ = ∫⁻ x in Ω, ENNReal.ofReal (G (weakFDeriv μ Ω u x)) ∂μ + ENNReal.ofReal C * μ Ω := by
-              rw [lintegral_add_right _ measurable_const, setLIntegral_const]
-          _ ≤ _ := by gcongr
-      calc ∫⁻ x in Ω, ‖D u x‖ₑ ^ p.toReal ∂μ
-          = (ENNReal.ofReal c)⁻¹ * (ENNReal.ofReal c * ∫⁻ x in Ω, ‖D u x‖ₑ ^ p.toReal ∂μ) := by
-            rw [← mul_assoc, ENNReal.inv_mul_cancel (by simpa using hc0) ENNReal.ofReal_ne_top,
-              one_mul]
-        _ ≤ B := mul_le_mul_right h3 _
-    have h4 : ‖D u‖ ≤ (B ^ (1 / p.toReal)).toReal := by
-      rw [Lp.norm_def, eLpNorm_eq_lintegral_rpow_eNorm_toReal (zero_lt_one.trans hp).ne' hp'
-        (Lp.aestronglyMeasurable _)]
-      exact ENNReal.toReal_mono (ENNReal.rpow_ne_top_of_nonneg (by positivity) hB)
-        (ENNReal.rpow_le_rpow h2 (by positivity))
-    calc ‖u‖ = ‖(u - g) + g‖ := by rw [sub_add_cancel]
-      _ ≤ ‖u - g‖ + ‖g‖ := norm_add_le _ _
+    have hB : ((ENNReal.ofReal c)⁻¹ * (M + ENNReal.ofReal C * μ Ω)) ^ (1 / p.toReal) ≠ ⊤ :=
+      ENNReal.rpow_ne_top_of_nonneg (by positivity) (ENNReal.mul_ne_top (by simpa using hc0)
+        (ENNReal.add_ne_top.2 ⟨hM, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hΩ.measure_lt_top.ne⟩))
+    refine ⟨C₁ * ((((ENNReal.ofReal c)⁻¹ * (M + ENNReal.ofReal C * μ Ω)) ^ (1 / p.toReal)).toReal +
+      ‖D g‖) + ‖g‖, fun u hu hJ ↦ ?_⟩
+    have h2 := eLpNorm_le_of_mul_rpow_le_add (zero_lt_one.trans hp).ne' hp'
+      (Lp.aestronglyMeasurable (D u)) (g := fun x ↦ G (weakFDeriv μ Ω u x)) (C := C) hc0 (by
+        filter_upwards [WkpSpace.coeFn_fderivLpCLM le_rfl u] with x hx
+        rw [show D u x = _ from hx]
+        exact hgr _)
+    rw [Measure.restrict_apply_univ] at h2
+    have h3 := ENNReal.toReal_mono hB (h2.trans (by gcongr))
+    rw [← Lp.norm_def] at h3
+    calc ‖u‖ ≤ ‖u - g‖ + ‖g‖ := norm_le_norm_sub_add u g
       _ ≤ C₁ * ‖D (u - g)‖ + ‖g‖ := by gcongr; exact h1 _ hu
       _ ≤ _ := by
           rw [map_sub]

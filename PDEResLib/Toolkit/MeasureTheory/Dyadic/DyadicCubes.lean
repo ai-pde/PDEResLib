@@ -98,8 +98,7 @@ theorem volume_set (Q : DyadicCube n) :
 
 /-- The volume of `Q.set` is positive. -/
 theorem volume_set_pos (Q : DyadicCube n) : 0 < volume Q.set := by
-  rw [volume_set]
-  exact ENNReal.pow_pos (ENNReal.ofReal_pos.mpr (two_zpow_pos _)) n
+  simpa [volume_set] using ENNReal.pow_pos (ENNReal.ofReal_pos.mpr (two_zpow_pos _)) n
 
 /-- The volume of `Q.set` is finite. -/
 theorem volume_set_ne_top (Q : DyadicCube n) : volume Q.set ≠ ∞ := by
@@ -136,9 +135,7 @@ theorem cubeAt_eq_of_mem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx
   · funext i
     obtain ⟨h1, h2⟩ := hx i
     have hj := two_zpow_pos Q.j
-    simp only [cubeAt_m]
-    rw [Int.floor_eq_iff, le_div_iff₀ hj, div_lt_iff₀ hj]
-    exact ⟨h1, h2⟩
+    simpa [cubeAt_m, Int.floor_eq_iff, le_div_iff₀ hj, div_lt_iff₀ hj] using ⟨h1, h2⟩
 
 /-- Two cubes of the same generation sharing a point are equal. -/
 theorem eq_of_mem_of_mem {Q Q' : DyadicCube n} (hj : Q.j = Q'.j) {x : EuclideanSpace ℝ (Fin n)}
@@ -148,49 +145,25 @@ theorem eq_of_mem_of_mem {Q Q' : DyadicCube n} (hj : Q.j = Q'.j) {x : EuclideanS
 /-- **Nesting**: the generation-`j` cube of `x` lies in its generation-`j'` cube for `j ≤ j'`. -/
 theorem cubeAt_subset_cubeAt {j j' : ℤ} (h : j ≤ j') (x : EuclideanSpace ℝ (Fin n)) :
     (cubeAt j x).set ⊆ (cubeAt j' x).set := by
-  intro z hz i
-  obtain ⟨h1, h2⟩ := hz i
-  simp only [cubeAt_m, cubeAt_j] at h1 h2 ⊢
-  obtain ⟨p, hp⟩ : ∃ p : ℕ, j' = j + p := ⟨(j' - j).toNat, by omega⟩
-  subst hp
-  have hj := two_zpow_pos j
-  have hpow : (2 : ℝ) ^ (j + p) = 2 ^ j * 2 ^ p := by
-    rw [zpow_add₀ two_ne_zero, zpow_natCast]
-  set a : ℤ := ⌊x i / 2 ^ (j + (p : ℤ))⌋
-  set b : ℤ := ⌊x i / 2 ^ j⌋
-  have ha1 : (a : ℝ) * 2 ^ (j + (p : ℤ)) ≤ x i := by
-    rw [← le_div_iff₀ (two_zpow_pos _)]; exact Int.floor_le _
-  have ha2 : x i < ((a : ℝ) + 1) * 2 ^ (j + (p : ℤ)) := by
-    rw [← div_lt_iff₀ (two_zpow_pos _)]; exact Int.lt_floor_add_one _
-  -- `a 2^p ≤ b` and `b + 1 ≤ (a + 1) 2^p` as integers
-  have hab1 : a * 2 ^ p ≤ b := by
-    rw [Int.le_floor, le_div_iff₀ hj]
-    push_cast
-    rw [hpow] at ha1
-    linarith
-  have hab2 : b + 1 ≤ (a + 1) * 2 ^ p := by
-    have : b < (a + 1) * 2 ^ p := by
-      rw [Int.floor_lt, div_lt_iff₀ hj]
-      push_cast
-      rw [hpow] at ha2
-      linarith
-    omega
-  have hab1' : (a : ℝ) * 2 ^ p ≤ b := by exact_mod_cast hab1
-  have hab2' : (b : ℝ) + 1 ≤ ((a : ℝ) + 1) * 2 ^ p := by exact_mod_cast hab2
-  rw [hpow]
-  constructor
-  · nlinarith
-  · nlinarith
+  intro z hz
+  obtain ⟨p, rfl⟩ := Int.le.dest h
+  -- `⌊y / 2^(j + p)⌋ = ⌊⌊y / 2^j⌋ / 2^p⌋`
+  have hfl (y : ℝ) : ⌊y / 2 ^ (j + (p : ℤ))⌋ = ⌊y / 2 ^ j⌋ / (2 ^ p : ℕ) := by
+    rw [← Int.floor_div_natCast, zpow_add₀ two_ne_zero, zpow_natCast, ← div_div]
+    simp
+  have hm (i) : ⌊z i / 2 ^ j⌋ = ⌊x i / 2 ^ j⌋ :=
+    congr_fun (congr_arg m (cubeAt_eq_of_mem hz)) i
+  rw [show cubeAt (j + p) x = cubeAt (j + p) z by
+    ext1; exacts [rfl, funext fun i ↦ by simp only [cubeAt_m, hfl, hm]]]
+  exact mem_cubeAt _ z
 
 /-- Two dyadic cubes are nested or disjoint. -/
 theorem subset_or_disjoint {Q Q' : DyadicCube n} (h : Q.j ≤ Q'.j) :
     Q.set ⊆ Q'.set ∨ Disjoint Q.set Q'.set := by
-  by_cases hd : Disjoint Q.set Q'.set
-  · exact Or.inr hd
-  · left
-    obtain ⟨x, hx, hx'⟩ := Set.not_disjoint_iff.mp hd
-    rw [← cubeAt_eq_of_mem hx, ← cubeAt_eq_of_mem hx']
-    exact cubeAt_subset_cubeAt h x
+  refine or_iff_not_imp_right.2 fun hd ↦ ?_
+  obtain ⟨x, hx, hx'⟩ := Set.not_disjoint_iff.mp hd
+  rw [← cubeAt_eq_of_mem hx, ← cubeAt_eq_of_mem hx']
+  exact cubeAt_subset_cubeAt h x
 
 /-- A strict inclusion of dyadic cubes increases the generation. -/
 theorem j_lt_of_ssubset {Q Q' : DyadicCube n} (h : Q.set ⊂ Q'.set) : Q.j < Q'.j := by
@@ -210,14 +183,12 @@ def parent (Q : DyadicCube n) : DyadicCube n := cubeAt (Q.j + 1) Q.corner
 
 /-- `Q.set` is contained in `Q.parent.set`. -/
 theorem set_subset_parent (Q : DyadicCube n) : Q.set ⊆ Q.parent.set := by
-  rw [parent]
   conv_lhs => rw [← cubeAt_eq_of_mem Q.corner_mem_set]
   exact cubeAt_subset_cubeAt (by omega) _
 
 /-- A dyadic cube is different from its parent. -/
 theorem parent_ne (Q : DyadicCube n) : Q ≠ Q.parent := fun h ↦ by
-  have := congrArg DyadicCube.j h
-  simp at this
+  simpa using congrArg DyadicCube.j h
 
 /-- `Q.j` is strictly less than `Q.parent.j`. -/
 theorem j_lt_parent_j (Q : DyadicCube n) : Q.j < Q.parent.j := by simp
@@ -229,37 +200,29 @@ theorem volume_parent (Q : DyadicCube n) : volume Q.parent.set = 2 ^ n * volume 
 
 /-! ### Size -/
 
+/-- If `|xᵢ| ≤ r` for every coordinate of `x ∈ ℝⁿ`, then `‖x‖ ≤ n r`. -/
+private theorem norm_le_mul_of_forall_norm_apply_le {x : EuclideanSpace ℝ (Fin n)} {r : ℝ}
+    (h : ∀ i, ‖x i‖ ≤ r) : ‖x‖ ≤ n * r := by
+  rw [EuclideanSpace.norm_eq]
+  refine (Real.sqrt_le_sqrt
+    (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ norm_nonneg (x i))).trans ?_
+  rw [Real.sqrt_sq (Finset.sum_nonneg fun i _ ↦ norm_nonneg (x i))]
+  simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ h i
+
 /-- Points of a cube of generation `j` are at distance at most `n 2^j`. -/
 theorem norm_sub_le_of_mem {Q : DyadicCube n} {x y : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set)
     (hy : y ∈ Q.set) : ‖x - y‖ ≤ n * 2 ^ Q.j := by
-  have hj := two_zpow_pos Q.j
-  have hcoord : ∀ i, ‖(x - y) i‖ ≤ 2 ^ Q.j := fun i ↦ by
-    obtain ⟨hx1, hx2⟩ := hx i
-    obtain ⟨hy1, hy2⟩ := hy i
-    rw [PiLp.sub_apply, Real.norm_eq_abs, abs_le]
-    constructor <;> nlinarith
-  rw [EuclideanSpace.norm_eq]
-  have hsum : ∑ i, ‖(x - y) i‖ ^ 2 ≤ ∑ _i : Fin n, ((2 : ℝ) ^ Q.j) ^ 2 :=
-    Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hcoord i) 2
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-  calc √(∑ i, ‖(x - y) i‖ ^ 2) ≤ √((n : ℝ) * ((2 : ℝ) ^ Q.j) ^ 2) := Real.sqrt_le_sqrt hsum
-    _ ≤ √(((n : ℝ) * 2 ^ Q.j) ^ 2) := by
-        apply Real.sqrt_le_sqrt
-        rw [mul_pow]
-        have : (n : ℝ) ≤ (n : ℝ) ^ 2 := by
-          rcases Nat.eq_zero_or_pos n with h0 | hpos
-          · subst h0; simp
-          · have : (1 : ℝ) ≤ n := by exact_mod_cast hpos
-            nlinarith
-        nlinarith [pow_pos hj 2]
-    _ = n * 2 ^ Q.j := Real.sqrt_sq (by positivity)
+  refine norm_le_mul_of_forall_norm_apply_le fun i ↦ ?_
+  obtain ⟨hx1, hx2⟩ := hx i
+  obtain ⟨hy1, hy2⟩ := hy i
+  rw [PiLp.sub_apply, Real.norm_eq_abs, abs_le]
+  constructor <;> nlinarith
 
 /-- A dyadic cube of side `2^j` lies in the closed ball of radius `n 2^j` around each of its points.
 -/
 theorem set_subset_closedBall {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set) :
     Q.set ⊆ closedBall x (n * 2 ^ Q.j) := fun y hy ↦ by
-  rw [mem_closedBall, dist_eq_norm, norm_sub_rev]
-  exact norm_sub_le_of_mem hx hy
+  simpa [mem_closedBall, dist_eq_norm, norm_sub_rev] using norm_sub_le_of_mem hx hy
 
 /-! ### The closed cube -/
 
@@ -294,8 +257,7 @@ theorem isOpen_openSet (Q : DyadicCube n) : IsOpen Q.openSet :=
 /-- The open cube is contained in the closed cube. -/
 theorem openSet_subset_closedSet (Q : DyadicCube n) : Q.openSet ⊆ Q.closedSet := fun x hx ↦ by
   rw [mem_openSet_iff] at hx
-  rw [mem_closedSet_iff]
-  exact fun i ↦ ⟨(hx i).1.le, (hx i).2.le⟩
+  simpa [mem_closedSet_iff] using fun i ↦ ⟨(hx i).1.le, (hx i).2.le⟩
 
 /-- `Q.closedSet` is closed. -/
 theorem isClosed_closedSet (Q : DyadicCube n) : IsClosed Q.closedSet :=
@@ -303,8 +265,7 @@ theorem isClosed_closedSet (Q : DyadicCube n) : IsClosed Q.closedSet :=
 
 /-- The half-open cube is contained in the closed cube. -/
 theorem set_subset_closedSet (Q : DyadicCube n) : Q.set ⊆ Q.closedSet := fun x hx ↦ by
-  rw [mem_closedSet_iff]
-  exact fun i ↦ ⟨(hx i).1, (hx i).2.le⟩
+  simpa [mem_closedSet_iff] using fun i ↦ ⟨(hx i).1, (hx i).2.le⟩
 
 /-- The open cube `∏_i (m_i 2^j, (m_i + 1) 2^j)` lies in the interior of the closed cube. -/
 theorem interior_closedSet_nonempty (Q : DyadicCube n) : (interior Q.closedSet).Nonempty := by
@@ -319,27 +280,12 @@ theorem interior_closedSet_nonempty (Q : DyadicCube n) : (interior Q.closedSet).
 theorem closedSet_subset_closedBall {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : Q.closedSet ⊆ closedBall x (n * 2 ^ Q.j) := fun y hy ↦ by
   rw [mem_closedSet_iff] at hy
-  have hj := two_zpow_pos Q.j
-  have hcoord : ∀ i, ‖(y - x) i‖ ≤ 2 ^ Q.j := fun i ↦ by
-    obtain ⟨hx1, hx2⟩ := hx i
-    obtain ⟨hy1, hy2⟩ := hy i
-    rw [PiLp.sub_apply, Real.norm_eq_abs, abs_le]
-    constructor <;> nlinarith
-  rw [mem_closedBall, dist_eq_norm, EuclideanSpace.norm_eq]
-  have hsum : ∑ i, ‖(y - x) i‖ ^ 2 ≤ ∑ _i : Fin n, ((2 : ℝ) ^ Q.j) ^ 2 :=
-    Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hcoord i) 2
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-  calc √(∑ i, ‖(y - x) i‖ ^ 2) ≤ √((n : ℝ) * ((2 : ℝ) ^ Q.j) ^ 2) := Real.sqrt_le_sqrt hsum
-    _ ≤ √(((n : ℝ) * 2 ^ Q.j) ^ 2) := by
-        apply Real.sqrt_le_sqrt
-        rw [mul_pow]
-        have : (n : ℝ) ≤ (n : ℝ) ^ 2 := by
-          rcases Nat.eq_zero_or_pos n with h0 | hpos
-          · subst h0; simp
-          · have : (1 : ℝ) ≤ n := by exact_mod_cast hpos
-            nlinarith
-        nlinarith [pow_pos hj 2]
-    _ = n * 2 ^ Q.j := Real.sqrt_sq (by positivity)
+  rw [mem_closedBall, dist_eq_norm]
+  refine norm_le_mul_of_forall_norm_apply_le fun i ↦ ?_
+  obtain ⟨hx1, hx2⟩ := hx i
+  obtain ⟨hy1, hy2⟩ := hy i
+  rw [PiLp.sub_apply, Real.norm_eq_abs, abs_le]
+  constructor <;> nlinarith
 
 /-- The closed cube and the half-open cube differ by a null set. -/
 theorem closedSet_ae_eq_set (Q : DyadicCube n) : Q.closedSet =ᵐ[volume] Q.set := by

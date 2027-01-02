@@ -36,7 +36,6 @@ theorem four_mul_abs_le_norm_fourierChar_sub_one {t : ℝ} (ht : |t| ≤ 1 / 2) 
     rw [abs_mul, abs_of_pos Real.pi_pos]
     nlinarith [Real.pi_pos])
   rw [abs_mul, abs_of_pos Real.pi_pos, ← mul_assoc, div_mul_cancel₀ _ Real.pi_pos.ne'] at h2
-  rw [h1]
   linarith
 
 /-- `‖z‖² ‖z‖^{−n−2s} = ‖z‖^{2(1−s)−n}` for `z ≠ 0`. -/
@@ -72,110 +71,70 @@ theorem ofReal_le_fracFourierConst (hn : n ≠ 0) {s : ℝ} (hs0 : 0 < s) (hs1 :
     ENNReal.ofReal (2 / (1 - s)) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) ≤
       fracFourierConst n s := by
   have : Nonempty (Fin n) := Fin.pos_iff_nonempty.1 (Nat.pos_of_ne_zero hn)
-  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    rw [← Module.finrank_pos_iff (R := ℝ), finrank_euclideanSpace_fin]
-    exact Nat.pos_of_ne_zero hn
   have hfr : Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
-  set p : ℝ := (n : ℝ) + 2 * s with hp
-  set V := volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
   have hσ : 0 < 1 - s := by linarith
   -- each coordinate direction gives the constant
-  have h1 : ∀ i : Fin n, ∫⁻ z : EuclideanSpace ℝ (Fin n),
-      ‖translationDiffSymbol z (EuclideanSpace.single i 1)‖ₑ ^ 2 * (‖z‖ₑ ^ p)⁻¹ =
-        fracFourierConst n s := fun i ↦ by
-    have := lintegral_translationDiffSymbol_unit
-      (e := (EuclideanSpace.single i 1 : EuclideanSpace ℝ (Fin n))) (by simp) s
-    rwa [hfr] at this
+  have h1 (i : Fin n) := lintegral_translationDiffSymbol_unit
+    (e := (EuclideanSpace.single i 1 : EuclideanSpace ℝ (Fin n))) (by simp) s
+  have h5 := lintegral_ball_norm_rpow_near (volume : Measure (EuclideanSpace ℝ (Fin n))) hs1
+    two_pos (R := 1 / 2) (by norm_num)
+  rw [hfr] at h1 h5
+  rw [← ENNReal.mul_le_mul_iff_right (by simpa using hn) (ENNReal.natCast_ne_top n)]
   -- the sum over the directions controls `‖z‖²` near the origin
-  have h2 : ∀ᵐ z ∂volume.restrict (ball (0 : EuclideanSpace ℝ (Fin n)) (1 / 2)),
-      16 * ‖z‖ₑ ^ ((1 - s) * 2 - n) ≤
-        ∑ i, ‖translationDiffSymbol z (EuclideanSpace.single i 1)‖ₑ ^ 2 * (‖z‖ₑ ^ p)⁻¹ := by
-    filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae (Measure.ae_ne volume 0)]
-      with z hz hz0
-    rw [← enorm_sq_mul_inv_rpow hz0, ← mul_assoc, ← Finset.sum_mul]
-    gcongr
-    exact mul_enorm_sq_le_sum_translationDiffSymbol (mem_ball_zero_iff.1 hz)
-  have h3 : (n : ℝ≥0∞) * fracFourierConst n s =
-      ∑ i : Fin n, ∫⁻ z : EuclideanSpace ℝ (Fin n),
-        ‖translationDiffSymbol z (EuclideanSpace.single i 1)‖ₑ ^ 2 * (‖z‖ₑ ^ p)⁻¹ := by
-    simp [h1]
-  have h4 : (n : ℝ≥0∞) * (ENNReal.ofReal (2 / (1 - s)) * V) ≤ n * fracFourierConst n s := by
-    rw [h3, ← lintegral_finsetSum _ fun i _ ↦ measurable_enorm_translationDiffSymbol_sq_mul _ p]
-    refine le_trans ?_ ((lintegral_mono_ae h2).trans
-      (setLIntegral_le_lintegral _ _))
-    have h5 := lintegral_ball_norm_rpow_near (volume : Measure (EuclideanSpace ℝ (Fin n))) hs1
-      two_pos (R := 1 / 2) (by norm_num)
-    rw [hfr] at h5
-    rw [lintegral_const_mul _ (by fun_prop), h5, ← mul_assoc, ← mul_assoc]
-    refine mul_le_mul_left ?_ V
-    rw [← ENNReal.ofReal_natCast n, ← ENNReal.ofReal_mul (Nat.cast_nonneg n),
-      show (16 : ℝ≥0∞) = ENNReal.ofReal 16 by simp, ← ENNReal.ofReal_mul (by norm_num)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h6 : (1 / 4 : ℝ) ≤ (1 / 2) ^ ((1 - s) * 2) := by
-      have := Real.rpow_le_rpow_of_exponent_ge (x := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
-        (show (1 - s) * 2 ≤ 2 by linarith)
-      rw [Real.rpow_two] at this
-      linarith
-    rw [show 16 * ((n : ℝ) * (1 / 2) ^ ((1 - s) * 2) / ((1 - s) * 2)) =
-      n * (8 * (1 / 2) ^ ((1 - s) * 2) / (1 - s)) by field_simp; ring]
-    gcongr
-    linarith
-  exact (ENNReal.mul_le_mul_iff_right (by simpa using hn) (ENNReal.natCast_ne_top n)).1 h4
+  calc n * (ENNReal.ofReal (2 / (1 - s)) * volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1))
+      ≤ ∫⁻ z in ball (0 : EuclideanSpace ℝ (Fin n)) (1 / 2), 16 * ‖z‖ₑ ^ ((1 - s) * 2 - n) := by
+        rw [lintegral_const_mul _ (by fun_prop), h5, ← mul_assoc, ← mul_assoc]
+        refine mul_le_mul_left ?_ _
+        rw [← ENNReal.ofReal_natCast n, ← ENNReal.ofReal_mul (Nat.cast_nonneg n),
+          show (16 : ℝ≥0∞) = ENNReal.ofReal 16 by simp, ← ENNReal.ofReal_mul (by norm_num)]
+        refine ENNReal.ofReal_le_ofReal ?_
+        have h6 := Real.rpow_le_rpow_of_exponent_ge (x := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
+          (show (1 - s) * 2 ≤ 2 by linarith)
+        rw [show 16 * ((n : ℝ) * (1 / 2) ^ ((1 - s) * 2) / ((1 - s) * 2)) =
+          n * (8 * (1 / 2) ^ ((1 - s) * 2) / (1 - s)) by field_simp; ring]
+        gcongr
+        linarith
+    _ ≤ ∫⁻ z in ball (0 : EuclideanSpace ℝ (Fin n)) (1 / 2),
+          ∑ i, ‖translationDiffSymbol z (EuclideanSpace.single i 1)‖ₑ ^ 2 *
+            (‖z‖ₑ ^ ((n : ℝ) + 2 * s))⁻¹ := by
+        refine lintegral_mono_ae ?_
+        filter_upwards [ae_restrict_mem measurableSet_ball,
+          ae_restrict_of_ae (Measure.ae_ne volume 0)] with z hz hz0
+        rw [← enorm_sq_mul_inv_rpow hz0, ← mul_assoc, ← Finset.sum_mul]
+        gcongr
+        exact mul_enorm_sq_le_sum_translationDiffSymbol (mem_ball_zero_iff.1 hz)
+    _ ≤ n * fracFourierConst n s := by
+        refine (setLIntegral_le_lintegral _ _).trans_eq ?_
+        rw [lintegral_finsetSum _ fun i _ ↦ measurable_enorm_translationDiffSymbol_sq_mul _ _]
+        simp [h1]
 
 /-- **Upper bound**: `c_{n,s} ≤ 2 n |B_1| (π² / (1 − s) + 1 / s)` for `0 < s < 1`. -/
 theorem fracFourierConst_le_ofReal (hn : n ≠ 0) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     fracFourierConst n s ≤ ENNReal.ofReal (2 * n * (π ^ 2 / (1 - s) + 1 / s)) *
       volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
-  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
-    rw [← Module.finrank_pos_iff (R := ℝ), finrank_euclideanSpace_fin]
-    exact Nat.pos_of_ne_zero hn
+  have : Nonempty (Fin n) := Fin.pos_iff_nonempty.1 (Nat.pos_of_ne_zero hn)
   have hfr : Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
   have hσ : 0 < 1 - s := by linarith
   have h := fracFourierConst_le_lintegral_min (E := EuclideanSpace ℝ (Fin n)) s
-  rw [hfr] at h
-  refine h.trans ?_
-  set V := volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
-  rw [← lintegral_add_compl _ (measurableSet_ball (x := (0 : EuclideanSpace ℝ (Fin n))) (ε := 1))]
-  have hnear : ∫⁻ z in ball (0 : EuclideanSpace ℝ (Fin n)) 1,
-      min 4 (ENNReal.ofReal (2 * π) ^ 2 * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ ((n : ℝ) + 2 * s))⁻¹ ≤
-      ENNReal.ofReal (2 * n * (π ^ 2 / (1 - s))) * V := by
-    have h5 := lintegral_ball_norm_rpow_near (volume : Measure (EuclideanSpace ℝ (Fin n))) hs1
-      two_pos one_pos
-    rw [hfr] at h5
-    calc _ ≤ ∫⁻ z in ball (0 : EuclideanSpace ℝ (Fin n)) 1,
-          ENNReal.ofReal (2 * π) ^ 2 * ‖z‖ₑ ^ ((1 - s) * 2 - n) := by
-          refine lintegral_mono_ae ?_
-          filter_upwards [ae_restrict_of_ae (Measure.ae_ne volume 0)] with z hz0
-          rw [← enorm_sq_mul_inv_rpow hz0, ← mul_assoc]
-          gcongr
-          exact min_le_right _ _
-      _ = _ := by
-          rw [lintegral_const_mul _ (by fun_prop), h5, ← mul_assoc,
-            ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          rw [Real.one_rpow]
-          field_simp
-  have hfar : ∫⁻ z in (ball (0 : EuclideanSpace ℝ (Fin n)) 1)ᶜ,
-      min 4 (ENNReal.ofReal (2 * π) ^ 2 * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ ((n : ℝ) + 2 * s))⁻¹ ≤
-      ENNReal.ofReal (2 * n * (1 / s)) * V := by
-    have h5 := lintegral_compl_ball_norm_rpow_far (volume : Measure (EuclideanSpace ℝ (Fin n))) hs0
-      two_pos one_pos
-    rw [hfr] at h5
-    calc _ ≤ ∫⁻ z in (ball (0 : EuclideanSpace ℝ (Fin n)) 1)ᶜ,
-          4 * ‖z‖ₑ ^ (-((n : ℝ) + s * 2)) := by
-          refine lintegral_mono fun z ↦ ?_
-          rw [ENNReal.rpow_neg, mul_comm s 2]
-          gcongr
-          exact min_le_left _ _
-      _ = _ := by
-          rw [lintegral_const_mul _ (by fun_prop), h5, ← mul_assoc,
-            show (4 : ℝ≥0∞) = ENNReal.ofReal 4 by simp, ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          rw [Real.one_rpow]
-          field_simp
-          ring
-  refine (add_le_add hnear hfar).trans_eq ?_
-  rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity), ← mul_add]
+  have h5 := lintegral_near_far_profile (volume : Measure (EuclideanSpace ℝ (Fin n))) hs0 hs1
+    two_pos one_pos (c₁ := ENNReal.ofReal (2 * π) ^ 2) (c₂ := ENNReal.ofReal 4)
+    (by finiteness) (by finiteness)
+  rw [hfr] at h h5
+  refine h.trans ((lintegral_mono_ae ?_).trans (h5.trans ?_).le)
+  · filter_upwards [Measure.ae_ne volume 0] with z hz0
+    split_ifs
+    · rw [← enorm_sq_mul_inv_rpow hz0, ← mul_assoc]
+      gcongr
+      exact min_le_right _ _
+    · rw [ENNReal.rpow_neg, mul_comm s 2]
+      gcongr
+      simp
+  · rw [← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
+      Real.one_rpow, Real.one_rpow]
+    congr 2
+    field_simp
+    ring
 
 /-- **The constant of the fractional Laplacian is comparable to `1 − s`**, uniformly for
 `s ∈ [s₀, 1)`. -/

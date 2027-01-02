@@ -1,4 +1,4 @@
-import Mathlib.Analysis.Calculus.ContDiff.Defs
+import PDEResLib.Toolkit.FunctionSpaces.Holder.LocalHolder
 
 /-!
 # Lipschitz, `C^k` and graph boundaries
@@ -21,6 +21,7 @@ open `Ω` this is equivalent to `Ω ∩ U = {x ∈ U | g (π x) < ℓ x}`.
 * `PDEResLib.HasLipschitzBoundary Ω`: graphs of Lipschitz functions.
 * `PDEResLib.HasCkBoundary k Ω`: graphs of `C^k` functions. Here `k : ℕ∞`, so smooth
   boundaries are `HasCkBoundary ⊤`; there is no analytic class.
+* `PDEResLib.HasHolderBoundary k α Ω`: graphs of functions in `C^{k,α}_loc`.
 
 A *Lipschitz domain* is an open set (`Ω : Opens E`) together with `HasLipschitzBoundary Ω`.
 Boundedness, uniform constants and connectedness are not part of the definitions; they are
@@ -69,5 +70,10 @@ def HasLipschitzBoundary (Ω : Set E) : Prop :=
 whole hyperplane cannot describe even a ball. -/
 def HasCkBoundary (k : ℕ∞) (Ω : Set E) : Prop :=
   HasGraphBoundary (fun _ g ↦ ContDiff ℝ k g) Ω
+
+/-- The set `Ω` has a boundary of class `C^{k,α}`: locally it is the region above the graph of a
+function in `C^{k,α}_loc`. -/
+def HasHolderBoundary (k : ℕ) (α : ℝ) (Ω : Set E) : Prop :=
+  HasGraphBoundary (fun _ g ↦ ContDiffHolderOn k α g univ) Ω
 
 end PDEResLib

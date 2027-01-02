@@ -198,12 +198,7 @@ variable {U : Set ℝ} {F : ℝ × ℝ → G} {x₀ : ℝ} {a b : ℝ}
 theorem deriv_slice_fst_eq (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F (U ×ˢ univ)) {x : ℝ}
     (hx : x ∈ U) (y : ℝ) :
     deriv (fun x ↦ F (x, y)) x = fderiv ℝ F (x, y) ((1 : ℝ), (0 : ℝ)) := by
-  have hd : HasFDerivAt F (fderiv ℝ F (x, y)) (x, y) :=
-    ((hF.differentiableOn one_ne_zero).differentiableAt
-      ((hU.prod isOpen_univ).mem_nhds ⟨hx, trivial⟩)).hasFDerivAt
-  have hl : HasDerivAt (fun x : ℝ ↦ (x, y)) ((1 : ℝ), (0 : ℝ)) x :=
-    (hasDerivAt_id x).prodMk (hasDerivAt_const x y)
-  exact (hd.comp_hasDerivAt x hl).deriv
+  simpa using (hasFDerivAt_slice_fst hU hF hx y).hasDerivAt.deriv
 
 /-- The slice derivative `(x, y) ↦ ∂ₓF(x, y)` of a `Cⁿ⁺¹` integrand is jointly `Cⁿ` on `U × ℝ`;
 this lets the differentiation rule be iterated. -/
@@ -230,8 +225,7 @@ theorem hasDerivAt_intervalIntegral (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F (U 
     (continuous_slice_snd hΦc hx₀).intervalIntegrable a b
   rw [ContinuousLinearMap.intervalIntegral_apply hint] at h
   refine h.congr_deriv (integral_congr fun y _ ↦ ?_)
-  rw [deriv_slice_fst_eq hU hF hx₀ y]
-  simp [ContinuousLinearMap.inl_apply]
+  simp [deriv_slice_fst_eq hU hF hx₀ y]
 
 /-- `(d/dx) ∫_a^b F(x, y) dy = ∫_a^b ∂ₓF(x, y) dy` on `U`. -/
 theorem deriv_intervalIntegral (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F (U ×ˢ univ))
@@ -252,8 +246,7 @@ theorem deriv_deriv_intervalIntegral (hU : IsOpen U) (hF : ContDiffOn ℝ 2 F (U
       fun x ↦ ∫ y in a..b, deriv (fun x' ↦ F (x', y)) x := by
     filter_upwards [hU.mem_nhds hx₀] with x hx
     exact deriv_intervalIntegral hU hF1 hx a b
-  rw [hev.deriv_eq]
-  exact deriv_intervalIntegral hU hF' hx₀ a b
+  simpa [hev.deriv_eq] using deriv_intervalIntegral hU hF' hx₀ a b
 
 end OneDimensional
 
@@ -293,8 +286,7 @@ theorem hasDerivAt_intervalIntegral_mul_of_continuousOn (hU : IsOpen U) (hx₀ :
   · refine Eventually.of_forall fun s hs x hx ↦ ?_
     have h1 : ‖F' x s‖ ≤ M := hM x (ball_subset_closedBall hx) s (uIoc_subset_uIcc hs)
     have h2 : ‖g s‖ ≤ C := hC s (uIoc_subset_uIcc hs)
-    rw [norm_mul]
-    exact mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
+    simpa using mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
   · exact intervalIntegrable_const
   · exact Eventually.of_forall fun s _ x hx ↦
       (hd x (hρU (ball_subset_closedBall hx)) s).mul_const (g s)

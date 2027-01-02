@@ -27,7 +27,7 @@ Finally, the identity is transferred to Fourier representatives: if `𝓕u` is t
 function `g` (`𝓕u(φ) = ∫ φ g`) and `𝓕w = Q · 𝓕u` with `Q` of temperate growth, then any locally
 integrable representative `h` of `𝓕w` equals `Q g` almost everywhere
 (`TemperedConstCoeff.ae_eq_mul_of_fourier_eq_smulLeftCLM`), by uniqueness of distributions induced
-by locally integrable functions (`FourierL2.ae_eq_of_integral_schwartz_mul_eq`).
+by locally integrable functions (`PDEResLib.ae_eq_of_integral_schwartz_smul_eq`).
 -/
 
 open MeasureTheory SchwartzMap Real Finset EllipticSymbol
@@ -93,8 +93,7 @@ theorem fourier_lineDerivOp_iterate (u : 𝓢'(E, ℂ)) (v : E) (k : ℕ) :
         (fun ξ : E ↦ (2 * π * Complex.I * ((inner ℝ ξ v : ℝ) : ℂ)) ^ k) (𝓕 u) := by
   induction k with
   | zero =>
-    simp only [Function.iterate_zero, id_eq, pow_zero]
-    rw [TemperedDistribution.smulLeftCLM_const, one_smul]
+    simp
   | succ k ih =>
     have hin : Function.HasTemperateGrowth (fun ξ : E ↦ ((inner ℝ ξ v : ℝ) : ℂ)) := by
       fun_prop
@@ -127,8 +126,7 @@ theorem fourier_foldr_lineDerivOp (α : Fin d → ℕ) (u : 𝓢'(E, ℂ)) (l : 
         (fun ξ : E ↦ (l.map fun i ↦ (2 * π * Complex.I * (ξ i : ℂ)) ^ α i).prod) (𝓕 u) := by
   induction l with
   | nil =>
-    simp only [List.foldr_nil, List.map_nil, List.prod_nil]
-    rw [TemperedDistribution.smulLeftCLM_const, one_smul]
+    simp
   | cons i l ih =>
     have hi : Function.HasTemperateGrowth
         (fun ξ : E ↦ (2 * π * Complex.I * ((inner ℝ ξ (EuclideanSpace.single i (1 : ℝ)) : ℝ) : ℂ))
@@ -227,8 +225,9 @@ theorem ae_eq_mul_of_fourier_eq_smulLeftCLM {u w : 𝓢'(E, ℂ)} {g h : E → �
     {Q : E → ℂ} (hQ : Q.HasTemperateGrowth)
     (hw : 𝓕 w = TemperedDistribution.smulLeftCLM ℂ Q (𝓕 u)) :
     h =ᵐ[volume] fun ξ ↦ Q ξ * g ξ := by
-  refine FourierL2.ae_eq_of_integral_schwartz_mul_eq hhl
+  refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq hhl
     (locallyIntegrable_mul_of_hasTemperateGrowth hQ hgl) fun φ ↦ ?_
+  simp only [smul_eq_mul]
   rw [← hh, hw, smulLeftCLM_fourier_apply hg hQ]
 
 end TemperedConstCoeff

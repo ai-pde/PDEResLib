@@ -12,6 +12,7 @@ rule, `norm_iteratedFDeriv_smul_le`), and `contDiff_tsum` applies to `Σᵢ χ f
 `Σᵢ fᵢ` near the point. Main statements (domain finite-dimensional, so that bumps have compact
 support):
 
+* `LocSummableDerivs.of_eventually_le`: for sequences, bounds for almost all terms suffice;
 * `contDiff_tsum_of_loc`: `Σᵢ fᵢ` is `C^∞`;
 * `iteratedFDeriv_tsum_of_loc`: `Dᵏ Σᵢ fᵢ = Σᵢ Dᵏ fᵢ` (and `summable_iteratedFDeriv_of_loc`);
 * `norm_iteratedFDeriv_tsum_le_of_loc`: `‖Dᵏ Σᵢ fᵢ(x)‖ ≤ Σᵢ uᵢ` on a set where `‖Dᵏ fᵢ‖ ≤ uᵢ`;
@@ -46,6 +47,23 @@ theorem LocSummableDerivs.of_global {f : α → E → F} (h : ∀ k : ℕ, ∃ u
   ⟨1, one_pos, fun k ↦ by
     obtain ⟨u, hu, hb⟩ := h k
     exact ⟨u, hu, fun i x _ ↦ hb i x⟩⟩
+
+omit [CompleteSpace F] in
+/-- For a sequence of smooth functions it suffices to have summable derivative bounds on the unit
+balls for all but finitely many terms (depending on the centre and the order). -/
+theorem LocSummableDerivs.of_eventually_le {f : ℕ → E → F} (hf : ∀ j, ContDiff ℝ ∞ (f j))
+    (h : ∀ x₀ k, ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ᶠ j in atTop, ∀ x ∈ ball x₀ 1, ‖iteratedFDeriv ℝ k (f j) x‖ ≤ u j) :
+    LocSummableDerivs f := fun x₀ ↦ ⟨1, one_pos, fun k ↦ by
+  classical
+  obtain ⟨u, hu, hb⟩ := h x₀ k
+  choose B hB using fun j ↦ (isCompact_closedBall x₀ 1).exists_bound_of_continuousOn
+    ((hf j).continuous_iteratedFDeriv (m := k) (by exact_mod_cast le_top)).continuousOn
+  refine ⟨fun j ↦ if ∀ x ∈ ball x₀ 1, ‖iteratedFDeriv ℝ k (f j) x‖ ≤ u j then u j else B j,
+    (summable_congr_atTop (hb.mono fun j hj ↦ ite_eq_left hj)).2 hu, fun j x hx ↦ ?_⟩
+  dsimp only
+  split_ifs with hj
+  exacts [hj x hx, hB j x (ball_subset_closedBall hx)]⟩
 
 omit [CompleteSpace F] in
 /-- The cutoff series: with a bump `χ` (`χ = 1` near `x₀`, supported in `ball x₀ r`), the terms
@@ -125,20 +143,16 @@ theorem iteratedFDeriv_tsum_of_loc (hf : ∀ i, ContDiff ℝ ∞ (f i)) (h : Loc
   obtain ⟨r, hr, hu⟩ := h x
   obtain ⟨χ, hχ, hχ1, hv⟩ := exists_cutoff_lss hf hr hu
   choose V hVs hVb using hv
-  have e1 : iteratedFDeriv ℝ k (fun y ↦ ∑' i, f i y) x =
-      iteratedFDeriv ℝ k (fun y ↦ ∑' i, χ y • f i y) x := by
+  have e (g : E → F) :
+      iteratedFDeriv ℝ k (fun y ↦ χ y • g y) x = iteratedFDeriv ℝ k g x := by
     refine (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) ?_ k).eq_of_nhds
     filter_upwards [hχ1] with y hy
     simp [hy]
-  have e2 : ∀ i, iteratedFDeriv ℝ k (fun y ↦ χ y • f i y) x = iteratedFDeriv ℝ k (f i) x := by
-    intro i
-    refine (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) ?_ k).eq_of_nhds
-    filter_upwards [hχ1] with y hy
-    simp [hy]
-  rw [e1, iteratedFDeriv_tsum_apply (f := fun i y ↦ χ y • f i y)
+  rw [← e, ← tsum_congr fun i ↦ e (f i)]
+  simp_rw [← tsum_const_smul'']
+  exact iteratedFDeriv_tsum_apply (f := fun i y ↦ χ y • f i y)
     (fun i ↦ hχ.smul (hf i)) (fun k _ ↦ hVs k)
-    (fun k i x _ ↦ hVb k i x) (by exact_mod_cast le_top) x]
-  simp_rw [e2]
+    (fun k i x _ ↦ hVb k i x) (by exact_mod_cast le_top) x
 
 /-- **Bound of the derivatives of the series** on a ball where the terms have summable bounds. -/
 theorem norm_iteratedFDeriv_tsum_le_of_loc (hf : ∀ i, ContDiff ℝ ∞ (f i))

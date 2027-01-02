@@ -152,21 +152,11 @@ theorem WkpZero.exists_norm_toLp_le_of_isBounded [Nontrivial E]
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_le_of_isBounded (μ := μ) (F := F) hΩ
   refine ⟨C, hC, fun u ↦ ?_⟩
   set w : WkpSpace μ Ω p 1 F := u.val
-  have h1 := h p w Fact.out (mem_WkpZero_iff.1 u.property)
-  have h2 : eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω) ≤
-      ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
-    rw [WkpSpace.enorm_derivLp]
-    exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-      fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
-  have h3 : eLpNorm w.toLp p (μ.restrict Ω) ≤
-      ENNReal.ofReal C * ‖WkpSpace.derivLp 1 le_rfl w‖ₑ :=
-    h1.trans (by gcongr)
-  rw [Lp.norm_def]
-  calc (eLpNorm w.toLp p (μ.restrict Ω)).toReal
-      ≤ (ENNReal.ofReal C * ‖WkpSpace.derivLp 1 le_rfl w‖ₑ).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top eNorm_ne_top) h3
-    _ = C * ‖WkpSpace.derivLp 1 le_rfl w‖ := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC.le, toReal_eNorm]
+  have h1 : ‖w.toLp‖ₑ ≤ ‖C * ‖WkpSpace.derivLp 1 le_rfl w‖‖ₑ := by
+    rw [eNorm_mul, eNorm_norm, Real.eNorm_of_nonneg hC.le, Lp.eNorm_def]
+    exact (h p w Fact.out (mem_WkpZero_iff.1 u.property)).trans
+      (by gcongr; exact w.eLpNorm_weakIteratedFDeriv_le_enorm_derivLp le_rfl)
+  simpa [abs_of_pos hC] using eNorm_le_iff_norm_le.1 h1
 
 end Bundled
 

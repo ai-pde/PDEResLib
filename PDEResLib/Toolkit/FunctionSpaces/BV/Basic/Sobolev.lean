@@ -39,7 +39,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### Integration by parts against vector-valued test functions -/
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- **Integration by parts** of a weak derivative against an `F`-valued test function:
 `∫_Ω ⟪u, ∂_v ψ⟫ = -∫_Ω ⟪g, ψ⟫`. -/
 theorem HasWeakLineDeriv.setIntegral_inner_fderiv_eq_neg [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -76,6 +76,7 @@ theorem HasWeakLineDeriv.setIntegral_inner_fderiv_eq_neg [NormedSpace ℝ E] [Fi
   rw [integral_add hi1 hi2] at key
   linarith
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Integration by parts** of a weak differential against a test field:
 `∫_Ω ⟪u, div Φ⟫ = -∫_Ω ⟪Du, Φ⟫`, with the Frobenius inner product on the right. -/
 theorem HasWeakFDeriv.setIntegral_inner_fieldDiv_eq_neg (h : HasWeakFDeriv μ Ω u Du)

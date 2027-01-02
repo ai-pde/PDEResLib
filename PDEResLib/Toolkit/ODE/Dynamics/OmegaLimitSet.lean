@@ -60,9 +60,7 @@ theorem omegaLimitSet_subset_of_tendsto {X : Type*} [TopologicalSpace X] [T2Spac
     {γ : ℝ → E} {g : E → X} (hg : Continuous g) {c : X}
     (h : Tendsto (fun t ↦ g (γ t)) atTop (𝓝 c)) : omegaLimitSet γ ⊆ {q | g q = c} := by
   rintro q ⟨τ, hτ, hq⟩
-  have h1 : Tendsto (fun j ↦ g (γ (τ j))) atTop (𝓝 (g q)) := (hg.tendsto q).comp hq
-  have h2 : Tendsto (fun j ↦ g (γ (τ j))) atTop (𝓝 c) := h.comp hτ
-  exact tendsto_nhds_unique h1 h2
+  exact tendsto_nhds_unique ((hg.tendsto q).comp hq) (h.comp hτ)
 
 /-- A limit `γ t → c` belongs to the ω-limit set (take `τ j = j`). -/
 theorem mem_omegaLimitSet_of_tendsto_atTop {γ : ℝ → E} {c : E} (h : Tendsto γ atTop (𝓝 c)) :
@@ -74,8 +72,7 @@ theorem omegaLimitSet_eq_singleton_of_tendsto [T2Space E] {γ : ℝ → E} {c : 
     (h : Tendsto γ atTop (𝓝 c)) : omegaLimitSet γ = {c} := by
   refine Subset.antisymm ?_ (singleton_subset_iff.2 (mem_omegaLimitSet_of_tendsto_atTop h))
   intro q hq
-  have := omegaLimitSet_subset_of_tendsto continuous_id h hq
-  simpa using this
+  simpa using omegaLimitSet_subset_of_tendsto continuous_id h hq
 
 /-- A trajectory that is constant for `t ≥ 0` (an equilibrium) has ω-limit set `{c}`. -/
 theorem omegaLimitSet_eq_singleton_of_eq_const [T2Space E] {γ : ℝ → E} {c : E}
@@ -95,24 +92,20 @@ theorem exists_tendsto_atTop_cos_sin_eq {ω : ℝ} (hω : ω ≠ 0) (θ₀ φ : 
       ∀ j, Real.cos (θ₀ - ω * τ j) = Real.cos φ ∧ Real.sin (θ₀ - ω * τ j) = Real.sin φ := by
   let k : ℕ → ℤ := fun j ↦ if 0 < ω then (j : ℤ) else -(j : ℤ)
   refine ⟨fun j ↦ (θ₀ - φ + k j * (2 * Real.pi)) / ω, ?_, fun j ↦ ?_⟩
-  · have hτ : ∀ j : ℕ, (θ₀ - φ + k j * (2 * Real.pi)) / ω
+  · have hτ (j : ℕ) : (θ₀ - φ + k j * (2 * Real.pi)) / ω
         = (θ₀ - φ) / ω + (2 * Real.pi / |ω|) * (j : ℝ) := by
-      intro j
-      rcases lt_or_gt_of_ne hω with hneg | hpos
-      · simp only [k, ite_eq_right (not_lt.2 hneg.le), abs_of_neg hneg, Int.cast_neg,
-          Int.cast_natCast]
+      rcases hω.lt_or_gt with h | h
+      · simp only [k, ite_eq_right h.not_gt, abs_of_neg h, Int.cast_neg, Int.cast_natCast]
         field_simp
-      · simp only [k, ite_eq_left hpos, abs_of_pos hpos, Int.cast_natCast]
+      · simp only [k, ite_eq_left h, abs_of_pos h, Int.cast_natCast]
         field_simp
     simp_rw [hτ]
     exact tendsto_atTop_add_const_left _ _
-      (tendsto_natCast_atTop_atTop.const_mul_atTop
-        (div_pos (by positivity) (abs_pos.2 hω)))
+      (tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity))
   · have hωτ : θ₀ - ω * ((θ₀ - φ + k j * (2 * Real.pi)) / ω) = φ - k j * (2 * Real.pi) := by
       field_simp
       ring
-    rw [hωτ, Real.cos_sub_int_mul_two_pi, Real.sin_sub_int_mul_two_pi]
-    exact ⟨rfl, rfl⟩
+    simp only [hωτ, Real.cos_sub_int_mul_two_pi, Real.sin_sub_int_mul_two_pi, and_self]
 
 /-- **ω-limit set of a planar spiral.** If for `t ≥ 0`
 `γ(t) = λ(t) · (x₀ cos ωt + y₀ sin ωt, −x₀ sin ωt + y₀ cos ωt)` (uniform rotation at angular
@@ -126,51 +119,30 @@ theorem omegaLimitSet_spiral {γ : ℝ → ℝ × ℝ} {lam : ℝ → ℝ} {ω x
     omegaLimitSet γ = {q | q.1 ^ 2 + q.2 ^ 2 = L ^ 2 * (x₀ ^ 2 + y₀ ^ 2)} := by
   apply Subset.antisymm
   · -- radial convergence: every limit point lies on the circle
-    refine omegaLimitSet_subset_of_tendsto (g := fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2)
-      (by fun_prop) ?_
-    have : Tendsto (fun t ↦ lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2)) atTop
-        (𝓝 (L ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) := (hlam.pow 2).mul_const _
-    refine this.congr' ?_
+    refine omegaLimitSet_subset_of_tendsto (g := fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2) (by fun_prop)
+      (((hlam.pow 2).mul_const _).congr' ?_)
     filter_upwards [eventually_ge_atTop 0] with t ht
     rw [hγ t ht]
-    simp only
     linear_combination (-(lam t ^ 2 * (x₀ ^ 2 + y₀ ^ 2))) * Real.cos_sq_add_sin_sq (ω * t)
   · -- uniform rotation: every point of the circle is a subsequential limit
     intro q hq
     simp only [mem_ofPred_eq] at hq
-    set r₀ := Real.sqrt (x₀ ^ 2 + y₀ ^ 2) with hr₀
+    set r₀ := Real.sqrt (x₀ ^ 2 + y₀ ^ 2)
     have hr₀pos : 0 < r₀ := Real.sqrt_pos.2 h0
     have hr₀sq : r₀ ^ 2 = x₀ ^ 2 + y₀ ^ 2 := Real.sq_sqrt h0.le
     obtain ⟨θ₀, hcθ, hsθ⟩ := Real.exists_cos_eq_and_sin_eq (a := x₀ / r₀) (b := y₀ / r₀)
       (by field_simp; linarith)
-    set R := L * r₀ with hR
-    have hRpos : 0 < R := mul_pos hL hr₀pos
-    have hRsq : R ^ 2 = L ^ 2 * (x₀ ^ 2 + y₀ ^ 2) := by rw [hR, mul_pow, hr₀sq]
-    obtain ⟨φ, hcφ, hsφ⟩ := Real.exists_cos_eq_and_sin_eq (a := q.1 / R) (b := q.2 / R)
-      (by field_simp; linarith)
+    obtain ⟨φ, hcφ, hsφ⟩ := Real.exists_cos_eq_and_sin_eq (a := q.1 / (L * r₀))
+      (b := q.2 / (L * r₀)) (by field_simp; rw [hr₀sq, hq])
     obtain ⟨τ, hτ, hτcs⟩ := exists_tendsto_atTop_cos_sin_eq hω θ₀ φ
     refine ⟨τ, hτ, ?_⟩
-    have hx₀ : x₀ = r₀ * Real.cos θ₀ := by rw [hcθ]; field_simp
-    have hy₀ : y₀ = r₀ * Real.sin θ₀ := by rw [hsθ]; field_simp
-    have hval : ∀ j, 0 ≤ τ j →
-        γ (τ j) = (lam (τ j) * (r₀ * Real.cos φ), lam (τ j) * (r₀ * Real.sin φ)) := by
-      intro j hj
-      rw [hγ _ hj]
-      obtain ⟨hc, hs⟩ := hτcs j
-      rw [Real.cos_sub] at hc
-      rw [Real.sin_sub] at hs
-      rw [← hc, ← hs, hx₀, hy₀]
-      ext <;> simp only <;> ring
-    have hlim : Tendsto (fun j ↦ (lam (τ j) * (r₀ * Real.cos φ), lam (τ j) * (r₀ * Real.sin φ)))
-        atTop (𝓝 (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ))) :=
-      ((hlam.comp hτ).mul_const _).prodMk_nhds ((hlam.comp hτ).mul_const _)
-    have hqeq : q = (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ)) := by
-      ext
-      · simp only; rw [hcφ, hR]; field_simp
-      · simp only; rw [hsφ, hR]; field_simp
-    rw [hqeq]
-    refine hlim.congr' ?_
+    have hq' : q = (L * (r₀ * Real.cos φ), L * (r₀ * Real.sin φ)) := by
+      ext <;> simp only [hcφ, hsφ] <;> field_simp
+    rw [hq']
+    refine (((hlam.comp hτ).mul_const _).prodMk_nhds ((hlam.comp hτ).mul_const _)).congr' ?_
     filter_upwards [hτ.eventually_ge_atTop 0] with j hj
-    exact (hval j hj).symm
+    rw [hγ _ hj, ← (hτcs j).1, ← (hτcs j).2, Real.cos_sub, Real.sin_sub, hcθ, hsθ]
+    ext <;> simp only [Function.comp_apply] <;> field_simp
+    ring
 
 end ODE

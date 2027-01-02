@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
+import PDEResLib.Toolkit.Calculus.Differentiation.HolderLimits
 import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBoundPatching
 
 /-!
@@ -11,7 +12,7 @@ exponent `α`. No equation is needed, and the space is an arbitrary normed space
 
 ## Main results
 
-* `coeff_le_of_abs_quadPoly_le`: the coefficients of a polynomial are bounded by its supremum.
+* `contDiffOn_one_of_hasFDerivAt`: functions with a continuous differential are `C¹`.
 * `hasFDerivAt_of_norm_sub_le_rpow`: differentiability from a bound of the order `1 + α`.
 * `hasFDerivAt_fderiv_of_quadratic_approx`: the second derivatives.
 * `contDiffOn_of_quadratic_approx`: the class `C^{2,α}`, with the Hölder bound.
@@ -24,76 +25,12 @@ namespace EllipticRegularity
 variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G]
   [NormedSpace ℝ G]
 
-/-- **The coefficients of a polynomial of degree two** are bounded by its supremum over a ball. -/
-theorem coeff_le_of_abs_quadPoly_le {z : E} {c A r : ℝ} {l : E →L[ℝ] ℝ} {B : E →L[ℝ] E →L[ℝ] ℝ}
-    (hB : ∀ v w, B v w = B w v) (hr : 0 < r) (h : ∀ y, ‖y - z‖ ≤ r → |quadPoly z c l B y| ≤ A) :
-    |c| ≤ A ∧ r * ‖l‖ ≤ A ∧ r ^ 2 * ‖B‖ ≤ 8 * A := by
-  have h0 : |c| ≤ A := by simpa [quadPoly] using h z (by simpa using hr.le)
-  have hA : 0 ≤ A := (abs_nonneg _).trans h0
-  have h1 : ∀ v : E, ‖v‖ ≤ r → |l v| ≤ A ∧ |B v v| ≤ 4 * A := fun v hv ↦ by
-    have h2 := abs_le.1 (h (z + v) (by simpa using hv))
-    have h3 := abs_le.1 (h (z + -v) (by simpa using hv))
-    have h4 := abs_le.1 h0
-    simp only [quadPoly, add_sub_cancel_left, map_neg, _root_.neg_apply, neg_neg] at h2 h3
-    exact ⟨abs_le.2 ⟨by linarith, by linarith⟩, abs_le.2 ⟨by linarith, by linarith⟩⟩
-  have h2 : ∀ v : E, v ≠ 0 → ‖(r * ‖v‖⁻¹) • v‖ ≤ r := fun v hv ↦ by
-    have := norm_pos_iff.2 hv
-    rw [norm_smul, Real.norm_of_nonneg (by positivity), mul_assoc, inv_mul_cancel₀ this.ne',
-      mul_one]
-  have h3 : ∀ v : E, |B v v| ≤ 4 * A / r ^ 2 * ‖v‖ ^ 2 := fun v ↦ by
-    rcases eq_or_ne v 0 with rfl | hv
-    · simp
-    have hv0 := norm_pos_iff.2 hv
-    have h4 := (h1 _ (h2 v hv)).2
-    simp only [map_smul, _root_.smul_apply, smul_eq_mul] at h4
-    rw [← mul_assoc, abs_mul, abs_of_nonneg (by positivity)] at h4
-    calc |B v v| = r * ‖v‖⁻¹ * (r * ‖v‖⁻¹) * |B v v| * (‖v‖ ^ 2 / r ^ 2) := by field_simp
-      _ ≤ 4 * A * (‖v‖ ^ 2 / r ^ 2) := by gcongr
-      _ = _ := by ring
-  refine ⟨h0, ?_, ?_⟩
-  · rw [← le_div_iff₀' hr]
-    refine l.opNorm_le_bound (by positivity) fun v ↦ ?_
-    rcases eq_or_ne v 0 with rfl | hv
-    · simp
-    have hv0 := norm_pos_iff.2 hv
-    have h4 := (h1 _ (h2 v hv)).1
-    rw [map_smul, smul_eq_mul, abs_mul, abs_of_nonneg (by positivity)] at h4
-    rw [Real.norm_eq_abs]
-    calc |l v| = r * ‖v‖⁻¹ * |l v| * (‖v‖ / r) := by field_simp
-      _ ≤ A * (‖v‖ / r) := by gcongr
-      _ = _ := by ring
-  · rw [← le_div_iff₀' (by positivity)]
-    refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v w ↦ ?_
-    rcases eq_or_ne v 0 with rfl | hv
-    · simp
-    rcases eq_or_ne w 0 with rfl | hw
-    · simp
-    have hv0 := norm_pos_iff.2 hv
-    have hw0 := norm_pos_iff.2 hw
-    set a := ‖v‖⁻¹ • v
-    set b := ‖w‖⁻¹ • w
-    have ha : ‖a‖ = 1 := norm_smul_inv_norm hv
-    have hb : ‖b‖ = 1 := norm_smul_inv_norm hw
-    have hab : 4 * B a b = B (a + b) (a + b) - B (a - b) (a - b) := by
-      simp only [map_add, map_sub, _root_.add_apply, _root_.sub_apply]
-      rw [hB b a]
-      ring
-    have h4 := (h3 (a + b)).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (norm_nonneg _) ((norm_add_le a b).trans_eq (by rw [ha, hb])) 2)
-      (by positivity))
-    have h5 := (h3 (a - b)).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le a b).trans_eq (by rw [ha, hb])) 2)
-      (by positivity))
-    have h6 : |B a b| ≤ 8 * A / r ^ 2 := by
-      have h7 : 8 * A / r ^ 2 = 2 * (4 * A / r ^ 2) := by ring
-      rw [abs_le] at h4 h5 ⊢
-      constructor <;> linarith
-    have h7 : B v w = ‖v‖ * ‖w‖ * B a b := by
-      simp only [a, b, map_smul, _root_.smul_apply, smul_eq_mul]
-      field_simp
-    rw [h7, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
-    calc ‖v‖ * ‖w‖ * |B a b| ≤ ‖v‖ * ‖w‖ * (8 * A / r ^ 2) := by gcongr
-      _ = _ := by ring
+/-- A function on an open set with a continuous differential is of class `C¹`. -/
+theorem contDiffOn_one_of_hasFDerivAt {S : Set E} (hS : IsOpen S) {f : E → G} {f' : E → E →L[ℝ] G}
+    (h : ∀ x ∈ S, HasFDerivAt f (f' x) x) (hf' : ContinuousOn f' S) : ContDiffOn ℝ 1 f S :=
+  (contDiffOn_succ_iff_fderiv_of_isOpen (n := 0) hS).2
+    ⟨fun x hx ↦ (h x hx).differentiableAt.differentiableWithinAt, by simp,
+      contDiffOn_zero.2 (hf'.congr fun x hx ↦ (h x hx).fderiv)⟩
 
 /-- A map with a first-order expansion whose error is of the order `1 + α` is differentiable. -/
 theorem hasFDerivAt_of_norm_sub_le_rpow {f : E → G} {L : E →L[ℝ] G} {z : E} {K α : ℝ} (hα : 0 < α)
@@ -120,11 +57,7 @@ theorem compare_of_quadratic_approx (hα : 0 ≤ α) (hα1 : α ≤ 1) (hM : 0 �
     ‖l w - l z - B z (w - z)‖ ≤ 9 * M * ‖w - z‖ ^ (1 + α) ∧
       ‖B w - B z‖ ≤ 72 * M * ‖w - z‖ ^ α := by
   rcases eq_or_ne w z with rfl | hne
-  · have h1 : l w - l w - B w (w - w) = 0 := by simp
-    have h2 : B w - B w = 0 := by
-      ext
-      simp
-    rw [h1, h2, sub_self, norm_zero, norm_zero]
+  · rw [sub_self w, map_zero, sub_self (l w), sub_self (B w), sub_zero, norm_zero, norm_zero]
     exact ⟨by positivity, ContinuousLinearMap.opNorm_zero.trans_le (by positivity)⟩
   set r := ‖w - z‖ with hr
   have hr0 : 0 < r := norm_pos_iff.2 (sub_ne_zero.2 hne)
@@ -172,30 +105,15 @@ theorem hasFDerivAt_fderiv_of_quadratic_approx (hS : IsOpen S) (hα : 0 < α) (h
     c z = u z ∧ HasFDerivAt u (l z) z ∧ HasFDerivAt (fderiv ℝ u) (B z) z := by
   have hc : ∀ x ∈ S, c x = u x := fun x hx ↦ by
     have h1 := h x hx x (by simpa using hρ.le)
-    rw [sub_self, norm_zero, Real.zero_rpow (by positivity), mul_zero] at h1
-    have h2 := abs_nonpos_iff.1 h1
-    simp only [quadPoly, sub_self, map_zero, mul_zero, add_zero] at h2
-    linarith
+    rw [sub_self, norm_zero, Real.zero_rpow (by positivity), mul_zero, abs_nonpos_iff] at h1
+    simpa [quadPoly, sub_eq_zero, eq_comm] using h1
   have hu : ∀ x ∈ S, HasFDerivAt u (l x) x := fun x hx ↦ by
-    refine hasFDerivAt_of_norm_sub_le_rpow (K := M + ‖B x‖) hα ?_
-    filter_upwards [closedBall_mem_nhds x (lt_min hρ one_pos)] with y hy
-    rw [mem_closedBall, dist_eq_norm, le_min_iff] at hy
-    have h1 := h x hx y hy.1
-    have h2 : |B x (y - x) (y - x)| ≤ ‖B x‖ * ‖y - x‖ ^ (2 : ℝ) := by
-      have h3 := (B x).le_opNorm₂ (y - x) (y - x)
-      rw [Real.norm_eq_abs, mul_assoc, ← sq] at h3
-      rwa [Real.rpow_two]
-    have h3 : ‖y - x‖ ^ (2 + α) ≤ ‖y - x‖ ^ (1 + α) :=
-      Real.rpow_le_rpow_of_exponent_ge' (norm_nonneg _) hy.2 (by positivity) (by linarith)
-    have h4 : ‖y - x‖ ^ (2 : ℝ) ≤ ‖y - x‖ ^ (1 + α) :=
-      Real.rpow_le_rpow_of_exponent_ge' (norm_nonneg _) hy.2 (by positivity) (by linarith)
-    have h5 : M * ‖y - x‖ ^ (2 + α) ≤ M * ‖y - x‖ ^ (1 + α) := by gcongr
-    have h6 : ‖B x‖ * ‖y - x‖ ^ (2 : ℝ) ≤ ‖B x‖ * ‖y - x‖ ^ (1 + α) := by gcongr
-    have h7 : 0 ≤ ‖B x‖ * ‖y - x‖ ^ (2 : ℝ) := by positivity
-    simp only [quadPoly, hc x hx] at h1
-    rw [Real.norm_eq_abs, add_mul]
-    rw [abs_le] at h1 h2 ⊢
-    constructor <;> linarith
+    have h1 : HasFDerivAt (u - quadPoly x (c x) (l x) (B x)) (0 : E →L[ℝ] ℝ) x := by
+      refine hasFDerivAt_of_norm_sub_le_rpow (α := 1 + α) (K := M) (by positivity) ?_
+      filter_upwards [closedBall_mem_nhds x hρ] with y hy
+      have h2 := h x hx y (mem_closedBall_iff_norm.1 hy)
+      simpa [quadPoly, hc x hx, ← add_assoc, one_add_one_eq_two] using h2
+    simpa using h1.add (hasFDerivAt_quadPoly (z := x) (c := c x) (l := l x) (hB x hx) x)
   refine ⟨hc z hz, hu z hz, hasFDerivAt_of_norm_sub_le_rpow (K := 9 * M) hα ?_⟩
   filter_upwards [hS.mem_nhds hz, closedBall_mem_nhds z (half_pos hρ)] with w hw hwz
   rw [mem_closedBall, dist_eq_norm] at hwz
@@ -225,11 +143,8 @@ theorem contDiffOn_of_quadratic_approx {A : ℝ} (hS : IsOpen S) (hα : 0 < α) 
       refine (compare_of_quadratic_approx hα.le hα1 hM hB h hw hz hzw.le).2.trans ?_
       gcongr
       linarith
-  refine ⟨?_, h2, h3⟩
-  rw [show (2 : WithTop ℕ∞) = 1 + 1 by norm_num, contDiffOn_succ_iff_fderiv_of_isOpen hS]
-  refine ⟨fun z hz ↦ (h1 z hz).2.1.differentiableAt.differentiableWithinAt, by simp, ?_⟩
-  rw [show (1 : WithTop ℕ∞) = 0 + 1 by norm_num, contDiffOn_succ_iff_fderiv_of_isOpen hS]
-  exact ⟨fun z hz ↦ (h1 z hz).2.2.differentiableAt.differentiableWithinAt, by simp,
-    contDiffOn_zero.2 (h3.continuousOn hα)⟩
+  exact ⟨(contDiffOn_two_of_hasFDerivAt hS
+    (fun z hz ↦ (h1 z hz).2.1.differentiableAt.hasFDerivAt)
+    (fun z hz ↦ (h1 z hz).2.2.differentiableAt.hasFDerivAt) (h3.continuousOn hα)).1, h2, h3⟩
 
 end EllipticRegularity

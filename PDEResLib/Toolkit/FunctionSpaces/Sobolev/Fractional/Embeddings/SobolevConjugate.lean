@@ -67,16 +67,13 @@ theorem coe_fracSobolevConjugate_eq_ofReal :
 /-- **The defining relation** `1/p*_s = 1/p - s/n`, for `0 < p`, `0 ≤ s` and `sp < n`. -/
 theorem inv_fracSobolevConjugate (hp : 0 < p) (hs : 0 ≤ s) (h : s * p < n) :
     (fracSobolevConjugate n s p : ℝ)⁻¹ = (p : ℝ)⁻¹ - s / n := by
-  have hp' : (0 : ℝ) < p := hp
   have hn : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) h
-  have hd : (0 : ℝ) < n - s * p := by linarith
   rw [coe_fracSobolevConjugate h]
   field_simp
 
 /-- `p*_s > 0` for `0 < p`, `0 ≤ s` and `sp < n`. -/
 theorem fracSobolevConjugate_pos (hp : 0 < p) (hs : 0 ≤ s) (h : s * p < n) :
     0 < fracSobolevConjugate n s p := by
-  have hp' : (0 : ℝ) < p := hp
   have hn : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) h
   rw [← NNReal.coe_pos, coe_fracSobolevConjugate h]
   exact div_pos (by positivity) (by linarith)
@@ -91,7 +88,6 @@ theorem le_fracSobolevConjugate (hs : 0 ≤ s) (h : s * p < n) : p ≤ fracSobol
 /-- `p < p*_s` for `0 < p`, `0 < s` and `sp < n`. -/
 theorem lt_fracSobolevConjugate (hp : 0 < p) (hs : 0 < s) (h : s * p < n) :
     p < fracSobolevConjugate n s p := by
-  have hp' : (0 : ℝ) < p := hp
   have hd : (0 : ℝ) < n - s * p := by linarith
   rw [← NNReal.coe_lt_coe, coe_fracSobolevConjugate h, lt_div_iff₀ hd]
   have : (0 : ℝ) < p * (s * p) := by positivity

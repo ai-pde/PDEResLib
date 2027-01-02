@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.ClosedOperatorIntegral
 import Mathlib.Topology.Algebra.Module.LinearPMap
 import Mathlib.MeasureTheory.Function.L2Space
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
@@ -14,8 +15,6 @@ the time-primitive form; the standard instance is the weak derivative along a di
 
 ## Main results
 
-* `MeasureTheory.integral_mem_of_ae_mem`: the integral of an integrable function with values
-  a.e. in a closed subspace lies in that subspace.
 * `LinearPMap.IsClosed.integral_mem_graph`, `LinearPMap.IsClosed.intervalIntegral_mem_graph`:
   **Hille's theorem**: if `(f t, g t) ∈ graph A` a.e., then `(∫ f, ∫ g) ∈ graph A`.
 * `LinearPMap.IsClosed.ae_eq_add_intervalIntegral`: if `q = q₀ + ∫ₐᵗ w`, `A q = r`, `A w = z` and
@@ -43,30 +42,6 @@ open MeasureTheory Set Filter
 
 noncomputable section
 
-namespace MeasureTheory
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  {α : Type*} [MeasurableSpace α] {μ : Measure α}
-
-/-- **Integrals stay in closed subspaces**: if `f` is integrable and `f t ∈ S` for a.e. `t`, with
-`S` a closed subspace, then `∫ f ∈ S`. -/
-theorem integral_mem_of_ae_mem {S : Submodule ℝ E} (hS : IsClosed (S : Set E)) {f : α → E}
-    (hf : Integrable f μ) (hmem : ∀ᵐ t ∂μ, f t ∈ S) : ∫ t, f t ∂μ ∈ S := by
-  have : IsClosed (S : Set E) := hS
-  let π : E →L[ℝ] E ⧸ S := ⟨S.mkQ, Submodule.continuous_mkQ S⟩
-  have h1 : ∫ t, π (f t) ∂μ = π (∫ t, f t ∂μ) := π.integral_comp_comm hf
-  have h2 : ∫ t, π (f t) ∂μ = 0 := by
-    rw [← integral_zero]
-    refine integral_congr_ae ?_
-    filter_upwards [hmem] with t ht
-    change S.mkQ (f t) = 0
-    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ht
-  rw [h2] at h1
-  exact (Submodule.Quotient.mk_eq_zero S).mp h1.symm
-
-end MeasureTheory
-
 namespace LinearPMap
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -78,8 +53,7 @@ integrable and `(f t, g t) ∈ graph A` for a.e. `t`, then `(∫ f, ∫ g) ∈ g
 theorem IsClosed.integral_mem_graph (hA : A.IsClosed) {f : α → E} {g : α → F}
     (hf : Integrable f μ) (hg : Integrable g μ) (hfg : ∀ᵐ t ∂μ, (f t, g t) ∈ A.graph) :
     (∫ t, f t ∂μ, ∫ t, g t ∂μ) ∈ A.graph := by
-  have h := integral_mem_of_ae_mem hA (hf.prodMk hg) hfg
-  rwa [integral_pair hf hg] at h
+  simpa [integral_pair hf hg] using ClosedOperator.integral_mem_of_isClosed hA (hf.prodMk hg) hfg
 
 /-- **Hille's theorem for interval integrals**: if `f`, `g` are interval integrable on `[a, b]`
 and `(f t, g t) ∈ graph A` for a.e. `t` in `[a, b]`, then `(∫ₐᵇ f, ∫ₐᵇ g) ∈ graph A`. -/
@@ -108,24 +82,14 @@ theorem IsClosed.ae_eq_add_intervalIntegral (hA : A.IsClosed) {a b : ℝ} {q w :
   filter_upwards [he, hq, ae_restrict_mem measurableSet_Ioo] with t ht hqt htI
   have hsub : uIcc a t ⊆ Icc a b := by
     rw [uIcc_of_le htI.1.le]; exact Icc_subset_Icc_right htI.2.le
-  have hII (f : ℝ → E) (hf : IntegrableOn f (Ioo a b) volume) :
-      IntervalIntegrable f volume a t :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le htI.1.le).mpr
-      (hf.mono_set (Ioo_subset_Ioo_right htI.2.le))
-  have hIIF (f : ℝ → F) (hf : IntegrableOn f (Ioo a b) volume) :
-      IntervalIntegrable f volume a t :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le htI.1.le).mpr
-      (hf.mono_set (Ioo_subset_Ioo_right htI.2.le))
-  have hwz' : ∀ᵐ s ∂volume.restrict (uIcc a t), (w s, z s) ∈ A.graph := by
-    have hIcc : volume.restrict (uIcc a t) ≤ volume.restrict (Ioo a b) := by
-      rw [restrict_Ioo_eq_restrict_Icc]
-      exact Measure.restrict_mono hsub le_rfl
-    exact ae_mono hIcc hwz
-  have hint := hA.intervalIntegral_mem_graph (hII w hw) (hIIF z hz) hwz'
-  have hsum := A.graph.add_mem h₀ hint
-  have hdiff := A.graph.sub_mem hqt hsum
+  have hI : Ioo a t ⊆ Ioo a b := Ioo_subset_Ioo_right htI.2.le
+  have hint := hA.intervalIntegral_mem_graph
+    ((intervalIntegrable_iff_integrableOn_Ioo_of_le htI.1.le).2 (hw.mono_set hI))
+    ((intervalIntegrable_iff_integrableOn_Ioo_of_le htI.1.le).2 (hz.mono_set hI))
+    (ae_mono ((Measure.restrict_mono hsub le_rfl).trans_eq restrict_Ioo_eq_restrict_Icc.symm) hwz)
+  have hdiff := A.graph.sub_mem hqt (A.graph.add_mem h₀ hint)
   rw [Prod.mk_add_mk, Prod.mk_sub_mk, ht, sub_self] at hdiff
-  exact (sub_eq_zero.1 (A.graph_fst_eq_zero_snd hdiff rfl))
+  exact sub_eq_zero.1 (A.graph_fst_eq_zero_snd hdiff rfl)
 
 end LinearPMap
 
@@ -209,7 +173,6 @@ private theorem continuous_integral_smul [IsLocallyFiniteMeasure μ] {h : E → 
   have hm : MemLp h 2 μ := hh.memLp_of_hasCompactSupport hc
   have e : (fun f : L ↦ ∫ x, h x • (f : E → ℝ) x ∂μ) = fun f ↦ inner ℝ (hm.toLp h) f := by
     funext f
-    rw [MeasureTheory.L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [hm.coeFn_toLp] with x hx
     rw [hx, smul_eq_mul, RCLike.inner_apply, conj_trivial, mul_comm]

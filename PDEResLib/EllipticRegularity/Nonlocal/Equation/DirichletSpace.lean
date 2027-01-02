@@ -14,7 +14,7 @@ For a bounded set `Ω` the energy space of the Dirichlet problem consists of the
 
 * `HasGlobalEnergy s φ`: `φ ∈ H^s(ℝᵈ)`.
 * `IsDirichletTest s Ω φ`: `φ ∈ H^s(ℝᵈ)` and `φ = 0` outside `Ω`.
-* `gagliardoSq s φ`: the energy `∬ |φ(x) − φ(y)|² |x − y|^{−d−2s} dy dx`.
+
 * `dirichletSubmodule s Ω`: the closed subspace of the Hilbert space `H^s(ℝᵈ)` of functions
   vanishing outside `Ω`.
 
@@ -25,6 +25,11 @@ For a bounded set `Ω` the energy space of the Dirichlet problem consists of the
 * `exists_subseq_tendsto_of_isDirichletTest`: bounded sequences have subsequences which converge
   in `L²(ℝᵈ)`.
 * `isCompactOperator_dirichletToLp`: the embedding in `L²(ℝᵈ)` is compact.
+
+## References
+
+* M. Felsinger, M. Kassmann, P. Voigt, *The Dirichlet problem for nonlocal operators*, Math. Z. 279
+  (2015).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib TopologicalSpace
@@ -51,14 +56,6 @@ structure HasGlobalEnergy (s : ℝ) (φ : E → ℝ) : Prop where
 structure IsDirichletTest (s : ℝ) (Ω : Set E) (φ : E → ℝ) : Prop extends HasGlobalEnergy s φ where
   /-- The function vanishes outside `Ω`. -/
   zero : ∀ x ∉ Ω, φ x = 0
-
-/-- The energy `∬ |φ(x) − φ(y)|² |x − y|^{−d−2s} dy dx`. -/
-def gagliardoSq (s : ℝ) (φ : E → ℝ) : ℝ :=
-  ∫ z : E × E, (φ z.1 - φ z.2) ^ 2 * ‖z.1 - z.2‖ ^ (-((d : ℝ) + 2 * s)) ∂(volume.prod volume)
-
-/-- The energy is nonnegative. -/
-theorem gagliardoSq_nonneg (s : ℝ) (φ : E → ℝ) : 0 ≤ gagliardoSq s φ :=
-  integral_nonneg fun z ↦ by positivity
 
 /-- The energy integrand is integrable. -/
 theorem HasGlobalEnergy.integrable_sq_sub (hφ : HasGlobalEnergy s φ) :
@@ -103,9 +100,8 @@ theorem HasGlobalEnergy.const_mul (hφ : HasGlobalEnergy s φ) (c : ℝ) :
 theorem HasGlobalEnergy.hasLocalEnergy (hs : 0 < s) (hφ : HasGlobalEnergy s φ) (Ω : Set E) :
     HasLocalEnergy s Ω φ where
   weighted := by
-    have hw : Integrable fun y : E ↦ (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s)) := by
-      simpa using (integrableWeighted_const (d := d) (σ := 2 * s) (by positivity) 1).integrable
-    refine (hφ.memLp.integrable_sq.add hw).mono' (hφ.memLp.aestronglyMeasurable.mul
+    refine (hφ.memLp.integrable_sq.add (integrable_weight hs)).mono'
+      (hφ.memLp.aestronglyMeasurable.mul
       (continuous_weight _).aestronglyMeasurable) (.of_forall fun y ↦ ?_)
     have h1 : (1 + ‖y‖) ^ (-((d : ℝ) + 2 * s)) ≤ 1 :=
       Real.rpow_le_one_of_one_le_of_nonpos (by linarith [norm_nonneg y])
@@ -143,53 +139,42 @@ theorem exists_integral_sq_le_gagliardoSq (hd : 0 < d) (hs : 0 < s)
     rw [← Module.finrank_pos_iff (R := ℝ), finrank_euclideanSpace_fin]
     exact hd
   obtain ⟨R, hR0, hR⟩ := hΩ.subset_ball_lt 0 0
-  set p : ℝ := (d : ℝ) + 2 * s with hp
-  have hp0 : 0 < p := by positivity
-  -- the annulus `D` is outside `Ω`, at bounded distance
-  set D : Set E := ball 0 (2 * R) \ ball 0 R
-  have hDm : MeasurableSet D := measurableSet_ball.diff measurableSet_ball
-  have hDfin : volume D ≠ ⊤ := ((measure_mono sdiff_subset).trans_lt measure_ball_lt_top).ne
-  have hDpos : 0 < (volume D).toReal := by
-    refine ENNReal.toReal_pos (fun h0 ↦ ?_) hDfin
-    obtain ⟨y, hy⟩ := exists_norm_eq E (show (0 : ℝ) ≤ 3 / 2 * R by positivity)
-    have hopen : IsOpen {y : E | R < ‖y‖ ∧ ‖y‖ < 2 * R} :=
-      (isOpen_lt continuous_const continuous_norm).inter
-        (isOpen_lt continuous_norm continuous_const)
-    refine (hopen.measure_pos volume ⟨y, by rw [mem_ofPred_eq, hy]; constructor <;> linarith⟩).ne'
-      (measure_mono_null (fun z hz ↦ ?_) h0)
-    exact ⟨mem_ball_zero_iff.2 hz.2, fun h ↦ (mem_ball_zero_iff.1 h).not_gt hz.1⟩
-  set c : ℝ := (3 * R) ^ (-p) with hc
+  -- the ball `D` is outside `Ω`, at bounded distance
+  obtain ⟨y, hy⟩ := exists_norm_eq E (show (0 : ℝ) ≤ 2 * R by positivity)
+  set D : Set E := ball y R
+  have hDpos : 0 < volume.real D := ENNReal.toReal_pos (measure_ball_pos _ y hR0).ne'
+    measure_ball_lt_top.ne
+  set c : ℝ := (4 * R) ^ (-((d : ℝ) + 2 * s))
   have hc0 : 0 < c := by positivity
-  refine ⟨(c * (volume D).toReal)⁻¹, by positivity, fun φ hφ ↦ ?_⟩
-  rw [inv_mul_eq_div, le_div_iff₀ (by positivity)]
+  refine ⟨(c * volume.real D)⁻¹, by positivity, fun φ hφ ↦ ?_⟩
   have hint : Integrable (fun z : E × E ↦ φ z.1 ^ 2 * D.indicator (fun _ ↦ c) z.2)
-      (volume.prod volume) :=
-    hφ.memLp.integrable_sq.mul_prod ((integrable_indicator_iff hDm).2 (integrableOn_const hDfin))
+      (volume.prod volume) := hφ.memLp.integrable_sq.mul_prod
+    ((integrable_indicator_iff measurableSet_ball).2 (integrableOn_const measure_ball_lt_top.ne))
   have h1 : ∫ z : E × E, φ z.1 ^ 2 * D.indicator (fun _ ↦ c) z.2 ∂(volume.prod volume) =
-      (∫ x, φ x ^ 2) * (c * (volume D).toReal) := by
-    rw [integral_prod_mul (fun x ↦ φ x ^ 2) (D.indicator fun _ ↦ c), integral_indicator hDm,
-      setIntegral_const, smul_eq_mul, mul_comm c]
-    rfl
-  rw [← h1]
+      (∫ x, φ x ^ 2) * (c * volume.real D) := by
+    rw [integral_prod_mul (fun x ↦ φ x ^ 2) (D.indicator fun _ ↦ c),
+      integral_indicator_const c measurableSet_ball, smul_eq_mul, mul_comm c]
+  rw [inv_mul_eq_div, le_div_iff₀ (by positivity), ← h1]
   refine integral_mono hint hφ.integrable_sq_sub fun z ↦ ?_
   dsimp only
-  by_cases hz2 : z.2 ∈ D
-  · rw [indicator_of_mem hz2]
-    have h2 : φ z.2 = 0 := hφ.zero _ fun h ↦ hz2.2 (hR h)
-    by_cases hz1 : z.1 ∈ Ω
-    · rw [h2, sub_zero]
-      refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
-      have h3 := mem_ball_zero_iff.1 (hR hz1)
-      have h4 := mem_ball_zero_iff.1 hz2.1
-      have h5 : R ≤ ‖z.2‖ := not_lt.1 fun h ↦ hz2.2 (mem_ball_zero_iff.2 h)
-      have h6 : 0 < ‖z.1 - z.2‖ := by
-        have := norm_sub_norm_le z.2 z.1
-        rw [norm_sub_rev] at this
-        linarith
-      exact Real.rpow_le_rpow_of_nonpos h6 ((norm_sub_le _ _).trans (by linarith)) (by linarith)
-    · rw [hφ.zero _ hz1, zero_pow two_ne_zero, zero_mul]
-      positivity
-  · rw [indicator_of_notMem hz2, mul_zero]
+  by_cases hz : z.2 ∈ D ∧ z.1 ∈ Ω
+  · have h2 := mem_ball_iff_norm'.1 hz.1
+    have h3 := mem_ball_zero_iff.1 (hR hz.2)
+    have h4 := norm_sub_norm_le y z.2
+    have h5 := norm_le_norm_add_norm_sub' z.2 y
+    rw [norm_sub_rev] at h5
+    rw [indicator_of_mem hz.1,
+      hφ.zero z.2 fun h ↦ absurd (mem_ball_zero_iff.1 (hR h)) (by linarith),
+      sub_zero]
+    gcongr ?_ * ?_
+    refine Real.rpow_le_rpow_of_nonpos ?_ ((norm_sub_le _ _).trans (by linarith))
+      (neg_nonpos.2 (by positivity))
+    linarith [norm_sub_norm_le z.2 z.1, norm_sub_rev z.1 z.2]
+  · have : φ z.1 ^ 2 * D.indicator (fun _ ↦ c) z.2 = 0 := by
+      by_cases hz2 : z.2 ∈ D
+      · simp [hφ.zero _ fun h ↦ hz ⟨hz2, h⟩]
+      · simp [hz2]
+    rw [this]
     positivity
 
 /-! ### Compactness -/
@@ -217,9 +202,8 @@ theorem exists_subseq_tendsto_of_isDirichletTest (hs : 0 < s) (hΩ : Bornology.I
     rw [← eLpNorm_indicator_eq_eLpNorm_restrict hB]
     refine eLpNorm_mono ((hf _).memLp.sub hgi).aestronglyMeasurable fun x ↦ ?_
     by_cases hx : x ∈ Ω
-    · rw [indicator_of_mem (hR hx), Pi.sub_apply, Pi.sub_apply, indicator_of_mem hx]
-    · rw [Pi.sub_apply, indicator_of_notMem hx, (hf _).zero x hx, sub_zero, norm_zero]
-      exact norm_nonneg _
+    · simp [hR hx, hx]
+    · simp [hx, (hf _).zero x hx]
   refine ⟨Ω.indicator g, θ, hθ, hgi, fun x hx ↦ indicator_of_notMem hx _,
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le) hle⟩
 
@@ -267,28 +251,24 @@ theorem HasGlobalEnergy.exists_coe_ae_eq (hs : s ∈ Ioo (0 : ℝ) 1) (hφ : Has
 
 /-- The square of the `L²` seminorm as a Bochner integral. -/
 theorem toReal_eLpNorm_sq_eq_integral {X : Type*} [MeasurableSpace X] {μ : Measure X} {g : X → ℝ}
-    (hg : MemLp g 2 μ) : (eLpNorm g 2 μ).toReal ^ 2 = ∫ x, g x ^ 2 ∂μ := by
-  simpa only [Real.norm_eq_abs, sq_abs] using (integral_norm_sq_eq_toReal_eLpNorm_sq hg).symm
+    (hg : MemLp g 2 μ) : (eLpNorm g 2 μ).toReal ^ 2 = ∫ x, g x ^ 2 ∂μ :=
+  (L2Convergence.integral_sq_eq_sq_toReal_eLpNorm_two hg).symm
 
 /-- `∫ v² ≤ ‖v‖²` in `H^s(ℝᵈ)`. -/
 theorem integral_sq_le_norm_sq (hs : s ∈ Ioo (0 : ℝ) 1) (v : GlobalEnergySpace d s) :
     ∫ x, (v : E → ℝ) x ^ 2 ≤ ‖v‖ ^ 2 := by
   have h := WspSpace.eLpNorm_restrict_le_enorm v
   rw [eLpNorm_restrict_coe_top] at h
-  rw [← toReal_eLpNorm_sq_eq_integral (hasGlobalEnergy_coe hs v).memLp]
-  refine pow_le_pow_left₀ ENNReal.toReal_nonneg ?_ 2
-  rw [← toReal_eNorm v]
-  exact ENNReal.toReal_mono eNorm_ne_top h
+  rw [← toReal_eLpNorm_sq_eq_integral (hasGlobalEnergy_coe hs v).memLp, ← toReal_eNorm v]
+  exact pow_le_pow_left₀ ENNReal.toReal_nonneg (ENNReal.toReal_mono eNorm_ne_top h) 2
 
 /-- The energy is at most `‖v‖²` in `H^s(ℝᵈ)`. -/
 theorem gagliardoSq_le_norm_sq (hs : s ∈ Ioo (0 : ℝ) 1) (v : GlobalEnergySpace d s) :
     gagliardoSq s (v : E → ℝ) ≤ ‖v‖ ^ 2 := by
-  rw [(hasGlobalEnergy_coe hs v).gagliardoSq_eq]
   have h := WspSpace.fracDiffENorm_le_enorm_of_mem_Ioo hs v
   rw [fracDiffENorm_coe_top] at h
-  refine pow_le_pow_left₀ ENNReal.toReal_nonneg ?_ 2
-  rw [← toReal_eNorm v]
-  exact ENNReal.toReal_mono eNorm_ne_top h
+  rw [(hasGlobalEnergy_coe hs v).gagliardoSq_eq, ← toReal_eNorm v]
+  exact pow_le_pow_left₀ ENNReal.toReal_nonneg (ENNReal.toReal_mono eNorm_ne_top h) 2
 
 /-- `‖v‖² ≤ 2 (∫ v² + ∬ |v(x) − v(y)|² |x − y|^{−d−2s})` in `H^s(ℝᵈ)`. -/
 theorem norm_sq_le_two_mul (hs : s ∈ Ioo (0 : ℝ) 1) (v : GlobalEnergySpace d s) :
@@ -341,9 +321,7 @@ theorem isDirichletTest_indicator (hs : s ∈ Ioo (0 : ℝ) 1) (hΩ : Measurable
   have h : ((v : GlobalEnergySpace d s) : E → ℝ) =ᵐ[volume]
       Ω.indicator ((v : GlobalEnergySpace d s) : E → ℝ) := by
     filter_upwards [(mem_dirichletSubmodule_iff hΩ).1 v.2] with x hx
-    by_cases hxΩ : x ∈ Ω
-    · rw [indicator_of_mem hxΩ]
-    · rw [indicator_of_notMem hxΩ, hx hxΩ]
+    by_cases hxΩ : x ∈ Ω <;> simp [hxΩ, hx]
   exact ⟨h, (hasGlobalEnergy_coe hs _).congr_ae h, fun x hx ↦ indicator_of_notMem hx _⟩
 
 /-- Test functions of the Dirichlet problem define elements of the energy space. -/

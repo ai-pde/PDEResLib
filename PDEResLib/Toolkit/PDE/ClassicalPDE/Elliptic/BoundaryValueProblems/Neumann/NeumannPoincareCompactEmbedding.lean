@@ -78,9 +78,8 @@ theorem exists_eLpNorm_sub_setAverage_sq_le_mul_dirichletEnergy
   obtain ⟨C, hC0, hC⟩ := exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_meanZero hb hΩc hcpt
   refine ⟨C, hC0, fun u ↦ ?_⟩
   have := isFiniteMeasure_restrict_of_isBounded hb
-  have hvol : volume.real (Ω : Set (EuclideanSpace ℝ (Fin d))) ≠ 0 := by
-    rw [measureReal_def]
-    exact (volume_toReal_pos hb hΩc.nonempty).ne'
+  have hvol : volume.real (Ω : Set (EuclideanSpace ℝ (Fin d))) ≠ 0 :=
+    (volume_toReal_pos hb hΩc.nonempty).ne'
   set c : ℝ := ⨍ y in Ω, u y with hc
   set w : WkpSpace volume Ω 2 1 ℝ := u - c • oneH1 hb with hw
   have hw_coe : (⇑w : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -99,11 +98,9 @@ theorem exists_eLpNorm_sub_setAverage_sq_le_mul_dirichletEnergy
     rw [hw, WkpSpace.partialDerivLp_sub, WkpSpace.partialDerivLp_smul, partialDerivLp_oneH1,
       smul_zero, sub_zero]
   have h := hC w hw_mem
-  rw [Lp.norm_def, ← WkpSpace.coeFn_def, eLpNorm_congr_ae hw_coe] at h
   have hE : dirichletEnergy w = dirichletEnergy u := by
     simp only [dirichletEnergy_eq_sum, hw_grad]
-  rw [hE] at h
-  exact h
+  rwa [Lp.norm_def, ← WkpSpace.coeFn_def, eLpNorm_congr_ae hw_coe, hE] at h
 
 /-! ### The Neumann problem for Poisson's equation -/
 
@@ -118,7 +115,6 @@ def IsNeumannPoissonWeakSolution
 theorem inner_toLp_oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ⟪f, (oneH1 hb).toLp⟫_ℝ = ∫ x in Ω, f x := by
-  rw [L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [oneH1_coeFn hb] with x h2
   rw [← WkpSpace.coeFn_def, h2]
@@ -143,9 +139,7 @@ theorem neumannPoisson_exists_iff (hb : Bornology.IsBounded (Ω : Set (Euclidean
     (∃ u : WkpSpace volume Ω 2 1 ℝ, IsNeumannPoissonWeakSolution f u) ↔ ∫ x in Ω, f x = 0 := by
   constructor
   · rintro ⟨u, hu⟩
-    have h := hu (oneH1 hb)
-    rw [dirichletForm_oneH1_right, inner_toLp_oneH1] at h
-    exact h.symm
+    simpa [dirichletForm_oneH1_right, inner_toLp_oneH1] using (hu (oneH1 hb)).symm
   · intro hf
     obtain ⟨Cp, hCp, hP⟩ := exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_meanZero hb hΩc hcpt
     have hcompat : ⟪f, (oneH1 hb).toLp⟫_ℝ

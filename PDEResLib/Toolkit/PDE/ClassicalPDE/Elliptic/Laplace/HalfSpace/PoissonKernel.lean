@@ -33,7 +33,8 @@ The **Poisson kernel** of the half-space (Evans §2.2.4) is
 * `integrable_halfSpacePoissonKernel`, `memLp_halfSpacePoissonKernel`, and **unit mass**
   `integral_halfSpacePoissonKernel`: `∫ P_z = 1`.
 * `integral_subordination`, `halfSpacePoissonKernel_eq_integral` (Gamma subordination
-  `P_z(x) = ∫_0^∞ A_z(t) e^{−t‖x‖²} dt`) and `fourier_halfSpacePoissonKernel`:
+  `P_z(x) = ∫_0^∞ A_z(t) e^{−t‖x‖²} dt`), `fourier_eq_integral_of_gaussian_mixture` (the Fourier
+  transform of such an integral) and `fourier_halfSpacePoissonKernel`:
   `𝓕 P_z (ξ) = e^{−2π z ‖ξ‖}`.
 
 ## Implementation notes
@@ -71,7 +72,6 @@ theorem halfSpacePoissonConst_eq_two_div {F : Type*} [NormedAddCommGroup F]
     halfSpacePoissonConst n = 2 / ((n + 1) * volume.real (Metric.ball (0 : F) 1)) := by
   have : Nontrivial F := Module.nontrivial_of_finrank_eq_succ hF
   have hs : (0 : ℝ) < (n + 1 : ℝ) / 2 := by positivity
-  have hΓ : 0 < Real.Gamma ((n + 1 : ℝ) / 2) := Real.Gamma_pos_of_pos hs
   have hπ : √π ^ (n + 1) = π ^ ((n + 1 : ℝ) / 2) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul Real.pi_pos.le]
     push_cast; ring_nf
@@ -169,9 +169,8 @@ theorem halfSpacePoissonKernel_le_div_norm_pow {z : ℝ} (hz : 0 ≤ z) {x : E} 
     halfSpacePoissonKernel E z x ≤
       halfSpacePoissonConst (finrank ℝ E) * z / ‖x‖ ^ (finrank ℝ E + 1) := by
   have hc := halfSpacePoissonConst_pos (finrank ℝ E)
-  have ha : 0 < ‖x‖ := norm_pos_iff.mpr hx
   have hD : ‖x‖ ^ (finrank ℝ E + 1) ≤ (‖x‖ ^ 2 + z ^ 2) ^ ((finrank ℝ E + 1 : ℝ) / 2) := by
-    rw [← sq_rpow_succ_div_two ha.le]
+    rw [← sq_rpow_succ_div_two (norm_pos_iff.mpr hx).le]
     exact Real.rpow_le_rpow (by positivity) (by nlinarith) (by positivity)
   exact div_le_div_of_nonneg_left (by positivity) (by positivity) hD
 
@@ -207,11 +206,9 @@ theorem integrable_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) :
   have h1 : Integrable (halfSpacePoissonKernel E 1) := by
     have h := (integrable_rpow_neg_one_add_norm_sq (E := E) (μ := volume)
       (r := finrank ℝ E + 1) (by simp)).const_mul (halfSpacePoissonConst (finrank ℝ E))
-    refine h.congr (Filter.Eventually.of_forall fun v ↦ ?_)
-    rw [halfSpacePoissonKernel_one, neg_div]
-  refine ((h1.comp_smul (inv_ne_zero hz.ne')).const_mul (z ^ finrank ℝ E)⁻¹).congr
-    (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [halfSpacePoissonKernel_eq_one hz]
+    exact h.congr (Filter.Eventually.of_forall fun v ↦ by rw [halfSpacePoissonKernel_one, neg_div])
+  exact ((h1.comp_smul (inv_ne_zero hz.ne')).const_mul (z ^ finrank ℝ E)⁻¹).congr
+    (Filter.Eventually.of_forall fun x ↦ by rw [halfSpacePoissonKernel_eq_one hz])
 
 /-- **Unit mass**: `∫ P_z = 1` for `z > 0`. -/
 theorem integral_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) :
@@ -222,14 +219,11 @@ theorem integral_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) :
     smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hz.ne'), one_mul]
   simp_rw [halfSpacePoissonKernel_one]
   rw [integral_const_mul, OneAddNormSqIntegral.integral_rpow_neg_one_add_norm_sq
-    (by rw [← hn]; linarith), ← hn, halfSpacePoissonConst]
+    (by linarith), ← hn, halfSpacePoissonConst]
   have e : (n + 1 : ℝ) / 2 - (n : ℝ) / 2 = 1 / 2 := by ring
-  have hΓ : 0 < Real.Gamma ((n + 1 : ℝ) / 2) := Real.Gamma_pos_of_pos (by positivity)
   have hπ : π ^ ((n + 1 : ℝ) / 2) = π ^ ((n : ℝ) / 2) * √π := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add Real.pi_pos]; ring_nf
   rw [e, Real.Gamma_one_half_eq, hπ]
-  have hp : 0 < π ^ ((n : ℝ) / 2) := by positivity
-  have hs : 0 < √π := Real.sqrt_pos.mpr Real.pi_pos
   field_simp
 
 /-- `∫⁻ ‖P_z‖ₑ = 1` for `z > 0`. -/
@@ -238,8 +232,7 @@ theorem lintegral_enorm_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) :
   have h := ofReal_integral_eq_lintegral_ofReal (integrable_halfSpacePoissonKernel (E := E) hz)
     (Filter.Eventually.of_forall fun y ↦ (halfSpacePoissonKernel_pos hz y).le)
   rw [integral_halfSpacePoissonKernel hz, ENNReal.ofReal_one] at h
-  rw [h]
-  exact lintegral_congr fun y ↦ Real.eNorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le
+  simpa [h] using lintegral_congr fun y ↦ Real.eNorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le
 
 end Kernel
 
@@ -250,84 +243,53 @@ theorem integral_exp_neg_sub_div_sq {c : ℝ} (hc : 0 ≤ c) :
     ∫ s in Ioi (0 : ℝ), Real.exp (-(s - c / s) ^ 2) = √π / 2 := by
   rcases hc.eq_or_lt with rfl | hc
   · simpa using integral_gaussian_Ioi 1
-  set f : ℝ → ℝ := fun s ↦ s - c / s with hf
-  have hf' : ∀ s ∈ Ioi (0 : ℝ), HasDerivWithinAt f (1 + c / s ^ 2) (Ioi 0) s := by
-    intro s hs
-    have h := (hasDerivAt_id' s).sub ((hasDerivAt_inv (mem_Ioi.1 hs).ne').const_mul c)
-    have e : f = fun t ↦ t - c * t⁻¹ := by funext t; simp [hf, div_eq_mul_inv]
-    rw [e]
-    exact (h.congr_deriv (by ring)).hasDerivWithinAt
-  have hinj : InjOn f (Ioi 0) := StrictMonoOn.injOn fun s hs t ht hst ↦ by
-    have : c / t < c / s := div_lt_div_of_pos_left hc hs hst
-    simp only [hf]; linarith
-  have himg : f '' Ioi 0 = univ := by
-    refine eq_univ_of_forall fun v ↦ ?_
-    have hD := Real.sq_sqrt (show 0 ≤ v ^ 2 + 4 * c by positivity)
-    have hlt : |v| < √(v ^ 2 + 4 * c) := by
-      rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
-    have hpos : 0 < (v + √(v ^ 2 + 4 * c)) / 2 := by linarith [neg_abs_le v]
-    refine ⟨(v + √(v ^ 2 + 4 * c)) / 2, hpos, ?_⟩
-    have key : c / ((v + √(v ^ 2 + 4 * c)) / 2) = (√(v ^ 2 + 4 * c) - v) / 2 := by
-      rw [div_eq_iff hpos.ne']; linear_combination (-1 / 4 : ℝ) * hD
-    simp only [hf, key]
+  set r : ℝ → ℝ := fun v ↦ √(v ^ 2 + 4 * c)
+  have hr (v : ℝ) : r v ^ 2 = v ^ 2 + 4 * c := Real.sq_sqrt (by positivity)
+  have hr0 (v : ℝ) : 0 < r v := Real.sqrt_pos.2 (by positivity)
+  have hlt (v : ℝ) : |v| < r v := abs_lt_of_sq_lt_sq (by linarith [hr v]) (hr0 v).le
+  -- the inverse substitution `φ(v) = (v + √(v² + 4c)) / 2`, so that `φ − c / φ = v`
+  set φ : ℝ → ℝ := fun v ↦ (v + r v) / 2
+  have hφ0 (v : ℝ) : 0 < φ v := half_pos (by linarith [neg_abs_le v, hlt v])
+  have hφ (v : ℝ) : φ v - c / φ v = v := by
+    rw [sub_eq_iff_eq_add, ← sub_eq_iff_eq_add', eq_div_iff (hφ0 v).ne']
+    linear_combination hr v / 4
+  have himg : φ '' univ = Ioi 0 := by
+    refine Subset.antisymm (by rintro _ ⟨v, -, rfl⟩; exact hφ0 v) fun s (hs : 0 < s) ↦
+      ⟨s - c / s, mem_univ _, ?_⟩
+    have h : r (s - c / s) = s + c / s :=
+      (congrArg Real.sqrt (show (s - c / s) ^ 2 + 4 * c = (s + c / s) ^ 2 by
+        field_simp; ring)).trans (Real.sqrt_sq (by positivity))
+    change (s - c / s + r (s - c / s)) / 2 = s
+    rw [h]
     ring
-  have hGi : Integrable (fun v : ℝ ↦ Real.exp (-v ^ 2)) := by
+  have hφ' (v : ℝ) : HasDerivAt φ ((1 + v / r v) / 2) v := by
+    refine (((hasDerivAt_id v).add (((hasDerivAt_pow 2 v).add_const (4 * c)).sqrt
+      (by positivity))).div_const 2).congr_deriv ?_
+    ring
+  have hq (v : ℝ) : |v / r v| ≤ 1 := by
+    simpa [abs_div, abs_of_pos (hr0 v)] using div_le_one_of_le₀ (hlt v).le (hr0 v).le
+  have hG : Integrable fun v : ℝ ↦ Real.exp (-v ^ 2) := by
     simpa using integrable_exp_neg_mul_sq one_pos
-  have hI : IntegrableOn (fun s ↦ |1 + c / s ^ 2| • Real.exp (-(f s) ^ 2)) (Ioi 0) :=
-    (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hf' hinj _).1
-      (by rw [himg]; exact hGi.integrableOn)
-  have hsum : ∫ s in Ioi 0, |1 + c / s ^ 2| • Real.exp (-(f s) ^ 2) = √π := by
-    rw [← integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hf' hinj
-      (fun v ↦ Real.exp (-v ^ 2)), himg, Measure.restrict_univ]
-    simpa using integral_gaussian 1
-  -- the reflection `s ↦ c / s` exchanges the two halves of `(1 + c/s²) ds`
-  have hψ' : ∀ u ∈ Ioi (0 : ℝ), HasDerivWithinAt (fun u ↦ c / u) (-(c / u ^ 2)) (Ioi 0) u := by
-    intro u hu
-    have h := (hasDerivAt_inv (mem_Ioi.1 hu).ne').const_mul c
-    simp only [div_eq_mul_inv]
-    exact (h.congr_deriv (by ring)).hasDerivWithinAt
-  have hψinj : InjOn (fun u ↦ c / u) (Ioi 0) := StrictAntiOn.injOn fun s hs t ht hst ↦
-    div_lt_div_of_pos_left hc hs hst
-  have hψimg : (fun u ↦ c / u) '' Ioi 0 = Ioi 0 := by
-    ext v
-    constructor
-    · rintro ⟨u, hu, rfl⟩; exact div_pos hc hu
-    · intro hv; exact ⟨c / v, div_pos hc hv, div_div_cancel₀ hc.ne'⟩
-  have hrefl : ∫ s in Ioi 0, Real.exp (-(f s) ^ 2) =
-      ∫ u in Ioi 0, c / u ^ 2 * Real.exp (-(f u) ^ 2) := by
-    conv_lhs =>
-      rw [← hψimg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hψ' hψinj]
-    refine setIntegral_congr_fun measurableSet_Ioi fun u hu ↦ ?_
-    have hu : 0 < u := hu
-    simp only [hf, smul_eq_mul, abs_neg, div_div_cancel₀ hc.ne',
-      abs_of_pos (by positivity : 0 < c / u ^ 2)]
-    congr 2
-    ring
-  have hmeas : Measurable fun s ↦ Real.exp (-(f s) ^ 2) := by
-    simp only [hf]; fun_prop
-  have hA : IntegrableOn (fun s ↦ Real.exp (-(f s) ^ 2)) (Ioi 0) := by
-    refine hI.mono' hmeas.aestronglyMeasurable
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun s hs ↦ ?_)
-    have : 0 ≤ c / s ^ 2 := by have : (0:ℝ) < s := hs; positivity
-    rw [Real.norm_of_nonneg (Real.exp_pos _).le, smul_eq_mul, abs_of_nonneg (by linarith)]
-    nlinarith [Real.exp_pos (-(f s) ^ 2)]
-  have hB : IntegrableOn (fun s ↦ c / s ^ 2 * Real.exp (-(f s) ^ 2)) (Ioi 0) := by
-    refine hI.mono'
-      ((by fun_prop : Measurable fun s : ℝ ↦ c / s ^ 2).mul hmeas).aestronglyMeasurable
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun s hs ↦ ?_)
-    have : 0 ≤ c / s ^ 2 := by have : (0:ℝ) < s := hs; positivity
-    rw [Real.norm_of_nonneg (by positivity), smul_eq_mul, abs_of_nonneg (by linarith)]
-    nlinarith [Real.exp_pos (-(f s) ^ 2)]
-  have hsplit : ∫ s in Ioi 0, |1 + c / s ^ 2| • Real.exp (-(f s) ^ 2) =
-      (∫ s in Ioi 0, Real.exp (-(f s) ^ 2)) +
-        ∫ s in Ioi 0, c / s ^ 2 * Real.exp (-(f s) ^ 2) := by
-    rw [← integral_add hA hB]
-    refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
-    have : 0 ≤ c / s ^ 2 := by have : (0:ℝ) < s := hs; positivity
-    simp only [smul_eq_mul, abs_of_nonneg (by linarith : (0:ℝ) ≤ 1 + c / s ^ 2)]
-    ring
-  rw [← hrefl, hsum] at hsplit
-  linarith
+  -- the second part of `φ'` is odd
+  have hodd : ∫ v, v / r v * Real.exp (-v ^ 2) = 0 := by
+    have h := integral_neg_eq_self (fun v ↦ v / r v * Real.exp (-v ^ 2)) volume
+    simp only [r, neg_sq, neg_div, neg_mul, integral_neg] at h ⊢
+    linarith
+  rw [← himg, integral_image_eq_integral_abs_deriv_smul .univ
+    (fun v _ ↦ (hφ' v).hasDerivWithinAt)
+    (Function.LeftInverse.injective (g := fun s ↦ s - c / s) hφ).injOn,
+    Measure.restrict_univ]
+  calc ∫ v, |(1 + v / r v) / 2| • Real.exp (-(φ v - c / φ v) ^ 2)
+      = ∫ v, 1 / 2 * (Real.exp (-v ^ 2) + v / r v * Real.exp (-v ^ 2)) := by
+        congr 1 with v
+        rw [hφ, abs_of_nonneg (by linarith [neg_le_of_abs_le (hq v)]), smul_eq_mul]
+        ring
+    _ = √π / 2 := by
+        rw [integral_const_mul, integral_add hG (hG.bdd_mul (c := 1)
+          (by fun_prop : Measurable fun v ↦ v / r v).aestronglyMeasurable
+          (.of_forall hq)), hodd, show ∫ v : ℝ, Real.exp (-v ^ 2) = √π by
+            simpa using integral_gaussian 1]
+        ring
 
 /-- **Subordination**: `∫_0^∞ t^{−1/2} e^{−α²t} e^{−β²/t} dt = (√π/α) e^{−2αβ}` for `α > 0`,
 `β ≥ 0` (substitution `t = (s/α)²`, then `integral_exp_neg_sub_div_sq`). -/
@@ -338,7 +300,6 @@ theorem integral_subordination {α β : ℝ} (hα : 0 < α) (hβ : 0 ≤ β) :
       HasDerivWithinAt (fun s ↦ (s / α) ^ 2) (2 * s / α ^ 2) (Ioi 0) s := by
     intro s _
     have h := ((hasDerivAt_id' s).div_const α).pow 2
-    have := hα.ne'
     exact (h.congr_deriv (by norm_num; field_simp)).hasDerivWithinAt
   have hφinj : InjOn (fun s ↦ (s / α) ^ 2) (Ioi 0) := StrictMonoOn.injOn fun s hs t ht hst ↦
     pow_lt_pow_left₀ (div_lt_div_of_pos_right hst hα) (div_pos hs hα).le two_ne_zero
@@ -384,8 +345,6 @@ variable {E : Type*} [NormedAddCommGroup E]
 theorem poissonWeight_nonneg {n : ℕ} {z t : ℝ} (hz : 0 ≤ z) (ht : 0 ≤ t) :
     0 ≤ poissonWeight n z t := by
   unfold poissonWeight
-  have := Real.rpow_nonneg ht ((n + 1 : ℝ) / 2 - 1)
-  have := Real.rpow_nonneg Real.pi_pos.le (-((n + 1 : ℝ) / 2))
   positivity
 
 /-- `A_z(t) e^{−t‖x‖²} = π^{−(n+1)/2} z t^{(n−1)/2} e^{−(‖x‖² + z²)t}`. -/
@@ -418,64 +377,59 @@ theorem halfSpacePoissonKernel_eq_integral {z : ℝ} (hz : 0 < z) (x : E) :
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+/-- **Fourier transform of a mixture of Gaussians**: if `P ∈ L¹(E)` is
+`P(x) = ∫_0^∞ W(t) e^{−t‖x‖²} dt` with a weight `W ≥ 0`, then
+`𝓕 P (ξ) = ∫_0^∞ W(t) (π/t)^{n/2} e^{−π²‖ξ‖²/t} dt`, `n = dim E`. -/
+theorem fourier_eq_integral_of_gaussian_mixture {W : ℝ → ℝ} {P : E → ℝ} (hW : Measurable W)
+    (hW0 : ∀ t ∈ Ioi 0, 0 ≤ W t)
+    (hWi : ∀ x : E, IntegrableOn (fun t ↦ W t * Real.exp (-(t * ‖x‖ ^ 2))) (Ioi 0))
+    (hP : Integrable P) (hPW : ∀ x, P x = ∫ t in Ioi 0, W t * Real.exp (-(t * ‖x‖ ^ 2))) (ξ : E) :
+    𝓕 (fun x ↦ (P x : ℂ)) ξ = (∫ t in Ioi 0, W t * (π / t) ^ ((finrank ℝ E : ℝ) / 2) *
+      Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) := by
+  set e : E → ℂ := fun x ↦ Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I) with he
+  set G : ℝ → E → ℂ := fun t x ↦ e x * ((W t * Real.exp (-(t * ‖x‖ ^ 2)) : ℝ) : ℂ) with hG
+  have hGm : AEStronglyMeasurable (Function.uncurry G)
+      ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
+    simp only [hG, he, Function.uncurry_def]
+    fun_prop
+  have h1 (x : E) : IntegrableOn (fun t ↦ G t x) (Ioi 0) := (hWi x).ofReal.const_mul (e x)
+  have h2 : Integrable (fun x : E ↦ ∫ t in Ioi (0 : ℝ), ‖G t x‖) := by
+    refine hP.congr (.of_forall fun x ↦ ?_)
+    rw [hPW]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
+    simp only [hG]
+    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg (mul_nonneg (hW0 t ht) (Real.exp_pos _).le)]
+  have hin : ∀ t ∈ Ioi (0 : ℝ), ∫ x, G t x = ((W t * (π / t) ^ ((finrank ℝ E : ℝ) / 2) *
+      Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) : ℂ) := fun t ht ↦ by
+    have hg := fourier_gaussian_innerProductSpace (V := E) (b := (t : ℂ)) (by simpa using ht) ξ
+    rw [Real.fourier_eq'] at hg
+    calc ∫ x, G t x = W t * ∫ x : E, e x • Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) := by
+          rw [← integral_const_mul]
+          refine integral_congr_ae (.of_forall fun x ↦ ?_)
+          simp only [hG, smul_eq_mul]
+          push_cast
+          ring_nf
+      _ = _ := by
+          rw [hg]
+          push_cast [Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
+          ring_nf
+  calc 𝓕 (fun x ↦ (P x : ℂ)) ξ = ∫ x, ∫ t in Ioi 0, G t x := by
+        rw [Real.fourier_eq']
+        refine integral_congr_ae (.of_forall fun x ↦ ?_)
+        simp only [hPW, hG, ← integral_complex_ofReal, smul_eq_mul, integral_const_mul, he]
+    _ = _ := by
+        rw [← integral_integral_swap ((integrable_prod_iff' hGm).2 ⟨.of_forall h1, h2⟩),
+          setIntegral_congr_fun measurableSet_Ioi hin, integral_complex_ofReal]
+
 /-- **Fourier transform of the Poisson kernel**: `𝓕 P_z (ξ) = e^{−2π z ‖ξ‖}` for `z > 0`. -/
 theorem fourier_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) (ξ : E) :
     𝓕 (fun x ↦ (halfSpacePoissonKernel E z x : ℂ)) ξ = Real.exp (-(2 * π * z * ‖ξ‖)) := by
   set n := finrank ℝ E with hn
-  set e : E → ℂ := fun x ↦ Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I)
-  set F : ℝ → E → ℂ := fun t x ↦
-    e x * ((poissonWeight n z t * Real.exp (-(t * ‖x‖ ^ 2)) : ℝ) : ℂ) with hF
-  have hnorm : ∀ t ∈ Ioi (0 : ℝ), ∀ x,
-      ‖F t x‖ = poissonWeight n z t * Real.exp (-(t * ‖x‖ ^ 2)) := by
-    intro t ht x
-    rw [hF, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
-      Real.norm_of_nonneg
-        (mul_nonneg (poissonWeight_nonneg hz.le (le_of_lt ht)) (Real.exp_pos _).le)]
-  have hmeas : AEStronglyMeasurable (Function.uncurry F)
-      ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
-    refine Measurable.aestronglyMeasurable ?_
-    simp only [hF, e, poissonWeight, Function.uncurry_def]
-    fun_prop
-  have h1 : ∀ᵐ x : E, IntegrableOn (fun t ↦ F t x) (Ioi 0) :=
-    Filter.Eventually.of_forall fun x ↦
-      ((integrableOn_poissonWeight_mul_exp n hz x).ofReal.const_mul (e x))
-  have h2 : Integrable (fun x : E ↦ ∫ t in Ioi (0 : ℝ), ‖F t x‖) := by
-    refine (integrable_halfSpacePoissonKernel (E := E) hz).congr
-      (Filter.Eventually.of_forall fun x ↦ ?_)
-    rw [halfSpacePoissonKernel_eq_integral hz]
-    exact (setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ hnorm t ht x).symm
-  have hrepr : ∀ x, e x • (halfSpacePoissonKernel E z x : ℂ) = ∫ t in Ioi 0, F t x := by
-    intro x
-    rw [halfSpacePoissonKernel_eq_integral hz, ← integral_complex_ofReal, smul_eq_mul,
-      ← integral_const_mul]
-  have hin : ∀ t ∈ Ioi (0 : ℝ), ∫ x, F t x =
-      ((poissonWeight n z t * (π / t) ^ ((n : ℝ) / 2) * Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) :
-        ℂ) := by
-    intro t ht
-    have ht : 0 < t := ht
-    have hg := fourier_gaussian_innerProductSpace (V := E) (b := (t : ℂ)) (by simpa using ht) ξ
-    rw [Real.fourier_eq'] at hg
-    have e1 : (fun x ↦ F t x) = fun x ↦ (poissonWeight n z t : ℂ) *
-        (Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I) • Complex.exp (-(t : ℂ) * ‖x‖ ^ 2)) := by
-      funext x
-      simp only [hF, e, smul_eq_mul]
-      push_cast
-      ring_nf
-    have hexp : ((n : ℕ) : ℂ) / 2 = (((n : ℝ) / 2 : ℝ) : ℂ) := by push_cast; ring
-    rw [e1, integral_const_mul, hg, ← hn, ← Complex.ofReal_div, hexp,
-      ← Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
-    push_cast
-    ring_nf
-  have hF : 𝓕 (fun x ↦ (halfSpacePoissonKernel E z x : ℂ)) ξ = ∫ x, ∫ t in Ioi 0, F t x := by
-    rw [Real.fourier_eq']; exact integral_congr_ae (Filter.Eventually.of_forall hrepr)
-  have hswap : ∫ t in Ioi (0 : ℝ), ∫ x, F t x = ∫ x, ∫ t in Ioi (0 : ℝ), F t x :=
-    integral_integral_swap ((integrable_prod_iff' hmeas).2 ⟨h1, h2⟩)
-  rw [hF, ← hswap, setIntegral_congr_fun measurableSet_Ioi hin, integral_complex_ofReal]
   have hreal : ∀ t ∈ Ioi (0 : ℝ), poissonWeight n z t * (π / t) ^ ((n : ℝ) / 2) *
       Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) = π ^ (-(1 / 2 : ℝ)) * z *
       (t ^ (-(1 / 2 : ℝ)) * Real.exp (-(z ^ 2 * t)) * Real.exp (-((π * ‖ξ‖) ^ 2 / t))) := by
     intro t ht
-    have ht : 0 < t := ht
     rw [poissonWeight, Real.div_rpow Real.pi_pos.le ht.le, mul_pow]
     have h1 : π ^ (-((n + 1 : ℝ) / 2)) * π ^ ((n : ℝ) / 2) = π ^ (-(1 / 2 : ℝ)) := by
       rw [← Real.rpow_add Real.pi_pos]; ring_nf
@@ -484,11 +438,12 @@ theorem fourier_halfSpacePoissonKernel {z : ℝ} (hz : 0 < z) (ξ : E) :
     rw [← h1, ← h2]
     have : t ^ ((n : ℝ) / 2) ≠ 0 := (Real.rpow_pos_of_pos ht _).ne'
     field_simp
-  rw [setIntegral_congr_fun measurableSet_Ioi hreal, integral_const_mul,
-    integral_subordination hz (by positivity)]
-  congr 1
-  rw [Real.rpow_neg Real.pi_pos.le, ← Real.sqrt_eq_rpow]
-  have : √π ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
+  rw [fourier_eq_integral_of_gaussian_mixture (by unfold poissonWeight; fun_prop)
+    (fun t ht ↦ poissonWeight_nonneg hz.le (le_of_lt ht))
+    (integrableOn_poissonWeight_mul_exp n hz) (integrable_halfSpacePoissonKernel hz)
+    (halfSpacePoissonKernel_eq_integral hz), setIntegral_congr_fun measurableSet_Ioi hreal,
+    integral_const_mul, integral_subordination hz (by positivity), Real.rpow_neg Real.pi_pos.le,
+    ← Real.sqrt_eq_rpow]
   field_simp
 
 end Fourier
@@ -501,11 +456,10 @@ private theorem memLp_of_integrable_of_abs_le {α : Type*} [MeasurableSpace α] 
     MemLp f r μ := by
   rcases eq_or_ne r ⊤ with rfl | hrt
   · exact memLp_top_of_bound hf.1 C
-      (Filter.Eventually.of_forall fun x ↦ by rw [Real.norm_eq_abs]; exact hC x)
-  have hr0 : r ≠ 0 := (zero_lt_one.trans_le hr).ne'
+      (Filter.Eventually.of_forall fun x ↦ by exact hC x)
   have hρ : 1 ≤ r.toReal := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hrt hr
-  rw [← integrable_norm_rpow_iff hf.1 hr0 hrt]
+    exact ENNReal.toReal_mono hrt hr
+  rw [← integrable_norm_rpow_iff hf.1 ((zero_lt_one.trans_le hr).ne') hrt]
   refine (hf.norm.const_mul (C ^ (r.toReal - 1))).mono'
     (hf.1.norm.aemeasurable.pow_const _).aestronglyMeasurable ?_
   refine Filter.Eventually.of_forall fun x ↦ ?_
@@ -516,7 +470,7 @@ private theorem memLp_of_integrable_of_abs_le {α : Type*} [MeasurableSpace α] 
     _ ≤ C ^ (r.toReal - 1) * ‖f x‖ := by
         rw [Real.rpow_one]
         exact mul_le_mul_of_nonneg_right
-          (Real.rpow_le_rpow ha (by rw [Real.norm_eq_abs]; exact hC x) (by linarith)) ha
+          (Real.rpow_le_rpow ha (by exact hC x) (by linarith)) ha
 
 section Lp
 
@@ -535,37 +489,22 @@ and `‖y‖ ≥ δ`, namely `B(y) = c_n ((1 + δ²)/δ²)^{(n+1)/2} (1 + ‖y�
 theorem exists_halfSpacePoissonKernel_le_mul_of_le_norm {δ : ℝ} (hδ : 0 < δ) :
     ∃ B : E → ℝ, Integrable B ∧
       ∀ z, 0 < z → ∀ y, δ ≤ ‖y‖ → halfSpacePoissonKernel E z y ≤ z * B y := by
-  set n := finrank ℝ E with hn
-  have hs : (0 : ℝ) ≤ (n + 1 : ℝ) / 2 := by positivity
-  have hc : 0 ≤ halfSpacePoissonConst n := (halfSpacePoissonConst_pos n).le
-  refine ⟨fun y ↦ halfSpacePoissonConst n *
-    ((1 + δ ^ 2) / δ ^ 2) ^ ((n + 1 : ℝ) / 2) * (1 + ‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)), ?_, ?_⟩
-  · have h := integrable_rpow_neg_one_add_norm_sq (E := E) (μ := volume)
-      (r := n + 1) (by simp [hn])
-    simp only [neg_div] at h
-    exact h.const_mul _
-  · intro z hz y hy
-    have hy0 : 0 < ‖y‖ := hδ.trans_le hy
-    rw [halfSpacePoissonKernel, ← hn, div_eq_mul_inv, ← Real.rpow_neg (by positivity)]
-    have h1 : (‖y‖ ^ 2 + z ^ 2) ^ (-((n + 1 : ℝ) / 2)) ≤ (‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)) :=
-      Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith) (by linarith)
-    have hle : δ ^ 2 / (1 + δ ^ 2) * (1 + ‖y‖ ^ 2) ≤ ‖y‖ ^ 2 := by
-      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
-    have h2 : (‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)) ≤
-        ((1 + δ ^ 2) / δ ^ 2) ^ ((n + 1 : ℝ) / 2) * (1 + ‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2)) := by
-      calc (‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2))
-          ≤ (δ ^ 2 / (1 + δ ^ 2) * (1 + ‖y‖ ^ 2)) ^ (-((n + 1 : ℝ) / 2)) :=
-            Real.rpow_le_rpow_of_nonpos (by positivity) hle (by linarith)
-        _ = _ := by
-            rw [Real.mul_rpow (by positivity) (by positivity),
-              Real.rpow_neg (by positivity : (0 : ℝ) ≤ δ ^ 2 / (1 + δ ^ 2)),
-              ← Real.inv_rpow (by positivity), inv_div]
-    calc halfSpacePoissonConst n * z *
-          (‖y‖ ^ 2 + z ^ 2) ^ (-((n + 1 : ℝ) / 2))
-        ≤ halfSpacePoissonConst n * z *
-          (((1 + δ ^ 2) / δ ^ 2) ^ ((n + 1 : ℝ) / 2) * (1 + ‖y‖ ^ 2) ^ (-((n + 1 : ℝ) / 2))) :=
-          mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
-      _ = _ := by ring
+  have hc := halfSpacePoissonConst_pos (finrank ℝ E)
+  refine ⟨fun y ↦ halfSpacePoissonConst (finrank ℝ E) * (1 + δ⁻¹) ^ (finrank ℝ E + 1) *
+    (1 + ‖y‖) ^ (-((finrank ℝ E : ℝ) + 1)), (integrable_one_add_norm (by linarith)).const_mul _,
+    fun z hz y hy ↦ ?_⟩
+  have hy0 : 0 < ‖y‖ := hδ.trans_le hy
+  have h : 1 + ‖y‖ ≤ (1 + δ⁻¹) * ‖y‖ := by
+    have := mul_le_mul_of_nonneg_left hy (inv_nonneg.2 hδ.le)
+    rw [inv_mul_cancel₀ hδ.ne'] at this
+    linarith
+  refine (halfSpacePoissonKernel_le_div_norm_pow hz.le (norm_pos_iff.1 hy0)).trans ?_
+  beta_reduce
+  rw [Real.rpow_neg (by positivity), ← Nat.cast_add_one, Real.rpow_natCast, ← div_eq_mul_inv,
+    mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+  calc _ ≤ halfSpacePoissonConst (finrank ℝ E) * z * ((1 + δ⁻¹) * ‖y‖) ^ (finrank ℝ E + 1) := by
+        gcongr
+    _ = _ := by rw [mul_pow]; ring
 
 end Lp
 

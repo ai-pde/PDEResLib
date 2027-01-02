@@ -1,5 +1,5 @@
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
@@ -92,49 +92,24 @@ theorem integral_divergence_eq_zero (F : ℝⁿ⁺¹ → ℝⁿ⁺¹) (F' : ℝ�
 /-- **Periodic integration by parts**: `∫_Q (|∇u|² + u Δu) = 0` for `u ∈ C²(𝕋ᴺ)`. -/
 theorem integral_gradSq_add_mul_lap {u : ℝⁿ⁺¹ → ℝ} (hu : ContDiff ℝ 2 u) (hper : IsUnitPeriodic u) :
     ∫ x in Icc (0 : ℝⁿ⁺¹) 1, ((∑ i, pd i u x ^ 2) + u x * lap u x) = 0 := by
-  have hu1 : ContDiff ℝ 1 u := hu.of_le one_le_two
-  have hpd1 : ∀ i, ContDiff ℝ 1 (pd i u) := fun i ↦ contDiff_pd (k := 1) hu i
-  have hud : Differentiable ℝ u := hu1.differentiable one_ne_zero
-  have hpdd : ∀ i, Differentiable ℝ (pd i u) := fun i ↦ (hpd1 i).differentiable one_ne_zero
+  have hpd (i) : ContDiff ℝ 1 (pd i u) := contDiff_pd (k := 1) hu i
   -- the field `F = u ∇u`
-  obtain ⟨F, hF⟩ : ∃ F : ℝⁿ⁺¹ → ℝⁿ⁺¹, F = fun x i ↦ u x * pd i u x := ⟨_, rfl⟩
-  obtain ⟨F', hF'⟩ : ∃ F' : ℝⁿ⁺¹ → ℝⁿ⁺¹ →L[ℝ] ℝⁿ⁺¹,
-      F' = fun x ↦ ContinuousLinearMap.pi fun i ↦ fderiv ℝ (fun y ↦ u y * pd i u y) x := ⟨_, rfl⟩
-  have hFc : Continuous F := by
-    rw [hF]
-    exact continuous_pi fun i ↦ hu.continuous.mul (hpd1 i).continuous
-  have hFd : ∀ x, HasFDerivAt F (F' x) x := by
-    intro x
-    rw [hF, hF']
-    refine hasFDerivAt_pi.mpr fun i ↦ ?_
-    exact ((hud x).mul (hpdd i x)).hasFDerivAt
-  have hFper : IsUnitPeriodic F := by
-    intro x j
-    rw [hF]
-    funext i
-    simp only
-    rw [hper x j, pd_periodic hper i x j]
-  have hdiv_eq : ∀ x, ∑ i, F' x (Pi.single i 1) i = (∑ i, pd i u x ^ 2) + u x * lap u x := by
-    intro x
-    rw [hF']
-    have h : ∀ i, fderiv ℝ (fun y ↦ u y * pd i u y) x (Pi.single i 1) =
-        pd i u x ^ 2 + u x * pd i (pd i u) x := by
-      intro i
-      rw [fderiv_fun_mul (hud x) (hpdd i x)]
-      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-      unfold pd
-      ring
-    simp only [ContinuousLinearMap.pi_apply, h, lap, Finset.sum_add_distrib, Finset.mul_sum]
-  have hdivc : Continuous fun x ↦ ∑ i, F' x (Pi.single i 1) i := by
-    have : (fun x ↦ ∑ i, F' x (Pi.single i 1) i) =
-        fun x ↦ (∑ i, pd i u x ^ 2) + u x * lap u x := funext hdiv_eq
-    rw [this]
-    exact (continuous_finsetSum _ fun i _ ↦ (hpd1 i).continuous.pow 2).add
-      (hu.continuous.mul (continuous_finsetSum _ fun i _ ↦
-        (contDiff_pd (k := 0) (hpd1 i) i).continuous))
-  have h := integral_divergence_eq_zero F F' hFc hFd hFper hdivc
-  rw [← h]
-  exact setIntegral_congr_fun measurableSet_Icc fun x _ ↦ (hdiv_eq x).symm
+  have hF : ContDiff ℝ 1 fun x i ↦ u x * pd i u x :=
+    contDiff_pi.2 fun i ↦ (hu.of_le one_le_two).mul (hpd i)
+  have hdiv (x) : ∑ i, fderiv ℝ (fun x i ↦ u x * pd i u x) x (Pi.single i 1) i =
+      (∑ i, pd i u x ^ 2) + u x * lap u x := by
+    rw [lap, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [fderiv_pi fun i ↦ (contDiff_pi.1 hF i).differentiable one_ne_zero x,
+      ContinuousLinearMap.pi_apply, fderiv_fun_mul (hu.differentiable two_ne_zero x)
+        ((hpd i).differentiable one_ne_zero x)]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, pd]
+    ring
+  simp_rw [← hdiv]
+  have hF' := hF.continuous_fderiv one_ne_zero
+  refine integral_divergence_eq_zero _ _ hF.continuous
+    (fun x ↦ (hF.differentiable one_ne_zero x).hasFDerivAt) (fun x j ↦ ?_) (by fun_prop)
+  simp only [hper x j, pd_periodic hper _ x j]
 
 /-- A periodic function is invariant under integer translations in every coordinate. -/
 theorem periodic_int_shift {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) (x : ℝⁿ⁺¹) (i : Fin (n + 1))
@@ -143,11 +118,8 @@ theorem periodic_int_shift {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) (
     intro t
     have : x + Pi.single i (t + 1) = (x + Pi.single i t) + Pi.single i 1 := by
       rw [add_assoc, ← Pi.single_add]
-    change u (x + Pi.single i (t + 1)) = u (x + Pi.single i t)
-    rw [this]
-    exact hper _ i
-  have := (hp.int_mul k) 0
-  simpa using this
+    simpa [this] using hper _ i
+  simpa using (hp.int_mul k) 0
 
 /-- A nonzero periodic function is nonzero at a point of the periodicity cell `Q = [0,1]ᴺ`. -/
 theorem exists_mem_Icc_ne_zero {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic u) {x₀ : ℝⁿ⁺¹}
@@ -156,24 +128,18 @@ theorem exists_mem_Icc_ne_zero {u : ℝⁿ⁺¹ → ℝ} (hper : IsUnitPeriodic 
       u (x + ∑ i ∈ s, Pi.single i (k i : ℝ)) = u x := by
     intro s
     induction s using Finset.induction_on with
-    | empty => intro x k; simp
+    | empty => simp
     | insert a s ha ih =>
       intro x k
       rw [Finset.sum_insert ha, ← add_assoc]
       exact (ih (x + Pi.single a (k a : ℝ)) k).trans (periodic_int_shift hper x a (k a))
-  refine ⟨x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ), ?_, ?_⟩
-  · have hcoord : ∀ j, (x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ)) j = x₀ j - ⌊x₀ j⌋ := by
-      intro j
-      simp [Finset.sum_apply, Pi.single_apply, Finset.sum_ite_eq, sub_eq_add_neg]
-    rw [mem_Icc]
-    constructor
-    · intro j
-      rw [hcoord j, Pi.zero_apply]
-      linarith [Int.floor_le (x₀ j)]
-    · intro j
-      rw [hcoord j, Pi.one_apply]
-      linarith [Int.lt_floor_add_one (x₀ j)]
-  · exact (hshift Finset.univ x₀ fun i ↦ -⌊x₀ i⌋).trans_ne hx₀
+  have hcoord : x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ) = fun j ↦ Int.fract (x₀ j) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply, Finset.sum_ite_eq, Int.fract, sub_eq_add_neg]
+  refine ⟨x₀ + ∑ i, Pi.single i ((-⌊x₀ i⌋ : ℤ) : ℝ), ?_,
+    (hshift Finset.univ x₀ fun i ↦ -⌊x₀ i⌋).trans_ne hx₀⟩
+  rw [hcoord]
+  exact ⟨fun j ↦ Int.fract_nonneg _, fun j ↦ (Int.fract_lt_one _).le⟩
 
 /-- `Q = [0,1]ᴺ` is the closure of its interior. -/
 theorem closure_interior_Icc : closure (interior (Icc (0 : ℝⁿ⁺¹) 1)) = Icc 0 1 := by
@@ -187,20 +153,11 @@ theorem setIntegral_sq_pos {u : ℝⁿ⁺¹ → ℝ} (hu : Continuous u) {y : �
     0 < ∫ x in Icc (0 : ℝⁿ⁺¹) 1, u x ^ 2 := by
   rw [setIntegral_pos_iff_support_of_nonneg_ae (Filter.Eventually.of_forall fun x ↦ sq_nonneg _)
     (hu.pow 2).integrableOn_Icc]
-  have hopen : IsOpen (Function.support fun x ↦ u x ^ 2) := by
-    have : Function.support (fun x ↦ u x ^ 2) = (fun x ↦ u x ^ 2) ⁻¹' {0}ᶜ := by
-      ext x; simp [Function.mem_support]
-    rw [this]
-    exact isOpen_compl_singleton.preimage (hu.pow 2)
-  have hy_supp : y ∈ Function.support fun x ↦ u x ^ 2 := by
-    simp [Function.mem_support, hy0]
-  have hy_cl : y ∈ closure (interior (Icc (0 : ℝⁿ⁺¹) 1)) := by
-    rw [closure_interior_Icc]; exact hy
-  obtain ⟨z, hz⟩ := mem_closure_iff.mp hy_cl _ hopen hy_supp
-  have hW : IsOpen ((Function.support fun x ↦ u x ^ 2) ∩ interior (Icc (0 : ℝⁿ⁺¹) 1)) :=
-    hopen.inter isOpen_interior
-  have hpos : 0 < volume ((Function.support fun x ↦ u x ^ 2) ∩ interior (Icc (0 : ℝⁿ⁺¹) 1)) :=
-    hW.measure_pos volume ⟨z, hz⟩
-  exact lt_of_lt_of_le hpos (measure_mono (inter_subset_inter_right _ interior_subset))
+  have hopen : IsOpen (Function.support fun x ↦ u x ^ 2) :=
+    isOpen_compl_singleton.preimage (hu.pow 2)
+  have hy_cl : y ∈ closure (interior (Icc (0 : ℝⁿ⁺¹) 1)) := by rwa [closure_interior_Icc]
+  exact ((hopen.inter isOpen_interior).measure_pos volume
+    (mem_closure_iff.mp hy_cl _ hopen (pow_ne_zero 2 hy0))).trans_le
+      (measure_mono (inter_subset_inter_right _ interior_subset))
 
 end PeriodicDivergence

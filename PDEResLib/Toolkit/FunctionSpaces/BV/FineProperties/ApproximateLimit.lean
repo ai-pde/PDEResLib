@@ -1,5 +1,7 @@
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.MeasureTheory.Covering.DensityTheorem
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import PDEResLib.Toolkit.MeasureTheory.Lp.ENNRealEstimates
 
 /-!
 # Approximate limits and approximate jump points
@@ -95,16 +97,13 @@ theorem _root_.ContinuousAt.hasApproxLimit [NormedSpace ℝ E] [FiniteDimensiona
     (h : ContinuousAt u x) :
     HasApproxLimit μ u x (u x) := by
   refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
-  have h1 : Tendsto (fun y ↦ ‖u y - u x‖ₑ) (𝓝 x) (𝓝 0) := by
-    have := (continuous_eNorm.tendsto _).comp (h.sub (continuousAt_const (y := u x)))
-    rw [Pi.sub_apply, sub_self, eNorm_zero] at this
-    exact this
-  obtain ⟨δ, hδ, h2⟩ := Metric.eventually_nhds_iff_ball.1 (ENNReal.tendsto_nhds_zero.1 h1 ε hε)
+  obtain ⟨δ, hδ, h1⟩ := Metric.eventually_nhds_iff_ball.1
+    (ENNReal.tendsto_nhds_zero.1 (tendsto_iff_edist_tendsto_0.1 h) ε hε)
   filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
-  calc ⨍⁻ y in closedBall x r, ‖u y - u x‖ₑ ∂μ ≤ ⨍⁻ _ in closedBall x r, ε ∂μ := by
-        rw [setLAverage_eq, setLAverage_eq]
+  calc _ ≤ ⨍⁻ _ in closedBall x r, ε ∂μ := by
+        simp only [← eDist_eq_eNorm_sub, setLAverage_eq]
         gcongr 1
-        exact setLIntegral_mono measurable_const fun y hy ↦ h2 y (closedBall_subset_ball hr.2 hy)
+        exact setLIntegral_mono measurable_const fun y hy ↦ h1 y (closedBall_subset_ball hr.2 hy)
     _ = ε := setLAverage_const (measure_closedBall_pos μ x hr.1).ne' measure_closedBall_lt_top.ne ε
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
@@ -112,36 +111,22 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] i
 theorem HasProfile.add (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w)
     (h : HasProfile μ u x w) (h' : HasProfile μ v x w') :
     HasProfile μ (u + v) x (w + w') := by
-  have h0 := Tendsto.add h h'
-  rw [add_zero] at h0
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-    fun r ↦ ?_
-  simp only [setLAverage_eq]
-  rw [← ENNReal.add_div, ← lintegral_add_left']
-  · gcongr 1
-    refine lintegral_mono fun y ↦ ?_
-    rw [Pi.add_apply, Pi.add_apply, add_sub_add_comm]
-    exact eNorm_add_le _ _
-  · exact (hu.restrict.sub (hw.comp_measurable
-      (measurable_id.sub_const x)).aestronglyMeasurable).eNorm
+  refine tendsto_nhds_bot_mono' (by simpa using Tendsto.add h h') fun r ↦ ?_
+  refine (laverage_mono_ae (.of_forall fun y ↦ ?_)).trans (lintegral_add_left' ((hu.restrict.sub
+    (hw.comp_measurable (measurable_id.sub_const x)).aestronglyMeasurable).eNorm.smul_measure _)
+      _).le
+  rw [Pi.add_apply, Pi.add_apply, add_sub_add_comm]
+  exact eNorm_add_le _ _
 
 omit [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- Profiles are preserved by Lipschitz maps. -/
 theorem HasProfile.comp_lipschitzWith {G' : Type*} [NormedAddCommGroup G'] {f : G → G'} {K : ℝ≥0}
     (hf : LipschitzWith K f) (h : HasProfile μ u x w) :
     HasProfile μ (fun y ↦ f (u y)) x fun z ↦ f (w z) := by
-  have h0 : Tendsto (fun r ↦ (K : ℝ≥0∞) * ⨍⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ∂μ)
-      (𝓝[>] 0) (𝓝 0) := by
-    simpa using ENNReal.Tendsto.const_mul h (.inr (ENNReal.coe_ne_top (r := K)))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-    fun r ↦ ?_
-  dsimp only
-  rw [setLAverage_eq, setLAverage_eq, ← mul_div_assoc,
-    ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
-  gcongr 1
-  refine lintegral_mono fun y ↦ ?_
-  rw [← eDist_eq_eNorm_sub, ← eDist_eq_eNorm_sub]
-  exact hf _ _
+  refine tendsto_zero_of_le_const_mul (ENNReal.coe_ne_top (r := K)) h (.of_forall fun r ↦ ?_)
+  refine (laverage_mono_ae (.of_forall fun y ↦ ?_)).trans
+    (lintegral_const_mul' _ _ ENNReal.coe_ne_top).le
+  simpa only [eDist_eq_eNorm_sub] using hf (u y) (w (y - x))
 
 /-! ### Uniqueness -/
 
@@ -155,31 +140,17 @@ theorem measure_closedBall_inter_cone [NormedSpace ℝ E] [FiniteDimensional ℝ
     {C : Set E} (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C)
     {r : ℝ} (hr : 0 < r) :
     μ (closedBall x r ∩ {y | y - x ∈ C}) / μ (closedBall x r) = coneFraction μ x C := by
-  have himg (D : Set E) (hD : ∀ t : ℝ, 0 < t → ∀ z ∈ D, t • z ∈ D) :
-      closedBall x r ∩ {y | y - x ∈ D} =
-        AffineMap.homothety x r '' (closedBall x 1 ∩ {y | y - x ∈ D}) := by
-    ext y
-    constructor
-    · rintro ⟨h1, h2⟩
-      refine ⟨x + r⁻¹ • (y - x), ⟨?_, ?_⟩, ?_⟩
-      · rw [mem_closedBall_iff_norm, add_sub_cancel_left, norm_smul, norm_inv,
-          Real.norm_of_nonneg hr.le, inv_mul_le_iff₀ hr, mul_one]
-        exact mem_closedBall_iff_norm.1 h1
-      · rw [mem_ofPred_eq, add_sub_cancel_left]
-        exact hD _ (inv_pos.2 hr) _ h2
-      · rw [AffineMap.homothety_apply, vsub_eq_sub, vadd_eq_add, add_sub_cancel_left, smul_smul,
-          mul_inv_cancel₀ hr.ne', one_smul, sub_add_cancel]
-    · rintro ⟨z, ⟨h1, h2⟩, rfl⟩
-      rw [AffineMap.homothety_apply, vsub_eq_sub, vadd_eq_add]
-      refine ⟨?_, ?_⟩
-      · rw [mem_closedBall_iff_norm, add_sub_cancel_right, norm_smul, Real.norm_of_nonneg hr.le]
-        exact mul_le_of_le_one_right hr.le (mem_closedBall_iff_norm.1 h1)
-      · rw [mem_ofPred_eq, add_sub_cancel_right]
-        exact hD _ hr _ h2
-  have h1 := himg univ fun _ _ _ _ ↦ mem_univ _
-  simp only [mem_univ, ofPred_true, inter_univ] at h1
+  have hball : closedBall x r = AffineMap.homothety x r '' closedBall x 1 := by
+    simp [Metric.image_homothety_closedBall x x 1 hr.ne', abs_of_pos hr]
+  have hcone : {y | y - x ∈ C} = AffineMap.homothety x r '' {y | y - x ∈ C} := by
+    refine Subset.antisymm (fun y h ↦ ⟨x + r⁻¹ • (y - x), ?_, ?_⟩) ?_
+    · simpa using hC _ (inv_pos.2 hr) _ h
+    · simp [AffineMap.homothety_apply, smul_smul, hr.ne']
+    · rintro _ ⟨z, h, rfl⟩
+      simpa [AffineMap.homothety_apply] using hC r hr _ h
   have hr0 : ENNReal.ofReal |r ^ finrank ℝ E| ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
-  rw [coneFraction, himg C hC, h1, Measure.addHaar_image_homothety, Measure.addHaar_image_homothety,
+  rw [coneFraction, hcone, hball, ← image_inter (AffineMap.homothety_injective x hr.ne'), ← hcone,
+    Measure.addHaar_image_homothety, Measure.addHaar_image_homothety,
     ENNReal.mul_div_mul_left _ _ hr0 ENNReal.ofReal_ne_top]
 
 omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
@@ -265,13 +236,9 @@ private theorem wedge (hν : ‖ν‖ = 1) (hn : ‖n‖ = 1) (h : n ≠ -ν) :
   · have o (m : E) : IsOpen {z : E | 0 < ⟪z, m⟫} :=
       isOpen_lt continuous_const (continuous_id.inner continuous_const)
     exact (o ν).inter (o n)
-  · have h1 : -1 < ⟪ν, n⟫ := by
-      refine lt_of_le_of_ne ?_ fun h' ↦ h ?_
-      · have := (abs_le.1 (abs_real_inner_le_norm ν n)).1
-        rwa [hν, hn, one_mul] at this
-      · refine ((inner_eq_one_iff_of_norm_eq_one (𝕜 := ℝ) ?_ hn).1 ?_).symm
-        · rw [norm_neg, hν]
-        · rw [inner_neg_left, ← h', neg_neg]
+  · have h1 : ⟪-ν, n⟫ < 1 :=
+      (inner_lt_one_iff_real_of_norm_eq_one (by rwa [norm_neg]) hn).2 h.symm
+    rw [inner_neg_left] at h1
     refine ⟨?_, ?_⟩
     · rw [inner_add_left, real_inner_self_eq_norm_sq, hν, real_inner_comm]
       linarith
@@ -283,29 +250,37 @@ private theorem wedge (hν : ‖ν‖ = 1) (hn : ‖n‖ = 1) (h : n ≠ -ν) :
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A unit vector is not its own opposite. -/
 theorem ne_neg_self_of_norm_eq_one [NormedSpace ℝ E] (hν : ‖ν‖ = 1) : ν ≠ -ν := fun h ↦ by
-  have h1 : (2 : ℝ) • ν = 0 := by
-    rw [two_smul]
-    nth_rewrite 2 [h]
-    exact add_neg_cancel ν
-  have h2 := (smul_eq_zero.1 h1).resolve_left two_ne_zero
-  simp [h2] at hν
+  have : HasUniqueDiv E := .of_isTorsionFree ℝ E
+  simp [self_eq_neg.1 h] at hν
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup G] in
+/-- `stepProfile ν a b` is equal to `a` on the half-space `⟪z, ν⟫ > 0`. -/
+theorem stepProfile_of_pos {z : E} (hz : 0 < ⟪z, ν⟫) : stepProfile ν a b z = a := ite_eq_left hz
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup G] in
+/-- `stepProfile ν a b` is equal to `b` on the half-space `⟪z, -ν⟫ > 0`. -/
+theorem stepProfile_of_neg {z : E} (hz : 0 < ⟪z, -ν⟫) : stepProfile ν a b z = b :=
+  ite_eq_right (by rw [inner_neg_right] at hz; linarith)
+
+/-- **Uniqueness of profiles on half-spaces**: if `w` and `w'` are profiles of `u` at `x`, `w = a`
+on `⟪z, ν⟫ > 0` and `w' = c` on `⟪z, n⟫ > 0` for unit vectors `ν`, `n` with `n ≠ -ν`, then
+`a = c`. -/
+theorem HasProfile.eq_of_eqOn_halfSpace (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w)
+    (h : HasProfile μ u x w) (h' : HasProfile μ u x w') (hν : ‖ν‖ = 1) (hn : ‖n‖ = 1)
+    (hne : n ≠ -ν) (ha : ∀ z, 0 < ⟪z, ν⟫ → w z = a) (hc : ∀ z, 0 < ⟪z, n⟫ → w' z = c) : a = c := by
+  obtain ⟨o1, o2, o3⟩ := wedge hν hn hne
+  exact h.eq_of_eqOn_cone hu hw h' o1 o2 o3 (fun z hz ↦ ha z hz.1) fun z hz ↦ hc z hz.2
 
 /-- At an approximate jump point there is no approximate limit. -/
 theorem HasApproxJump.not_hasApproxLimit (hu : AEStronglyMeasurable u μ)
     (h : HasApproxJump μ u x a b ν) : ¬ HasApproxLimit μ u x c := fun h' ↦ by
   obtain ⟨hν, hab, hp⟩ := h
   have hν' : ‖-ν‖ = 1 := by rw [norm_neg, hν]
-  have hne := ne_neg_self_of_norm_eq_one hν
-  obtain ⟨o1, o2, o3⟩ := wedge hν hν hne
-  obtain ⟨p1, p2, p3⟩ := wedge hν' hν' (by rwa [neg_neg, ne_comm])
-  refine hab ((HasProfile.eq_of_eqOn_cone hu (stronglyMeasurable_stepProfile ν a b) hp h' o1 o2 o3
-    (fun z hz ↦ ?_) fun _ _ ↦ rfl).trans (HasProfile.eq_of_eqOn_cone hu
-      (stronglyMeasurable_stepProfile ν a b) hp h' p1 p2 p3 (fun z hz ↦ ?_) fun _ _ ↦ rfl).symm)
-  · exact ite_eq_left hz.1
-  · refine ite_eq_right (not_lt.2 ?_)
-    have := hz.1
-    rw [inner_neg_right] at this
-    linarith
+  have key {m : E} {p : G} (hm : ‖m‖ = 1) (h1 : ∀ z, 0 < ⟪z, m⟫ → stepProfile ν a b z = p) :
+      p = c :=
+    hp.eq_of_eqOn_halfSpace hu (stronglyMeasurable_stepProfile ν a b) h' hm hm
+      (ne_neg_self_of_norm_eq_one hm) h1 fun _ _ ↦ rfl
+  exact hab ((key hν fun _ ↦ stepProfile_of_pos).trans (key hν' fun _ ↦ stepProfile_of_neg).symm)
 
 /-- The jump set is contained in the approximate discontinuity set. -/
 theorem jumpSet_subset (hu : AEStronglyMeasurable u μ) :
@@ -320,28 +295,21 @@ theorem HasApproxJump.unique (hu : AEStronglyMeasurable u μ) (h : HasApproxJump
   obtain ⟨hn, hcd, hq⟩ := h'
   have hν' : ‖-ν‖ = 1 := by rw [norm_neg, hν]
   have hn' : ‖-n‖ = 1 := by rw [norm_neg, hn]
-  have pos {m : E} {p q : G} {z : E} (hz : 0 < ⟪z, m⟫) : stepProfile m p q z = p := ite_eq_left hz
-  have neg {m : E} {p q : G} {z : E} (hz : 0 < ⟪z, -m⟫) : stepProfile m p q z = q := by
-    refine ite_eq_right (not_lt.2 ?_)
-    rw [inner_neg_right] at hz
-    linarith
-  -- equality of the values on the four wedges
   have key {m m' : E} (hm : ‖m‖ = 1) (hm' : ‖m'‖ = 1) (hne : m' ≠ -m) {p q : G}
       (h1 : ∀ z, 0 < ⟪z, m⟫ → stepProfile ν a b z = p)
-      (h2 : ∀ z, 0 < ⟪z, m'⟫ → stepProfile n c d z = q) : p = q := by
-    obtain ⟨o1, o2, o3⟩ := wedge hm hm' hne
-    exact HasProfile.eq_of_eqOn_cone hu (stronglyMeasurable_stepProfile ν a b) hp hq o1 o2 o3
-      (fun z hz ↦ h1 z hz.1) fun z hz ↦ h2 z hz.2
+      (h2 : ∀ z, 0 < ⟪z, m'⟫ → stepProfile n c d z = q) : p = q :=
+    hp.eq_of_eqOn_halfSpace hu (stronglyMeasurable_stepProfile ν a b) hq hm hm' hne h1 h2
+  have pos {m : E} {p q : G} (z : E) : 0 < ⟪z, m⟫ → stepProfile m p q z = p := stepProfile_of_pos
+  have neg {m : E} {p q : G} (z : E) : 0 < ⟪z, -m⟫ → stepProfile m p q z = q := stepProfile_of_neg
   by_cases h1 : n = -ν
   · have hne : n ≠ ν := fun h0 ↦ ne_neg_self_of_norm_eq_one hν (h0.symm.trans h1)
-    exact .inr ⟨(key hν' hn (by rwa [neg_neg]) (fun _ ↦ neg) fun _ ↦ pos).symm,
-      (key hν hn' (by rwa [ne_eq, neg_inj]) (fun _ ↦ pos) fun _ ↦ neg).symm, h1⟩
-  · have e1 : a = c := key hν hn h1 (fun _ ↦ pos) fun _ ↦ pos
-    have e2 : b = d := key hν' hn' (by rwa [neg_neg, ne_eq, neg_eq_iff_eq_neg]) (fun _ ↦ neg)
-      fun _ ↦ neg
+    exact .inr ⟨(key hν' hn (by rwa [neg_neg]) neg pos).symm,
+      (key hν hn' (by rwa [ne_eq, neg_inj]) pos neg).symm, h1⟩
+  · have e1 : a = c := key hν hn h1 pos pos
+    have e2 : b = d := key hν' hn' (by rwa [neg_neg, ne_eq, neg_eq_iff_eq_neg]) neg neg
     by_cases h2 : n = ν
     · exact .inl ⟨e1.symm, e2.symm, h2⟩
-    · exact absurd (e1.trans (key hν' hn (by rwa [neg_neg]) (fun _ ↦ neg) fun _ ↦ pos).symm) hab
+    · exact absurd (e1.trans (key hν' hn (by rwa [neg_neg]) neg pos).symm) hab
 
 /-! ### Lebesgue points -/
 
@@ -423,19 +391,10 @@ theorem hasProfile_iff_dyadic [NormedSpace ℝ E] [FiniteDimensional ℝ E] :
       show N = ENNReal.ofReal (2 ^ finrank ℝ E) from
         congrArg ENNReal.ofReal (abs_of_pos (by positivity)),
       Measure.addHaar_closedBall_center μ x]
-  rw [setLAverage_eq, setLAverage_eq, ← mul_div_assoc]
-  refine ENNReal.div_le_of_le_mul ?_
-  have hV0 : μ (closedBall x ((1 / 2 : ℝ) ^ k)) ≠ 0 :=
-    (measure_closedBall_pos μ x (by positivity)).ne'
-  have hVt : μ (closedBall x ((1 / 2 : ℝ) ^ k)) ≠ ∞ := measure_closedBall_lt_top.ne
-  set I := ∫⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w (y - x)‖ₑ ∂μ
-  calc ∫⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ∂μ ≤ I :=
-        lintegral_mono_set (closedBall_subset_closedBall hk2)
-    _ = I / μ (closedBall x ((1 / 2 : ℝ) ^ k)) * μ (closedBall x ((1 / 2 : ℝ) ^ k)) :=
-        (ENNReal.div_mul_cancel hV0 hVt).symm
-    _ ≤ I / μ (closedBall x ((1 / 2 : ℝ) ^ k)) * (N * μ (closedBall x r)) := by gcongr
-    _ = N * I / μ (closedBall x ((1 / 2 : ℝ) ^ k)) * μ (closedBall x r) := by
-        simp only [div_eq_mul_inv]
-        ring
+  have hV' : (μ (closedBall x r))⁻¹ ≤ N * (μ (closedBall x ((1 / 2 : ℝ) ^ k)))⁻¹ :=
+    (ENNReal.inv_le_inv.2 (ENNReal.div_le_of_le_mul' hV)).trans_eq
+      (ENNReal.inv_div (.inl ENNReal.ofReal_ne_top) (.inl hN0))
+  rw [setLAverage_eq, setLAverage_eq, div_eq_mul_inv, div_eq_mul_inv, mul_left_comm]
+  exact mul_le_mul' (lintegral_mono_set (closedBall_subset_closedBall hk2)) hV'
 
 end PDEResLib

@@ -84,51 +84,44 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem apply_gradOf_eq_sum (A : E →L[ℝ] E) (l : ℝ × E →L[ℝ] ℝ) (p : E →L[ℝ] ℝ) :
     l (0, A (gradOf p)) = ∑ i, p (stdOrthonormalBasis ℝ E i) *
       l (0, A (stdOrthonormalBasis ℝ E i)) := by
-  set e := stdOrthonormalBasis ℝ E
-  have h1 : gradOf p = ∑ i, p (e i) • e i := by
-    conv_lhs => rw [← e.sum_repr' (gradOf p)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [real_inner_comm, inner_gradOf]
-  have h2 : ((0 : ℝ), A (gradOf p)) = ∑ i, p (e i) • ((0 : ℝ), A (e i)) := by
-    rw [h1, map_sum]
-    ext
-    · simp [Prod.fst_sum]
-    · simp [Prod.snd_sum]
-  rw [h2, map_sum]
-  simp only [map_smul, smul_eq_mul]
+  have h := apply_dualVector_eq_sum (l.comp ((ContinuousLinearMap.inr ℝ ℝ E).comp A)) p
+  simpa [gradOf, dualVector_apply] using h
 
 variable [MeasurableSpace E] [BorelSpace E] {u : ℝ × E → ℝ} {U : Set (ℝ × E)} {T₀ T₁ : ℝ}
   {Ω : Opens E}
 
-/-- A continuous function near a closed bounded cylinder has all integrability properties on the
-cylinder. -/
-private theorem memLp_two_of_continuousOn {G : Type*} [NormedAddCommGroup G]
-    [SecondCountableTopologyEither (ℝ × E) G] {w : ℝ × E → G} (hw : ContinuousOn w U)
-    (hΩ : Bornology.IsBounded (Ω : Set E)) (hsub : Icc T₀ T₁ ×ˢ closure (Ω : Set E) ⊆ U) :
-    MemLp w 2 (volume.restrict (timeCylinder T₀ T₁ Ω)) := by
-  have hK : IsCompact (Icc T₀ T₁ ×ˢ closure (Ω : Set E)) := isCompact_Icc.prod hΩ.isCompact_closure
-  have hQK : (timeCylinder T₀ T₁ Ω : Set (ℝ × E)) ⊆ Icc T₀ T₁ ×ˢ closure (Ω : Set E) :=
-    Set.prod_mono Ioo_subset_Icc_self subset_closure
-  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (hw.mono hsub)
-  have : IsFiniteMeasure (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
-    isFiniteMeasure_restrict.2 ((measure_mono hQK).trans_lt hK.measure_lt_top).ne
+/-- A function which is differentiable in space, and bounded and continuous together with its
+spatial differential, belongs to `L²(H¹)` on bounded cylinders. -/
+theorem memL2H1_of_bound {N N' : ℝ} (hΩ : Bornology.IsBounded (Ω : Set E))
+    (hu : ContinuousOn u (timeCylinder T₀ T₁ Ω))
+    (hd : ∀ z ∈ timeCylinder T₀ T₁ Ω, DifferentiableAt ℝ (fun x ↦ u (z.1, x)) z.2)
+    (hDu : ContinuousOn (spaceFDeriv u) (timeCylinder T₀ T₁ Ω))
+    (h0 : ∀ z ∈ timeCylinder T₀ T₁ Ω, |u z| ≤ N)
+    (h1 : ∀ z ∈ timeCylinder T₀ T₁ Ω, ‖spaceFDeriv u z‖ ≤ N') :
+    MemL2H1 T₀ T₁ Ω u (spaceFDeriv u) := by
   have hm := (timeCylinder T₀ T₁ Ω).isOpen.measurableSet
-  exact MemLp.of_bound ((hw.mono (hQK.trans hsub)).aestronglyMeasurable hm) C
-    ((ae_restrict_iff' hm).2 (ae_of_all _ fun y hy ↦ hC y (hQK hy)))
+  have : IsFiniteMeasure (volume.restrict (timeCylinder T₀ T₁ Ω : Set (ℝ × E))) :=
+    isFiniteMeasure_restrict.2 ((isBounded_Ioo T₀ T₁).prod hΩ).measure_lt_top.ne
+  refine ⟨MemLp.of_bound (hu.aestronglyMeasurable hm) N ((ae_restrict_iff' hm).2 (ae_of_all _ h0)),
+    MemLp.of_bound (hDu.aestronglyMeasurable hm) N' ((ae_restrict_iff' hm).2 (ae_of_all _ h1)), ?_⟩
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+  have hmaps : MapsTo (fun x : E ↦ (t, x)) Ω (timeCylinder T₀ T₁ Ω) := fun x hx ↦ ⟨ht, hx⟩
+  have h2 : ContinuousOn (fun x ↦ spaceFDeriv u (t, x)) Ω := hDu.comp (by fun_prop) hmaps
+  exact ⟨h2.locallyIntegrableOn Ω.isOpen.measurableSet, fun v ↦ hasWeakLineDeriv_of_hasLineDerivAt
+    (hu.comp (by fun_prop) hmaps) (h2.clm_apply continuousOn_const) fun x hx ↦
+      (hd (t, x) (hmaps hx)).hasFDerivAt.hasLineDerivAt v⟩
 
 /-- A function of class `C^{2,1}` near a closed bounded cylinder belongs to `L²(H¹)`. -/
 theorem IsC21On.memL2H1 (hu : IsC21On u U) (hΩ : Bornology.IsBounded (Ω : Set E))
     (hsub : Icc T₀ T₁ ×ˢ closure (Ω : Set E) ⊆ U) : MemL2H1 T₀ T₁ Ω u (spaceFDeriv u) := by
-  refine ⟨memLp_two_of_continuousOn hu.continuousOn hΩ hsub,
-    memLp_two_of_continuousOn hu.continuousOn_spaceFDeriv hΩ hsub, ?_⟩
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-  have hmaps : MapsTo (fun x : E ↦ (t, x)) Ω U := fun x hx ↦
-    hsub ⟨Ioo_subset_Icc_self ht, subset_closure hx⟩
-  have h1 : ContinuousOn (fun x ↦ spaceFDeriv u (t, x)) Ω :=
-    hu.continuousOn_spaceFDeriv.comp (by fun_prop) hmaps
-  exact ⟨h1.locallyIntegrableOn Ω.isOpen.measurableSet, fun v ↦ hasWeakLineDeriv_of_hasLineDerivAt
-    (hu.continuousOn.comp (by fun_prop) hmaps) (h1.clm_apply continuousOn_const) fun x hx ↦
-      (hu.differentiableAt_space (t, x) (hmaps hx)).hasFDerivAt.hasLineDerivAt v⟩
+  have hK : IsCompact (Icc T₀ T₁ ×ˢ closure (Ω : Set E)) := isCompact_Icc.prod hΩ.isCompact_closure
+  have hQ : (timeCylinder T₀ T₁ Ω : Set (ℝ × E)) ⊆ Icc T₀ T₁ ×ˢ closure (Ω : Set E) :=
+    Set.prod_mono Ioo_subset_Icc_self subset_closure
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (hu.continuousOn.mono hsub)
+  obtain ⟨C', hC'⟩ := hK.exists_bound_of_continuousOn (hu.continuousOn_spaceFDeriv.mono hsub)
+  have hu' := hu.mono (hQ.trans hsub)
+  exact memL2H1_of_bound hΩ hu'.continuousOn hu'.differentiableAt_space hu'.continuousOn_spaceFDeriv
+    (fun z hz ↦ hC z (hQ hz)) fun z hz ↦ hC' z (hQ hz)
 
 /-- **The weak identity for functions of class `C^{2,1}`** on an open set `Q` of the space-time, for
 a constant matrix `A₀` and the right side `∂ₜu − tr(A₀ D²u)`. No integrability up to the boundary is
@@ -149,20 +142,18 @@ theorem IsC21On.weakForm_eq_dataForm (hu : IsC21On u U) (hU : IsOpen U) (A₀ : 
         continuousOn_const).mono hQU) fun z hz ↦ ?_
     have h1 := (hu.differentiableAt_spaceFDeriv z (hQU hz)).hasFDerivAt.clm_apply
       (hasFDerivAt_const (e i) z.2)
-    have h2 := hasLineDerivAt_space (u := fun z ↦ spaceFDeriv u z (e i)) h1.differentiableAt
-      (A₀ (e i))
-    refine h2.congr_deriv ?_
-    change fderiv ℝ (fun x ↦ spaceFDeriv u (z.1, x) (e i)) z.2 (A₀ (e i)) = _
-    rw [h1.fderiv]
+    refine (hasLineDerivAt_space (u := fun z ↦ spaceFDeriv u z (e i)) h1.differentiableAt
+      (A₀ (e i))).congr_deriv ?_
+    rw [spaceFDeriv, h1.fderiv]
     simp [spaceFDeriv]
   have hT : ∀ z ∈ (Q : Set (ℝ × E)), hessianTrace A₀ (spaceFDeriv (spaceFDeriv u) z) =
       ∑ i, spaceFDeriv (spaceFDeriv u) z (A₀ (e i)) (e i) := fun z hz ↦
     Finset.sum_congr rfl fun i _ ↦ hu.spaceFDeriv_symm hU (hQU hz) _ _
   have i1 := (integrable_fderiv_testFunction_smul φ (1, 0) w1.1).restrict (s := (Q : Set (ℝ × E)))
-  have i2 := (integrable_testFunction_smul φ w1.2.1).restrict (s := (Q : Set (ℝ × E)))
+  have i2 := (TestFunction.integrable_smul φ w1.2.1).restrict (s := (Q : Set (ℝ × E)))
   have i3 := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, A₀ (e i)) (w2 i).1).restrict
     (s := (Q : Set (ℝ × E)))
-  have i4 := fun i ↦ (integrable_testFunction_smul φ (w2 i).2.1).restrict
+  have i4 := fun i ↦ (TestFunction.integrable_smul φ (w2 i).2.1).restrict
     (s := (Q : Set (ℝ × E)))
   have e1 : weakForm Q (fun _ ↦ A₀) 0 u (spaceFDeriv u) φ =
       ∫ z in Q, (∑ i, fderiv ℝ φ z (0, A₀ (e i)) • spaceFDeriv u z (e i) -
@@ -184,6 +175,14 @@ theorem IsC21On.weakForm_eq_dataForm (hu : IsC21On u U) (hU : IsOpen U) (A₀ : 
     integral_finsetSum _ fun i _ ↦ i4 i, w1.2.2 φ, Finset.sum_congr rfl fun i _ ↦ (w2 i).2.2 φ,
     Finset.sum_neg_distrib]
   ring
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The function `∂ₜu − tr(A₀ D²u)` is continuous. -/
+theorem IsC21On.continuousOn_timeDeriv_sub_hessianTrace {U : Set (ℝ × E)} {u : ℝ × E → ℝ}
+    (hu : IsC21On u U) (A₀ : E →L[ℝ] E) :
+    ContinuousOn (fun z ↦ timeDeriv u z - hessianTrace A₀ (spaceFDeriv (spaceFDeriv u) z)) U :=
+  hu.continuousOn_timeDeriv.sub (continuousOn_finsetSum _ fun _ _ ↦
+    (hu.continuousOn_spaceFDeriv_two.clm_apply continuousOn_const).clm_apply continuousOn_const)
 
 /-- **Functions of class `C^{2,1}` are weak solutions** of the equation with a constant matrix `A₀`
 and the right side `∂ₜu − tr(A₀ D²u)`. -/

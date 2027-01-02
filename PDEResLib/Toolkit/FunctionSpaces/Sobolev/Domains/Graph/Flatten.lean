@@ -94,13 +94,11 @@ theorem shearAlong_symm_apply (x : E) :
 variable {g c}
 
 /-- The shear moves points along `v`, so it does not change `π`. -/
-@[simp]
 theorem kerProjAlong_shearAlong (x : E) :
     kerProjAlong ℓ hv (shearAlong ℓ hv g c x) = kerProjAlong ℓ hv x := by
   simp
 
 /-- The inverse shear does not change `π`. -/
-@[simp]
 theorem kerProjAlong_shearAlong_symm (x : E) :
     kerProjAlong ℓ hv ((shearAlong ℓ hv g c).symm x) = kerProjAlong ℓ hv x := by
   simp
@@ -169,32 +167,21 @@ theorem coe_shearAlongHomeomorph_symm (hg : Continuous g) :
 /-- The shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + ‖v‖₊ * L * ‖kerProjAlong ℓ hv‖₊) (shearAlong ℓ hv g c) := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  have hxy : shearAlong ℓ hv g c x - shearAlong ℓ hv g c y =
-      (x - y) - (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)) • v := by
-    simp only [shearAlong_apply]; module
-  rw [dist_eq_norm, dist_eq_norm, hxy]
-  have h := abs_sub_comp_kerProjAlong_le hv hg x y
-  calc _ ≤ ‖x - y‖ + |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| * ‖v‖ := by
-        refine (norm_sub_le _ _).trans_eq ?_
-        rw [norm_smul, Real.norm_eq_abs]
-    _ ≤ ‖x - y‖ + L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have h := (LipschitzWith.id.sub ((ContinuousLinearMap.toSpanSingleton ℝ v).lipschitzWith.comp
+    (hg.comp (kerProjAlong ℓ hv).lipschitzWith))).add (LipschitzWith.const (c • v))
+  convert h using 1
+  · simp [mul_assoc]
+  · ext x
+    simp [sub_smul]
+    abel
 
 /-- The inverse shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong_symm {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + ‖v‖₊ * L * ‖kerProjAlong ℓ hv‖₊) (shearAlong ℓ hv g c).symm := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  have hxy : (shearAlong ℓ hv g c).symm x - (shearAlong ℓ hv g c).symm y =
-      (x - y) + (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)) • v := by
-    simp only [shearAlong_symm_apply]; module
-  rw [dist_eq_norm, dist_eq_norm, hxy]
-  have h := abs_sub_comp_kerProjAlong_le hv hg x y
-  calc _ ≤ ‖x - y‖ + |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)| * ‖v‖ := by
-        refine (norm_add_le _ _).trans_eq ?_
-        rw [norm_smul, Real.norm_eq_abs]
-    _ ≤ ‖x - y‖ + L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have e : ⇑(shearAlong ℓ hv g c).symm = shearAlong ℓ hv (-g) (-c) := by
+    ext x
+    simp only [shearAlong_symm_apply, shearAlong_apply, Pi.neg_apply]; module
+  exact e ▸ lipschitzWith_shearAlong ℓ hv hg.neg
 
 section Measure
 
@@ -231,8 +218,7 @@ omit [SecondCountableTopology E] in
 theorem measurePreserving_shearAlong [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
     (hg : Measurable g) : MeasurePreserving (shearAlong ℓ hv g c) μ μ := by
   have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ t - (g y - c))
-    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ p.2 - (g p.1 - c)
-        fun_prop)
+    (by fun_prop)
     (.of_forall (fun y ↦ (measurePreserving_sub_right volume (g y - c)).map_eq))
   convert h using 1
   ext x
@@ -316,7 +302,6 @@ theorem image_reflectAlong_setOf_lt :
       {x | ℓ x < g (kerProjAlong ℓ hv x)} := by
   rw [Equiv.image_eq_preimage_symm, reflectAlong_symm]
   ext x
-  simp only [mem_preimage, mem_ofPred_eq]
   exact lt_apply_reflectAlong_iff ℓ hv
 
 /-- The reflection maps the region below the graph onto the region above it. -/
@@ -325,7 +310,6 @@ theorem image_reflectAlong_setOf_gt :
       {x | g (kerProjAlong ℓ hv x) < ℓ x} := by
   rw [Equiv.image_eq_preimage_symm, reflectAlong_symm]
   ext x
-  simp only [mem_preimage, mem_ofPred_eq]
   exact apply_reflectAlong_lt_iff ℓ hv
 
 /-- The reflection is continuous for continuous `g`. -/
@@ -345,8 +329,7 @@ theorem measurePreserving_reflectAlong [MeasurableSpace E] [BorelSpace E] [Finit
     (μ : Measure E) [μ.IsAddHaarMeasure] (hg : Measurable g) :
     MeasurePreserving (reflectAlong ℓ hv g) μ μ := by
   have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ 2 * g y - t)
-    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ 2 * g p.1 - p.2
-        fun_prop)
+    (by fun_prop)
     (.of_forall (fun y ↦ (Measure.measurePreserving_sub_left volume (2 * g y)).map_eq))
   convert h using 1
   ext x
@@ -363,23 +346,18 @@ private theorem norm_coe_kerProjAlong_add_smul_le (x : E) (t : ℝ) :
 theorem lipschitzWith_reflectAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (‖kerProjAlong ℓ hv‖₊ + ‖v‖₊ * (‖ℓ‖₊ + 2 * L * ‖kerProjAlong ℓ hv‖₊))
       (reflectAlong ℓ hv g) := by
-  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-  set d := g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)
-  have hxy : reflectAlong ℓ hv g x - reflectAlong ℓ hv g y =
-      (kerProjAlong ℓ hv (x - y) : E) + (2 * d - ℓ (x - y)) • v := by
-    rw [coe_kerProjAlong]; simp only [reflectAlong_apply, map_sub, d]; module
-  rw [dist_eq_norm, dist_eq_norm, hxy]
-  have h : |d| ≤ L * ‖kerProjAlong ℓ hv‖ * ‖x - y‖ := abs_sub_comp_kerProjAlong_le hv hg x y
-  have hℓ : |ℓ (x - y)| ≤ ‖ℓ‖ * ‖x - y‖ := by simpa using ℓ.le_opNorm (x - y)
-  have habs : |2 * d - ℓ (x - y)| ≤ (‖ℓ‖ + 2 * L * ‖kerProjAlong ℓ hv‖) * ‖x - y‖ := by
-    refine (abs_sub _ _).trans ?_
-    rw [abs_mul, abs_two]
-    linarith
-  calc _ ≤ ‖kerProjAlong ℓ hv‖ * ‖x - y‖ + |2 * d - ℓ (x - y)| * ‖v‖ :=
-        norm_coe_kerProjAlong_add_smul_le ℓ hv _ _
-    _ ≤ ‖kerProjAlong ℓ hv‖ * ‖x - y‖ +
-        (‖ℓ‖ + 2 * L * ‖kerProjAlong ℓ hv‖) * ‖x - y‖ * ‖v‖ := by gcongr
-    _ = _ := by push_cast; ring
+  have hπ := (LipschitzWith.subtypeVal (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) : Set E)).comp
+    (kerProjAlong ℓ hv).lipschitzWith
+  have h := hπ.add ((ContinuousLinearMap.toSpanSingleton ℝ v).lipschitzWith.comp
+    (((lipschitzWith_smul (2 : ℝ)).comp (hg.comp (kerProjAlong ℓ hv).lipschitzWith)).sub
+      ℓ.lipschitzWith))
+  convert h using 1
+  · rw [ContinuousLinearMap.nnNorm_toSpanSingleton, Real.nnNorm_ofNat]
+    ring
+  · ext x
+    change _ = (kerProjAlong ℓ hv x : E) + (2 * g (kerProjAlong ℓ hv x) - ℓ x) • v
+    rw [reflectAlong_apply, coe_kerProjAlong]
+    module
 
 /-- **Distance to the reflected point**, general form: if `x` and `y` lie on opposite closed sides
 of the graph, i.e. `(ℓ x - g (π x)) (ℓ y - g (π y)) ≤ 0`, then

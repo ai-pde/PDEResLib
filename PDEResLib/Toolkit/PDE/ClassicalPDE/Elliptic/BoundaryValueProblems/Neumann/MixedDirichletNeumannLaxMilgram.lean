@@ -54,14 +54,7 @@ theorem dirichletForm_coercive_on_subspace (V : Submodule ℝ (WkpSpace volume �
     (hCp : 0 ≤ Cp) (hP : ∀ v ∈ V, ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v)
     (v : WkpSpace volume Ω 2 1 ℝ) (hv : v ∈ V) :
     1 / (1 + Cp) * ‖v‖ ^ 2 ≤ helmholtzBilin (Ω := Ω) 0 v v := by
-  rw [helmholtzBilin_apply, helmholtzForm_self, zero_mul, add_zero]
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  have hn := norm_sq_eq_toLp_add_dirichletEnergy v
-  have hP' := hP v hv
-  have hkey : ‖v‖ ^ 2 ≤ (1 + Cp) * dirichletEnergy v := by rw [hn]; linarith
-  calc 1 / (1 + Cp) * ‖v‖ ^ 2 ≤ 1 / (1 + Cp) * ((1 + Cp) * dirichletEnergy v) :=
-        mul_le_mul_of_nonneg_left hkey (by positivity)
-    _ = dirichletEnergy v := by field_simp
+  simpa [helmholtzForm_self] using one_div_one_add_mul_norm_sq_le_dirichletEnergy hCp (hP v hv)
 
 /-- **Lax–Milgram on the closed subspace `V`**: under a Poincaré inequality on `V`, the mixed
 problem has exactly one weak solution for every `f ∈ L²(Ω)`. -/
@@ -71,18 +64,10 @@ theorem existsUnique_mixedDNWeakSolution_of_norm_toLp_sq_le
     (hP : ∀ v ∈ V, ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ∃! u : WkpSpace volume Ω 2 1 ℝ, IsMixedDNWeakSolution f V u := by
-  have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) 0)
-    V hV (by positivity : (0 : ℝ) < 1 / (1 + Cp))
-    (fun v hv ↦ dirichletForm_coercive_on_subspace V hCp hP v hv) 0 (l2RHS f)
-  rw [sub_zero] at hu_mem
-  refine ⟨u, ⟨hu_mem, fun v hv ↦ ?_⟩, fun u' ⟨hu'_mem, hu'⟩ ↦ ?_⟩
-  · have h := hu_V v hv
-    rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, l2RHS_apply] at h
-    exact h
-  · refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ hφ ↦ ?_⟩
-    rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, l2RHS_apply]
-    exact hu' φ hφ
+  simpa [IsMixedDNWeakSolution, helmholtzForm, l2RHS_apply] using
+    existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) 0) V hV
+      (by positivity : (0 : ℝ) < 1 / (1 + Cp)) (dirichletForm_coercive_on_subspace V hCp hP) 0
+      (l2RHS f)
 
 /-- An element of `H¹(Ω)` which is a.e. equal to the constant `c` is `c • 1`. -/
 theorem eq_smul_oneH1_of_ae_eq_const
@@ -120,10 +105,8 @@ theorem exists_norm_toLp_sq_le_mul_dirichletEnergy_of_isClosed
     · exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
   have hfin := (v.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).eLpNorm_ne_top
   have h1 : ‖v.toLp‖ ≤ C * ‖v.derivLp 1 le_rfl‖ := by
-    rw [Lp.norm_def]
     refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin) (hC v hv)).trans ?_
-    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC0]
-    exact mul_le_mul_of_nonneg_left hD hC0
+    simpa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC0] using mul_le_mul_of_nonneg_left hD hC0
   rw [dirichletEnergy_eq_norm_derivLp_sq, ← mul_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) h1 2
 
@@ -193,13 +176,8 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : Measurable
     (c := fun _ ↦ (0 : ℝ))
     (f := fun x ↦ -f x) hΩ hb hC1 hO hΩO hu hψ continuousOn_const continuousOn_const
     hf.neg (fun x hx ↦ by simp only [inner_zero_left, zero_mul, add_zero]; linarith [hpde x hx])
-  have hint : ∫ x in Ω, (-f x - ⟪(fun _ ↦ (0 : E)) x, gradient u x⟫ -
-      (fun _ ↦ (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
-    rw [← integral_neg]
-    refine setIntegral_congr_fun hΩ fun x _ ↦ ?_
-    simp only [inner_zero_left, sub_zero, zero_mul]
-    ring
-  rw [hint, hweak, add_neg_cancel] at hG
+  simp only [inner_zero_left, sub_zero, zero_mul, neg_mul, integral_neg, hweak,
+    add_neg_cancel] at hG
   have hC₂ : C₂ ⊆ frontier Ω := hbd ▸ subset_union_right
   have hsub : ∫ x, ψ x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
       ∂PDEResLib.boundaryMeasure Ω =
@@ -207,13 +185,8 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : Measurable
           ∂μHE[Module.finrank ℝ E - 1] := by
     refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
       isClosed_frontier.measurableSet.nullMeasurableSet hC₂ (Eventually.of_forall fun x hx ↦ ?_)
-    have hx1 : x ∈ C₁ := by
-      have := hx.1
-      rw [hbd] at this
-      exact this.resolve_right hx.2
-    rw [hψC₁ x hx1, zero_mul]
-  rw [← hsub]
-  exact hG
+    rw [hψC₁ x ((hbd ▸ hx.1 : x ∈ C₁ ∪ C₂).resolve_right hx.2), zero_mul]
+  linarith
 
 end Classical
 

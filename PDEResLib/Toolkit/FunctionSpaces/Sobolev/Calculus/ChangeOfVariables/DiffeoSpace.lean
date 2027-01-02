@@ -50,6 +50,30 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 namespace WkpSpace
 
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ E'] [μ'.IsAddHaarMeasure]
+  [Fact (1 ≤ p)] in
+/-- **Composition is additive on `W^{k,p}`**: if `u ∘ Φ ∈ W^{k,p}(U)` for all `u ∈ W^{k,p}(V)`,
+where `Φ` is continuous on `U` with `Φ(U) ⊆ V` and `(μ.restrict U).map Φ ≤ C • μ'`, then
+`(u + v) ∘ Φ = u ∘ Φ + v ∘ Φ` in `W^{k,p}(U)`. -/
+theorem ofMemWkp_comp_add (h : ∀ u : WkpSpace μ' V p k F, MemWkp μ U p k (u ∘ Φ))
+    (hΦ : ContinuousOn Φ U) (hmaps : MapsTo Φ U V) (hdom : (μ.restrict U).map Φ ≤ C • μ')
+    (u v : WkpSpace μ' V p k F) : ofMemWkp (h (u + v)) = ofMemWkp (h u) + ofMemWkp (h v) := by
+  have hΦm : AEMeasurable Φ (μ.restrict U) := hΦ.aemeasurable U.isOpen.measurableSet
+  exact ofMemWkp_eq_add _ _ _ (ae_eq_comp_of_map_le hΦm (map_restrict_le_smul_restrict_of_mapsTo
+    U.isOpen.measurableSet V.isOpen.measurableSet hΦm hmaps hdom) (Lp.coeFn_add u.toLp v.toLp))
+
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ E'] [μ'.IsAddHaarMeasure]
+  [Fact (1 ≤ p)] in
+/-- **Composition is homogeneous on `W^{k,p}`**: if `u ∘ Φ ∈ W^{k,p}(U)` for all `u ∈ W^{k,p}(V)`,
+where `Φ` is continuous on `U` with `Φ(U) ⊆ V` and `(μ.restrict U).map Φ ≤ C • μ'`, then
+`(c • u) ∘ Φ = c • (u ∘ Φ)` in `W^{k,p}(U)`. -/
+theorem ofMemWkp_comp_smul (h : ∀ u : WkpSpace μ' V p k F, MemWkp μ U p k (u ∘ Φ))
+    (hΦ : ContinuousOn Φ U) (hmaps : MapsTo Φ U V) (hdom : (μ.restrict U).map Φ ≤ C • μ')
+    (c : ℝ) (u : WkpSpace μ' V p k F) : ofMemWkp (h (c • u)) = c • ofMemWkp (h u) := by
+  have hΦm : AEMeasurable Φ (μ.restrict U) := hΦ.aemeasurable U.isOpen.measurableSet
+  exact ofMemWkp_eq_smul _ _ (ae_eq_comp_of_map_le hΦm (map_restrict_le_smul_restrict_of_mapsTo
+    U.isOpen.measurableSet V.isOpen.measurableSet hΦm hmaps hdom) (Lp.coeFn_smul c u.toLp))
+
 variable (μ μ' F p k) in
 /-- The **composition operator** `u ↦ u ∘ Φ` from `W^{k,p}(V; F)` to `W^{k,p}(U; F)`, as a linear
 map, for `Φ` of class `C^k` on `U` with `Φ(U) ⊆ V`, `(μ.restrict U).map Φ ≤ C • μ'` (`C < ∞`) and
@@ -59,29 +83,8 @@ def compContDiffOnₗ (hΦ : ContDiffOn ℝ k Φ U) (hmaps : MapsTo Φ U V) (hC 
     (hM : ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ U, ‖iteratedFDeriv ℝ m Φ x‖ ≤ M) :
     WkpSpace μ' V p k F →ₗ[ℝ] WkpSpace μ U p k F where
   toFun u := ofMemWkp (u.memWkp.comp_contDiffOn hΦ hmaps hC hdom hM)
-  map_add' u v := by
-    have hΦm : AEMeasurable Φ (μ.restrict U) :=
-      hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
-    have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
-      V.isOpen.measurableSet hΦm hmaps hdom
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_add _ _).symm)))
-    filter_upwards [coeFn_ofMemWkp ((u + v).memWkp.comp_contDiffOn hΦ hmaps hC hdom hM),
-      coeFn_ofMemWkp (u.memWkp.comp_contDiffOn hΦ hmaps hC hdom hM),
-      coeFn_ofMemWkp (v.memWkp.comp_contDiffOn hΦ hmaps hC hdom hM),
-      ae_eq_comp_of_map_le hΦm hdV (Lp.coeFn_add u.toLp v.toLp)] with x h1 h3 h4 h5
-    refine h1.trans (h5.trans ?_)
-    exact congrArg₂ (· + ·) h3.symm h4.symm
-  map_smul' c u := by
-    have hΦm : AEMeasurable Φ (μ.restrict U) :=
-      hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
-    have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
-      V.isOpen.measurableSet hΦm hmaps hdom
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm)))
-    filter_upwards [coeFn_ofMemWkp ((c • u).memWkp.comp_contDiffOn hΦ hmaps hC hdom hM),
-      coeFn_ofMemWkp (u.memWkp.comp_contDiffOn hΦ hmaps hC hdom hM),
-      ae_eq_comp_of_map_le hΦm hdV (Lp.coeFn_smul c u.toLp)] with x h1 h3 h4
-    refine h1.trans (h4.trans ?_)
-    exact congrArg (c • ·) h3.symm
+  map_add' := ofMemWkp_comp_add _ hΦ.continuousOn hmaps hdom
+  map_smul' := ofMemWkp_comp_smul _ hΦ.continuousOn hmaps hdom
 
 variable (hΦ : ContDiffOn ℝ k Φ U) (hmaps : MapsTo Φ U V) (hC : C ≠ ⊤)
   (hdom : (μ.restrict U).map Φ ≤ C • μ')

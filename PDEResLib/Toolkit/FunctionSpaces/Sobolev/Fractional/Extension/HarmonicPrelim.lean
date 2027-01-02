@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-!
 # Preliminaries for the harmonic extension: the half-space `E × (0, ∞)` and Fourier tools on `E`
@@ -79,8 +80,7 @@ theorem sum_dirDerivSymbol_mul_conj {ι : Type*} [Fintype ι]
     rw [real_inner_comm e₁, real_inner_comm e₂]
     push_cast
     ring_nf
-    rw [I_sq]
-    ring
+    simp
   simp_rw [key, Finset.sum_add_distrib, ← Finset.sum_mul, ← ofReal_sum, b.sum_inner_mul_inner]
   have he₁ : ⟪e₁, e₁⟫ = ‖ξ‖ ^ 2 := by simp [e₁]
   have he₁₂ : ⟪e₁, e₂⟫ = 0 := by simp [e₁, e₂]
@@ -126,9 +126,7 @@ theorem enorm_sq_eq_sum_enorm_apply_sq (b : OrthonormalBasis ι ℝ V) (L : V �
 theorem inner_gradient_eq_sum [CompleteSpace V] (b : OrthonormalBasis ι ℝ V) (f g : V → ℝ)
     (p : V) : ⟪gradient f p, gradient g p⟫ = ∑ i, fderiv ℝ f p (b i) * fderiv ℝ g p (b i) := by
   rw [← b.sum_inner_mul_inner]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [real_inner_comm _ (b i), gradient, gradient, InnerProductSpace.toDual_symm_apply,
-    InnerProductSpace.toDual_symm_apply]
+  simp
 
 end Basis
 
@@ -183,14 +181,9 @@ end HalfSpace
 theorem pow_mul_exp_neg_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) (k : ℕ) :
     t ^ k * Real.exp (-(a * t)) ≤ k.factorial / a ^ k := by
   have h := Real.pow_div_factorial_le_exp _ (mul_nonneg ha.le ht) k
-  rw [div_le_iff₀ (by positivity)] at h
-  rw [le_div_iff₀ (pow_pos ha k)]
-  calc t ^ k * Real.exp (-(a * t)) * a ^ k = (a * t) ^ k * Real.exp (-(a * t)) := by ring
-    _ ≤ Real.exp (a * t) * k.factorial * Real.exp (-(a * t)) :=
-        mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
-    _ = k.factorial := by
-        rw [mul_comm (Real.exp _), mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-          mul_one]
+  rw [div_le_iff₀ (by positivity), mul_pow] at h
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) (pow_pos ha k)]
+  linarith
 
 /-- `‖ξ‖ᵏ e^{-a‖ξ‖}` is integrable for `a > 0`, on any finite-dimensional real normed space with
 any additive Haar measure. -/
@@ -220,30 +213,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `∫⁻ |𝓕⁻H|² = ∫⁻ |H|²` (both sides may be infinite). -/
 theorem lintegral_enorm_fourierInv_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖𝓕⁻ H x‖ₑ ^ 2 = ∫⁻ ξ, ‖H ξ‖ₑ ^ 2 := by
-  have h := ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq
-      (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
-    ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
-  have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a ↦ by
-    rw [← ENNReal.rpow_mul]; norm_num
-  have := congrArg (fun a : ℝ≥0∞ ↦ a ^ (2 : ℝ)) h
-  simp only [h2, ENNReal.rpow_two] at this
-  exact this
+  rw [← eLpNorm_two_sq hH.aestronglyMeasurable, ← eLpNorm_two_sq
+    (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
+    ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH]
 
 /-- **Plancherel** for the Fourier transform of an integrable function:
 `∫⁻ |𝓕H|² = ∫⁻ |H|²` (both sides may be infinite). -/
 theorem lintegral_enorm_fourier_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 = ∫⁻ x, ‖H x‖ₑ ^ 2 := by
-  have hneg : MeasurePreserving (fun x : E ↦ -x) volume volume :=
-    Measure.measurePreserving_neg volume
-  have hG : Integrable (fun x : E ↦ H (-x)) :=
-    (hneg.integrable_comp_emb (MeasurableEquiv.neg E).measurableEmbedding).mpr hH
-  have e : 𝓕 H = 𝓕⁻ (fun x : E ↦ H (-x)) := by
-    rw [Real.fourierInv_eq_fourier_comp_neg]
-    simp only [neg_neg]
-  rw [e, lintegral_enorm_fourierInv_sq_of_integrable hG]
-  exact hneg.lintegral_comp_emb (MeasurableEquiv.neg E).measurableEmbedding
-    (fun x ↦ ‖H x‖ₑ ^ 2)
+  rw [← lintegral_enorm_fourierInv_sq_of_integrable hH, ← lintegral_neg_eq_self]
+  simp only [Real.fourierInv_eq_fourier_neg]
 
 /-- **Parseval**: `∫ 𝓕⁻H · conj f = ∫ H · conj (𝓕 f)` for integrable `H, f`. -/
 theorem integral_fourierInv_mul_conj {H f : E → ℂ} (hH : Integrable H) (hf : Integrable f) :
@@ -251,7 +230,6 @@ theorem integral_fourierInv_mul_conj {H f : E → ℂ} (hH : Integrable H) (hf :
   have hconj : 𝓕⁻ (fun x ↦ starRingEnd ℂ (f x)) = fun ξ ↦ starRingEnd ℂ (𝓕 f ξ) := by
     funext ξ
     rw [Real.fourierInv_eq, Real.fourier_eq, ← integral_conj]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)
     simp only [Circle.smul_def, smul_eq_mul, map_mul, ← Circle.coe_inv_eq_conj,
       AddChar.map_neg_eq_inv, inv_inv]
   have h := FourierL2.integral_fourierInv_mul_eq hH

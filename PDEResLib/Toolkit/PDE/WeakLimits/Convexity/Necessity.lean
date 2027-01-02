@@ -58,9 +58,7 @@ theorem exists_seq_oscillating [Nontrivial E] {Ω : Set E} (hΩ : MeasurableSet 
   · by_cases hx : x ∈ P n <;> simp [f, hx]
   · refine Integrable.of_bound (hf n).aestronglyMeasurable (max ‖a‖ ‖b‖) (.of_forall fun x ↦ ?_)
     by_cases hx : x ∈ P n <;> simp [f, hx]
-  · have := key (fun z ↦ ℓ z) hs
-    rw [setIntegral_const]
-    simpa using this
+  · simpa using key (fun z ↦ ℓ z) hs
   · simpa using key φ MeasurableSet.univ
 
 /-- **Weak lower semicontinuity implies convexity**: if `∫_Ω φ(f₀) ≤ liminf ∫_Ω φ(fₙ)` for all
@@ -71,7 +69,6 @@ theorem convexOn_of_integral_le_liminf [Nontrivial E] {Ω : Set E}
       (∃ M : ℝ, ∀ n x, ‖f n x‖ ≤ M) → TendstoSetIntegral f f₀ (μ.restrict Ω) →
       ∫ x in Ω, φ (f₀ x) ∂μ ≤ liminf (fun n ↦ ∫ x in Ω, φ (f n x) ∂μ) atTop) :
     ConvexOn ℝ univ φ := by
-  have hr : 0 < μ.real Ω := ENNReal.toReal_pos h0 hμΩ
   refine ⟨convex_univ, fun a _ b _ s t hs ht hst ↦ ?_⟩
   obtain rfl : t = 1 - s := by linarith
   rcases hs.eq_or_lt with rfl | hs
@@ -82,7 +79,7 @@ theorem convexOn_of_integral_le_liminf [Nontrivial E] {Ω : Set E}
   obtain ⟨f, hf, hab, hw, hlim⟩ := exists_seq_oscillating μ hΩ hμΩ hs (by linarith) a b
   have h1 := h f _ hf ⟨max ‖a‖ ‖b‖, fun n x ↦ by rcases hab n x with h | h <;> simp [h]⟩ hw
   rw [(hlim φ).liminf_eq, setIntegral_const, smul_eq_mul] at h1
-  exact le_of_mul_le_mul_left h1 hr
+  exact le_of_mul_le_mul_left h1 (ENNReal.toReal_pos h0 hμΩ)
 
 /-- **Only affine functions are weakly continuous**: if `∫_Ω φ(fₙ) → ∫_Ω φ(f₀)` for all bounded
 sequences which converge weakly, then `φ` respects convex combinations. -/
@@ -93,10 +90,9 @@ theorem eq_of_tendsto_integral [Nontrivial E] {Ω : Set E}
       Tendsto (fun n ↦ ∫ x in Ω, φ (f n x) ∂μ) atTop (𝓝 (∫ x in Ω, φ (f₀ x) ∂μ)))
     (a b : F) {θ : ℝ} (h1 : 0 < θ) (h2 : θ < 1) :
     φ (θ • a + (1 - θ) • b) = θ * φ a + (1 - θ) * φ b := by
-  have hr : μ.real Ω ≠ 0 := (ENNReal.toReal_pos h0 hμΩ).ne'
   obtain ⟨f, hf, hab, hw, hlim⟩ := exists_seq_oscillating μ hΩ hμΩ h1 h2 a b
   have h3 := h f _ hf ⟨max ‖a‖ ‖b‖, fun n x ↦ by rcases hab n x with h | h <;> simp [h]⟩ hw
   rw [setIntegral_const, smul_eq_mul] at h3
-  exact mul_left_cancel₀ hr (tendsto_nhds_unique h3 (hlim φ))
+  exact mul_left_cancel₀ ((ENNReal.toReal_pos h0 hμΩ).ne') (tendsto_nhds_unique h3 (hlim φ))
 
 end PDEResLib

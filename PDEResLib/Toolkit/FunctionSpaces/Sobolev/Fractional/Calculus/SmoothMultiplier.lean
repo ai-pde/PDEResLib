@@ -33,9 +33,8 @@ which a bilinear Lipschitz-multiplier bound controls by `[D^j f]_{W^{σ,p}(Ω)}`
 * The lower-order hypothesis is needed on general open sets: `D (ψ f)` contains `Dψ ⊗ f`, and
   `f ∈ W^{1,p}(Ω)` need not have `[f]_{W^{σ,p}(Ω)} < ∞` without some regularity of `Ω`. On the
   whole space it follows from `MemWkp.fracDiffENorm_lt_top` (`W^{1,p}(E) ⊆ W^{σ,p}(E)`).
-* The bilinear bound repeats the proof of the scalar bound
-  `fracDiffENorm_smul_le_of_lipschitzOnWith` (`Sobolev/Fractional/Calculus/Multiplier.lean`), with
-  `φ x • g x` replaced by `Φ (φ x) (g x)`.
+* The bilinear and the scalar bound (`fracDiffENorm_smul_le_of_lipschitzOnWith`) are instances of
+  `fracDiffENorm_le_of_norm_fracDiffQuot_le` (`Sobolev/Fractional/Calculus/Multiplier.lean`).
 -/
 
 open MeasureTheory TopologicalSpace Set Finset
@@ -63,19 +62,12 @@ theorem norm_fracDiffQuot_bilin_le (Φ : G₁ →L[ℝ] G₂ →L[ℝ] G₃) (φ
     (z : E × E) :
     ‖fracDiffQuot p s (fun x ↦ Φ (φ x) (g x)) z‖ ≤ ‖Φ‖ * (‖φ z.1‖ * ‖fracDiffQuot p s g z‖ +
       ‖g z.2‖ * (‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) * ‖φ z.1 - φ z.2‖)) := by
-  have hr : 0 ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) := Real.rpow_nonneg (norm_nonneg _) _
-  simp only [fracDiffQuot_apply, norm_smul, Real.norm_of_nonneg hr]
   have h : Φ (φ z.1) (g z.1) - Φ (φ z.2) (g z.2) =
       Φ (φ z.1) (g z.1 - g z.2) + Φ (φ z.1 - φ z.2) (g z.2) := by
     rw [map_sub, map_sub, sub_apply, sub_add_sub_cancel]
-  rw [h]
-  calc ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) *
-        ‖Φ (φ z.1) (g z.1 - g z.2) + Φ (φ z.1 - φ z.2) (g z.2)‖
-      ≤ ‖z.1 - z.2‖ ^ (-(s + n * p⁻¹.toReal)) *
-          (‖Φ‖ * ‖φ z.1‖ * ‖g z.1 - g z.2‖ + ‖Φ‖ * ‖φ z.1 - φ z.2‖ * ‖g z.2‖) := by
-        gcongr
-        exact (norm_add_le _ _).trans (add_le_add (Φ.le_opNorm₂ _ _) (Φ.le_opNorm₂ _ _))
-    _ = _ := by ring
+  refine norm_fracDiffQuot_le_of_norm_sub_le ?_
+  rw [h, mul_add, ← mul_assoc, ← mul_assoc]
+  exact (norm_add_le _ _).trans (add_le_add (Φ.le_opNorm₂ _ _) (Φ.le_opNorm₂ _ _))
 
 omit [μ.IsAddHaarMeasure] in
 /-- **Bilinear Lipschitz multipliers on a set**: for a continuous bilinear map `Φ`, `φ`
@@ -90,50 +82,10 @@ theorem fracDiffENorm_bilin_le_of_lipschitzOnWith [μ.IsAddLeftInvariant] [Sigma
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s (fun x ↦ Φ (φ x) (g x)) ≤ ‖Φ‖ₑ * (M * fracDiffENorm μ Ω p s g +
       eLpNorm (fracLipKernel p s L (2 * M)) p μ * eLpNorm g p (μ.restrict Ω)) := by
-  have hp₀ : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
-  set k := fracLipKernel (E := E) p s L (2 * M)
-  have hk : StronglyMeasurable k := (measurable_fracLipKernel _ _ _ _).stronglyMeasurable
-  have hΩV : ∀ᵐ x ∂μ.restrict Ω, x ∈ Ω := ae_restrict_mem₀ hΩ
-  have hae : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), z.1 ∈ Ω ∧ z.2 ∈ Ω :=
-    (Measure.quasiMeasurePreserving_fst.ae hΩV).and (Measure.quasiMeasurePreserving_snd.ae hΩV)
-  have hpt : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
-      ‖fracDiffQuot p s (fun x ↦ Φ (φ x) (g x)) z‖ ≤ (‖Φ‖ • ((M : ℝ) • (fun z ↦
-        ‖fracDiffQuot p s g z‖) + fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)) z := by
-    filter_upwards [hae] with z ⟨h₁, h₂⟩
-    refine (norm_fracDiffQuot_bilin_le Φ φ g z).trans (mul_le_mul_of_nonneg_left
-      (add_le_add ?_ ?_) Φ.opNorm_nonneg)
-    · exact mul_le_mul_of_nonneg_right (hφM _ h₁) (norm_nonneg _)
-    · refine mul_le_mul_of_nonneg_left ((rpow_mul_le_fracLipKernel (hφL.norm_sub_le h₁ h₂)
-        ?_).trans (Real.le_norm_self _)) (norm_nonneg _)
-      calc ‖φ z.1 - φ z.2‖ ≤ ‖φ z.1‖ + ‖φ z.2‖ := norm_sub_le _ _
-        _ ≤ M + M := add_le_add (hφM _ h₁) (hφM _ h₂)
-        _ = ((2 * M : ℝ≥0) : ℝ) := by push_cast; ring
-  have hgm := hg.fracDiffQuot p s
-  have h₁ : AEStronglyMeasurable ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖)
-      ((μ.restrict Ω).prod (μ.restrict Ω)) := hgm.norm.const_smul _
-  have h₂ : AEStronglyMeasurable (fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)
-      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
-    hg.comp_snd.norm.mul (hk.comp_measurable
-      (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
-  rw [fracDiffENorm, fracDiffENorm]
-  have hm : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
-      ‖fracDiffQuot p s (fun x ↦ Φ (φ x) (g x)) z‖ₑ ≤
-        ‖(‖Φ‖ • ((M : ℝ) • (fun z ↦ ‖fracDiffQuot p s g z‖) +
-          fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖)) z‖ₑ := hpt.mono fun z hz ↦ by
-    rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
-    exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
-  have hφm : AEStronglyMeasurable φ (μ.restrict Ω) :=
-    hφL.continuousOn.aestronglyMeasurable_of_ae_mem hΩV
-  refine (eLpNorm_mono_eNorm_ae
-    ((Φ.aestronglyMeasurable_comp₂ hφm hg).fracDiffQuot p s) hm).trans ?_
-  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
-  gcongr
-  refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
-  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.eNorm_eq_ofReal M.coe_nonneg,
-      ENNReal.ofReal_coe_nnreal]
-  · rw [mul_comm]
-    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self (by fun_prop) hg hk
-      (ae_of_all _ fun z ↦ by rw [norm_mul, norm_norm, norm_norm])
+  have hΩV := ae_restrict_mem₀ hΩ
+  exact fracDiffENorm_le_of_norm_fracDiffQuot_le (A := ‖Φ‖₊) hp hp' hΩV hφL hφM hg
+    (Φ.aestronglyMeasurable_comp₂ (hφL.continuousOn.aestronglyMeasurable_of_ae_mem hΩV) hg)
+    (norm_fracDiffQuot_bilin_le Φ φ g)
 
 /-- **Bilinear Lipschitz multipliers, finiteness**: under the hypotheses of
 `fracDiffENorm_bilin_le_of_lipschitzOnWith`, for `0 < s < 1`, `[g]_{W^{s,p}(Ω)} < ∞` and
@@ -181,7 +133,6 @@ theorem MemWsp.contDiffOn_smul (hf : MemWsp μ Ω p s f) (hp : 1 ≤ p) (hp' : p
     rcases hj.lt_or_eq with h | rfl
     exacts [hlow j h, hf.2 hσ]
   rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_contDiffOn_smul hψ le_rfl)]
-  simp_rw [leibniz_eq_sum]
   refine (fracDiffENorm_sum_le _ hp).trans_lt
     (ENNReal.sum_lt_top.2 fun S _ ↦ ?_)
   · obtain ⟨L, hLS⟩ := hL #S (card_finset_fin_le S)

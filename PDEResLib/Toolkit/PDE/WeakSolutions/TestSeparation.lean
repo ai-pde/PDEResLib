@@ -113,22 +113,13 @@ theorem integral_tensor_eq_of_forall_weak_schwartz (μ : Measure X) {a b : ℝ} 
     (∫ t in Ioo a b, -(deriv ρ t * ∫ x, φ x * f t x ∂μ) - ρ t * ∫ x, φ x * g t x ∂μ) =
       ρ a * ∫ x, φ x * f₀ x ∂μ := by
   obtain ⟨η, hηb, hη, hηD⟩ := exists_schwartz_eq_mul_of_hasCompactSupport (a := a) hρ hρb hφc hφ
-  have h := he η hηb
-  have hinit : (∫ x, η (a, x) * f₀ x ∂μ) = ρ a * ∫ x, φ x * f₀ x ∂μ := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by
-      dsimp only
-      rw [hη a ⟨le_rfl, hab⟩ x, mul_assoc])
-  rw [hinit] at h
-  refine Eq.trans (setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_) h
+  have key {c : ℝ} {v w : X → ℝ} (h : ∀ x, v x = c * φ x) :
+      ∫ x, v x * w x ∂μ = c * ∫ x, φ x * w x ∂μ := by
+    simp only [h, mul_assoc, integral_const_mul]
+  refine Eq.trans (setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_)
+    ((he η hηb).trans (key (hη a ⟨le_rfl, hab⟩)))
   have ht' := Ioo_subset_Icc_self ht
-  have h₁ : (∫ x, fderiv ℝ η (t, x) (1, 0) * f t x ∂μ) = deriv ρ t * ∫ x, φ x * f t x ∂μ := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by dsimp only; rw [hηD t ht' x, mul_assoc])
-  have h₂ : (∫ x, η (t, x) * g t x ∂μ) = ρ t * ∫ x, φ x * g t x ∂μ := by
-    rw [← integral_const_mul]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ by dsimp only; rw [hη t ht' x, mul_assoc])
-  rw [h₁, h₂]
+  simp only [key (hηD t ht'), key (hη t ht')]
 
 variable [FiniteDimensional ℝ X] [BorelSpace X] {μ : Measure X} [IsFiniteMeasureOnCompacts μ]
 
@@ -137,7 +128,6 @@ omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] [Borel
 /-- The inner product with the class of a test function is the integral of the product. -/
 private theorem inner_toLp_eq {q : Lp ℝ 2 μ} {f : X → ℝ} (hq : (q : X → ℝ) =ᵐ[μ] f)
     {φ : X → ℝ} (hφ : MemLp φ 2 μ) : ⟪q, hφ.toLp φ⟫ = ∫ x, φ x * f x ∂μ := by
-  rw [MeasureTheory.L2.inner_def]
   apply integral_congr_ae
   filter_upwards [hq, hφ.coeFn_toLp] with x hx he
   simp only [Real.inner_apply, he, hx, mul_comm]
@@ -162,32 +152,17 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a 
   rintro _ ⟨⟨φ, hφc, hφ⟩, rfl⟩ ρ hρ hρb
   set hm := hφ.continuous.memLp_of_hasCompactSupport (μ := μ) (p := 2) hφc
   have h := integral_tensor_eq_of_forall_weak_schwartz μ hab he hρ hρb hφc hφ
-  have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t ↦ inner_toLp_eq (hQ t) hm
   have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t ↦ inner_toLp_eq (hR t) hm
-  simp only [← hiq, ← hir, ← inner_toLp_eq h₀ hm] at h
-  let L := innerSL ℝ (hm.toLp φ)
-  have hL : ∀ y, ⟪y, hm.toLp φ⟫ = L y := fun y ↦ by
-    rw [innerSL_apply_apply, real_inner_comm]
-  have hqv : IntegrableOn (fun t ↦ ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
-    simp only [hL]; exact L.integrable_comp hq
-  have hrv : IntegrableOn (fun t ↦ ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
-    simp only [hL]; exact L.integrable_comp hr
-  have hdη : Continuous (deriv ρ) :=
-    (contDiff_one_iff_deriv.mp (hρ.of_le (by simp))).2
-  have hi₁ : IntegrableOn (fun t ↦ deriv ρ t * ⟪q t, hm.toLp φ⟫) (Ioo a b) := by
-    simpa [mul_comm] using hqv.mul_continuousOn_of_subset hdη.continuousOn measurableSet_Ioo
-      isCompact_Icc Ioo_subset_Icc_self
-  have hi₂ : IntegrableOn (fun t ↦ ρ t * ⟪r t, hm.toLp φ⟫) (Ioo a b) := by
-    simpa [mul_comm] using hrv.mul_continuousOn_of_subset hρ.continuous.continuousOn
-      measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
-  have hs := integral_sub hi₁.neg hi₂
-  simp only [Pi.neg_apply, integral_neg] at hs
-  rw [hs] at h
-  have e₁ : (∫ t in Ioo a b, ⟪q t, hm.toLp φ⟫ * deriv ρ t) =
-      ∫ t in Ioo a b, deriv ρ t * ⟪q t, hm.toLp φ⟫ := by simp only [mul_comm]
-  have e₂ : (∫ t in Ioo a b, ⟪r t, hm.toLp φ⟫ * ρ t) =
-      ∫ t in Ioo a b, ρ t * ⟪r t, hm.toLp φ⟫ := by simp only [mul_comm]
-  rw [e₁, e₂]
+  simp only [← fun t ↦ inner_toLp_eq (hQ t) hm, ← hir, ← inner_toLp_eq h₀ hm] at h
+  have hi {u : ℝ → Lp ℝ 2 μ} (hu : IntegrableOn u (Ioo a b)) {θ : ℝ → ℝ} (hθ : Continuous θ) :
+      IntegrableOn (fun t ↦ ⟪u t, hm.toLp φ⟫ * θ t) (Ioo a b) :=
+    have h₁ : Integrable (fun t ↦ ⟪u t, hm.toLp φ⟫) (volume.restrict (Ioo a b)) :=
+      Integrable.inner_const hu _
+    IntegrableOn.mul_continuousOn_of_subset h₁ hθ.continuousOn measurableSet_Ioo isCompact_Icc
+      Ioo_subset_Icc_self
+  simp only [mul_comm (deriv ρ _), mul_comm (ρ _) (inner ℝ _ _)] at h
+  rw [integral_sub (f := fun t ↦ -(⟪q t, hm.toLp φ⟫ * deriv ρ t))
+    (hi hq (hρ.continuous_deriv (by simp))).neg (hi hr hρ.continuous), integral_neg] at h
   linarith
 
 end PDEResLib

@@ -1,5 +1,5 @@
-import Mathlib.MeasureTheory.Function.UniformIntegrable
 import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Basic
 
 /-!
@@ -7,7 +7,8 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Basic
 
 For `u ∈ W^{1,n}(ℝⁿ; F)`, `n ≥ 1`, Poincaré's inequality on a cube `Q` gives
 `⨍_Q |u - u_Q| ≤ C (∫_Q |Du|ⁿ)^{1/n}`, with `C` independent of `Q`. Hence `u ∈ BMO`, with
-`‖u‖_BMO ≤ C ‖Du‖_{Lⁿ}`, and by absolute continuity of the integral `u ∈ VMO`.
+`‖u‖_BMO ≤ C ‖Du‖_{Lⁿ}`. Test functions are dense in `W^{1,n}(ℝⁿ; F)` and
+uniformly continuous, hence in `VMO`, which is closed in `BMO`; so `u ∈ VMO`.
 
 ## Main results
 
@@ -31,17 +32,9 @@ def cubeOpens (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Opens (EuclideanSpace
 
 /-- Cubes are convex. -/
 theorem convex_cube (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Convex ℝ (cube c r) := by
-  intro x hx y hy a b ha hb hab i
-  have h1 := abs_lt.1 (hx i)
-  have h2 := abs_lt.1 (hy i)
-  have e : (a • x + b • y) i - c i = a * (x i - c i) + b * (y i - c i) := by
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    linear_combination (c i) * hab
-  rw [e, abs_lt]
-  rcases ha.eq_or_lt with rfl | ha
-  · obtain rfl : b = 1 := by linarith
-    constructor <;> linarith
-  · constructor <;> nlinarith
+  rw [cube_eq_preimage]
+  exact (convex_pi fun i _ ↦ convex_Ioo _ _).linear_preimage
+    (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toLinearMap
 
 variable (n F) in
 /-- On cubes, the mean oscillation is bounded by the `Lⁿ` norm of the gradient. -/
@@ -58,10 +51,7 @@ theorem exists_meanOsc_le_eLpNorm_weakFDeriv (hn : 0 < n) :
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hdiam : ∀ x ∈ cube c r, ∀ y ∈ cube c r, ‖x - y‖ ≤ √n * (2 * r) := fun x hx y hy ↦ by
     rw [← dist_eq_norm]
-    have h1 := dist_le_of_mem_cube hr.le hx
-    have h2 := dist_le_of_mem_cube hr.le hy
-    have h3 := dist_triangle_right x y c
-    linarith
+    linarith [dist_le_of_mem_cube hr.le hx, dist_le_of_mem_cube hr.le hy, dist_triangle_right x y c]
   set V := volume (cube c r) with hV
   have hV0 : V ≠ 0 := (volume_cube_pos c hr).ne'
   have hVt : V ≠ ⊤ := volume_cube_ne_top c r
@@ -116,50 +106,27 @@ theorem exists_seminorm_le_eLpNorm_weakFDeriv (hn : 0 < n) :
 theorem memVMO_of_memWkp (hn : 0 < n) {u : EuclideanSpace ℝ (Fin n) → F}
     (hu : MemWkp volume ⊤ n 1 u) : MemVMO u := by
   have hn1 : (1 : ℝ≥0∞) ≤ n := by exact_mod_cast hn
-  have huL : MemLp u n volume := by
-    have := hu.memLp
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have hDL : MemLp (weakFDeriv volume ⊤ u) n volume := by
-    have := hu.memLp_weakFDeriv le_rfl
-    rwa [Opens.coe_top, Measure.restrict_univ] at this
-  have hb : MemBMO u := by
-    refine ⟨fun c r _ _ ↦ ?_, ?_⟩
+  obtain ⟨C, hC, h⟩ := exists_seminorm_le_eLpNorm_weakFDeriv n F hn
+  have hBMO {w : EuclideanSpace ℝ (Fin n) → F} (hw : MemWkp volume ⊤ n 1 w) : MemBMO w := by
+    refine ⟨fun c r _ _ ↦ ?_, (h w hw).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)⟩
     · have : IsFiniteMeasure (volume.restrict (cube c r)) :=
         isFiniteMeasure_restrict.2 (volume_cube_ne_top c r)
-      exact (huL.restrict _).integrable hn1
-    · obtain ⟨C, hC, h⟩ := exists_seminorm_le_eLpNorm_weakFDeriv n F hn
-      exact (h u hu).trans_lt (ENNReal.mul_lt_top hC.lt_top hDL.eLpNorm_lt_top)
-  obtain ⟨C, hC, h⟩ := exists_meanOsc_le_of_memWkp n F hn
-  refine (memVMO_iff hb).2 fun ε hε ↦ ?_
-  obtain ⟨η, hη, hηε⟩ : ∃ η : ℝ, 0 < η ∧ C * ENNReal.ofReal η ≤ ε := by
-    have h1 : Tendsto (fun η : ℝ ↦ C * ENNReal.ofReal η) (𝓝[>] 0) (𝓝 0) := by
-      have h2 := ENNReal.Tendsto.const_mul (a := C)
-        ((ENNReal.continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
-        (.inr hC)
-      simpa using h2
-    obtain ⟨η, h2, h3⟩ := (((ENNReal.tendsto_nhds_zero.1 h1) ε hε).and self_mem_nhdsWithin).exists
-    exact ⟨η, h3, h2⟩
-  obtain ⟨d', hd', hdD⟩ := MemLp.eLpNorm_indicator_le hn1 (ENNReal.natCast_ne_top n) hDL
-    (ENNReal.ofReal_pos.2 hη)
-  obtain ⟨d, hd, hdd'⟩ : ∃ d : ℝ, 0 < d ∧ ENNReal.ofReal d ≤ d' := by
-    rcases eq_or_ne d' ⊤ with rfl | hdt
-    · exact ⟨1, one_pos, le_top⟩
-    · exact ⟨d'.toReal, ENNReal.toReal_pos hd'.ne' hdt, ENNReal.ofReal_toReal_le⟩
-  -- cubes of small half-side have small volume
-  obtain ⟨δ, hδ, hδd⟩ : ∃ δ : ℝ, 0 < δ ∧ (2 * δ) ^ n ≤ d := by
-    have h1 : Tendsto (fun δ : ℝ ↦ (2 * δ) ^ n) (𝓝[>] 0) (𝓝 0) := by
-      have h2 : Continuous fun δ : ℝ ↦ (2 * δ) ^ n := by fun_prop
-      have h3 := h2.tendsto 0
-      simp only [mul_zero, zero_pow hn.ne'] at h3
-      exact h3.mono_left nhdsWithin_le_nhds
-    obtain ⟨δ, h2, h3⟩ := ((h1.eventually_le_const hd).and self_mem_nhdsWithin).exists
-    exact ⟨δ, h3, h2⟩
-  refine ⟨δ, hδ, oscModulus_le_of_forall fun c r hr hrδ ↦ (h u hu c r hr).trans (le_trans ?_ hηε)⟩
-  gcongr
-  rw [← eLpNorm_indicator_eq_eLpNorm_restrict (measurableSet_cube c r).nullMeasurableSet]
-  refine hdD _ (measurableSet_cube c r).nullMeasurableSet (le_trans ?_ hdd')
-  rw [volume_cube c hr.le]
-  refine ENNReal.ofReal_le_ofReal (le_trans ?_ hδd)
-  gcongr
+      exact (hw.memLp.mono_measure (by simpa using Measure.restrict_le_self)).integrable hn1
+    · simpa using (hw.memLp_weakFDeriv le_rfl).eLpNorm_lt_top
+  -- approximation by test functions
+  refine .of_forall_exists (hBMO hu) fun ε hε ↦ ?_
+  obtain ⟨φ, hφ⟩ := hu.exists_testFunction_eLpNorm_sub_le hn1 (ENNReal.natCast_ne_top n)
+    (ENNReal.div_pos hε.ne' hC).ne'
+  have hφW : MemWkp volume ⊤ n 1 φ := memWkp_testFunction φ
+  refine ⟨φ, memVMO_of_uniformContinuous (hBMO hφW)
+    (φ.hasCompactSupport.uniformContinuous_of_continuous φ.continuous),
+    (h _ (hu.sub hφW)).trans ?_⟩
+  have hD := ((hu.sub hφW).hasWeakFDeriv_weakFDeriv le_rfl).ae_eq
+    ((hu.hasWeakFDeriv_weakFDeriv le_rfl).sub
+      (hasWeakFDeriv_of_contDiff (φ.contDiff.of_le (by simp))))
+  rw [Opens.coe_top, Measure.restrict_univ] at hD
+  have h1 := hφ 1 le_rfl
+  rw [eLpNorm_iteratedFDeriv_one_sub, eLpNorm_sub_comm, ← eLpNorm_congr_ae hD] at h1
+  exact (mul_le_mul_right h1 C).trans ENNReal.mul_div_le
 
 end BMO

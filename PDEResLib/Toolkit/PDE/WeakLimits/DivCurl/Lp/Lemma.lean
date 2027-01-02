@@ -84,19 +84,11 @@ private theorem exists_norm_extCompₗ_le (ψ : 𝓓(O, ℝ)) (c : E) :
   obtain ⟨C, hC⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   refine ⟨C * ‖c‖, fun u ↦ ?_⟩
-  have hm : AEStronglyMeasurable (fun x ↦ ψ x * ⟪c, u x⟫) (μ.restrict O) :=
-    ψ.continuous.aestronglyMeasurable.mul
-      ((innerSL ℝ c).continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable u))
-  have h : eLpNorm ((O : Set E).indicator fun x ↦ ψ x * ⟪c, u x⟫) p μ ≤
-      ENNReal.ofReal (C * ‖c‖) * eLpNorm u p (μ.restrict O) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict O.isOpen.measurableSet.nullMeasurableSet]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (ae_of_all _ fun x ↦ ?_) p
-    rw [norm_mul, mul_assoc]
-    exact mul_le_mul (hC x) (norm_inner_le_norm _ _) (norm_nonneg _) hC0
-  refine (Lp.norm_toLp _ (memLp_extComp ψ c u)).trans_le ?_
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (Lp.eLpNorm_ne_top u)) h).trans_eq ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), Lp.norm_def]
+  refine norm_toLp_indicator_le le_rfl O.isOpen.measurableSet
+    (ψ.continuous.aestronglyMeasurable.mul ((innerSL ℝ c).continuous.comp_aestronglyMeasurable
+      (Lp.aestronglyMeasurable u))) (by positivity) (fun x ↦ ?_) (memLp_extComp ψ c u)
+  rw [Pi.mul_apply, norm_mul, mul_assoc]
+  exact mul_le_mul (hC x) (norm_inner_le_norm _ _) (norm_nonneg _) hC0
 
 variable (p μ) in
 /-- `u ↦ ψ ⟪c, u⟫`, extended by zero, from `Lᵖ(Ω; E)` to `Lᵖ(E)`. -/
@@ -116,10 +108,7 @@ private theorem integral_extComp_mul (ψ : 𝓓(O, ℝ)) (c : E) (u : Lp E p (μ
   rw [← integral_indicator O.isOpen.measurableSet]
   refine integral_congr_ae ?_
   filter_upwards [coeFn_extComp ψ c u] with x hx
-  rw [hx]
-  by_cases h' : x ∈ (O : Set E)
-  · simp only [Set.indicator_of_mem h']
-  · simp [Set.indicator_of_notMem h']
+  exact (congrArg (· * h x) hx).trans (Set.indicator_mul_left _ _ _).symm
 
 /-- `∫ (χ ⟪c, u⟫) V`, written with a covector field on `Ω`. -/
 private theorem integral_extComp_mul_eq (χ : 𝓓(O, ℝ)) (c : E) (u : Lp E p (μ.restrict O))
@@ -172,10 +161,7 @@ omit [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDim
 /-- The differential of `V ∈ W^{1,q}(E)` is in `L^q(E)`. -/
 private theorem memLp_weakFDeriv_top [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) :
-    MemLp (weakFDeriv μ ⊤ V) q μ := by
-  have h := V.memWkp.memLp_weakFDeriv le_rfl
-  generalize weakFDeriv μ ⊤ (V : E → ℝ) = f at h ⊢
-  rwa [Opens.coe_top, Measure.restrict_univ] at h
+    MemLp (weakFDeriv μ ⊤ V) q μ := by simpa using V.memWkp.memLp_weakFDeriv le_rfl
 
 variable [ENNReal.HolderConjugate p q]
 
@@ -194,19 +180,9 @@ private theorem integral_mul_pd_sub (f : Lp ℝ p μ) (V V' : WkpSpace μ (⊤ :
   rw [← integral_sub (integrable_mul_pd f V a) (integrable_mul_pd f V' a)]
   have h1 := ((V.memWkp.hasWeakFDeriv_weakFDeriv le_rfl).sub
     (V'.memWkp.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
-  have h2 : ((V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) : E → ℝ) =ᵐ[μ.restrict (⊤ : Opens E)]
-      (V : E → ℝ) - V' := Lp.coeFn_sub V.toLp V'.toLp
-  have h3 := (weakFDeriv_congr_ae h2).trans h1
-  have h4 : ∀ᵐ x ∂μ, weakFDeriv μ ⊤ (V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) x =
-      weakFDeriv μ ⊤ V x - weakFDeriv μ ⊤ V' x := by
-    have h5 : ∀ᵐ x ∂μ.restrict ((⊤ : Opens E) : Set E), weakFDeriv μ ⊤
-      (V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) x = weakFDeriv μ ⊤ V x - weakFDeriv μ ⊤ V' x := h3
-    generalize weakFDeriv μ ⊤ ((V - V' : WkpSpace μ (⊤ : Opens E) q 1 ℝ) : E → ℝ) = f₁,
-      weakFDeriv μ ⊤ (V : E → ℝ) = f₂, weakFDeriv μ ⊤ (V' : E → ℝ) = f₃ at h5 ⊢
-    rwa [Opens.coe_top, Measure.restrict_univ] at h5
-  refine integral_congr_ae ?_
-  filter_upwards [h4] with x hx
-  simp only [pd, hx, sub_apply, mul_sub]
+  have h3 := (weakFDeriv_congr_ae (Lp.coeFn_sub V.toLp V'.toLp)).trans h1
+  refine integral_congr_ae ((ae_of_ae_top h3).mono fun x hx ↦ ?_)
+  exact (congrArg (fun L : E →L[ℝ] ℝ ↦ f x * L a) hx).trans (mul_sub _ _ _)
 
 omit [Fact (1 ≤ p)] [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] in
 /-- Pairing of `f` with `g = V - Σⱼ ∂ⱼ Wⱼ`. -/
@@ -214,12 +190,8 @@ private theorem integral_mul_eq_sub_sum {ι : Type*} [Fintype ι] (b : ι → E)
     {g : E → ℝ} (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) (W : ι → WkpSpace μ (⊤ : Opens E) q 1 ℝ)
     (h : ∀ᵐ x ∂μ, g x = V x - ∑ j, weakFDeriv μ ⊤ (W j) x (b j)) :
     ∫ x, f x * g x ∂μ = ∫ x, f x * V x ∂μ - ∑ j, ∫ x, f x * pd (W j) (b j) x ∂μ := by
-  have hV : Integrable (fun x ↦ f x * V x) μ := by
-    have h1 := V.memWkp.memLp
-    have h2 : MemLp (V : E → ℝ) q μ := by
-      generalize (V : E → ℝ) = v at h1 ⊢
-      rwa [Opens.coe_top, Measure.restrict_univ] at h1
-    exact memLp_one_iff_integrable.1 ((Lp.memLp f).smul h2)
+  have hV : Integrable (fun x ↦ f x * V x) μ :=
+    memLp_one_iff_integrable.1 ((Lp.memLp f).smul (memLp_of_top V.memWkp.memLp))
   rw [← integral_finsetSum _ fun j _ ↦ integrable_mul_pd f (W j) (b j),
     ← integral_sub hV (integrable_finsetSum _ fun j _ ↦ integrable_mul_pd f (W j) (b j))]
   refine integral_congr_ae ?_
@@ -318,8 +290,7 @@ private theorem sum_eq_half_sum_add {ι : Type*} [Fintype ι] (a b : ι → ι �
     simp only [Finset.sum_sub_distrib]
     rw [Finset.sum_comm (f := fun i j ↦ b j i), Finset.sum_comm (f := fun i j ↦ a j i)]
     ring
-  rw [h1]
-  ring
+  linarith
 
 section Decomposition
 
@@ -404,8 +375,7 @@ private theorem fderiv_comp_props [NormedSpace ℝ E] (χ : 𝓓(O, ℝ)) (A : E
       tsupport (fun x ↦ (fderiv ℝ χ x).comp A) ⊆ O := by
   have hs : tsupport (fun x ↦ (fderiv ℝ χ x).comp A) ⊆ tsupport χ := by
     refine closure_minimal (fun x hx ↦ ?_) (isClosed_tsupport _)
-    refine tsupport_fderiv_subset ℝ (subset_tsupport _ fun h ↦ hx ?_)
-    simp [h]
+    exact tsupport_fderiv_subset ℝ (subset_tsupport _ fun h ↦ hx (by simp [h]))
   exact ⟨(χ.contDiff.continuous_fderiv (by simp)).clm_comp continuous_const,
     χ.hasCompactSupport.of_isClosed_subset (isClosed_tsupport _) hs, hs.trans χ.tsupport_subset⟩
 
@@ -469,113 +439,6 @@ section Density
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
   [BorelSpace E] {ν : Measure E} [ENNReal.HolderConjugate p q]
 
-omit [InnerProductSpace ℝ E] [Fact (1 ≤ p)] [Fact (1 ≤ q)] [BorelSpace E] in
-/-- `|u| |w|` is integrable for `u ∈ Lᵖ` and `w ∈ L^q`, with integral at most `‖u‖ ‖w‖`. -/
-private theorem integral_norm_mul_norm_le (u : Lp E p ν) (w : Lp E q ν) :
-    Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν ∧ ∫ x, ‖u x‖ * ‖w x‖ ∂ν ≤ ‖u‖ * ‖w‖ := by
-  have hu := (Lp.memLp u).norm
-  have hw := (Lp.memLp w).norm
-  have hi : Integrable (fun x ↦ ‖u x‖ * ‖w x‖) ν := memLp_one_iff_integrable.1 (hu.smul hw)
-  refine ⟨hi, ?_⟩
-  have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hu.aestronglyMeasurable
-    hw.aestronglyMeasurable
-  rw [eLpNorm_norm _ (Lp.aestronglyMeasurable u), eLpNorm_norm _ (Lp.aestronglyMeasurable w)] at h
-  have h1 : ∫ x, ‖u x‖ * ‖w x‖ ∂ν =
-      (eLpNorm ((fun x ↦ ‖u x‖) • fun x ↦ ‖w x‖) 1 ν).toReal := by
-    rw [eLpNorm_one_eq_lintegral_eNorm (hu.aestronglyMeasurable.smul hw.aestronglyMeasurable),
-      ← integral_norm_eq_lintegral_eNorm
-        (hu.aestronglyMeasurable.smul hw.aestronglyMeasurable)]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    simp
-  rw [h1, Lp.norm_def, Lp.norm_def, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top u) (Lp.eLpNorm_ne_top w)) h
-
-omit [Fact (1 ≤ p)] [Fact (1 ≤ q)] in
-/-- `φ ⟪u, w⟫` is integrable for `φ` bounded and continuous. -/
-private theorem integrable_mul_inner_Lp {φ : E → ℝ} (hφ : Continuous φ) {C : ℝ}
-    (hC : ∀ x, ‖φ x‖ ≤ C) (u : Lp E p ν) (w : Lp E q ν) :
-    Integrable (fun x ↦ φ x * ⟪u x, w x⟫) ν := by
-  have h : Integrable (fun x ↦ ⟪u x, w x⟫) ν :=
-    (integral_norm_mul_norm_le u w).1.mono'
-      ((Lp.aestronglyMeasurable u).inner (Lp.aestronglyMeasurable w))
-      (ae_of_all _ fun x ↦ norm_inner_le_norm (u x) (w x))
-  exact h.bdd_mul (c := C) hφ.aestronglyMeasurable (ae_of_all _ hC)
-
-omit [Fact (1 ≤ p)] [Fact (1 ≤ q)] in
-/-- Replacing `φ` by `ψ` changes `∫ φ ⟪u, w⟫` by at most `sup |φ - ψ| ‖u‖ ‖w‖`. -/
-private theorem norm_integral_sub_le {φ ψ : E → ℝ} (hφ : Continuous φ) (hψ : Continuous ψ)
-    {C C' ε : ℝ} (hC : ∀ x, ‖φ x‖ ≤ C) (hC' : ∀ x, ‖ψ x‖ ≤ C') (h : ∀ x, ‖φ x - ψ x‖ ≤ ε)
-    (u : Lp E p ν) (w : Lp E q ν) :
-    ‖∫ x, φ x * ⟪u x, w x⟫ ∂ν - ∫ x, ψ x * ⟪u x, w x⟫ ∂ν‖ ≤ ε * (‖u‖ * ‖w‖) := by
-  have hε : 0 ≤ ε := (norm_nonneg _).trans (h 0)
-  obtain ⟨hi, hle⟩ := integral_norm_mul_norm_le u w
-  rw [← integral_sub (integrable_mul_inner_Lp hφ hC u w) (integrable_mul_inner_Lp hψ hC' u w)]
-  simp_rw [← sub_mul]
-  refine (norm_integral_le_of_norm_le (hi.const_mul ε) (ae_of_all _ fun x ↦ ?_)).trans ?_
-  · rw [norm_mul]
-    exact mul_le_mul (h x) (norm_inner_le_norm _ _) (norm_nonneg _) hε
-  · rw [integral_const_mul]
-    exact mul_le_mul_of_nonneg_left hle hε
-
-omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
-/-- A continuous function with compact support in `O` is a uniform limit of test functions. -/
-private theorem exists_testFunction_norm_sub_le [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] {O : Opens E} {φ : E → ℝ}
-    (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφO : tsupport φ ⊆ O) {ε : ℝ} (hε : 0 < ε) :
-    ∃ ψ : 𝓓(O, ℝ), ∀ x, ‖φ x - ψ x‖ ≤ ε := by
-  obtain ⟨χ, hχ1, hχ01⟩ := exists_testFunction_eq_one_on hφc hφO
-  obtain ⟨g, hg, hgφ⟩ :=
-    UniformContinuous.exists_contDiff_dist_le (hφc.uniformContinuous_of_continuous hφ) hε
-  refine ⟨⟨fun x ↦ χ x * g x, χ.contDiff.mul hg, χ.hasCompactSupport.mul_right,
-    (tsupport_mul_subset_left).trans χ.tsupport_subset⟩, fun x ↦ ?_⟩
-  have hx : φ x = χ x * φ x := by
-    by_cases h : x ∈ tsupport φ
-    · rw [hχ1 x h, one_mul]
-    · rw [image_eq_zero_of_notMem_tsupport h, mul_zero]
-  change ‖φ x - χ x * g x‖ ≤ ε
-  rw [hx, ← mul_sub, norm_mul, Real.norm_of_nonneg (hχ01 x).1]
-  have h1 : ‖φ x - g x‖ ≤ ε := by
-    rw [← dist_eq_norm, dist_comm]; exact (hgφ x).le
-  calc χ x * ‖φ x - g x‖ ≤ 1 * ε := mul_le_mul (hχ01 x).2 h1 (norm_nonneg _) zero_le_one
-    _ = ε := one_mul ε
-
-/-- Convergence for test functions gives convergence for continuous functions with compact
-support. -/
-private theorem tendsto_of_forall_testFunction [FiniteDimensional ℝ E] {μ : Measure E}
-    {O : Opens E} {u : ℕ → Lp E p (μ.restrict O)} {w : ℕ → Lp E q (μ.restrict O)}
-    {u₀ : Lp E p (μ.restrict O)} {w₀ : Lp E q (μ.restrict O)} {M N : ℝ} (hM : ∀ k, ‖u k‖ ≤ M)
-    (hN : ∀ k, ‖w k‖ ≤ N)
-    (h : ∀ ψ : 𝓓(O, ℝ), Tendsto (fun k ↦ ∫ x in O, ψ x * ⟪u k x, w k x⟫ ∂μ) atTop
-      (𝓝 (∫ x in O, ψ x * ⟪u₀ x, w₀ x⟫ ∂μ)))
-    {φ : E → ℝ} (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφO : tsupport φ ⊆ O) :
-    Tendsto (fun k ↦ ∫ x in O, φ x * ⟪u k x, w k x⟫ ∂μ) atTop
-      (𝓝 (∫ x in O, φ x * ⟪u₀ x, w₀ x⟫ ∂μ)) := by
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  have hN0 : 0 ≤ N := (norm_nonneg _).trans (hN 0)
-  obtain ⟨C, hC⟩ := hφc.exists_bound_of_continuous hφ
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  set A := M * N + ‖u₀‖ * ‖w₀‖ + 1
-  have hA : 0 < A := by positivity
-  obtain ⟨ψ, hψ⟩ := exists_testFunction_norm_sub_le hφ hφc hφO
-    (show 0 < ε / (2 * A) by positivity)
-  obtain ⟨C', hC'⟩ := ψ.hasCompactSupport.exists_bound_of_continuous ψ.continuous
-  obtain ⟨n, hn⟩ := Metric.tendsto_atTop.1 (h ψ) (ε / 2) (half_pos hε)
-  refine ⟨n, fun k hk ↦ ?_⟩
-  have h1 := norm_integral_sub_le hφ ψ.continuous hC hC' hψ (u k) (w k)
-  have h2 := norm_integral_sub_le hφ ψ.continuous hC hC' hψ u₀ w₀
-  have h3 := hn k hk
-  have h4 : ‖u k‖ * ‖w k‖ ≤ M * N := mul_le_mul (hM k) (hN k) (norm_nonneg _) hM0
-  have h5 : ε / (2 * A) * (‖u k‖ * ‖w k‖) + ε / (2 * A) * (‖u₀‖ * ‖w₀‖) < ε / 2 := by
-    rw [← mul_add]
-    calc ε / (2 * A) * (‖u k‖ * ‖w k‖ + ‖u₀‖ * ‖w₀‖) < ε / (2 * A) * A :=
-          mul_lt_mul_of_pos_left (by simp only [A]; linarith) (by positivity)
-      _ = ε / 2 := by field_simp
-  rw [Real.dist_eq] at h3 ⊢
-  rw [Real.norm_eq_abs, abs_le] at h1 h2
-  rw [abs_lt] at h3 ⊢
-  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
-
 /-- The div–curl lemma, given the operators. -/
 private theorem div_curl_of_resolventPair [FiniteDimensional ℝ E] {μ : Measure E}
     [μ.IsAddHaarMeasure] {O : Opens E} {ι : Type*} [Fintype ι] {b : OrthonormalBasis ι ℝ E}
@@ -596,7 +459,7 @@ private theorem div_curl_of_resolventPair [FiniteDimensional ℝ E] {μ : Measur
   have h2 (i j) : Tendsto (fun k ↦ WkpDual.curl μ O p q (b i) (b j) (u k)) atTop
       (𝓝 (WkpDual.curl μ O p q (b i) (b j) u₀)) :=
     (hu.map (WkpDual.curl μ O p q (b i) (b j))).tendsto_of_isCompact_closure (hcurl i j)
-  exact tendsto_of_forall_testFunction hM hN
+  exact tendsto_setIntegral_mul_inner_of_forall_testFunction hM hN
     (fun ψ ↦ tendsto_of_resolventPair hp2 hq2 P hu hw h1 h2 ψ) hφ hφc hφO
 
 end Density
@@ -611,41 +474,14 @@ theorem WkpDual.curl_eq_zero_of_hasWeakFDeriv {E : Type*} [NormedAddCommGroup E]
     {f : E → ℝ} {u : Lp E p (μ.restrict O)}
     (h : HasWeakFDeriv μ O f fun x ↦ innerSL ℝ (u x)) (a c : E) :
     WkpDual.curl μ O p q a c u = 0 := by
-  have hu (a : E) : MemLp (fun x ↦ ⟪a, u x⟫) p (μ.restrict O) :=
-    (innerSL ℝ a).comp_memLp' (Lp.memLp u)
-  have hF : MemLp (fun x ↦ WkpDual.curlVector a c (u x)) p (μ.restrict O) :=
-    (WkpDual.curlVector a c).comp_memLp' (Lp.memLp u)
-  have hint (φ : 𝓓(O, ℝ)) (a c : E) :
-      Integrable (fun x ↦ ⟪c, u x⟫ * fderiv ℝ φ x a) (μ.restrict O) := by
-    have h1 : MemLp (H1Neg.testLineDeriv φ a) q (μ.restrict O) :=
-      ((H1Neg.testLineDeriv φ a).continuous.memLp_of_hasCompactSupport
-        (H1Neg.testLineDeriv φ a).hasCompactSupport)
-    exact memLp_one_iff_integrable.1 ((hu c).smul h1)
-  have hibp (φ : 𝓓(O, ℝ)) (a c : E) : ∫ x in O, ⟪c, u x⟫ * fderiv ℝ φ x a ∂μ =
-      -∫ x in O, fderiv ℝ (fderiv ℝ φ) x c a * f x ∂μ := by
-    have := (h.2 c).2.2 (H1Neg.testLineDeriv φ a)
-    have e (x : E) : fderiv ℝ (H1Neg.testLineDeriv φ a) x c = fderiv ℝ (fderiv ℝ φ) x c a := by
-      have hd : DifferentiableAt ℝ (fderiv ℝ φ) x :=
-        (φ.contDiff.fderiv_right (m := 1) (by simp)).differentiable (by norm_num) x
-      change fderiv ℝ (fun y ↦ fderiv ℝ φ y a) x c = _
-      rw [fderiv_clm_apply hd (differentiableAt_const a)]
-      simp
-    simp only [e, smul_eq_mul] at this
-    rw [this, neg_neg]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    change _ = fderiv ℝ φ x a * ⟪u x, c⟫
-    rw [real_inner_comm, mul_comm]
   have hdiv (φ : 𝓓(O, ℝ)) : ∫ x in O, fderiv ℝ φ x (WkpDual.curlVector a c (u x)) ∂μ =
       -∫ x in O, φ x * (0 : E → ℝ) x ∂μ := by
-    have hsymm (x : E) : fderiv ℝ (fderiv ℝ φ) x c a = fderiv ℝ (fderiv ℝ φ) x a c :=
-      (φ.contDiff.contDiffAt.isSymmSndFDerivAt (by simp)).eq c a
-    simp only [WkpDual.curlVector_apply, map_sub, map_smul, smul_eq_mul, Pi.zero_apply, mul_zero,
-      integral_zero, neg_zero]
-    rw [integral_sub (hint φ a c) (hint φ c a), hibp, hibp]
-    simp only [hsymm, sub_self]
+    simpa [WkpDual.curlVector_apply, real_inner_comm] using h.setIntegral_curl_eq_zero φ a c
   ext v
-  rw [WkpDual.curl_apply, MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := q) (q := p)
-    (mem_WkpZero_iff.1 v.property) hF MemLp.zero hdiv]
+  rw [WkpDual.curl_apply]
+  refine (congrArg Neg.neg (MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := q) (q := p)
+    (mem_WkpZero_iff.1 v.property) ((WkpDual.curlVector a c).comp_memLp' (Lp.memLp u))
+      MemLp.zero hdiv)).trans ?_
   simp
 
 /-! ### The div–curl lemma -/

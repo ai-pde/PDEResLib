@@ -72,7 +72,6 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
   obtain ⟨C, hGN⟩ := exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow μ hn
   refine ⟨C, fun {T} _ ν Ω w G hw hG hslice ↦ ?_⟩
   set n := finrank ℝ E
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   set Q : ℝ := 2 * ((n : ℝ) + 2) / n
   have hQ : 0 < Q := by positivity
   set a : ℝ := 2 / ((n : ℝ) + 2)

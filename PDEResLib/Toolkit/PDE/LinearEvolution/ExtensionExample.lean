@@ -55,9 +55,7 @@ def complexRotationWeakerTriple : WeakerTriple ℂ ℂ ℂ complexRotationExampl
     exact (real_inner_self_eq_norm_sq w).ge
 
 /-- The span of `univ` is dense. -/
-private theorem dense_span_univ : Dense (Submodule.span ℝ (univ : Set ℂ) : Set ℂ) := by
-  rw [Submodule.span_univ, Submodule.top_coe]
-  exact dense_univ
+private theorem dense_span_univ : Dense (Submodule.span ℝ (univ : Set ℂ) : Set ℂ) := by simp
 
 /-- **Well-posedness of the model problem** `u' + i u + u = F`, `u(0) = u₀`: there is a weak
 solution in `L²(0, 1; ℂ)`, and every weak solution in `L²(0, 1; ℂ)` agrees with it a.e. -/

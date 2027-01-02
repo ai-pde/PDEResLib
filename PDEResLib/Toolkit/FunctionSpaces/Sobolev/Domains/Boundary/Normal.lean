@@ -95,11 +95,8 @@ theorem IsOutwardNormal.unique (h : IsOutwardNormal Ω x n) (h' : IsOutwardNorma
     intro h1
     exact hne ((inner_eq_one_iff_of_norm_eq_one hn hn').1 h1)
   have h1 : ⟪n' - n, n⟫ < 0 := by
-    rw [inner_sub_left, real_inner_self_eq_norm_sq, hn, real_inner_comm]
-    linarith
-  have h2 : 0 < ⟪n' - n, n'⟫ := by
-    rw [inner_sub_left, real_inner_self_eq_norm_sq, hn']
-    linarith
+    simpa [inner_sub_left, real_inner_self_eq_norm_sq, hn, real_inner_comm] using hlt
+  have h2 : 0 < ⟪n' - n, n'⟫ := by simpa [inner_sub_left, real_inner_self_eq_norm_sq, hn'] using hlt
   obtain ⟨t, ht1, ht2⟩ := ((h.eventually_mem_interior h1).and
     (h'.eventually_notMem_closure h2)).exists
   exact ht2 (interior_subset_closure ht1)
@@ -107,12 +104,8 @@ theorem IsOutwardNormal.unique (h : IsOutwardNormal Ω x n) (h' : IsOutwardNorma
 /-- A point with an outward unit normal is a frontier point. -/
 theorem IsOutwardNormal.mem_frontier (h : IsOutwardNormal Ω x n) : x ∈ frontier Ω := by
   have hn := h.norm_eq_one
-  have h1 : ⟪-n, n⟫ < 0 := by
-    rw [inner_neg_left, real_inner_self_eq_norm_sq, hn]
-    norm_num
-  have h2 : 0 < ⟪n, n⟫ := by
-    rw [real_inner_self_eq_norm_sq, hn]
-    norm_num
+  have h1 : ⟪-n, n⟫ < 0 := by simp [hn]
+  have h2 : 0 < ⟪n, n⟫ := by simp [hn]
   have hlim : ∀ w : E, Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[>] 0) (𝓝 x) := by
     intro w
     have : Continuous fun t : ℝ ↦ x + t • w := by fun_prop
@@ -150,8 +143,7 @@ noncomputable def outwardNormal (Ω : Set E) (x : E) : E :=
 /-- If `IsOutwardNormal Ω x n`, then `outwardNormal Ω x` equals `n`. -/
 theorem IsOutwardNormal.outwardNormal_eq (h : IsOutwardNormal Ω x n) : outwardNormal Ω x = n := by
   have he : ∃ n, IsOutwardNormal Ω x n := ⟨n, h⟩
-  rw [outwardNormal, dite_eq_left he]
-  exact he.choose_spec.unique h
+  simpa [outwardNormal, dite_eq_left he] using he.choose_spec.unique h
 
 /-- `IsOutwardNormal Ω x (outwardNormal Ω x)` if and only if there exists `n` such that
 `IsOutwardNormal Ω x n`. -/
@@ -192,27 +184,14 @@ private theorem eventually_neg_of_hasFDerivAt [NormedSpace ℝ E]
     {F : E → ℝ} {ψ : E →L[ℝ] ℝ} {x w : E}
     (hF : HasFDerivAt F ψ x) (hx : F x = 0) (hw : ψ w < 0) :
     ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, F (x + p.1 • p.2) < 0 := by
-  set ε := -ψ w / (4 * (‖w‖ + 1))
-  have hε : 0 < ε := div_pos (by linarith) (by positivity)
-  have hε' : ε * (‖w‖ + 1) = -ψ w / 4 := by
-    simp only [ε]
-    field_simp
-  have ho := (hasFDerivAt_iff_isLittleO_nhds_zero.1 hF).def hε
-  have hT : Tendsto (fun p : ℝ × E ↦ p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) := by
-    have hc : Continuous fun p : ℝ × E ↦ p.1 • p.2 := by fun_prop
-    simpa using (hc.tendsto (0, w)).mono_left (nhdsGT_prod_le w)
-  have hw1 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, ψ p.2 < ψ w / 2 := tendsto_snd.eventually
-    ((ψ.continuous.tendsto w).eventually (gt_mem_nhds (by linarith)))
-  have hw2 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, ‖p.2‖ < ‖w‖ + 1 := tendsto_snd.eventually
-    ((continuous_norm.tendsto w).eventually (gt_mem_nhds (by linarith)))
   have hpos : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, 0 < p.1 := tendsto_fst.eventually self_mem_nhdsWithin
-  filter_upwards [hT.eventually ho, hw1, hw2, hpos] with p hp h1 h2 ht
-  rw [hx, sub_zero, map_smul, smul_eq_mul, norm_smul, Real.norm_of_nonneg ht.le,
-    Real.norm_eq_abs, abs_le] at hp
-  have h3 := hp.2
-  have h4 : p.1 * ψ p.2 < p.1 * (ψ w / 2) := mul_lt_mul_of_pos_left h1 ht
-  have h5 : ε * (p.1 * ‖p.2‖) ≤ ε * (p.1 * (‖w‖ + 1)) := by gcongr
-  nlinarith
+  have hd : Tendsto (fun p : ℝ × E ↦ p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) :=
+    (Continuous.tendsto' (by fun_prop) ((0 : ℝ), w) _ (by simp)).mono_left (nhdsGT_prod_le w)
+  have h := hF.hasFDerivWithinAt.lim (s := univ) (c := fun p : ℝ × E ↦ p.1⁻¹) hd
+    (.of_forall fun _ ↦ mem_univ _)
+    (tendsto_snd.congr' (hpos.mono fun p hp ↦ (inv_smul_smul₀ hp.ne' p.2).symm))
+  filter_upwards [hpos, h.eventually_lt_const hw] with p hp h1
+  simpa [hx, sub_zero, smul_eq_mul] using (pos_iff_neg_of_mul_neg h1).1 (inv_pos.2 hp)
 
 omit [CompleteSpace E] in
 /-- `L ∘ π - ℓ` takes the value `-1` on the transversal direction `v` of a chart. -/
@@ -225,9 +204,23 @@ omit [CompleteSpace E] in
 theorem GraphChart.sub_ne_zero (c : GraphChart R Ω)
     (L : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) : L ∘L kerProjAlong c.ℓ c.hv - c.ℓ ≠ 0 := by
   intro h
-  have := c.apply_v_eq L
-  rw [h, zero_apply] at this
-  norm_num at this
+  simpa [h, zero_apply] using c.apply_v_eq L
+
+omit [CompleteSpace E] in
+/-- **The outward normal from a defining function**: if `F x = 0`, `DF(x) = a ⟪n, ·⟫` with a unit
+vector `n` and `a > 0`, and near `x` the points with `F < 0` lie in the interior of `Ω` and those
+with `F > 0` outside the closure of `Ω`, then `n` is the outward unit normal of `Ω` at `x`. -/
+theorem isOutwardNormal_of_hasFDerivAt {F : E → ℝ} {x n : E} {a : ℝ} (ha : 0 < a) (hn : ‖n‖ = 1)
+    (hF : HasFDerivAt F (a • innerSL ℝ n) x) (hx : F x = 0)
+    (hneg : ∀ᶠ y in 𝓝 x, F y < 0 → y ∈ interior Ω)
+    (hpos : ∀ᶠ y in 𝓝 x, 0 < F y → y ∉ closure Ω) : IsOutwardNormal Ω x n := by
+  have ht (w : E) : Tendsto (fun p : ℝ × E ↦ x + p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 x) :=
+    (Continuous.tendsto' (by fun_prop) ((0 : ℝ), w) _ (by simp)).mono_left (nhdsGT_prod_le w)
+  refine ⟨hn, fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩ <;> rw [real_inner_comm] at hw
+  · filter_upwards [(ht w).eventually hneg,
+      eventually_neg_of_hasFDerivAt hF hx (mul_neg_of_pos_of_neg ha hw)] with p hp h using hp h
+  · filter_upwards [(ht w).eventually hpos, eventually_neg_of_hasFDerivAt hF.neg (by simp [hx])
+      (neg_neg_of_pos (mul_pos ha hw))] with p hp h using hp (neg_neg_iff_pos.1 h)
 
 /-- **The outward normal in a chart.** At a frontier point `x` in the cylinder of a chart whose
 graph function `g` has derivative `L` at `π x`, the outward unit normal is
@@ -238,43 +231,19 @@ theorem GraphChart.isOutwardNormal (c : GraphChart R Ω) {x : E} (hx : x ∈ fro
     (hg : HasFDerivAt c.g L (kerProjAlong c.ℓ c.hv x)) :
     IsOutwardNormal Ω x (‖L ∘L kerProjAlong c.ℓ c.hv - c.ℓ‖⁻¹ •
       (InnerProductSpace.toDual ℝ E).symm (L ∘L kerProjAlong c.ℓ c.hv - c.ℓ)) := by
-  set ψ := L ∘L kerProjAlong c.ℓ c.hv - c.ℓ with hψ_def
-  have hψ0 : ψ ≠ 0 := c.sub_ne_zero L
-  have hψn : 0 < ‖ψ‖ := norm_pos_iff.2 hψ0
-  set F : E → ℝ := fun z ↦ c.g (kerProjAlong c.ℓ c.hv z) - c.ℓ z
-  have hF : HasFDerivAt F ψ x :=
-    (hg.comp x (kerProjAlong c.ℓ c.hv).hasFDerivAt).sub c.ℓ.hasFDerivAt
-  have hFx : F x = 0 := sub_eq_zero.2 (c.apply_eq_of_mem_frontier hx hxc)
-  have hinner : ∀ w, ⟪w, ‖ψ‖⁻¹ • (InnerProductSpace.toDual ℝ E).symm ψ⟫ = ‖ψ‖⁻¹ * ψ w := by
-    intro w
-    rw [inner_smul_right, real_inner_comm, InnerProductSpace.toDual_symm_apply]
-  have hcyl : ∀ w : E, ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, x + p.1 • p.2 ∈ c.cylinder c.r c.h := by
-    intro w
-    have hc : Continuous fun p : ℝ × E ↦ x + p.1 • p.2 := by fun_prop
-    have ht : Tendsto (fun p : ℝ × E ↦ x + p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 x) := by
-      simpa using (hc.tendsto (0, w)).mono_left (nhdsGT_prod_le w)
-    exact ht.eventually ((c.isOpen_cylinder _ _).mem_nhds hxc)
-  refine ⟨?_, fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩
-  · rw [norm_smul, norm_inv, norm_norm, LinearIsometryEquiv.norm_map, inv_mul_cancel₀ hψn.ne']
-  · rw [hinner] at hw
-    have hψw : ψ w < 0 := by
-      by_contra h
-      have := mul_nonneg (inv_nonneg.2 hψn.le) (not_lt.1 h)
-      linarith
-    filter_upwards [hcyl w, eventually_neg_of_hasFDerivAt hF hFx hψw] with p hp1 hp2
-    exact ((c.interior_inter_cylinder le_rfl le_rfl).superset ⟨hp1, sub_neg.1 hp2⟩).1
-  · rw [hinner] at hw
-    have hψw : (-ψ) w < 0 := by
-      rw [neg_apply, neg_lt_zero]
-      by_contra h
-      have := mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hψn.le) (not_lt.1 h)
-      linarith
-    have hF' : HasFDerivAt (-F) (-ψ) x := hF.neg
-    filter_upwards [hcyl w, eventually_neg_of_hasFDerivAt hF' (by simp [hFx]) hψw]
-      with p hp1 hp2 hcl
-    have := ((c.closure_inter_cylinder le_rfl le_rfl).subset ⟨hcl, hp1⟩).2
-    simp only [Pi.neg_apply, neg_lt_zero, F] at hp2
-    linarith
+  have hF := (hg.comp x (kerProjAlong c.ℓ c.hv).hasFDerivAt).sub c.ℓ.hasFDerivAt
+  set ψ := L ∘L kerProjAlong c.ℓ c.hv - c.ℓ
+  have hψ : 0 < ‖ψ‖ := norm_pos_iff.2 (c.sub_ne_zero L)
+  have hcyl := (c.isOpen_cylinder _ _).mem_nhds hxc
+  refine isOutwardNormal_of_hasFDerivAt hψ ?_ (hF.congr_fderiv ?_)
+    (sub_eq_zero.2 (c.apply_eq_of_mem_frontier hx hxc)) ?_ ?_
+  · rw [norm_smul, norm_inv, norm_norm, LinearIsometryEquiv.norm_map, inv_mul_cancel₀ hψ.ne']
+  · ext w
+    simp [hψ.ne']
+  · filter_upwards [hcyl] with y hy h
+    exact ((c.interior_inter_cylinder le_rfl le_rfl).superset ⟨hy, sub_neg.1 h⟩).1
+  · filter_upwards [hcyl] with y hy h hcl
+    exact (sub_pos.1 h).not_ge ((c.closure_inter_cylinder le_rfl le_rfl).subset ⟨hcl, hy⟩).2
 
 /-- **Chart formula for the outward normal field**: `outwardNormal Ω x = ψ♯ / ‖ψ‖`, with
 `ψ = Dg(π x) ∘ π - ℓ`. -/
@@ -379,10 +348,7 @@ theorem HasCkBoundary.measurable_outwardNormal [MeasurableSpace E] [BorelSpace E
   classical
   have he : outwardNormal Ω = (frontier Ω).piecewise (outwardNormal Ω) 0 := by
     ext1 x
-    by_cases hx : x ∈ frontier Ω
-    · rw [piecewise_eq_of_mem _ _ _ hx]
-    · rw [piecewise_eq_of_notMem _ _ _ hx, outwardNormal_eq_zero_of_notMem_frontier hx,
-        Pi.zero_apply]
+    by_cases hx : x ∈ frontier Ω <;> simp [hx, outwardNormal_eq_zero_of_notMem_frontier]
   rw [he]
   exact (h.continuousOn_outwardNormal hk).measurable_piecewise continuousOn_const
     isClosed_frontier.measurableSet

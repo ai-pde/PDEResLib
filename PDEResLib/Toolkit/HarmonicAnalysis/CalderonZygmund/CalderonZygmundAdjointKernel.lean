@@ -62,12 +62,8 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductS
 theorem norm_fderiv_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]
-  have h : ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) =
-      ((Complex.conjLIE : ℂ ≃ₗᵢ[ℝ] ℂ) : ℂ →L[ℝ] ℂ) ∘L
-      (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V)) :=
-    rfl
-  rw [h, ContinuousLinearMap.opNorm_linearIsometryEquiv_comp, ContinuousLinearMap.comp_neg,
-    norm_neg, ContinuousLinearMap.comp_id]
+  refine (ContinuousLinearMap.opNorm_linearIsometryEquiv_comp Complex.conjLIE _).trans ?_
+  rw [ContinuousLinearMap.comp_neg, norm_neg, ContinuousLinearMap.comp_id]
 
 /-- `conj (𝐞 (−a)) = 𝐞 a`. -/
 theorem conj_fourierChar_neg (a : ℝ) :
@@ -106,9 +102,7 @@ theorem conj_conv_adjKernel (K g : V → ℂ) (y : V) :
     (starRingEnd ℂ) (conv (adjKernel K) g y) = ∫ x, K (x - y) * (starRingEnd ℂ) (g x) := by
   unfold conv adjKernel
   rw [← integral_conj]
-  congr 1
-  funext x
-  rw [map_mul, Complex.conj_conj, neg_sub]
+  simp
 
 /-- **Pairing identity**: `∫ (K ∗ f) conj g = ∫ f conj (K̃ ∗ g)` for bounded continuous `K`,
 integrable `f, g`. -/

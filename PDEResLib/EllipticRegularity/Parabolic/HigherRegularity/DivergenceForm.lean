@@ -72,6 +72,26 @@ theorem ParabolicHolderBound.segmentAverage {g : ℝ × E → F} {w : ℝ × E}
     · rw [sub_zero, abs_one, mul_one]
       rfl
 
+/-- The Lipschitz bound `|v(y) − v(w)| ≤ 2 K ρ(y, w)` for points with the parabolic distance
+`ρ(y, w) ≤ 1`, from the expansion `|v(w) − v(y) − Dv(y)(w − y)| ≤ K ρ(y, w)^{1+α}` and the bound
+`|Dv(y)| ≤ K`. -/
+private theorem norm_sub_le_of_expansion {v : ℝ × E → F} {K : ℝ} (hα : 0 ≤ α) (hK : 0 ≤ K)
+    {y w : ℝ × E} (h1 : ‖spaceFDeriv v y‖ ≤ K)
+    (h2 : ‖v w - v y - spaceFDeriv v y (w.2 - y.2)‖ ≤ K * parabolicDist y w ^ (1 + α))
+    (hyw : parabolicDist y w ≤ 1) : ‖v y - v w‖ ≤ 2 * K * parabolicDist y w := by
+  have h4 := parabolicDist_nonneg y w
+  have h5 : parabolicDist y w ^ (1 + α) ≤ parabolicDist y w :=
+    Real.rpow_le_self_of_le_one h4 hyw (by linarith)
+  have h6 : ‖w.2 - y.2‖ ≤ parabolicDist y w := by
+    rw [← dist_eq_norm, dist_comm]
+    exact le_max_right _ _
+  calc ‖v y - v w‖ = ‖(v w - v y - spaceFDeriv v y (w.2 - y.2)) +
+        spaceFDeriv v y (w.2 - y.2)‖ := by rw [sub_add_cancel, norm_sub_rev]
+    _ ≤ K * parabolicDist y w + K * parabolicDist y w :=
+        (norm_add_le _ _).trans (add_le_add (h2.trans (mul_le_mul_of_nonneg_left h5 hK))
+          ((spaceFDeriv v y).le_of_opNorm_le_of_le h1 h6))
+    _ = _ := by ring
+
 /-- **The class of the order `1 + α` from first-order expansions.** -/
 theorem parabolicHolderOn_one_of_expansion {v : ℝ × E → F} (hS : IsOpen S) (hα : 0 < α)
     (hα1 : α ≤ 1) {D R : ℝ} (hD : 0 ≤ D) (hR : 0 < R) (hR1 : R ≤ 1)
@@ -111,33 +131,12 @@ theorem parabolicHolderOn_one_of_expansion {v : ℝ × E → F} (hS : IsOpen S) 
     exact mul_le_of_le_one_right (by positivity) hR1
   -- Lipschitz bounds on small balls
   have hL : ∀ y ∈ S, ∀ w ∈ S, parabolicDist y w ≤ 1 → ‖v y - v w‖ ≤ 2 * K * parabolicDist y w :=
-    fun y hy w hw hyw ↦ by
-      have h4 := parabolicDist_nonneg y w
-      have h5 : parabolicDist y w ^ (1 + α) ≤ parabolicDist y w := by
-        calc parabolicDist y w ^ (1 + α) ≤ parabolicDist y w ^ (1 : ℝ) :=
-              Real.rpow_le_rpow_of_exponent_ge_of_imp h4 hyw (by linarith)
-                fun _ h ↦ absurd h (by positivity)
-          _ = _ := Real.rpow_one _
-      have h6 : ‖w.2 - y.2‖ ≤ parabolicDist y w := by
-        rw [← dist_eq_norm, dist_comm]
-        exact le_max_right _ _
-      have h7 : ‖spaceFDeriv v y (w.2 - y.2)‖ ≤ K * parabolicDist y w :=
-        ((spaceFDeriv v y).le_opNorm _).trans
-          (mul_le_mul (hB.norm_le y hy) h6 (norm_nonneg _) hK0)
-      calc ‖v y - v w‖ = ‖(v w - v y - spaceFDeriv v y (w.2 - y.2)) +
-            spaceFDeriv v y (w.2 - y.2)‖ := by rw [sub_add_cancel, norm_sub_rev]
-        _ ≤ K * parabolicDist y w + K * parabolicDist y w :=
-            (norm_add_le _ _).trans (add_le_add ((hB3 y hy w hw).trans
-              (mul_le_mul_of_nonneg_left h5 hK0)) h7)
-        _ = _ := by ring
+    fun y hy w hw ↦ norm_sub_le_of_expansion hα.le hK0 (hB.norm_le y hy) (hB3 y hy w hw)
   refine ⟨⟨locParabolicHolderOn_of_bound fun z hz ↦ ?_, hd, fun a ↦ ?_⟩, hB⟩
   · obtain ⟨r, ⟨hr, -, hrS⟩, hr1⟩ := ((eventually_parabolicBall_subset hS hz).and
       (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2))).exists
     have hclose : ∀ y ∈ parabolicBall z r, ∀ w ∈ parabolicBall z r, parabolicDist y w ≤ 1 :=
-      fun y hy w hw ↦ by
-        have h4 := (mem_parabolicBall hr).1 hy
-        have h5 := (mem_parabolicBall hr).1 hw
-        linarith [parabolicDist_triangle y z w, parabolicDist_comm w z, hr1.2]
+      fun y hy w hw ↦ by linarith [parabolicDist_lt_of_mem_parabolicBall hr hy hw, hr1.2]
     refine ⟨_, isOpen_parabolicBall z r, mem_parabolicBall_self z hr, _,
       parabolicHolderBound_of_lipschitz (N := ‖v z‖ + 2 * K) hr hr1.2.le
         (by positivity : 0 ≤ 2 * K) hα1 (fun w hw ↦ ?_)
@@ -148,7 +147,7 @@ theorem parabolicHolderOn_one_of_expansion {v : ℝ × E → F} (hS : IsOpen S) 
       mul_le_of_le_one_right (by positivity) (hclose w hw z hzr)
     linarith [norm_le_norm_add_norm_sub' (v w) (v z)]
   · exact LocHolderOn.clm_comp (X := ParabolicSpace E) (ContinuousLinearMap.apply ℝ F a)
-      (HolderBound.locHolderOn (X := ParabolicSpace E) hB hS)
+      (hB.locHolderOn hS)
 
 /-- The slices of a function with a continuous spatial differential are of class `C¹`. -/
 theorem contDiffOn_one_slice {u : ℝ × E → F} (hS : IsOpen S)
@@ -169,8 +168,7 @@ theorem spaceFDeriv_of_tendstoUniformlyOn [CompleteSpace F] {K R : ℝ} (hα : 0
       ParabolicHolderBound α K (spaceFDeriv g₀) (parabolicBall z₀ (R / 2)) := by
   have hs := parabolicBall_subset z₀ (half_pos hR).le (half_le_self hR.le)
   have hc : ∀ n, ContinuousOn (spaceFDeriv (g n)) (parabolicBall z₀ R) := fun n ↦
-    LocParabolicHolderOn.continuousOn (HolderBound.locHolderOn (X := ParabolicSpace E) (hK n)
-      (isOpen_parabolicBall _ _)) hα
+    LocParabolicHolderOn.continuousOn ((hK n).locHolderOn (isOpen_parabolicBall _ _)) hα
   have h1 : ∀ z ∈ parabolicBall z₀ (R / 2), DifferentiableAt ℝ (fun x ↦ g₀ (z.1, x)) z.2 ∧
       Tendsto (fun n ↦ spaceFDeriv (g n) z) atTop (𝓝 (spaceFDeriv g₀ z)) := fun z hz ↦ by
     have hmaps : ∀ x ∈ ball z₀.2 R, (z.1, x) ∈ parabolicBall z₀ R := fun x hx ↦ ⟨(hs hz).1, hx⟩
@@ -189,34 +187,6 @@ theorem spaceFDeriv_of_tendstoUniformlyOn [CompleteSpace F] {K R : ℝ} (hα : 0
       h4.tendsto_at hz.2⟩
   exact ⟨fun z hz ↦ (h1 z hz).1, HolderBound.of_tendsto (X := ParabolicSpace E)
     (l := atTop) (fun n ↦ (hK n).mono hs le_rfl) fun z hz ↦ (h1 z hz).2⟩
-
-/-- Steps of difference quotients in space for concentric balls. -/
-theorem exists_space_steps {R : ℝ} (hR : 0 < R) (z₀ : ℝ × E) (v : E) :
-    ∃ a : ℕ → ℝ, (∀ n, a n ≠ 0) ∧ Tendsto a atTop (𝓝 0) ∧ ∀ n, ∀ z ∈ parabolicBall z₀ (R / 2),
-      ∀ t ∈ Icc (0 : ℝ) 1, (z.1, z.2 + t • a n • v) ∈ parabolicBall z₀ R := by
-  set δ := R / (2 * (‖v‖ + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδv : δ * ‖v‖ ≤ R / 2 := by
-    rw [hδ, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith [norm_nonneg v]
-  refine ⟨fun n ↦ δ * (1 / ((n : ℝ) + 1)), fun n ↦ by positivity, by
-    simpa only [mul_zero] using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ,
-    fun n z hz t ht ↦ ⟨(parabolicBall_subset z₀ (half_pos hR).le (half_le_self hR.le) hz).1, ?_⟩⟩
-  have h1 : ‖t • (δ * (1 / ((n : ℝ) + 1))) • v‖ ≤ δ * ‖v‖ := by
-    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1,
-      abs_of_nonneg (by positivity)]
-    have h2 : δ * (1 / ((n : ℝ) + 1)) ≤ δ :=
-      mul_le_of_le_one_right hδ0.le (div_le_one_of_le₀ (by simp) (by positivity))
-    calc t * (δ * (1 / ((n : ℝ) + 1)) * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-          gcongr
-          exact ht.2
-      _ = _ := one_mul _
-  have h2 := hz.2
-  rw [mem_ball, dist_eq_norm] at h2 ⊢
-  calc ‖z.2 + t • (δ * (1 / ((n : ℝ) + 1))) • v - z₀.2‖ =
-        ‖(z.2 - z₀.2) + t • (δ * (1 / ((n : ℝ) + 1))) • v‖ := by congr 1; abel
-    _ ≤ ‖z.2 - z₀.2‖ + ‖t • (δ * (1 / ((n : ℝ) + 1))) • v‖ := norm_add_le _ _
-    _ < R := by linarith
 
 end FirstOrder
 
@@ -249,6 +219,47 @@ theorem timeCylinder_subset_parabolicBall (z : ℝ × 𝔼 d) {R : ℝ} (hR : 0 
       Set (ℝ × 𝔼 d)) ⊆ parabolicBall z R :=
   (Set.prod_mono Ioo_subset_Ioc_self Subset.rfl).trans (cylinder_subset_parabolicBall z hR)
 
+/-- **Representatives of the order `1 + α` on balls.** Let `u` solve
+`∂ₜu − ∇·(A ∇u) + b·∇u = f − ∇·F` in the backward cylinder `Q_R(z₁)` with the slightly later vertex
+`z₁ = (t₀ + R²/16, x₀)`, `R ≤ 1`, where `A` and `F` have `C^α` bounds on the ball `B_R(z₀)`. Then
+`u` has a representative of the order `1 + α` on `B_{R/4}(z₀)`, and the `C^α` norm of its
+differential is bounded by the averages of `u` and the data. -/
+private theorem exists_parabolicHolderOn_one_ball (d : ℕ+) (hα : 0 < α) (hα1 : α < 1) {q : ℝ≥0}
+    (hq : 2 ≤ q) (hαq : α ≤ 1 - ((d : ℝ) + 2) / q) {lam : ℝ} (hlam : 0 < lam) (Lam κ : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z₀ : ℝ × 𝔼 d) (R : ℝ) (A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d)
+      (b F : ℝ × (𝔼 d) → 𝔼 d) (f u : ℝ × (𝔼 d) → ℝ) (Du : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] ℝ)
+      (M N B : ℝ), 0 < R → R ≤ 1 →
+      IsWeakSolution (z₀.1 + (R / 4) ^ 2 - R ^ 2) (z₀.1 + (R / 4) ^ 2) (openBall z₀.2 R) A b f F u
+        Du →
+      IsEllipticCoeff (timeCylinder (z₀.1 + (R / 4) ^ 2 - R ^ 2) (z₀.1 + (R / 4) ^ 2)
+        (openBall z₀.2 R)) lam Lam B A b →
+      ParabolicHolderBound α M A (parabolicBall z₀ R) → M ≤ κ → B ≤ κ →
+      MemLp f q (volume.restrict (cylinder (z₀.1 + (R / 4) ^ 2, z₀.2) R)) →
+      ParabolicHolderBound α N F (parabolicBall z₀ R) → ∃ v : ℝ × (𝔼 d) → ℝ,
+        u =ᵐ[volume.restrict (parabolicBall z₀ (R / 4))] v ∧
+        Du =ᵐ[volume.restrict (parabolicBall z₀ (R / 4))] spaceFDeriv v ∧
+        ParabolicHolderOn α 1 v (parabolicBall z₀ (R / 4)) ∧
+        ParabolicHolderBound α (C * (√(⨍ y in cylinder (z₀.1 + (R / 4) ^ 2, z₀.2) R, u y ^ 2) +
+          parabolicHolderDataNorm α N f q (z₀.1 + (R / 4) ^ 2, z₀.2) R) * (1 / R) ^ (1 + α) / R)
+          (spaceFDeriv v) (parabolicBall z₀ (R / 4)) := by
+  obtain ⟨C, hC, hest⟩ := exists_firstOrder_estimate_of_isWeakSolution d hα hα1 hq hαq hlam Lam κ
+  refine ⟨C, hC, fun z₀ R A b F f u Du M N B hR hR1 hu hell hA hM hB hf hF ↦ ?_⟩
+  have hcyl := cylinder_subset_parabolicBall z₀ hR
+  have hs : parabolicBall z₀ (R / 4) ⊆ cylinder (z₀.1 + (R / 4) ^ 2, z₀.2) (R / 2) :=
+    parabolicBall_subset_cylinder z₀ hR
+  obtain ⟨v, huv, hDv, h1, h2⟩ := hest (z₀.1 + (R / 4) ^ 2, z₀.2) R A b F f u Du M N B hR hu hell
+    (fun y hy w hw ↦ hA.norm_sub_le y (hcyl hy) w (hcyl hw)) hA.nonneg
+    ((mul_le_of_le_one_right hA.nonneg (Real.rpow_le_one hR.le hR1 hα.le)).trans hM)
+    ((mul_le_of_le_one_right hell.bound_nonneg hR1).trans hB) hf
+    (fun y hy w hw ↦ hF.norm_sub_le y (hcyl hy) w (hcyl hw)) hF.nonneg
+  exact ⟨v, ae_restrict_of_ae_restrict_of_subset hs huv,
+    ae_restrict_of_ae_restrict_of_subset hs hDv,
+    parabolicHolderOn_one_of_expansion (isOpen_parabolicBall _ _) hα hα1.le
+      (mul_nonneg hC.le (add_nonneg (Real.sqrt_nonneg _)
+        (parabolicHolderDataNorm_nonneg hF.nonneg _ _ _ hR.le))) hR hR1
+      (fun y hy ↦ (h1 y (hs hy)).1) (fun y hy ↦ (h1 y (hs hy)).2)
+      (fun y hy w hw ↦ (h2 y (hs hy) w (hs hw)).1) fun y hy w hw ↦ (h2 y (hs hy) w (hs hw)).2⟩
+
 /-- **The interior estimate in the form used for difference quotients.** With fixed coefficients on
 a ball, the `C^α` norm of the spatial differential on a smaller ball is bounded by the sup norm of
 the solution and the `C^α` norm of the field `H` on the right side. -/
@@ -265,9 +276,8 @@ theorem exists_spaceFDeriv_holderBound {z₀ : ℝ × 𝔼 d} {lam M R : ℝ} (h
       (∀ z ∈ parabolicBall z₀ R, ‖spaceFDeriv w z‖ ≤ N') →
       ParabolicHolderBound α (C * N) (spaceFDeriv w) (parabolicBall z₀ (R / 4)) := by
   obtain ⟨q, hq, hαq⟩ := exists_parabolic_exponent d hα hα1
-  obtain ⟨C, hC, hest⟩ := exists_firstOrder_estimate_of_isWeakSolution d hα hα1 hq hαq hlam M M
+  obtain ⟨C, hC, hest⟩ := exists_parabolicHolderOn_one_ball d hα hα1 hq hαq hlam M M
   refine ⟨C * 2 * (1 / R) ^ (1 + α) / R, by positivity, fun H w N N' h hw hd hDw hH hwN hwN' ↦ ?_⟩
-  have hM : 0 ≤ M := hA.nonneg
   have hN : 0 ≤ N := hH.nonneg
   have hO := isOpen_parabolicBall z₀ R
   have hAc : ContinuousOn A (parabolicBall z₀ R) :=
@@ -275,11 +285,11 @@ theorem exists_spaceFDeriv_holderBound {z₀ : ℝ × 𝔼 d} {lam M R : ℝ} (h
   have hHc : ContinuousOn H (parabolicBall z₀ R) :=
     LocParabolicHolderOn.continuousOn (HolderBound.locHolderOn (X := ParabolicSpace _) hH hO) hα
   set z₁ : ℝ × 𝔼 d := (z₀.1 + (R / 4) ^ 2, z₀.2) with hz₁
-  have hcyl : cylinder z₁ R ⊆ parabolicBall z₀ R := cylinder_subset_parabolicBall z₀ hR
-  set Q := timeCylinder (z₁.1 - R ^ 2) z₁.1 (openBall z₁.2 R) with hQ
+  set Q := timeCylinder (z₀.1 + (R / 4) ^ 2 - R ^ 2) (z₀.1 + (R / 4) ^ 2) (openBall z₀.2 R) with hQ
   have hQB : (Q : Set (ℝ × 𝔼 d)) ⊆ parabolicBall z₀ R := timeCylinder_subset_parabolicBall z₀ hR
   have hm := Q.isOpen.measurableSet
-  have hsol : IsWeakSolution (z₁.1 - R ^ 2) z₁.1 (openBall z₁.2 R) A 0 0 H w (spaceFDeriv w) :=
+  have hsol : IsWeakSolution (z₀.1 + (R / 4) ^ 2 - R ^ 2) (z₀.1 + (R / 4) ^ 2) (openBall z₀.2 R) A
+      0 0 H w (spaceFDeriv w) :=
     isWeakSolution_of_isWeakNegDiv (memL2H1_of_bound isBounded_ball (hw.mono hQB)
       (fun z hz ↦ hd z (hQB hz)) (hDw.mono hQB) (fun z hz ↦ hwN z (hQB hz))
       fun z hz ↦ hwN' z (hQB hz)) (hw.mono hQB) (hDw.mono hQB) (hAc.mono hQB) (hHc.mono hQB)
@@ -289,38 +299,55 @@ theorem exists_spaceFDeriv_holderBound {z₀ : ℝ × 𝔼 d} {lam M R : ℝ} (h
       (ae_restrict_iff' hm).2 (ae_of_all _ fun z hz ↦ hlow z (hQB hz)),
       (ae_restrict_iff' hm).2 (ae_of_all _ fun z hz ↦ hA.norm_le z (hQB hz)),
       aestronglyMeasurable_zero, ae_of_all _ fun z ↦ by simp, le_rfl⟩
-  obtain ⟨v, hwv, -, h1, h2⟩ := hest z₁ R A 0 H 0 w (spaceFDeriv w) M N 0 hR hsol hell
-    (fun y hy w hw ↦ hA.norm_sub_le y (hcyl hy) w (hcyl hw)) hM
-    (mul_le_of_le_one_right hM (Real.rpow_le_one hR.le hR1 hα.le)) (by simpa using hM) MemLp.zero
-    (fun y hy w hw ↦ hH.norm_sub_le y (hcyl hy) w (hcyl hw)) hN
-  set D := C * (√(⨍ y in cylinder z₁ R, w y ^ 2) + parabolicHolderDataNorm α N 0 q z₁ R) with hD
+  obtain ⟨v, hwv, -, h3, h4⟩ := hest z₀ R A 0 H 0 w (spaceFDeriv w) M N 0 hR hR1 hsol hell hA le_rfl
+    hA.nonneg MemLp.zero hH
   have hdata0 : parabolicHolderDataNorm α N (0 : ℝ × (𝔼 d) → ℝ) q z₁ R ≤ N := by
     simp only [parabolicHolderDataNorm, eLpNorm_zero, ENNReal.toReal_zero, mul_zero, add_zero]
     exact mul_le_of_le_one_right hN (Real.rpow_le_one hR.le hR1 (by positivity))
-  have hfin : volume (cylinder z₁ R) < ⊤ :=
-    lt_top_iff_ne_top.2 (CylinderGeometry.measure_cyl_ne_top (G := parabolic d) z₁ hR)
-  have hDN : D ≤ C * 2 * N := by
-    rw [hD, mul_assoc]
-    gcongr
-    linarith [sqrt_setAverage_sq_le hfin hN fun z hz ↦ hwN z (hcyl hz)]
-  have hD0 : 0 ≤ D := mul_nonneg hC.le (add_nonneg (Real.sqrt_nonneg _)
-    (parabolicHolderDataNorm_nonneg hN _ _ _ hR.le))
-  have hs : parabolicBall z₀ (R / 4) ⊆ cylinder z₁ (R / 2) := parabolicBall_subset_cylinder z₀ hR
-  have hsR := parabolicBall_subset z₀ (by positivity) (by linarith : R / 4 ≤ R)
-  have hO' := isOpen_parabolicBall z₀ (R / 4)
-  obtain ⟨h3, h4⟩ := parabolicHolderOn_one_of_expansion hO' hα hα1.le hD0 hR hR1
-    (fun y hy ↦ (h1 y (hs hy)).1) (fun y hy ↦ (h1 y (hs hy)).2)
-    (fun y hy w hw ↦ (h2 y (hs hy) w (hs hw)).1) fun y hy w hw ↦ (h2 y (hs hy) w (hs hw)).2
+  have h5 : √(⨍ y in cylinder z₁ R, w y ^ 2) ≤ N := sqrt_setAverage_sq_le
+    (CylinderGeometry.measure_cyl_ne_top (G := parabolic d) z₁ hR).lt_top hN
+    fun z hz ↦ hwN z (cylinder_subset_parabolicBall z₀ hR hz)
   -- the representative is the function itself
+  have hO' := isOpen_parabolicBall z₀ (R / 4)
   have heq : EqOn v w (parabolicBall z₀ (R / 4)) := Measure.eqOn_open_of_ae_eq (μ := volume)
-    (ae_restrict_of_ae_restrict_of_subset hs (ae_eq_symm hwv)) hO' (h3.locHolder.continuousOn hα)
-    (hw.mono hsR)
+    (ae_eq_symm hwv) hO' (h3.locHolder.continuousOn hα)
+    (hw.mono (parabolicBall_subset z₀ (by positivity) (by linarith)))
   refine HolderBound.congr (X := ParabolicSpace _) (h4.mono subset_rfl ?_)
     (spaceFDeriv_congr hO' heq).symm
-  calc D * (1 / R) ^ (1 + α) / R ≤ C * 2 * N * (1 / R) ^ (1 + α) / R := by gcongr
+  calc _ ≤ C * (N + N) * (1 / R) ^ (1 + α) / R := by gcongr
     _ = _ := by ring
 
 /-! ### The second derivatives in space -/
+
+/-- The fields on the right side of the equations for the difference quotients are bounded in `C^α`,
+uniformly in the steps for which the segments from the points of `T` are in `S`. -/
+private theorem exists_holderBound_spaceDiffQuot_field {S T : Set (ℝ × 𝔼 d)} {v : 𝔼 d}
+    {N₁ N₂ N₃ N₄ : ℝ} (hdA : ∀ z ∈ S, DifferentiableAt ℝ (fun x ↦ A (z.1, x)) z.2)
+    (hdF : ∀ z ∈ S, DifferentiableAt ℝ (fun x ↦ F (z.1, x)) z.2) (hgc : ContinuousOn g S)
+    (hA : ParabolicHolderBound α N₁ (spaceFDeriv A) S)
+    (hF : ParabolicHolderBound α N₂ (spaceFDeriv F) S)
+    (hu : ParabolicHolderBound α N₃ (spaceFDeriv u) S) (hg : ParabolicHolderBound α N₄ g S) :
+    ∃ K, ∀ t : ℝ, t ≠ 0 → (∀ z ∈ T, ∀ s ∈ Icc (0 : ℝ) 1, (z.1, z.2 + s • t • v) ∈ S) →
+      ParabolicHolderBound α K (fun z ↦ spaceDiffQuot t v F z -
+        spaceDiffQuot t v A z (dualVector _ (spaceFDeriv u (z.1, z.2 + t • v))) -
+          segmentAverage (t • ((0 : ℝ), v)) g z • v) T := by
+  refine ⟨N₂ * ‖v‖ + 2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d)‖ * (N₁ * ‖v‖) *
+    (‖dualVector (𝔼 d)‖ * N₃)) + ‖ContinuousLinearMap.toSpanSingleton ℝ v‖ * N₄,
+    fun t ht hseg ↦ ?_⟩
+  have h1 : ParabolicHolderBound α N₄ (segmentAverage (t • ((0 : ℝ), v)) g) T :=
+    hg.segmentAverage hgc fun z hz s hs ↦ by
+      have h2 : z + s • t • ((0 : ℝ), v) = (z.1, z.2 + s • t • v) := by ext <;> simp
+      rw [h2]
+      exact hseg z hz s hs
+  have h2 : ParabolicHolderBound α (‖dualVector (𝔼 d)‖ * N₃)
+      (fun z ↦ dualVector (𝔼 d) (spaceFDeriv u z)) S :=
+    HolderBound.clm_comp (X := ParabolicSpace _) (dualVector _) hu
+  exact HolderBound.sub (X := ParabolicSpace _) (HolderBound.sub (X := ParabolicSpace _)
+    (hF.spaceDiffQuot ht hdF hseg)
+    (HolderBound.bilin (X := ParabolicSpace _) (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d))
+      (hA.spaceDiffQuot ht hdA hseg)
+      (h2.comp_add_space _ fun z hz ↦ by simpa using hseg z hz 1 (by simp))))
+    (HolderBound.clm_comp (X := ParabolicSpace _) (ContinuousLinearMap.toSpanSingleton ℝ v) h1)
 
 /-- The directional derivatives in space of a solution of an equation in divergence form are of the
 order `1 + α` near every point, if the solution, the coefficients and the field `F` are of the order
@@ -345,31 +372,15 @@ theorem _root_.EllipticRegularity.IsWeakNegDiv.exists_spaceFDeriv_apply {U : Ope
       (((hF.spaceFDeriv hU).locHolder.eventually_bound hα hz₀).and
       ((hu'.eventually_bound hα hz₀).and (hg.eventually_bound hα hz₀))))))).exists
   have hTR := parabolicBall_subset z₀ (half_pos hR).le (half_le_self hR.le)
-  have hG : ParabolicHolderBound α (‖dualVector (𝔼 d)‖ * N₃)
-      (fun z ↦ dualVector (𝔼 d) (spaceFDeriv u z)) (parabolicBall z₀ R) :=
-    HolderBound.clm_comp (X := ParabolicSpace _) (dualVector _) hu1
   have hdu : ∀ z ∈ parabolicBall z₀ R, DifferentiableAt ℝ (fun x ↦ u (z.1, x)) z.2 :=
     fun z hz ↦ hu.differentiableAt_space z (hRU hz)
   obtain ⟨a, ha1, ha0, hseg⟩ := exists_space_steps hR z₀ v
   have hend : ∀ n, ∀ z ∈ parabolicBall z₀ (R / 2), (z.1, z.2 + a n • v) ∈ parabolicBall z₀ R :=
     fun n z hz ↦ by simpa using hseg n z hz 1 (by simp)
   -- the uniform estimate
-  set K : ℝ := N₂ * ‖v‖ + 2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d)‖ * (N₁ * ‖v‖) *
-    (‖dualVector (𝔼 d)‖ * N₃)) + ‖ContinuousLinearMap.toSpanSingleton ℝ v‖ * N₅
-  have hH : ∀ n, ParabolicHolderBound α K (fun z ↦ spaceDiffQuot (a n) v F z -
-      spaceDiffQuot (a n) v A z (dualVector _ (spaceFDeriv u (z.1, z.2 + a n • v))) -
-        segmentAverage (a n • ((0 : ℝ), v)) g z • v) (parabolicBall z₀ (R / 2)) := fun n ↦ by
-    have h1 : ParabolicHolderBound α N₅ (segmentAverage (a n • ((0 : ℝ), v)) g)
-        (parabolicBall z₀ (R / 2)) := hg1.segmentAverage (hgc.mono hRU) fun z hz t ht ↦ by
-      have h2 : z + t • a n • ((0 : ℝ), v) = (z.1, z.2 + t • a n • v) := by ext <;> simp
-      rw [h2]
-      exact hseg n z hz t ht
-    exact HolderBound.sub (X := ParabolicSpace _) (HolderBound.sub (X := ParabolicSpace _)
-      (hF1.spaceDiffQuot (ha1 n) (fun z hz ↦ hF.differentiableAt_space z (hRU hz)) (hseg n))
-      (HolderBound.bilin (X := ParabolicSpace _) (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d))
-        (hA1.spaceDiffQuot (ha1 n) (fun z hz ↦ hA.differentiableAt_space z (hRU hz)) (hseg n))
-        (hG.comp_add_space _ (hend n))))
-      (HolderBound.clm_comp (X := ParabolicSpace _) (ContinuousLinearMap.toSpanSingleton ℝ v) h1)
+  obtain ⟨K, hH⟩ := exists_holderBound_spaceDiffQuot_field (T := parabolicBall z₀ (R / 2)) (v := v)
+    (fun z hz ↦ hA.differentiableAt_space z (hRU hz))
+    (fun z hz ↦ hF.differentiableAt_space z (hRU hz)) (hgc.mono hRU) hA1 hF1 hu1 hg1
   obtain ⟨C, hC0, hC⟩ := exists_spaceFDeriv_holderBound hα hα1 (half_pos hlam) (half_pos hR)
     ((half_le_self hR.le).trans hR1) (fun z hz ↦ hlow z (hTR hz)) (hA0.mono hTR le_rfl)
   have hdw : ∀ n, ∀ z ∈ parabolicBall z₀ (R / 2),
@@ -389,13 +400,12 @@ theorem _root_.EllipticRegularity.IsWeakNegDiv.exists_spaceFDeriv_apply {U : Ope
         (hseg n))
       (continuousOn_spaceDiffQuot huc hTR (hend n)) (hdw n)
       ((continuousOn_spaceDiffQuot hu1c hTR (hend n)).congr (hDw n))
-      ((hH n).mono subset_rfl (le_max_left _ _))
+      ((hH (a n) (ha1 n) (hseg n)).mono subset_rfl (le_max_left _ _))
       (fun z hz ↦ ((hu1.spaceDiffQuot (ha1 n) hdu (hseg n)).norm_le z hz).trans
         (le_max_right _ _)) fun z hz ↦ by
         rw [hDw n hz, spaceDiffQuot, diffQuot, norm_smul, norm_inv, Real.norm_eq_abs]
         gcongr
-        exact (norm_sub_le _ _).trans
-          (add_le_add (hu1.norm_le _ (hend n z hz)) (hu1.norm_le _ (hTR hz)))
+        exact norm_sub_le_of_le (hu1.norm_le _ (hend n z hz)) (hu1.norm_le _ (hTR hz))
   -- the limit
   have hq := parabolicBall_subset z₀ (by positivity) (by linarith : R / 2 / 4 ≤ R / 2)
   obtain ⟨h1, h2⟩ := spaceFDeriv_of_tendstoUniformlyOn hα (by positivity : 0 < R / 2 / 4)
@@ -531,52 +541,34 @@ private theorem IsWeakSolution.exists_local (h : IsWeakSolution T₀ T₁ Ω A b
         (eventually_norm_le_parabolicBall hU hf hz₀)))))).exists
   obtain ⟨q, hq, hαq⟩ := exists_parabolic_exponent d hα hα1
   set B := ‖b z₀‖ + 1
-  have hM : 0 ≤ M := hA0.nonneg
-  obtain ⟨C, hC, hest⟩ := exists_firstOrder_estimate_of_isWeakSolution d hα hα1 hq hαq
-    (half_pos hlam) M (max M B)
+  obtain ⟨C, -, hest⟩ := exists_parabolicHolderOn_one_ball d hα hα1 hq hαq (half_pos hlam) M
+    (max M B)
   set z₁ : ℝ × 𝔼 d := (z₀.1 + (R / 4) ^ 2, z₀.2) with hz₁
   have hcyl : cylinder z₁ R ⊆ parabolicBall z₀ R := cylinder_subset_parabolicBall z₀ hR
-  set Q := timeCylinder (z₁.1 - R ^ 2) z₁.1 (openBall z₁.2 R) with hQ
+  set Q := timeCylinder (z₀.1 + (R / 4) ^ 2 - R ^ 2) (z₀.1 + (R / 4) ^ 2) (openBall z₀.2 R) with hQ
   have hQB : (Q : Set (ℝ × 𝔼 d)) ⊆ parabolicBall z₀ R := timeCylinder_subset_parabolicBall z₀ hR
   have hm := Q.isOpen.measurableSet
   have hae : ∀ {p : ℝ × (𝔼 d) → Prop}, (∀ z ∈ parabolicBall z₀ R, p z) →
       ∀ᵐ z ∂volume.restrict (Q : Set (ℝ × 𝔼 d)), p z := fun hp ↦
     (ae_restrict_iff' hm).2 (ae_of_all _ fun z hz ↦ hp z (hQB hz))
-  have hz₁Ω : ball z₁.2 R ⊆ Ω := fun x hx ↦
+  have hz₁Ω : ball z₀.2 R ⊆ Ω := fun x hx ↦
     (hRU (⟨(mem_parabolicBall_self z₀ hR).1, hx⟩ : (z₀.1, x) ∈ parabolicBall z₀ R)).2
-  have hfin : volume (cylinder z₁ R) < ⊤ :=
-    lt_top_iff_ne_top.2 (CylinderGeometry.measure_cyl_ne_top (G := parabolic d) z₁ hR)
-  have hmc : MeasurableSet (cylinder z₁ R) := (parabolic d).measurableSet_cyl z₁ R
-  have : IsFiniteMeasure (volume.restrict (cylinder z₁ R)) := ⟨by simpa using hfin⟩
+  have hmc := measurableSet_cylinder z₁ R
   have hball : parabolicBall z₀ R ⊆ Ioo T₀ T₁ ×ˢ (Ω : Set (𝔼 d)) := hRU
   have hx₀ : z₀.2 ∈ ball z₀.2 R := mem_ball_self hR
   have hIoo : Ioo (z₀.1 - R ^ 2) (z₀.1 + R ^ 2) ⊆ Ioo T₀ T₁ := fun t ht ↦
     (hball (⟨ht, hx₀⟩ : (t, z₀.2) ∈ parabolicBall z₀ R)).1
   have hends := (Ioo_subset_Ioo_iff (by nlinarith : z₀.1 - R ^ 2 < z₀.1 + R ^ 2)).1 hIoo
-  have hsol : IsWeakSolution (z₁.1 - R ^ 2) z₁.1 (openBall z₁.2 R) A b f F u Du :=
-    h.mono (by rw [hz₁]; dsimp only; nlinarith [hends.1]) (by
-      rw [hz₁]; dsimp only; nlinarith [hends.2]) hz₁Ω
-  obtain ⟨v, huv, hDv, h1, h2⟩ := hest z₁ R A b F f u Du M N B hR hsol
+  obtain ⟨v, huv, hDv, hv, -⟩ := hest z₀ R A b F f u Du M N B hR hR1
+    (h.mono (by nlinarith [hends.1]) (by nlinarith [hends.2]) hz₁Ω)
     ⟨half_pos hlam, ((hA.continuousOn hα).mono (hQB.trans hRU)).aestronglyMeasurable hm,
       hae hlow, hae hA0.norm_le, (hb.mono (hQB.trans hRU)).aestronglyMeasurable hm, hae hbB,
-      by positivity⟩
-    (fun y hy w hw ↦ hA0.norm_sub_le y (hcyl hy) w (hcyl hw)) hM
-    ((mul_le_of_le_one_right hM (Real.rpow_le_one hR.le hR1 hα.le)).trans (le_max_left _ _))
-    ((mul_le_of_le_one_right (by positivity) hR1).trans (le_max_right _ _))
+      by positivity⟩ hA0 (le_max_left _ _) (le_max_right _ _)
     (MemLp.of_bound ((hf.mono (hcyl.trans hRU)).aestronglyMeasurable hmc) _
-      ((ae_restrict_iff' hmc).2 (ae_of_all _ fun z hz ↦ hfB z (hcyl hz))))
-    (fun y hy w hw ↦ hF0.norm_sub_le y (hcyl hy) w (hcyl hw)) hF0.nonneg
-  have hs : parabolicBall z₀ (R / 4) ⊆ cylinder z₁ (R / 2) := parabolicBall_subset_cylinder z₀ hR
+      ((ae_restrict_iff' hmc).2 (ae_of_all _ fun z hz ↦ hfB z (hcyl hz)))) hF0
   exact ⟨parabolicBall z₀ (R / 4),
     (parabolicBall_subset z₀ (by positivity) (by linarith)).trans hRU, isOpen_parabolicBall _ _,
-    mem_parabolicBall_self z₀ (by positivity), v,
-    (parabolicHolderOn_one_of_expansion (isOpen_parabolicBall _ _) hα hα1.le
-      (mul_nonneg hC.le (add_nonneg (Real.sqrt_nonneg _)
-        (parabolicHolderDataNorm_nonneg hF0.nonneg _ _ _ hR.le))) hR hR1
-      (fun y hy ↦ (h1 y (hs hy)).1) (fun y hy ↦ (h1 y (hs hy)).2)
-      (fun y hy w hw ↦ (h2 y (hs hy) w (hs hw)).1)
-      fun y hy w hw ↦ (h2 y (hs hy) w (hs hw)).2).1,
-    ae_restrict_of_ae_restrict_of_subset hs huv, ae_restrict_of_ae_restrict_of_subset hs hDv⟩
+    mem_parabolicBall_self z₀ (by positivity), v, hv, huv, hDv⟩
 
 /-- **Weak solutions are of the order `1 + α`.** If `A` and `F` are locally Hölder with the exponent
 `α` for the parabolic distance and `b` and `f` are continuous, then every weak solution has a

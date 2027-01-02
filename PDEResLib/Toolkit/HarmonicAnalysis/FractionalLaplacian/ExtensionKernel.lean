@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.FractionalLaplacian.Basic
 import PDEResLib.Toolkit.HarmonicAnalysis.FractionalLaplacian.ExtensionProfile
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.HalfSpace.PoissonKernel
 
@@ -91,8 +92,7 @@ theorem fracPoissonKernel_smul (s : ℝ) (hz : 0 < z) (x : E) :
     rw [← Real.rpow_natCast z 2, ← Real.rpow_mul hz.le, ← Real.rpow_natCast z (finrank ℝ E),
       ← Real.rpow_add hz]
     congr 1
-    push_cast
-    ring
+    linarith
   have h3 : 0 < z ^ (2 * s) := by positivity
   have h4 : 0 < (‖x‖ ^ 2 + 1 ^ 2) ^ ((finrank ℝ E : ℝ) / 2 + s) := by positivity
   rw [fracPoissonKernel, fracPoissonKernel, h1, Real.mul_rpow (by positivity) (by positivity), h2,
@@ -109,15 +109,11 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 /-- The kernel `P_1` is integrable. -/
 theorem integrable_fracPoissonKernel_one (hs : 0 < s) : Integrable (fracPoissonKernel E s 1) := by
-  have h := (integrable_rpow_neg_one_add_norm_sq (E := E) (μ := volume)
-    (r := finrank ℝ E + 2 * s) (by linarith)).const_mul (fracPoissonConst (finrank ℝ E) s)
-  have e : fracPoissonKernel E s 1 = fun x ↦ fracPoissonConst (finrank ℝ E) s *
-      (1 + ‖x‖ ^ 2) ^ (-((finrank ℝ E : ℝ) + 2 * s) / 2) := by
-    funext x
-    rw [fracPoissonKernel_one,
-      show -((finrank ℝ E : ℝ) / 2 + s) = -((finrank ℝ E : ℝ) + 2 * s) / 2 by ring]
-  rw [e]
-  exact h
+  refine ((integrable_rpow_neg_one_add_norm_sq (E := E) (μ := volume)
+    (r := finrank ℝ E + 2 * s) (by linarith)).const_mul (fracPoissonConst (finrank ℝ E) s)).congr
+    (.of_forall fun x ↦ ?_)
+  rw [fracPoissonKernel_one]
+  ring_nf
 
 /-- Change of variables: `∫ P_z(y) g(y) dy = ∫ P_1(y) g(z y) dy`. -/
 theorem integral_fracPoissonKernel_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -227,52 +223,11 @@ theorem integral_fracPoissonWeight_mul (n : ℕ) (s : ℝ) (hz : 0 < z) (r : ℝ
 /-- **Fourier transform of the kernel**: `𝓕 P_z(ξ) = Φ_s(2π ‖ξ‖ z)` for `z > 0`. -/
 theorem fourier_fracPoissonKernel (hs : 0 < s) (hz : 0 < z) (ξ : E) :
     𝓕 (fun x ↦ (fracPoissonKernel E s z x : ℂ)) ξ = extensionProfile s (2 * π * ‖ξ‖ * z) := by
-  set n := finrank ℝ E with hn
-  set e : E → ℂ := fun x ↦ Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I)
-  set G : ℝ → E → ℂ := fun t x ↦
-    e x * ((fracPoissonWeight n s z t * Real.exp (-(t * ‖x‖ ^ 2)) : ℝ) : ℂ) with hG
-  have hnorm : ∀ t ∈ Ioi (0 : ℝ), ∀ x,
-      ‖G t x‖ = fracPoissonWeight n s z t * Real.exp (-(t * ‖x‖ ^ 2)) := fun t ht x ↦ by
-    rw [hG, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
-      Real.norm_of_nonneg (mul_nonneg (fracPoissonWeight_nonneg n hs hz ht) (Real.exp_pos _).le)]
-  have hmeas : AEStronglyMeasurable (Function.uncurry G)
-      ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
-    refine Measurable.aestronglyMeasurable ?_
-    simp only [hG, e, fracPoissonWeight, Function.uncurry_def]
-    fun_prop
-  have h1 : ∀ᵐ x : E, IntegrableOn (fun t ↦ G t x) (Ioi 0) := .of_forall fun x ↦
-    (integrableOn_fracPoissonWeight_mul_exp n hs hz x).ofReal.const_mul (e x)
-  have h2 : Integrable (fun x : E ↦ ∫ t in Ioi (0 : ℝ), ‖G t x‖) := by
-    refine (integrable_fracPoissonKernel (E := E) hs hz).congr (.of_forall fun x ↦ ?_)
-    rw [fracPoissonKernel_eq_integral hs hz]
-    exact (setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ hnorm t ht x).symm
-  have hrepr : ∀ x, e x • (fracPoissonKernel E s z x : ℂ) = ∫ t in Ioi 0, G t x := fun x ↦ by
-    rw [fracPoissonKernel_eq_integral hs hz, ← integral_complex_ofReal, smul_eq_mul,
-      ← integral_const_mul]
-  have hin : ∀ t ∈ Ioi (0 : ℝ), ∫ x, G t x = ((fracPoissonWeight n s z t *
-      (π / t) ^ ((n : ℝ) / 2) * Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)) : ℝ) : ℂ) := fun t ht ↦ by
-    have ht : 0 < t := ht
-    have hg := fourier_gaussian_innerProductSpace (V := E) (b := (t : ℂ)) (by simpa using ht) ξ
-    rw [Real.fourier_eq'] at hg
-    have e1 : (fun x ↦ G t x) = fun x ↦ (fracPoissonWeight n s z t : ℂ) *
-        (Complex.exp (↑(-2 * π * ⟪x, ξ⟫) * Complex.I) • Complex.exp (-(t : ℂ) * ‖x‖ ^ 2)) := by
-      funext x
-      simp only [hG, e, smul_eq_mul]
-      push_cast
-      ring_nf
-    have hexp : ((n : ℕ) : ℂ) / 2 = (((n : ℝ) / 2 : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [e1, integral_const_mul, hg, ← hn, ← Complex.ofReal_div, hexp,
-      ← Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
-    push_cast
-    ring_nf
-  have hF : 𝓕 (fun x ↦ (fracPoissonKernel E s z x : ℂ)) ξ = ∫ x, ∫ t in Ioi 0, G t x := by
-    rw [Real.fourier_eq']
-    exact integral_congr_ae (.of_forall hrepr)
-  rw [hF, ← integral_integral_swap ((integrable_prod_iff' hmeas).2 ⟨h1, h2⟩),
-    setIntegral_congr_fun measurableSet_Ioi hin, integral_complex_ofReal,
-    integral_fracPoissonWeight_mul n s hz]
+  rw [Laplace.fourier_eq_integral_of_gaussian_mixture (by unfold fracPoissonWeight; fun_prop)
+    (fun t ht ↦ fracPoissonWeight_nonneg _ hs hz ht)
+    (integrableOn_fracPoissonWeight_mul_exp _ hs hz) (integrable_fracPoissonKernel hs hz)
+    (fracPoissonKernel_eq_integral hs hz),
+    integral_fracPoissonWeight_mul _ s hz]
 
 /-! ### The extension -/
 
@@ -284,17 +239,23 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {C
 def fracExtension (s : ℝ) (f : E → F) (x : E) (z : ℝ) : F :=
   ∫ y, fracPoissonKernel E s z y • f (x - y)
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `‖P_z(y) • v‖ ≤ P_z(y) C` for `‖v‖ ≤ C`. -/
+theorem norm_fracPoissonKernel_smul_le (hs : 0 < s) (hz : 0 < z) (y : E) {v : F} (hv : ‖v‖ ≤ C) :
+    ‖fracPoissonKernel E s z y • v‖ ≤ fracPoissonKernel E s z y * C := by
+  have h := (fracPoissonKernel_pos hs hz y).le
+  rw [norm_smul, Real.norm_of_nonneg h]
+  gcongr
+
 /-- The integral defining the extension of a bounded function converges absolutely. -/
 theorem integrable_fracPoissonKernel_smul (hs : 0 < s) (hz : 0 < z)
     (hf : AEStronglyMeasurable f volume) (hC : ∀ x, ‖f x‖ ≤ C) (x : E) :
     Integrable fun y ↦ fracPoissonKernel E s z y • f (x - y) := by
   have hm : AEStronglyMeasurable (fun y ↦ f (x - y)) volume :=
     hf.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_left volume x)
-  refine ((integrable_fracPoissonKernel (E := E) hs hz).mul_const C).mono'
-    ((continuous_fracPoissonKernel s hz).aestronglyMeasurable.smul hm) (.of_forall fun y ↦ ?_)
-  have h := (fracPoissonKernel_pos hs hz y).le
-  rw [norm_smul, Real.norm_of_nonneg h]
-  exact mul_le_mul_of_nonneg_left (hC _) h
+  exact ((integrable_fracPoissonKernel (E := E) hs hz).mul_const C).mono'
+    ((continuous_fracPoissonKernel s hz).aestronglyMeasurable.smul hm)
+    (.of_forall fun y ↦ norm_fracPoissonKernel_smul_le hs hz y (hC _))
 
 /-- The extension of a constant. -/
 theorem fracExtension_const [CompleteSpace F] (hs : 0 < s) (hz : 0 < z) (c : F) (x : E) :
@@ -306,10 +267,7 @@ theorem norm_fracExtension_le (hs : 0 < s) (hz : 0 < z) (hC : ∀ x, ‖f x‖ �
     ‖fracExtension s f x z‖ ≤ C := by
   have h := norm_integral_le_of_norm_le
     ((integrable_fracPoissonKernel (E := E) hs hz).mul_const C)
-    (f := fun y ↦ fracPoissonKernel E s z y • f (x - y)) (.of_forall fun y ↦ by
-      have h := (fracPoissonKernel_pos hs hz y).le
-      rw [norm_smul, Real.norm_of_nonneg h]
-      exact mul_le_mul_of_nonneg_left (hC _) h)
+    (.of_forall fun y ↦ norm_fracPoissonKernel_smul_le hs hz y (hC (x - y)))
   rwa [integral_mul_const, integral_fracPoissonKernel hs hz, one_mul] at h
 
 /-- The extension of a nonnegative function is nonnegative. -/
@@ -334,8 +292,8 @@ theorem tendsto_fracExtension (hs : 0 < s) (hf : AEStronglyMeasurable f volume)
   have h := tendsto_integral_filter_of_dominated_convergence (μ := (volume : Measure E))
     (l := 𝓝 x ×ˢ 𝓝[>] (0 : ℝ)) (F := fun p y ↦ fracPoissonKernel E s 1 y • f (p.1 - p.2 • y))
     (f := fun y ↦ fracPoissonKernel E s 1 y • f x) (fun y ↦ fracPoissonKernel E s 1 y * C)
-    (hpos.mono fun p hp ↦ ?_) (.of_forall fun p ↦ .of_forall fun y ↦ ?_) (hP.mul_const C)
-    (.of_forall fun y ↦ ?_)
+    (hpos.mono fun p hp ↦ ?_) (.of_forall fun p ↦ .of_forall fun y ↦
+      norm_fracPoissonKernel_smul_le hs one_pos y (hC _)) (hP.mul_const C) (.of_forall fun y ↦ ?_)
   · rw [integral_smul_const, integral_fracPoissonKernel hs one_pos, one_smul] at h
     exact h.congr' (hpos.mono fun p hp ↦
       (integral_fracPoissonKernel_smul s hp fun y ↦ f (p.1 - y)).symm)
@@ -344,14 +302,11 @@ theorem tendsto_fracExtension (hs : 0 < s) (hf : AEStronglyMeasurable f volume)
     refine h1.aestronglyMeasurable.congr (.of_forall fun y ↦ ?_)
     simp only [Pi.smul_apply]
     rw [fracPoissonKernel_smul s hp, smul_smul, mul_inv_cancel_left₀ (by positivity)]
-  · have h := (fracPoissonKernel_pos hs one_pos y).le
-    rw [norm_smul, Real.norm_of_nonneg h]
-    exact mul_le_mul_of_nonneg_left (hC _) h
   · refine tendsto_const_nhds.smul (hx.tendsto.comp ?_)
-    have h1 : Tendsto (fun p : E × ℝ ↦ p.1 - p.2 • y) (𝓝 (x, 0)) (𝓝 (x - (0 : ℝ) • y)) :=
-      (by fun_prop : Continuous fun p : E × ℝ ↦ p.1 - p.2 • y).tendsto (x, 0)
-    rw [zero_smul, sub_zero, nhds_prod_eq] at h1
-    exact h1.mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
+    have h1 : Continuous fun p : E × ℝ ↦ p.1 - p.2 • y := by fun_prop
+    refine (h1.tendsto' (x, 0) x (by simp)).mono_left ?_
+    rw [nhds_prod_eq]
+    exact prod_mono le_rfl nhdsWithin_le_nhds
 
 end Extension
 
@@ -360,8 +315,6 @@ integrable. -/
 theorem fracExtension_fourierInv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     [CompleteSpace F] (hs : 0 < s) (hz : 0 < z) {g : E → F} (hg : Integrable g) (x : E) :
     fracExtension s (𝓕⁻ g) x z = 𝓕⁻ (fun ξ ↦ extensionProfile s (2 * π * ‖ξ‖ * z) • g ξ) x := by
-  have hgx : Integrable fun ξ ↦ 𝐞 ⟪ξ, x⟫ • g ξ := by
-    simpa using (Real.fourierIntegral_convergent_iff (-x)).2 hg
   have h1 : ∀ y, 𝓕⁻ g (x - y) = 𝓕 (fun ξ ↦ 𝐞 ⟪ξ, x⟫ • g ξ) y := fun y ↦ by
     rw [Real.fourierInv_eq, Real.fourier_eq]
     refine integral_congr_ae (.of_forall fun ξ ↦ ?_)
@@ -371,7 +324,7 @@ theorem fracExtension_fourierInv {F : Type*} [NormedAddCommGroup F] [NormedSpace
       ∫ y, (fracPoissonKernel E s z y : ℂ) • 𝓕 (fun ξ ↦ 𝐞 ⟪ξ, x⟫ • g ξ) y := by
     simpa using! VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ E)
       Real.continuous_fourierChar continuous_inner
-      (integrable_fracPoissonKernel (E := E) hs hz).ofReal hgx
+      (integrable_fracPoissonKernel (E := E) hs hz).ofReal (integrable_fourierChar_inner_smul hg x)
   simp only [Complex.coe_smul] at h2
   rw [fracExtension]
   simp only [h1]

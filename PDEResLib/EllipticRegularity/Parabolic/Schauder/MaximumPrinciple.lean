@@ -41,6 +41,18 @@ theorem hessianTrace_nonpos {A : E →L[ℝ] E} (hA : ∀ ξ, 0 ≤ inner ℝ (A
   rw [hessianTrace_eq_sum_of_diagonal b hb hB]
   exact Finset.sum_nonpos fun i _ ↦ mul_nonpos_of_nonneg_of_nonpos (hm i).1 (hB0 _)
 
+/-- At a local maximum of a function of class `C²` the trace `tr(A D²f)` with a nonnegative matrix
+`A` is nonpositive. -/
+theorem hessianTrace_fderiv_fderiv_nonpos_of_isLocalMax {A : E →L[ℝ] E}
+    (hA : ∀ ξ, 0 ≤ inner ℝ (A ξ) ξ) {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x)
+    (hmax : IsLocalMax f x) : hessianTrace A (fderiv ℝ (fderiv ℝ f) x) ≤ 0 := by
+  refine hessianTrace_nonpos hA (fun v w ↦ (hf.isSymmSndFDerivAt (by simp)) v w) fun v ↦ ?_
+  have h := fderiv_fderiv_self_nonneg_of_isLocalMin hf.neg hmax.neg v
+  have h1 : fderiv ℝ (-f) = -fderiv ℝ f := funext fun _ ↦ fderiv_neg
+  change 0 ≤ fderiv ℝ (fderiv ℝ (-f)) x v v at h
+  rw [h1, fderiv_neg] at h
+  simpa using h
+
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The time derivative is nonnegative at a point where the function is not smaller than at earlier
 times. -/
@@ -69,13 +81,13 @@ theorem le_of_timeDeriv_le {Ω : Set E} (hΩ : IsOpen Ω) (hb : Bornology.IsBoun
   intro z hz
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
   -- the maximum of `w − η (t − T₀)`
+  have hz0 : 0 < z.1 - T₀ + 1 := by linarith [hz.1.1]
   set η := ε / (z.1 - T₀ + 1) with hη
-  have hz0 : 0 ≤ z.1 - T₀ := sub_nonneg.2 hz.1.1
   have hη0 : 0 < η := by positivity
-  set w' : ℝ × E → ℝ := fun y ↦ w y - η * (y.1 - T₀) with hw'
   obtain ⟨p, hp, hmax⟩ := (isCompact_Icc.prod hb.isCompact_closure).exists_isMaxOn ⟨z, hz⟩
     (hw.sub (by fun_prop : Continuous fun y : ℝ × E ↦ η * (y.1 - T₀)).continuousOn)
-  have hmax' : ∀ y ∈ Icc T₀ T₁ ×ˢ closure Ω, w' y ≤ w' p := fun y hy ↦ hmax hy
+  have hmax' : ∀ y ∈ Icc T₀ T₁ ×ˢ closure Ω, w y - η * (y.1 - T₀) ≤ w p - η * (p.1 - T₀) :=
+    fun y hy ↦ hmax hy
   have hpM : w p ≤ M := by
     by_contra hpM
     have hpT : T₀ < p.1 := lt_of_le_of_ne hp.1.1 fun h ↦ hpM (by
@@ -85,42 +97,26 @@ theorem le_of_timeDeriv_le {Ω : Set E} (hΩ : IsOpen Ω) (hb : Bornology.IsBoun
       by_contra h
       exact hpM (hlat p.1 hp.1 p.2 ⟨hp.2, by rwa [hΩ.interior_eq]⟩)
     have hpU : p ∈ Ioc T₀ T₁ ×ˢ Ω := ⟨⟨hpT, hp.1.2⟩, hpΩ⟩
-    -- the derivative in time
-    have h1 : η ≤ timeDeriv w p := by
-      have h2 : HasDerivAt (fun s ↦ w' (s, p.2)) (timeDeriv w p - η) p.1 := by
-        have h3 : HasDerivAt (fun s : ℝ ↦ η * (s - T₀)) η p.1 := by
-          simpa using ((hasDerivAt_id p.1).sub_const T₀).const_mul η
-        exact (ht p hpU).hasDerivAt.sub h3
-      have h4 := timeDeriv_nonneg_of_le (w := w') hpT h2.differentiableAt fun s hs ↦
-        hmax' (s, p.2) ⟨⟨hs.1.le, hs.2.le.trans hp.1.2⟩, hp.2⟩
-      rw [timeDeriv, h2.deriv] at h4
-      linarith
-    -- the derivatives in space
+    have h1 : 0 ≤ timeDeriv w p - η := by
+      have h2 : HasDerivAt (fun s ↦ w (s, p.2) - η * (s - T₀)) (timeDeriv w p - η) p.1 := by
+        simpa [timeDeriv] using
+          (ht p hpU).hasDerivAt.fun_sub (((hasDerivAt_id p.1).sub_const T₀).const_mul η)
+      rw [← h2.deriv]
+      exact timeDeriv_nonneg_of_le (w := fun y ↦ w y - η * (y.1 - T₀)) hpT h2.differentiableAt
+        fun s hs ↦ hmax' (s, p.2) ⟨⟨hs.1.le, hs.2.le.trans hp.1.2⟩, hp.2⟩
     have h2 : IsLocalMax (fun y ↦ w (p.1, y)) p.2 := by
       filter_upwards [hΩ.mem_nhds hpΩ] with y hy
-      have h3 := hmax' (p.1, y) ⟨hp.1, subset_closure hy⟩
-      simpa [hw'] using h3
+      simpa using hmax' (p.1, y) ⟨hp.1, subset_closure hy⟩
     have h3 : spaceFDeriv w p = 0 := h2.fderiv_eq_zero
-    have h4 : ∀ v, spaceFDeriv (spaceFDeriv w) p v v ≤ 0 := fun v ↦ by
-      have h5 := fderiv_fderiv_self_nonneg_of_isLocalMin (hx p hpU).neg h2.neg v
-      have h6 : fderiv ℝ (fun y ↦ -w (p.1, y)) = fun y ↦ -fderiv ℝ (fun y ↦ w (p.1, y)) y :=
-        funext fun y ↦ fderiv_fun_neg
-      have h7 : fderiv ℝ (fderiv ℝ fun y ↦ -w (p.1, y)) p.2 = -spaceFDeriv (spaceFDeriv w) p := by
-        rw [h6, fderiv_fun_neg]
-        rfl
-      rw [h7] at h5
-      simpa using h5
+    have h4 := hle p hpU
     have h5 : hessianTrace (A p) (spaceFDeriv (spaceFDeriv w) p) ≤ 0 :=
-      hessianTrace_nonpos (hA p hpU) (fun v v' ↦ ((hx p hpU).isSymmSndFDerivAt (by simp)) v v') h4
-    have h6 := hle p hpU
-    rw [h3, zero_apply, add_zero] at h6
+      hessianTrace_fderiv_fderiv_nonpos_of_isLocalMax (f := fun y ↦ w (p.1, y)) (hA p hpU)
+        (hx p hpU) h2
+    rw [h3, zero_apply, add_zero] at h4
     linarith
-  have h1 : w z - η * (z.1 - T₀) ≤ w p - η * (p.1 - T₀) := hmax' z hz
+  have h1 := hmax' z hz
   have h2 : 0 ≤ η * (p.1 - T₀) := mul_nonneg hη0.le (sub_nonneg.2 hp.1.1)
-  have h3 : η * (z.1 - T₀) ≤ ε := by
-    rw [hη, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    gcongr
-    linarith
+  have h3 : η * (z.1 - T₀ + 1) = ε := div_mul_cancel₀ _ hz0.ne'
   linarith
 
 end EllipticRegularity.Parabolic

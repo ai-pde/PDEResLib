@@ -44,46 +44,16 @@ on `Ω` (`‖D^i ψ‖ ≤ M`), `1 ≤ p < ∞` and `f ∈ W₀^{k,p}(Ω; F)`, t
 theorem MemWkpZero.contDiffOn_smul (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (hf : MemWkpZero μ Ω p k f) :
     MemWkpZero μ Ω p k (fun x ↦ ψ x • f x) := by
-  obtain ⟨hfW, φ, hφ⟩ := hf
-  have hφW : ∀ n, MemWkp μ Ω p k (φ n) := fun n ↦ (memWkpZero_testFunction (φ n)).memWkp
-  have hg : ∀ n, MemWkpZero μ Ω p k (fun x ↦ ψ x • φ n x) := fun n ↦
-    ((hφW n).contDiffOn_smul hψ hM).memWkpZero_of_ae_eq_zero hp hp' (φ n).hasCompactSupport
-      (φ n).tsupport_subset (ae_of_all _ fun x hx ↦ by
-        rw [image_eq_zero_of_notMem_tsupport hx, smul_zero])
-  refine memWkpZero_of_forall_tendsto hp hg (hfW.contDiffOn_smul hψ hM) fun j hj ↦ ?_
-  have hdiff : ∀ n, MemWkp μ Ω p k (⇑(φ n) - f) := fun n ↦ (hφW n).sub hfW
-  -- the difference of the products is the product of the difference
-  have heq : ∀ n, eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j (fun y ↦ ψ y • φ n y) x -
-      weakIteratedFDeriv μ Ω j (fun y ↦ ψ y • f y) x) p (μ.restrict Ω) =
-        eLpNorm (weakIteratedFDeriv μ Ω j (fun y ↦ ψ y • (⇑(φ n) - f) y)) p (μ.restrict Ω) := by
-    intro n
-    refine eLpNorm_congr_ae ?_
-    have hs : (fun y ↦ ψ y • (⇑(φ n) - f) y) = (fun y ↦ ψ y • φ n y) - fun y ↦ ψ y • f y := by
-      ext y
-      simp [smul_sub]
-    filter_upwards [((hφW n).contDiffOn_smul hψ hM).weakIteratedFDeriv_sub
-      (hfW.contDiffOn_smul hψ hM) hj] with x hx
-    rw [hs, hx]
-    rfl
-  -- the differences of the factors tend to `0`
-  have hfac : ∀ i ≤ k, Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω i (⇑(φ n) - f)) p
-      (μ.restrict Ω)) atTop (𝓝 0) := by
-    intro i hi
-    refine (hφ i hi).congr fun n ↦ eLpNorm_congr_ae ?_
-    filter_upwards [(hφW n).weakIteratedFDeriv_sub hfW hi,
-      weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω) (k := i)
-        ((φ n).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn le_rfl] with x h1 h2
-    rw [h1, Pi.sub_apply, h2]
-  have hlim : Tendsto (fun n ↦ ENNReal.ofReal M * ∑ s : Finset (Fin j),
-      eLpNorm (weakIteratedFDeriv μ Ω #sᶜ (⇑(φ n) - f)) p (μ.restrict Ω)) atTop (𝓝 0) := by
-    have := ENNReal.Tendsto.const_mul (tendsto_finsetSum Finset.univ fun s _ ↦
-      hfac #sᶜ (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj))
-      (Or.inr (ENNReal.ofReal_ne_top (r := M)))
-    simpa using this
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-    fun n ↦ ?_
-  rw [heq n]
-  exact (hdiff n).eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj
+  refine hf.map_of_tendsto hp (fun g x ↦ ψ x • g x) (fun g h ↦ funext fun x ↦ smul_sub _ _ _)
+    (fun g hg ↦ hg.contDiffOn_smul hψ hM) (fun φ ↦ ((memWkp_testFunction φ).contDiffOn_smul hψ
+      hM).memWkpZero_of_ae_eq_zero hp hp' φ.hasCompactSupport φ.tsupport_subset
+        (ae_of_all _ fun x hx ↦ ?_)) fun g hg hg0 j hj ↦ ?_
+  · rw [image_eq_zero_of_notMem_tsupport hx, smul_zero]
+  have hlim := tendsto_finsetSum Finset.univ fun (s : Finset (Fin j)) _ ↦
+    hg0 #sᶜ (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj)
+  rw [Finset.sum_const_zero] at hlim
+  exact tendsto_zero_of_le_const_mul (ENNReal.ofReal_ne_top (r := M)) hlim
+    (.of_forall fun n ↦ (hg n).eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj)
 
 /-! ### Cutoff localization -/
 
@@ -111,6 +81,7 @@ theorem MemWkp.memWkpZero_contDiffOn_smul (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hψ 
     (ae_of_all _ fun x hx ↦ ?_)
   rw [image_eq_zero_of_notMem_tsupport hx, zero_smul]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Cutoff localization, extension by zero**: if `ψ ∈ C^k(Ω)` has compact support in `Ω`,
 `f ∈ W^{k,p}(Ω; F)`, then the extension of `ψ • f` by zero is in `W^{k,p}(Ω'; F)` for every open
 `Ω'` (for `Ω' = ⊤`: in `W^{k,p}(E; F)`). No restriction on `p`. -/

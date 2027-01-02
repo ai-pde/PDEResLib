@@ -20,6 +20,12 @@ Harnack inequality on smaller balls, with correction terms for the negative part
 
 The constants are uniform for `A R^{2s} ≤ κ`, where `A` is the bound of the antisymmetric part of
 the kernel. For symmetric kernels `A = 0`, and the inequalities hold on all scales.
+
+## References
+
+* A. Di Castro, T. Kuusi, G. Palatucci, *Nonlocal Harnack inequalities*, J. Funct. Anal. 267 (2014).
+* M. Kassmann, M. Weidner, *Nonlocal operators related to nonsymmetric forms, II: Harnack
+  inequalities*, Anal. PDE 17 (2024).
 -/
 
 open MeasureTheory Metric Set Filter PDEResLib
@@ -66,29 +72,23 @@ theorem IsNonlocalWeakSuper.sub_of_forall_eq (hs : 0 < s) (hK : IsNonlocalKernel
     (he : ∀ φ, IsNonlocalTest s Ω φ → nonlocalForm K h φ = ∫ x, f x * φ x) :
     IsNonlocalWeakSuper s Ω K 0 (u - h) := by
   refine ⟨hu.1.sub hh, fun φ hφ hφ0 ↦ ?_⟩
-  have h1 := hu.1.nonlocalForm_add_left hs hK hh.neg hΩ hφ
-  rw [nonlocalForm_neg_left, he φ hφ] at h1
-  have h2 : nonlocalForm K (u - h) φ = nonlocalForm K u φ + -∫ x, f x * φ x := by
-    rw [← h1]
-    rfl
-  rw [h2]
-  simpa using hu.2 φ hφ hφ0
+  have h1 := (hu.1.sub hh).nonlocalForm_add_left hs hK hh hΩ hφ
+  rw [sub_add_cancel, he φ hφ] at h1
+  have h2 := hu.2 φ hφ hφ0
+  simp only [Pi.zero_apply, zero_mul, integral_zero]
+  linarith
+
+/-- Functions of local energy are stable under adding constants. -/
+theorem HasLocalEnergy.add_const (hs : 0 < s) (hu : HasLocalEnergy s Ω u) (c : ℝ) :
+    HasLocalEnergy s Ω fun x ↦ u x + c :=
+  hu.lipschitz_comp hs (IsometryEquiv.addRight c).isometry.lipschitzWith
 
 /-- Adding a constant to a supersolution. -/
 theorem IsNonlocalWeakSuper.add_const (hs : 0 < s) (hu : IsNonlocalWeakSuper s Ω K f u) (c : ℝ) :
-    IsNonlocalWeakSuper s Ω K f fun x ↦ u x + c := by
-  have hc : IntegrableWeighted (2 * s) fun _ : E ↦ c := integrableWeighted_const (by positivity) c
-  refine ⟨⟨hu.1.weighted.add hc, fun C hC hC' ↦ ?_, fun C hC hC' ↦ ?_⟩, fun φ hφ hφ0 ↦ ?_⟩
-  · have : IsFiniteMeasure (volume.restrict C) := isFiniteMeasure_restrict.2 hC'.measure_lt_top.ne
-    exact (hu.1.memLp C hC hC').add (memLp_const c)
-  · have e : fracDiffQuot 2 s (fun x ↦ u x + c) = fracDiffQuot 2 s u := by
-      funext z
-      simp only [fracDiffQuot, add_sub_add_right_eq_sub]
-    have h1 := hu.1.energy C hC hC'
-    unfold fracDiffENorm at h1 ⊢
-    rwa [e]
-  · rw [nonlocalForm_add_const_left]
-    exact hu.2 φ hφ hφ0
+    IsNonlocalWeakSuper s Ω K f fun x ↦ u x + c :=
+  ⟨hu.1.add_const hs c, fun φ hφ hφ0 ↦ by
+    rw [nonlocalForm_add_const_left]
+    exact hu.2 φ hφ hφ0⟩
 
 /-! ### The potential of the right side -/
 
@@ -119,8 +119,8 @@ theorem exists_potential (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (hlam : 0 < l
 
 /-- **Removal of the right side** for supersolutions which are nonnegative on a ball: there is a
 function `w` with `u ≤ w ≤ u + 2 m`, `m = C R^{2s − d/q} ‖f‖_q`, which is nonnegative on the ball
-and a supersolution without right side. If `u` is a solution, then `w` is in both De Giorgi
-classes. -/
+and a supersolution without right side, and the tail of its negative part is not larger. If `u` is a
+solution, then `w` is in both De Giorgi classes. -/
 private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (hlam : 0 < lam)
     {q : ℝ≥0∞} (hq : 2 ≤ q) (hqd : d / q.toReal < 2 * s) :
     ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧ ∀ (Lam A : ℝ) (K : E → E → ℝ), IsNonlocalKernel s lam Lam A K →
@@ -135,6 +135,8 @@ private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (h
           MemFDGPlus s (caccioppoliConstSmall d s lam Lam κ) (ball z R) w) ∧
         (∀ᵐ y ∂volume.restrict (ball z R), 0 ≤ w y) ∧
         (∀ z ρ, 0 < ρ → fractionalTail d s w z ρ < ⊤) ∧
+        fractionalTail d s (fun y ↦ max (-w y) 0) z R ≤
+          fractionalTail d s (fun y ↦ max (-u y) 0) z R ∧
         ∀ᵐ y : E, u y ≤ w y ∧ w y ≤ u y + 2 * (C * F * R ^ (2 * s - d / q.toReal)) := by
   obtain ⟨κ, C, hκ, hC, H⟩ := exists_potential (d := d) hd hs hlam hq hqd
   refine ⟨κ, C, hκ, hC, fun Lam A K hK Ω f u hu z R hR hA hRΩ F hF hf hfF hu0 ↦ ?_⟩
@@ -143,53 +145,45 @@ private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (h
   have hhl := hhD.toHasGlobalEnergy.hasLocalEnergy hs.1 Ω
   have hBΩ : ball z R ⊆ Ω := ball_subset_closedBall.trans hRΩ
   set w₀ : E → ℝ := fun x ↦ (u - h) x + m
-  have hsup : IsNonlocalWeakSuper s (ball z R) K 0 w₀ :=
-    ((hu.mono hBΩ).sub_of_forall_eq hs.1 hK isOpen_ball (hhl.mono hBΩ)
-      fun φ hφ ↦ hhe φ hφ.isDirichletTest).add_const hs.1 m
-  -- local energy near the closed ball
-  have hloc : HasLocalEnergy s Ω w₀ := by
-    have hc : IsNonlocalWeakSuper s Ω (fun _ _ ↦ 0) 0 (u - h) :=
-      ⟨hu.1.sub hhl,
-        fun φ _ _ ↦ by simp [nonlocalForm, nonlocalIntegrand]⟩
-    exact (hc.add_const hs.1 m).1
+  have hloc : HasLocalEnergy s Ω w₀ := (hu.1.sub hhl).add_const hs.1 m
   have hm := hloc.weighted.aestronglyMeasurable
   have he := hm.ae_eq_mk
-  have hconst := caccioppoliConst_le_small (d := d) (Lam := Lam) hlam hA
-  refine ⟨hm.mk w₀, hm.stronglyMeasurable_mk.measurable,
-    (hloc.congr_ae he).setLIntegral_sq_lt_top hRΩ, ?_, fun hsol ↦ ?_, ?_,
-    fun z' ρ hρ ↦ (hloc.congr_ae he).fractionalTail_lt_top hs.1 z' hρ, ?_⟩
-  · have h1 := hsup.neg
-    simp only [Pi.zero_apply, neg_zero] at h1
-    have h2 : IsNonlocalWeakSub s (ball z R) K 0 fun x ↦ -hm.mk w₀ x :=
-      ⟨h1.1.congr_ae he.neg, fun φ hφ hφ0 ↦
-        (nonlocalForm_congr_ae_left he.neg K φ).symm.trans_le (h1.2 φ hφ hφ0)⟩
-    exact MemFDGPlus.mono_const (h2.memFDGPlus hd hs.1 hs.2 hK le_rfl) hconst
-  · -- `−u` is a supersolution for `−f`, corrected by `−h`
-    have h1 : IsNonlocalWeakSuper s (ball z R) K 0 fun x ↦ ((fun x ↦ -u x) - fun x ↦ -h x) x + -m :=
-      ((hsol.neg.super.mono hBΩ).sub_of_forall_eq hs.1 hK isOpen_ball (hhl.mono hBΩ).neg
-        fun φ hφ ↦ by
-          rw [nonlocalForm_neg_left, hhe φ hφ.isDirichletTest, ← integral_neg]
-          simp only [neg_mul]).add_const hs.1 _
-    have h2 := h1.neg
-    simp only [Pi.zero_apply, neg_zero] at h2
-    have h3 : (fun x ↦ -(((fun x ↦ -u x) - fun x ↦ -h x) x + -m)) =ᵐ[volume] hm.mk w₀ :=
-      he.mono fun x hx ↦ by
-        rw [← hx]
-        simp only [w₀, Pi.sub_apply]
-        ring
-    have h4 : IsNonlocalWeakSub s (ball z R) K 0 (hm.mk w₀) :=
-      ⟨h2.1.congr_ae h3, fun φ hφ hφ0 ↦ by
-        rw [← nonlocalForm_congr_ae_left h3]
-        exact h2.2 φ hφ hφ0⟩
-    exact (h4.memFDGPlus hd hs.1 hs.2 hK le_rfl).mono_const hconst
-  · filter_upwards [ae_restrict_of_ae he, ae_restrict_of_ae hhb, hu0] with y h1 h2 h3
-    rw [← h1]
-    simp only [w₀, Pi.sub_apply]
-    linarith [(abs_le.1 h2).2]
-  · filter_upwards [he, hhb] with y h1 h2
+  have hw := hloc.congr_ae he
+  have hform (φ : E → ℝ) (hφ : IsNonlocalTest s (ball z R) φ) :
+      nonlocalForm K (hm.mk w₀) φ = nonlocalForm K u φ - ∫ x, f x * φ x := by
+    have h1 := ((hu.1.sub hhl).mono hBΩ).nonlocalForm_add_left hs.1 hK (hhl.mono hBΩ) isOpen_ball hφ
+    rw [sub_add_cancel, hhe φ hφ.isDirichletTest] at h1
+    rw [← nonlocalForm_congr_ae_left he, nonlocalForm_add_const_left]
+    linarith
+  have huw : ∀ᵐ y : E, u y ≤ hm.mk w₀ y ∧ hm.mk w₀ y ≤ u y + 2 * m := by
+    filter_upwards [he, hhb] with y h1 h2
     rw [← h1]
     simp only [w₀, Pi.sub_apply]
     constructor <;> linarith [(abs_le.1 h2).1, (abs_le.1 h2).2]
+  have hconst := caccioppoliConst_le_small (d := d) (Lam := Lam) hlam hA
+  refine ⟨hm.mk w₀, hm.stronglyMeasurable_mk.measurable, hw.setLIntegral_sq_lt_top hRΩ, ?_,
+    fun hsol ↦ ?_, ?_, fun z' ρ hρ ↦ hw.fractionalTail_lt_top hs.1 z' hρ,
+    fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) z R, huw⟩
+  · refine MemFDGPlus.mono_const (IsNonlocalWeakSub.memFDGPlus hd hs.1 hs.2 hK le_rfl
+      ⟨(hw.mono hBΩ).neg, fun φ hφ hφ0 ↦ ?_⟩) hconst
+    rw [nonlocalForm_neg_left, hform φ hφ]
+    simpa using hu.2 φ (hφ.mono hBΩ) hφ0
+  · refine MemFDGPlus.mono_const (IsNonlocalWeakSub.memFDGPlus hd hs.1 hs.2 hK le_rfl
+      ⟨hw.mono hBΩ, fun φ hφ _ ↦ ?_⟩) hconst
+    rw [hform φ hφ, hsol.2 φ (hφ.mono hBΩ)]
+    simp
+  · filter_upwards [ae_restrict_of_ae huw, hu0] with y h1 h2
+    exact h2.trans h1.1
+  · rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
+    exact max_le_max (by linarith [hy.1]) le_rfl
+
+/-- The error of the modification is absorbed in the constant. -/
+private theorem mul_add_le_of_modification {C₀ C₁ a w T F P : ℝ} (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁)
+    (ha : 0 ≤ a) (hT : 0 ≤ T) (hF : 0 ≤ F * P) (hw : w ≤ a + 2 * (C₀ * F * P)) :
+    C₁ * (w + T) ≤ C₁ * (1 + 2 * C₀) * (a + T + F * P) := by
+  rw [mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ hC₁
+  linarith [mul_nonneg hC₀ ha, mul_nonneg hC₀ hT]
 
 /-! ### The inequalities -/
 
@@ -218,12 +212,9 @@ theorem exists_weakHarnack_of_isNonlocalWeakSuper (hd : 0 < d) (hs : s ∈ Ioo (
   refine ⟨κ, ε, C₁ * (1 + 2 * C₀), hκ, hε, hε1, by positivity,
     fun A K hK Ω f u hu x R r T F hr hrR hT hF hA hRΩ hf hfF hu0 hTail ↦ ?_⟩
   have hR : 0 < R := pos_of_mul_pos_right (hr.trans_le hrR) hσ.le
-  obtain ⟨w, hwm, hw2, hwP, -, hw0, -, huw⟩ :=
+  obtain ⟨w, hwm, hw2, hwP, -, hw0, -, hwT, huw⟩ :=
     hmod Lam A K hK Ω f u hu x R hR hA hRΩ F hF hf hfF hu0
-  have hwT : fractionalTail d s (fun y ↦ max (-w y) 0) x R ≤ ENNReal.ofReal T := by
-    refine (fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) x R).trans hTail
-    rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
-    exact max_le_max (by linarith [hy.1]) le_rfl
+  have hwT := hwT.trans hTail
   have hsub : ball x r ⊆ ball x R := ball_subset_ball (by nlinarith)
   have hu0r := ae_restrict_of_ae_restrict_of_subset hsub hu0
   filter_upwards [H x R r T hr hrR hT w hwm hw2 hwP hw0 hwT, ae_restrict_of_ae huw, hu0r]
@@ -235,12 +226,7 @@ theorem exists_weakHarnack_of_isNonlocalWeakSuper (hd : 0 < d) (hs : s ∈ Ioo (
     filter_upwards [ae_restrict_of_ae huw, hu0r] with y' h2 h3
     exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow h3 h2.1 hε.le)
   refine h1.trans (hy.trans (ENNReal.ofReal_le_ofReal ?_))
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hC₁.le
-  have h2 : 0 ≤ C₀ * u y := by positivity
-  have h3 : 0 ≤ C₀ * ((r / R) ^ (2 * s) * T) := by positivity
-  have h4 : 0 ≤ F * R ^ (2 * s - d / q.toReal) := by positivity
-  linarith [hy1.2]
+  exact mul_add_le_of_modification hC₀.le hC₁.le hy0 (by positivity) (by positivity) hy1.2
 
 /-- **The Harnack inequality for nonlocal equations**: let `u` be a weak solution of `L_K u = f` in
 `Ω`, `closedBall x R ⊆ Ω`, `u ≥ 0` on `B_R(x)` and `r ≤ σ R`, `σ < 1`. Then
@@ -264,22 +250,14 @@ theorem exists_harnack_of_isNonlocalWeakSol (hd : 0 < d) (hs : s ∈ Ioo (0 : �
   refine ⟨κ, C₁ * (1 + 2 * C₀), hκ, by positivity,
     fun A K hK Ω f u hu x R r T F hr hrR hT hF hA hRΩ hf hfF hu0 hTail ↦ ?_⟩
   have hR : 0 < R := pos_of_mul_pos_right (hr.trans_le hrR) hσ.le
-  obtain ⟨w, hwm, hw2, hwP, hwP', hw0, hwfin, huw⟩ :=
+  obtain ⟨w, hwm, hw2, hwP, hwP', hw0, hwfin, hwT, huw⟩ :=
     hmod Lam A K hK Ω f u hu.super x R hR hA hRΩ F hF hf hfF hu0
-  have hwT : fractionalTail d s (fun y ↦ max (-w y) 0) x R ≤ ENNReal.ofReal T := by
-    refine (fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) x R).trans hTail
-    rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
-    exact max_le_max (by linarith [hy.1]) le_rfl
+  have hwT := hwT.trans hTail
   have hsub : ball x r ⊆ ball x R := ball_subset_ball (by nlinarith)
   filter_upwards [H x R r T hr hrR hT w ⟨hwm, hw2, hwP' hu, hwP⟩ hw0 hwfin hwT,
     ae_restrict_of_ae huw, ae_restrict_of_ae_restrict_of_subset hsub hu0] with y hy hy1 hy0
   filter_upwards [hy, ae_restrict_of_ae huw] with y' hy' hy1'
   refine hy1'.1.trans (hy'.trans ?_)
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hC₁.le
-  have h2 : 0 ≤ C₀ * u y := by positivity
-  have h3 : 0 ≤ C₀ * ((r / R) ^ (2 * s) * T) := by positivity
-  have h4 : 0 ≤ F * R ^ (2 * s - d / q.toReal) := by positivity
-  linarith [hy1.2]
+  exact mul_add_le_of_modification hC₀.le hC₁.le hy0 (by positivity) (by positivity) hy1.2
 
 end EllipticRegularity

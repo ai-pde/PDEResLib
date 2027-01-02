@@ -93,8 +93,8 @@ private theorem limit_slice_time [CompleteSpace F] (hα : 0 < α) (hK : 0 ≤ K)
       exact (h1 n).norm_sub_le _ (hmaps s hs) _ (hmaps t ht))
     (Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦
       (Metric.tendstoUniformlyOn_iff.1 hlim ε hε).mono fun n hn s hs ↦ hn _ (hmaps s hs))
-  refine ⟨(h3.contDiffAt (isOpen_ball.mem_nhds ht)).differentiableAt one_ne_zero, ?_⟩
-  exact ((ContinuousLinearMap.apply ℝ F (1 : ℝ)).continuous.tendsto _).comp (h4.tendsto_at ht)
+  exact ⟨(h3.contDiffAt (isOpen_ball.mem_nhds ht)).differentiableAt one_ne_zero,
+    (h4.tendsto_at ht).eval_const 1⟩
 
 /-- Equicontinuity of the spatial differentials. -/
 private theorem norm_spaceFDeriv_sub_le_of_bound {w : ℝ × E → F} (hR : 0 < R)

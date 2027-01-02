@@ -77,24 +77,6 @@ theorem MemBMO.seminorm_ne_top (hf : MemBMO f) : seminorm f ≠ ⊤ :=
   (MemBMOOn.seminormOn_lt_top hf).ne
 
 omit [CompleteSpace F] in
-/-- The mean oscillation is subadditive. -/
-theorem meanOsc_add_le {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r)
-    (hf : IntegrableOn f (cube c r)) (hg : IntegrableOn g (cube c r)) :
-    meanOsc (f + g) (cube c r) ≤ meanOsc f (cube c r) + meanOsc g (cube c r) := by
-  have h0 := (volume_cube_pos c hr).ne'
-  have hT := volume_cube_ne_top c r
-  have hfm : AEMeasurable (fun x ↦ ‖f x - ⨍ y in cube c r, f y‖ₑ) (volume.restrict (cube c r)) :=
-    (hf.aestronglyMeasurable.sub aestronglyMeasurable_const).eNorm
-  have hav : ⨍ y in cube c r, (f + g) y = (⨍ y in cube c r, f y) + ⨍ y in cube c r, g y := by
-    simp only [setAverage_eq, Pi.add_apply]
-    rw [integral_add hf hg, smul_add]
-  simp only [meanOsc, setLAverage_eq]
-  rw [← ENNReal.add_div, ← lintegral_add_left' hfm]
-  gcongr with x
-  rw [hav, Pi.add_apply, add_sub_add_comm]
-  exact eNorm_add_le _ _
-
-omit [CompleteSpace F] in
 /-- The modulus is subadditive. -/
 theorem oscModulus_add_le (hf : MemBMO f) (hg : MemBMO g) (δ : ℝ) :
     oscModulus (f + g) δ ≤ oscModulus f δ + oscModulus g δ :=
@@ -107,27 +89,14 @@ omit [CompleteSpace F] in
 theorem oscModulus_smul_le (a : ℝ) (f : EuclideanSpace ℝ (Fin n) → F) (δ : ℝ) :
     oscModulus (a • f) δ ≤ ‖a‖ₑ * oscModulus f δ := by
   refine oscModulus_le_of_forall fun c r hr hδ ↦ ?_
-  have h : meanOsc (a • f) (cube c r) = ‖a‖ₑ * meanOsc f (cube c r) := by
-    simp only [meanOsc, setLAverage_eq, setAverage_eq, Pi.smul_apply, integral_smul]
-    rw [← mul_div_assoc, ← lintegral_const_mul' _ _ eNorm_ne_top]
-    congr 1
-    refine lintegral_congr fun x ↦ ?_
-    rw [smul_comm _ a, ← smul_sub, eNorm_smul]
-  rw [h]
+  rw [meanOsc_smul]
   gcongr
   exact meanOsc_le_oscModulus c hr hδ
 
 omit [CompleteSpace F] in
 /-- The modulus only depends on the almost everywhere class. -/
 theorem oscModulus_congr_ae (h : f =ᵐ[volume] g) (δ : ℝ) : oscModulus f δ = oscModulus g δ := by
-  have key (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
-      meanOsc f (cube c r) = meanOsc g (cube c r) := by
-    have h' : f =ᵐ[volume.restrict (cube c r)] g := ae_restrict_of_ae h
-    simp only [meanOsc, setLAverage_eq, setAverage_eq]
-    rw [integral_congr_ae h']
-    congr 1
-    exact lintegral_congr_ae (h'.mono fun x hx ↦ by simp only [hx])
-  simp only [oscModulus, key]
+  simp only [oscModulus, meanOsc_congr_ae (ae_restrict_of_ae h)]
 
 omit [CompleteSpace F] in
 /-- `f ∈ VMO` iff `f ∈ BMO` and for every `ε > 0` the mean oscillation over cubes of half-side at
@@ -196,41 +165,23 @@ theorem memVMO_const (a : F) : MemVMO (fun _ : EuclideanSpace ℝ (Fin n) ↦ a)
   rw [seminorm, seminormOn_const]
   exact zero_le
 
-/-- Points of a cube of half-side `r` have distance at most `√n r` from its centre. -/
-theorem dist_le_of_mem_cube {c x : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 ≤ r)
-    (hx : x ∈ cube c r) : dist x c ≤ √n * r := by
-  rw [EuclideanSpace.dist_eq]
-  calc √(∑ i, dist (x i) (c i) ^ 2) ≤ √(∑ _i : Fin n, r ^ 2) := by
-        refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
-        have h : dist (x i) (c i) ≤ r := by rw [Real.dist_eq]; exact (hx i).le
-        gcongr
-    _ = √n * r := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq hr]
-
 /-- Uniformly continuous functions in `BMO` are in `VMO`. -/
 theorem memVMO_of_uniformContinuous (hf : MemBMO f) (hu : UniformContinuous f) : MemVMO f := by
   refine (memVMO_iff hf).2 fun ε hε ↦ ?_
-  obtain ⟨η, hη, hηε⟩ : ∃ η : ℝ, 0 < η ∧ ENNReal.ofReal (2 * η) ≤ ε := by
-    rcases eq_or_ne ε ⊤ with rfl | hεt
-    · exact ⟨1, one_pos, le_top⟩
-    · refine ⟨ε.toReal / 2, half_pos (ENNReal.toReal_pos hε.ne' hεt), ?_⟩
-      rw [mul_div_cancel₀ _ two_ne_zero, ENNReal.ofReal_toReal hεt]
-  obtain ⟨d, hd, hdf⟩ := Metric.uniformContinuous_iff.1 hu η hη
-  refine ⟨d / (√n + 1), by positivity, oscModulus_le_of_forall fun c r hr hrd ↦ ?_⟩
-  refine le_trans ?_ hηε
-  have hclose : ∀ x ∈ cube c r, ‖f x - f c‖ₑ ≤ ENNReal.ofReal η := fun x hx ↦ by
-    rw [← ofReal_norm, ← dist_eq_norm]
-    refine ENNReal.ofReal_le_ofReal (hdf ((dist_le_of_mem_cube hr.le hx).trans_lt ?_)).le
-    rw [le_div_iff₀ (by positivity)] at hrd
-    linarith
-  refine (meanOsc_le_two_mul (volume_cube_ne_top c r) (hf.integrableOn_cube c r) (f c)).trans ?_
-  rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat, setLAverage_eq]
-  gcongr
-  refine ENNReal.div_le_of_le_mul ?_
-  calc ∫⁻ x in cube c r, ‖f x - f c‖ₑ ≤ ∫⁻ _ in cube c r, ENNReal.ofReal η :=
-        setLIntegral_mono measurable_const hclose
-    _ = ENNReal.ofReal η * volume (cube c r) := setLIntegral_const _ _
+  obtain ⟨d, hd, hdf⟩ := EMetric.uniformContinuous_iff.1 hu (ε / 2) (ENNReal.half_pos hε.ne')
+  obtain ⟨η, -, hη, hηd⟩ := ENNReal.lt_iff_exists_real_btwn.1 hd
+  refine ⟨η / (√n + 1), div_pos (ENNReal.ofReal_pos.1 hη) (by positivity),
+    oscModulus_le_of_forall fun c r hr hrd ↦ ?_⟩
+  rw [← ENNReal.mul_div_cancel two_ne_zero ENNReal.ofNat_ne_top (b := ε)]
+  refine meanOsc_cube_le_of_lintegral_le hr (hf.integrableOn_cube c r) (f c) ?_
+  rw [← setLIntegral_const]
+  refine setLIntegral_mono measurable_const fun x hx ↦ ?_
+  rw [← eDist_eq_eNorm_sub]
+  refine (hdf (lt_of_le_of_lt ?_ hηd)).le
+  rw [edist_dist]
+  refine ENNReal.ofReal_le_ofReal ((dist_le_of_mem_cube hr.le hx).trans ?_)
+  rw [le_div_iff₀ (by positivity)] at hrd
+  linarith
 
 variable (n F) in
 /-- `VMO(ℝⁿ)` as a subspace of `BMO(ℝⁿ)`. -/
@@ -247,14 +198,10 @@ theorem mem_vmo {f : Space n F} : f ∈ vmo n F ↔ MemVMO f.toFun := Iff.rfl
 theorem isClosed_vmo : IsClosed (vmo n F : Set (Space n F)) := by
   refine isClosed_of_closure_subset fun f hf ↦ ?_
   refine MemVMO.of_forall_exists f.memBMO fun ε hε ↦ ?_
-  obtain ⟨η, hη, hηε⟩ : ∃ η : ℝ, 0 < η ∧ ENNReal.ofReal η ≤ ε := by
-    rcases eq_or_ne ε ⊤ with rfl | hεt
-    · exact ⟨1, one_pos, le_top⟩
-    · exact ⟨ε.toReal, ENNReal.toReal_pos hε.ne' hεt, ENNReal.ofReal_toReal_le⟩
-  obtain ⟨g, hg, hfg⟩ := Metric.mem_closure_iff.1 hf η hη
-  refine ⟨g.toFun, hg, le_trans ?_ hηε⟩
-  rw [Space.dist_eq] at hfg
-  rw [← ENNReal.ofReal_toReal (MemBMO.seminorm_ne_top (MemBMO.sub f.memBMO g.memBMO))]
-  exact ENNReal.ofReal_le_ofReal hfg.le
+  obtain ⟨g, hg, hfg⟩ := EMetric.mem_closure_iff.1 hf ε hε
+  refine ⟨g.toFun, hg, ?_⟩
+  rw [edist_dist, Space.dist_eq, ENNReal.ofReal_toReal
+    (MemBMO.seminorm_ne_top (MemBMO.sub f.memBMO g.memBMO))] at hfg
+  exact hfg.le
 
 end BMO

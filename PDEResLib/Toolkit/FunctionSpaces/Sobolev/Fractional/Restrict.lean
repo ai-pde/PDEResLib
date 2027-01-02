@@ -43,8 +43,7 @@ private theorem prodLp_norm_le_of_le {p : ℝ≥0∞} [Fact (1 ≤ p)] {α β α
     [SeminormedAddCommGroup β'] {x : WithLp p (α × β)} {y : WithLp p (α' × β')}
     (h₁ : ‖x.fst‖ ≤ ‖y.fst‖) (h₂ : ‖x.snd‖ ≤ ‖y.snd‖) : ‖x‖ ≤ ‖y‖ := by
   rcases eq_or_ne p ∞ with rfl | hp
-  · rw [WithLp.prod_norm_eq_sup, WithLp.prod_norm_eq_sup]
-    exact sup_le_sup h₁ h₂
+  · simpa [WithLp.prod_norm_eq_sup, WithLp.prod_norm_eq_sup] using sup_le_sup h₁ h₂
   · have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [WithLp.prod_norm_eq_add hp0, WithLp.prod_norm_eq_add hp0]
     gcongr

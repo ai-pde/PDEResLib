@@ -47,9 +47,9 @@ import PDEResLib.EllipticRegularity.Elliptic.Viscosity.WeakHarnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
-import PDEResLib.EllipticRegularity.Kinetic.KernelConvolution
-import PDEResLib.EllipticRegularity.Kinetic.MaximalInequality
-import PDEResLib.EllipticRegularity.Kinetic.Young
+import PDEResLib.EllipticRegularity.Kinetic.Convolution.KernelConvolution
+import PDEResLib.EllipticRegularity.Kinetic.Geometry.MaximalInequality
+import PDEResLib.EllipticRegularity.Kinetic.Convolution.Young
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Class
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Iteration
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.LocalBound
@@ -179,9 +179,9 @@ import PDEResLib.KineticTheory.Boltzmann.Cutoff.Operator.StrongForm
 import PDEResLib.KineticTheory.Boltzmann.Operator.LinearizedDirichletForm
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.DualTests
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.EnergyCombination
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeCoercivity
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeInteraction
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeTransportBound
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeCoercivity
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeInteraction
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeTransportBound
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeMacroscopic
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeTransport
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Interaction.InteractionEnergy
@@ -220,9 +220,9 @@ import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.ScaledPowerComm
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.ScaledPowerLocalization
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.SchwartzRelativePower
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.WeightedCoercivity.CompactError
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.GuoModeCollisionBounds
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.GuoModeDissipation
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.GuoModeInstance
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeCollisionBounds
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeDissipation
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeInstance
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeCollisionAction
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.WeightedCoercivity.NullSpace
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.SmallDisplacement.SmallDisplacement
@@ -744,6 +744,7 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.ArzelaAscoliLocallyUnifo
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.Coercivity
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperator
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.DuBoisReymond1D
+import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.DuBoisReymondL1Interval1D
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.PrincipalValueHomogeneous
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TaylorSubtractedExtension
@@ -1424,10 +1425,10 @@ run_cmd exportAPI #[
   `KineticTheory.Boltzmann.lintegral_collision_incoming_sq_withDensity,
   `KineticTheory.Boltzmann.macroMomentDual,
   `KineticTheory.Boltzmann.exists_macroMicro_energy_combination,
-  `KineticTheory.Boltzmann.Hypocoercivity.guoModeRate,
-  `KineticTheory.Boltzmann.Hypocoercivity.guoMode_macro_coercive,
+  `KineticTheory.Boltzmann.Hypocoercivity.modeRate,
+  `KineticTheory.Boltzmann.Hypocoercivity.mode_macro_coercive,
   `KineticTheory.Boltzmann.Hypocoercivity.modeRotatePair,
-  `KineticTheory.Boltzmann.Hypocoercivity.guoModeInteraction,
+  `KineticTheory.Boltzmann.Hypocoercivity.modeInteraction,
   `KineticTheory.Boltzmann.Hypocoercivity.weightedModeMacroSpeed,
   `KineticTheory.Boltzmann.Hypocoercivity.inner_weightedSchwartz_modeWeight,
   `KineticTheory.Boltzmann.Hypocoercivity.modeMacroSpace,
@@ -1572,9 +1573,9 @@ run_cmd exportAPI #[
   `PDEResLib.integrable_schwartz_mul_schwartz_relative_rpow,
   `KineticTheory.Boltzmann.exists_compact_error_linearizedDirichletForm,
   `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.exists_modeMicroscopicSeminorm_le_dissipation,
-  `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.exists_norm_guoModeInteraction_collision_le,
-  `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.exists_guoMode_modifiedEntropy_dissipation,
-  `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.guoMode_isHypocoerciveCompensator,
+  `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.exists_norm_modeInteraction_collision_le,
+  `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.exists_mode_modifiedEntropy_dissipation,
+  `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.mode_isHypocoerciveCompensator,
   `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.exists_modeVelocityCollisionMoment_le,
   `KineticTheory.Boltzmann.NonCutoff.Hypocoercivity.modeCollisionDissipation,
   `KineticTheory.Boltzmann.ae_linearizedDifference_eq_zero_of_smallDisplacementDirichletForm_eq_zero,
@@ -2106,7 +2107,7 @@ run_cmd exportAPI #[
   `KineticTheory.Implosion.Background.WEAux.step_I,
   `KineticTheory.Implosion.Background.WEAux.id_III,
   `KineticTheory.Landau.kernelDiv,
-  `KineticTheory.Landau.GuoCoercive.coercive_maxwellian,
+  `KineticTheory.Landau.SigmaCoercive.coercive_maxwellian,
   `KineticTheory.Landau.tendsto_integral_of_eventually_zero,
   `KineticTheory.Landau.tendsto_integral_cutoffErr_mul,
   `KineticTheory.Landau.tendsto_integral_cutoffErr_sq,
@@ -2254,8 +2255,8 @@ run_cmd exportAPI #[
   `KineticTheory.Landau.Implosion.exists_abs_integral_linOp_mul_le,
   `KineticTheory.Landau.Implosion.isSchwartzFn_cutoffErr,
   `KineticTheory.Landau.Implosion.tendsto_sqrt_sigmaNormSq_cutoffErr,
-  `KineticTheory.Landau.Implosion.GuoCoercive.coercive_schwartz,
-  `KineticTheory.Landau.Implosion.landauCoercive_of_guo,
+  `KineticTheory.Landau.Implosion.SigmaCoercive.coercive_schwartz,
+  `KineticTheory.Landau.Implosion.landauCoercive_of_sigmaCoercive,
   `KineticTheory.Landau.Implosion.landau,
   `KineticTheory.Landau.Implosion.LandauCoercive.const,
   `KineticTheory.Landau.Implosion.LandauCoercive.const_pos,
@@ -2498,7 +2499,6 @@ run_cmd exportAPI #[
   `PDEResLib.sobolevEmbeddingConst_lt_top,
   `PDEResLib.lintegral_pow_mul_enorm_le,
   `PDEResLib.tendsto_fourierInv_cocompact,
-  `PDEResLib.fourierInv_congr_ae,
   `PDEResLib.fourierInv_add_of_integrable,
   `PDEResLib.BesselPotentialSpace.integrable_pow_mul_fourierRep,
   `PDEResLib.BesselPotentialSpace.integrable_fourierRep,
@@ -2612,7 +2612,6 @@ run_cmd exportAPI #[
   `PDEResLib.eLpNorm_convolution_hsMeasure_le,
   `PDEResLib.ae_convolutionExistsAt_of_memLp,
   `PDEResLib.fourierInv_convolution,
-  `PDEResLib.BesselPotentialSpace.ofReal_integral_norm_fourierRep,
   `PDEResLib.BesselPotentialSpace.integral_norm_fourierRep_le,
   `PDEResLib.BesselPotentialSpace.memLp_convolution_fourierRep,
   `PDEResLib.BesselPotentialSpace.bilinMul,
@@ -3192,10 +3191,7 @@ run_cmd exportAPI #[
   `FourierL2.integral_fourier_mul_eq,
   `FourierL2.continuous_fourier_of_integrable,
   `FourierL2.continuous_fourierInv_of_integrable,
-  `FourierL2.norm_fourier_le,
   `FourierL2.norm_fourierInv_le,
-  `FourierL2.ae_eq_of_integral_schwartz_mul_eq,
-  `FourierPositiveBounded.fourierInv_congr_ae,
   `FourierL2.lintegral_enorm_fourier_sq_eq_ofReal,
   `FourierL2.integrable_norm_sq_fourier_of_integrable,
   `FourierL2.integral_norm_sq_fourier_eq_of_integrable,
@@ -3254,7 +3250,6 @@ run_cmd exportAPI #[
   `EllipticSymbol.fourierCoeff,
   `EllipticSymbol.isElliptic_fourierCoeff,
   `FourierCutoffApproxIdentity.tendsto_eLpNorm_zero_of_decay,
-  `FourierCutoffApproxIdentity.continuous_fourierInv,
   `FourierCutoffApproxIdentity.integrable_and_integral_norm_iteratedFDeriv_mul_le,
   `FourierCutoffApproxIdentity.tendsto_eLpNorm_fourierInv_cutoff_sub,
   `FourierMultiplierL2.multiplier,
@@ -3290,7 +3285,6 @@ run_cmd exportAPI #[
   `SchwartzMap.HasSchwartzFDerivAt.comp_clm,
   `PDEResLib.eLpNorm_convolution_lsmul_le,
   `PDEResLib.ae_convolutionExistsAt_lsmul,
-  `PDEResLib.tendsto_eLpNorm_comp_sub_sub_of_continuous,
   `PDEResLib.convolution_lsmul_sub_eq_integral,
   `PDEResLib.eLpNorm_convolution_sub_le_lintegral,
   `PDEResLib.tendsto_eLpNorm_convolution_sub,

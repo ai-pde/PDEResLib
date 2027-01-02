@@ -50,19 +50,12 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] i
 theorem meanOsc_le_add (hw : StronglyMeasurable w) (hw' : StronglyMeasurable w') {S : ℝ≥0∞}
     (hS : ∀ r : ℝ, 0 < r → ⨍⁻ y in closedBall x r, ‖w (y - x) - w' (y - x)‖ₑ ∂μ ≤ S) :
     meanOsc μ u x w' ≤ meanOsc μ u x w + S := by
-  have h : (fun k : ℕ ↦ ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w' (y - x)‖ₑ ∂μ) ≤
-      (fun k : ℕ ↦ ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w (y - x)‖ₑ ∂μ) +
-        fun _ ↦ S := fun k ↦ by
-    refine le_trans ?_ (add_le_add le_rfl (hS ((1 / 2 : ℝ) ^ k) (by positivity)))
-    dsimp only
-    rw [setLAverage_eq, setLAverage_eq, setLAverage_eq, ← ENNReal.add_div, ← lintegral_add_right']
-    · gcongr 1
-      refine lintegral_mono fun y ↦ ?_
-      calc ‖u y - w' (y - x)‖ₑ = ‖(u y - w (y - x)) + (w (y - x) - w' (y - x))‖ₑ := by
-            rw [sub_add_sub_cancel]
-        _ ≤ _ := eNorm_add_le _ _
-    · exact ((hw.comp_measurable (measurable_id.sub_const x)).sub
-        (hw'.comp_measurable (measurable_id.sub_const x))).eNorm.aemeasurable
+  have h (k : ℕ) : ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w' (y - x)‖ₑ ∂μ ≤
+      ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w (y - x)‖ₑ ∂μ + S := by
+    refine ((laverage_mono_ae (.of_forall fun y ↦ ?_)).trans (lintegral_add_right' _ ?_).le).trans
+      (add_le_add le_rfl (hS ((1 / 2 : ℝ) ^ k) (by positivity)))
+    · simpa only [eDist_eq_eNorm_sub] using edist_triangle (u y) (w (y - x)) (w' (y - x))
+    · fun_prop
   refine (limsup_le_limsup (.of_forall h)).trans ((ENNReal.limsup_add_le _ _).trans ?_)
   rw [limsup_const]
   rfl
@@ -101,8 +94,7 @@ theorem measurable_meanOsc [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     refine Measurable.div_const (Measurable.lintegral_prod_right' ?_) _
     refine Measurable.indicator ?_ (measurableSet_le (measurable_snd.dist measurable_fst)
       measurable_const)
-    exact ((hu.stronglyMeasurable_mk.comp_measurable measurable_snd).sub
-      (hw.comp_measurable (measurable_snd.sub measurable_fst))).eNorm
+    fun_prop
   exact Measurable.limsup fun k ↦ h _
 
 /-! ### The approximate discontinuity set -/
@@ -127,12 +119,24 @@ private theorem cauchySeq_of_mul_edist_le {q : ℕ → G} {κ : ℝ≥0∞} (hκ
   rw [ENNReal.add_halves] at h2
   exact (h1.trans_lt h2).false
 
-omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- Averages of constants. -/
-private theorem setLAverage_const_le [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    (C : ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
-    ⨍⁻ _ in closedBall x r, C ∂μ ≤ C :=
-  (setLAverage_const (measure_closedBall_pos μ x hr).ne' measure_closedBall_lt_top.ne C).le
+/-- If the profiles `f k` are equal to constants `v k` on a nonempty open cone, and the mean
+oscillations around them tend to `0`, then `v` is a Cauchy sequence. -/
+private theorem cauchySeq_of_eqOn_cone (hu : AEStronglyMeasurable u μ) {f : ℕ → E → G}
+    (hf : ∀ k, StronglyMeasurable (f k)) {C : Set E} (hCo : IsOpen C) (hCn : C.Nonempty)
+    (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C) {v : ℕ → G} (hv : ∀ k, ∀ z ∈ C, f k z = v k)
+    {δ : ℕ → ℝ≥0∞} (hδ : Tendsto δ atTop (𝓝 0)) (h : ∀ k, meanOsc μ u x (f k) ≤ δ k) :
+    CauchySeq v :=
+  cauchySeq_of_mul_edist_le (coneFraction_ne_zero (μ := μ) (x := x) hCo hCn hC) hδ fun j k ↦ by
+    rw [eDist_eq_eNorm_sub]
+    exact (eNorm_sub_mul_coneFraction_le_meanOsc hu (hf j) hCo hC (hv j) (hv k)).trans
+      (add_le_add (h j) (h k))
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
+  [μ.IsAddHaarMeasure] in
+/-- A function bounded by `C` has averages bounded by `C`. -/
+private theorem setLAverage_le_of_forall_le {f : E → ℝ≥0∞} {C : ℝ≥0∞} (h : ∀ y, f y ≤ C)
+    (s : Set E) : ⨍⁻ y in s, f y ∂μ ≤ C :=
+  (laverage_le_essSup _).trans (essSup_le_of_ae_le _ (.of_forall h))
 
 /-- `u` has an approximate limit at `x` iff the mean oscillations around the elements of a dense set
 are arbitrarily small. -/
@@ -141,38 +145,26 @@ theorem exists_hasApproxLimit_iff [CompleteSpace G] (hu : AEStronglyMeasurable u
       ∀ k : ℕ, ∃ q ∈ D, meanOsc μ u x (fun _ ↦ q) < (k + 1 : ℝ≥0∞)⁻¹ := by
   constructor
   · rintro ⟨a, ha⟩ k
-    have hk : (0 : ℝ≥0∞) < (k + 1 : ℝ≥0∞)⁻¹ :=
-      ENNReal.inv_pos.2 (ENNReal.add_ne_top.2 ⟨ENNReal.natCast_ne_top k, ENNReal.one_ne_top⟩)
-    obtain ⟨q, hq, hqD⟩ := EMetric.dense_iff.1 hD a _ hk
+    obtain ⟨q, hq, hqD⟩ := EMetric.dense_iff.1 hD a (k + 1 : ℝ≥0∞)⁻¹ (by simp)
     refine ⟨q, hqD, ?_⟩
     have h := meanOsc_le_add (μ := μ) (u := u) (x := x) (w := fun _ ↦ a) (w' := fun _ ↦ q)
       stronglyMeasurable_const stronglyMeasurable_const (S := ‖a - q‖ₑ)
-      fun r hr ↦ setLAverage_const_le _ hr
+      fun _ _ ↦ setLAverage_le_of_forall_le (fun _ ↦ le_rfl) _
     rw [hasProfile_iff_meanOsc.1 ha, zero_add, ← eDist_eq_eNorm_sub, edist_comm] at h
     exact h.trans_lt hq
   · intro h
     choose q hqD hq using h
-    have htop : coneFraction μ x (univ : Set E) = 1 := by
-      simp only [coneFraction, mem_univ, ofPred_true, inter_univ]
-      exact ENNReal.div_self (measure_closedBall_pos μ x one_pos).ne' measure_closedBall_lt_top.ne
-    have hdist (k m : ℕ) : edist (q k) (q m) ≤ (k + 1 : ℝ≥0∞)⁻¹ + (m + 1 : ℝ≥0∞)⁻¹ := by
-      have h1 := eNorm_sub_mul_coneFraction_le_meanOsc (μ := μ) (x := x) hu
-        (w := fun _ ↦ q k) (w' := fun _ ↦ q m) stronglyMeasurable_const isOpen_univ
-        (fun _ _ _ _ ↦ mem_univ _) (a := q k) (c := q m) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
-      rw [htop, mul_one, ← eDist_eq_eNorm_sub] at h1
-      exact h1.trans (add_le_add (hq k).le (hq m).le)
-    have h0 := tendsto_inv_nat_add_one
-    have hc : CauchySeq q := cauchySeq_of_mul_edist_le (κ := 1) one_ne_zero h0
-      fun k m ↦ (mul_one _).trans_le (hdist k m)
+    have hc : CauchySeq q := cauchySeq_of_eqOn_cone hu (fun _ ↦ stronglyMeasurable_const)
+      isOpen_univ univ_nonempty (fun _ _ _ _ ↦ mem_univ _) (fun _ _ _ ↦ rfl)
+      tendsto_inv_nat_add_one fun k ↦ (hq k).le
     obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete hc
     refine ⟨a, hasProfile_iff_meanOsc.2 (le_antisymm ?_ zero_le)⟩
     have h2 : Tendsto (fun k : ℕ ↦ (k + 1 : ℝ≥0∞)⁻¹ + ‖q k - a‖ₑ) atTop (𝓝 0) := by
-      have h3 := (continuous_eNorm.tendsto _).comp (ha.sub_const a)
-      rw [sub_self, eNorm_zero] at h3
-      simpa using h0.add h3
+      simpa only [eDist_eq_eNorm_sub, add_zero] using
+        tendsto_inv_nat_add_one.add (tendsto_iff_edist_tendsto_0.1 ha)
     refine ge_of_tendsto' h2 fun k ↦ ?_
     refine (meanOsc_le_add (w := fun _ ↦ q k) stronglyMeasurable_const stronglyMeasurable_const
-      fun r hr ↦ setLAverage_const_le _ hr).trans ?_
+      fun _ _ ↦ setLAverage_le_of_forall_le (fun _ ↦ le_rfl) _).trans ?_
     gcongr
     exact (hq k).le
 
@@ -201,30 +193,28 @@ omit [FiniteDimensional ℝ E] in
 private theorem measurableSet_wedgeDiff (ν n : E) : MeasurableSet (wedgeDiff ν n) := by
   have o (m : E) : MeasurableSet {z : E | 0 < ⟪z, m⟫} :=
     (isOpen_lt continuous_const (continuous_id.inner continuous_const)).measurableSet
-  have h : wedgeDiff ν n = ({z : E | 0 < ⟪z, ν⟫} \ {z | 0 < ⟪z, n⟫}) ∪
-      ({z : E | 0 < ⟪z, n⟫} \ {z | 0 < ⟪z, ν⟫}) := by
+  have h : wedgeDiff ν n = symmDiff {z : E | 0 < ⟪z, ν⟫} {z | 0 < ⟪z, n⟫} := by
     ext z
-    simp only [wedgeDiff, mem_ofPred_eq, mem_union, Set.mem_sdiff]
+    simp only [wedgeDiff, mem_ofPred_eq, mem_symmDiff]
     tauto
-  rw [h]
-  exact ((o ν).diff (o n)).union ((o n).diff (o ν))
+  exact h ▸ (o ν).symmDiff (o n)
+
+/-- Hyperplanes have measure zero. -/
+theorem measure_setOf_inner_sub_eq_zero (hν : ν ≠ 0) (x : E) : μ {y | ⟪y - x, ν⟫ = 0} = 0 := by
+  have h1 : {y | ⟪y - x, ν⟫ = 0} = (· + -x) ⁻¹' ((ℝ ∙ ν)ᗮ : Submodule ℝ E) := by
+    ext y
+    simp [Submodule.mem_orthogonal_singleton_iff_inner_left, sub_eq_add_neg]
+  rw [h1, measure_preimage_add_right]
+  exact Measure.addHaar_submodule μ _ fun htop ↦ hν
+    (by simpa [Submodule.mem_orthogonal_singleton_iff_inner_left] using
+      (htop ▸ Submodule.mem_top : ν ∈ (ℝ ∙ ν)ᗮ))
 
 /-- The proportion of the balls on which two half-spaces differ tends to `0` if the normals
 converge. -/
 private theorem tendsto_coneFraction_wedgeDiff (hν : ν ≠ 0) {m : ℕ → E}
     (hm : Tendsto m atTop (𝓝 ν)) :
     Tendsto (fun k ↦ coneFraction μ x (wedgeDiff ν (m k))) atTop (𝓝 0) := by
-  have hnull : μ {y | ⟪y - x, ν⟫ = 0} = 0 := by
-    have h1 : {y | ⟪y - x, ν⟫ = 0} = (fun y ↦ y - x) ⁻¹' (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) :
-        Set E) := by
-      ext y
-      simp [real_inner_comm]
-    rw [h1]
-    simp only [sub_eq_add_neg]
-    rw [measure_preimage_add_right]
-    refine Measure.addHaar_submodule μ _ fun htop ↦ hν ?_
-    have h2 : ν ∈ LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) := htop ▸ Submodule.mem_top
-    simpa using h2
+  have hnull := measure_setOf_inner_sub_eq_zero (μ := μ) hν x
   have h := tendsto_measure_of_ae_tendsto_indicator (μ := μ) (atTop : Filter ℕ)
     (A := (∅ : Set E)) (As := fun k ↦ closedBall x 1 ∩ {y | y - x ∈ wedgeDiff ν (m k)})
     (B := closedBall x 1) MeasurableSet.empty
@@ -237,13 +227,9 @@ private theorem tendsto_coneFraction_wedgeDiff (hν : ν ≠ 0) {m : ℕ → E}
         ((continuous_const.inner continuous_id).tendsto ν).comp hm
       have hev : ∀ᶠ k in atTop, (0 < ⟪y - x, ν⟫ ↔ 0 < ⟪y - x, m k⟫) := by
         rcases lt_or_gt_of_ne hy0 with h0 | h0
-        · filter_upwards [hc.eventually_lt_const h0] with k hk
-          exact ⟨fun h ↦ absurd h h0.not_gt, fun h ↦ absurd h hk.not_gt⟩
-        · filter_upwards [hc.eventually_const_lt h0] with k hk
-          exact ⟨fun _ ↦ hk, fun _ ↦ h0⟩
-      filter_upwards [hev] with k hk
-      simp only [mem_empty_iff_false, iff_false]
-      exact fun h ↦ h.2 hk)
+        · exact (hc.eventually_lt_const h0).mono fun k hk ↦ iff_of_false h0.not_gt hk.not_gt
+        · exact (hc.eventually_const_lt h0).mono fun k hk ↦ iff_of_true h0 hk
+      exact hev.mono fun k hk ↦ iff_of_false (fun h ↦ h.2 hk) (notMem_empty y))
   rw [measure_empty] at h
   simpa [coneFraction] using ENNReal.Tendsto.div_const h
     (.inr (measure_closedBall_pos μ x one_pos).ne')
@@ -265,30 +251,50 @@ private theorem setLAverage_stepProfile_sub_le (a b : G) {r : ℝ} (hr : 0 < r) 
   by_cases hy : y - x ∈ wedgeDiff ν n
   · rw [indicator_of_mem (show y ∈ {y | y - x ∈ wedgeDiff ν n} from hy)]
     unfold stepProfile
-    split_ifs
-    · simp
-    · exact le_rfl
-    · rw [← eNorm_neg, neg_sub]
-    · simp
+    split_ifs <;> simp [eNorm_sub_rev b a]
   · have hy' : (0 < ⟪y - x, ν⟫ ↔ 0 < ⟪y - x, n⟫) := not_not.1 hy
-    have he : stepProfile n a b (y - x) = stepProfile ν a b (y - x) := by
-      simp only [stepProfile, hy']
-    rw [he, sub_self, eNorm_zero]
-    exact zero_le
+    simp [stepProfile, hy']
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Comparison of step profiles with the same normal. -/
-private theorem setLAverage_stepProfile_sub_le' (a b c d : G) {r : ℝ} (hr : 0 < r) :
+private theorem setLAverage_stepProfile_sub_le' (a b c d : G) (r : ℝ) :
     ⨍⁻ y in closedBall x r, ‖stepProfile n a b (y - x) - stepProfile n c d (y - x)‖ₑ ∂μ ≤
       ‖a - c‖ₑ + ‖b - d‖ₑ := by
-  refine le_trans ?_ (setLAverage_const_le (μ := μ) (x := x) (‖a - c‖ₑ + ‖b - d‖ₑ) hr)
-  rw [setLAverage_eq, setLAverage_eq]
-  gcongr 1
-  refine lintegral_mono fun y ↦ ?_
+  refine setLAverage_le_of_forall_le (fun y ↦ ?_) _
   unfold stepProfile
   split_ifs
   · exact le_self_add
   · exact le_add_self
+
+/-- A step profile has arbitrarily close approximations with parameters in dense sets. -/
+private theorem exists_meanOsc_stepProfile_lt {D : Set G} (hD : Dense D)
+    {A : Set (sphere (0 : E) 1)} (hA : Dense A) {a b : G} {ν : E} (hν : ‖ν‖ = 1)
+    (h : HasProfile μ u x (stepProfile ν a b)) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ p ∈ D, ∃ q ∈ D, ∃ m ∈ A, meanOsc μ u x (stepProfile (m : E) p q) < ε := by
+  have hε3 : 0 < ε / 3 := ENNReal.div_pos hε.ne' ENNReal.ofNat_ne_top
+  obtain ⟨p, hp, hpD⟩ := EMetric.dense_iff.1 hD a _ hε3
+  obtain ⟨q, hq, hqD⟩ := EMetric.dense_iff.1 hD b _ hε3
+  obtain ⟨m, hmA, hm⟩ := mem_closure_iff_seq_limit.1
+    (hA (⟨ν, by simpa using hν⟩ : sphere (0 : E) 1))
+  have ht := ENNReal.Tendsto.const_mul (a := ‖a - b‖ₑ) (tendsto_coneFraction_wedgeDiff (μ := μ)
+    (x := x) (norm_ne_zero_iff.1 (hν.trans_ne one_ne_zero))
+      ((continuous_subtypeVal.tendsto _).comp hm)) (.inr eNorm_ne_top)
+  rw [mul_zero] at ht
+  obtain ⟨j, hj⟩ := (ht.eventually_lt_const hε3).exists
+  refine ⟨p, hpD, q, hqD, m j, hmA j, ?_⟩
+  have h1 := meanOsc_le_add (μ := μ) (u := u) (x := x) (stronglyMeasurable_stepProfile ν a b)
+    (stronglyMeasurable_stepProfile (m j : E) a b)
+    (S := ‖a - b‖ₑ * coneFraction μ x (wedgeDiff ν (m j))) fun r hr ↦ by
+      simpa only [← eDist_eq_eNorm_sub, edist_comm] using
+        setLAverage_stepProfile_sub_le (μ := μ) (x := x) (ν := ν) (n := m j) a b hr
+  have h2 := meanOsc_le_add (μ := μ) (u := u) (x := x)
+    (stronglyMeasurable_stepProfile (m j : E) a b) (stronglyMeasurable_stepProfile (m j : E) p q)
+    fun r _ ↦ setLAverage_stepProfile_sub_le' a b p q r
+  rw [hasProfile_iff_meanOsc.1 h, zero_add] at h1
+  rw [mem_eball, edist_comm, eDist_eq_eNorm_sub] at hp hq
+  refine h2.trans_lt (lt_of_lt_of_eq (ENNReal.add_lt_add (h1.trans_lt hj)
+    (ENNReal.add_lt_add hp hq)) ?_)
+  rw [← add_assoc, ENNReal.add_thirds]
 
 /-- `u` has a step profile at `x` (possibly with equal values) iff the mean oscillations around the
 step profiles with parameters in dense sets are arbitrarily small. -/
@@ -297,111 +303,49 @@ theorem exists_stepProfile_iff [CompleteSpace G] (hu : AEStronglyMeasurable u μ
     (∃ (a b : G) (ν : E), ‖ν‖ = 1 ∧ HasProfile μ u x (stepProfile ν a b)) ↔
       ∀ k : ℕ, ∃ p ∈ D, ∃ q ∈ D, ∃ m ∈ A,
         meanOsc μ u x (stepProfile (m : E) p q) < (k + 1 : ℝ≥0∞)⁻¹ := by
-  constructor
-  · rintro ⟨a, b, ν, hν, h⟩ k
-    have hk : (0 : ℝ≥0∞) < (k + 1 : ℝ≥0∞)⁻¹ :=
-      ENNReal.inv_pos.2 (ENNReal.add_ne_top.2 ⟨ENNReal.natCast_ne_top k, ENNReal.one_ne_top⟩)
-    set ε := (k + 1 : ℝ≥0∞)⁻¹
-    have hε3 : 0 < ε / 3 := ENNReal.div_pos hk.ne' ENNReal.ofNat_ne_top
-    obtain ⟨p, hp, hpD⟩ := EMetric.dense_iff.1 hD a _ hε3
-    obtain ⟨q, hq, hqD⟩ := EMetric.dense_iff.1 hD b _ hε3
-    have hν0 : ν ≠ 0 := fun h0 ↦ by simp [h0] at hν
-    obtain ⟨m, hmA, hm⟩ := mem_closure_iff_seq_limit.1
-      (hA (⟨ν, by simpa using hν⟩ : sphere (0 : E) 1))
-    have hm' : Tendsto (fun j ↦ (m j : E)) atTop (𝓝 ν) :=
-      (continuous_subtypeVal.tendsto _).comp hm
-    have ht := ENNReal.Tendsto.const_mul (a := ‖a - b‖ₑ)
-      (tendsto_coneFraction_wedgeDiff (μ := μ) (x := x) hν0 hm') (.inr eNorm_ne_top)
-    rw [mul_zero] at ht
-    obtain ⟨j, hj⟩ := (ht.eventually_lt_const hε3).exists
-    refine ⟨p, hpD, q, hqD, m j, hmA j, ?_⟩
-    have h1 := meanOsc_le_add (μ := μ) (u := u) (x := x) (stronglyMeasurable_stepProfile ν a b)
-      (stronglyMeasurable_stepProfile (m j : E) a b)
-      (S := ‖a - b‖ₑ * coneFraction μ x (wedgeDiff ν (m j))) fun r hr ↦ by
-        refine le_trans (le_of_eq ?_) (setLAverage_stepProfile_sub_le a b hr)
-        simp only [← eDist_eq_eNorm_sub, edist_comm]
-    have h2 := meanOsc_le_add (μ := μ) (u := u) (x := x)
-      (stronglyMeasurable_stepProfile (m j : E) a b) (stronglyMeasurable_stepProfile (m j : E) p q)
-      (S := ‖a - p‖ₑ + ‖b - q‖ₑ) fun r hr ↦ setLAverage_stepProfile_sub_le' a b p q hr
-    rw [hasProfile_iff_meanOsc.1 h, zero_add] at h1
-    rw [mem_eball, edist_comm, eDist_eq_eNorm_sub] at hp hq
-    refine h2.trans_lt (lt_of_lt_of_eq (ENNReal.add_lt_add (h1.trans_lt hj)
-      (ENNReal.add_lt_add hp hq)) ?_)
-    rw [← add_assoc, ENNReal.add_thirds]
-  · intro h
-    choose p hpD q hqD m hmA hm using h
-    -- a convergent subsequence of the normals
-    obtain ⟨ν, -, φ, hφ, hν⟩ := (isCompact_univ (X := sphere (0 : E) 1)).tendsto_subseq
-      fun k ↦ mem_univ (m k)
-    have hν1 : ‖(ν : E)‖ = 1 := by simp
-    have hν0 : (ν : E) ≠ 0 := fun h0 ↦ by simp [h0] at hν1
-    have hν' : Tendsto (fun k ↦ (m (φ k) : E)) atTop (𝓝 ν) :=
-      (continuous_subtypeVal.tendsto _).comp hν
-    obtain ⟨N, hN⟩ := eventually_atTop.1 (Metric.tendsto_nhds.1 hν' (1 / 2) (by norm_num))
-    let ψ : ℕ → ℕ := fun k ↦ φ (k + N)
-    have hψ : Tendsto ψ atTop atTop := hφ.tendsto_atTop.comp (tendsto_add_atTop_nat N)
-    have hδ : Tendsto (fun k ↦ ((ψ k : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) :=
-      tendsto_inv_nat_add_one.comp hψ
-    -- a cone contained in all half-spaces
-    let C : E → Set E := fun e ↦ {z | ‖z‖ / 2 < ⟪z, e⟫}
-    have hCo (e : E) : IsOpen (C e) :=
-      isOpen_lt (continuous_norm.div_const 2) (continuous_id.inner continuous_const)
-    have hCc (e : E) (t : ℝ) (ht : 0 < t) (z : E) (hz : z ∈ C e) : t • z ∈ C e := by
-      have hz' : ‖z‖ / 2 < ⟪z, e⟫ := hz
-      change ‖t • z‖ / 2 < ⟪t • z, e⟫
-      rw [norm_smul, Real.norm_of_nonneg ht.le, real_inner_smul_left, mul_div_assoc]
-      exact mul_lt_mul_of_pos_left hz' ht
-    have hCn {e : E} (he : ‖e‖ = 1) : (C e).Nonempty := ⟨e, by
-      change ‖e‖ / 2 < ⟪e, e⟫
-      rw [real_inner_self_eq_norm_sq, he]
-      norm_num⟩
-    have hdiff (k : ℕ) (z : E) : |⟪z, (m (ψ k) : E)⟫ - ⟪z, (ν : E)⟫| ≤ ‖z‖ / 2 := by
-      rw [← inner_sub_right]
-      refine (abs_real_inner_le_norm _ _).trans ?_
-      have := (hN (k + N) (Nat.le_add_left N k)).le
-      rw [dist_eq_norm] at this
-      rw [div_eq_mul_one_div]
-      exact mul_le_mul_of_nonneg_left this (norm_nonneg _)
-    have hC1 (k : ℕ) (z : E) (hz : z ∈ C ν) :
-        stepProfile (m (ψ k) : E) (p (ψ k)) (q (ψ k)) z = p (ψ k) := by
-      have hz' : ‖z‖ / 2 < ⟪z, (ν : E)⟫ := hz
-      exact ite_eq_left (by linarith [(abs_le.1 (hdiff k z)).1])
-    have hC2 (k : ℕ) (z : E) (hz : z ∈ C (-ν)) :
-        stepProfile (m (ψ k) : E) (p (ψ k)) (q (ψ k)) z = q (ψ k) := by
-      have hz' : ‖z‖ / 2 < ⟪z, -(ν : E)⟫ := hz
-      rw [inner_neg_right] at hz'
-      exact ite_eq_right (not_lt.2 (by linarith [(abs_le.1 (hdiff k z)).2]))
-    have hν1' : ‖-(ν : E)‖ = 1 := by rw [norm_neg, hν1]
-    have hp : CauchySeq fun k ↦ p (ψ k) := cauchySeq_of_mul_edist_le
-      (coneFraction_ne_zero (μ := μ) (x := x) (hCo ν) (hCn hν1) (hCc ν)) hδ fun j k ↦ by
-        rw [eDist_eq_eNorm_sub]
-        exact (eNorm_sub_mul_coneFraction_le_meanOsc hu (stronglyMeasurable_stepProfile _ _ _)
-          (hCo ν) (hCc ν) (hC1 j) (hC1 k)).trans (add_le_add (hm _).le (hm _).le)
-    have hq : CauchySeq fun k ↦ q (ψ k) := cauchySeq_of_mul_edist_le
-      (coneFraction_ne_zero (μ := μ) (x := x) (hCo (-ν)) (hCn hν1') (hCc (-ν))) hδ fun j k ↦ by
-        rw [eDist_eq_eNorm_sub]
-        exact (eNorm_sub_mul_coneFraction_le_meanOsc hu (stronglyMeasurable_stepProfile _ _ _)
-          (hCo (-ν)) (hCc (-ν)) (hC2 j) (hC2 k)).trans (add_le_add (hm _).le (hm _).le)
-    obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete hp
-    obtain ⟨b, hb⟩ := cauchySeq_tendsto_of_complete hq
-    refine ⟨a, b, ν, hν1, hasProfile_iff_meanOsc.2 (le_antisymm ?_ zero_le)⟩
-    have hnorm {s : ℕ → G} {t : G} (hs : Tendsto s atTop (𝓝 t)) :
-        Tendsto (fun k ↦ ‖s k - t‖ₑ) atTop (𝓝 0) := by
-      have h3 := (continuous_eNorm.tendsto _).comp (hs.sub_const t)
-      rw [sub_self, eNorm_zero] at h3
-      exact h3
-    have hw := ENNReal.Tendsto.const_mul (a := ‖a - b‖ₑ)
-      (tendsto_coneFraction_wedgeDiff (μ := μ) (x := x) hν0
-        (hν'.comp (tendsto_add_atTop_nat N))) (.inr eNorm_ne_top)
-    have hlim := (hδ.add ((hnorm ha).add (hnorm hb))).add hw
-    simp only [mul_zero, add_zero] at hlim
-    refine ge_of_tendsto' hlim fun k ↦ ?_
-    refine (meanOsc_le_add (stronglyMeasurable_stepProfile (m (ψ k) : E) a b)
-      (stronglyMeasurable_stepProfile (ν : E) a b)
-      fun r hr ↦ setLAverage_stepProfile_sub_le a b hr).trans (add_le_add ?_ le_rfl)
-    refine (meanOsc_le_add (stronglyMeasurable_stepProfile (m (ψ k) : E) (p (ψ k)) (q (ψ k)))
-      (stronglyMeasurable_stepProfile (m (ψ k) : E) a b)
-      fun r hr ↦ setLAverage_stepProfile_sub_le' _ _ a b hr).trans (add_le_add (hm _).le le_rfl)
+  refine ⟨fun ⟨a, b, ν, hν, h⟩ k ↦ exists_meanOsc_stepProfile_lt hD hA hν h (by simp),
+    fun h ↦ ?_⟩
+  choose p hpD q hqD m hmA hm using h
+  -- a convergent subsequence of the normals
+  obtain ⟨ν, -, φ, hφ, hν⟩ := (isCompact_univ (X := sphere (0 : E) 1)).tendsto_subseq
+    fun k ↦ mem_univ (m k)
+  have hν1 : ‖(ν : E)‖ = 1 := by simp
+  have hν' : Tendsto (fun k ↦ (m (φ k) : E)) atTop (𝓝 ν) :=
+    (continuous_subtypeVal.tendsto _).comp hν
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (Metric.tendsto_nhds.1 hν' (1 / 2) (by norm_num))
+  let ψ : ℕ → ℕ := fun k ↦ φ (k + N)
+  have hδ : Tendsto (fun k ↦ ((ψ k : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_nat_add_one.comp (hφ.tendsto_atTop.comp (tendsto_add_atTop_nat N))
+  have hdiff (k : ℕ) (z : E) : |⟪z, (m (ψ k) : E)⟫ - ⟪z, (ν : E)⟫| ≤ ‖z‖ / 2 := by
+    rw [← inner_sub_right, div_eq_mul_one_div]
+    refine (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+    simpa [dist_eq_norm] using (hN (k + N) (Nat.le_add_left N k)).le
+  -- the values converge, since they are attained on a cone contained in all half-spaces
+  have hcone {e : E} (he : ‖e‖ = 1) {v : ℕ → G} (hv : ∀ k, ∀ z, ‖z‖ / 2 < ⟪z, e⟫ →
+      stepProfile (m (ψ k) : E) (p (ψ k)) (q (ψ k)) z = v k) : CauchySeq v := by
+    refine cauchySeq_of_eqOn_cone hu (fun k ↦ stronglyMeasurable_stepProfile _ _ _)
+      (C := {z | ‖z‖ / 2 < ⟪z, e⟫}) (isOpen_lt (by fun_prop) (by fun_prop)) ⟨e, ?_⟩
+      (fun t ht z (hz : ‖z‖ / 2 < ⟪z, e⟫) ↦ ?_) hv hδ fun k ↦ (hm _).le
+    · simp [he]
+      norm_num
+    · simpa [norm_smul, abs_of_pos ht, real_inner_smul_left, mul_div_assoc, ht] using hz
+  obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete (hcone hν1 fun k z hz ↦
+    ite_eq_left (by linarith [(abs_le.1 (hdiff k z)).1]))
+  obtain ⟨b, hb⟩ := cauchySeq_tendsto_of_complete (hcone (e := -ν) (by simp) fun k z hz ↦
+    ite_eq_right (by rw [inner_neg_right] at hz; linarith [(abs_le.1 (hdiff k z)).2]))
+  refine ⟨a, b, ν, hν1, hasProfile_iff_meanOsc.2 (le_antisymm ?_ zero_le)⟩
+  have hw := ENNReal.Tendsto.const_mul (a := ‖a - b‖ₑ)
+    (tendsto_coneFraction_wedgeDiff (μ := μ) (x := x) (norm_ne_zero_iff.1 (by simp [hν1]))
+      (hν'.comp (tendsto_add_atTop_nat N))) (.inr eNorm_ne_top)
+  have hlim := (hδ.add ((tendsto_iff_edist_tendsto_0.1 ha).add
+    (tendsto_iff_edist_tendsto_0.1 hb))).add hw
+  simp only [mul_zero, add_zero, eDist_eq_eNorm_sub] at hlim
+  refine ge_of_tendsto' hlim fun k ↦ (meanOsc_le_add (stronglyMeasurable_stepProfile _ a b)
+    (stronglyMeasurable_stepProfile _ a b) fun r hr ↦
+      setLAverage_stepProfile_sub_le a b hr).trans (add_le_add ?_ le_rfl)
+  exact (meanOsc_le_add (stronglyMeasurable_stepProfile _ (p (ψ k)) (q (ψ k)))
+    (stronglyMeasurable_stepProfile _ a b)
+    fun r _ ↦ setLAverage_stepProfile_sub_le' _ _ a b r).trans (add_le_add (hm _).le le_rfl)
 
 /-- **The jump set is a Borel set.** -/
 theorem measurableSet_jumpSet [CompleteSpace G] [SecondCountableTopology G]
@@ -419,8 +363,7 @@ theorem measurableSet_jumpSet [CompleteSpace G] [SecondCountableTopology G]
       exact ⟨jumpSet_subset hu hx, a, b, ν, hν, hp⟩
     · rintro ⟨hx, a, b, ν, hν, hp⟩
       refine ⟨a, b, ν, hν, fun hab ↦ hx ⟨a, ?_⟩, hp⟩
-      have he : stepProfile ν a b = fun _ ↦ a := funext fun z ↦ by simp [stepProfile, ← hab]
-      rwa [he] at hp
+      simpa [HasApproxLimit, HasProfile, stepProfile, ← hab] using hp
   rw [h]
   exact (measurableSet_approxDiscontinuitySet hu).inter (.iInter fun k ↦ .biUnion hDc fun p _ ↦
     .biUnion hDc fun q _ ↦ .biUnion hAc fun m _ ↦

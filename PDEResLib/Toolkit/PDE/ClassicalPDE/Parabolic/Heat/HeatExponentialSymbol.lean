@@ -37,19 +37,15 @@ theorem gradient_inner_add_const (ξ : V) (c : ℝ) (x : V) :
     gradient (fun y : V ↦ inner ℝ ξ y + c) x = ξ := by
   have h : HasFDerivAt (fun y : V ↦ inner ℝ ξ y + c) (innerSL ℝ ξ) x :=
     (innerSL ℝ ξ).hasFDerivAt.add_const c
-  have hξ : innerSL ℝ ξ = toDual ℝ V ξ := by
-    ext y
-    simp [toDual_apply_apply]
+  have hξ : innerSL ℝ ξ = toDual ℝ V ξ := by rfl
   change (toDual ℝ V).symm (fderiv ℝ (fun y : V ↦ inner ℝ ξ y + c) x) = ξ
   rw [h.fderiv, hξ, LinearIsometryEquiv.symm_apply_apply]
 
 /-- The affine function `⟪ξ, ·⟫ + c` is harmonic. -/
 theorem laplacian_inner_add_const (ξ : V) (c : ℝ) (x : V) :
     Δ (fun y : V ↦ inner ℝ ξ y + c) x = 0 := by
-  have hg : gradient (fun y : V ↦ inner ℝ ξ y + c) = fun _ ↦ ξ :=
-    funext fun y ↦ gradient_inner_add_const ξ c y
-  rw [PDEResLib.Laplace.laplacian_eq_trace_fderiv_gradient, hg, fderiv_fun_const]
-  simp
+  simp [PDEResLib.Laplace.laplacian_eq_trace_fderiv_gradient, funext fun y ↦
+    gradient_inner_add_const ξ c y, fderiv_fun_const]
 
 /-- `(e^{λs})' = λ e^{λs}`. -/
 theorem deriv_exp_const_mul (lam : ℝ) :
@@ -69,17 +65,7 @@ theorem laplacian_exp_inner_add_const (ξ : V) (c lam : ℝ) (x : V) :
   have hu : ContDiffAt ℝ 2 (fun y : V ↦ inner ℝ ξ y + c) x :=
     ((ContDiff.inner ℝ contDiff_const contDiff_id).add contDiff_const).contDiffAt
   rw [PDEResLib.Laplace.laplacian_comp hφ.contDiffAt hu, gradient_inner_add_const,
-    laplacian_inner_add_const, deriv_exp_const_mul]
-  have h2 : deriv (fun s : ℝ ↦ lam * Real.exp (lam * s)) =
-      fun s ↦ lam * (lam * Real.exp (lam * s)) := by
-    funext s
-    have h : HasDerivAt (fun s : ℝ ↦ lam * Real.exp (lam * s))
-        (lam * (Real.exp (lam * s) * (lam * 1))) s :=
-      (((hasDerivAt_id s).const_mul lam).exp).const_mul lam
-    rw [h.deriv]
-    ring
-  rw [h2]
-  simp only [mul_zero, add_zero]
+    laplacian_inner_add_const, deriv_exp_const_mul, deriv_const_mul_field, deriv_exp_const_mul]
   ring
 
 omit [FiniteDimensional ℝ V] in
@@ -88,9 +74,8 @@ theorem hasDerivAt_heatExponential (ξ : V) (τ lam : ℝ) (x : V) (t : ℝ) :
     HasDerivAt (heatExponential ξ τ lam x) (lam * τ * heatExponential ξ τ lam x t) t := by
   have h : HasDerivAt (fun s : ℝ ↦ lam * (inner ℝ ξ x + τ * s)) (lam * (τ * 1)) t :=
     (((hasDerivAt_id t).const_mul τ).const_add (inner ℝ ξ x)).const_mul lam
-  have h2 := h.exp
   unfold heatExponential
-  exact h2.congr_deriv (by ring)
+  exact h.exp.congr_deriv (by ring)
 
 /-- **The heat operator on plane exponentials**: `(∂ₜ − Δ) e^{λ(⟪ξ,x⟫+τt)} = (λτ − λ²‖ξ‖²) e^{…}`,
 stated as `∂ₜ v = Δ v + (λτ − λ²‖ξ‖²) v`. The coefficient `−‖ξ‖²` of `λ²` is the principal
@@ -111,7 +96,6 @@ theorem hasDerivAt_heatExponential_conormal (lam : ℝ) (x : V) (t : ℝ) :
     HasDerivAt (heatExponential (0 : V) 1 lam x)
       (Δ (fun y ↦ heatExponential (0 : V) 1 lam y t) x +
         lam * heatExponential (0 : V) 1 lam x t) t := by
-  have h := hasDerivAt_heatExponential_eq_laplacian_add (0 : V) 1 lam x t
-  rwa [norm_zero, mul_one, zero_pow two_ne_zero, mul_zero, sub_zero] at h
+  simpa using hasDerivAt_heatExponential_eq_laplacian_add (0 : V) 1 lam x t
 
 end Heat

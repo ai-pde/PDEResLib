@@ -61,8 +61,7 @@ theorem inner_fderiv_gradient [CompleteSpace E] (u : E → ℝ) (x a b : E) :
 theorem inner_fderiv_gradient_symm [CompleteSpace E] {u : E → ℝ} {x : E}
     (hu : ContDiffAt ℝ 2 u x) (a b : E) :
     ⟪fderiv ℝ (gradient u) x a, b⟫ = ⟪fderiv ℝ (gradient u) x b, a⟫ := by
-  rw [inner_fderiv_gradient, inner_fderiv_gradient]
-  exact (hu.isSymmSndFDerivAt (by simp)).eq a b
+  simpa [inner_fderiv_gradient, inner_fderiv_gradient] using (hu.isSymmSndFDerivAt (by simp)).eq a b
 
 end Hessian
 
@@ -71,12 +70,6 @@ end Hessian
 section Pointwise
 
 omit [MeasurableSpace E] [BorelSpace E]
-
-/-- The gradient field of a function `C²` on an open set is `C¹` there. -/
-private theorem contDiffOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ}
-    (hu : ContDiffOn ℝ 2 u O) : ContDiffOn ℝ 1 (gradient u) O :=
-  ((toDual ℝ E).symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
-    (hu.fderiv_of_isOpen (m := 1) hO (by norm_num)) :)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `div (f G) = Df(G) + f div G`. -/
@@ -88,11 +81,7 @@ private theorem trace_fderiv_smul [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   have hd : HasFDerivAt (fun y ↦ f y • G y) (f x • fderiv ℝ G x + (fderiv ℝ f x).smulRight (G x))
       x := hf.hasFDerivAt.smul hG.hasFDerivAt
   rw [hd.fderiv]
-  have : ((f x • fderiv ℝ G x + (fderiv ℝ f x).smulRight (G x) : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-      f x • (fderiv ℝ G x : E →ₗ[ℝ] E) + (fderiv ℝ f x : E →ₗ[ℝ] ℝ).smulRight (G x) := by
-    ext; simp
-  rw [this, map_add, map_smul, LinearMap.trace_smulRight, smul_eq_mul, add_comm]
-  rfl
+  simp [map_add, map_smul, LinearMap.trace_smulRight, smul_eq_mul, add_comm]
 
 /-- The **dilation field** of the Rellich–Pohozaev identity,
 `F(y) = (2 ⟪∇u(y), y⟫ + (n − 2) u(y)) ∇u(y) − ‖∇u(y)‖² y`, `n = dim E`. -/
@@ -150,10 +139,7 @@ theorem trace_fderiv_dilationField_eq_zero {O : Set E} (hO : IsOpen O) {u : E �
       smul_eq_mul, fderiv_inner_apply ℝ hG hid, fderiv_fun_id, ContinuousLinearMap.id_apply, hgr]
   -- the derivative of `B = ‖∇u‖²` in the direction `x`
   have h3 : fderiv ℝ (fun y ↦ ‖gradient u y‖ ^ 2) x x =
-      2 * ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by
-    rw [hG.hasFDerivAt.norm_sq.fderiv]
-    simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
-      innerSL_apply_apply, nsmul_eq_mul, Nat.cast_ofNat]
+      2 * ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by simp [hG.hasFDerivAt.norm_sq.fderiv]
   have hsymm : ⟪fderiv ℝ (gradient u) x (gradient u x), x⟫ =
       ⟪gradient u x, fderiv ℝ (gradient u) x x⟫ := by
     rw [inner_fderiv_gradient_symm hux, real_inner_comm]
@@ -186,14 +172,9 @@ theorem sum_fderiv_dilationField_coord_eq_zero {O : Set E} (hO : IsOpen O) {u : 
   rw [LinearMap.trace_eq_sum_inner _ b] at h
   rw [← h]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hfun : (fun y ↦ (2 * ⟪gradient u y, y⟫ + ((finrank ℝ E : ℝ) - 2) * u y) *
-      ⟪gradient u y, b i⟫ - ‖gradient u y‖ ^ 2 * ⟪y, b i⟫) =
-      fun y ↦ ⟪dilationField u y, b i⟫ := funext fun y ↦ (inner_dilationField u y (b i)).symm
-  rw [hfun, fderiv_inner_apply ℝ hF (differentiableAt_const (b i))]
-  simp only [fderiv_fun_const, _root_.zero_apply, inner_zero_right,
-    zero_add]
-  rw [real_inner_comm]
-  rfl
+  simp only [← inner_dilationField]
+  rw [fderiv_inner_apply ℝ hF (differentiableAt_const (b i))]
+  simp [real_inner_comm]
 
 end Pointwise
 
@@ -224,62 +205,43 @@ theorem dilation_identity_ball_split {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     ((finrank ℝ E : ℝ) - 2) * ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 =
       r * (∫ x in sphere (0 : E) r, ‖gradient u x‖ ^ 2 ∂μHE[finrank ℝ E - 1]) -
         2 * r * ∫ x in sphere (0 : E) r, ⟪gradient u x, r⁻¹ • x⟫ ^ 2 ∂μHE[finrank ℝ E - 1] := by
-  set c : ℝ := (finrank ℝ E : ℝ) - 2 with hc_def
-  set σ : Measure E := μHE[finrank ℝ E - 1] with hσ
-  have hu1 : ContDiffOn ℝ 1 u U := hu.of_le (by norm_num)
-  have hG : ContDiffOn ℝ 1 (gradient u) U := contDiffOn_gradient hU hu
-  have hS : sphere (0 : E) r ⊆ U := sphere_subset_closedBall.trans hU'
+  set c : ℝ := (finrank ℝ E : ℝ) - 2
+  set σ : Measure E := μHE[finrank ℝ E - 1]
   have hcl : closure (ball (0 : E) r) ⊆ U := by rwa [closure_ball 0 hr.ne']
   have hB := hasCkBoundary_ball (0 : E) r 1
   -- continuity of the integrands on the sphere
-  have hGc : ContinuousOn (gradient u) (sphere (0 : E) r) := hG.continuousOn.mono hS
-  have huc : ContinuousOn u (sphere (0 : E) r) := hu1.continuousOn.mono hS
+  have hS : sphere (0 : E) r ⊆ U := sphere_subset_closedBall.trans hU'
+  have hGc : ContinuousOn (gradient u) (sphere (0 : E) r) :=
+    (contDiffOn_gradient hU hu).continuousOn.mono hS
   have hur : ContinuousOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫) (sphere (0 : E) r) :=
     hGc.inner (continuous_const_smul _).continuousOn
-  have hi1 : IntegrableOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫ ^ 2) (sphere (0 : E) r) σ :=
-    integrableOn_sphere_of_continuousOn 0 hr (hur.pow 2)
-  have hi2 : IntegrableOn (fun x ↦ u x * ⟪gradient u x, r⁻¹ • x⟫) (sphere (0 : E) r) σ :=
-    integrableOn_sphere_of_continuousOn 0 hr (huc.mul hur)
-  have hi3 : IntegrableOn (fun x ↦ ‖gradient u x‖ ^ 2) (sphere (0 : E) r) σ :=
-    integrableOn_sphere_of_continuousOn 0 hr (hGc.norm.pow 2)
+  have hi1 := (integrableOn_sphere_of_continuousOn 0 hr (hur.fun_pow 2)).const_mul (2 * r)
+  have hi2 := (integrableOn_sphere_of_continuousOn 0 hr
+    ((hu.continuousOn.mono hS).fun_mul hur)).const_mul c
+  have hi3 := (integrableOn_sphere_of_continuousOn 0 hr (hGc.norm.fun_pow 2)).const_mul r
   -- the divergence theorem for the dilation field
   have hdiv := hB.setIntegral_divergence_eq isBounded_ball hU hcl (contDiffOn_dilationField hU hu)
-  rw [boundaryMeasure_ball 0 hr.ne'] at hdiv
-  have hlhs : ∫ x in ball (0 : E) r,
-      LinearMap.trace ℝ E (fderiv ℝ (dilationField u) x : E →ₗ[ℝ] E) = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
-      trace_fderiv_dilationField_eq_zero hU hu hharm (hU' (ball_subset_closedBall hx))
-  have hrhs : ∫ x in sphere (0 : E) r, ⟪dilationField u x, outwardNormal (ball (0 : E) r) x⟫ ∂σ =
-      ∫ x in sphere (0 : E) r, (2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
-        c * (u x * ⟪gradient u x, r⁻¹ • x⟫) - r * ‖gradient u x‖ ^ 2) ∂σ := by
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    simp only [outwardNormal_ball hr hx, sub_zero]
-    rw [inner_dilationField_normal hr.ne' hx]
-    ring
-  have h12 : IntegrableOn (fun x ↦ 2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
-      c * (u x * ⟪gradient u x, r⁻¹ • x⟫)) (sphere (0 : E) r) σ :=
-    (hi1.const_mul _).add (hi2.const_mul _)
-  have hsplit : ∫ x in sphere (0 : E) r, (2 * r * ⟪gradient u x, r⁻¹ • x⟫ ^ 2 +
-        c * (u x * ⟪gradient u x, r⁻¹ • x⟫) - r * ‖gradient u x‖ ^ 2) ∂σ =
+  rw [boundaryMeasure_ball 0 hr.ne', setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦
+    trace_fderiv_dilationField_eq_zero hU hu hharm (hU' (ball_subset_closedBall hx))] at hdiv
+  have hflux : ∫ x in sphere (0 : E) r, ⟪dilationField u x, outwardNormal (ball (0 : E) r) x⟫ ∂σ =
       2 * r * (∫ x in sphere (0 : E) r, ⟪gradient u x, r⁻¹ • x⟫ ^ 2 ∂σ) +
         c * (∫ x in sphere (0 : E) r, u x * ⟪gradient u x, r⁻¹ • x⟫ ∂σ) -
           r * ∫ x in sphere (0 : E) r, ‖gradient u x‖ ^ 2 ∂σ := by
-    rw [integral_sub h12 (hi3.const_mul _), integral_add (hi1.const_mul _) (hi2.const_mul _),
-      integral_const_mul, integral_const_mul, integral_const_mul]
-  -- Green's first identity: `∫_B ‖∇u‖² = ∫_S u u_r`
-  have hgreen := hB.setIntegral_mul_laplacian_add_inner_gradient_eq isBounded_ball hU hcl hu1 hu
-  rw [boundaryMeasure_ball 0 hr.ne'] at hgreen
-  have hgreen' : ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 =
-      ∫ x in sphere (0 : E) r, u x * ⟪gradient u x, r⁻¹ • x⟫ ∂σ := by
-    have hl : ∫ x in ball (0 : E) r, (u x * Δ u x + ⟪gradient u x, gradient u x⟫) =
-        ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 := by
-      refine setIntegral_congr_fun isOpen_ball.measurableSet fun x hx ↦ ?_
-      rw [hharm x (hU' (ball_subset_closedBall hx)), mul_zero, zero_add,
-        real_inner_self_eq_norm_sq]
-    rw [← hl, hgreen]
+    rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← integral_add hi1 hi2,
+      ← integral_sub (hi1.fun_add hi2) hi3]
     refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
-    simp only [outwardNormal_ball hr hx, sub_zero]
-  rw [hlhs, hrhs, hsplit, ← hgreen'] at hdiv
+    simp only [outwardNormal_ball hr hx, sub_zero, inner_dilationField_normal hr.ne' hx, c]
+    ring
+  -- Green's first identity: `∫_B ‖∇u‖² = ∫_S u u_r`
+  have hgreen := hB.setIntegral_mul_laplacian_add_inner_gradient_eq isBounded_ball hU hcl
+    (hu.of_le one_le_two) hu
+  rw [boundaryMeasure_ball 0 hr.ne',
+    setIntegral_congr_fun (g := fun x ↦ ‖gradient u x‖ ^ 2) measurableSet_ball fun x hx ↦ by
+      simp [hharm x (hU' (ball_subset_closedBall hx))],
+    setIntegral_congr_fun (g := fun x ↦ u x * ⟪gradient u x, r⁻¹ • x⟫)
+      isClosed_sphere.measurableSet fun x hx ↦ by
+      simp only [outwardNormal_ball hr hx, sub_zero]] at hgreen
+  rw [hflux, ← hgreen] at hdiv
   linarith
 
 /-- **Rellich's identity on a ball**: for `u ∈ C²(U)` harmonic on the open set `U ⊇ B̄(0,r)`,
@@ -290,9 +252,8 @@ theorem dilation_identity_ball {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     ((finrank ℝ E : ℝ) - 2) * ∫ x in ball (0 : E) r, ‖gradient u x‖ ^ 2 =
       r * ∫ x in sphere (0 : E) r,
         (‖gradient u x‖ ^ 2 - 2 * ⟪gradient u x, r⁻¹ • x⟫ ^ 2) ∂μHE[finrank ℝ E - 1] := by
-  have hS : sphere (0 : E) r ⊆ U := sphere_subset_closedBall.trans hU'
   have hGc : ContinuousOn (gradient u) (sphere (0 : E) r) :=
-    (contDiffOn_gradient hU hu).continuousOn.mono hS
+    (contDiffOn_gradient hU hu).continuousOn.mono (sphere_subset_closedBall.trans hU')
   have hur : ContinuousOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫) (sphere (0 : E) r) :=
     hGc.inner (continuous_const_smul _).continuousOn
   have hi1 : IntegrableOn (fun x ↦ ⟪gradient u x, r⁻¹ • x⟫ ^ 2) (sphere (0 : E) r)
@@ -347,11 +308,7 @@ theorem hasDerivAt_scaled_energy_ball (hn : 2 ≤ finrank ℝ E) {U : Set E} (hU
   rcases k with _ | k
   · -- `n = 2`: `S₁ = 2 S₂`
     simp only [CharP.cast_eq_zero, zero_mul] at hsplit
-    have hS : S₁ = 2 * S₂ := by
-      have h0 : r * (S₁ - 2 * S₂) = 0 := by linarith
-      rcases mul_eq_zero.mp h0 with h | h
-      · exact absurd h hr.ne'
-      · linarith
+    have hS : S₁ = 2 * S₂ := mul_left_cancel₀ hr.ne' (by linarith)
     simp [hS]
   · -- `n ≥ 3`
     simp only [Nat.add_sub_cancel]

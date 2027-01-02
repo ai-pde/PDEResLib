@@ -154,12 +154,15 @@ One paragraph: the mathematics, in words and formulas.
 
 ## 7. Proofs and performance
 
-1. **Split long proofs.** Over about 50 lines, look for lemmas to extract. No declaration is longer
+1. **Over 30 lines, search for a general theorem first.** Before writing a proof that will take more
+   than 30 lines, or keeping one that has grown past that, search Mathlib and then PDEResLib for a
+   general theorem that already gives the result or its main step. If there is one, use it.
+2. **Split long proofs.** Over about 50 lines, look for lemmas to extract. No declaration is longer
    than 200 lines.
-2. **Measure before optimizing**, in a scratch copy: `#count_heartbeats in` (with
+3. **Measure before optimizing**, in a scratch copy: `#count_heartbeats in` (with
    `import Mathlib.Util.CountHeartbeats` and `set_option Elab.async false in`), or
    `set_option profiler true in`.
-3. **Usual causes of slow proofs:**
+4. **Usual causes of slow proofs:**
    - `nlinarith` with many hypotheses: supply the nonlinear fact and use `linarith`;
    - `positivity` on a constant defined by `set`: prove nonnegativity once and reuse it;
    - `gcongr` on a large goal: give the monotonicity lemma directly;
@@ -167,11 +170,14 @@ One paragraph: the mathematics, in words and formulas.
    - a statement about a composite object: name the intermediate objects, give them `_apply` lemmas,
      and make the composite `irreducible`;
    - `obtain … := @lemma args` with large instance terms: write `have h := @lemma args` first.
-4. **Use the specialized tactics** for their domains: `fun_prop`, `positivity`, `gcongr`, `module`,
+5. **Use the specialized tactics** for their domains: `fun_prop`, `positivity`, `gcongr`, `module`,
    `abel`, `ring`, `field_simp`.
-5. "Motive is not type correct" means the rewritten term occurs in a dependent argument. Use
+6. **No new `grind` or `simp_all`.** Name the lemma that does the work, or use one of the tactics
+   above. These two hide the reason a step holds and break more easily when Mathlib changes. Uses
+   that are already in the library may stay.
+7. "Motive is not type correct" means the rewritten term occurs in a dependent argument. Use
    `congrArg` with `exact`, or restate the equation.
-6. Inside a namespace that defines `map_add` or `map_sub`, the general lemma is `_root_.map_add`.
+8. Inside a namespace that defines `map_add` or `map_sub`, the general lemma is `_root_.map_add`.
 
 ## 8. Reuse, placement and folders
 
@@ -239,6 +245,8 @@ depends on it, since other files may rely on an import indirectly.
 - [ ] Main theorems use only the three standard axioms.
 - [ ] No `sorry`, `maxHeartbeats` or `respectTransparency` in the changed files.
 - [ ] Docstrings and module docstrings are complete.
+- [ ] For every new or changed proof over 30 lines, a general theorem was searched for first.
+- [ ] No new `grind` or `simp_all`.
 - [ ] No existing statement changed without approval.
 - [ ] `All.lean`, `README.md` and design notes are updated where they exist.
 

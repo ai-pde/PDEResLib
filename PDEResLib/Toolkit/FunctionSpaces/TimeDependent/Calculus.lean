@@ -37,8 +37,8 @@ Product rules for vector-valued functions of time, in the form used by energy me
 ## Implementation notes
 
 The product rule for primitives is proved as Mathlib's scalar product rule for absolutely continuous
-functions: `B (P τ) (Q τ) - ∫_a^τ (B p Q + B P q)` is absolutely continuous (its increments are
-dominated by those of `∫ (‖p‖ + ‖q‖)`) with derivative `0` a.e. (Lebesgue's differentiation
+functions: `B (P τ) (Q τ) - ∫_a^τ (B p Q + B P q)` is absolutely continuous
+(`AbsolutelyContinuousOnInterval.clm_apply₂`) with derivative `0` a.e. (Lebesgue's differentiation
 theorem), hence constant (`AbsolutelyContinuousOnInterval.const_of_ae_hasDerivAt_zero`, valid for
 Banach-valued functions).
 -/
@@ -127,84 +127,21 @@ theorem integral_eq_sub_of_bilinear [CompleteSpace X] [CompleteSpace Y] [Complet
     ∫ τ in s..t, (B (p τ) (Q τ) + B (P τ) (q τ)) = B (P t) (Q t) - B (P s) (Q s) := by
   have hab : a ≤ b := hs.1.trans hs.2
   have hu : uIcc a b = Icc a b := uIcc_of_le hab
-  have hPac := absolutelyContinuousOnInterval_of_sub_eq_integral hab hp hP
-  have hQac := absolutelyContinuousOnInterval_of_sub_eq_integral hab hq hQ
-  obtain ⟨MP, hMP⟩ := hPac.exists_bound
-  obtain ⟨MQ, hMQ⟩ := hQac.exists_bound
-  have hMP0 : 0 ≤ MP := (norm_nonneg _).trans (hMP a left_mem_uIcc)
-  have hMQ0 : 0 ≤ MQ := (norm_nonneg _).trans (hMQ a left_mem_uIcc)
-  have hpI : IntervalIntegrable p volume a b :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).2 hp
-  have hqI : IntervalIntegrable q volume a b :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).2 hq
-  -- the integrand
   set g : ℝ → Z := fun τ ↦ B (p τ) (Q τ) + B (P τ) (q τ) with hg
   have hgI : IntervalIntegrable g volume a b :=
     (intervalIntegrable_bilinear_of_sub_eq_integral hab B hp hq hQ).add
       (intervalIntegrable_bilinear_of_sub_eq_integral hab B.flip hq hp hP)
   have hgIoo : IntegrableOn g (Ioo a b) :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).1 hgI
-  have hii : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable g volume x y := fun x hx y hy ↦
-    hgI.mono_set (by rw [hu]; exact uIcc_subset_Icc hx hy)
-  have ha : a ∈ Icc a b := left_mem_Icc.2 hab
-  -- `B (P τ) (Q τ)` is absolutely continuous
-  set N : ℝ → ℝ := fun τ ↦ ∫ r in a..τ, (‖p r‖ + ‖q r‖) with hN
-  have hNI : IntervalIntegrable (fun r ↦ ‖p r‖ + ‖q r‖) volume a b := hpI.norm.add hqI.norm
-  have hNac : AbsolutelyContinuousOnInterval N a b :=
-    hNI.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
-  have hBac : AbsolutelyContinuousOnInterval (fun τ ↦ B (P τ) (Q τ)) a b := by
-    refine hNac.of_dist_le_mul (C := ‖B‖ * (MP + MQ)) (by positivity) fun x hx y hy ↦ ?_
-    rw [hu] at hx hy
-    have hNxy : N x - N y = ∫ r in y..x, (‖p r‖ + ‖q r‖) :=
-      intervalIntegral.integral_interval_sub_left (hNI.mono_set (by
-        rw [hu]; exact uIcc_subset_Icc ha hx))
-        (hNI.mono_set (by rw [hu]; exact uIcc_subset_Icc ha hy))
-    have hPxy : ‖P x - P y‖ ≤ |∫ r in y..x, ‖p r‖| := by
-      rw [hP y hy x hx]; exact intervalIntegral.norm_integral_le_abs_integral_norm
-    have hQxy : ‖Q x - Q y‖ ≤ |∫ r in y..x, ‖q r‖| := by
-      rw [hQ y hy x hx]; exact intervalIntegral.norm_integral_le_abs_integral_norm
-    have hsum : |∫ r in y..x, ‖p r‖| + |∫ r in y..x, ‖q r‖| = |N x - N y| := by
-      have hpyx : IntervalIntegrable (fun r ↦ ‖p r‖) volume y x :=
-        hpI.norm.mono_set (by rw [hu]; exact uIcc_subset_Icc hy hx)
-      have hqyx : IntervalIntegrable (fun r ↦ ‖q r‖) volume y x :=
-        hqI.norm.mono_set (by rw [hu]; exact uIcc_subset_Icc hy hx)
-      rw [hNxy, intervalIntegral.integral_add hpyx hqyx]
-      rcases le_total y x with hyx | hxy
-      · rw [abs_of_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _),
-          abs_of_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _),
-          abs_of_nonneg (add_nonneg (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _)
-            (intervalIntegral.integral_nonneg hyx fun _ _ ↦ norm_nonneg _))]
-      · simp only [intervalIntegral.integral_symm x y]
-        have h1 := intervalIntegral.integral_nonneg (μ := volume) hxy fun r _ ↦ norm_nonneg (p r)
-        have h2 := intervalIntegral.integral_nonneg (μ := volume) hxy fun r _ ↦ norm_nonneg (q r)
-        rw [abs_neg, abs_neg, abs_of_nonneg h1, abs_of_nonneg h2, ← neg_add, abs_neg,
-          abs_of_nonneg (add_nonneg h1 h2)]
-    have hsplit : B (P x) (Q x) - B (P y) (Q y) = B (P x - P y) (Q x) + B (P y) (Q x - Q y) := by
-      simp only [map_sub, sub_apply]; abel
-    rw [dist_eq_norm, hsplit, Real.dist_eq, ← hsum]
-    have hx' := hMQ x (hu ▸ hx)
-    have hy' := hMP y (hu ▸ hy)
-    calc ‖B (P x - P y) (Q x) + B (P y) (Q x - Q y)‖
-        ≤ ‖B‖ * ‖P x - P y‖ * ‖Q x‖ + ‖B‖ * ‖P y‖ * ‖Q x - Q y‖ :=
-          (norm_add_le _ _).trans (add_le_add (B.le_opNorm₂ _ _) (B.le_opNorm₂ _ _))
-      _ ≤ ‖B‖ * |∫ r in y..x, ‖p r‖| * MQ + ‖B‖ * MP * |∫ r in y..x, ‖q r‖| := by gcongr
-      _ ≤ ‖B‖ * (MP + MQ) * (|∫ r in y..x, ‖p r‖| + |∫ r in y..x, ‖q r‖|) := by
-          have h1 := mul_nonneg (mul_nonneg (norm_nonneg B) hMP0)
-            (abs_nonneg (∫ r in y..x, ‖p r‖))
-          have h2 := mul_nonneg (mul_nonneg (norm_nonneg B) hMQ0)
-            (abs_nonneg (∫ r in y..x, ‖q r‖))
-          nlinarith
-  -- `E τ = B (P τ) (Q τ) - ∫_a^τ g` is constant
-  have hGac : AbsolutelyContinuousOnInterval (fun τ ↦ ∫ r in a..τ, g r) a b :=
-    absolutelyContinuousOnInterval_of_sub_eq_integral hab hgIoo fun x hx y hy ↦
-      intervalIntegral.integral_interval_sub_left (hii a ha y hy) (hii a ha x hx)
-  have hEac := hBac.sub hGac
+  have hG : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b,
+      (∫ r in a..y, g r) - ∫ r in a..x, g r = ∫ r in x..y, g r := fun x hx y hy ↦
+    intervalIntegral.integral_interval_sub_left
+      (hgI.mono_set (uIcc_subset_uIcc_left (hu ▸ hy)))
+      (hgI.mono_set (uIcc_subset_uIcc_left (hu ▸ hx)))
+  -- `τ ↦ B (P τ) (Q τ) - ∫_a^τ g` is absolutely continuous with derivative `0`, hence constant
   have hE0 : ∀ᵐ x, x ∈ uIcc a b → HasDerivAt (fun τ ↦ B (P τ) (Q τ) - ∫ r in a..τ, g r) 0 x := by
-    have h0 : ∀ᵐ x : ℝ, x ≠ a := by rw [ae_iff]; simp
-    have h1 : ∀ᵐ x : ℝ, x ≠ b := by rw [ae_iff]; simp
     filter_upwards [ae_hasDerivAt_of_sub_eq_integral hp hP, ae_hasDerivAt_of_sub_eq_integral hq hQ,
-      ae_hasDerivAt_of_sub_eq_integral hgIoo (fun x hx y hy ↦
-        intervalIntegral.integral_interval_sub_left (hii a ha y hy) (hii a ha x hx)), h0, h1]
+      ae_hasDerivAt_of_sub_eq_integral hgIoo hG, Measure.ae_ne volume a, Measure.ae_ne volume b]
       with x hPd hQd hGd hxa hxb hx
     rw [hu] at hx
     have hxI : x ∈ Ioo a b := ⟨lt_of_le_of_ne hx.1 (Ne.symm hxa), lt_of_le_of_ne hx.2 hxb⟩
@@ -212,14 +149,13 @@ theorem integral_eq_sub_of_bilinear [CompleteSpace X] [CompleteSpace Y] [Complet
       (hGd hxI)).congr_deriv ?_
     simp only [hg]
     abel
-  obtain ⟨C, hC⟩ := hEac.const_of_ae_hasDerivAt_zero hE0
-  have hCs := hC s (hu ▸ hs)
-  have hCt := hC t (hu ▸ ht)
-  rw [← intervalIntegral.integral_interval_sub_left (hii a ha t ht) (hii a ha s hs)]
-  simp only [Pi.sub_apply] at hCs hCt
-  rw [sub_eq_iff_eq_add] at hCs hCt
-  rw [hCs, hCt]
-  abel
+  have hBac := (absolutelyContinuousOnInterval_of_sub_eq_integral hab hp hP).clm_apply₂ B
+    (absolutelyContinuousOnInterval_of_sub_eq_integral hab hq hQ)
+  obtain ⟨C, hC⟩ := (hBac.sub (absolutelyContinuousOnInterval_of_sub_eq_integral hab hgIoo
+    hG)).const_of_ae_hasDerivAt_zero hE0
+  have hCst := (hC t (hu ▸ ht)).trans (hC s (hu ▸ hs)).symm
+  rw [← hG s hs t ht]
+  exact (sub_eq_sub_iff_sub_eq_sub.1 hCst).symm
 
 /-- **Product rule for primitives, symmetric form**: if `B` is a symmetric bounded bilinear form,
 `p ∈ L¹(a, b; X)` and `P t - P s = ∫_s^t p` on `[a, b]`, then
@@ -263,8 +199,7 @@ theorem norm_continuousRep_sq_sub_eq (hab : a < b)
     (h : G.MemW a b p q u w) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
     ‖G.continuousRep a b u t‖ ^ 2 - ‖G.continuousRep a b u s‖ ^ 2 =
       ∫ τ in s..t, 2 * w τ (u τ) := by
-  rw [intervalIntegral.integral_const_mul, h.norm_continuousRep_sq_eq hab hs ht]
-  ring
+  simp [intervalIntegral.integral_const_mul, h.norm_continuousRep_sq_eq hab hs ht]
 
 /-- **`‖ũ‖²` is absolutely continuous** on `[a, b]`, `ũ = G.continuousRep a b u`. -/
 theorem absolutelyContinuousOnInterval_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
@@ -287,18 +222,11 @@ theorem hasWeakLineDeriv_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
     HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ ‖G.ι (u t)‖ ^ 2) 1
       (fun t ↦ 2 * w t (u t)) := by
   have hc : (a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
-  have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo a b, isOpen_Ioo⟩) isPreconnected_Ioo hc
-    (IntegrableOn.locallyIntegrableOn (h.integrableOn_apply.const_mul 2))
-  have hC : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩
-      (fun _ ↦ ‖G.continuousRep a b u ((a + b) / 2)‖ ^ 2) 1 0 :=
-    (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
-      (Eventually.of_forall fun t ↦ by simp)
-  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
-  filter_upwards [h.continuousRep_ae_eq hab, ae_restrict_mem measurableSet_Ioo] with t ht htI
-  simp only [Pi.add_apply]
-  rw [← ht, ← h.norm_continuousRep_sq_sub_eq hab (Ioo_subset_Icc_self hc)
-    (Ioo_subset_Icc_self htI)]
-  ring
+  refine hasWeakLineDeriv_of_sub_eq_integral hc (h.integrableOn_apply.const_mul 2)
+    (U := fun t ↦ ‖G.continuousRep a b u t‖ ^ 2) ?_ fun t ht ↦
+      h.norm_continuousRep_sq_sub_eq hab (Ioo_subset_Icc_self hc) (Ioo_subset_Icc_self ht)
+  filter_upwards [h.continuousRep_ae_eq hab] with t ht
+  rw [ht]
 
 /-- **Integration by parts on a Gelfand triple** (the polarised energy identity): for
 `G.MemW a b p q u₁ w₁`, `G.MemW a b p q u₂ w₂`, `p, q` conjugate, and `s, t ∈ [a, b]`,

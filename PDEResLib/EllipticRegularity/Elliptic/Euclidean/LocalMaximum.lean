@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.LocalMaximum
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Setting
 
@@ -20,9 +21,8 @@ half the radius by an average of an arbitrarily small power of its positive part
 
 ## Implementation notes
 
-Let `m(s)` be the supremum of `u₊` on `B_s`. Local boundedness on balls of radius `t − s`, with
-`u₊^p ≤ m(t)^{p − ε} u₊^ε`, and Young's inequality give `m(s) ≤ m(t)/2 + A (t − s)^{−d/ε} + B`, and
-the first term is absorbed by `le_of_le_mul_add`.
+Local boundedness on balls of radius `t − s` gives a bound on `B_s` by the integral of `u₊^p` over
+`B_t`. The step to small exponents is `exists_ae_le_of_lintegral_rpow_le`.
 
 ## References
 
@@ -40,40 +40,28 @@ namespace EllipticRegularity
 /-- A property that holds almost everywhere on a ball around every point of `S` holds almost
 everywhere on `S`. -/
 theorem ae_restrict_of_forall_ball {X : Type*} [PseudoMetricSpace X] [SecondCountableTopology X]
-    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} {S : Set X} (hS : MeasurableSet S)
-    {P : X → Prop} (h : ∀ z ∈ S, ∃ δ > 0, ∀ᵐ y ∂μ.restrict (ball z δ), P y) :
-    ∀ᵐ y ∂μ.restrict S, P y := by
-  rw [ae_restrict_iff' hS, ae_iff]
-  refine measure_null_of_locally_null _ fun z hz ↦ ?_
-  have hzS : z ∈ S := by_contra fun hn ↦ hz fun h' ↦ absurd h' hn
-  obtain ⟨δ, hδ, hP⟩ := h z hzS
-  refine ⟨{y | ¬(y ∈ S → P y)} ∩ ball z δ,
-    Filter.inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z hδ)), ?_⟩
-  refine measure_mono_null ?_ (ae_iff.1 ((ae_restrict_iff' measurableSet_ball).1 hP))
-  exact fun y hy hy' ↦ hy.1 fun _ ↦ hy' hy.2
+    [MeasurableSpace X] [_hX : OpensMeasurableSpace X] {μ : Measure X} {S : Set X}
+    (hS : MeasurableSet S) {P : X → Prop} (h : ∀ z ∈ S, ∃ δ > 0, ∀ᵐ y ∂μ.restrict (ball z δ), P y) :
+    ∀ᵐ y ∂μ.restrict S, P y :=
+  ae_restrict_of_forall_nhds hS fun z hz ↦
+    let ⟨δ, hδ, hP⟩ := h z hz
+    ⟨ball z δ, ball_mem_nhds z hδ, hP⟩
 
-/-- Young's inequality in the form `C M^{1−l} X^l ≤ M/2 + b X`. -/
-private theorem exists_mul_rpow_le {C l : ℝ} (hC : 0 < C) (hl : 0 < l) (hl1 : l < 1) :
-    ∃ b : ℝ, 0 < b ∧ ∀ M X : ℝ, 0 ≤ M → 0 ≤ X →
-      C * (M ^ (1 - l) * X ^ l) ≤ 1 / 2 * M + b * X := by
-  set b := (C * 2 ^ (1 - l)) ^ (1 / l) with hb
-  refine ⟨b, by positivity, fun M X hM hX ↦ ?_⟩
-  have hb0 : 0 < b := by positivity
-  have h1 := Real.geom_mean_le_arith_mean2_weighted (by linarith : 0 ≤ 1 - l) hl.le
-    (by positivity : 0 ≤ 1 / 2 * M) (by positivity : 0 ≤ b * X) (by ring)
-  have h2 : b ^ l = C * 2 ^ (1 - l) := by
-    rw [hb, ← Real.rpow_mul (by positivity), one_div_mul_cancel hl.ne', Real.rpow_one]
-  have h3 : (1 / 2 : ℝ) ^ (1 - l) * 2 ^ (1 - l) = 1 := by
-    rw [← Real.mul_rpow (by norm_num) (by norm_num)]
-    norm_num
-  have h4 : (1 / 2 * M) ^ (1 - l) * (b * X) ^ l = C * (M ^ (1 - l) * X ^ l) := by
-    rw [Real.mul_rpow (by norm_num) hM, Real.mul_rpow hb0.le hX, h2]
-    calc _ = (1 / 2 : ℝ) ^ (1 - l) * 2 ^ (1 - l) * (C * (M ^ (1 - l) * X ^ l)) := by ring
-      _ = _ := by rw [h3, one_mul]
-  rw [h4] at h1
-  have h5 : 0 ≤ l * (1 / 2 * M) := by positivity
-  have h6 : 0 ≤ (1 - l) * (b * X) := mul_nonneg (by linarith) (by positivity)
-  linarith
+/-- `∫ u₊^ε < ∞` if `∫ u₊^p < ∞`, for `0 < ε < p` and a finite measure. -/
+private theorem lintegral_max_zero_rpow_ne_top {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    [IsFiniteMeasure μ] {u : X → ℝ} {p ε : ℝ} (hε : 0 < ε) (hεp : ε < p)
+    (h : ∫⁻ y, ENNReal.ofReal (max (u y) 0 ^ p) ∂μ ≠ ⊤) :
+    ∫⁻ y, ENNReal.ofReal (max (u y) 0 ^ ε) ∂μ ≠ ⊤ := by
+  have h1 : ∫⁻ y, (1 + ENNReal.ofReal (max (u y) 0 ^ p)) ∂μ ≠ ⊤ := by
+    rw [lintegral_add_left measurable_const, lintegral_one]
+    exact ENNReal.add_ne_top.2 ⟨measure_ne_top _ _, h⟩
+  refine ne_top_of_le_ne_top h1 (lintegral_mono fun y ↦ ?_)
+  have h0 := le_max_right (u y) 0
+  rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  rcases le_total (max (u y) 0) 1 with h1 | h1
+  · linarith [Real.rpow_le_one h0 h1 hε.le, Real.rpow_nonneg h0 p]
+  · linarith [Real.rpow_le_rpow_of_exponent_le h1 hεp.le]
 
 variable {d : ℕ+}
 
@@ -133,127 +121,52 @@ theorem exists_ae_le_rpow_of_forall_le_half_add (d : ℕ+) {p ε C₀ : ℝ} (h�
       ∀ᵐ y ∂volume.restrict (ball x (R / 2)),
         u y ≤ C * (((⨍⁻ y' in ball x R, ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume) ^
           (1 / ε)).toReal + K) := by
-  have hp0 : 0 < p := by linarith
+  have hp0 : 0 < p := hε.trans hεp
   have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
   have hω := volume_real_ball_pos d
   set ω := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)
-  obtain ⟨b, hb, hyoung⟩ := exists_mul_rpow_le (mul_pos two_pos hC₀) (div_pos hε hp0)
-    ((div_lt_one hp0).2 hεp)
-  obtain ⟨C₁, hC₁, habs⟩ := le_of_le_mul_add (ϑ := 3 / 4) (γ := d / ε) (by norm_num) (by norm_num)
-    (by positivity)
-  refine ⟨C₁ * (b * 4 ^ ((d : ℝ) / ε) + C₀), by positivity, fun K hK x R hR u hJ ⟨M₁, hM₁⟩ hbd ↦ ?_⟩
+  set c := ω⁻¹ ^ (1 / p)
+  have hc : 0 < c := by positivity
+  obtain ⟨C, hC, h⟩ := exists_ae_le_of_lintegral_rpow_le (n := d / p) (C₀ := C₀ * (c + 1))
+    (by positivity) hε hεp (by positivity)
+  refine ⟨C * (4 ^ ((d : ℝ) / ε) * ω ^ (1 / ε) + 1), by positivity,
+    fun K hK x R hR u hJ hM hbd ↦ ?_⟩
   set I := ⨍⁻ y' in ball x R, ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume with hI
-  have hVR := volume_ball_eq x hR
-  have hVt : volume (ball x R) ≠ ⊤ := measure_ball_lt_top.ne
   have hV0 : volume (ball x R) ≠ 0 := (measure_ball_pos _ _ hR).ne'
-  -- the integrals are finite
-  have hIε : ∫⁻ y in ball x R, ENNReal.ofReal (max (u y) 0 ^ ε) = I * volume (ball x R) := by
-    rw [hI, setLAverage_eq, ENNReal.div_mul_cancel hV0 hVt]
+  have hVt : volume (ball x R) ≠ ⊤ := measure_ball_lt_top.ne
+  have : IsFiniteMeasure (volume.restrict (ball x R)) := isFiniteMeasure_restrict.2 hVt
   have hIt : I ≠ ⊤ := by
     rw [hI, setLAverage_eq]
-    refine ENNReal.div_ne_top (ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hVt, hJ⟩) ?_) hV0
-    calc ∫⁻ y in ball x R, ENNReal.ofReal (max (u y) 0 ^ ε)
-        ≤ ∫⁻ y in ball x R, (1 + ENNReal.ofReal (max (u y) 0 ^ p)) := by
-          refine lintegral_mono fun y ↦ ?_
-          rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (by positivity)]
-          refine ENNReal.ofReal_le_ofReal ?_
-          rcases le_total (max (u y) 0) 1 with h1 | h1
-          · have h2 := Real.rpow_le_one (le_max_right (u y) 0) h1 hε.le
-            have h3 : 0 ≤ max (u y) 0 ^ p := by positivity
-            linarith
-          · linarith [Real.rpow_le_rpow_of_exponent_le h1 hεp.le]
-      _ = _ := by rw [lintegral_add_left measurable_const, setLIntegral_one]
-  -- the supremum `m(s)` of `u₊` on `B_s`
-  set m : ℝ → ℝ := fun s ↦
-    (essSup (fun y ↦ ENNReal.ofReal (u y)) (volume.restrict (ball x s))).toReal with hm
-  have hm_le {s M : ℝ} (hM : 0 ≤ M) (h : ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ M) : m s ≤ M :=
-    ENNReal.toReal_le_of_le_ofReal hM
-      (essSup_le_of_ae_le _ (h.mono fun y hy ↦ ENNReal.ofReal_le_ofReal hy))
-  set M₀ := max M₁ 0
-  have hM₀ : 0 ≤ M₀ := le_max_right _ _
-  have hae₀ {s : ℝ} (hs : s ≤ 3 / 4 * R) : ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ M₀ :=
-    (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball hs) hM₁).mono fun y hy ↦
-      hy.trans (le_max_left _ _)
-  have hle_m {s : ℝ} (hs : s ≤ 3 / 4 * R) : ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ m s := by
-    have hfin : essSup (fun y ↦ ENNReal.ofReal (u y)) (volume.restrict (ball x s)) ≠ ⊤ :=
-      ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-        (essSup_le_of_ae_le _ ((hae₀ hs).mono fun y hy ↦ ENNReal.ofReal_le_ofReal hy))
-    filter_upwards [ENNReal.ae_le_essSup fun y ↦ ENNReal.ofReal (u y)] with y hy
-    exact (ENNReal.ofReal_le_iff_le_toReal hfin).1 hy
-  -- the recursion
-  have hrec (s t : ℝ) (hs : R / 2 ≤ s) (hst : s < t) (ht : t ≤ 3 / 4 * R) :
-      m s ≤ 3 / 4 * m t +
-        b * (R ^ ((d : ℝ) / ε) * I.toReal ^ (1 / ε)) * (t - s) ^ (-((d : ℝ) / ε)) +
-        C₀ * K := by
-    have hδ : 0 < t - s := sub_pos.2 hst
-    have hmt : 0 ≤ m t := ENNReal.toReal_nonneg
-    set a := m t ^ (p - ε) * (I.toReal * (R ^ (d : ℕ) * ω)) with ha
-    have hint : ∫⁻ y in ball x t, ENNReal.ofReal (max (u y) 0 ^ p) ≤ ENNReal.ofReal a := by
-      calc ∫⁻ y in ball x t, ENNReal.ofReal (max (u y) 0 ^ p)
-          ≤ ∫⁻ y in ball x t, ENNReal.ofReal (m t ^ (p - ε)) *
-              ENNReal.ofReal (max (u y) 0 ^ ε) := by
-            refine lintegral_mono_ae ((hle_m ht).mono fun y hy ↦ ?_)
-            rw [← ENNReal.ofReal_mul (by positivity)]
-            refine ENNReal.ofReal_le_ofReal ?_
-            have h1 : 0 ≤ max (u y) 0 := le_max_right _ _
-            calc max (u y) 0 ^ p = max (u y) 0 ^ (p - ε) * max (u y) 0 ^ ε := by
-                  rw [← Real.rpow_add_of_nonneg h1 (by linarith) hε.le, sub_add_cancel]
-              _ ≤ _ := mul_le_mul_of_nonneg_right
-                  (Real.rpow_le_rpow h1 (max_le hy hmt) (by linarith)) (by positivity)
-        _ ≤ ENNReal.ofReal (m t ^ (p - ε)) * (I * volume (ball x R)) := by
-            rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← hIε]
-            exact mul_le_mul' le_rfl (lintegral_mono_set (ball_subset_ball (by linarith)))
-        _ = ENNReal.ofReal a := by
-            rw [ha, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul ENNReal.toReal_nonneg,
-              ENNReal.ofReal_toReal hIt, hVR]
-    have h1 := hm_le (by positivity) (hbd s t a (m t) hst ht (by positivity) hmt hint (hle_m ht))
-    refine h1.trans ?_
-    rw [mul_add, ← add_assoc]
-    refine add_le_add ?_ le_rfl
-    -- Young's inequality
-    set Y := R ^ ((d : ℝ) / ε) * I.toReal ^ (1 / ε) * (t - s) ^ (-((d : ℝ) / ε)) with hY
-    have hY0 : 0 ≤ Y := by positivity
-    have hYε : Y ^ ε = R ^ (d : ℕ) * I.toReal / (t - s) ^ (d : ℕ) := by
-      rw [hY, Real.mul_rpow (by positivity) (by positivity),
-        Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hR.le,
-        ← Real.rpow_mul ENNReal.toReal_nonneg, ← Real.rpow_mul hδ.le, one_div_mul_cancel hε.ne',
-        neg_mul, div_mul_cancel₀ _ hε.ne', Real.rpow_one, Real.rpow_neg hδ.le, ← div_eq_mul_inv]
-      norm_cast
-    have h2 : (a / ((t - s) ^ (d : ℕ) * ω)) ^ (1 / p) = m t ^ (1 - ε / p) * Y ^ (ε / p) := by
-      have h3 : a / ((t - s) ^ (d : ℕ) * ω) = m t ^ (p - ε) * Y ^ ε := by
-        rw [hYε, ha]
-        field_simp
-      rw [h3, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hmt,
-        ← Real.rpow_mul hY0]
-      congr 2 <;> field_simp
-    rw [h2]
-    have h4 := hyoung _ _ hmt hY0
-    have h5 : 0 ≤ b * Y := by positivity
-    rw [mul_assoc b, ← hY]
+    exact ENNReal.div_ne_top (lintegral_max_zero_rpow_ne_top hε hεp hJ) hV0
+  have hIR : 0 ≤ I.toReal := ENNReal.toReal_nonneg
+  refine (h volume (ball x) u K (R / 2) (3 / 4 * R) ((I.toReal * (R ^ (d : ℕ) * ω)) ^ (1 / ε))
+    (fun _ _ ↦ ball_subset_ball) hK (by linarith) (by positivity) hM
+    (fun s t a M _ hst ht ha hM0 hint hMt ↦ ?_) ?_).mono fun y hy ↦ hy.trans ?_
+  · have hts : 0 < t - s := sub_pos.2 hst
+    refine (hbd s t _ M hst ht (by positivity) hM0 hint hMt).mono fun y hy ↦ hy.trans ?_
+    have e : (a ^ p / ((t - s) ^ (d : ℕ) * ω)) ^ (1 / p) = (t - s) ^ (-(d / p : ℝ)) * a * c := by
+      rw [div_eq_mul_inv, mul_inv, Real.mul_rpow (by positivity) (by positivity),
+        Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul ha,
+        mul_one_div_cancel hp0.ne', Real.rpow_one, ← Real.rpow_natCast, ← Real.rpow_neg hts.le,
+        ← Real.rpow_mul hts.le, neg_mul, mul_one_div, mul_left_comm, ← mul_assoc]
+    have h1 : 0 ≤ (t - s) ^ (-(d / p : ℝ)) * a + c * K := by positivity
+    rw [e]
+    nlinarith
+  · refine (lintegral_mono_set (t := ball x R) (ball_subset_ball (by linarith))).trans_eq ?_
+    rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hε.ne', Real.rpow_one,
+      ENNReal.ofReal_mul hIR, ENNReal.ofReal_toReal hIt, ← volume_ball_eq x hR, hI, setLAverage_eq,
+      ENNReal.div_mul_cancel hV0 hVt]
+  · have e : (3 / 4 * R - R / 2) ^ (-(d / p * p / ε)) * (I.toReal * (R ^ (d : ℕ) * ω)) ^ (1 / ε) =
+        4 ^ ((d : ℝ) / ε) * ω ^ (1 / ε) * I.toReal ^ (1 / ε) := by
+      rw [div_mul_cancel₀ _ hp0.ne', show 3 / 4 * R - R / 2 = R / 4 by ring,
+        Real.mul_rpow hIR (by positivity), Real.mul_rpow (by positivity) hω.le,
+        ← Real.rpow_natCast, ← Real.rpow_mul hR.le, mul_one_div, Real.rpow_neg (by positivity),
+        Real.div_rpow hR.le (by norm_num)]
+      field_simp
+    rw [← ENNReal.toReal_rpow, e, mul_assoc C]
+    refine mul_le_mul_of_nonneg_left ?_ hC.le
+    have h1 : 0 ≤ 4 ^ ((d : ℝ) / ε) * ω ^ (1 / ε) * K + I.toReal ^ (1 / ε) := by positivity
     linarith
-  have hfinal := habs m (R / 2) (3 / 4 * R) (b * (R ^ ((d : ℝ) / ε) * I.toReal ^ (1 / ε)))
-    (C₀ * K) (by linarith) (by positivity) (by positivity)
-    (fun s _ ↦ ENNReal.toReal_nonneg)
-    ⟨M₀, by rintro _ ⟨s, hs, rfl⟩; exact hm_le hM₀ (hae₀ hs.2)⟩ hrec
-  refine (hle_m (by linarith)).mono fun y hy ↦ hy.trans (hfinal.trans ?_)
-  have h4 : R ^ ((d : ℝ) / ε) * (3 / 4 * R - R / 2) ^ (-((d : ℝ) / ε)) = 4 ^ ((d : ℝ) / ε) := by
-    rw [show 3 / 4 * R - R / 2 = R / 4 by ring, Real.rpow_neg (by positivity),
-      Real.div_rpow hR.le (by norm_num)]
-    field_simp
-  rw [← ENNReal.toReal_rpow]
-  set J := I.toReal ^ (1 / ε)
-  have hJ0 : 0 ≤ J := by positivity
-  calc C₁ * (b * (R ^ ((d : ℝ) / ε) * J) * (3 / 4 * R - R / 2) ^ (-((d : ℝ) / ε)) +
-        C₀ * K)
-      = C₁ * (b * 4 ^ ((d : ℝ) / ε) * J + C₀ * K) := by
-        rw [← h4]
-        ring
-    _ ≤ C₁ * ((b * 4 ^ ((d : ℝ) / ε) + C₀) * (J + K)) := by
-        refine mul_le_mul_of_nonneg_left ?_ hC₁.le
-        have h5 : 0 ≤ b * 4 ^ ((d : ℝ) / ε) * K := by positivity
-        have h6 : 0 ≤ C₀ * J := by positivity
-        linarith
-    _ = _ := by ring
 
 /-- **Smaller exponents**: suppose that `u₊^p` is integrable on `B_R(x)` and that, for all
 `s < t ≤ R`, a bound `a` of the integral of `u₊^p` over `B_t` gives the bound

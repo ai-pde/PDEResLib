@@ -135,17 +135,11 @@ variable {E}
 /-- `DG⁻` of `u` is `DG⁺` of `−u` (levels `k ↦ −k`). -/
 theorem memDGMinus_iff_memDGPlus_neg {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} :
     MemDGMinus E γ x R u g ↔ MemDGPlus E γ x R (fun y ↦ -u y) g := by
-  have hset₁ : ∀ k : ℝ, {y | k < -u y} = {y | u y < -k} := fun k ↦ by
-    ext y; exact lt_neg (a := k)
-  have hset₂ : ∀ k : ℝ, {y | -k < -u y} = {y | u y < k} := fun k ↦ by
-    ext y; exact neg_lt_neg_iff (b := u y)
-  have hmax₁ : ∀ (k : ℝ) y, -u y - k = -k - u y := fun k y ↦ by ring
-  have hmax₂ : ∀ (k : ℝ) y, -u y - -k = k - u y := fun k y ↦ by ring
-  constructor
-  · intro h x₀ r hr ρ hρ hρr k
-    simpa only [hset₁, hmax₁] using h x₀ r hr ρ hρ hρr (-k)
-  · intro h x₀ r hr ρ hρ hρr k
-    simpa only [hset₂, hmax₂] using h x₀ r hr ρ hρ hρr (-k)
+  have key : ∀ k : ℝ, {y | k < -u y} = {y | u y < -k} ∧ ∀ y, -u y - k = -k - u y := fun k ↦
+    ⟨Set.ext fun y ↦ lt_neg (a := k), fun y ↦ by ring⟩
+  refine ⟨fun h x₀ r hr ρ hρ hρr k ↦ ?_, fun h x₀ r hr ρ hρ hρr k ↦ ?_⟩
+  · simpa only [(key k).1, (key k).2] using h x₀ r hr ρ hρ hρr (-k)
+  · simpa only [(key (-k)).1, (key (-k)).2, neg_neg] using h x₀ r hr ρ hρ hρr (-k)
 
 /-- Without a source term, `MemDGPlusSource` is `MemDGPlus`. -/
 theorem memDGPlusSource_zero_iff {γ β τ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} :
@@ -160,6 +154,20 @@ theorem MemDGPlusSource.mono {γ K β τ : ℝ} {x x' : X} {R R' : ℝ} {u g : X
     MemDGPlusSource E γ K β τ x' R' u g :=
   fun x₀ r hr ↦ h x₀ r (hr.trans hsub)
 
+/-- `(a v + b − k)₊ᵖ = aᵖ (v − (k − b)/a)₊ᵖ` for `a > 0`. -/
+theorem ofReal_max_affine_sub_rpow {a : ℝ} (ha : 0 < a) (p v b k : ℝ) :
+    ENNReal.ofReal (max (a * v + b - k) 0 ^ p) =
+      ENNReal.ofReal (a ^ p) * ENNReal.ofReal (max (v - (k - b) / a) 0 ^ p) := by
+  rw [← ENNReal.ofReal_mul (by positivity), ← Real.mul_rpow ha.le (le_max_right _ _),
+    mul_max_of_nonneg _ _ ha.le, mul_sub, mul_div_cancel₀ _ ha.ne', mul_zero]
+  ring_nf
+
+/-- `{a v + b > k} = {v > (k − b)/a}` for `a > 0`. -/
+theorem setOf_lt_affine {ι : Type*} {a : ℝ} (ha : 0 < a) (u : ι → ℝ) (b k : ℝ) :
+    {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
+  ext y
+  simp only [Set.mem_ofPred_eq, div_lt_iff₀ ha, sub_lt_iff_lt_add, mul_comm a]
+
 /-- `DG⁺` with a source term under monotone affine maps: `(u, g) ↦ (a u + b, a g)` for `a ≥ 0`,
 since `(a u + b − k)₊ = a (u − (k − b)/a)₊` and `{a u + b > k} = {u > (k − b)/a}` for `a > 0`; for
 `a = 0` the left side vanishes. The size `K` of the source term is multiplied by `a`. -/
@@ -167,31 +175,19 @@ theorem MemDGPlusSource.affine {γ K β τ : ℝ} {x : X} {R : ℝ} {u g : X →
     (h : MemDGPlusSource E γ K β τ x R u g) (hK : 0 ≤ K) (hg : ∀ y, 0 ≤ g y) {a : ℝ} (ha : 0 ≤ a)
     (b : ℝ) :
     MemDGPlusSource E γ (a * K) β τ x R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
-  have hp : 0 < E.p := by linarith [E.one_lt_p]
   intro x₀ r hr ρ hρ hρr k
   have hr0 : 0 < r := hρ.trans hρr
   rcases ha.eq_or_lt with rfl | ha
-  · simp [Real.zero_rpow hp.ne']
-  have hset : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
-    ext y
-    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, div_lt_iff₀ ha]
-    constructor <;> intro <;> linarith
+  · simp [Real.zero_rpow (by linarith [E.one_lt_p] : E.p ≠ 0)]
   have hL : ∀ y, ENNReal.ofReal ((a * g y) ^ E.p) =
       ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (g y ^ E.p) := fun y ↦ by
     rw [Real.mul_rpow ha.le (hg y), ENNReal.ofReal_mul (by positivity)]
-  have hR' : ∀ y, ENNReal.ofReal (max (a * u y + b - k) 0 ^ E.p) =
-      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (max (u y - (k - b) / a) 0 ^ E.p) := fun y ↦ by
-    have : a * u y + b - k = a * (u y - (k - b) / a) := by field_simp; ring
-    rw [this, ← mul_zero a, ← mul_max_of_nonneg _ _ ha.le, mul_zero,
-      Real.mul_rpow ha.le (le_max_right _ _), ENNReal.ofReal_mul (by positivity)]
-  have hS : ENNReal.ofReal ((a * K * r ^ β / r) ^ E.p) =
-      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal ((K * r ^ β / r) ^ E.p) := by
-    rw [show a * K * r ^ β / r = a * (K * r ^ β / r) by ring,
-      Real.mul_rpow ha.le (by positivity), ENNReal.ofReal_mul (by positivity)]
-  simp only [hset, hL, hR', hS]
+  simp only [setOf_lt_affine ha, hL, ofReal_max_affine_sub_rpow ha]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    mul_left_comm, mul_assoc (ENNReal.ofReal (a ^ E.p)), ← mul_add]
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, mul_left_comm,
+    show a * K * r ^ β / r = a * (K * r ^ β / r) by ring, Real.mul_rpow ha.le (by positivity),
+    ENNReal.ofReal_mul (p := a ^ E.p) (by positivity), mul_assoc (ENNReal.ofReal (a ^ E.p)),
+    ← mul_add]
   gcongr
   exact h x₀ r hr ρ hρ hρr _
 
@@ -247,8 +243,7 @@ theorem dgClassSource_affine {γ K β τ : ℝ} {z : X} {r : ℝ} (hK : 0 ≤ K)
   obtain ⟨g, hadm, h₁, h₂⟩ := hu
   have hg := E.snd_nonneg z r _ hadm
   refine ⟨fun y ↦ a * g y, E.adm_affine z r _ hadm a b ha, h₁.affine hK hg ha b, ?_⟩
-  have := h₂.affine hK hg ha (-b)
-  convert this using 2 with y
+  convert h₂.affine hK hg ha (-b) using 2 with y
   ring
 
 /-- The class with a source term is closed under `u ↦ −u`. -/
@@ -260,10 +255,8 @@ theorem dgClassSource_neg {γ K β τ : ℝ} {z : X} {r : ℝ} {u : X → ℝ}
 variable (E) in
 /-- De Giorgi classes form a ball class. -/
 theorem isBallClass_dgClass (γ : ℝ) : IsBallClass E.toBallFamily (dgClass E γ) := by
-  have e : dgClass E γ = dgClassSource E γ 0 0 0 := by
-    funext x r
-    exact dgClassSource_zero.symm
-  rw [e]
+  rw [show dgClass E γ = dgClassSource E γ 0 0 0 from
+    funext₂ fun _ _ ↦ dgClassSource_zero.symm]
   refine ⟨fun z r z' r' hr' hsub u ↦ dgClassSource_restrict hr' hsub, fun z r u hu a b ha ↦ ?_,
     fun z r u ↦ dgClassSource_neg⟩
   simpa only [mul_zero] using dgClassSource_affine le_rfl hu ha b

@@ -61,12 +61,8 @@ theorem contDiff_crossDeriv {B : E × E → H} (hB : ContDiff ℝ ∞ B) : ContD
 
 /-- The iterates of `T` preserve smooth functions on `E × E`. -/
 theorem contDiff_crossDeriv_iterate {B : E × E → H} (hB : ContDiff ℝ ∞ B) (k : ℕ) :
-    ContDiff ℝ ∞ (crossDeriv^[k] B) := by
-  induction k with
-  | zero => exact hB
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact contDiff_crossDeriv ih
+    ContDiff ℝ ∞ (crossDeriv^[k] B) :=
+  Function.Iterate.rec (ContDiff ℝ ∞) hB (fun _ ↦ contDiff_crossDeriv) k
 
 /-- `T` preserves smoothness. -/
 theorem contDiff_paramCrossDeriv {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) :
@@ -76,12 +72,8 @@ theorem contDiff_paramCrossDeriv {A : P × (E × E) → H} (hA : ContDiff ℝ �
 
 /-- The iterates of `T` preserve smoothness. -/
 theorem contDiff_paramCrossDeriv_iterate {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) (k : ℕ) :
-    ContDiff ℝ ∞ (paramCrossDeriv^[k] A) := by
-  induction k with
-  | zero => exact hA
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact contDiff_paramCrossDeriv ih
+    ContDiff ℝ ∞ (paramCrossDeriv^[k] A) :=
+  Function.Iterate.rec (ContDiff ℝ ∞) hA (fun _ ↦ contDiff_paramCrossDeriv) k
 
 /-- For a fixed parameter, `paramCrossDeriv` is `crossDeriv`. -/
 theorem crossDeriv_prodMk {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) (p : P) :
@@ -96,13 +88,9 @@ theorem crossDeriv_prodMk {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) (p
 
 /-- For a fixed parameter, the iterates of `paramCrossDeriv` are those of `crossDeriv`. -/
 theorem crossDeriv_iterate_prodMk {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) (p : P) (k : ℕ) :
-    crossDeriv^[k] (fun q ↦ A (p, q)) = fun q ↦ paramCrossDeriv^[k] A (p, q) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih,
-      crossDeriv_prodMk (contDiff_paramCrossDeriv_iterate hA k)]
-    simp only [Function.iterate_succ_apply']
+    crossDeriv^[k] (fun q ↦ A (p, q)) = fun q ↦ paramCrossDeriv^[k] A (p, q) :=
+  iterate_apply_eq_of_invariant (f := fun (A : P × (E × E) → H) q ↦ A (p, q)) (P := ContDiff ℝ ∞)
+    (fun _ ↦ contDiff_paramCrossDeriv) (fun _ hA ↦ crossDeriv_prodMk hA p) hA k
 
 /-- `T` commutes with the derivatives `Dⁿ` in fixed directions. -/
 theorem paramCrossDeriv_iteratedFDeriv {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) {n : ℕ}
@@ -128,13 +116,10 @@ theorem paramCrossDeriv_iteratedFDeriv {A : P × (E × E) → H} (hA : ContDiff 
 /-- The iterates of `T` commute with the derivatives `Dⁿ` in fixed directions. -/
 theorem paramCrossDeriv_iterate_iteratedFDeriv {A : P × (E × E) → H} (hA : ContDiff ℝ ∞ A) {n : ℕ}
     (V : Fin n → P × (E × E)) (k : ℕ) : paramCrossDeriv^[k] (fun z ↦ iteratedFDeriv ℝ n A z V)
-      = fun z ↦ iteratedFDeriv ℝ n (paramCrossDeriv^[k] A) z V := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih,
-      paramCrossDeriv_iteratedFDeriv (contDiff_paramCrossDeriv_iterate hA k)]
-    simp only [Function.iterate_succ_apply']
+      = fun z ↦ iteratedFDeriv ℝ n (paramCrossDeriv^[k] A) z V :=
+  iterate_apply_eq_of_invariant (f := fun (A : P × (E × E) → H) z ↦ iteratedFDeriv ℝ n A z V)
+    (P := ContDiff ℝ ∞) (fun _ ↦ contDiff_paramCrossDeriv)
+    (fun _ hA ↦ paramCrossDeriv_iteratedFDeriv hA V) hA k
 
 /-- `T` is linear on finite sums of smooth functions. -/
 theorem paramCrossDeriv_smul_sum {κ : Type*} {s : Finset κ} {A : κ → P × (E × E) → H}
@@ -178,10 +163,7 @@ theorem IsDoubleSymbol.paramCrossDeriv_iterate {A : ι → (E × E) × (E × E) 
   induction k with
   | zero => simpa using hA
   | succ k ih =>
-    simp only [Function.iterate_succ_apply']
-    have h := ih.paramCrossDeriv
-    push_cast
-    rwa [← sub_sub]
+    simpa only [Function.iterate_succ_apply', Nat.cast_succ, ← sub_sub] using ih.paramCrossDeriv
 
 namespace IsAmplitude
 
@@ -208,14 +190,8 @@ theorem comp_smul_snd (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 ≤ M) {a 
   refine (HasSymbolBounds.reindex hB fun _ : Set.Icc 0 a ↦ ()).comp_clm
     (fun q ↦ pairBracket_rpow_nonneg _ _) (fun t ↦ scaleSnd (t : ℝ)) (A := 1) (fun t q ↦ ?_)
     zero_le_one fun t q v ↦ ?_
-  · have h2 : pairBracket (q.1, (t : ℝ) • q.2) ≤ pairBracket q := by
-      refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos _).le |>.2
-      rw [pairBracket_sq, pairBracket_sq]
-      gcongr
-      exact h1 t _
-    have h3 := (pairBracket_pos (q.1, (t : ℝ) • q.2)).le
-    rw [one_mul]
-    exact Real.rpow_le_rpow h3 h2 hM
+  · rw [one_mul]
+    exact Real.rpow_le_rpow (pairBracket_pos _).le (pairBracket_mono le_rfl (h1 t _)) hM
   · rw [one_mul]
     exact max_le_max le_rfl (h1 t _)
 
@@ -233,6 +209,20 @@ private theorem fderiv_apply_snd_eq_sum (B : E × E → H) (r : E × E) (η : E)
     · simp [Prod.snd_sum, (stdOrthonormalBasis ℝ E).sum_repr' η]
   conv_lhs => rw [h2, map_sum]
   simp only [map_smul]
+
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace H] in
+/-- The derivatives `∂_η B(y, tη) η` of `t ↦ B(y, tη)`, for `0 ≤ t ≤ a ≤ 1`, are amplitudes. -/
+private theorem fderiv_smul_snd (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 ≤ M) {a : ℝ}
+    (ha : a ≤ 1) : IsAmplitude (1 + M) fun (s : Set.Icc 0 a) q ↦
+      fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2) := by
+  have h : (fun (s : Set.Icc 0 a) (q : E × E) ↦ fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2))
+      = fun (s : Set.Icc 0 a) q ↦ ∑ i, ⟪stdOrthonormalBasis ℝ E i, q.2⟫
+        • fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, stdOrthonormalBasis ℝ E i) :=
+    funext fun s ↦ funext fun q ↦ fderiv_apply_snd_eq_sum B _ _
+  rw [h]
+  exact HasSymbolBounds.sum fun i _ ↦ IsAmplitude.clm_smul
+    ((hB.fderiv_apply (0, stdOrthonormalBasis ℝ E i)).comp_smul_snd hM ha)
+    ((innerSL ℝ (stdOrthonormalBasis ℝ E i)).comp (ContinuousLinearMap.snd ℝ E E))
 
 /-- The derivative of `t ↦ B(y, tη)` has the oscillatory integral of `(TB)(y, tη)`. -/
 private theorem oscIntegral_fderiv_smul_snd (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 ≤ M)
@@ -282,16 +272,7 @@ theorem oscIntegral_smul_snd_eq (hB : IsAmplitude M fun _ : Unit ↦ B) (hM : 0 
     (hB.crossDeriv.comp_smul_snd hM ht.2) hTs).1
   refine ⟨h1, ?_⟩
   -- The derivative in `s`, as a family of amplitudes.
-  have hE : IsAmplitude (1 + M) fun (s : Set.Icc 0 t) q ↦
-      fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2) := by
-    have h2 : (fun (s : Set.Icc 0 t) (q : E × E) ↦ fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, q.2))
-        = fun (s : Set.Icc 0 t) q ↦ ∑ i, ⟪stdOrthonormalBasis ℝ E i, q.2⟫
-          • fderiv ℝ B (q.1, (s : ℝ) • q.2) (0, stdOrthonormalBasis ℝ E i) :=
-      funext fun s ↦ funext fun q ↦ fderiv_apply_snd_eq_sum B _ _
-    rw [h2]
-    exact HasSymbolBounds.sum fun i _ ↦ IsAmplitude.clm_smul
-      ((hB.fderiv_apply (0, stdOrthonormalBasis ℝ E i)).comp_smul_snd hM ht.2)
-      ((innerSL ℝ (stdOrthonormalBasis ℝ E i)).comp (ContinuousLinearMap.snd ℝ E E))
+  have hE := hB.fderiv_smul_snd hM ht.2
   have hEs : ContDiff ℝ ∞ fun z : (E × E) × ℝ ↦ fderiv ℝ B (z.1.1, z.2 • z.1.2) (0, z.1.2) :=
     ((hBs.fderiv_right (m := ∞) (by simp)).comp hscale).clm_apply
       (contDiff_const.prodMk (contDiff_snd.comp contDiff_fst))

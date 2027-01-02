@@ -65,6 +65,13 @@ theorem norm_le_pairBracket (q : E × E) : ‖q‖ ≤ pairBracket q := by
   rcases max_choice ‖q.1‖ ‖q.2‖ with h | h <;> rw [h] <;>
     nlinarith [sq_nonneg ‖q.1‖, sq_nonneg ‖q.2‖]
 
+/-- `⟨(y, η)⟩` is increasing in `‖y‖` and `‖η‖`. -/
+theorem pairBracket_mono {p q : E × E} (h1 : ‖p.1‖ ≤ ‖q.1‖) (h2 : ‖p.2‖ ≤ ‖q.2‖) :
+    pairBracket p ≤ pairBracket q := by
+  refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos q).le |>.2
+  rw [pairBracket_sq, pairBracket_sq]
+  gcongr
+
 /-- `⟨η⟩ ≤ ⟨(y, η)⟩`. -/
 theorem bracket_snd_le_pairBracket (q : E × E) : bracket q.2 ≤ pairBracket q := by
   refine abs_le_of_sq_le_sq' ?_ (pairBracket_pos q).le |>.2
@@ -100,23 +107,9 @@ theorem isAddHaarMeasure_volume_prod [FiniteDimensional ℝ E] [MeasurableSpace 
 /-- Powers of `⟨q⟩` below minus the dimension of `E × E` are integrable. -/
 theorem integrable_pairBracket_rpow [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {r : ℝ} (hr : r < -Module.finrank ℝ (E × E)) :
-    Integrable fun q : E × E ↦ pairBracket q ^ r := by
-  have := isAddHaarMeasure_volume_prod (E := E)
-  have h := (integrable_one_add_norm (E := E × E) (μ := volume) (r := -r) (by linarith)).const_mul
-    ((2 : ℝ) ^ (-r))
-  refine h.mono' (continuous_pairBracket_rpow r).aestronglyMeasurable (.of_forall fun q ↦ ?_)
-  have h1 : 1 + ‖q‖ ≤ 2 * pairBracket q := by
-    linarith [norm_le_pairBracket q, one_le_pairBracket q]
-  have h2 : r ≤ 0 := by
-    have : (0 : ℝ) ≤ Module.finrank ℝ (E × E) := by positivity
-    linarith
-  rw [Real.norm_of_nonneg (pairBracket_rpow_nonneg q r), neg_neg]
-  have h3 := Real.rpow_le_rpow_of_nonpos (by positivity) h1 h2
-  rw [Real.mul_rpow zero_le_two (pairBracket_pos q).le] at h3
-  calc pairBracket q ^ r = 2 ^ (-r) * (2 ^ r * pairBracket q ^ r) := by
-        rw [← mul_assoc, ← Real.rpow_add zero_lt_two]
-        simp
-    _ ≤ 2 ^ (-r) * (1 + ‖q‖) ^ r := by gcongr
+    Integrable fun q : E × E ↦ pairBracket q ^ r :=
+  (WithLp.volume_preserving_toLp E E).integrable_comp_of_integrable (integrable_bracket_rpow
+    (by rwa [(WithLp.linearEquiv 2 ℝ (E × E)).finrank_eq]))
 
 /-! ### Amplitudes -/
 
@@ -128,14 +121,9 @@ abbrev IsAmplitude (M : ℝ) (B : ι → E × E → H) : Prop :=
 /-- `⟨q⟩^r` is an amplitude of growth `r`. -/
 theorem hasSymbolBounds_pairBracket_rpow (r : ℝ) :
     HasSymbolBounds (fun q : E × E ↦ pairBracket q ^ r) (fun _ ↦ normSeminorm ℝ (E × E))
-      fun (_ : ι) q ↦ pairBracket q ^ r := by
-  let L : E × E →L[ℝ] WithLp 2 (E × E) := (WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm
-  refine ((hasSymbolBounds_bracket_rpow (E := WithLp 2 (E × E)) r).reindex
-    fun _ : ι ↦ ()).comp_clm (fun ξ ↦ bracket_rpow_nonneg _ _) (fun _ ↦ L) (A := 1)
-    (fun _ q ↦ by rw [one_mul]; rfl) (norm_nonneg L) fun _ q v ↦ ?_
-  rw [bracketSeminorm_apply]
-  exact (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ (one_le_bracket _))).trans
-    (L.le_opNorm v)
+      fun (_ : ι) q ↦ pairBracket q ^ r :=
+  hasSymbolBounds_bracket_rpow_clm r
+    ((WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm : E × E →L[ℝ] WithLp 2 (E × E))
 
 /-- The phase `e^{−2πi y·η}` for `q = (y, η)`. -/
 def oscPhase (q : E × E) : ℂ :=
@@ -176,35 +164,24 @@ theorem HasSymbolBounds.oscStep_prodMk {w : P → ℝ} {r : P × (E × E) → Se
   have hC0 (z : P × (E × E)) : 0 ≤ pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) :=
     mul_nonneg (h0' z) (h0 z)
   -- The derivative in the direction `(η, y)`.
-  have h2 := hC.fderiv_comp_clm hC0 (ContinuousLinearMap.inr ℝ P (E × E)) (s := fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) fun z u ↦ by simpa using hr1 z u
   let J : P × (E × E) →L[ℝ] E × E :=
     (ContinuousLinearEquiv.prodComm ℝ E E : E × E →L[ℝ] E × E).comp
       (ContinuousLinearMap.snd ℝ P (E × E))
   have hJn (v : P × (E × E)) : ‖J v‖ = ‖v.2‖ := by
     change ‖(v.2.2, v.2.1)‖ = _
     rw [Prod.norm_def, Prod.norm_def, max_comm]
-  have h3 : HasSymbolBounds (fun z : P × (E × E) ↦ pairBracket z.2) r fun (_ : ι) z ↦ J z :=
-    hasSymbolBounds_clm (fun _ ↦ J) zero_le_one (fun z ↦ (pairBracket_pos _).le)
-      (fun _ z ↦ by simpa only [hJn, one_mul] using norm_le_pairBracket z.2) fun _ z v ↦ by
-        rw [hJn, one_mul]
-        exact (hr2 z v).trans (le_mul_of_one_le_left (apply_nonneg _ _) (one_le_pairBracket _))
-  have h4 := h2.bilinear (ContinuousLinearMap.id ℝ (E × E →L[ℝ] H)) h3
-    (fun z ↦ by simpa using hC0 z) fun z ↦ (pairBracket_pos _).le
+  have h4 := hC.fderiv_clm_apply hC0 (fun z ↦ one_le_pairBracket z.2) (.inr ℝ P (E × E)) J
+    hr1 (fun z ↦ (hJn z).trans_le (norm_le_pairBracket z.2)) fun z v ↦ (hJn v).trans_le (hr2 z v)
   let c : H →L[ℝ] H := ((2 * π * Complex.I : ℂ)⁻¹ • ContinuousLinearMap.id ℂ H).restrictScalars ℝ
-  have h5 (z : P × (E × E)) : 0 ≤ pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) * 1
-      * pairBracket z.2 := mul_nonneg (by simpa using hC0 z) (pairBracket_pos _).le
   have h6 := (hC.mono_weight hC0 (A := 1) fun z ↦ by
-    rw [one_mul, mul_one]
-    exact le_mul_of_one_le_right (hC0 z) (one_le_pairBracket _)).add (h4.clm_comp c h5)
+    rw [one_mul]
+    exact le_mul_of_one_le_right (hC0 z) (one_le_pairBracket z.2)).add
+      (h4.clm_comp c fun z ↦ mul_nonneg (hC0 z) (pairBracket_pos z.2).le)
   have h7 : (fun z : P × (E × E) ↦ w z.1 * pairBracket z.2 ^ (M - 1)) = fun z ↦
-      pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) * 1 * pairBracket z.2 := by
+      pairBracket z.2 ^ (-2 : ℝ) * (w z.1 * pairBracket z.2 ^ M) * pairBracket z.2 := by
     ext z
-    have h8 : pairBracket z.2 ^ (M - 1)
-        = pairBracket z.2 ^ (-2 : ℝ) * (pairBracket z.2 ^ M * pairBracket z.2) := by
-      rw [← Real.rpow_add_one (pairBracket_pos _).ne', ← Real.rpow_add (pairBracket_pos _)]
-      ring_nf
-    rw [h8]
+    rw [show M - 1 = -2 + (M + 1) by ring, Real.rpow_add (pairBracket_pos _),
+      Real.rpow_add_one (pairBracket_pos _).ne']
     ring
   rw [h7]
   convert h6 using 3 with i z
@@ -285,41 +262,45 @@ theorem integrable_oscPhase_smul (hB : IsAmplitude M B) (hM : M < -Module.finran
   rw [norm_smul, norm_oscPhase, one_mul]
   exact hC i q
 
+/-- **Integration by parts**: `∫ e^{−2πi y·η} ∂ᵥB = 2πi ∫ e^{−2πi y·η} (y·v₂ + v₁·η) B` for an
+amplitude `B` which decays faster than `⟨q⟩^{−dim−1}`. -/
+theorem integral_oscPhase_smul_fderiv (hB : IsAmplitude M B)
+    (hM : 1 + M < -Module.finrank ℝ (E × E)) (i : ι) (v : E × E) :
+    ∫ q, oscPhase q • fderiv ℝ (B i) q v
+      = (2 * π * Complex.I) • ∫ q, oscPhase q • (⟪v.2, q.1⟫ + ⟪v.1, q.2⟫) • B i q := by
+  have := isAddHaarMeasure_volume_prod (E := E)
+  let ℓ : E × E →L[ℝ] ℝ := (innerSL ℝ v.2).comp (.fst ℝ E E) + (innerSL ℝ v.1).comp (.snd ℝ E E)
+  have hc (q : E × E) : (2 * π * Complex.I * fderiv ℝ (fun q : E × E ↦ -⟪q.1, q.2⟫) q v : ℂ) •
+      oscPhase q • B i q = -((2 * π * Complex.I) • oscPhase q • ℓ q • B i q) := by
+    have hθ : fderiv ℝ (fun q : E × E ↦ -⟪q.1, q.2⟫) q v = -ℓ q := by
+      rw [fderiv_fun_neg, neg_apply, fderiv_inner_apply ℝ differentiableAt_fst
+        differentiableAt_snd, fderiv_fst, fderiv_snd]
+      simp [ℓ, real_inner_comm]
+    rw [hθ, ← Complex.coe_smul (ℓ q), smul_smul, smul_smul, smul_smul, ← neg_smul]
+    push_cast
+    ring_nf
+  have h := integral_fourierChar_smul_fderiv (μ := volume) (θ := fun q : E × E ↦ -⟪q.1, q.2⟫)
+    (g := B i) (v := v) (differentiable_fst.inner ℝ differentiable_snd).neg
+    ((hB.contDiff i).differentiable (by simp)) (hB.integrable_oscPhase_smul (by linarith) i)
+    ((hB.fderiv_apply v).integrable_oscPhase_smul (by linarith) i)
+    ((((hB.clm_smul ℓ).integrable_oscPhase_smul hM i).smul (2 * π * Complex.I)).neg.congr
+      (.of_forall fun q ↦ (hc q).symm))
+  refine h.trans ?_
+  rw [← integral_neg, ← integral_smul]
+  exact integral_congr_ae (.of_forall fun q ↦ (congrArg Neg.neg (hc q)).trans (neg_neg _))
+
 /-- Integration by parts in one direction `v`, for a linear function `ℓ` which vanishes on `v` and
-is minus the derivative of `−y·η` in the direction `v`. -/
+is the derivative of `y·η` in the direction `v`. -/
 private theorem integral_clm_smul_fderiv (hB : IsAmplitude M B)
-    (hM : M + 2 < -Module.finrank ℝ (E × E)) (i : ι) (ℓ : E × E →L[ℝ] ℝ) (v : E × E)
-    (hv : ℓ v = 0) (hℓ : ∀ q, fderiv ℝ (fun q : E × E ↦ -⟪q.1, q.2⟫) q v = -ℓ q) :
+    (hM : M + 2 < -Module.finrank ℝ (E × E)) (i : ι) {ℓ : E × E →L[ℝ] ℝ} {v : E × E}
+    (hv : ℓ v = 0) (hℓ : ∀ q : E × E, ⟪v.2, q.1⟫ + ⟪v.1, q.2⟫ = ℓ q) :
     ∫ q, oscPhase q • ℓ q • fderiv ℝ (B i) q v
       = (2 * π * Complex.I) • ∫ q, oscPhase q • ℓ q ^ 2 • B i q := by
-  have := isAddHaarMeasure_volume_prod (E := E)
-  have h1 := hB.clm_smul ℓ
-  have h2 := h1.clm_smul ℓ
-  have h3 : ∀ q, fderiv ℝ (fun q ↦ ℓ q • B i q) q v = ℓ q • fderiv ℝ (B i) q v := fun q ↦ by
+  have h1 (q : E × E) : fderiv ℝ (fun q ↦ ℓ q • B i q) q v = ℓ q • fderiv ℝ (B i) q v := by
     rw [fderiv_fun_smul ℓ.differentiableAt ((hB.contDiff i).differentiable (by simp) q)]
     simp [hv]
-  have h4 := integral_fourierChar_smul_fderiv (μ := volume) (θ := fun q : E × E ↦ -⟪q.1, q.2⟫)
-    (g := fun q ↦ ℓ q • B i q) (v := v) (differentiable_fst.inner ℝ differentiable_snd).neg
-    ((h1.contDiff i).differentiable (by simp)) (h1.integrable_oscPhase_smul (by linarith) i)
-    ((h1.fderiv_apply v).integrable_oscPhase_smul (by linarith) i) (by
-      refine ((h2.integrable_oscPhase_smul (by linarith) i).smul (-(2 * π * Complex.I))).congr
-        (.of_forall fun q ↦ ?_)
-      simp only [hℓ, Pi.smul_apply, oscPhase]
-      rw [smul_comm _ (𝐞 _ : ℂ), smul_comm _ (𝐞 _ : ℂ)]
-      congr 1
-      rw [← Complex.coe_smul (ℓ q), smul_smul]
-      push_cast
-      ring_nf)
-  simp only [h3, hℓ] at h4
-  change ∫ q, (𝐞 (-⟪q.1, q.2⟫) : ℂ) • ℓ q • fderiv ℝ (B i) q v = _
-  rw [h4, ← integral_neg, ← integral_smul]
-  refine integral_congr_ae (.of_forall fun q ↦ ?_)
-  simp only [oscPhase]
-  rw [smul_comm _ (𝐞 _ : ℂ), smul_comm _ (𝐞 _ : ℂ), ← smul_neg]
-  congr 1
-  rw [← Complex.coe_smul (ℓ q), ← Complex.coe_smul (ℓ q ^ 2), smul_smul, smul_smul, ← neg_smul]
-  push_cast
-  ring_nf
+  simpa only [h1, hℓ, smul_smul, ← pow_two] using
+    (hB.clm_smul ℓ).integral_oscPhase_smul_fderiv (by linarith) i v
 
 /-- **`oscStep` does not change the integral** against the phase, if `B` decays faster than
 `⟨q⟩^{−dim}`. -/
@@ -328,87 +309,48 @@ theorem integral_oscStep (hB : IsAmplitude M B) (hM : M < -Module.finrank ℝ (E
   let b := stdOrthonormalBasis ℝ E
   let C : E × E → H := fun q ↦ pairBracket q ^ (-2 : ℝ) • B i q
   have hC : IsAmplitude (-2 + M) fun i q ↦ pairBracket q ^ (-2 : ℝ) • B i q := hB.pairBracket_smul
-  let ℓ₁ (j) : E × E →L[ℝ] ℝ := (innerSL ℝ (b j)).comp (ContinuousLinearMap.fst ℝ E E)
-  let ℓ₂ (j) : E × E →L[ℝ] ℝ := (innerSL ℝ (b j)).comp (ContinuousLinearMap.snd ℝ E E)
-  have hθ (q v : E × E) : fderiv ℝ (fun q : E × E ↦ -⟪q.1, q.2⟫) q v
-      = -(⟪q.1, v.2⟫ + ⟪v.1, q.2⟫) := by
-    rw [fderiv_fun_neg, neg_apply, fderiv_inner_apply ℝ differentiableAt_fst differentiableAt_snd,
-      fderiv_fst, fderiv_snd]
-    rfl
-  have h1 (j) : ∫ q, oscPhase q • ℓ₂ j q • fderiv ℝ C q (b j, 0)
-      = (2 * π * Complex.I) • ∫ q, oscPhase q • ℓ₂ j q ^ 2 • C q :=
-    hC.integral_clm_smul_fderiv (by linarith) i (ℓ₂ j) (b j, 0) (by simp [ℓ₂])
-      fun q ↦ (hθ q _).trans (by simp [ℓ₂])
-  have h2 (j) : ∫ q, oscPhase q • ℓ₁ j q • fderiv ℝ C q (0, b j)
-      = (2 * π * Complex.I) • ∫ q, oscPhase q • ℓ₁ j q ^ 2 • C q :=
-    hC.integral_clm_smul_fderiv (by linarith) i (ℓ₁ j) (0, b j) (by simp [ℓ₁])
-      fun q ↦ (hθ q _).trans (by simp [ℓ₁, real_inner_comm])
-  have i1 (j) : Integrable fun q ↦ oscPhase q • ℓ₂ j q • fderiv ℝ C q (b j, 0) :=
-    ((hC.fderiv_apply (b j, 0)).clm_smul (ℓ₂ j)).integrable_oscPhase_smul (by linarith) i
-  have i2 (j) : Integrable fun q ↦ oscPhase q • ℓ₁ j q • fderiv ℝ C q (0, b j) :=
-    ((hC.fderiv_apply (0, b j)).clm_smul (ℓ₁ j)).integrable_oscPhase_smul (by linarith) i
-  have i3 (ℓ : E × E →L[ℝ] ℝ) : Integrable fun q ↦ oscPhase q • ℓ q ^ 2 • C q := by
-    refine (((hC.clm_smul ℓ).clm_smul ℓ).integrable_oscPhase_smul (by linarith) i).congr
+  -- The directions `v s` and the linear functions `ℓ s`, with `(η, y) = ∑ ℓ s (y, η) v s`.
+  let v := Sum.elim (fun j ↦ (b j, (0 : E))) fun j ↦ ((0 : E), b j)
+  let ℓ : _ → E × E →L[ℝ] ℝ :=
+    Sum.elim (fun j ↦ (innerSL ℝ (b j)).comp (ContinuousLinearMap.snd ℝ E E))
+      fun j ↦ (innerSL ℝ (b j)).comp (ContinuousLinearMap.fst ℝ E E)
+  have h1 (s) : ∫ q, oscPhase q • ℓ s q • fderiv ℝ C q (v s)
+      = (2 * π * Complex.I) • ∫ q, oscPhase q • ℓ s q ^ 2 • C q :=
+    hC.integral_clm_smul_fderiv (by linarith) i (by rcases s with j | j <;> simp [ℓ, v])
+      fun q ↦ by rcases s with j | j <;> simp [ℓ, v]
+  have i1 (s) : Integrable fun q ↦ oscPhase q • ℓ s q • fderiv ℝ C q (v s) :=
+    ((hC.fderiv_apply (v s)).clm_smul (ℓ s)).integrable_oscPhase_smul (by linarith) i
+  have i2 (s) : Integrable fun q ↦ oscPhase q • ℓ s q ^ 2 • C q := by
+    refine (((hC.clm_smul (ℓ s)).clm_smul (ℓ s)).integrable_oscPhase_smul (by linarith) i).congr
       (.of_forall fun q ↦ ?_)
     simp only [C, smul_smul, pow_two, mul_assoc]
-  have i4 : Integrable fun q ↦ oscPhase q • C q := hC.integrable_oscPhase_smul (by linarith) i
-  have h3 (q : E × E) : fderiv ℝ C q (q.2, q.1) = ∑ j, (ℓ₂ j q • fderiv ℝ C q (b j, 0)
-      + ℓ₁ j q • fderiv ℝ C q (0, b j)) := by
-    have h4 : (q.2, q.1) = ∑ j, (ℓ₂ j q • (b j, (0 : E)) + ℓ₁ j q • ((0 : E), b j)) := by
+  have i3 : Integrable fun q ↦ oscPhase q • C q := hC.integrable_oscPhase_smul (by linarith) i
+  have h2 (q : E × E) : oscPhase q • PDEResLib.oscStep (B i) q = oscPhase q • C q
+      + (2 * π * Complex.I)⁻¹ • ∑ s, oscPhase q • ℓ s q • fderiv ℝ C q (v s) := by
+    have h : (q.2, q.1) = ∑ s, ℓ s q • v s := by
       ext
-      · simp [Prod.fst_sum, ℓ₂, b.sum_repr' q.2]
-      · simp [Prod.snd_sum, ℓ₁, b.sum_repr' q.1]
-    conv_lhs => rw [h4, map_sum]
-    simp only [map_add, map_smul]
-  have h5 : ∫ q, oscPhase q • fderiv ℝ C q (q.2, q.1)
-      = (2 * π * Complex.I) • ∫ q, oscPhase q • (‖q.1‖ ^ 2 + ‖q.2‖ ^ 2) • C q := by
-    have h6 (q : E × E) : (‖q.1‖ ^ 2 + ‖q.2‖ ^ 2) • C q
-        = ∑ j, (ℓ₂ j q ^ 2 • C q + ℓ₁ j q ^ 2 • C q) := by
-      rw [Finset.sum_add_distrib, ← Finset.sum_smul, ← Finset.sum_smul, ← add_smul, add_comm]
-      simp only [ℓ₁, ℓ₂, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
-        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', ← b.sum_sq_inner_right]
-    simp only [h3, h6, Finset.smul_sum, smul_add]
-    have i7 (j) : Integrable fun q ↦ oscPhase q • ℓ₂ j q • fderiv ℝ C q (b j, 0)
-        + oscPhase q • ℓ₁ j q • fderiv ℝ C q (0, b j) := (i1 j).add (i2 j)
-    have i8 (j) : Integrable fun q ↦ oscPhase q • ℓ₂ j q ^ 2 • C q
-        + oscPhase q • ℓ₁ j q ^ 2 • C q := (i3 (ℓ₂ j)).add (i3 (ℓ₁ j))
-    rw [integral_finsetSum _ fun j _ ↦ i7 j, integral_finsetSum _ fun j _ ↦ i8 j,
-      Finset.smul_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [integral_add (i1 j) (i2 j), integral_add (i3 _) (i3 _), h1, h2, smul_add]
-  have i5 : Integrable fun q ↦ oscPhase q • fderiv ℝ C q (q.2, q.1) := by
-    simp only [h3, Finset.smul_sum, smul_add]
-    exact integrable_finsetSum _ fun j _ ↦ (i1 j).add (i2 j)
-  have i6 : Integrable fun q ↦ oscPhase q • (‖q.1‖ ^ 2 + ‖q.2‖ ^ 2) • C q := by
-    refine ((hB.integrable_oscPhase_smul hM i).sub i4).congr (.of_forall fun q ↦ ?_)
-    simp only [Pi.sub_apply, ← smul_sub]
-    congr 1
-    have h7 : B i q = pairBracket q ^ 2 • C q := by
+      · simp [Prod.fst_sum, ℓ, v, b.sum_repr' q.2]
+      · simp [Prod.snd_sum, ℓ, v, b.sum_repr' q.1]
+    simp_rw [← map_smul, ← Finset.smul_sum, ← map_sum, ← h]
+    rw [PDEResLib.oscStep, smul_add, smul_comm (oscPhase q) (2 * π * Complex.I)⁻¹]
+  have h3 (q : E × E) :
+      oscPhase q • B i q = oscPhase q • C q + ∑ s, oscPhase q • ℓ s q ^ 2 • C q := by
+    have h : B i q = pairBracket q ^ 2 • C q := by
       simp only [C, smul_smul]
       rw [← Real.rpow_two, ← Real.rpow_add (pairBracket_pos q)]
       simp
-    rw [h7, pairBracket_sq]
+    have h' : ∑ s, ℓ s q ^ 2 = ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2 := by
+      simp [ℓ, b.sum_sq_inner_right, add_comm]
+    rw [← Finset.smul_sum, ← Finset.sum_smul, h', h, pairBracket_sq]
     module
-  calc ∫ q, oscPhase q • PDEResLib.oscStep (B i) q
-      = ∫ q, (oscPhase q • C q
-          + (2 * π * Complex.I)⁻¹ • oscPhase q • fderiv ℝ C q (q.2, q.1)) := by
-        refine integral_congr_ae (.of_forall fun q ↦ ?_)
-        simp only [PDEResLib.oscStep, smul_add, C]
-        rw [smul_comm (oscPhase q) (2 * π * Complex.I)⁻¹]
-    _ = (∫ q, oscPhase q • C q) + ∫ q, oscPhase q • (‖q.1‖ ^ 2 + ‖q.2‖ ^ 2) • C q := by
-        have i9 : Integrable fun q ↦ (2 * π * Complex.I)⁻¹ • oscPhase q
-            • fderiv ℝ C q (q.2, q.1) := i5.smul _
-        rw [integral_add i4 i9, integral_smul, h5, inv_smul_smul₀ Complex.two_pi_I_ne_zero]
-    _ = ∫ q, oscPhase q • B i q := by
-        rw [← integral_add i4 i6]
-        refine integral_congr_ae (.of_forall fun q ↦ ?_)
-        have h7 : B i q = pairBracket q ^ 2 • C q := by
-          simp only [C, smul_smul]
-          rw [← Real.rpow_two, ← Real.rpow_add (pairBracket_pos q)]
-          simp
-        simp only [h7, pairBracket_sq, ← smul_add]
-        congr 1
-        module
+  have i4 : Integrable fun q ↦
+      (2 * π * Complex.I)⁻¹ • ∑ s, oscPhase q • ℓ s q • fderiv ℝ C q (v s) :=
+    (integrable_finsetSum _ fun s _ ↦ i1 s).smul _
+  simp_rw [h2, h3]
+  rw [integral_add i3 i4, integral_smul,
+    integral_finsetSum _ fun s _ ↦ i1 s, integral_add i3 (integrable_finsetSum _ fun s _ ↦ i2 s),
+    integral_finsetSum _ fun s _ ↦ i2 s, Finset.sum_congr rfl fun s _ ↦ h1 s, ← Finset.smul_sum,
+    inv_smul_smul₀ Complex.two_pi_I_ne_zero]
 
 end IsAmplitude
 

@@ -65,10 +65,9 @@ theorem hasWeakLineDeriv_of_forall_integral_mul_deriv_eq {a b c : ℝ} (hab : a 
     ht₀ hw.locallyIntegrableOn
   have hC := (hasWeakFDeriv_const (μ := volume) (Ω := ⟨Ioo a b, isOpen_Ioo⟩)
     (c + ∫ s in a..t₀, w s)).2 1
-  have hsum := hC.add hP
   have hwI : IntegrableOn w (Icc a b) := by
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hw
-  refine hsum.congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
+  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
   filter_upwards [hae, ae_restrict_mem measurableSet_Ioo] with t ht htI
   have hi : ∀ x ∈ Icc a b, IntervalIntegrable w volume a x := fun x hx ↦
     (hwI.mono_set (by rw [uIcc_of_le hx.1]; exact Icc_subset_Icc_right hx.2)).intervalIntegrable
@@ -89,8 +88,6 @@ omit [CompleteSpace V] in
 private theorem locallyIntegrableOn_of_memLp {E : Type*} [NormedAddCommGroup E]
     {r : ℝ≥0∞} (hr : 1 ≤ r) {f : ℝ → E} (hf : MemLp f r (volume.restrict (Ioo a b))) :
     LocallyIntegrableOn f (Ioo a b) := by
-  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
-    isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   exact IntegrableOn.locallyIntegrableOn (hf.integrable hr)
 
 /-- **Tested weak derivatives give `u' = w` in `V'`**: if `u ∈ Lᵖ(a, b; V)`, `w ∈ L^q(a, b; V')`
@@ -108,11 +105,10 @@ theorem memW_of_forall_hasWeakLineDeriv_apply {S : Set V}
   refine ⟨hu, hw, ?_⟩
   rw [hasWeakLineDeriv_iff_integral]
   refine ⟨hf, hg, fun φ ↦ ContinuousLinearMap.ext_on hS fun v hv ↦ ?_⟩
-  have hv' := (hasWeakLineDeriv_iff_integral.1 (h v hv)).2.2 φ
   rw [neg_apply,
     ContinuousLinearMap.integral_apply (integrable_fderiv_testFunction_smul φ 1 hf),
-    ContinuousLinearMap.integral_apply (integrable_testFunction_smul φ hg)]
-  simpa using hv'
+    ContinuousLinearMap.integral_apply (TestFunction.integrable_smul φ hg)]
+  simpa using ((hasWeakLineDeriv_iff_integral.1 (h v hv)).2.2 φ)
 
 /-- **Paper-form weak identities give `u' = w` in `V'`**: the identities
 `-∫ₐᵇ ⟨ι u, ι v⟩ η' = η(a) ⟨u₀, ι v⟩ + ∫ₐᵇ w(t) v η` for `v ∈ S` (dense span) and all smooth `η`
@@ -125,14 +121,10 @@ theorem memW_of_forall_weak_initial (hab : a < b) {S : Set V}
         η a * ⟪u₀, G.ι v⟫ + ∫ t in Ioo a b, w t v * η t) :
     G.MemW a b p q u w := by
   refine G.memW_of_forall_hasWeakLineDeriv_apply hS hp hq hu hw fun v hv ↦ ?_
-  have hwv : MemLp (fun t ↦ w t v) q (volume.restrict (Ioo a b)) :=
-    (ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' hw
-  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
-    isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   exact hasWeakLineDeriv_of_forall_integral_mul_deriv_eq hab
     (locallyIntegrableOn_of_memLp hp ((ContinuousLinearMap.apply ℝ ℝ v).comp_memLp'
       (G.jι.comp_memLp' hu)))
-    (hwv.integrable hq) (h v hv)
+    (((ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' hw).integrable hq) (h v hv)
 
 /-- **The initial value from the paper-form identities**: if `ũ` is continuous on `[a, b]` and
 agrees a.e. with `ι ∘ u` on `(a, b)`, and the paper-form identities hold for `v` in a set with
@@ -182,8 +174,6 @@ theorem MemW.continuousRep_left_eq_of_forall_weak_initial [p.HolderConjugate q] 
       -∫ t in Ioo a b, G.jι (u t) v * deriv η t =
         η a * ⟪u₀, G.ι v⟫ + ∫ t in Ioo a b, w t v * η t) :
     G.continuousRep a b u a = u₀ := by
-  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
-    isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   exact G.eq_left_of_forall_weak_initial hab hS (hW.continuousOn_continuousRep hab)
     (hW.continuousRep_ae_eq hab) (hW.memLp_deriv.integrable (ENNReal.HolderConjugate.one_le q p))
     u₀ h
@@ -235,8 +225,6 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_initial {S : Set E}
   have hu (s : ℝ) : ũ s = J (J.symm (ũ s)) := (J.apply_symm_apply _).symm
   simp only [G, GelfandTriple.refl_ι, ContinuousLinearMap.id_apply] at ht
   rw [← ht, map_add, ← h0, ← hu, ← sub_eq_iff_eq_add', ← hu, hd]
-  ext v
-  simp [J]
   rfl
 
 end Hilbert

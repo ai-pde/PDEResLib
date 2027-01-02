@@ -41,23 +41,14 @@ theorem eLpNorm_count_mono_exponent (a : ℕ → ℝ≥0∞) {q₁ q₂ : ℝ≥
   have hr₁₂ : r₁ ≤ r₂ := ENNReal.toReal_mono hq₂t h
   have hsum : ∑' k, a k ^ r₁ = N ^ r₁ := by
     rw [hN, eLpNorm_count_eq _ hq₁ hq₁t, one_div, ENNReal.rpow_inv_rpow hr₁.ne']
-  rw [eLpNorm_count_eq _ hq₂0 hq₂t]
-  calc (∑' k, a k ^ r₂) ^ (1 / r₂)
-      ≤ (N ^ r₂) ^ (1 / r₂) := by
-        refine ENNReal.rpow_le_rpow ?_ (by positivity)
-        calc ∑' k, a k ^ r₂ = ∑' k, a k ^ r₁ * a k ^ (r₂ - r₁) := by
-              congr 1; funext k
-              rw [← ENNReal.rpow_add_of_nonneg _ _ hr₁.le (by linarith)]
-              congr 1; ring
-          _ ≤ ∑' k, a k ^ r₁ * N ^ (r₂ - r₁) := by
-              gcongr with k
-              exact ha k
-          _ = N ^ r₁ * N ^ (r₂ - r₁) := by rw [ENNReal.tsum_mul_right, hsum]
-          _ = N ^ r₂ := by
-              rw [← ENNReal.rpow_add_of_nonneg _ _ hr₁.le (by linarith)]
-              congr 1; ring
-    _ = N := by
-        rw [one_div, ENNReal.rpow_rpow_inv (hr₁.trans_le hr₁₂).ne']
+  have hsplit (x : ℝ≥0∞) : x ^ r₂ = x ^ r₁ * x ^ (r₂ - r₁) := by
+    rw [← ENNReal.rpow_add_of_nonneg _ _ hr₁.le (sub_nonneg.2 hr₁₂), add_sub_cancel]
+  rw [eLpNorm_count_eq _ hq₂0 hq₂t, one_div, ENNReal.rpow_inv_le_iff (hr₁.trans_le hr₁₂),
+    hsplit N, ← hsum, ← ENNReal.tsum_mul_right]
+  refine tsum_le_tsum fun k ↦ ?_
+  rw [hsplit]
+  gcongr
+  exact ha k
 
 namespace Cutoff
 
@@ -111,19 +102,12 @@ theorem besovNorm_mono_left {s₁ s₂ : ℝ} {q : ℝ≥0∞} (h : s₁ ≤ s�
 /-- `B^{s₂}_{p,∞} ⊂ B^{s₁}_{p,q}` for `s₁ < s₂`, with constant `‖(2^{-j(s₂−s₁)})‖_{ℓ^q}`. -/
 theorem besovNorm_le_of_lt {s₁ s₂ : ℝ} (q : ℝ≥0∞) (u : 𝓢'(V, ℂ)) :
     χ.besovNorm s₁ p q u ≤ geomConst (s₂ - s₁) q * χ.besovNorm s₂ p ∞ u := by
-  set M := χ.besovNorm s₂ p ∞ u
-  have hpt : ∀ j, χ.besovSeq s₁ p u j ≤ M * weight (-(s₂ - s₁)) j := fun j ↦ by
-    have h := χ.besovSeq_le_besovNorm (s := s₂) (p := p) (q := ∞) ENNReal.top_ne_zero u j
-    calc χ.besovSeq s₁ p u j = weight (-(s₂ - s₁)) j * χ.besovSeq s₂ p u j := by
-          rw [besovSeq, besovSeq, ← mul_assoc, ← weight_add]
-          congr 2
-          ring
-      _ ≤ weight (-(s₂ - s₁)) j * M := mul_le_mul_right h _
-      _ = M * weight (-(s₂ - s₁)) j := mul_comm _ _
-  calc χ.besovNorm s₁ p q u ≤ eLpNorm (fun j ↦ M * weight (-(s₂ - s₁)) j) q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j ↦ by simpa using hpt j
-    _ = M * geomConst (s₂ - s₁) q := eLpNorm_count_const_mul _ _
-    _ = geomConst (s₂ - s₁) q * M := mul_comm _ _
+  rw [mul_comm]
+  refine eLpNorm_count_le_const_mul fun j ↦ ?_
+  have h := χ.besovSeq_le_besovNorm (s := s₂) (p := p) (q := ∞) ENNReal.top_ne_zero u j
+  refine le_trans (le_of_eq ?_) (mul_le_mul_left h (weight (-(s₂ - s₁)) j))
+  rw [besovSeq, besovSeq, mul_right_comm, ← weight_add]
+  simp
 
 /-- **Sobolev-type embedding** `B^s_{p₁,q} ⊂ B^{s − δ}_{p₂,q}`, `δ = d (1/p₁ − 1/p₂)`, `p₁ ≤ p₂`. -/
 theorem besovNorm_sub_le_mul_besovNorm {p₂ : ℝ≥0∞} [Fact (1 ≤ p₂)] (hp : p ≤ p₂) (s : ℝ) (q : ℝ≥0∞)
@@ -132,28 +116,18 @@ theorem besovNorm_sub_le_mul_besovNorm {p₂ : ℝ≥0∞} [Fact (1 ≤ p₂)] (
       ENNReal.ofReal ((2 : ℝ) ^ ((Module.finrank ℝ V : ℝ) * ((p⁻¹).toReal - (p₂⁻¹).toReal))) *
         χ.lowConst (1 + p₂⁻¹ - p⁻¹)⁻¹ * χ.besovNorm s p q u := by
   set δ := (Module.finrank ℝ V : ℝ) * ((p⁻¹).toReal - (p₂⁻¹).toReal) with hδ
-  set C := ENNReal.ofReal ((2 : ℝ) ^ δ) * χ.lowConst (1 + p₂⁻¹ - p⁻¹)⁻¹ with hC
-  have hpt : ∀ j, χ.besovSeq (s - δ) p₂ u j ≤ C * χ.besovSeq s p u j := fun j ↦ by
-    have hB := χ.distLpNorm_blockOp_le_of_le hp j u
-    have hw : weight (s - δ) j * ENNReal.ofReal (((2 : ℝ) ^ (j + 1)) ^ δ) =
-        ENNReal.ofReal ((2 : ℝ) ^ δ) * weight s j := by
-      rw [weight, weight, ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_natCast,
-        ← Real.rpow_mul (by norm_num), ← Real.rpow_add two_pos, ← Real.rpow_add two_pos]
-      congr 2
-      push_cast
-      ring
-    calc χ.besovSeq (s - δ) p₂ u j
-        ≤ weight (s - δ) j * (ENNReal.ofReal (((2 : ℝ) ^ (j + 1)) ^ δ) *
-            χ.lowConst (1 + p₂⁻¹ - p⁻¹)⁻¹ * distLpNorm p (χ.blockOp j u)) :=
-          mul_le_mul_right hB _
-      _ = C * χ.besovSeq s p u j := by
-          rw [besovSeq, hC, ← mul_assoc, ← mul_assoc, hw]
-          ring
-  calc χ.besovNorm (s - δ) p₂ q u
-      ≤ eLpNorm (fun j ↦ C * χ.besovSeq s p u j) q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j ↦ by simpa using hpt j
-    _ = C * χ.besovNorm s p q u := eLpNorm_count_const_mul _ _
+  refine eLpNorm_count_le_const_mul fun j ↦ ?_
+  have hw : weight (s - δ) j * ENNReal.ofReal (((2 : ℝ) ^ (j + 1)) ^ δ) =
+      ENNReal.ofReal ((2 : ℝ) ^ δ) * weight s j := by
+    rw [weight, weight, ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_natCast,
+      ← Real.rpow_mul (by norm_num), ← Real.rpow_add two_pos, ← Real.rpow_add two_pos]
+    congr 2
+    push_cast
+    ring
+  refine (mul_le_mul_right (χ.distLpNorm_blockOp_le_of_le hp j u) _).trans_eq ?_
+  rw [besovSeq, ← mul_assoc, ← mul_assoc, hw]
+  ring
 
 /-- `L^p ⊂ B^0_{p,∞}`. -/
 theorem besovNorm_zero_top_le (u : 𝓢'(V, ℂ)) :
@@ -180,12 +154,8 @@ theorem distLpNorm_le_besovNorm_zero_one (u : 𝓢'(V, ℂ)) :
     ne_top_of_le_ne_top hB (le_tsum (fun j ↦ distLpNorm p (χ.blockOp j u)) j)
   choose f hf hfn using fun j ↦ exists_eq_of_distLpNorm_ne_top (hfin j)
   -- absolute convergence in `L^p`
-  have hnorm : ∀ j, ‖f j‖ = (distLpNorm p (χ.blockOp j u)).toReal := fun j ↦ by
-    rw [← hfn j, ← toReal_eNorm]
-  have hsumm : Summable fun j ↦ ‖f j‖ := by
-    simp_rw [hnorm]
-    exact ENNReal.summable_toReal hB
-  obtain ⟨F, hF⟩ := hsumm.of_norm
+  simp_rw [← hfn] at hB ⊢
+  obtain ⟨F, hF⟩ := Summable.of_eNorm hB
   -- the sum is `u`
   have hFu : (F : 𝓢'(V, ℂ)) = u := by
     have h1 : HasSum (fun j ↦ ((f j : Lp ℂ p (volume : Measure V)) : 𝓢'(V, ℂ)))
@@ -195,17 +165,8 @@ theorem distLpNorm_le_besovNorm_zero_one (u : 𝓢'(V, ℂ)) :
     simp_rw [hf] at h1
     have h2 := (h1.tendsto_sum_nat).comp (tendsto_add_atTop_nat 1)
     exact tendsto_nhds_unique h2 (χ.tendsto_sum_blockOp u)
-  -- `‖F‖ ≤ ∑ ‖f_j‖`
-  have hle : ‖F‖ ≤ ∑' j, ‖f j‖ := by
-    rw [← hF.tsum_eq]
-    exact norm_tsum_le_tsum_norm hsumm
-  calc distLpNorm p u = ‖F‖ₑ := by rw [← hFu, distLpNorm_coe]
-    _ = ENNReal.ofReal ‖F‖ := (ofReal_norm F).symm
-    _ ≤ ENNReal.ofReal (∑' j, ‖f j‖) := ENNReal.ofReal_le_ofReal hle
-    _ = ∑' j, ENNReal.ofReal ‖f j‖ := ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ norm_nonneg _) hsumm
-    _ = ∑' j, distLpNorm p (χ.blockOp j u) := by
-        congr 1; funext j
-        rw [ofReal_norm, hfn]
+  rw [← hFu, distLpNorm_coe, ← hF.tsum_eq]
+  exact eNorm_tsum_le_tsum_eNorm
 
 end Cutoff
 

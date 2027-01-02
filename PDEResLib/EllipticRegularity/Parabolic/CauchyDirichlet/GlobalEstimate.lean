@@ -37,12 +37,6 @@ variable {d : ℕ+} {α lam : ℝ}
 
 local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 
-/-- Small powers of the parabolic distance. -/
-private theorem dist_le_rpow {q : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) (h0 : 0 ≤ q) (h1 : q ≤ 1) :
-    q ≤ q ^ α := by
-  conv_lhs => rw [← Real.rpow_one q]
-  exact Real.rpow_le_rpow_of_exponent_ge' h0 h1 hα hα1
-
 /-- **From bounds of the derivatives to Hölder bounds of `u` and `Du`** in `Q_{R/8}(z₀) ∩ H`. -/
 theorem holderBound_zero_one_of_bounds {U : Set (ℝ × 𝔼 d)} {z₀ : ℝ × 𝔼 d} {R Q N a : ℝ}
     {ℓ : (𝔼 d) →L[ℝ] ℝ} {u : ℝ × (𝔼 d) → ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R) (hR1 : R ≤ 1)
@@ -70,46 +64,38 @@ theorem holderBound_zero_one_of_bounds {U : Set (ℝ × 𝔼 d)} {z₀ : ℝ × 
     rw [parabolicDist_comm z₀ z] at e3
     linarith
   have hq : ∀ y ∈ cylinder z₀ (R / 8) ∩ H, ∀ z ∈ cylinder z₀ (R / 8) ∩ H,
-      parabolicDist y z ≤ parabolicDist y z ^ α := fun y hy z hz ↦
-    dist_le_rpow hα hα1 (parabolicDist_nonneg y z) (by linarith [hd y hy z hz])
+      parabolicDist y z ≤ parabolicDist y z ^ α := fun y hy z hz ↦ by
+    simpa using Real.rpow_le_rpow_of_exponent_ge' (parabolicDist_nonneg y z)
+      (by linarith [hd y hy z hz]) hα hα1
   refine ⟨⟨by positivity, fun y hy ↦ (h0 y (hs hy)).trans (by linarith), fun y hy z hz ↦ ?_⟩,
     ⟨by positivity, fun y hy ↦ (h1 y (hs hy)).trans (by linarith), fun y hy z hz ↦ ?_⟩⟩
-  · have e0 := parabolicDist_nonneg y z
-    have e1 : |u y - u z| ≤ Q * |y.1 - z.1| + Q * dist y.2 z.2 := by
-      have e := cylinder_inter_halfSpace z₀ (R / 2) ℓ a
+  · have e1 : |u y - u z| ≤ Q * |y.1 - z.1| + Q * dist y.2 z.2 := by
       have hy' := hs hy
       have hz' := hs hz
-      rw [e] at hsub h1 h3 hy' hz'
+      rw [cylinder_inter_halfSpace z₀ (R / 2) ℓ a] at hsub h1 h3 hy' hz'
       exact hu.norm_sub_le (convex_Ioc _ _) ((convex_ball _ _).inter
         (convex_halfSpace_gt ℓ.toLinearMap.isLinear a)) hsub h1 h3 hy' hz'
-    have e2 : |y.1 - z.1| ≤ parabolicDist y z := by
-      refine (abs_sub_le_sq_parabolicDist y z).trans ?_
-      nlinarith [hd y hy z hz]
+    have e2 : |y.1 - z.1| ≤ parabolicDist y z := (abs_sub_le_sq_parabolicDist y z).trans
+      (by nlinarith [hd y hy z hz, parabolicDist_nonneg y z])
     have e3 : dist y.2 z.2 ≤ parabolicDist y z := le_max_right _ _
-    calc |u y - u z| ≤ Q * parabolicDist y z + Q * parabolicDist y z := e1.trans (by gcongr)
-      _ = 2 * Q * parabolicDist y z := by ring
-      _ ≤ (N + 13 * Q) * parabolicDist y z ^ α := by
-          have := hq y hy z hz
-          gcongr
-          linarith
-  · have key : ∀ y ∈ cylinder z₀ (R / 8) ∩ H, ∀ z ∈ cylinder z₀ (R / 8) ∩ H, y.1 ≤ z.1 →
-        ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (N + 13 * Q) * parabolicDist y z ^ α := by
-      intro y hy z hz hyz
-      have e0 := parabolicDist_nonneg y z
-      have hr := hd y hy z hz
-      have hV : closedCylinder z (parabolicDist y z) ∩ H ⊆ cylinder z₀ (R / 2) ∩ H :=
-        fun w hw ↦ by
-          refine ⟨⟨⟨?_, hw.1.1.2.trans hz.1.1.2⟩, mem_ball.2 ?_⟩, hw.2⟩
-          · nlinarith [hw.1.1.1, hz.1.1.1]
-          · linarith [dist_triangle w.2 z.2 z₀.2, mem_closedBall.1 hw.1.2, mem_ball.1 hz.1.2]
-      have e1 := hu.norm_spaceFDeriv_sub_le_halfSpace hU hℓ e0 hz.2 (hV.trans hsub)
-        (fun w hw ↦ h2 w (hV hw)) (fun w hw ↦ h3 w (hV hw))
-        ⟨mem_closedCylinder_of_parabolicDist_le hyz le_rfl, hy.2⟩
-      refine e1.trans (mul_le_mul (by linarith) (hq y hy z hz) e0 (by positivity))
-    rcases le_total y.1 z.1 with h | h
-    · exact key y hy z hz h
+    have e4 := Real.rpow_nonneg (parabolicDist_nonneg y z) α
+    refine e1.trans ?_
+    change _ ≤ (N + 13 * Q) * parabolicDist y z ^ α
+    linarith [mul_le_mul_of_nonneg_left (e2.trans (hq y hy z hz)) hQ, mul_nonneg hN e4,
+      mul_le_mul_of_nonneg_left (e3.trans (hq y hy z hz)) hQ, mul_nonneg hQ e4]
+  · wlog hyz : y.1 ≤ z.1 generalizing y z
     · rw [norm_sub_rev, dist_comm]
-      exact key z hz y hy h
+      exact this z hz y hy (le_of_not_ge hyz)
+    have e0 := parabolicDist_nonneg y z
+    have hr := hd y hy z hz
+    have hV : closedCylinder z (parabolicDist y z) ∩ H ⊆ cylinder z₀ (R / 2) ∩ H := fun w hw ↦ by
+      refine ⟨⟨⟨?_, hw.1.1.2.trans hz.1.1.2⟩, mem_ball.2 ?_⟩, hw.2⟩
+      · nlinarith [hw.1.1.1, hz.1.1.1]
+      · linarith [dist_triangle w.2 z.2 z₀.2, mem_closedBall.1 hw.1.2, mem_ball.1 hz.1.2]
+    exact (hu.norm_spaceFDeriv_sub_le_halfSpace hU hℓ e0 hz.2 (hV.trans hsub)
+      (fun w hw ↦ h2 w (hV hw)) (fun w hw ↦ h3 w (hV hw))
+      ⟨mem_closedCylinder_of_parabolicDist_le hyz le_rfl, hy.2⟩).trans
+        (mul_le_mul (by linarith) (hq y hy z hz) e0 (by positivity))
 
 /-- **The estimate in `C^{2+α,1+α/2}` at a flat lateral boundary** with constants which are uniform
 in the coefficients. If the half-space contains `B_R(x₀)`, then this is the interior estimate. -/
@@ -137,15 +123,12 @@ theorem exists_parabolicHolderTwoBound_halfSpace (d : ℕ+) (hα : 0 < α) (hα1
   have hM : |M| = M := abs_of_nonneg hA.nonneg
   obtain ⟨h1, h2⟩ := h U z₀ R N N K a ℓ A b c f u hU hsub hR hℓ hN hN
     (hM.symm ▸ isSchauderCoeff_of_holderBound hα.le hR hR1 (fun z hz ↦ hlow z (hsub hz))
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hA hsub le_rfl)
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hb hsub le_rfl)
-      (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hc hsub le_rfl))
+      (hA.mono hsub le_rfl)
+      (hb.mono hsub le_rfl)
+      (hc.mono hsub le_rfl))
     (fun z hz ↦ hsym z (hsub hz)) hu.isC21On (fun z hz ↦ hK z (hsub hz))
     (fun z hz ↦ hu.equation z (hsub hz))
-    (fun y hy ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans (hf.norm_le y (hsub hy)))
-    (fun y hy z hz ↦ (mul_le_of_le_one_left (abs_nonneg _) hR2).trans
-      ((hf.norm_sub_le y (hsub hy) z (hsub hz)).trans
-        (mul_parabolicDist_rpow_le hN hα.le hR hR1 y z)))
+    (isSchauderData_of_holderBound hα.le hR hR1 (hf.mono hsub le_rfl))
     (fun y hy ↦ huN y (hsub hy)) hu0
   set H : Set (ℝ × 𝔼 d) := ((halfSpace (spaceForm ℓ) a : Opens (ℝ × 𝔼 d)) :
     Set (ℝ × 𝔼 d)) with hH
@@ -170,16 +153,12 @@ theorem exists_parabolicHolderTwoBound_halfSpace (d : ℕ+) (hα : 0 < α) (hα1
     (fun y hy ↦ hP ▸ (h1 y hy).2.2)
     fun y hy z hz ↦ (h2 y hy z hz).2
   have e1 : N + 13 * Q ≤ (1 + 26 * C / R ^ 2 + C₁) * N := by
-    have : 0 ≤ C₁ * N := by positivity
     have e : (1 + 26 * C / R ^ 2 + C₁) * N = N + 13 * Q + C₁ * N := by rw [hQ]; ring
-    linarith
+    exact e ▸ le_add_of_nonneg_right (by positivity)
   have e2 : C₁ * N ≤ (1 + 26 * C / R ^ 2 + C₁) * N := by
     gcongr
     exact le_add_of_nonneg_left (by positivity)
-  exact ⟨HolderBound.mono (X := ParabolicSpace (𝔼 d)) g0 Subset.rfl e1,
-    HolderBound.mono (X := ParabolicSpace (𝔼 d)) g1 Subset.rfl e1,
-    HolderBound.mono (X := ParabolicSpace (𝔼 d)) g2 hs8 e2,
-    HolderBound.mono (X := ParabolicSpace (𝔼 d)) g3 hs8 e2⟩
+  exact ⟨g0.mono Subset.rfl e1, g1.mono Subset.rfl e1, g2.mono hs8 e2, g3.mono hs8 e2⟩
 
 /-- The estimate near a point of the lateral boundary, on the flat side of a chart. -/
 theorem _root_.EllipticRegularity.BoundaryChart.exists_parabolicHolderTwoBound_comp_invFun
@@ -200,13 +179,11 @@ theorem _root_.EllipticRegularity.BoundaryChart.exists_parabolicHolderTwoBound_c
   obtain ⟨C₁, hC₁, h1⟩ :=
     exists_parabolicHolderTwoBound_halfSpace d hα hα1 hlam' M' Φ.radius_pos Φ.radius_le_one
   have hr := Φ.radius_pos
-  obtain ⟨M₁, L, -, hL, -, hΨ, -, hΨL⟩ := Φ.exists_bounds hα hα1.le Φ.radius
+  obtain ⟨M₁, L, -, hL, -, hΨ, hΨL'⟩ := Φ.exists_bounds_inter hα hα1.le
   have hmaps := Φ.mapsTo_invFun le_rfl
-  have hΨL' : ∀ x ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace, ∀ y ∈ Φ.flatBall Φ.radius ∩ Φ.halfSpace,
-      dist (Φ.invFun x) (Φ.invFun y) ≤ L * dist x y := fun x hx y hy ↦ hΨL x hx.1 y hy.1
   obtain ⟨C₃, -, h3⟩ := exists_parabolicHolderTwoBound_comp (F := ℝ) hα.le
     (Φ.isOpen_flat Φ.radius) ((Φ.isOpen_nbhd Φ.radius).inter hΩ) hmaps Φ.contDiff_invFun.contDiffOn
-    (hΨ.mono inter_subset_left le_rfl) hL hΨL'
+    hΨ hL hΨL'
   set K' := 1 + (1 + L) ^ α with hK'
   have hK'1 : 1 ≤ K' := le_add_of_nonneg_right (by positivity)
   refine ⟨C₁ * K', by positivity,
@@ -214,13 +191,12 @@ theorem _root_.EllipticRegularity.BoundaryChart.exists_parabolicHolderTwoBound_c
   have hN := hf.nonneg
   have hs : J ×ˢ (Φ.nbhd Φ.radius ∩ Ω) ⊆ J ×ˢ Ω := prod_mono Subset.rfl inter_subset_right
   obtain ⟨g1, g2, g3, g4, g5⟩ := hco J A b c (fun z hz ↦ hlow z (hs hz))
-    (fun z hz ↦ hsym z (hs hz)) (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hA hs le_rfl)
-    (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hb hs le_rfl)
-    (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hc hs le_rfl)
+    (fun z hz ↦ hsym z (hs hz)) (hA.mono hs le_rfl)
+    (hb.mono hs le_rfl)
+    (hc.mono hs le_rfl)
   have hw := (hu.mono hs).comp_invFun Φ hΩ hJ le_rfl
   have h4 := h3 J J u K hJ Subset.rfl (hu.isC21On.mono hs) (hK.mono hs le_rfl)
-  have h5 := ParabolicHolderBound.comp_space
-    (HolderBound.mono (X := ParabolicSpace (𝔼 d)) hf hs le_rfl) hα.le hmaps hL hΨL'
+  have h5 := ParabolicHolderBound.comp_space (hf.mono hs le_rfl) hα.le hmaps hL hΨL'
   have hflat : ∀ s, cylinder (t, Φ.toFun x₀) s ∩ halfSpace (spaceForm Φ.form)
       (Φ.form (Φ.toFun x₀)) = Ioc (t - s ^ 2) t ×ˢ (Φ.flatBall s ∩ Φ.halfSpace) := fun _ ↦
     cylinder_inter_halfSpace (t, Φ.toFun x₀) _ Φ.form _
@@ -271,12 +247,6 @@ theorem _root_.EllipticRegularity.BoundaryChart.exists_parabolicHolderTwoBound {
   rw [h6] at h5
   exact h5.mono Subset.rfl (mul_assoc _ _ _).ge
 
-/-- There are linear forms which are not zero. -/
-private theorem exists_form_ne_zero (d : ℕ+) : ∃ ℓ : (𝔼 d) →L[ℝ] ℝ, ℓ ≠ 0 := by
-  refine ⟨EuclideanSpace.proj ⟨0, d.pos⟩, fun h ↦ ?_⟩
-  have h1 := congrArg (fun L : (𝔼 d) →L[ℝ] ℝ ↦ L (EuclideanSpace.single ⟨0, d.pos⟩ 1)) h
-  simp at h1
-
 /-- **The global Schauder estimate for parabolic equations.** Let `Ω` be a bounded open set with a
 boundary of class `C^{2,α}`, `α ∈ (0, 1)`, and let `J` be an open set of times which contains with
 `t` all earlier times. Let `u ∈ C^{2+α,1+α/2}(J × Ω)` solve `∂ₜu = tr(A D²u) + b·∇u + c u + f` with
@@ -313,17 +283,13 @@ theorem exists_parabolicHolderTwoBound_of_isClassicalSolution {Ω : Set (𝔼 d)
       set R := min r 1 with hRdef
       have hR : 0 < R := lt_min hr one_pos
       have hs : ball x R ⊆ Ω := (ball_subset_ball (min_le_left _ _)).trans hrΩ
-      obtain ⟨ℓ, hℓ⟩ := exists_form_ne_zero d
+      have : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
+      obtain ⟨ℓ, hℓ⟩ := exists_ne (0 : (𝔼 d) →L[ℝ] ℝ)
       obtain ⟨C, -, hC⟩ :=
         exists_parabolicHolderTwoBound_halfSpace d hα hα1 hlam M hR (min_le_right r 1)
-      have hhalf : ∀ y ∈ ball x R, ℓ x - (‖ℓ‖ * R + 1) < ℓ y := fun y hy ↦ by
-        have h1 : ℓ x - ℓ y ≤ ‖ℓ‖ * R := by
-          rw [← map_sub]
-          refine (le_abs_self _).trans ((ℓ.le_opNorm _).trans ?_)
-          gcongr
-          rw [← dist_eq_norm, dist_comm]
-          exact (mem_ball.1 hy).le
-        linarith
+      have hhalf : ∀ y ∈ ball x R, ℓ x - (‖ℓ‖ * R + 1) < ℓ y := fun y hy ↦
+        closedBall_subset_halfSpace (c := ℓ x - (‖ℓ‖ * R + 1)) (by linarith)
+          (ball_subset_closedBall hy)
       refine ⟨ball x (R / 8), ball_mem_nhds _ (by positivity), (R / 8) ^ 2, by positivity, C,
         fun J A b c f u N K hJ hJl hlow hsym hA hb hc hu hK _ hf huN t ht ↦ ?_⟩
       have h2 := hC (J ×ˢ Ω) (t, x) ℓ (ℓ x - (‖ℓ‖ * R + 1)) A b c f u N K (hJ.prod hΩ)

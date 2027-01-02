@@ -72,6 +72,32 @@ theorem kerProjAlong_axis : kerProjAlong c.ℓ c.hv c.axis = 0 := by
 theorem apply_axis : c.ℓ c.axis = ‖c.v‖⁻¹ := by
   simp [axis, c.hv]
 
+/-- The height `ℓ x - g (π x)` above the graph is `(‖ℓ‖ + L ‖π‖)`-Lipschitz. -/
+theorem abs_height_sub_le (x y : E) :
+    |(c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x)) - (c.ℓ y - c.g (kerProjAlong c.ℓ c.hv y))| ≤
+      (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * ‖x - y‖ := by
+  have h1 : |c.ℓ x - c.ℓ y| ≤ ‖c.ℓ‖ * ‖x - y‖ := map_sub c.ℓ x y ▸ c.ℓ.le_opNorm _
+  have h2 := (c.lipschitzWith_g.norm_sub_le (kerProjAlong c.ℓ c.hv x)
+    (kerProjAlong c.ℓ c.hv y)).trans (mul_le_mul_of_nonneg_left
+      (map_sub (kerProjAlong c.ℓ c.hv) x y ▸ (kerProjAlong c.ℓ c.hv).le_opNorm _) c.L.2)
+  rw [sub_sub_sub_comm, add_mul, mul_assoc]
+  exact (abs_sub _ _).trans (add_le_add h1 h2)
+
+/-- Moving along `v` by `t` raises the height above the graph by `t`. -/
+theorem height_add_smul (x : E) (t : ℝ) :
+    c.ℓ (x + t • c.v) - c.g (kerProjAlong c.ℓ c.hv (x + t • c.v)) =
+      c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) + t := by
+  rw [kerProjAlong_add_smul, map_add, map_smul, c.hv, smul_eq_mul, mul_one]
+  ring
+
+/-- A point of the chart's footprint at height in `(0, h)` above the graph lies in `interior Ω`
+and in the chart's cylinder. -/
+theorem mem_interior_of_height {z : E} (hz : ‖kerProjAlong c.ℓ c.hv (z - c.center)‖ < c.r)
+    (h0 : 0 < c.ℓ z - c.g (kerProjAlong c.ℓ c.hv z))
+    (hh : c.ℓ z - c.g (kerProjAlong c.ℓ c.hv z) < c.h) : z ∈ interior Ω ∩ c.cylinder c.r c.h :=
+  (c.interior_inter_cylinder le_rfl le_rfl).superset
+    ⟨⟨hz, abs_lt.2 ⟨by linarith, hh⟩⟩, sub_pos.1 h0⟩
+
 /-- **The local cone.** Let `x ∈ closure Ω` lie in the subcylinder of radius `ρ` and height `η`
 of a Lipschitz chart. If the height `H` and the aperture `θ` satisfy
 `ρ + H θ ‖π‖ ≤ r`, `η + 2 H / ‖v‖ ≤ h` and `θ (‖ℓ‖ + L ‖π‖) ≤ 1 / (2 ‖v‖)`, then the finite cone
@@ -82,67 +108,34 @@ theorem finiteCone_subset {ρ η H θ : ℝ}
     (hθ : θ * (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) ≤ ‖c.v‖⁻¹ / 2) {x : E}
     (hx : x ∈ closure Ω) (hxc : x ∈ c.cylinder ρ η) :
     finiteCone x c.axis H θ ⊆ interior Ω ∩ c.cylinder c.r c.h := by
-  rintro _ ⟨t, ht, w, hw, rfl⟩
-  rw [mem_ball, dist_eq_norm] at hw
-  set π := kerProjAlong c.ℓ c.hv with hπ_def
-  set a := ‖c.v‖⁻¹ with ha_def
-  set e := w - c.axis with he_def
-  have ha : 0 < a := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
-  have hP : 0 ≤ ‖π‖ := π.opNorm_nonneg
-  have hL : (0 : ℝ) ≤ c.L := c.L.val_nonneg
-  have hθ0 : 0 < θ := (norm_nonneg _).trans_lt hw
-  have hH : 0 < H := ht.1.trans ht.2
-  have hHθP : 0 ≤ H * θ * ‖π‖ := by positivity
-  have hρr : ρ ≤ c.r := by linarith
-  have hηh : η ≤ c.h := by nlinarith
-  have hgx : c.g (π x) ≤ c.ℓ x := ((c.closure_inter_cylinder hρr hηh).subset ⟨hx, hxc⟩).2
-  have hw' : w = c.axis + e := by rw [he_def, add_sub_cancel]
-  have hπy : π (x + t • w) = π x + t • π e := by
-    rw [hw', map_add, map_smul, map_add, c.kerProjAlong_axis, zero_add]
-  have hℓy : c.ℓ (x + t • w) = c.ℓ x + t * (a + c.ℓ e) := by
-    rw [hw', map_add, map_smul, map_add, c.apply_axis, smul_eq_mul]
-  have hπe : ‖π e‖ ≤ ‖π‖ * θ := (π.le_opNorm e).trans (mul_le_mul_of_nonneg_left hw.le hP)
-  have hℓe : |c.ℓ e| ≤ ‖c.ℓ‖ * θ := by
-    rw [← Real.norm_eq_abs]
-    exact (c.ℓ.le_opNorm e).trans (mul_le_mul_of_nonneg_left hw.le (norm_nonneg _))
-  have hg : |c.g (π (x + t • w)) - c.g (π x)| ≤ c.L * (t * (‖π‖ * θ)) := by
-    rw [← Real.dist_eq]
-    refine (c.lipschitzWith_g.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ hL)
-    rw [dist_eq_norm, hπy, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.1.le]
-    exact mul_le_mul_of_nonneg_left hπe ht.1.le
-  have htθ : t * (θ * (‖c.ℓ‖ + c.L * ‖π‖)) ≤ t * (a / 2) :=
-    mul_le_mul_of_nonneg_left hθ ht.1.le
-  have htℓ : |t * c.ℓ e| ≤ t * (‖c.ℓ‖ * θ) := by
-    rw [abs_mul, abs_of_pos ht.1]
-    exact mul_le_mul_of_nonneg_left hℓe ht.1.le
-  have hxη := hxc.2
-  rw [abs_lt] at hxη
-  have h1 := abs_le.1 hg
-  have h2 := abs_le.1 htℓ
-  have hta : t * a ≤ H * a := mul_le_mul_of_nonneg_right ht.2.le ha.le
-  -- the new point lies strictly above the graph, and inside the chart's cylinder
-  have hlt : c.g (π (x + t • w)) < c.ℓ (x + t • w) := by
-    rw [hℓy]
-    nlinarith [mul_pos ht.1 ha]
-  have hcyl : x + t • w ∈ c.cylinder c.r c.h := by
-    refine ⟨?_, ?_⟩
-    · have hxρ := hxc.1
-      have : ‖π (x + t • w - c.center)‖ ≤ ‖π (x - c.center)‖ + t * (‖π‖ * θ) := by
-        rw [show x + t • w - c.center = (x - c.center) + t • w by abel, map_add, map_smul]
-        refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
-        rw [norm_smul, Real.norm_of_nonneg ht.1.le]
-        refine mul_le_mul_of_nonneg_left ?_ ht.1.le
-        rw [hw', map_add, c.kerProjAlong_axis, zero_add]
-        exact hπe
-      have : t * (‖π‖ * θ) ≤ H * θ * ‖π‖ := by
-        rw [show H * θ * ‖π‖ = H * (‖π‖ * θ) by ring]
-        exact mul_le_mul_of_nonneg_right ht.2.le (by positivity)
-      change ‖π (x + t • w - c.center)‖ < c.r
-      linarith
-    · change |c.ℓ (x + t • w) - c.g (π (x + t • w))| < c.h
-      rw [abs_lt, hℓy]
-      constructor <;> nlinarith
-  exact ⟨((c.interior_inter_cylinder le_rfl le_rfl).superset ⟨hcyl, hlt⟩).1, hcyl⟩
+  intro y hy
+  obtain ⟨t, ht, hy⟩ := mem_finiteCone_iff_dist_lt.1 hy
+  rw [dist_eq_norm] at hy
+  have ha : 0 < ‖c.v‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
+  have hθ0 : 0 < θ := pos_of_mul_pos_right ((norm_nonneg _).trans_lt hy) ht.1.le
+  have htP : ‖kerProjAlong c.ℓ c.hv‖ * (t * θ) ≤ H * θ * ‖kerProjAlong c.ℓ c.hv‖ := by
+    rw [mul_comm]
+    gcongr
+    exact ht.2.le
+  have hta : t * ‖c.v‖⁻¹ ≤ H * ‖c.v‖⁻¹ := by gcongr; exact ht.2.le
+  have hP := le_trans (by have := ht.1; positivity) htP
+  have hta0 := mul_pos ht.1 ha
+  have hx0 : c.g (kerProjAlong c.ℓ c.hv x) ≤ c.ℓ x :=
+    ((c.closure_inter_cylinder (by linarith) (by linarith)).subset ⟨hx, hxc⟩).2
+  -- the heights of `y` and of `x + t • axis` differ by at most `t / (2 ‖v‖)`
+  have hyx := (c.abs_height_sub_le y (x + t • c.axis)).trans (calc
+    _ ≤ (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖) * (t * θ) := by gcongr
+    _ = t * (θ * (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖)) := by ring
+    _ ≤ t * (‖c.v‖⁻¹ / 2) := by have := ht.1; gcongr)
+  rw [axis, smul_smul, height_add_smul] at hyx
+  obtain ⟨h1, h2⟩ := abs_le.1 hyx
+  refine c.mem_interior_of_height ?_ (by linarith) (by linarith [(abs_lt.1 hxc.2).2])
+  calc ‖kerProjAlong c.ℓ c.hv (y - c.center)‖
+      = ‖kerProjAlong c.ℓ c.hv (x - c.center) + kerProjAlong c.ℓ c.hv (y - (x + t • c.axis))‖ := by
+        simp [map_sub, map_add, map_smul, c.kerProjAlong_axis]
+    _ < ρ + ‖kerProjAlong c.ℓ c.hv‖ * (t * θ) := (norm_add_le _ _).trans_lt
+        (add_lt_add_of_lt_of_le hxc.1 ((ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)))
+    _ ≤ c.r := by linarith
 
 /-- **The local cone, uniform constants on a subcylinder.** For `ρ < r` and `η < h` there are a
 height `H > 0` and an aperture `θ > 0` such that every `x ∈ closure Ω` in the subcylinder of
@@ -151,23 +144,14 @@ radius `ρ` and height `η` is the vertex of the cone `finiteCone x (v / ‖v‖
 theorem exists_finiteCone_subset {ρ η : ℝ} (hρ : ρ < c.r) (hη : η < c.h) :
     ∃ H θ : ℝ, 0 < H ∧ 0 < θ ∧ ∀ x ∈ closure Ω ∩ c.cylinder ρ η,
       finiteCone x c.axis H θ ⊆ interior Ω ∩ c.cylinder c.r c.h := by
-  set P := ‖kerProjAlong c.ℓ c.hv‖ with hP_def
-  set a := ‖c.v‖⁻¹ with ha_def
-  set K := ‖c.ℓ‖ + c.L * P with hK_def
-  have ha : 0 < a := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
-  have hK : 0 ≤ K := by have := c.L.val_nonneg; positivity
-  set θ := a / (2 * (K + 1)) with hθ_def
-  have hθ : 0 < θ := by positivity
-  have hθK : θ * (2 * (K + 1)) = a := div_mul_cancel₀ _ (by positivity)
-  set H := min ((c.r - ρ) / (θ * P + 1)) ((c.h - η) / (2 * a)) with hH_def
-  have hθP : 0 < θ * P + 1 := by positivity
-  have hH : 0 < H := lt_min (div_pos (by linarith) hθP) (div_pos (by linarith) (by positivity))
-  have hH1 : H * (θ * P + 1) ≤ c.r - ρ := (le_div_iff₀ hθP).1 (min_le_left _ _)
-  have hH2 : H * (2 * a) ≤ c.h - η := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-  refine ⟨H, θ, hH, hθ, fun x hx ↦ c.finiteCone_subset ?_ ?_ ?_ hx.1 hx.2⟩
-  · nlinarith
-  · nlinarith
-  · nlinarith
+  have ha : 0 < ‖c.v‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (ne_zero_of_apply_eq_one c.hv))
+  obtain ⟨θ, h1, hθ⟩ := ((eventually_nhdsGT_zero_mul_lt (‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖)
+    (half_pos ha)).and self_mem_nhdsWithin).exists
+  obtain ⟨H, ⟨h2, h3⟩, hH⟩ :=
+    (((eventually_nhdsGT_zero_mul_lt (θ * ‖kerProjAlong c.ℓ c.hv‖) (sub_pos.2 hρ)).and
+      (eventually_nhdsGT_zero_mul_lt (2 * ‖c.v‖⁻¹) (sub_pos.2 hη))).and self_mem_nhdsWithin).exists
+  exact ⟨H, θ, hH, hθ, fun x hx ↦
+    c.finiteCone_subset (by linarith) (by linarith) (by linarith) hx.1 hx.2⟩
 
 /-- **The local cone near a point of a chart.** Every point `x₀` of the chart's cylinder has a
 ball `ball x₀ τ` such that every `x ∈ closure Ω ∩ ball x₀ τ` is the vertex of the cone
@@ -175,15 +159,10 @@ ball `ball x₀ τ` such that every `x ∈ closure Ω ∩ ball x₀ τ` is the v
 theorem exists_local_cone {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) :
     ∃ τ H θ : ℝ, 0 < τ ∧ 0 < H ∧ 0 < θ ∧
       ∀ x ∈ closure Ω ∩ ball x₀ τ, finiteCone x c.axis H θ ⊆ interior Ω := by
-  set ρ := (‖kerProjAlong c.ℓ c.hv (x₀ - c.center)‖ + c.r) / 2
-  set η := (|c.ℓ x₀ - c.g (kerProjAlong c.ℓ c.hv x₀)| + c.h) / 2
-  have h1 := hx₀.1
-  have h2 := hx₀.2
-  have hx₀' : x₀ ∈ c.cylinder ρ η := ⟨by simp only [ρ]; linarith, by simp only [η]; linarith⟩
-  obtain ⟨τ, hτ, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder ρ η) x₀ hx₀'
-  obtain ⟨H, θ, hH, hθ, hcone⟩ :=
-    c.exists_finiteCone_subset (ρ := ρ) (η := η) (by simp only [ρ]; linarith)
-      (by simp only [η]; linarith)
+  obtain ⟨ρ, h1, hρ⟩ := exists_between hx₀.1
+  obtain ⟨η, h2, hη⟩ := exists_between hx₀.2
+  obtain ⟨τ, hτ, hball⟩ := Metric.isOpen_iff.1 (c.isOpen_cylinder ρ η) x₀ ⟨h1, h2⟩
+  obtain ⟨H, θ, hH, hθ, hcone⟩ := c.exists_finiteCone_subset hρ hη
   exact ⟨τ, H, θ, hτ, hH, hθ, fun x hx ↦
     (hcone x ⟨hx.1, hball hx.2⟩).trans inter_subset_left⟩
 
@@ -206,47 +185,31 @@ theorem exists_cone_cover [Nontrivial E] (A : LipschitzAtlas Ω) :
   obtain ⟨δ, hδ, hδK⟩ := A.isCompact_interiorPiece.exists_cthickening_subset_open isOpen_interior
     A.interiorPiece_subset
   -- the charts: uniform cones on the half-size cylinders
-  have hc : ∀ i, ∃ H θ : ℝ, 0 < H ∧ 0 < θ ∧
-      ∀ x ∈ closure Ω ∩ (A.chart i).cylinder (A.r / 2) (A.h / 2),
-        finiteCone x (A.lipschitzChart i).axis H θ ⊆ interior Ω := fun i ↦ by
-    have hr : (A.lipschitzChart i).r = A.r := A.chart_r i
-    have hh : (A.lipschitzChart i).h = A.h := A.chart_h i
-    obtain ⟨H, θ, hH, hθ, h⟩ := (A.lipschitzChart i).exists_finiteCone_subset
-      (ρ := A.r / 2) (η := A.h / 2) (by rw [hr]; linarith [A.r_pos])
-      (by rw [hh]; linarith [A.h_pos])
-    exact ⟨H, θ, hH, hθ, fun x hx ↦ (h x hx).trans inter_subset_left⟩
-  choose H θ hH hθ hcone using hc
+  choose H θ hH hθ hcone using fun i ↦ (A.lipschitzChart i).exists_finiteCone_subset
+    (ρ := A.r / 2) (η := A.h / 2) ((half_lt_self A.r_pos).trans_eq (A.chart_r i).symm)
+    ((half_lt_self A.h_pos).trans_eq (A.chart_h i).symm)
   obtain ⟨H₀, hH₀, hH₀le⟩ := exists_pos_forall_le H hH
   obtain ⟨θ₀, hθ₀, hθ₀le⟩ := exists_pos_forall_le θ hθ
   obtain ⟨d₀, hd₀⟩ := exists_norm_eq E zero_le_one
   refine ⟨fun o ↦ o.elim (thickening (δ / 2) A.interiorPiece)
       fun i ↦ (A.chart i).cylinder (A.r / 2) (A.h / 2),
     fun o ↦ o.elim d₀ fun i ↦ (A.lipschitzChart i).axis, min H₀ (δ / 4), min θ₀ 1,
-    lt_min hH₀ (by positivity), lt_min hθ₀ one_pos, ?_, ?_, ?_, ?_⟩
-  · rintro (_ | i)
-    · exact isOpen_thickening
-    · exact (A.chart i).isOpen_cylinder _ _
-  · rintro (_ | i)
-    · exact hd₀
-    · exact (A.lipschitzChart i).norm_axis
-  · intro x hx
-    rcases A.closure_subset hx with hxK | hxc
-    · exact mem_iUnion.2 ⟨none, self_subset_thickening (half_pos hδ) _ hxK⟩
-    · obtain ⟨i, hi⟩ := mem_iUnion.1 hxc
-      exact mem_iUnion.2 ⟨some i, hi⟩
-  · rintro (_ | i) x ⟨hx, hxR⟩
-    · -- a cone of height `≤ δ / 4` and aperture `≤ 1` lies in `ball x (δ / 2)`
-      refine (finiteCone_subset_ball x d₀ _ _).trans fun y hy ↦ hδK ?_
-      obtain ⟨z, hz, hxz⟩ := mem_thickening_iff.1 hxR
-      refine thickening_subset_cthickening _ _ (mem_thickening_iff.2 ⟨z, hz, ?_⟩)
-      rw [mem_ball, hd₀] at hy
-      have h1 : min H₀ (δ / 4) * (1 + min θ₀ 1) ≤ δ / 4 * 2 :=
-        mul_le_mul (min_le_right _ _) (by linarith [min_le_right θ₀ 1]) (by positivity)
-          (by positivity)
-      calc dist y z ≤ dist y x + dist x z := dist_triangle _ _ _
-        _ < δ := by linarith
-    · exact (finiteCone_mono ((min_le_left _ _).trans (hH₀le i))
-        ((min_le_left _ _).trans (hθ₀le i))).trans (hcone i x ⟨hx, hxR⟩)
+    lt_min hH₀ (by positivity), lt_min hθ₀ one_pos,
+    Option.forall.2 ⟨isOpen_thickening, fun i ↦ (A.chart i).isOpen_cylinder _ _⟩,
+    Option.forall.2 ⟨hd₀, fun i ↦ (A.lipschitzChart i).norm_axis⟩, fun x hx ↦ ?_,
+    Option.forall.2 ⟨fun x hx ↦ ?_, fun i x hx ↦ ?_⟩⟩
+  · rw [iUnion_option]
+    exact (A.closure_subset hx).imp_left (self_subset_thickening (half_pos hδ) _ ·)
+  · -- a cone of height `≤ δ / 4` and aperture `≤ 1` lies in `ball x (δ / 2)`
+    refine (finiteCone_subset_ball x d₀ _ _).trans fun y hy ↦ hδK ?_
+    obtain ⟨z, hz, hxz⟩ := mem_thickening_iff.1 hx.2
+    refine thickening_subset_cthickening _ _ (mem_thickening_iff.2 ⟨z, hz, ?_⟩)
+    have h1 : min H₀ (δ / 4) * (‖d₀‖ + min θ₀ 1) ≤ δ / 4 * (1 + 1) := by
+      rw [hd₀]
+      gcongr <;> exact min_le_right _ _
+    linarith [dist_triangle y x z, mem_ball.1 hy]
+  · exact (finiteCone_mono ((min_le_left _ _).trans (hH₀le i))
+      ((min_le_left _ _).trans (hθ₀le i))).trans ((hcone i x hx).trans inter_subset_left)
 
 /-- **The cone condition from an atlas.** A set with a Lipschitz atlas (in a nontrivial space)
 satisfies the cone condition with vertices in `closure Ω` and cones in `interior Ω`. -/
@@ -319,22 +282,13 @@ theorem add_smul_mem_of_finiteCone_subset {U : Set E} {x d : E} {H θ ρ t : ℝ
     (hk : k ∈ closedBall ((2 / θ * ρ) • d) ρ) (ht : t ∈ Icc (0 : ℝ) 1) : x + t • k ∈ U := by
   rcases ht.1.eq_or_lt with rfl | ht0
   · simpa using hx
-  set s := 2 / θ * ρ with hs_def
-  have hs : 0 < s := by have := hρ.1; positivity
-  have hsH : s < H := by
-    rw [hs_def, div_mul_eq_mul_div, div_lt_iff₀ hθ]
-    linarith [hρ.2]
-  refine hsub ⟨t * s, ⟨mul_pos ht0 hs, ?_⟩, s⁻¹ • k, ?_, ?_⟩
-  · calc t * s ≤ 1 * s := mul_le_mul_of_nonneg_right ht.2 hs.le
-      _ < H := by rwa [one_mul]
-  · rw [mem_closedBall, dist_eq_norm] at hk
-    rw [mem_ball, dist_eq_norm, show s⁻¹ • k - d = s⁻¹ • (k - s • d) by
-      rw [smul_sub, smul_smul, inv_mul_cancel₀ hs.ne', one_smul], norm_smul,
-      Real.norm_of_nonneg (inv_nonneg.2 hs.le)]
-    calc s⁻¹ * ‖k - s • d‖ ≤ s⁻¹ * ρ := mul_le_mul_of_nonneg_left hk (inv_nonneg.2 hs.le)
-      _ = θ / 2 := by rw [hs_def]; field_simp [hρ.1.ne']
-      _ < θ := half_lt_self hθ
-  · rw [smul_smul, mul_assoc, mul_inv_cancel₀ hs.ne', mul_one]
+  have hρ0 := hρ.1
+  have hs : 2 / θ * ρ * θ = 2 * ρ := by field_simp
+  have hsH : 2 / θ * ρ < H := lt_of_mul_lt_mul_right (by linarith [hρ.2]) hθ.le
+  refine hsub (mem_finiteCone_iff_dist_lt.2 ⟨t * (2 / θ * ρ), ⟨by positivity,
+    (mul_le_of_le_one_left (by positivity) ht.2).trans_lt hsH⟩, ?_⟩)
+  rw [dist_add_left, mul_smul, dist_smul₀, Real.norm_of_nonneg ht0.le, mul_assoc, hs]
+  exact mul_lt_mul_of_pos_left ((mem_closedBall.1 hk).trans_lt (by linarith)) ht0
 
 /-- **Cone cover of a bounded set with Lipschitz boundary, segment form** (the form of the old
 Sobolev layer, with `w i = - d i`). For bounded `Ω` with Lipschitz boundary in a nontrivial proper

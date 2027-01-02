@@ -40,15 +40,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {p : ℝ≥0∞} [Fact (1 ≤ p)] {U : Opens E} {V : Opens E'} {Φ : E → E'} {C : ℝ≥0∞} {L : ℝ≥0}
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [Fact (1 ≤ p)] in
-omit [InnerProductSpace ℝ E] in
-/-- The weak differential of order `0` has the `Lᵖ` norm of the function. -/
-private theorem eLpNorm_weakIteratedFDeriv_zero [NormedSpace ℝ E]
-    {Ω : Opens E} (f : E → F) (ν : Measure E) :
-    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
-  rw [weakIteratedFDeriv_zero]
-  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
-
 namespace WkpSpace
 
 variable (μ μ' F p) in
@@ -57,29 +48,8 @@ map, for `Φ` Lipschitz on `U` with `Φ(U) ⊆ V` and `(μ.restrict U).map Φ �
 def compLipschitzOnₗ (hΦ : LipschitzOnWith L Φ U) (hmaps : MapsTo Φ U V) (hC : C ≠ ⊤)
     (hdom : (μ.restrict U).map Φ ≤ C • μ') : WkpSpace μ' V p 1 F →ₗ[ℝ] WkpSpace μ U p 1 F where
   toFun u := ofMemWkp (u.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom)
-  map_add' u v := by
-    have hΦm : AEMeasurable Φ (μ.restrict U) :=
-      hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
-    have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
-      V.isOpen.measurableSet hΦm hmaps hdom
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_add _ _).symm)))
-    filter_upwards [coeFn_ofMemWkp ((u + v).memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      coeFn_ofMemWkp (u.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      coeFn_ofMemWkp (v.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      ae_eq_comp_of_map_le hΦm hdV (Lp.coeFn_add u.toLp v.toLp)] with x h1 h3 h4 h5
-    refine h1.trans (h5.trans ?_)
-    exact congrArg₂ (· + ·) h3.symm h4.symm
-  map_smul' c u := by
-    have hΦm : AEMeasurable Φ (μ.restrict U) :=
-      hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
-    have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
-      V.isOpen.measurableSet hΦm hmaps hdom
-    refine ext (Lp.ext ((EventuallyEq.trans ?_ (Lp.coeFn_smul _ _).symm)))
-    filter_upwards [coeFn_ofMemWkp ((c • u).memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      coeFn_ofMemWkp (u.memWkp.comp_lipschitzOnWith hΦ hmaps hC hdom),
-      ae_eq_comp_of_map_le hΦm hdV (Lp.coeFn_smul c u.toLp)] with x h1 h3 h4
-    refine h1.trans (h4.trans ?_)
-    exact congrArg (c • ·) h3.symm
+  map_add' := ofMemWkp_comp_add _ hΦ.continuousOn hmaps hdom
+  map_smul' := ofMemWkp_comp_smul _ hΦ.continuousOn hmaps hdom
 
 section Bound
 
@@ -105,34 +75,29 @@ theorem norm_compLipschitzOnₗ_le (u : WkpSpace μ' V p 1 F) :
   have hdomV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
     V.isOpen.measurableSet hΦm hmaps hdom
   have hC' : C ^ (1 / p).toReal ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC
+  have hu (j : ℕ) (hj : j ≤ 1) := ENNReal.mul_ne_top hC'
+    (u.memWkp.memLp_weakIteratedFDeriv hj).eLpNorm_ne_top
   have h0 : (eLpNorm (weakIteratedFDeriv μ U 0 w) p (μ.restrict U)).toReal ≤
       (C ^ (1 / p).toReal).toReal * ‖u‖ := by
-    rw [eLpNorm_weakIteratedFDeriv_zero, eLpNorm_congr_ae hw]
-    have hu0 := toReal_eLpNorm_le_norm u (j := 0) (Nat.zero_le 1)
-    rw [eLpNorm_weakIteratedFDeriv_zero] at hu0
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC' u.memWkp.memLp.eLpNorm_ne_top)
-      (eLpNorm_comp_le_of_map_le u.memWkp.memLp.aestronglyMeasurable hΦm hdomV p)).trans ?_
+    have hb := eLpNorm_comp_le_of_map_le u.memWkp.memLp.aestronglyMeasurable hΦm hdomV p
+    rw [← eLpNorm_congr_ae hw, ← eLpNorm_weakIteratedFDeriv_zero (μ := μ) (Ω := U),
+      ← eLpNorm_weakIteratedFDeriv_zero (μ := μ') (Ω := V)] at hb
+    refine (ENNReal.toReal_mono (hu 0 zero_le_one) hb).trans ?_
     rw [ENNReal.toReal_mul]
-    gcongr
+    exact mul_le_mul_of_nonneg_left (toReal_eLpNorm_le_norm u zero_le_one) ENNReal.toReal_nonneg
   have h1 : (eLpNorm (weakIteratedFDeriv μ U 1 w) p (μ.restrict U)).toReal ≤
       L * ((C ^ (1 / p).toReal).toReal * ‖u‖) := by
-    rw [← eLpNorm_weakFDeriv, eLpNorm_congr_ae (weakFDeriv_congr_ae hw)]
     have hb := u.memWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_le hΦ hmaps hC hdom
-    have hu1 := toReal_eLpNorm_le_norm u (j := 1) le_rfl
-    rw [← eLpNorm_weakFDeriv] at hu1
-    have hfin : eLpNorm (weakFDeriv μ' V u) p (μ'.restrict V) ≠ ⊤ :=
-      (u.memWkp.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
-    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top
-      (ENNReal.mul_ne_top hC' hfin)) hb).trans ?_
+    rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hw), eLpNorm_weakFDeriv, eLpNorm_weakFDeriv] at hb
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (hu 1 le_rfl)) hb).trans ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal]
     gcongr
+    exact toReal_eLpNorm_le_norm u le_rfl
   refine (norm_le_sum_eLpNorm w).trans ?_
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, Real.sqrt_one, one_mul]
   have h1' := mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg (finrank ℝ E : ℝ))
-  calc _ ≤ (C ^ (1 / p).toReal).toReal * ‖u‖ +
-        √(finrank ℝ E : ℝ) * (L * ((C ^ (1 / p).toReal).toReal * ‖u‖)) := add_le_add h0 h1'
-    _ = _ := by ring
+  linarith
 
 end Bound
 

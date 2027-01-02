@@ -274,7 +274,7 @@ theorem besovComp_le_add (hs : (n : ℝ) / 2 + 1 < s) (u u' : 𝐇[n, m] s) (i :
     besovComp χ hs u i ≤ besovComp χ hs (u - u') i + besovComp χ hs u' i := by
   have e : component i u = component i (u - u') + component i u' := by simp
   simp only [besovComp]
-  rw [e, map_add, Besov.coe_Lp_add]
+  rw [e, map_add, PDEResLib.coe_lp_add]
   exact χ.besovNorm_add_le (by norm_num) _ _
 
 /-- The dyadic Besov component norm is equivalent to the Sobolev norm of the corresponding

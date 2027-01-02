@@ -95,29 +95,15 @@ theorem abs_mixedForm_le [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0 ≤
     {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c) {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁)
     (u v : WkpSpace volume Ω 2 1 ℝ) :
     |mixedForm A c u v| ≤ (Lam + C₁) * ‖u‖ * ‖v‖ := by
-  unfold mixedForm
-  have hLam_nn : 0 ≤ Lam := by
-    set ξ : Fin d → ℝ := fun _ ↦ 1
-    have h1 := A.upper 0 ξ
-    have h2 := A.lower 0 ξ
-    have hS : (0 : ℝ) < ∑ i : Fin d, ξ i ^ 2 := by
-      simp only [ξ, one_pow]
-      rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Fintype.card_fin]
-      exact Nat.cast_pos.mpr (NeZero.pos d)
-    nlinarith
+  have hLam_nn : 0 ≤ Lam := hlam.trans (le_of_mul_le_mul_right
+    ((A.lower 0 fun _ ↦ 1).trans (A.upper 0 fun _ ↦ 1)) (by positivity))
   calc |coeffForm A u v + weightForm c u v|
       ≤ |coeffForm A u v| + |weightForm c u v| := abs_add_le _ _
-    _ ≤ Lam * Real.sqrt (dirichletEnergy u) * Real.sqrt (dirichletEnergy v) +
-        C₁ * ‖u‖ * ‖v‖ :=
+    _ ≤ Lam * √(dirichletEnergy u) * √(dirichletEnergy v) + C₁ * ‖u‖ * ‖v‖ :=
         add_le_add (abs_coeffForm_le A hlam u v) (abs_weightForm_le hcm hc u v)
     _ ≤ Lam * ‖u‖ * ‖v‖ + C₁ * ‖u‖ * ‖v‖ := by
-        have : Lam * Real.sqrt (dirichletEnergy u) * Real.sqrt (dirichletEnergy v)
-            ≤ Lam * ‖u‖ * ‖v‖ :=
-          calc Lam * Real.sqrt (dirichletEnergy u) * Real.sqrt (dirichletEnergy v)
-              ≤ Lam * ‖u‖ * Real.sqrt (dirichletEnergy v) := by
-                gcongr; exact sqrt_dirichletEnergy_le u
-            _ ≤ Lam * ‖u‖ * ‖v‖ := by gcongr; exact sqrt_dirichletEnergy_le v
-        linarith
+        gcongr
+        exacts [sqrt_dirichletEnergy_le u, sqrt_dirichletEnergy_le v]
     _ = (Lam + C₁) * ‖u‖ * ‖v‖ := by ring
 
 /-- **Coercivity**: `a(u,u) ≥ min λ c₀ ‖u‖²` for `c ≥ c₀ > 0`. -/
@@ -126,27 +112,20 @@ theorem mixedForm_self_ge (A : EllipticCoeffs d lam Lam)
     {c₀ C₁ : ℝ} (hc₀ : 0 < c₀)
     (hc : ∀ x, c₀ ≤ c x ∧ c x ≤ C₁) (u : WkpSpace volume Ω 2 1 ℝ) :
     min lam c₀ * ‖u‖ ^ 2 ≤ mixedForm A c u u := by
-  unfold mixedForm
   have hcoeff := le_coeffForm_self A u
   set φ := u.toLp
   have hC₁ : ∀ x, |c x| ≤ C₁ :=
     fun x ↦ abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
   have hweight : c₀ * ‖φ‖ ^ 2 ≤ weightForm c u u := by
     rw [norm_sq_eq_integral_mul_self, ← integral_const_mul]
-    unfold weightForm
     apply integral_mono_ae
     · exact (MemLp.integrable_mul (Lp.memLp φ) (Lp.memLp φ)).const_mul _
     · exact coeff_integrable c hcm hC₁ _ _ (Lp.memLp φ) (Lp.memLp φ)
     · exact ae_of_all _ fun x ↦ by
         nlinarith [(hc x).1, mul_self_nonneg (φ x)]
-  rw [norm_sq_eq_toLp_add_dirichletEnergy u]
-  calc min lam c₀ * (‖φ‖ ^ 2 + dirichletEnergy u)
-      = min lam c₀ * ‖φ‖ ^ 2 + min lam c₀ * dirichletEnergy u := by ring
-    _ ≤ c₀ * ‖φ‖ ^ 2 + lam * dirichletEnergy u :=
-        add_le_add (mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _))
-          (mul_le_mul_of_nonneg_right (min_le_left _ _) (dirichletEnergy_nonneg u))
-    _ ≤ weightForm c u u + coeffForm A u u := add_le_add hweight hcoeff
-    _ = coeffForm A u u + weightForm c u u := add_comm _ _
+  rw [norm_sq_eq_toLp_add_dirichletEnergy u, mixedForm]
+  linarith [mul_le_mul_of_nonneg_right (min_le_right lam c₀) (sq_nonneg ‖φ‖),
+    mul_le_mul_of_nonneg_right (min_le_left lam c₀) (dirichletEnergy_nonneg u)]
 
 /-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then `mixedForm` preserves addition in the second
 argument. -/
@@ -185,10 +164,7 @@ noncomputable def mixedBilin [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0
         change mixedForm A c (r • u) v = r * mixedForm A c u v
         rw [mixedForm_comm, mixedForm_smul_right, mixedForm_comm A c v u] }
     (Lam + C₁)
-    (fun u v ↦ by
-      change ‖mixedForm A c u v‖ ≤ _
-      rw [Real.norm_eq_abs]
-      exact abs_mixedForm_le A hlam hcm hc u v)
+    (abs_mixedForm_le A hlam hcm hc)
 
 /-- **Existence and uniqueness** of the weak solution in a closed subspace `V ⊆ H¹(Ω)`
 (Lax–Milgram on `V`). -/

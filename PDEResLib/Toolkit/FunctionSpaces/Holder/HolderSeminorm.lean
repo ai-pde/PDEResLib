@@ -90,17 +90,9 @@ theorem rpow_mul_rpow_add_le {a b c d : ℝ≥0∞} {s : ℝ} (hs0 : 0 ≤ s) (h
   rcases hs1.eq_or_lt with rfl | hs1'
   · simp
   have h1s : 0 < 1 - s := by linarith
-  have hconj : (1 / s).HolderConjugate (1 / (1 - s)) := by
-    rw [Real.holderConjugate_iff]
-    constructor
-    · rw [lt_div_iff₀ hs0']; linarith
-    · simp only [one_div, inv_inv]; ring
-  have h := ENNReal.inner_le_Lp_mul_Lq (Finset.univ : Finset (Fin 2))
-    ![a ^ s, c ^ s] ![b ^ (1 - s), d ^ (1 - s)] hconj
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-    ← ENNReal.rpow_mul, mul_one_div_cancel hs0'.ne', mul_one_div_cancel h1s.ne',
-    ENNReal.rpow_one, one_div_one_div] at h
-  exact h
+  simpa [← ENNReal.rpow_mul, hs0'.ne', h1s.ne'] using
+    ENNReal.inner_le_Lp_mul_Lq (Finset.univ : Finset (Fin 2)) ![a ^ s, c ^ s]
+      ![b ^ (1 - s), d ^ (1 - s)] (.inv_inv hs0' h1s (add_sub_cancel s 1))
 
 /-- **Interpolation of Hölder norms** (Evans Ch. 5, Problem 2): for `β < γ ≤ 1` (the source's
 `0 < β` is not needed),
@@ -125,18 +117,10 @@ theorem holderENorm_interpolate (u : X → ℝ) (A : Set X) {β γ : ℝ} (hβγ
     exact this
   have hsup : supENorm u A = supENorm u A ^ (1 - t) * supENorm u A ^ t := by
     rw [← ENNReal.rpow_add_of_nonneg (1 - t) t (by linarith) ht0, sub_add_cancel, ENNReal.rpow_one]
+  have h := rpow_mul_rpow_add_le (a := supENorm u A) (b := supENorm u A)
+    (c := holderSeminorm β u A) (d := holderSeminorm 1 u A) (s := 1 - t) (by linarith) (by linarith)
+  rw [_root_.sub_sub_cancel, ← hsup] at h
   rw [h1t]
-  calc holderENorm γ u A = supENorm u A + holderSeminorm γ u A := rfl
-    _ ≤ supENorm u A ^ (1 - t) * supENorm u A ^ t
-          + holderSeminorm β u A ^ (1 - t) * holderSeminorm 1 u A ^ t := by
-        rw [← hsup]; exact add_le_add le_rfl hsemi
-    _ ≤ (supENorm u A + holderSeminorm β u A) ^ (1 - t)
-          * (supENorm u A + holderSeminorm 1 u A) ^ t := by
-        have := rpow_mul_rpow_add_le (a := supENorm u A) (b := supENorm u A)
-          (c := holderSeminorm β u A) (d := holderSeminorm 1 u A) (s := 1 - t)
-          (by linarith) (by linarith)
-        rw [_root_.sub_sub_cancel] at this
-        exact this
-    _ = holderENorm β u A ^ (1 - t) * holderENorm 1 u A ^ t := rfl
+  exact (add_le_add le_rfl hsemi).trans h
 
 end HolderSpace

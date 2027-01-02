@@ -46,7 +46,6 @@ theorem laplacian_eq_trace_fderiv_gradient (u : E → ℝ) (x : E) :
 `y ↦ φ ‖y‖` has gradient `(φ' / ‖x‖) • x` at `x`. -/
 theorem hasGradientAt_comp_norm {x : E} (hx : x ≠ 0) {φ : ℝ → ℝ} {φ' : ℝ}
     (hφ : HasDerivAt φ φ' ‖x‖) : HasGradientAt (fun y : E ↦ φ ‖y‖) ((φ' / ‖x‖) • x) x := by
-  rw [hasGradientAt_iff_hasFDerivAt]
   refine (hφ.comp_hasFDerivAt x (hasStrictFDerivAt_norm hx).hasFDerivAt).congr_fderiv ?_
   ext v
   simp [InnerProductSpace.toDual_apply_apply, smul_smul, div_eq_mul_inv, mul_comm]
@@ -66,13 +65,7 @@ theorem hasFDerivAt_radial_field {x : E} (hx : x ≠ 0) {g : ℝ → ℝ} {g' : 
 /-- Trace of the derivative of a radial field: `tr (a • id + b • (x ⊗ x)) = a n + b ‖x‖²`. -/
 theorem trace_radial_field_deriv (x : E) (a b : ℝ) :
     LinearMap.trace ℝ E ((a • ContinuousLinearMap.id ℝ E + (b • innerSL ℝ x).smulRight x :
-      E →L[ℝ] E) : E →ₗ[ℝ] E) = a * finrank ℝ E + b * ‖x‖ ^ 2 := by
-  have hadd : ((a • ContinuousLinearMap.id ℝ E + (b • innerSL ℝ x).smulRight x :
-      E →L[ℝ] E) : E →ₗ[ℝ] E) =
-      a • LinearMap.id + LinearMap.smulRight (b • (innerSL ℝ x : E →ₗ[ℝ] ℝ)) x := rfl
-  rw [hadd, map_add, map_smul, LinearMap.trace_id, LinearMap.trace_smulRight]
-  simp only [LinearMap.smul_apply, smul_eq_mul, ContinuousLinearMap.coe_coe, innerSL_apply_apply,
-    real_inner_self_eq_norm_sq]
+      E →L[ℝ] E) : E →ₗ[ℝ] E) = a * finrank ℝ E + b * ‖x‖ ^ 2 := by simp
 
 /-- **The radial Laplacian**: for `x ≠ 0` and `φ` of class `C²` near `‖x‖`,
 `Δ(φ ∘ ‖·‖)(x) = φ''(‖x‖) + (n − 1) φ'(‖x‖) / ‖x‖`, `n = dim E`. -/

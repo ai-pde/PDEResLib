@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.ForwardDecay
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.LocalMaximum
 import PDEResLib.EllipticRegularity.Parabolic.Viscosity.Positivity
 import Mathlib.MeasureTheory.Integral.Average
 
@@ -53,16 +54,11 @@ theorem spreadsForward_of_isNonnegSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
   refine ⟨2 * M, ε₀, R, by linarith, hε₀, hR,
     fun W u f hu t s t₀ x₀ ht hs hs1 hmeas t' ht' hW y hy hcon ↦ ?_⟩
   have h1 := hfor W u f ε₀ (2 * t) s t₀ x₀ hε₀.le (by linarith) hs hs1 (by nlinarith) hu (by
-    have h2 : {z | z ∈ Ioc (t₀ - s ^ 2) t₀ ×ˢ ball x₀ (s / 2) ∧ u z ≤ M * (2 * t)} =
-        Ioc (t₀ - s ^ 2) t₀ ×ˢ ball x₀ (s / 2) ∩ {z | u z ≤ 2 * M * t} := by
-      ext z
-      rw [show M * (2 * t) = 2 * M * t by ring]
-      rfl
-    rw [h2]
+    rw [← mul_assoc, mul_comm M]
     refine hmeas.trans (ENNReal.ofReal_le_ofReal ?_)
     gcongr
     exact min_le_left _ _) t' ht' hW y hy
-  have h3 : u (t', y) ≤ t := hcon
+  have h2 : u (t', y) ≤ t := hcon
   linarith
 
 /-- **Integrability of a small power** in the unit cylinder, for supersolutions with `u ≤ 1` at one
@@ -81,54 +77,38 @@ theorem exists_lintegral_rpow_le (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     (μ := (volume : Measure (ℝ × 𝔼 d))) hε hC
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   refine ⟨ε / 2, C', ε₀, R + d, by positivity, hC', hε₀, by linarith, fun u f z hz hu huz ↦ ?_⟩
-  set Q₀ := (parabolicUnitCube d).top with hQ₀
+  set Q₀ := (parabolicUnitCube d).top
   have hQ₀m : MeasurableSet Q₀ := measurableSet_parabolicDyadicCube 0 0 0
-  have hQ₀v : volume Q₀ = 1 := by
-    change volume (parabolicDyadicCube 0 0 0) = 1
-    rw [parabolicDyadicCube, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc,
-      volume_dyadicCube]
-    simp
-  set W := Icc (-1) z.1 ×ˢ closedBall (unitCenter d) (R + d) with hW
-  have hQ₀W : Q₀ ⊆ W := fun q hq ↦ by
-    have h1 : q ∈ parabolicDyadicCube 0 0 0 := hq
-    have h2 := h1.1
-    simp only [Int.cast_zero, zero_add, pow_zero, div_one, neg_zero] at h2
-    refine ⟨⟨h2.1.le, h2.2.trans (by linarith [hz.1.1])⟩, ?_⟩
-    have h3 := norm_sub_le_of_mem_dyadicCube h1.2 (dyadicCenter_mem 0 (0 : Fin d → ℤ))
+  have hQ₀v : volume Q₀ = 1 := (volume_parabolicDyadicCube 0 0 0).trans (by simp)
+  have hQ₀W : Q₀ ⊆ Icc (-1) z.1 ×ˢ closedBall (unitCenter d) (R + d) := fun q hq ↦ by
+    obtain ⟨h1, h2⟩ : q ∈ parabolicDyadicCube 0 0 0 := hq
+    simp only [Int.cast_zero, zero_add, pow_zero, div_one, neg_zero] at h1
+    have h3 := norm_sub_le_of_mem_dyadicCube h2 (dyadicCenter_mem 0 (0 : Fin d → ℤ))
     rw [pow_zero, inv_one, mul_one] at h3
-    rw [mem_closedBall, dist_eq_norm]
-    linarith
+    exact ⟨⟨h1.1.le, h1.2.trans (by linarith [hz.1.1])⟩,
+      mem_closedBall_iff_norm.2 (h3.trans (by linarith))⟩
   -- a measurable function which agrees with `u` on the unit cylinder
   classical
-  set U : ℝ × (𝔼 d) → ℝ := Q₀.piecewise u 0 with hU
+  set U : ℝ × (𝔼 d) → ℝ := Q₀.piecewise u 0
   have hUm : Measurable U :=
     (hu.super.1.mono hQ₀W).measurable_piecewise continuousOn_const hQ₀m
   have hUu : ∀ q ∈ Q₀, U q = u q := fun q hq ↦ piecewise_eq_of_mem _ _ _ hq
-  have h1 := hdec W (fun t ↦ {z | u z ≤ t}) (hs W u f hu) (fun t _ ↦ by
+  have h1 := hdec _ (fun t ↦ {z | u z ≤ t}) (hs _ u f hu) (fun t _ ↦ by
     have h2 : Q₀ ∩ {z | u z ≤ t} = Q₀ ∩ {z | U z ≤ t} := by
       ext q
-      constructor
-      · rintro ⟨h3, h4⟩
-        exact ⟨h3, by simpa only [mem_ofPred_eq, hUu q h3] using h4⟩
-      · rintro ⟨h3, h4⟩
-        exact ⟨h3, by simpa only [mem_ofPred_eq, hUu q h3] using h4⟩
+      exact and_congr_right fun hq ↦ by rw [mem_ofPred_eq, mem_ofPred_eq, hUu q hq]
     rw [h2]
     exact hQ₀m.inter (measurableSet_le hUm measurable_const))
     (fun s t hst q hq ↦ le_trans hq hst)
     ⟨z, ⟨⟨hz.1.1, hz.1.2.trans (by linarith [le_max_right T₀ 4])⟩,
       closedBall_subset_closedBall (by linarith) hz.2⟩, huz, subset_rfl⟩
-  have h2 := hlayer Q₀ U hQ₀m hUm (fun q hq ↦ by
-    rw [hUu q hq]
-    exact hu.nonneg q (hQ₀W hq)) (fun t ht ↦ by
-    rw [hQ₀v, mul_one]
-    have h4 : {q | q ∈ Q₀ ∧ t < U q} ⊆ Q₀ \ {z | u z ≤ t} := fun q hq ↦ by
-      have h3 := hq.2
-      rw [hUu q hq.1] at h3
-      exact ⟨hq.1, not_le.2 h3⟩
-    exact (measure_mono h4).trans (h1 t ht))
+  have h2 := hlayer Q₀ U hQ₀m hUm (fun q hq ↦ (hu.nonneg q (hQ₀W hq)).trans_eq (hUu q hq).symm)
+    fun t ht ↦ by
+      rw [hQ₀v, mul_one]
+      refine (measure_mono fun q hq ↦ ?_).trans (h1 t ht)
+      exact ⟨hq.1, not_le.2 (hq.2.trans_eq (hUu q hq.1))⟩
   rw [hQ₀v, mul_one] at h2
-  refine le_trans (le_of_eq ?_) h2
-  exact setLIntegral_congr_fun hQ₀m fun q hq ↦ by simp only [hUu q hq]
+  exact (setLIntegral_congr_fun hQ₀m fun q hq ↦ by simp only [hUu q hq]).trans_le h2
 
 /-- Averages under the parabolic affine map. -/
 theorem setLAverage_comp_parabolicMap (z₀ : ℝ × 𝔼 d) {r : ℝ} (hr : 0 < r) (A : Set (ℝ × 𝔼 d))
@@ -153,167 +133,75 @@ theorem exists_setLAverage_rpow_le (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ La
             ENNReal.ofReal ((C * (u z + r ^ (d / (d + 1) : ℝ) * e)) ^ p) := by
   obtain ⟨p, C, ε₀, R, hp, hC, hε₀, hR, hunit⟩ := exists_lintegral_rpow_le (d := d) hd hl hlL
   -- the measure of the central cylinder
-  set ω : ℝ≥0∞ := volume (Ioc (-1 : ℝ) 0 ×ˢ ball (unitCenter d) (1 / 2)) with hω
-  have hω0 : ω ≠ 0 := by
-    rw [hω, Measure.volume_eq_prod, Measure.prod_prod]
-    exact mul_ne_zero (by simp) (measure_ball_pos _ _ (by norm_num)).ne'
-  have hωt : ω ≠ ∞ := by
-    rw [hω, Measure.volume_eq_prod, Measure.prod_prod]
-    exact ENNReal.mul_ne_top (by simp) measure_ball_lt_top.ne
+  have hω0 := volume_Ioc_prod_ball_ne_zero (by norm_num : (-1 : ℝ) < 0)
+    (by norm_num : (0 : ℝ) < 1 / 2) (unitCenter d)
+  have hωt := volume_Ioc_prod_ball_ne_top (-1) 0 (1 / 2) (unitCenter d)
+  set ω : ℝ≥0∞ := volume (Ioc (-1 : ℝ) 0 ×ˢ ball (unitCenter d) (1 / 2))
   have hωr : 0 < ω.toReal := ENNReal.toReal_pos hω0 hωt
-  set K : ℝ := (C / ω.toReal) ^ (1 / p) with hK
-  have hK0 : 0 < K := by positivity
-  have hKp : K ^ p = C / ω.toReal := by
-    rw [hK, ← Real.rpow_mul (by positivity), one_div_mul_cancel hp.ne', Real.rpow_one]
   have hR0 : 0 < R := by linarith
-  refine ⟨p, K * (1 + 1 / ε₀), 1 / (4 * R), hp, by positivity, by positivity, ?_,
-    fun u f e z₀ r hr he hu z hz ↦ ?_⟩
-  · rw [one_div_le_one_div (by positivity) (by norm_num)]
+  have hκ4 : 1 / (4 * R) ≤ 1 / 4 := by
+    rw [one_div_le_one_div (by positivity) (by norm_num)]
     linarith
-  set κ : ℝ := 1 / (4 * R) with hκ
-  have hκ0 : 0 < κ := by positivity
-  have hκ4 : κ ≤ 1 / 4 := by
-    rw [hκ, one_div_le_one_div (by positivity) (by norm_num)]
-    linarith
-  set σ : ℝ := 2 * (κ * r) with hσ
-  have hσ0 : 0 < σ := by positivity
-  have hσr : σ ≤ r / 2 := by
-    have : κ * r ≤ 1 / 4 * r := by gcongr
-    linarith
-  have hRσ : R * σ = r / 2 := by rw [hσ, hκ]; field_simp; norm_num
-  have hσ2 : σ ^ 2 = 4 * (κ * r) ^ 2 := by rw [hσ]; ring
-  have hσ2r : σ ^ 2 ≤ r ^ 2 / 4 := by nlinarith
-  set γ : ℝ := d / (d + 1) with hγ
-  have hrγ : 0 < r ^ γ := by positivity
-  set F := parabolicMap (z₀.1 - 9 * (κ * r) ^ 2, z₀.2 - σ • unitCenter d) σ with hF
-  have hF2 : ∀ (s : ℝ) (y : 𝔼 d), F (s, y) =
-      (z₀.1 - 9 * (κ * r) ^ 2 + σ ^ 2 * s, z₀.2 + σ • (y - unitCenter d)) := fun s y ↦ by
-    simp only [hF, parabolicMap]
-    ext1
-    · rfl
-    · simp only [smul_sub]
-      abel
-  set b : ℝ := (z.1 - (z₀.1 - 9 * (κ * r) ^ 2)) / σ ^ 2 with hb
-  set y₀ : 𝔼 d := unitCenter d + σ⁻¹ • (z.2 - z₀.2) with hy₀
-  have hFz : F (b, y₀) = z := by
-    rw [hF2, hb, hy₀, mul_div_cancel₀ _ (by positivity), add_sub_cancel_left, smul_smul,
-      mul_inv_cancel₀ hσ0.ne', one_smul]
-    ext1
-    · simp
-    · simp
-  have hσ20 : 0 < σ ^ 2 := by positivity
-  have hb2 : 2 ≤ b := by
-    rw [hb, le_div_iff₀ hσ20]
-    linarith [hz.1.1]
-  have hb3 : b ≤ 3 := by
-    rw [hb, div_le_iff₀ hσ20]
-    linarith [hz.1.2]
-  have hy₀1 : y₀ ∈ closedBall (unitCenter d) 1 := by
-    rw [mem_closedBall, dist_eq_norm, hy₀, add_sub_cancel_left, norm_smul, norm_inv,
-      Real.norm_of_nonneg hσ0.le, inv_mul_le_iff₀ hσ0, ← dist_eq_norm]
-    refine (mem_closedBall.1 hz.2).trans ?_
-    rw [hσ]
-    linarith [mul_pos hκ0 hr]
-  have hsub : Icc (-1) b ×ˢ closedBall (unitCenter d) R ⊆
-      F ⁻¹' (Ioc (z₀.1 - r ^ 2) z₀.1 ×ˢ ball z₀.2 r) := by
-    rintro ⟨s, y⟩ ⟨hs, hy⟩
-    rw [mem_preimage, hF2]
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · have h1 : σ ^ 2 * -1 ≤ σ ^ 2 * s := by gcongr; exact hs.1
-      have h2 : 0 < r ^ 2 := by positivity
-      simp only
+  refine ⟨p, (C / ω.toReal) ^ (1 / p) * (1 + 1 / ε₀), 1 / (4 * R), hp, by positivity,
+    by positivity, hκ4, fun u f e z₀ r hr he hu z hz ↦ ?_⟩
+  -- the scale `2σ`, `σ = r/(4R)`, and the base point of the change of variables
+  obtain ⟨σ, hσ⟩ : ∃ σ, σ = 1 / (4 * R) * r := ⟨_, rfl⟩
+  rw [← hσ] at hz ⊢
+  have hσ0 : 0 < σ := by rw [hσ]; positivity
+  have hσr : σ ≤ 1 / 4 * r := by rw [hσ]; gcongr
+  have hRσ : 2 * σ * R = r / 2 := by rw [hσ]; field_simp; norm_num
+  have hσ2 : 0 < σ ^ 2 := by positivity
+  have hσ2r : 16 * σ ^ 2 ≤ r ^ 2 := by nlinarith
+  have h2σ : 0 < 2 * σ := by positivity
+  set z₁ : ℝ × 𝔼 d := (z₀.1 - 9 * σ ^ 2, z₀.2 - (2 * σ) • unitCenter d) with hz₁
+  have hz₁2 : z₁.2 + (2 * σ) • unitCenter d = z₀.2 := sub_add_cancel _ _
+  have hpre : parabolicMap z₁ (2 * σ) ⁻¹'
+      (Ioc (z₀.1 - 13 * σ ^ 2) (z₀.1 - 9 * σ ^ 2) ×ˢ ball z₀.2 σ) =
+      Ioc (-1 : ℝ) 0 ×ˢ ball (unitCenter d) (1 / 2) := by
+    rw [← preimage_parabolicMap_Ioc_prod_ball z₁ h2σ (-1) 0 (1 / 2), hz₁2]
+    congr 4 <;> (try simp only [hz₁]) <;> ring
+  obtain ⟨w, hw⟩ : ∃ w, parabolicMap z₁ (2 * σ) w = z := ⟨_, parabolicMap_div_smul z₁ z h2σ.ne'⟩
+  have hw1 : w ∈ Icc (2 : ℝ) 3 ×ˢ closedBall (unitCenter d) 1 := by
+    rw [← preimage_parabolicMap_Icc_prod_closedBall z₁ h2σ, mem_preimage, hw, hz₁2]
+    exact Set.prod_mono (Icc_subset_Icc (by simp only [hz₁]; linarith)
+      (by simp only [hz₁]; linarith)) (closedBall_subset_closedBall (by linarith)) hz
+  have hsub : Icc (-1) w.1 ×ˢ closedBall (unitCenter d) R ⊆
+      parabolicMap z₁ (2 * σ) ⁻¹' (Ioc (z₀.1 - r ^ 2) z₀.1 ×ˢ ball z₀.2 r) := by
+    rw [← preimage_parabolicMap_Icc_prod_closedBall z₁ h2σ, hz₁2, hRσ]
+    refine preimage_mono (Set.prod_mono (fun s hs ↦ ⟨?_, hs.2.trans ?_⟩)
+      (closedBall_subset_ball (by linarith)))
+    · refine lt_of_lt_of_le ?_ hs.1
+      simp only [hz₁]
       linarith
-    · have h1 : σ ^ 2 * s ≤ σ ^ 2 * b := by gcongr; exact hs.2
-      rw [hb, mul_div_cancel₀ _ hσ20.ne'] at h1
-      simp only
-      linarith [hz.1.2]
-    · rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hσ0.le]
-      have h1 : σ * ‖y - unitCenter d‖ ≤ σ * R := by
-        gcongr
-        rw [← dist_eq_norm]
-        exact hy
-      linarith
-  have huz : 0 ≤ u z := by
-    rw [← hFz]
-    exact hu.nonneg _ (hsub ⟨⟨by linarith, le_rfl⟩, closedBall_subset_closedBall hR hy₀1⟩)
-  set Q := Ioc (z₀.1 - 13 * (κ * r) ^ 2) (z₀.1 - 9 * (κ * r) ^ 2) ×ˢ ball z₀.2 (κ * r) with hQ
-  have hpre : F ⁻¹' Q = Ioc (-1 : ℝ) 0 ×ˢ ball (unitCenter d) (1 / 2) := by
-    ext ⟨s, y⟩
-    rw [mem_preimage, hF2, hQ, mem_prod, mem_prod]
-    refine and_congr ?_ ?_
-    · simp only [mem_Ioc]
-      constructor
-      · rintro ⟨h1, h2⟩
-        constructor <;> nlinarith
-      · rintro ⟨h1, h2⟩
-        constructor <;> nlinarith
-    · rw [mem_ball, mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul,
-        Real.norm_of_nonneg hσ0.le, dist_eq_norm, hσ]
-      have := mul_pos hκ0 hr
-      constructor <;> intro h <;> nlinarith
-  have hprecube : F ⁻¹' Q ⊆ (parabolicUnitCube d).top := by
-    rw [hpre]
-    refine Set.prod_mono (fun s hs ↦ ?_) fun y hy ↦ ball_dyadicCenter_subset 0 0 (by simpa using hy)
-    simpa using hs
-  -- the bound with a number `τ` larger than the right-hand side
-  have key : ∀ τ : ℝ, u z + r ^ γ * e / ε₀ < τ →
-      ⨍⁻ q in Q, ENNReal.ofReal (u q ^ p) ∂volume ≤ ENNReal.ofReal ((K * τ) ^ p) := by
-    intro τ hτ
-    have hre : 0 ≤ r ^ γ * e / ε₀ := by positivity
-    have hτ0 : 0 < τ := by linarith
-    have hv := ((hu.rescale _ hσ0 hτ0).mono hsub).mono_bound (e' := ε₀) (by
-      rw [inv_mul_le_iff₀ hτ0]
-      have h1 : σ ^ γ ≤ r ^ γ := Real.rpow_le_rpow hσ0.le (by linarith) (by positivity)
-      have h2 : r ^ γ * e < τ * ε₀ := by
-        rw [← div_lt_iff₀ hε₀]
-        linarith
-      calc σ ^ γ * e ≤ r ^ γ * e := by gcongr
-        _ ≤ _ := h2.le)
-    have h1 := hunit _ _ (b, y₀) ⟨⟨hb2, hb3⟩, hy₀1⟩ hv (by
-      change τ⁻¹ * u (F (b, y₀)) ≤ 1
-      rw [hFz, inv_mul_le_one₀ hτ0]
-      linarith)
-    have h2 : ∀ q ∈ F ⁻¹' Q, 0 ≤ u (F q) := fun q hq ↦ by
-      rw [hpre] at hq
-      refine hu.nonneg _ (hsub ⟨⟨hq.1.1.le, hq.1.2.trans (by linarith)⟩, ?_⟩)
-      exact closedBall_subset_closedBall (by linarith) (ball_subset_closedBall hq.2)
-    have hFQm : MeasurableSet (F ⁻¹' Q) := by
-      rw [hpre]
-      exact measurableSet_Ioc.prod measurableSet_ball
-    rw [← setLAverage_comp_parabolicMap (z₀.1 - 9 * (κ * r) ^ 2, z₀.2 - σ • unitCenter d) hσ0,
-      setLAverage_eq]
-    have h3 : ∫⁻ q in F ⁻¹' Q, ENNReal.ofReal (u (F q) ^ p) ≤
-        ENNReal.ofReal (τ ^ p) * ENNReal.ofReal C := by
-      calc ∫⁻ q in F ⁻¹' Q, ENNReal.ofReal (u (F q) ^ p)
-          = ∫⁻ q in F ⁻¹' Q, ENNReal.ofReal (τ ^ p) * ENNReal.ofReal ((τ⁻¹ * u (F q)) ^ p) := by
-            refine setLIntegral_congr_fun hFQm fun q hq ↦ ?_
-            rw [← ENNReal.ofReal_mul (by positivity), ← Real.mul_rpow hτ0.le
-              (mul_nonneg (inv_nonneg.2 hτ0.le) (h2 q hq)), mul_inv_cancel_left₀ hτ0.ne']
-        _ = ENNReal.ofReal (τ ^ p) * ∫⁻ q in F ⁻¹' Q, ENNReal.ofReal ((τ⁻¹ * u (F q)) ^ p) :=
-            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-        _ ≤ _ := by
-            gcongr
-            exact (lintegral_mono_set hprecube).trans h1
-    refine ENNReal.div_le_of_le_mul (h3.trans_eq ?_)
-    have h4 : volume (F ⁻¹' Q) = ENNReal.ofReal ω.toReal := by
-      rw [hpre, ENNReal.ofReal_toReal hωt]
-    rw [h4, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-      Real.mul_rpow hK0.le hτ0.le, hKp]
-    congr 1
-    field_simp
-  -- let `τ` tend to the right-hand side
-  have hcont : Continuous fun τ : ℝ ↦ ENNReal.ofReal ((K * τ) ^ p) :=
-    ENNReal.continuous_ofReal.comp
-      ((Real.continuous_rpow_const hp.le).comp (continuous_const.mul continuous_id))
-  set τ₀ : ℝ := u z + r ^ γ * e / ε₀ with hτ₀
-  have h1 := ge_of_tendsto ((hcont.tendsto τ₀).mono_left (nhdsWithin_le_nhds (s := Ioi τ₀)))
-    (eventually_nhdsWithin_of_forall fun τ hτ ↦ key τ hτ)
-  refine h1.trans (ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (by positivity) ?_ hp.le))
-  rw [mul_assoc]
-  gcongr
-  have h2 : 0 ≤ 1 / ε₀ * u z := by positivity
-  have h3 : 0 ≤ r ^ γ * e := by positivity
-  calc u z + r ^ γ * e / ε₀ = u z + 1 / ε₀ * (r ^ γ * e) := by ring
-    _ ≤ _ := by linarith
+    · exact (congrArg Prod.fst hw).trans_le hz.1.2
+  have huz : 0 ≤ u z := hw ▸ hu.nonneg _
+    (hsub ⟨⟨by linarith [hw1.1.1], le_rfl⟩, closedBall_subset_closedBall hR hw1.2⟩)
+  -- the normalized estimate for `u / τ`
+  refine le_ofReal_rpow_of_rpow_one_div_le hp (by positivity)
+    ((le_ofReal_mul_add_of_forall_pos (K := (C / ω.toReal) ^ (1 / p)) (A := ENNReal.ofReal (u z))
+      (F := ENNReal.ofReal (r ^ (d / (d + 1) : ℝ) * e)) (by positivity) hε₀
+      fun τ hτ hA hF ↦ ?_).trans_eq
+      (by rw [← ENNReal.ofReal_add huz (by positivity), ← ENNReal.ofReal_mul (by positivity)]))
+  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at hA hF
+  have htop : Ioc (-1 : ℝ) 0 ×ˢ ball (unitCenter d) (1 / 2) ⊆ (parabolicUnitCube d).top :=
+    Set.prod_mono (fun s hs ↦ by simpa using hs) fun y hy ↦
+      ball_dyadicCenter_subset 0 0 (by simpa using hy)
+  have key := (lintegral_mono_set htop).trans (hunit _ _ w hw1
+    (((hu.rescale z₁ h2σ hτ).mono hsub).mono_bound (by
+      rw [inv_mul_le_iff₀ hτ, mul_comm τ]
+      refine le_trans ?_ hF
+      gcongr
+      linarith)) (by rwa [hw, inv_mul_le_one₀ hτ]))
+  rw [setLIntegral_inv_mul_rpow_le_iff (measurableSet_Ioc.prod measurableSet_ball) (fun q hq ↦
+      hu.nonneg _ (hsub ⟨⟨hq.1.1.le, hq.1.2.trans (by linarith [hw1.1.1])⟩,
+        closedBall_subset_closedBall (by linarith) (ball_subset_closedBall hq.2)⟩)) hτ,
+    ← ENNReal.ofReal_mul (by positivity)] at key
+  rw [← setLAverage_comp_parabolicMap z₁ h2σ, hpre, setLAverage_eq]
+  refine (ENNReal.rpow_le_rpow (ENNReal.div_le_div_right key _) (by positivity)).trans_eq ?_
+  rw [show volume (Ioc (-1 : ℝ) 0 ×ˢ ball (unitCenter d) (1 / 2)) = ENNReal.ofReal ω.toReal from
+      (ENNReal.ofReal_toReal hωt).symm, ← ENNReal.ofReal_div_of_pos hωr,
+    ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), mul_div_assoc,
+    Real.mul_rpow (by positivity) (by positivity), one_div, Real.rpow_rpow_inv hτ.le hp.ne',
+    mul_comm]
 
 end EllipticRegularity.Parabolic

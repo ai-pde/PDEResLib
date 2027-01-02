@@ -40,21 +40,13 @@ def IsClosedOperator (D : Submodule ℝ X) (A : D →ₗ[ℝ] X) : Prop :=
 variable [CompleteSpace X] {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- **Integrals of functions valued in a closed subspace stay in the subspace.** -/
-theorem integral_mem_of_isClosed {G : Submodule ℝ (X × X)} (hG : IsClosed (G : Set (X × X)))
-    {Φ : α → X × X} (hΦ : Integrable Φ μ) (hmem : ∀ᵐ t ∂μ, Φ t ∈ G) :
+theorem integral_mem_of_isClosed {G : Submodule ℝ X} (hG : IsClosed (G : Set X))
+    {Φ : α → X} (hΦ : Integrable Φ μ) (hmem : ∀ᵐ t ∂μ, Φ t ∈ G) :
     (∫ t, Φ t ∂μ) ∈ G := by
-  have : IsClosed (G : Set (X × X)) := hG
-  let π : (X × X) →L[ℝ] ((X × X) ⧸ G) := ⟨G.mkQ, Submodule.continuous_mkQ G⟩
-  have hπ : ∀ p, π p = G.mkQ p := fun p ↦ rfl
-  have h1 : ∫ t, π (Φ t) ∂μ = π (∫ t, Φ t ∂μ) := π.integral_comp_comm hΦ
-  have h2 : ∫ t, π (Φ t) ∂μ = 0 := by
-    rw [← integral_zero]
-    refine integral_congr_ae ?_
-    filter_upwards [hmem] with t ht
-    rw [hπ, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ht
-  rw [h2, hπ, Submodule.mkQ_apply] at h1
-  exact (Submodule.Quotient.mk_eq_zero G).mp h1.symm
+  refine (Submodule.Quotient.mk_eq_zero G).1 ?_
+  change G.mkQL _ = 0
+  rw [← G.mkQL.integral_comp_comm hΦ]
+  exact integral_eq_zero_of_ae (hmem.mono fun t ht ↦ (Submodule.Quotient.mk_eq_zero G).2 ht)
 
 /-- **Hille's theorem**: a closed operator commutes with the Bochner integral. -/
 theorem integral_mem_and_map_eq {D : Submodule ℝ X} {A : D →ₗ[ℝ] X} (hA : IsClosedOperator D A)
@@ -65,7 +57,6 @@ theorem integral_mem_and_map_eq {D : Submodule ℝ X} {A : D →ₗ[ℝ] X} (hA 
     filter_upwards [hfg] with t ht
     exact mem_graph_iff.mpr ht
   have h := integral_mem_of_isClosed hA (hf.prodMk hg) hmem
-  rw [integral_pair hf hg] at h
-  exact mem_graph_iff.mp h
+  simpa [integral_pair hf hg] using mem_graph_iff.mp h
 
 end ClosedOperator

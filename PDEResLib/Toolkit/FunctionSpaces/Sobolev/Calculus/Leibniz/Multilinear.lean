@@ -43,50 +43,10 @@ namespace PDEResLib
 
 section Subsets
 
-/-- The subsets of `Fin (j + 1)` are the images `s.map succ` and `insert 0 (s.map succ)` of the
-subsets `s` of `Fin j`. -/
-private def finsetFinSucc (j : ℕ) : Finset (Fin j) ⊕ Finset (Fin j) → Finset (Fin (j + 1))
-  | Sum.inl s => s.map (Fin.succEmb j)
-  | Sum.inr s => insert 0 (s.map (Fin.succEmb j))
-
 /-- `(0 : Fin (j + 1))` lies outside `s.map (Fin.succEmb j)`. -/
 private theorem zero_notMem_map_succ {j : ℕ} (s : Finset (Fin j)) :
     (0 : Fin (j + 1)) ∉ s.map (Fin.succEmb j) := by
   simp [Fin.succ_ne_zero]
-
-/-- `univ.filter (fun i : Fin j ↦ i.succ ∈ s.map (Fin.succEmb j))` equals `s`. -/
-private theorem preimage_succ_map {j : ℕ} (s : Finset (Fin j)) :
-    univ.filter (fun i : Fin j ↦ i.succ ∈ s.map (Fin.succEmb j)) = s := by
-  ext i
-  simp
-
-/-- `univ.filter (fun i : Fin j ↦ i.succ ∈ insert 0 (s.map (Fin.succEmb j)))` equals `s`. -/
-private theorem preimage_succ_insert {j : ℕ} (s : Finset (Fin j)) :
-    univ.filter (fun i : Fin j ↦ i.succ ∈ insert 0 (s.map (Fin.succEmb j))) = s := by
-  ext i
-  simp [Fin.succ_ne_zero]
-
-/-- `finsetFinSucc j` is bijective. -/
-private theorem finsetFinSucc_bijective (j : ℕ) : Function.Bijective (finsetFinSucc j) := by
-  refine ⟨fun a b hab ↦ ?_, fun t ↦ ?_⟩
-  · rcases a with s | s <;> rcases b with s' | s' <;> simp only [finsetFinSucc] at hab
-    · rw [← preimage_succ_map s, hab, preimage_succ_map]
-    · exact absurd (hab ▸ mem_insert_self 0 _) (zero_notMem_map_succ s)
-    · exact absurd (hab ▸ mem_insert_self 0 _) (zero_notMem_map_succ s')
-    · rw [← preimage_succ_insert s, hab, preimage_succ_insert]
-  · set s := univ.filter (fun i : Fin j ↦ i.succ ∈ t)
-    have hs : ∀ i : Fin j, i.succ ∈ s.map (Fin.succEmb j) ↔ i.succ ∈ t := fun i ↦ by simp [s]
-    by_cases h0 : (0 : Fin (j + 1)) ∈ t
-    · refine ⟨Sum.inr s, ?_⟩
-      ext i
-      cases i using Fin.cases with
-      | zero => simp [finsetFinSucc, h0]
-      | succ i => simp only [finsetFinSucc, mem_insert, Fin.succ_ne_zero, false_or, hs]
-    · refine ⟨Sum.inl s, ?_⟩
-      ext i
-      cases i using Fin.cases with
-      | zero => simp [finsetFinSucc, h0]
-      | succ i => simp only [finsetFinSucc, hs]
 
 /-- A sum over the subsets of `Fin (j + 1)` splits into the sums over the subsets not containing
 `0` (`s.map succ`) and containing `0` (`insert 0 (s.map succ)`), `s ⊆ Fin j`. -/
@@ -94,9 +54,18 @@ theorem sum_finset_fin_succ {M : Type*} [AddCommMonoid M] (j : ℕ)
     (G : Finset (Fin (j + 1)) → M) :
     ∑ t, G t = ∑ s : Finset (Fin j), G (s.map (Fin.succEmb j)) +
       ∑ s : Finset (Fin j), G (insert 0 (s.map (Fin.succEmb j))) := by
-  rw [← Fintype.sum_bijective _ (finsetFinSucc_bijective j) (G ∘ finsetFinSucc j) G
-    (fun _ ↦ rfl), Fintype.sum_sum_type]
-  rfl
+  have h : (univ : Finset (Fin (j + 1))) = insert 0 (univ.map (Fin.succEmb j)) := by
+    ext i
+    cases i using Fin.cases <;> simp
+  have key (H : Finset (Fin (j + 1)) → M) : ∑ t ∈ (univ.map (Fin.succEmb j)).powerset, H t =
+      ∑ s : Finset (Fin j), H (s.map (Fin.succEmb j)) := by
+    refine (Finset.sum_nbij (fun s : Finset (Fin j) ↦ s.map (Fin.succEmb j)) (fun s _ ↦
+      mem_powerset.2 (map_subset_map.2 s.subset_univ)) (map_injective _).injOn (fun t ht ↦ ?_)
+      fun _ _ ↦ rfl).symm
+    obtain ⟨u, -, rfl⟩ := subset_map_iff.1 (mem_powerset.1 ht)
+    exact ⟨u, mem_coe.2 (mem_univ u), rfl⟩
+  rw [← Finset.powerset_univ, h, Finset.sum_powerset_insert (zero_notMem_map_succ _), key,
+    key fun t ↦ G (insert 0 t)]
 
 end Subsets
 
@@ -117,8 +86,7 @@ private theorem strictMono_consZeroSucc {a j : ℕ} {e : Fin a → Fin j} (he : 
   cases i using Fin.cases with
   | zero => simp [consZeroSucc, Fin.succ_pos]
   | succ i =>
-    simp only [consZeroSucc, ← Fin.succ_castSucc, Fin.cons_succ, Fin.succ_lt_succ_iff]
-    exact he Fin.castSucc_lt_succ
+    simpa [consZeroSucc, Fin.cons_succ, Fin.succ_lt_succ_iff] using he Fin.castSucc_lt_succ
 
 /-- `(Fin.cons v m : Fin (j + 1) → X) (consZeroSucc e i)` equals `(Fin.cons v (fun l ↦ m (e l)) :
 Fin (a + 1) → X) i`. -/
@@ -218,9 +186,7 @@ theorem leibniz_succ_apply_cons (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] �
   · -- the subset `insert 0 (s.map succ)`: the vector `v` goes to `P`
     set t := insert (0 : Fin (j + 1)) (s.map (Fin.succEmb j))
     have ht : #t = #s + 1 := by rw [card_insert_of_notMem (zero_notMem_map_succ s), card_map]
-    have htc : #tᶜ = #sᶜ := by
-      rw [card_compl, Fintype.card_fin, ht, hsc]
-      omega
+    have htc : #tᶜ = #sᶜ := by simp [card_compl, Fintype.card_fin, ht, hsc]
     have h1 : ∀ i, consZeroSucc e i ∈ t := fun i ↦ by
       cases i using Fin.cases with
       | zero => exact mem_insert_self _ _

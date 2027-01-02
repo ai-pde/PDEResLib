@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.TemperedConstantCoefficientOperator
 import Mathlib.Analysis.Distribution.Support
 
 /-!
@@ -38,8 +39,7 @@ theorem integral_fourier_eq_apply_zero (ψ : 𝓢(V, ℂ)) : ∫ ξ, (𝓕 ψ : 
   have h := congrArg (fun f : 𝓢(V, ℂ) ↦ f 0)
     (FourierTransform.fourierInv_fourier_eq (F := 𝓢(V, ℂ)) ψ)
   rw [← h, fourierInv_coe, Real.fourierInv_eq]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)
-  simp [inner_zero_right]
+  simp
 
 /-- The Fourier transform of Lebesgue measure (the constant function `1`) is the Dirac mass
 at `0`. -/
@@ -115,18 +115,13 @@ theorem polyFun_mul_X (P : MvPolynomial (Fin d) ℂ) (n : Fin d) :
     polyFun (P * MvPolynomial.X n) = fun x ↦ polyFun P x * (x n : ℂ) := by
   funext x; simp [polyFun]
 
-/-- The coordinate function `x ↦ x_n` has temperate growth. -/
-theorem hasTemperateGrowth_coord (n : Fin d) :
-    Function.HasTemperateGrowth (fun x : EuclideanSpace ℝ (Fin d) ↦ (x n : ℂ)) :=
-  (Complex.ofRealCLM.comp (EuclideanSpace.proj (𝕜 := ℝ) n)).hasTemperateGrowth
-
 /-- Polynomial functions have temperate growth. -/
 theorem hasTemperateGrowth_polyFun (P : MvPolynomial (Fin d) ℂ) :
     Function.HasTemperateGrowth (polyFun P) := by
   induction P using MvPolynomial.induction_on with
   | C a => rw [polyFun_C]; exact Function.HasTemperateGrowth.const a
   | add p q hp hq => rw [polyFun_add]; exact hp.add hq
-  | mul_X p n hp => rw [polyFun_mul_X]; exact hp.mul (hasTemperateGrowth_coord n)
+  | mul_X p n hp => rw [polyFun_mul_X]; exact hp.mul (TemperedConstCoeff.hasTemperateGrowth_coord n)
 
 /-- The tempered distribution `φ ↦ ∫ φ P` defined by the polynomial `P`. -/
 def polyDist (P : MvPolynomial (Fin d) ℂ) : 𝓢'(EuclideanSpace ℝ (Fin d), ℂ) :=
@@ -172,7 +167,7 @@ theorem polyDist_mul_X (P : MvPolynomial (Fin d) ℂ) (n : Fin d) :
   have hg : Function.HasTemperateGrowth
       (fun x : EuclideanSpace ℝ (Fin d) ↦
         ((inner ℝ x (EuclideanSpace.single n (1 : ℝ)) : ℝ) : ℂ)) := by
-    simpa [EuclideanSpace.inner_single_right] using hasTemperateGrowth_coord n
+    simpa [EuclideanSpace.inner_single_right] using TemperedConstCoeff.hasTemperateGrowth_coord n
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   beta_reduce
   rw [SchwartzMap.smulLeftCLM_apply_apply hg]

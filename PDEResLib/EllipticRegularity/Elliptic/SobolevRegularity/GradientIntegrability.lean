@@ -13,6 +13,11 @@ contain the solution, so the result applies to gradients as well as to second de
 
 * `isDoublingWith_volume`: the Lebesgue measure is doubling.
 * `exists_lintegral_gradient_rpow_le`: the higher integrability.
+
+## References
+
+* L. A. Caffarelli, I. Peral, *On `W^{1,p}` estimates for elliptic equations in divergence form*,
+  Comm. Pure Appl. Math. 51 (1998).
 -/
 
 open MeasureTheory TopologicalSpace Set Metric Filter Topology
@@ -44,9 +49,6 @@ theorem isDoublingWith_volume (d : ℕ+) :
 /-- Open and closed balls give the same restricted Lebesgue measure. -/
 theorem volume_restrict_closedBall_eq (z : 𝔼 d) (r : ℝ) :
     volume.restrict (closedBall z r) = volume.restrict (ball z r) := by
-  have : Nontrivial (𝔼 d) := by
-    have : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
-    infer_instance
   refine Measure.restrict_congr_set (ae_eq_set.2 ⟨?_, ?_⟩)
   · rw [closedBall_sdiff_ball]
     exact Measure.addHaar_sphere volume z r
@@ -55,16 +57,9 @@ theorem volume_restrict_closedBall_eq (z : 𝔼 d) (r : ℝ) :
 /-- A ball contained in another ball has the smaller radius. -/
 theorem radius_le_of_closedBall_subset {z x : 𝔼 d} {r R : ℝ} (hr : 0 < r)
     (h : closedBall z r ⊆ closedBall x R) : r ≤ R := by
-  have : Nontrivial (𝔼 d) := by
-    have : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
-    infer_instance
-  obtain ⟨v, hv⟩ := exists_norm_eq (𝔼 d) hr.le
-  have h1 : z + v ∈ closedBall x R := h (by simp [hv])
-  have h2 : z - v ∈ closedBall x R := h (by simp [hv])
-  have h3 : dist (z + v) (z - v) = 2 * r := by
-    rw [dist_eq_norm, show z + v - (z - v) = (2 : ℝ) • v by module, norm_smul, hv]
-    norm_num
-  linarith [dist_triangle_right (z + v) (z - v) x, mem_closedBall.1 h1, mem_closedBall.1 h2]
+  have hR : 0 ≤ R := dist_nonneg.trans (h (mem_closedBall_self hr.le))
+  exact le_of_forall_pos_le_add fun ε hε ↦ radius_le_of_ball_subset (by positivity)
+    ((ball_subset_closedBall.trans h).trans (closedBall_subset_ball (lt_add_of_pos_right R hε)))
 
 /-- **Higher integrability of gradients.** Let `wᵢ` solve `−∇·(A₀ ∇wᵢ) = fᵢ − ∇·Fᵢ` in
 `B_{2R}(x₀)`, and let `Φ = ∑ |∇wᵢ|²`. If `∑ (|Fᵢ|² + R² |fᵢ|²) ≤ δ Φ + G` with a small `δ`, then

@@ -32,7 +32,8 @@ open scoped ENNReal ComplexConjugate InnerProductSpace PDEResLib.TorusSobolev
 
 namespace FluidEquations.IncompressibleTorus
 
-open PDEResLib PDEResLib.TorusSobolev.VectorField
+open PDEResLib hiding bracket bracket_pos
+open PDEResLib.TorusSobolev.VectorField
 open PDEResLib.TorusSobolev (normSq sq_le_normSq bracket bracket_pos conv sobolevConst
     sobolevConst_nonneg VectorField)
 

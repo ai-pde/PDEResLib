@@ -68,9 +68,7 @@ theorem exists_forall_norm_testFunction_le (Φ : 𝓓(Ω, H)) : ∃ C, 0 ≤ C �
 theorem exists_countable_dense_testFunction [FiniteDimensional ℝ E] [SecondCountableTopology H]
     (Ω : Opens E) : ∃ D : Set (𝓓(Ω, H)), D.Countable ∧
       ∀ (Φ : 𝓓(Ω, H)) (ε : ℝ), 0 < ε → ∃ Ψ ∈ D, ∀ x, ‖Φ x - Ψ x‖ ≤ ε := by
-  have : ProperSpace E := FiniteDimensional.proper ℝ E
   let B : ℕ → Set E := fun n ↦ closedBall 0 n
-  have hBc (n : ℕ) : CompactSpace (B n) := isCompact_iff_compactSpace.1 (isCompact_closedBall 0 _)
   let S : ℕ → Set (𝓓(Ω, H)) := fun n ↦ {Φ | tsupport Φ ⊆ B n}
   let r : ∀ n, 𝓓(Ω, H) → C(B n, H) := fun n Φ ↦
     ⟨fun x ↦ Φ x, Φ.continuous.comp continuous_subtypeVal⟩
@@ -81,8 +79,7 @@ theorem exists_countable_dense_testFunction [FiniteDimensional ℝ E] [SecondCou
     obtain ⟨D, hDS, hDt⟩ := (exists_subset_bijOn (S n ∩ r n ⁻¹' t) (r n))
     refine ⟨D, hDS.trans inter_subset_left, ?_, ?_⟩
     · refine MapsTo.countable_of_injOn (t := t) (fun x hx ↦ (hDS hx).2) hDt.injOn htc
-    · rw [hDt.image_eq, image_inter_preimage, inter_eq_right.2 htS]
-      exact ht
+    · simpa [hDt.image_eq, image_inter_preimage, inter_eq_right.2 htS] using ht
   choose D hDS hDc hD using hD
   refine ⟨⋃ n, D n, countable_iUnion hDc, fun Φ ε hε ↦ ?_⟩
   obtain ⟨R, hR⟩ := Φ.hasCompactSupport.isBounded.subset_closedBall 0
@@ -140,7 +137,6 @@ theorem exists_subseq_tendsto_functional [FiniteDimensional ℝ E] [SecondCounta
 theorem exists_testFunction_dist_le [FiniteDimensional ℝ E] [CompleteSpace H] {f : E → H}
     (hf : Continuous f) (hfc : HasCompactSupport f) (hfΩ : tsupport f ⊆ Ω) {ε : ℝ} (hε : 0 < ε) :
     ∃ Φ : 𝓓(Ω, H), ∀ x, ‖Φ x - f x‖ ≤ ε := by
-  borelize E
   obtain ⟨g, hg, hgf⟩ :=
     (hfc.uniformContinuous_of_continuous hf).exists_contDiff_dist_le hε
   obtain ⟨χ, hχ, hχc, hχΩ, hχ1, hχI⟩ :=
@@ -186,8 +182,7 @@ private theorem abs_integral_inner_sub_apply_le {L : 𝓓(Ω, H) →ₗ[ℝ] ℝ
   · filter_upwards [norm_functionalDensity L] with x hx
     rw [← inner_sub_right]
     refine (norm_inner_le_norm (𝕜 := ℝ) _ _).trans ?_
-    rw [hx, one_mul, norm_sub_rev]
-    exact hΦ x
+    simpa [hx, one_mul, norm_sub_rev] using hΦ x
   · gcongr
     exact ENNReal.toReal_le_of_le_ofReal hM hL
 
@@ -243,36 +238,22 @@ theorem tendsto_integral_of_forall_isOpen_le_liminf {X : Type*} [TopologicalSpac
     filter_upwards [eventually_lt_of_lt_liminf h2] with n hn
     rw [← ofReal_integral_eq_lintegral_ofReal (g.integrable (νs n)) (.of_forall hg)] at hn
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg h0).1 hn
-  have hr : Tendsto (fun n ↦ ‖f‖ * (νs n).real univ) atTop (𝓝 (‖f‖ * ν.real univ)) :=
-    ((ENNReal.tendsto_toReal (measure_ne_top ν _)).comp hu).const_mul _
-  have hf (x : X) : |f x| ≤ ‖f‖ := f.norm_coe_le_norm x
-  let c : X →ᵇ ℝ := .const X ‖f‖
-  have e1 (m : Measure X) [IsFiniteMeasure m] :
-      ∫ x, (c + f) x ∂m = ‖f‖ * m.real univ + ∫ x, f x ∂m := by
-    simp only [c, FunLike.coe_add, Pi.add_apply,
-      BoundedContinuousFunction.const_apply]
-    rw [integral_add (integrable_const _) (f.integrable m), integral_const, smul_eq_mul, mul_comm]
-  have e2 (m : Measure X) [IsFiniteMeasure m] :
-      ∫ x, (c - f) x ∂m = ‖f‖ * m.real univ - ∫ x, f x ∂m := by
-    simp only [c, FunLike.coe_sub, Pi.sub_apply,
-      BoundedContinuousFunction.const_apply]
-    rw [integral_sub (integrable_const _) (f.integrable m), integral_const, smul_eq_mul, mul_comm]
-  have k1 := key (c + f) fun x ↦ by
-    have := (abs_le.1 (hf x)).1
-    change 0 ≤ ‖f‖ + f x
+  -- and, by adding the constant `‖g‖`, for all functions
+  have low (g : X →ᵇ ℝ) (a : ℝ) (ha : a < ∫ x, g x ∂ν) : ∀ᶠ n in atTop, a < ∫ x, g x ∂νs n := by
+    have e (m : Measure X) [IsFiniteMeasure m] :
+        ∫ x, (.const X ‖g‖ + g : X →ᵇ ℝ) x ∂m = m.real univ * ‖g‖ + ∫ x, g x ∂m := by
+      simp [integral_add (integrable_const _) (g.integrable m)]
+    have hr : Tendsto (fun n ↦ (νs n).real univ * ‖g‖) atTop (𝓝 (ν.real univ * ‖g‖)) :=
+      ((ENNReal.tendsto_toReal (measure_ne_top ν _)).comp hu).mul_const _
+    obtain ⟨b, hab, hb⟩ := exists_between ha
+    filter_upwards [key (.const X ‖g‖ + g) (fun x ↦ neg_le_iff_add_nonneg'.1
+      (neg_le_of_abs_le (g.norm_coe_le_norm x))) (ν.real univ * ‖g‖ + b) (by rw [e]; linarith),
+      hr.eventually_lt_const (lt_add_of_pos_right _ (sub_pos.2 hab))] with n h1 h2
+    rw [e] at h1
     linarith
-  have k2 := key (c - f) fun x ↦ by
-    have := (abs_le.1 (hf x)).2
-    change 0 ≤ ‖f‖ - f x
-    linarith
-  simp only [e1] at k1
-  simp only [e2] at k2
-  refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-  filter_upwards [k1 (‖f‖ * ν.real univ + ∫ x, f x ∂ν - ε / 2) (by linarith),
-    k2 (‖f‖ * ν.real univ - ∫ x, f x ∂ν - ε / 2) (by linarith),
-    Metric.tendsto_nhds.1 hr (ε / 2) (by positivity)] with n h1 h2 h3
-  rw [Real.dist_eq, abs_lt] at h3 ⊢
-  constructor <;> linarith
+  refine tendsto_order.2 ⟨low f, fun a ha ↦ ?_⟩
+  filter_upwards [low (-f) (-a) (by simpa [integral_neg] using ha)] with n hn
+  simpa [integral_neg] using hn
 
 /-- **Strict convergence implies weak convergence of the total variations**: if `Lₙ → L` weakly-*
 and `|Lₙ|(Ω) → |L|(Ω) < ∞`, then `∫ f d|Lₙ| → ∫ f d|L|` for every bounded continuous `f`. -/
@@ -285,8 +266,7 @@ theorem tendsto_integral_functionalMeasure [NormedSpace ℝ H] [FiniteDimensiona
     Tendsto (fun n ↦ ∫ x, f x ∂functionalMeasure (Λ n)) atTop
       (𝓝 (∫ x, f x ∂functionalMeasure L)) := by
   refine tendsto_integral_of_forall_isOpen_le_liminf (fun G hG ↦ ?_) ?_ f
-  · simp only [functionalMeasure_apply_of_isOpen hG]
-    exact functionalMass_le_liminf h G
+  · simpa [functionalMeasure_apply_of_isOpen hG] using functionalMass_le_liminf h G
   · simpa only [functionalMeasure_univ] using hu
 
 end PDEResLib

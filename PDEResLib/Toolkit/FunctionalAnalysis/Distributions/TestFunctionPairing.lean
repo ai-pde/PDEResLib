@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
@@ -13,8 +14,8 @@ concepts: no boundary terms appear because the test function vanishes near `∂U
 
 ## Main declarations
 
-* `tsupport_dirDeriv_subset`, `hasCompactSupport_dirDeriv`, `contDiff_dirDeriv`,
-  `contDiffOn_dirDeriv_of_isOpen` — bookkeeping for directional derivatives.
+* `contDiff_dirDeriv`, `contDiffOn_dirDeriv_of_isOpen` — regularity of directional derivatives;
+  for their supports see Mathlib's `tsupport_fderiv_apply_subset`, `HasCompactSupport.fderiv_apply`.
 * `continuous_mul_of_continuousOn_of_tsupport_subset`,
   `integrable_mul_of_continuousOn_of_tsupport_subset` — a product `g · h` with `g` merely
   continuous on `U` and `h` compactly supported in `U` is continuous / integrable on the whole
@@ -22,7 +23,7 @@ concepts: no boundary terms appear because the test function vanishes near `∂U
 * `integral_mul_dirDeriv_eq_neg`, `setIntegral_mul_dirDeriv_eq_neg` — first-order IBP
   `∫ g ∂_vφ = −∫ (∂_v g) φ` for `g ∈ C¹(U)` (over the whole space / over `U`).
 * `integral_mul_dirDeriv2_eq` — second-order IBP `∫ g ∂_v∂_vφ = ∫ (∂_v∂_v g) φ` for `g ∈ C²(U)`.
-* `fderiv_dirDeriv_eq`, `dirDeriv2_comm` — mixed directional derivatives of a `C²` function
+* `dirDeriv2_comm` — mixed directional derivatives of a `C²` function
   commute (Schwarz/Clairaut, from Mathlib's `isSymmSndFDerivAt`).
 * `hasLineDerivAt_zero_of_forall_eq`, `integral_mul_dirDeriv_eq_zero_of_hasLineDerivAt_zero` —
   a function constant along the direction `v` pairs to zero with `∂_vφ` (the mechanism behind
@@ -36,20 +37,10 @@ namespace PDEResLib.TestFunctionPairing
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-! ## Directional derivatives: supports and regularity -/
-
-/-- The directional derivative of `φ` is supported in the support of `φ`. -/
-theorem tsupport_dirDeriv_subset (φ : E → ℝ) (v : E) :
-    tsupport (fun x ↦ fderiv ℝ φ x v) ⊆ tsupport φ :=
-  tsupport_fderiv_apply_subset ℝ v
-
-/-- A directional derivative of a compactly supported function is compactly supported. -/
-theorem hasCompactSupport_dirDeriv {φ : E → ℝ} (hφ : HasCompactSupport φ) (v : E) :
-    HasCompactSupport (fun x ↦ fderiv ℝ φ x v) :=
-  hφ.mono' ((subset_tsupport _).trans (tsupport_dirDeriv_subset φ v))
+/-! ## Regularity of directional derivatives -/
 
 /-- The directional derivative of a `C^{n+1}` function is `C^n`. -/
-theorem contDiff_dirDeriv {n : ℕ} {φ : E → ℝ} (hφ : ContDiff ℝ (n + 1) φ) (v : E) :
+theorem contDiff_dirDeriv {n : WithTop ℕ∞} {φ : E → ℝ} (hφ : ContDiff ℝ (n + 1) φ) (v : E) :
     ContDiff ℝ n (fun x ↦ fderiv ℝ φ x v) :=
   (hφ.fderiv_right le_rfl).clm_apply contDiff_const
 
@@ -77,16 +68,8 @@ omit [NormedSpace ℝ E] in
 `g · h` is continuous on the whole space (it vanishes near every point outside `U`). -/
 theorem continuous_mul_of_continuousOn_of_tsupport_subset {U : Set E} (hU : IsOpen U)
     {g h : E → ℝ} (hg : ContinuousOn g U) (hh : Continuous h) (hhU : tsupport h ⊆ U) :
-    Continuous (fun x ↦ g x * h x) := by
-  rw [continuous_iff_continuousAt]
-  intro x
-  by_cases hx : x ∈ U
-  · exact (hg.continuousAt (hU.mem_nhds hx)).mul hh.continuousAt
-  · have hx' : x ∉ tsupport h := fun h' ↦ hx (hhU h')
-    have hev : (fun _ : E ↦ (0 : ℝ)) =ᶠ[𝓝 x] fun y ↦ g y * h y := by
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx'] with y hy
-      simp [hy]
-    exact continuousAt_const.congr hev
+    Continuous (fun x ↦ g x * h x) :=
+  (hg.mul hh.continuousOn).continuous_of_tsupport_subset hU ((tsupport_mul_subset_right).trans hhU)
 
 omit [NormedSpace ℝ E] in
 /-- If `g` is continuous on the open set `U` and `h` is continuous, compactly supported with
@@ -121,24 +104,20 @@ theorem setIntegral_eq_integral_of_tsupport_subset [MeasurableSpace E] {μ : Mea
 
 /-! ## Symmetry of mixed directional derivatives -/
 
-/-- Rewriting a mixed directional derivative through the second Fréchet derivative. -/
-theorem fderiv_dirDeriv_eq {φ : E → ℝ} {p : E} (hφ : DifferentiableAt ℝ (fderiv ℝ φ) p)
-    (v w : E) :
-    fderiv ℝ (fun y ↦ fderiv ℝ φ y v) p w = fderiv ℝ (fderiv ℝ φ) p w v := by
-  have h := fderiv_clm_apply (c := fderiv ℝ φ) (u := fun _ ↦ v) hφ (differentiableAt_const v)
-  rw [h]
-  simp
+/-- **Schwarz/Clairaut, local version**: for a function `C²` at `p` the mixed directional
+derivatives commute at `p`. -/
+theorem dirDeriv2_comm_of_contDiffAt {φ : E → ℝ} {p : E} (hφ : ContDiffAt ℝ 2 φ p) (v w : E) :
+    fderiv ℝ (fun y ↦ fderiv ℝ φ y v) p w = fderiv ℝ (fun y ↦ fderiv ℝ φ y w) p v := by
+  have hd : DifferentiableAt ℝ (fderiv ℝ φ) p :=
+    (hφ.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
+  rw [PDEResLib.Laplace.fderiv_apply_const hd, PDEResLib.Laplace.fderiv_apply_const hd]
+  exact (hφ.isSymmSndFDerivAt (by simp)) w v
 
 /-- **Schwarz/Clairaut for directional derivatives**: for a `C²` function the mixed directional
 derivatives commute, `∂_w ∂_v φ = ∂_v ∂_w φ`. -/
 theorem dirDeriv2_comm {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (v w p : E) :
-    fderiv ℝ (fun y ↦ fderiv ℝ φ y v) p w = fderiv ℝ (fun y ↦ fderiv ℝ φ y w) p v := by
-  have hd : DifferentiableAt ℝ (fderiv ℝ φ) p :=
-    ((hφ.fderiv_right (m := 1) le_rfl).differentiable one_ne_zero) p
-  rw [fderiv_dirDeriv_eq hd, fderiv_dirDeriv_eq hd]
-  exact (hφ.contDiffAt.isSymmSndFDerivAt (by simp)) w v
-
-/-! ## Functions constant along a direction -/
+    fderiv ℝ (fun y ↦ fderiv ℝ φ y v) p w = fderiv ℝ (fun y ↦ fderiv ℝ φ y w) p v :=
+  dirDeriv2_comm_of_contDiffAt hφ.contDiffAt v w
 
 /-- A function constant along the lines `p + t v` has zero line derivative in direction `v`. -/
 theorem hasLineDerivAt_zero_of_forall_eq {u : E → ℝ} {v : E}
@@ -148,30 +127,14 @@ theorem hasLineDerivAt_zero_of_forall_eq {u : E → ℝ} {v : E}
   rw [this]
   exact hasDerivAt_const _ _
 
-/-- **Schwarz/Clairaut, local version**: for a function `C²` at `p` the mixed directional
-derivatives commute at `p`. -/
-theorem dirDeriv2_comm_of_contDiffAt {φ : E → ℝ} {p : E} (hφ : ContDiffAt ℝ 2 φ p) (v w : E) :
-    fderiv ℝ (fun y ↦ fderiv ℝ φ y v) p w = fderiv ℝ (fun y ↦ fderiv ℝ φ y w) p v := by
-  have hd : DifferentiableAt ℝ (fderiv ℝ φ) p :=
-    (hφ.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
-  rw [fderiv_dirDeriv_eq hd, fderiv_dirDeriv_eq hd]
-  exact (hφ.isSymmSndFDerivAt (by simp)) w v
-
 omit [NormedSpace ℝ E] in
 /-- A function continuous on the open set `U` and vanishing outside a closed `K ⊆ U` is
 continuous everywhere. -/
 theorem continuous_of_continuousOn_of_eq_zero_outside {U K : Set E} (hU : IsOpen U)
     (hK : IsClosed K) (hKU : K ⊆ U) {f : E → ℝ} (hf : ContinuousOn f U)
-    (hf0 : ∀ x, x ∉ K → f x = 0) : Continuous f := by
-  rw [continuous_iff_continuousAt]
-  intro x
-  by_cases hx : x ∈ U
-  · exact hf.continuousAt (hU.mem_nhds hx)
-  · have hx' : x ∉ K := fun h ↦ hx (hKU h)
-    have hev : (fun _ : E ↦ (0 : ℝ)) =ᶠ[𝓝 x] f := by
-      filter_upwards [hK.isOpen_compl.mem_nhds hx'] with y hy
-      exact (hf0 y hy).symm
-    exact continuousAt_const.congr hev
+    (hf0 : ∀ x, x ∉ K → f x = 0) : Continuous f :=
+  hf.continuous_of_tsupport_subset hU
+    ((closure_minimal (Function.support_subset_iff'.2 hf0) hK).trans hKU)
 
 omit [NormedSpace ℝ E] in
 /-- A function continuous on the open set `U` and vanishing outside a compact `K ⊆ U` is
@@ -203,7 +166,7 @@ theorem integral_mul_dirDeriv_eq_neg {U : Set E} (hU : IsOpen U) {g φ : E → �
   · exact integrable_mul_of_continuousOn_of_tsupport_subset hU
       (continuousOn_dirDeriv_of_isOpen hU hg v) hφ.continuous hφc hφU
   · exact integrable_mul_of_continuousOn_of_tsupport_subset hU (hg.continuousOn) hφ'
-      (hasCompactSupport_dirDeriv hφc v) ((tsupport_dirDeriv_subset φ v).trans hφU)
+      (hφc.fderiv_apply ℝ v) ((tsupport_fderiv_apply_subset ℝ v).trans hφU)
   · exact integrable_mul_of_continuousOn_of_tsupport_subset hU (hg.continuousOn) hφ.continuous
       hφc hφU
   · intro x hx
@@ -239,7 +202,7 @@ theorem integral_mul_dirDeriv2_eq {U : Set E} (hU : IsOpen U) {g φ : E → ℝ}
   have h1 : ∫ x, g x * fderiv ℝ (fun y ↦ fderiv ℝ φ y v) x v ∂μ =
       - ∫ x, fderiv ℝ g x v * fderiv ℝ φ x v ∂μ :=
     integral_mul_dirDeriv_eq_neg hU hg1 (contDiff_dirDeriv (n := 1) hφ v)
-      (hasCompactSupport_dirDeriv hφc v) ((tsupport_dirDeriv_subset φ v).trans hφU) v
+      (hφc.fderiv_apply ℝ v) ((tsupport_fderiv_apply_subset ℝ v).trans hφU) v
   have h2 : ∫ x, fderiv ℝ g x v * fderiv ℝ φ x v ∂μ =
       - ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ g y v) x v * φ x ∂μ :=
     integral_mul_dirDeriv_eq_neg hU (contDiffOn_dirDeriv_of_isOpen (n := 1) hU hg v) hφ1 hφc
@@ -259,7 +222,7 @@ theorem integral_mul_dirDeriv_eq_zero_of_hasLineDerivAt_zero {U : Set E} (hU : I
   · simpa using h
   · simp
   · exact integrable_mul_of_continuousOn_of_tsupport_subset hU hu hφ'
-      (hasCompactSupport_dirDeriv hφc v) ((tsupport_dirDeriv_subset φ v).trans hφU)
+      (hφc.fderiv_apply ℝ v) ((tsupport_fderiv_apply_subset ℝ v).trans hφU)
   · exact integrable_mul_of_continuousOn_of_tsupport_subset hU hu hφ.continuous hφc hφU
   · intro x hx
     exact hv x (hφU hx)
@@ -276,25 +239,9 @@ theorem eq_zero_of_integral_mul_eq_zero_of_continuousOn {U : Set E} (hU : IsOpen
       ∫ x, φ x * f x ∂μ = 0) :
     ∀ x ∈ U, f x = 0 := by
   have hli : LocallyIntegrableOn f U μ := hf.locallyIntegrableOn hU.measurableSet
-  have hae : ∀ᵐ x ∂μ, x ∈ U → f x = 0 := by
-    apply IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero hU hli
-    intro g hg hgc hgU
-    simp only [smul_eq_mul]
-    exact h g hg hgc hgU
-  intro x hx
-  by_contra hne
-  have hVopen : IsOpen (U ∩ f ⁻¹' {(0 : ℝ)}ᶜ) :=
-    hf.isOpen_inter_preimage hU isOpen_compl_singleton
-  have hVne : (U ∩ f ⁻¹' {(0 : ℝ)}ᶜ).Nonempty :=
-    ⟨x, hx, Set.mem_compl_singleton_iff.mpr hne⟩
-  have hVpos := hVopen.measure_pos μ hVne
-  have hVzero : μ (U ∩ f ⁻¹' {(0 : ℝ)}ᶜ) = 0 := by
-    apply measure_mono_null _ (ae_iff.mp hae)
-    intro y hy
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_compl_iff,
-      Set.mem_singleton_iff] at hy
-    simp only [Set.mem_ofPred_eq]
-    exact fun h ↦ hy.2 (h hy.1)
-  exact absurd hVzero hVpos.ne'
+  have hae : ∀ᵐ x ∂μ, x ∈ U → f x = 0 :=
+    hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero hli fun g hg hgc hgU ↦ h g hg hgc hgU
+  exact Measure.eqOn_open_of_ae_eq ((ae_restrict_iff' hU.measurableSet).2 hae) hU hf
+    continuousOn_const
 
 end PDEResLib.TestFunctionPairing

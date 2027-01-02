@@ -69,24 +69,14 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 /-- At a point of differentiability a local subgradient is the gradient. -/
 theorem gradient_eq_of_eventually_le {f : V → ℝ} {x y : V} (hd : DifferentiableAt ℝ f x)
     (hle : ∀ᶠ w in 𝓝 x, f x + ⟪y, w - x⟫ ≤ f w) : gradient f x = y := by
-  set L : V →L[ℝ] ℝ := innerSL ℝ y with hL
-  have hmin : IsLocalMin (fun w ↦ f w - L w) x := by
+  have hmin : IsLocalMin (fun w ↦ f w - innerSL ℝ y w) x := by
     filter_upwards [hle] with w hw
-    simp only [hL, innerSL_apply_apply]
+    simp only [innerSL_apply_apply]
     rw [inner_sub_right] at hw
     linarith
-  have hderiv : HasFDerivAt (fun w ↦ f w - L w) (fderiv ℝ f x - L) x :=
-    hd.hasFDerivAt.sub L.hasFDerivAt
-  have h0 := hmin.hasFDerivAt_eq_zero hderiv
-  have hfd : fderiv ℝ f x = L := sub_eq_zero.mp h0
-  have hdual : (InnerProductSpace.toDual ℝ V) y = fderiv ℝ f x := by
-    rw [hfd]
-    ext v
-    simp [hL]
-  have hg : HasGradientAt f y x := by
-    rw [hasGradientAt_iff_hasFDerivAt, hdual]
-    exact hd.hasFDerivAt
-  exact hg.gradient
+  rw [gradient, sub_eq_zero.1
+    (hmin.hasFDerivAt_eq_zero (hd.hasFDerivAt.sub (innerSL ℝ y).hasFDerivAt))]
+  exact (InnerProductSpace.toDual ℝ V).symm_apply_apply y
 
 variable [MeasurableSpace V] [BorelSpace V]
 

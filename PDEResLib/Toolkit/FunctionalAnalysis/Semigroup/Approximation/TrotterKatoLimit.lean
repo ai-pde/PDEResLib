@@ -66,7 +66,6 @@ private theorem norm_neumann_term_le {P : X →L[𝕜] X} {mu lam : ℝ} (hmu : 
     (hP : ∀ k : ℕ, ‖P ^ k‖ ≤ M / (mu - ω) ^ k) (n : ℕ) (x : X) :
     ‖(mu - lam) ^ n • (P ^ (n + 1)) x‖ ≤
       M * ‖x‖ / (mu - ω) * (|mu - lam| / (mu - ω)) ^ n := by
-  have hd : 0 < mu - ω := sub_pos.2 hmu
   rw [norm_smul, norm_pow, Real.norm_eq_abs]
   calc |mu - lam| ^ n * ‖(P ^ (n + 1)) x‖ ≤ |mu - lam| ^ n * (M / (mu - ω) ^ (n + 1) * ‖x‖) :=
         mul_le_mul_of_nonneg_left ((P ^ (n + 1)).le_of_opNorm_le (hP _) x) (by positivity)
@@ -81,44 +80,27 @@ theorem hasSum_resolvent_iterate (hT : T.IsBound M ω) {lam mu : ℝ} (hmu : ω 
   have hlam : ω < lam := by linarith [le_abs_self (mu - lam)]
   have hd : 0 < mu - ω := sub_pos.2 hmu
   set R := T.resolventCLM hT hmu
-  set q := |mu - lam| / (mu - ω)
-  have hq0 : 0 ≤ q := by positivity
-  have hq1 : q < 1 := (div_lt_one hd).2 hlm
-  have hP : ∀ k : ℕ, ‖R ^ k‖ ≤ M / (mu - ω) ^ k := norm_resolventCLM_pow_le hT hmu
   simp only [resolvent_iterate_eq_pow hT hmu]
-  have hsum : Summable fun n : ℕ ↦ (mu - lam) ^ n • (R ^ (n + 1)) x :=
-    Summable.of_norm_bounded ((summable_geometric_of_lt_one hq0 hq1).mul_left _)
-      (norm_neumann_term_le hmu hP · x)
+  have hsum (x : X) : Summable fun n : ℕ ↦ (mu - lam) ^ n • (R ^ (n + 1)) x :=
+    Summable.of_norm_bounded
+      ((summable_geometric_of_lt_one (by positivity) ((div_lt_one hd).2 hlm)).mul_left _)
+      (norm_neumann_term_le hmu (norm_resolventCLM_pow_le hT hmu) · x)
   set v := T.resolvent lam x with hv
   have key : v = R x + (mu - lam) • R v := by
-    have h := resolvent_sub_resolvent hT hmu hlam x
-    rw [← hv] at h
     calc v = R x - (T.resolvent mu x - v) := by rw [resolventCLM_apply]; abel
       _ = R x + (mu - lam) • R v := by
-          rw [h, resolventCLM_apply, resolventCLM_apply]; module
-  have hstep : ∀ N : ℕ, (mu - lam) ^ N • (R ^ N) v =
-      (mu - lam) ^ N • (R ^ (N + 1)) x + (mu - lam) ^ (N + 1) • (R ^ (N + 1)) v := by
-    intro N
-    conv_lhs => rw [key]
+          rw [resolvent_sub_resolvent hT hmu hlam x, resolventCLM_apply, resolventCLM_apply]; module
+  have hstep (N : ℕ) : (mu - lam) ^ N • (R ^ (N + 1)) x =
+      (mu - lam) ^ N • (R ^ N) v - (mu - lam) ^ (N + 1) • (R ^ (N + 1)) v := by
+    conv_rhs => enter [1]; rw [key]
     rw [_root_.map_add, ContinuousLinearMap.map_smul_of_tower, smul_add, smul_smul, ← pow_succ,
-      pow_succ R N, mul_apply_eq_comp, mul_apply_eq_comp]
-  have hpart : ∀ N : ℕ, ∑ n ∈ Finset.range N, (mu - lam) ^ n • (R ^ (n + 1)) x =
-      v - (mu - lam) ^ N • (R ^ N) v := by
-    intro N
-    induction N with
-    | zero => simp
-    | succ N ih => rw [Finset.sum_range_succ, ih, hstep N]; abel
-  have hrem : Tendsto (fun N : ℕ ↦ (mu - lam) ^ N • (R ^ N) v) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (fun N ↦ ?_)
-      (by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul (M * ‖v‖))
-    rw [norm_smul, norm_pow, Real.norm_eq_abs]
-    calc |mu - lam| ^ N * ‖(R ^ N) v‖ ≤ |mu - lam| ^ N * (M / (mu - ω) ^ N * ‖v‖) :=
-          mul_le_mul_of_nonneg_left ((R ^ N).le_of_opNorm_le (hP N) v) (by positivity)
-      _ = M * ‖v‖ * q ^ N := by rw [div_pow]; field_simp
-  refine (hsum.hasSum_iff_tendsto_nat).2 ?_
-  have := tendsto_const_nhds (x := v) |>.sub hrem
-  rw [sub_zero] at this
-  exact this.congr fun N ↦ (hpart N).symm
+      pow_succ R N, mul_apply_eq_comp, mul_apply_eq_comp, add_sub_cancel_right]
+  have hrem : Tendsto (fun N : ℕ ↦ (mu - lam) ^ N • (R ^ N) v) atTop (𝓝 0) :=
+    (tendsto_add_atTop_iff_nat 1).1 (by
+      simpa [pow_succ', mul_smul] using (hsum v).tendsto_atTop_zero.const_smul (mu - lam))
+  refine (hsum x).hasSum_iff_tendsto_nat.2 ?_
+  simp only [hstep, Finset.sum_range_sub' fun N ↦ (mu - lam) ^ N • (R ^ N) v]
+  simpa using hrem.const_sub v
 
 end Neumann
 
@@ -136,10 +118,9 @@ private theorem exists_tendsto_resolvent_of_near [l.NeBot] (hS : ∀ i, (S i).Is
     {lam : ℝ} (hlm : |mu - lam| < mu - ω) :
     ∃ L' : X →L[𝕜] X, ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (L' x)) := by
   have hlam : ω < lam := by linarith [le_abs_self (mu - lam)]
-  have hd : 0 < mu - ω := sub_pos.2 hmu
   set q := |mu - lam| / (mu - ω)
   have hq0 : 0 ≤ q := by positivity
-  have hq1 : q < 1 := (div_lt_one hd).2 hlm
+  have hq1 : q < 1 := (div_lt_one (sub_pos.2 hmu)).2 hlm
   have hconv : ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l
       (𝓝 (∑' n : ℕ, (mu - lam) ^ n • (L ^ (n + 1)) x)) := by
     intro x
@@ -166,31 +147,23 @@ private theorem exists_tendsto_resolvent [l.NeBot] (hS : ∀ i, (S i).IsBound M 
     {lam : ℝ} (hlam : ω < lam) :
     ∃ L : X →L[𝕜] X, ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (L x)) := by
   set d := lam₀ - ω
-  have hd : 0 < d := sub_pos.2 hlam₀
   have hk : ∀ k : ℕ, ∀ lam, ω < lam → lam ≤ ω + (3 / 2 : ℝ) ^ k * d →
       ∃ L : X →L[𝕜] X, ∀ x, Tendsto (fun i ↦ (S i).resolvent lam x) l (𝓝 (L x)) := by
     intro k
     induction k with
     | zero =>
       intro lam hlam hle
-      refine exists_tendsto_resolvent_of_near hS hlam₀ hL₀ ?_
-      rw [abs_of_nonneg (by simp at hle; linarith)]
-      linarith
+      exact exists_tendsto_resolvent_of_near hS hlam₀ hL₀ (abs_lt.2 ⟨by linarith, by linarith⟩)
     | succ k ih =>
       intro lam hlam hle
-      set mu := ω + (3 / 2 : ℝ) ^ k * d
-      have hmu : ω < mu := by have : 0 < (3 / 2 : ℝ) ^ k * d := by positivity
-                              linarith
-      rcases le_or_gt lam mu with h | h
-      · exact ih lam hlam h
-      · obtain ⟨L, hL⟩ := ih mu hmu le_rfl
-        refine exists_tendsto_resolvent_of_near hS hmu hL ?_
-        rw [abs_of_neg (by linarith), pow_succ] at *
-        have : 0 < (3 / 2 : ℝ) ^ k * d := by positivity
-        linarith
+      have hp : 0 < (3 / 2 : ℝ) ^ k * d := by positivity
+      obtain ⟨L, hL⟩ := ih _ (lt_add_of_pos_right ω hp) le_rfl
+      rw [pow_succ] at hle
+      exact exists_tendsto_resolvent_of_near hS (lt_add_of_pos_right ω hp) hL
+        (abs_lt.2 ⟨by linarith, by linarith⟩)
   obtain ⟨k, hk'⟩ := pow_unbounded_of_one_lt ((lam - ω) / d) (by norm_num : (1 : ℝ) < 3 / 2)
   refine hk k lam hlam ?_
-  rw [div_lt_iff₀ hd] at hk'
+  rw [div_lt_iff₀ (sub_pos.2 hlam₀)] at hk'
   linarith
 
 end Spread
@@ -228,9 +201,8 @@ theorem exists_tendstoUniformlyOn_of_tendsto_resolvent {ι : Type*} {l : Filter 
       ContinuousLinearMap.tendsto_apply_apply_of_norm_le
         (T := fun i ↦ (S i).resolventCLM (hS i) hlam) (fun i ↦ norm_resolventCLM_le (hS i) hlam)
         (hR mu hmu x) (hR lam hlam _)
-    refine tendsto_nhds_unique ((hR lam hlam x).sub (hR mu hmu x)) ?_
-    exact (h2.const_smul (mu - lam)).congr fun i ↦
-      (resolvent_sub_resolvent (hS i) hlam hmu x).symm
+    exact tendsto_nhds_unique ((hR lam hlam x).sub (hR mu hmu x))
+      ((h2.const_smul (mu - lam)).congr fun i ↦ (resolvent_sub_resolvent (hS i) hlam hmu x).symm)
   have hpow : ∀ lam, ω < lam → ∀ n : ℕ, ‖R lam ^ n‖ ≤ M / (lam - ω) ^ n := by
     intro lam hlam n
     exact ContinuousLinearMap.opNorm_le_of_tendsto (by positivity [sub_pos.2 hlam])

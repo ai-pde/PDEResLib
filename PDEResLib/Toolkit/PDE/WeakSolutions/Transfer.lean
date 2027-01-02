@@ -105,7 +105,6 @@ theorem isSelfAdjoint_mulL2 (g : α → ℝ) (hg : AEStronglyMeasurable g μ) (C
   rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
   intro f h
   change ⟪C0Semigroup.mulL2 g hg C hC f, h⟫ = ⟪f, C0Semigroup.mulL2 g hg C hC h⟫
-  rw [L2.inner_def, L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [C0Semigroup.coeFn_mulL2 g hg C hC f, C0Semigroup.coeFn_mulL2 g hg C hC h]
     with x hf hh
@@ -142,10 +141,9 @@ def tensorL2 (ψ : Lp ℝ 2 ν) : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 (μ.prod ν) :=
 theorem inner_momentL2_eq (ψ : Lp ℝ 2 ν) (f : Lp ℝ 2 (μ.prod ν)) (φ : Lp ℝ 2 μ) :
     ⟪momentL2 μ ψ f, φ⟫ = ⟪f, tensorL2 μ ψ φ⟫ := by
   set L := lpUncurry2 μ ν
-  have hf : f = L (L.symm f) := (L.apply_symm_apply f).symm
   simp only [momentL2, tensorL2, ContinuousLinearMap.coe_comp, Function.comp_apply,
     LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
-  conv_rhs => rw [hf]
+  conv_rhs => rw [(L.apply_symm_apply f).symm]
   rw [LinearIsometryEquiv.inner_map_map, L2.inner_def, L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [ContinuousLinearMap.coeFn_compLp (innerSL ℝ ψ) (L.symm f),

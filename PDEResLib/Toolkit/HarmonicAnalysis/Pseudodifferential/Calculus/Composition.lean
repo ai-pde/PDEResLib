@@ -89,8 +89,7 @@ private theorem compIntegrand_eq (a : E × E → G →L[ℂ] H) (b : E × E → 
 private theorem contDiff_compIntegrand (ha : ContDiff ℝ ∞ a) (hb : ContDiff ℝ ∞ b) :
     ContDiff ℝ ∞ (compIntegrand a b) := by
   rw [compIntegrand_eq]
-  exact ((compBilin F G H).contDiff.comp (ha.comp (leftArg E).contDiff)).clm_apply
-    (hb.comp (rightArg E).contDiff)
+  fun_prop
 
 /-- The derivative of the integrand. -/
 private theorem fderiv_compIntegrand (ha : ContDiff ℝ ∞ a) (hb : ContDiff ℝ ∞ b)

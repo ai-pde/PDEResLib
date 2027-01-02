@@ -25,7 +25,7 @@ measures satisfies:
   of closed sets, so `μ` and `ν` agree on closed sets, hence everywhere.
 * `WassersteinSpace p X` — probability measures on `X` with the extended metric `W_p`.
 
-No existence of optimal couplings is used: the infima are approximated directly.
+No existence of optimal couplings is used: bounds valid for all couplings pass to the infimum.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -178,12 +178,8 @@ variable [PseudoEMetricSpace X] [OpensMeasurableSpace X] [SecondCountableTopolog
 
 /-- The triangle inequality for `ℝ≥0`, with values in `ℝ≥0∞`. -/
 theorem coe_le_add_edist (a b : ℝ≥0) : (a : ℝ≥0∞) ≤ b + edist a b := by
-  calc (a : ℝ≥0∞) ≤ ((b + (a - b) : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_le_coe.mpr le_add_tsub
-    _ = b + ((a - b : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_add _ _
-    _ ≤ b + edist a b := by
-        gcongr
-        rw [eDist_nnDist, ENNReal.coe_le_coe, NNReal.nnDist_eq]
-        exact le_max_left _ _
+  rw [eDist_nnDist]
+  exact_mod_cast NNReal.le_add_nnDist a b
 
 /-- For an `L`-Lipschitz `f ≥ 0` and a coupling `π` of `μ, ν`:
 `∫ f dμ ≤ ∫ f dν + L ∫ d dπ`. -/
@@ -210,19 +206,10 @@ theorem lintegral_le_of_wasserstein_one_eq_zero {μ ν : Measure X} (h : wassers
     ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν := by
   have h0 : optimalCost (distCost 1) μ ν = 0 := by
     simpa [wasserstein] using h
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
-  have hK1 : (K : ℝ≥0∞) + 1 ≠ 0 := by positivity
-  have hK1' : (K : ℝ≥0∞) + 1 ≠ ⊤ := by finiteness
-  have hpos : (0 : ℝ≥0∞) < ε / ((K : ℝ≥0∞) + 1) :=
-    ENNReal.div_pos (by exact_mod_cast hε.ne') hK1'
-  rw [← h0, optimalCost] at hpos
-  obtain ⟨π, hπ⟩ := iInf_lt_iff.mp hpos
-  obtain ⟨hπc, hlt⟩ := iInf_lt_iff.mp hπ
-  calc ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν + K * transportCost (distCost 1) π :=
-        lintegral_le_add_of_lipschitzWith hπc hf
-    _ ≤ ∫⁻ x, f x ∂ν + ((K : ℝ≥0∞) + 1) * (ε / ((K : ℝ≥0∞) + 1)) :=
-        add_le_add le_rfl (mul_le_mul' le_self_add hlt.le)
-    _ = ∫⁻ x, f x ∂ν + ε := by rw [ENNReal.mul_div_cancel hK1 hK1']
+  have h1 : (∫⁻ x, f x ∂μ - ∫⁻ x, f x ∂ν) / K ≤ 0 := h0 ▸ le_optimalCost fun π hπ ↦
+    ENNReal.div_le_of_le_mul' (tsub_le_iff_left.2 (lintegral_le_add_of_lipschitzWith hπ hf))
+  exact tsub_eq_zero_iff_le.1
+    ((ENNReal.div_eq_zero_iff.1 (nonpos_iff_eq_zero.1 h1)).resolve_right ENNReal.coe_ne_top)
 
 variable [BorelSpace X]
 
@@ -231,29 +218,20 @@ theorem eq_of_wasserstein_eq_zero {p : ℝ} (hp : 1 ≤ p) {μ ν : Measure X}
     [IsProbabilityMeasure μ] (h : wasserstein p μ ν = 0) : μ = ν := by
   have h1 : wasserstein 1 μ ν = 0 :=
     le_antisymm ((wasserstein_mono one_pos hp μ ν).trans h.le) bot_le
-  have h1' : wasserstein 1 ν μ = 0 := by rw [wasserstein_comm]; exact h1
-  have hlip : ∀ {K : ℝ≥0} {f : X → ℝ≥0}, LipschitzWith K f →
-      ∫⁻ x, f x ∂μ = ∫⁻ x, f x ∂ν := fun hf ↦
+  have hlip {K : ℝ≥0} {f : X → ℝ≥0} (hf : LipschitzWith K f) :
+      ∫⁻ x, f x ∂μ = ∫⁻ x, f x ∂ν :=
     le_antisymm (lintegral_le_of_wasserstein_one_eq_zero h1 hf)
-      (lintegral_le_of_wasserstein_one_eq_zero h1' hf)
+      (lintegral_le_of_wasserstein_one_eq_zero ((wasserstein_comm 1 ν μ).trans h1) hf)
   have huniv : μ Set.univ = ν Set.univ := by
-    have := hlip (LipschitzWith.const (α := X) (1 : ℝ≥0))
-    simpa using this
+    simpa using hlip (LipschitzWith.const (α := X) (1 : ℝ≥0))
   have : IsFiniteMeasure ν := ⟨by rw [← huniv]; exact measure_lt_top μ _⟩
-  have hclosed : ∀ F : Set X, IsClosed F → μ F = ν F := by
-    intro F hF
-    have δpos : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity
-    have hlim := tendsto_lintegral_thickenedIndicator_of_isClosed μ hF δpos
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have hlim' := tendsto_lintegral_thickenedIndicator_of_isClosed ν hF δpos
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have heq : ∀ n, ∫⁻ ω, (thickenedIndicator (δpos n) F ω : ℝ≥0∞) ∂μ =
-        ∫⁻ ω, (thickenedIndicator (δpos n) F ω : ℝ≥0∞) ∂ν := fun n ↦
-      hlip (lipschitzWith_thickenedIndicator (δpos n) F)
-    simp_rw [heq] at hlim
-    exact tendsto_nhds_unique hlim hlim'
-  refine ext_of_generate_finite _ ?_ isPiSystem_isClosed (fun F hF ↦ hclosed F hF) huniv
-  rw [BorelSpace.measurable_eq (α := X), borel_eq_generateFrom_isClosed]
+  refine ext_of_generate_finite _ ?_ isPiSystem_isClosed (fun F (hF : IsClosed F) ↦ ?_) huniv
+  · rw [BorelSpace.measurable_eq (α := X), borel_eq_generateFrom_isClosed]
+  have hδ (n : ℕ) : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+  exact tendsto_nhds_unique (tendsto_lintegral_thickenedIndicator_of_isClosed μ hF hδ
+    tendsto_one_div_add_atTop_nhds_zero_nat) ((tendsto_lintegral_thickenedIndicator_of_isClosed ν
+      hF hδ tendsto_one_div_add_atTop_nhds_zero_nat).congr fun n ↦
+        (hlip (lipschitzWith_thickenedIndicator (hδ n) F)).symm)
 
 end Definite
 

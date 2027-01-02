@@ -138,8 +138,6 @@ theorem iteratedFDeriv_two_lift [NormedSpace ℝ E] (g : E → ℝ) (φ : ℝ �
     (mem_univ _) 2
   rw [preimage_univ, iteratedFDerivWithin_univ, iteratedFDerivWithin_univ] at h
   rw [prodFun_eq_comp, h, ContinuousMultilinearMap.compContinuousLinearMap_apply]
-  have hpt : L q = WithLp.toLp 2 q := rfl
-  rw [hpt]
   congr 1
   ext i
   fin_cases i <;> rfl
@@ -157,10 +155,7 @@ theorem laplacian_lift_toLp {g : E → ℝ} {φ : ℝ → ℝ} {x : E} {t : ℝ}
       ![b (Sum.inl i), b (Sum.inl i)] =
       iteratedFDeriv ℝ 2 (prodFun g φ) (x, t) ![(e i, 0), (e i, 0)] := by
     intro i
-    have : b (Sum.inl i) = WithLp.toLp 2 (e i, 0) := by
-      rw [hb, OrthonormalBasis.prod_apply]; rfl
-    rw [this]
-    exact iteratedFDeriv_two_lift g φ (x, t) (e i, 0)
+    simpa [hb, OrthonormalBasis.prod_apply] using iteratedFDeriv_two_lift g φ (x, t) (e i, 0)
   have h2 : iteratedFDeriv ℝ 2 (lift g φ) (WithLp.toLp 2 (x, t))
       ![b (Sum.inr ()), b (Sum.inr ())] =
       iteratedFDeriv ℝ 2 (prodFun g φ) (x, t) ![((0 : E), (1 : ℝ)), (0, 1)] := by
@@ -183,7 +178,6 @@ theorem laplacian_lift {g : E → ℝ} {φ : ℝ → ℝ} {p : WithLp 2 (E × �
     Δ (lift g φ) p =
       Δ g (WithLp.ofLp p).1 * φ (WithLp.ofLp p).2 +
         g (WithLp.ofLp p).1 * deriv (deriv φ) (WithLp.ofLp p).2 := by
-  obtain ⟨⟨x, t⟩⟩ := p
   exact laplacian_lift_toLp hg hφ
 
 /-- **The lift is harmonic**: if `Δg = σ g` on the open set `Ω` and `φ'' = −σ φ`, then the
@@ -213,30 +207,19 @@ theorem measurableEmbedding_ofLp :
 theorem integrableOn_lift_sq {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set E} {I : Set ℝ}
     (hg : IntegrableOn (fun x ↦ g x ^ 2) Ω) (hφ : IntegrableOn (fun t ↦ φ t ^ 2) I) :
     IntegrableOn (fun p ↦ lift g φ p ^ 2) (prodSet Ω I) := by
-  have h : IntegrableOn (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I) := by
-    have := hg.mul_prod hφ
-    rwa [Measure.prod_restrict, ← Measure.volume_eq_prod] at this
-  have h' := ((WithLp.volume_preserving_ofLp E ℝ).integrableOn_comp_preimage
-    measurableEmbedding_ofLp (f := fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2)
-    (s := Ω ×ˢ I)).mpr h
-  have heq : (fun p : WithLp 2 (E × ℝ) ↦ lift g φ p ^ 2) =
-      (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) ∘ WithLp.ofLp := by
-    funext p; simp [lift, mul_pow]
-  rw [heq]
-  exact h'
+  have h := hg.mul_prod hφ
+  rw [Measure.prod_restrict, ← Measure.volume_eq_prod] at h
+  simp only [lift, mul_pow]
+  exact ((WithLp.volume_preserving_ofLp E ℝ).integrableOn_comp_preimage
+    measurableEmbedding_ofLp).2 h
 
 /-- `∫ p in prodSet Ω I, lift g φ p ^ 2` equals `(∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2`. -/
 theorem setIntegral_lift_sq (g : E → ℝ) (φ : ℝ → ℝ) (Ω : Set E) (I : Set ℝ) :
     ∫ p in prodSet Ω I, lift g φ p ^ 2 = (∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2 := by
-  have h := (WithLp.volume_preserving_ofLp E ℝ).setIntegral_preimage_emb
-    measurableEmbedding_ofLp (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I)
-  calc ∫ p in prodSet Ω I, lift g φ p ^ 2
-      = ∫ p in (WithLp.ofLp : WithLp 2 (E × ℝ) → E × ℝ) ⁻¹' (Ω ×ˢ I),
-          g (WithLp.ofLp p).1 ^ 2 * φ (WithLp.ofLp p).2 ^ 2 := by
-        simp only [lift, mul_pow, prodSet]
-    _ = ∫ y in Ω ×ˢ I, g y.1 ^ 2 * φ y.2 ^ 2 ∂((volume : Measure E).prod volume) := by
-        rw [← Measure.volume_eq_prod]; exact h
-    _ = _ := setIntegral_prod_mul (fun a ↦ g a ^ 2) (fun b ↦ φ b ^ 2) Ω I
+  simp only [lift, mul_pow]
+  exact ((WithLp.volume_preserving_ofLp E ℝ).setIntegral_preimage_emb measurableEmbedding_ofLp
+    (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I)).trans
+    (setIntegral_prod_mul (fun a ↦ g a ^ 2) (fun b ↦ φ b ^ 2) Ω I)
 
 end Fubini
 
@@ -255,8 +238,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem norm_fst_sub_le (p : WithLp 2 (E × ℝ)) (x : E) :
     ‖(WithLp.ofLp p).1 - x‖ ≤ ‖p - WithLp.toLp 2 (x, 0)‖ := by
   have h := WithLp.norm_fst_le (p := 2) (α := E) (β := ℝ) (p - WithLp.toLp 2 (x, 0))
-  rw [WithLp.fst, sub_toLp_eq, WithLp.ofLp_toLp] at h
-  rwa [sub_toLp_eq]
+  assumption
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The absolute value of `(WithLp.ofLp p).2` is bounded above by the norm of `p - WithLp.toLp 2
@@ -275,9 +257,8 @@ theorem ball_toLp_subset_prodSet (x : E) (r : ℝ) :
       prodSet (Metric.ball x r) (Ioo (-r) r) := by
   intro p hp
   rw [Metric.mem_ball, dist_eq_norm] at hp
-  refine ⟨Metric.mem_ball.mpr ?_, ?_⟩
-  · rw [dist_eq_norm]; exact lt_of_le_of_lt (norm_fst_sub_le p x) hp
-  · exact abs_lt.mp (lt_of_le_of_lt (abs_snd_le p x) hp)
+  refine ⟨Metric.mem_ball.mpr ?_, abs_lt.mp (lt_of_le_of_lt (abs_snd_le p x) hp)⟩
+  rw [dist_eq_norm]; exact lt_of_le_of_lt (norm_fst_sub_le p x) hp
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- If `Metric.closedBall x r ⊆ Ω`, then `Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E ×
@@ -308,7 +289,6 @@ theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
     {x : E} {r : ℝ} (hr : 0 < r) (hx : Metric.closedBall x r ⊆ Metric.ball 0 1) :
     g x ^ 2 ≤ (1 / (volume (Metric.ball (0 : WithLp 2 (E × ℝ)) r)).toReal) *
       ((∫ y in Metric.ball (0 : E) 1, g y ^ 2) * ∫ t in Ioo (-r) r, φ t ^ 2) := by
-  have hO : IsOpen (cylinder (Metric.ball (0 : E) 1)) := isOpen_cylinder Metric.isOpen_ball
   have hu : ContDiffOn ℝ 2 (lift g φ) (cylinder (Metric.ball (0 : E) 1)) :=
     contDiffOn_lift Metric.isOpen_ball hg hφ
   have hharm := laplacian_lift_eq_zero Metric.isOpen_ball hg hpde hφ hφ''
@@ -322,40 +302,27 @@ theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
   have hφint : IntegrableOn (fun t ↦ φ t ^ 2) (Ioo (-r) r) :=
     ((hφ.continuous.pow 2).integrableOn_Icc).mono_set Ioo_subset_Icc_self
   have hintB := integrableOn_lift_sq (φ := φ) (I := Ioo (-r) r) hint hφint
-  have key := sq_le_of_mul_laplacian_nonneg_of_ball_subset hO hr hball
-    (prodSet_subset_cylinder _ _) hu (fun p hp ↦ by rw [hharm p hp, mul_zero]) hcont hintB
-  rw [setIntegral_lift_sq, lift_toLp, hφ0, mul_one, measureReal_def, Measure.addHaar_ball_center,
-    ← one_div] at key
-  exact key
+  have key := sq_le_of_mul_laplacian_nonneg_of_ball_subset (isOpen_cylinder Metric.isOpen_ball) hr
+    hball (prodSet_subset_cylinder _ _) hu (fun p hp ↦ by rw [hharm p hp, mul_zero]) hcont hintB
+  simpa [setIntegral_lift_sq, lift_toLp, hφ0, mul_one, measureReal_def, Measure.addHaar_ball_center]
+    using key
 
 /-! ### The model profiles `cos` (for `Δg = g`) and `cosh` (for `Δg = −g`) -/
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The derivative of `deriv Real.cos` at `t` equals `-1 * Real.cos t`. -/
-theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t := by
-  rw [Real.deriv_cos']
-  have : (fun x ↦ -Real.sin x) = -Real.sin := rfl
-  rw [this, deriv.neg, Real.deriv_sin]
-  ring
+theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t := by simp
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The derivative of `deriv Real.cosh` at `t` equals `-(-1) * Real.cosh t`. -/
-theorem deriv_deriv_cosh (t : ℝ) : deriv (deriv Real.cosh) t = -(-1) * Real.cosh t := by
-  rw [Real.deriv_cosh, Real.deriv_sinh]
-  ring
+theorem deriv_deriv_cosh (t : ℝ) : deriv (deriv Real.cosh) t = -(-1) * Real.cosh t := by simp
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- If `x ∈ Metric.closedBall (0 : E) (5 / 8)`, then `Metric.closedBall x (1 / 4)` is contained in
 `Metric.ball (0 : E) 1`. -/
 theorem closedBall_quarter_subset {x : E} (hx : x ∈ Metric.closedBall (0 : E) (5 / 8)) :
-    Metric.closedBall x (1 / 4) ⊆ Metric.ball (0 : E) 1 := by
-  intro z hz
-  rw [Metric.mem_closedBall, dist_zero_right] at hx
-  rw [Metric.mem_closedBall, dist_eq_norm] at hz
-  rw [Metric.mem_ball, dist_zero_right]
-  calc ‖z‖ = ‖(z - x) + x‖ := by rw [sub_add_cancel]
-    _ ≤ ‖z - x‖ + ‖x‖ := norm_add_le _ _
-    _ < 1 := by linarith
+    Metric.closedBall x (1 / 4) ⊆ Metric.ball (0 : E) 1 :=
+  Metric.closedBall_subset_ball' (by linarith [Metric.mem_closedBall.1 hx])
 
 variable (E) in
 /-- The dimensional constant `K_φ = |B_{1/4}|⁻¹ ∫_{−1/4}^{1/4} φ²` (`|B_{1/4}|` in `E ×₂ ℝ`). -/
@@ -415,7 +382,6 @@ theorem sliceEmb_apply (y : E) : sliceEmb E y = WithLp.toLp 2 (y, 0) := rfl
 omit [FiniteDimensional ℝ E] in
 /-- The norm of `sliceEmb E y` equals the norm of `y`. -/
 theorem norm_sliceEmb_apply (y : E) : ‖sliceEmb E y‖ = ‖y‖ := by
-  rw [sliceEmb_apply]
   exact WithLp.norm_toLp_fst 2 E ℝ y
 
 omit [FiniteDimensional ℝ E] in
@@ -434,8 +400,7 @@ theorem lift_comp_sliceEmb (g : E → ℝ) {φ : ℝ → ℝ} (hφ0 : φ 0 = 1) 
 omit [FiniteDimensional ℝ E] in
 /-- `sliceEmb E ⁻¹' cylinder Ω` equals `Ω`. -/
 theorem sliceEmb_preimage_cylinder (Ω : Set E) : sliceEmb E ⁻¹' cylinder Ω = Ω := by
-  ext y
-  simp [cylinder, sliceEmb_apply]
+  rfl
 
 omit [FiniteDimensional ℝ E] in
 /-- `D^k g(x) = D^k u(x,0) ∘ (ι, …, ι)` for the lift `u` with `φ(0) = 1`. -/
@@ -447,9 +412,9 @@ theorem iteratedFDeriv_eq_comp_sliceEmb {g : E → ℝ} {φ : ℝ → ℝ} {Ω :
         fun _ ↦ sliceEmb E := by
   have hu : ContDiffOn ℝ ∞ (lift g φ) (cylinder Ω) := contDiffOn_lift hΩ hg hφ
   have hO : IsOpen (cylinder Ω) := isOpen_cylinder hΩ
-  have hxO : sliceEmb E x ∈ cylinder Ω := by rw [mem_cylinder, sliceEmb_apply]; exact hx
+  have hxO : sliceEmb E x ∈ cylinder Ω := by exact hx
   have h := ContinuousLinearMap.iteratedFDerivWithin_comp_right (sliceEmb E) hu
-    hO.uniqueDiffOn (by rw [sliceEmb_preimage_cylinder]; exact hΩ.uniqueDiffOn) hxO
+    hO.uniqueDiffOn (by exact hΩ.uniqueDiffOn) hxO
     (i := k) (WithTop.coe_le_coe.mpr le_top)
   rw [sliceEmb_preimage_cylinder, lift_comp_sliceEmb g hφ0, iteratedFDerivWithin_of_isOpen k hΩ hx,
     iteratedFDerivWithin_of_isOpen k hO hxO] at h
@@ -462,14 +427,9 @@ theorem norm_iteratedFDeriv_le_lift {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set
     {x : E} (hx : x ∈ Ω) :
     ‖iteratedFDeriv ℝ k g x‖ ≤ ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ := by
   rw [iteratedFDeriv_eq_comp_sliceEmb hΩ hg hφ hφ0 k hx]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  have hprod : ∏ _i : Fin k, ‖sliceEmb E‖ ≤ 1 :=
-    Finset.prod_le_one₀ (fun _ _ ↦ ContinuousLinearMap.opNorm_nonneg _)
-      (fun _ _ ↦ norm_sliceEmb_le)
-  calc ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * ∏ _i : Fin k, ‖sliceEmb E‖
-      ≤ ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * 1 :=
-        mul_le_mul_of_nonneg_left hprod (norm_nonneg _)
-    _ = _ := mul_one _
+  exact (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
+    (mul_le_of_le_one_right (norm_nonneg _)
+      (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun _ _ ↦ norm_sliceEmb_le))
 
 variable [MeasurableSpace E] [BorelSpace E]
 
@@ -489,19 +449,14 @@ theorem abs_lift_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
   rw [Metric.mem_closedBall, dist_eq_norm] at hp
   rw [Metric.mem_closedBall, dist_zero_right] at hx
   have h1 := (norm_fst_sub_le p x).trans hp
-  have h2 := (abs_snd_le p x).trans hp
   have hy : (WithLp.ofLp p).1 ∈ Metric.closedBall (0 : E) (5 / 8) := by
     rw [Metric.mem_closedBall, dist_zero_right]
-    calc ‖(WithLp.ofLp p).1‖ = ‖((WithLp.ofLp p).1 - x) + x‖ := by rw [sub_add_cancel]
-      _ ≤ ‖(WithLp.ofLp p).1 - x‖ + ‖x‖ := norm_add_le _ _
-      _ ≤ 5 / 8 := by linarith
+    linarith [norm_le_norm_add_norm_sub' (WithLp.ofLp p).1 x]
   have hgy : |g (WithLp.ofLp p).1| ≤
       Real.sqrt (quarterConst E φ * ∫ y in Metric.ball (0 : E) 1, g y ^ 2) :=
     Real.abs_le_sqrt (sq_le_quarterConst_mul hg hpde hint hφ hφ'' hφ0 hy)
-  have ht : |φ (WithLp.ofLp p).2| ≤ Mφ := hMφ _ (abs_le.mp h2)
-  have hM0 : 0 ≤ Mφ := (abs_nonneg _).trans ht
-  rw [lift, abs_mul, mul_comm]
-  exact mul_le_mul ht hgy (abs_nonneg _) hM0
+  have ht : |φ (WithLp.ofLp p).2| ≤ Mφ := hMφ _ (abs_le.mp ((abs_snd_le p x).trans hp))
+  simpa [lift, abs_mul, mul_comm] using mul_le_mul ht hgy (abs_nonneg _) ((abs_nonneg _).trans ht)
 
 /-- **Interior bounds for all derivatives** (Cauchy estimates for the harmonic lift): if
 `g ∈ C^∞(B₁)` solves `Δg = σ g`, `g² ∈ L¹(B₁)`, `φ'' = −σ φ`, `φ(0) = 1`, `|φ| ≤ M_φ` on
@@ -520,58 +475,34 @@ theorem norm_iteratedFDeriv_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
   intro k hk x hx
   have hg2 : ContDiffOn ℝ 2 g (Metric.ball 0 1) := hg.of_le (WithTop.coe_le_coe.mpr le_top)
   have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (WithTop.coe_le_coe.mpr le_top)
-  have hO : IsOpen (cylinder (Metric.ball (0 : E) 1)) := isOpen_cylinder Metric.isOpen_ball
-  have hu : ContDiffOn ℝ ∞ (lift g φ) (cylinder (Metric.ball (0 : E) 1)) :=
-    contDiffOn_lift Metric.isOpen_ball hg hφ
-  have hharm := laplacian_lift_eq_zero Metric.isOpen_ball hg2 hpde hφ2 hφ''
-  set δ : ℝ := 1 / (8 * ((ℓ : ℝ) + 1)) with hδ
-  have hℓ0 : (0 : ℝ) < 8 * ((ℓ : ℝ) + 1) := by positivity
-  have hδpos : 0 < δ := by positivity
-  have hkδ : (k : ℝ) * δ ≤ 1 / 8 := by
-    rw [hδ, div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv, div_le_div_iff₀ hℓ0 (by norm_num)]
-    have : (k : ℝ) ≤ ℓ := by exact_mod_cast hk
-    nlinarith
-  have hxball : Metric.closedBall x (1 / 8) ⊆ Metric.ball (0 : E) 1 := by
-    intro z hz
-    rw [Metric.mem_closedBall, dist_zero_right] at hx
-    rw [Metric.mem_closedBall, dist_eq_norm] at hz
-    rw [Metric.mem_ball, dist_zero_right]
-    calc ‖z‖ = ‖(z - x) + x‖ := by rw [sub_add_cancel]
-      _ ≤ ‖z - x‖ + ‖x‖ := norm_add_le _ _
-      _ < 1 := by linarith
-  have hsub : Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) ((k : ℝ) * δ) ⊆
-      Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) (1 / 8) :=
-    Metric.closedBall_subset_closedBall hkδ
-  have hball : Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) ((k : ℝ) * δ) ⊆
-      cylinder (Metric.ball (0 : E) 1) :=
-    hsub.trans (closedBall_toLp_subset_cylinder hxball)
+  have hu : ContDiffOn ℝ 2 (lift g φ) (cylinder (Metric.ball (0 : E) 1)) :=
+    contDiffOn_lift Metric.isOpen_ball hg2 hφ2
   set M : ℝ := Mφ * Real.sqrt (quarterConst E φ * ∫ y in Metric.ball (0 : E) 1, g y ^ 2)
-    with hM
+  have hℓ0 : (0 : ℝ) < 8 * ((ℓ : ℝ) + 1) := by positivity
+  have hkℓ : (k : ℝ) ≤ ℓ := by exact_mod_cast hk
+  have hkδ : (k : ℝ) * (1 / (8 * ((ℓ : ℝ) + 1))) ≤ 1 / 8 := by
+    rw [mul_one_div, div_le_iff₀ hℓ0]
+    linarith
+  have hsub := Metric.closedBall_subset_closedBall
+    (x := (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ))) hkδ
+  have hball := hsub.trans (closedBall_toLp_subset_cylinder
+    (Metric.closedBall_subset_ball' (by linarith [Metric.mem_closedBall.1 hx]) :
+      Metric.closedBall x (1 / 8) ⊆ Metric.ball (0 : E) 1))
   have hMbound : ∀ p ∈ Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ))
-      ((k : ℝ) * δ), |lift g φ p| ≤ M := fun p hp ↦
+      ((k : ℝ) * (1 / (8 * ((ℓ : ℝ) + 1)))), |lift g φ p| ≤ M := fun p hp ↦
     abs_lift_le hg2 hpde hint hφ2 hφ'' hφ0 hMφ hx (hsub hp)
-  have hcauchy := norm_iteratedFDeriv_le_pow hO (hu.of_le (WithTop.coe_le_coe.mpr le_top))
-    hharm k (WithLp.toLp 2 (x, 0)) hδpos hball hMbound
+  have hM0 : 0 ≤ M :=
+    (abs_nonneg _).trans (hMbound _ (Metric.mem_closedBall_self (by positivity)))
+  have hcauchy := norm_iteratedFDeriv_le_pow (isOpen_cylinder Metric.isOpen_ball) hu
+    (laplacian_lift_eq_zero Metric.isOpen_ball hg2 hpde hφ2 hφ'') k (WithLp.toLp 2 (x, 0))
+    (by positivity) hball hMbound
   rw [(WithLp.linearEquiv 2 ℝ (E × ℝ)).finrank_eq, Module.finrank_prod, Module.finrank_self,
-    Nat.cast_add, Nat.cast_one] at hcauchy
-  have hM0 : 0 ≤ M := by
-    have := hMbound _ (Metric.mem_closedBall_self (by positivity))
-    exact (abs_nonneg _).trans this
+    Nat.cast_add, Nat.cast_one, div_div_eq_mul_div, div_one] at hcauchy
   have hslice := norm_iteratedFDeriv_le_lift Metric.isOpen_ball hg hφ hφ0 k
     (Metric.closedBall_subset_ball (by norm_num) hx)
-  rw [sliceEmb_apply] at hslice
-  have hbase : ((finrank ℝ E : ℝ) + 1) / δ = ((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1)) := by
-    rw [hδ, div_div_eq_mul_div, div_one]
-  have hone : (1 : ℝ) ≤ ((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1)) := by
-    have h1 : (1 : ℝ) ≤ (finrank ℝ E : ℝ) + 1 := by
-      linarith [(Nat.cast_nonneg (finrank ℝ E) : (0 : ℝ) ≤ finrank ℝ E)]
-    have h2 : (1 : ℝ) ≤ 8 * ((ℓ : ℝ) + 1) := by linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)]
-    nlinarith
-  calc ‖iteratedFDeriv ℝ k g x‖
-      ≤ ‖iteratedFDeriv ℝ k (lift g φ) (WithLp.toLp 2 (x, 0))‖ := hslice
-    _ ≤ (((finrank ℝ E : ℝ) + 1) / δ) ^ k * M := hcauchy
-    _ = (((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1))) ^ k * M := by rw [hbase]
-    _ ≤ (((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1))) ^ ℓ * M :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hone hk) hM0
+  have hone : (1 : ℝ) ≤ ((finrank ℝ E : ℝ) + 1) * (8 * ((ℓ : ℝ) + 1)) :=
+    one_le_mul_of_one_le_of_one_le (by simp) (by linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)])
+  exact hslice.trans (hcauchy.trans
+    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hone hk) hM0))
 
 end PDEResLib.Laplace.EigenfunctionLift

@@ -87,7 +87,7 @@ theorem conormal_reflection_coeff {A₀ : E →L[ℝ] E} (hA : ∀ x y, inner �
     reflectCoeff ℓ v A₀ = A₀ := by
   ext x
   refine ext_inner_right ℝ fun y ↦ ?_
-  have h1 : ∀ x, reflectionAdjoint ℓ v x = x - (2 * inner ℝ v x) • n := fun x ↦
+  have h1 : reflectionAdjoint ℓ v x = x - (2 * inner ℝ v x) • n :=
     ext_inner_right ℝ fun y ↦ by
       rw [inner_reflectionAdjoint, reflectionLinear_apply, inner_sub_left, inner_sub_right,
         inner_smul_left, inner_smul_right, hn, real_inner_comm v x]
@@ -101,45 +101,35 @@ theorem conormal_reflection_coeff {A₀ : E →L[ℝ] E} (hA : ∀ x y, inner �
   congr 1
   module
 
+/-- If `p` is represented by `ξ`, then `−p ∘ T` is represented by `−Tᵀ ξ`. -/
+theorem toDual_symm_neg_comp_reflectionLinear (p : E →L[ℝ] ℝ) :
+    (InnerProductSpace.toDual ℝ E).symm (-p.comp (reflectionLinear ℓ v)) =
+      -reflectionAdjoint ℓ v ((InnerProductSpace.toDual ℝ E).symm p) :=
+  ext_inner_right ℝ fun y ↦ by
+    simp [inner_reflectionAdjoint, InnerProductSpace.toDual_symm_apply]
+
 variable [MeasurableSpace E] [BorelSpace E] {B B' U : Opens E} {A : E → E →L[ℝ] E} {b F : E → E}
   {f u : E → ℝ} {lam Lam : ℝ}
 
 /-- The weak differential of a function whose extension by zero from the half-space is in
 `H¹(B)`. -/
-theorem hasWeakFDeriv_indicator_halfSpace (hv : ℓ v = 1)
+theorem hasWeakFDeriv_indicator_halfSpace (_hv : ℓ v = 1)
     (hu : MemWkp volume B 2 1 ((halfSpace ℓ c : Set E).indicator u)) :
     HasWeakFDeriv volume B ((halfSpace ℓ c : Set E).indicator u)
       ((halfSpace ℓ c : Set E).indicator (weakFDeriv volume (B ⊓ halfSpace ℓ c) u)) := by
-  set w := (halfSpace ℓ c : Set E).indicator u with hw
   have hm : MeasurableSet (halfSpace ℓ c : Set E) := (halfSpace ℓ c).isOpen.measurableSet
   refine (hu.hasWeakFDeriv_weakFDeriv le_rfl).congr_ae .rfl ?_
-  have h1 : ∀ᵐ x ∂volume.restrict ((B ⊓ halfSpace ℓ c : Opens E) : Set E),
-      weakFDeriv volume B w x = weakFDeriv volume (B ⊓ halfSpace ℓ c) u x := by
-    have h2 : w =ᵐ[volume.restrict ((B ⊓ halfSpace ℓ c : Opens E) : Set E)] u := by
-      filter_upwards [ae_restrict_mem (B ⊓ halfSpace ℓ c : Opens E).isOpen.measurableSet]
-        with x hx using indicator_of_mem hx.2 u
-    filter_upwards [weakFDeriv_ae_eq_of_le hu (inf_le_left : B ⊓ halfSpace ℓ c ≤ B),
-      weakFDeriv_congr_ae (μ := volume) h2] with x hx1 hx2
-    rw [← hx1, hx2]
-  have h3 : ∀ᵐ x ∂volume.restrict ((B ⊓ halfSpace (-ℓ) (-c) : Opens E) : Set E),
-      weakFDeriv volume B w x = 0 := by
-    have h2 : w =ᵐ[volume.restrict ((B ⊓ halfSpace (-ℓ) (-c) : Opens E) : Set E)] fun _ ↦ 0 := by
-      filter_upwards [ae_restrict_mem (B ⊓ halfSpace (-ℓ) (-c) : Opens E).isOpen.measurableSet]
-        with x hx
-      have h4 : -c < -ℓ x := hx.2
-      exact indicator_of_notMem (fun h : c < ℓ x ↦ by linarith) u
-    filter_upwards [weakFDeriv_ae_eq_of_le hu (inf_le_left : B ⊓ halfSpace (-ℓ) (-c) ≤ B),
-      weakFDeriv_congr_ae (μ := volume) h2,
-      (hasWeakFDeriv_const (μ := volume) (Ω := B ⊓ halfSpace (-ℓ) (-c))
-        (0 : ℝ)).weakFDeriv_ae_eq] with x hx1 hx2 hx3
-    rw [← hx1, hx2, hx3]
-    rfl
-  rw [ae_restrict_iff' (Opens.isOpen _).measurableSet] at h1 h3
-  refine (ae_restrict_iff' B.isOpen.measurableSet).2 ?_
-  filter_upwards [h1, h3, ae_apply_ne (c := c) hv] with x hx1 hx3 hne hxB
-  rcases lt_or_gt_of_ne hne with hx | hx
-  · rw [hx3 ⟨hxB, neg_lt_neg hx⟩, indicator_of_notMem fun h : c < ℓ x ↦ lt_asymm hx h]
-  · rw [hx1 ⟨hxB, hx⟩, indicator_of_mem (show x ∈ (halfSpace ℓ c : Set E) from hx)]
+  have hU := (B ⊓ halfSpace ℓ c : Opens E).isOpen.measurableSet
+  have h1 : (halfSpace ℓ c : Set E).indicator u =ᵐ[volume.restrict (B ⊓ halfSpace ℓ c : Opens E)]
+      u := by
+    filter_upwards [ae_restrict_mem hU] with x hx using indicator_of_mem hx.2 u
+  have h2 := (weakFDeriv_ae_eq_of_le hu (inf_le_left : B ⊓ halfSpace ℓ c ≤ B)).symm.trans
+    (weakFDeriv_congr_ae h1)
+  filter_upwards [hu.ae_weakFDeriv_eq_zero_of_eq 0, ae_restrict_mem B.isOpen.measurableSet,
+    ae_restrict_of_ae ((ae_restrict_iff' hU).1 h2)] with x hx1 hxB hx2
+  by_cases hx : x ∈ (halfSpace ℓ c : Set E)
+  · rw [indicator_of_mem hx, hx2 ⟨hxB, hx⟩]
+  · rw [indicator_of_notMem hx, hx1 (indicator_of_notMem hx u)]
 
 /-- **The equation for the odd extension.** -/
 theorem IsWeakSolution.reflectGlue (hu : IsWeakSolution (B ⊓ halfSpace ℓ c) A b f F u)
@@ -163,24 +153,15 @@ theorem IsWeakSolution.reflectGlue (hu : IsWeakSolution (B ⊓ halfSpace ℓ c) 
   set T := reflectionLinear ℓ v with hT
   have m1 : MemLp u 2 (volume.restrict (U : Set E)) := hu.1.memLp
   have m2 : MemLp Du 2 (volume.restrict (U : Set E)) := hu.1.memLp_weakFDeriv le_rfl
-  have m3 : MemLp (fun x ↦ -(Du x).comp T) 2 (volume.restrict (U : Set E)) :=
-    (((ContinuousLinearMap.compL ℝ E E ℝ).flip T).comp_memLp' m2).neg
   have hw := hasWeakFDeriv_reflectGlue hv hB hBB (m1.integrable one_le_two)
     (m2.integrable one_le_two) (hasWeakFDeriv_indicator_halfSpace hv hu0)
   have hwm : MemWkp volume B' 2 1 (EllipticRegularity.reflectGlue ℓ hv c u fun x ↦ -u x) :=
-    memWkp_one_iff.2 ⟨memLp_reflectGlue hv hB hBB m1 m1.neg, _, hw,
-      memLp_reflectGlue hv hB hBB m2 m3⟩
-  set w := EllipticRegularity.reflectGlue ℓ hv c u fun x ↦ -u x with hwdef
-  set P := fun x ↦ A x (weakGrad U u x) with hPdef
+    memWkp_one_iff.2 ⟨memLp_reflectGlue hv hB hBB m1 m1.neg, _, hw, memLp_reflectGlue hv hB hBB m2
+      (((ContinuousLinearMap.compL ℝ E E ℝ).flip T).comp_memLp' m2).neg⟩
+  set w := EllipticRegularity.reflectGlue ℓ hv c u fun x ↦ -u x
+  set P := fun x ↦ A x (weakGrad U u x)
   set q := fun x ↦ Du x (b x) with hq
-  -- the gradient, the flux and the drift term of the extension
-  have hgrad : ∀ x, ℓ x ≤ c → (InnerProductSpace.toDual ℝ E).symm
-      (-(Du (hyperplaneReflection ℓ hv c x)).comp T) =
-        -reflectionAdjoint ℓ v (weakGrad U u (hyperplaneReflection ℓ hv c x)) := fun x _ ↦
-    ext_inner_right ℝ fun y ↦ by
-      rw [InnerProductSpace.toDual_symm_apply, inner_neg_left, inner_reflectionAdjoint,
-        inner_weakGrad]
-      rfl
+  -- the flux and the drift term of the extension
   have e1 : (fun x ↦ EllipticRegularity.reflectGlue ℓ hv c A (fun x ↦ reflectCoeff ℓ v (A x)) x
       (weakGrad B' w x)) =ᵐ[volume.restrict (B' : Set E)]
         EllipticRegularity.reflectGlue ℓ hv c P fun x ↦ -T (P x) := by
@@ -190,7 +171,9 @@ theorem IsWeakSolution.reflectGlue (hu : IsWeakSolution (B ⊓ halfSpace ℓ c) 
     · simp only [reflectGlue_of_lt hv h]
       rfl
     · simp only [reflectGlue_of_le hv h]
-      rw [hgrad x h, map_neg, reflectCoeff_apply, reflectionAdjoint_self hv]
+      rw [toDual_symm_neg_comp_reflectionLinear, map_neg, reflectCoeff_apply,
+        reflectionAdjoint_self hv]
+      rfl
   have e2 : (fun x ↦ weakFDeriv volume B' w x
       (EllipticRegularity.reflectGlue ℓ hv c b (fun x ↦ T (b x)) x))
       =ᵐ[volume.restrict (B' : Set E)]
@@ -201,15 +184,15 @@ theorem IsWeakSolution.reflectGlue (hu : IsWeakSolution (B ⊓ halfSpace ℓ c) 
     · simp only [reflectGlue_of_lt hv h, hq]
     · simp only [reflectGlue_of_le hv h, hq, neg_apply, ContinuousLinearMap.comp_apply, hT,
         reflectionLinear_self hv]
-  have hTint {g : E → E} (hg : IntegrableOn g U volume) :
-      IntegrableOn (fun x ↦ -T (g x)) U volume := Integrable.neg (T.integrable_comp hg)
-  have j1 := Integrable.congr (integrableOn_reflectGlue hv hB hBB hP (hTint hP)) e1.symm
-  have hneg {g : E → ℝ} (hg : IntegrableOn g U volume) :
-      IntegrableOn (fun x ↦ -g x) U volume := Integrable.neg hg
-  have j2 := Integrable.congr (integrableOn_reflectGlue hv hB hBB hb (hneg hb)) e2.symm
-  refine (isWeakSolution_iff_integral_eq_zero hwm j1
-    (integrableOn_reflectGlue hv hB hBB hF (hTint hF)) j2
-    (integrableOn_reflectGlue hv hB hBB hf (hneg hf))).2 fun φ ↦ ?_
+  have hTint {g : E → E} (hg : IntegrableOn g U) :
+      IntegrableOn (EllipticRegularity.reflectGlue ℓ hv c g fun x ↦ -T (g x)) B' := by
+    have h : IntegrableOn (fun x ↦ -T (g x)) U volume := Integrable.neg (T.integrable_comp hg)
+    exact integrableOn_reflectGlue hv hB hBB hg h
+  have hneg {g : E → ℝ} (hg : IntegrableOn g U) :
+      IntegrableOn (EllipticRegularity.reflectGlue ℓ hv c g fun x ↦ -g x) B' :=
+    integrableOn_reflectGlue hv hB hBB hg hg.neg
+  refine (isWeakSolution_iff_integral_eq_zero hwm (Integrable.congr (hTint hP) e1.symm) (hTint hF)
+    (Integrable.congr (hneg hb) e2.symm) (hneg hf)).2 fun φ ↦ ?_
   rw [← integral_reflectGlue_eq_zero hv hB hBB (hP.sub hF) (hb.sub hf)
     ((isWeakSolution_iff_integral_eq_zero hu.1 hP hF hb hf).1 hu) φ]
   refine integral_congr_ae ?_
@@ -229,34 +212,28 @@ theorem IsEllipticCoeff.reflectGlue (hA : IsEllipticCoeff (B ⊓ halfSpace ℓ c
   have hL1 : 1 ≤ L := (one_le_reflectionBound ℓ v).trans hL
   have hL0 : 0 < L := zero_lt_one.trans_le hL1
   have hlam := hA.lam_pos
-  have hup : ∀ A₁ : E →L[ℝ] E, ‖A₁‖ ≤ Lam → ‖A₁‖ ≤ L ^ 2 * Lam ∧
-      ‖reflectCoeff ℓ v A₁‖ ≤ L ^ 2 * Lam := fun A₁ h ↦ by
-    have h0 : 0 ≤ Lam := (norm_nonneg _).trans h
-    refine ⟨h.trans (le_mul_of_one_le_left h0 (one_le_pow₀ hL1)),
-      (norm_reflectCoeff_le A₁).trans ?_⟩
-    have := zero_le_one.trans (one_le_reflectionBound ℓ v)
-    gcongr
-  have hlow : ∀ A₁ : E →L[ℝ] E, (∀ ξ : E, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A₁ ξ) ξ) → ∀ ξ : E,
-      lam / L ^ 2 * ‖ξ‖ ^ 2 ≤ inner ℝ (reflectCoeff ℓ v A₁ ξ) ξ := fun A₁ h ξ ↦ by
-    have h1 : ‖ξ‖ ≤ L * ‖reflectionAdjoint ℓ v ξ‖ := by
-      have h2 := (reflectionAdjoint ℓ v).le_of_opNorm_le
-        ((norm_reflectionAdjoint_le ℓ v).trans hL) (reflectionAdjoint ℓ v ξ)
-      rwa [reflectionAdjoint_self hv] at h2
-    rw [reflectCoeff_apply, real_inner_comm, ← inner_reflectionAdjoint, real_inner_comm]
-    refine le_trans ?_ (h _)
-    calc lam / L ^ 2 * ‖ξ‖ ^ 2 ≤ lam / L ^ 2 * (L * ‖reflectionAdjoint ℓ v ξ‖) ^ 2 := by gcongr
-      _ = _ := by field_simp
   refine ⟨by positivity, aestronglyMeasurable_reflectGlue hv hB hBB hA.aestronglyMeasurable
-    (continuous_reflectCoeff.comp_aestronglyMeasurable hA.aestronglyMeasurable), ?_, ?_⟩
-  · refine ae_reflectGlue hv hB hBB (p := fun A₁ : E →L[ℝ] E ↦ ∀ ξ : E,
-      lam / L ^ 2 * ‖ξ‖ ^ 2 ≤ inner ℝ (A₁ ξ) ξ) ?_ ?_
-    · filter_upwards [hA.lower] with x hx ξ
-      refine le_trans ?_ (hx ξ)
-      gcongr
-      exact div_le_self hlam.le (one_le_pow₀ hL1)
-    · filter_upwards [hA.lower] with x hx using hlow _ hx
-  · refine ae_reflectGlue hv hB hBB (p := fun A₁ : E →L[ℝ] E ↦ ‖A₁‖ ≤ L ^ 2 * Lam) ?_ ?_
-    · filter_upwards [hA.upper] with x hx using (hup _ hx).1
-    · filter_upwards [hA.upper] with x hx using (hup _ hx).2
+    (continuous_reflectCoeff.comp_aestronglyMeasurable hA.aestronglyMeasurable),
+    ae_reflectGlue hv hB hBB (p := fun A₁ : E →L[ℝ] E ↦ ∀ ξ : E,
+      lam / L ^ 2 * ‖ξ‖ ^ 2 ≤ inner ℝ (A₁ ξ) ξ) ?_ ?_,
+    ae_reflectGlue hv hB hBB (p := fun A₁ : E →L[ℝ] E ↦ ‖A₁‖ ≤ L ^ 2 * Lam) ?_ ?_⟩
+  · filter_upwards [hA.lower] with x hx ξ
+    refine le_trans ?_ (hx ξ)
+    gcongr
+    exact div_le_self hlam.le (one_le_pow₀ hL1)
+  · filter_upwards [hA.lower] with x hx ξ
+    have h1 : ‖ξ‖ ≤ L * ‖reflectionAdjoint ℓ v ξ‖ := by
+      simpa [reflectionAdjoint_self hv] using (reflectionAdjoint ℓ v).le_of_opNorm_le
+        ((norm_reflectionAdjoint_le ℓ v).trans hL) (reflectionAdjoint ℓ v ξ)
+    rw [reflectCoeff_apply, real_inner_comm, ← inner_reflectionAdjoint, real_inner_comm]
+    calc lam / L ^ 2 * ‖ξ‖ ^ 2 ≤ lam / L ^ 2 * (L * ‖reflectionAdjoint ℓ v ξ‖) ^ 2 := by gcongr
+      _ = lam * ‖reflectionAdjoint ℓ v ξ‖ ^ 2 := by field_simp
+      _ ≤ _ := hx _
+  · filter_upwards [hA.upper] with x hx
+    exact hx.trans (le_mul_of_one_le_left ((norm_nonneg _).trans hx) (one_le_pow₀ hL1))
+  · filter_upwards [hA.upper] with x hx
+    have := zero_le_one.trans (one_le_reflectionBound ℓ v)
+    refine (norm_reflectCoeff_le _).trans ?_
+    gcongr
 
 end EllipticRegularity

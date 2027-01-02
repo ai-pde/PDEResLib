@@ -39,24 +39,18 @@ private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ]
   LinearMap.mkContinuousOfExistsBound
     { toFun := fun y ↦ ∫ s in (0 : ℝ)..t, U s y
       map_add' := fun y y' ↦ by
-        change ∫ s in (0 : ℝ)..t, U s (y + y') =
-          (∫ s in (0 : ℝ)..t, U s y) + ∫ s in (0 : ℝ)..t, U s y'
         rw [← intervalIntegral.integral_add (U.intervalIntegrable_apply le_rfl ht y)
           (U.intervalIntegrable_apply le_rfl ht y')]
         exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_add y y'
-      map_smul' := fun c y ↦ by
-        change ∫ s in (0 : ℝ)..t, U s (c • y) = c • ∫ s in (0 : ℝ)..t, U s y
-        rw [← intervalIntegral.integral_smul]
-        exact intervalIntegral.integral_congr fun s _ ↦ (U s).map_smul c y } (by
+      map_smul' := fun c y ↦ by simp} (by
     obtain ⟨M, ω, hM, hω, hU⟩ := U.exists_isBound
     refine ⟨M * Real.exp (ω * t) * t, fun y ↦ ?_⟩
     have hb : ∀ s ∈ Set.uIoc (0 : ℝ) t, ‖U s y‖ ≤ M * Real.exp (ω * t) * ‖y‖ := by
       intro s hs
       rw [uIoc_of_le ht] at hs
       refine (hU.norm_apply_le hs.1.le y).trans ?_
-      have he := Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hs.2 hω)
-      have hM0 : 0 ≤ M := by linarith
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left he hM0) (norm_nonneg y)
+      gcongr
+      exact hs.2
     have := intervalIntegral.norm_integral_le_of_norm_le_const hb
     change ‖∫ s in (0 : ℝ)..t, U s y‖ ≤ _
     rw [sub_zero, abs_of_nonneg ht] at this
@@ -68,6 +62,13 @@ private theorem intOp_apply (U : C0Semigroup ℂ X) (ht : 0 ≤ t) (y : X) :
 
 /-! ### The two factorizations -/
 
+omit [CompleteSpace X] in
+/-- `e^{zt} U t x = T t x` for the rescaled semigroup `U t = e^{-zt} T t`. -/
+private theorem exp_smul_cRescale_apply (x : X) :
+    Complex.exp (z * (t : ℂ)) • T.cRescale z t x = T t x := by
+  change _ • Complex.exp (-(z * (t : ℂ))) • T t x = _
+  rw [smul_smul, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_smul]
+
 /-- `(z − A)(e^{zt} ∫₀ᵗ U s y ds) = e^{zt} y − T t y`, with membership in `D(A)`. -/
 private theorem hasGenAt_B (ht : 0 ≤ t) (y : X) :
     T.HasGenAt (Complex.exp (z * (t : ℂ)) • intOp (T.cRescale z) t ht y)
@@ -77,15 +78,9 @@ private theorem hasGenAt_B (ht : 0 ≤ t) (y : X) :
   have hU : U.HasGenAt (∫ s in (0 : ℝ)..t, U s y) (U t y - y) := by
     have h := U.hasGenAt_generator ⟨_, U.integral_mem_domain y ht⟩
     rwa [U.generator_integral y ht] at h
-  have hT := (hasGenAt_of_cRescale hU).smul (Complex.exp (z * (t : ℂ)))
   rw [intOp_apply]
-  convert hT using 1
-  have hUt : U t y = Complex.exp (-(z * (t : ℂ))) • T t y := rfl
-  have he : Complex.exp (z * (t : ℂ)) * Complex.exp (-(z * (t : ℂ))) = 1 := by
-    rw [← Complex.exp_add]; simp
-  have key : Complex.exp (z * (t : ℂ)) • Complex.exp (-(z * (t : ℂ))) • T t y = T t y := by
-    rw [smul_smul, he, one_smul]
-  rw [hUt, smul_add, smul_sub, key, smul_comm z (Complex.exp (z * (t : ℂ)))]
+  convert ((hasGenAt_of_cRescale hU).smul (Complex.exp (z * (t : ℂ)))) using 1
+  rw [smul_add, smul_sub, exp_smul_cRescale_apply, smul_comm z (Complex.exp (z * (t : ℂ)))]
   abel
 
 /-- `e^{zt} ∫₀ᵗ U s (z x − A x) ds = e^{zt} x − T t x` for `x ∈ D(A)`. -/
@@ -98,12 +93,7 @@ private theorem B_sub_generator (ht : 0 ≤ t) (x : T.generator.domain) :
   have hmem : (x : X) ∈ U.generator.domain := U.mem_domain_of_hasGenAt hgen
   have hsub := U.sub_eq_integral ⟨x, hmem⟩ ht
   rw [U.generator_eq_of_hasGenAt hmem hgen] at hsub
-  have hneg : z • (x : X) - T.generator x = -(T.generator x - z • (x : X)) := by abel
-  rw [hneg, map_neg, intOp_apply, ← hsub]
-  have hUt : U t x = Complex.exp (-(z * (t : ℂ))) • T t x := rfl
-  have he : Complex.exp (z * (t : ℂ)) * Complex.exp (-(z * (t : ℂ))) = 1 := by
-    rw [← Complex.exp_add]; simp
-  rw [hUt, neg_sub, smul_sub, smul_smul, he, one_smul]
+  rw [← neg_sub, map_neg, intOp_apply, ← hsub, neg_sub, smul_sub, exp_smul_cRescale_apply]
 
 /-- `T t` commutes with `∫₀ᵗ U s ds`. -/
 private theorem intOp_commute (ht : 0 ≤ t) (y : X) :
@@ -137,18 +127,10 @@ theorem exp_mem_spectrum (hz : z ∈ Spectral.spectrum T.generator) (ht : 0 ≤ 
     change B (D v) = D (B v)
     rw [hD, hD, hB, hB, map_sub, map_smul, intOp_commute, smul_sub, smul_comm w,
       ContinuousLinearMap.map_smul]
-  have hWB : W * B = B * W := by
-    calc W * B = W * B * (D * W) := by rw [hDW, mul_one]
-      _ = W * (B * D) * W := by simp only [mul_assoc]
-      _ = W * (D * B) * W := by rw [hBD]
-      _ = (W * D) * B * W := by simp only [mul_assoc]
-      _ = B * W := by rw [hWD, one_mul]
-  have hWBv : ∀ v, W (B v) = B (W v) := fun v ↦ by
-    exact congrArg (fun L : X →L[ℂ] X ↦ L v) hWB
-  have hDWv : ∀ v, D (W v) = v := fun v ↦ by
-    exact congrArg (fun L : X →L[ℂ] X ↦ L v) hDW
-  have hWDv : ∀ v, W (D v) = v := fun v ↦ by
-    exact congrArg (fun L : X →L[ℂ] X ↦ L v) hWD
+  have hWB : W * B = B * W := (show Commute (u : X →L[ℂ] X) B from hu ▸ hBD.symm).units_inv_left
+  have hWBv : ∀ v, W (B v) = B (W v) := DFunLike.congr_fun hWB
+  have hDWv : ∀ v, D (W v) = v := DFunLike.congr_fun hDW
+  have hWDv : ∀ v, W (D v) = v := DFunLike.congr_fun hWD
   apply hz
   refine ⟨B * W, fun y ↦ ?_, fun x ↦ ?_⟩
   · have hg := hasGenAt_B (T := T) (z := z) ht (W y)
@@ -175,12 +157,6 @@ theorem apply_eq_exp_smul_of_eigen (x : T.generator.domain) (hx : T.generator x 
   have hsub := U.sub_eq_integral ⟨x, hmem⟩ ht
   rw [U.generator_eq_of_hasGenAt hmem hgen] at hsub
   simp only [ContinuousLinearMap.map_zero, intervalIntegral.integral_zero] at hsub
-  have hUt : U t x = Complex.exp (-(z * (t : ℂ))) • T t x := rfl
-  rw [sub_eq_zero, hUt] at hsub
-  have he : Complex.exp ((t : ℂ) * z) * Complex.exp (-(z * (t : ℂ))) = 1 := by
-    rw [← Complex.exp_add]; simp [mul_comm]
-  calc T t x = Complex.exp ((t : ℂ) * z) • (Complex.exp (-(z * (t : ℂ))) • T t x) := by
-        rw [smul_smul, he, one_smul]
-    _ = Complex.exp ((t : ℂ) * z) • (x : X) := by rw [hsub]
+  rw [← exp_smul_cRescale_apply (z := z), sub_eq_zero.1 hsub, mul_comm z]
 
 end C0Semigroup

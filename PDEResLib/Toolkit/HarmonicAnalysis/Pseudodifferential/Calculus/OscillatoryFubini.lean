@@ -56,16 +56,6 @@ section Parameter
 
 variable {T : Type*} [MeasurableSpace T] {μ : Measure T} {B : T → E × E → H} {h : T → ℝ}
 
-omit [MeasurableSpace T] [MeasurableSpace E] [BorelSpace E] in
-/-- The product of the family `B` with a cutoff is an amplitude of every growth. -/
-private theorem isAmplitude_oscCutoff_smul (hB : IsAmplitude M B) (n : ℕ) (M' : ℝ) :
-    IsAmplitude M' fun t q ↦ oscCutoff n q • B t q := by
-  have h1 := IsAmplitude.bilinear (ContinuousLinearMap.lsmul ℝ ℝ)
-    (hasSymbolBounds_of_hasCompactSupport (ι := T) (contDiff_oscCutoff (E := E) n)
-      (hasCompactSupport_oscCutoff n) (continuous_pairBracket_rpow (M' - M))
-      fun q ↦ Real.rpow_pos_of_pos (pairBracket_pos q) _) hB
-  simpa only [sub_add_cancel, ContinuousLinearMap.lsmul_apply] using h1
-
 variable [TopologicalSpace T] [SecondCountableTopology T] [OpensMeasurableSpace T]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -84,7 +74,7 @@ private theorem integrable_prod_oscCutoff (hB : IsAmplitude M B) (hh : Integrabl
     Integrable (fun z : T × (E × E) ↦ h z.1 • oscPhase z.2 • oscCutoff n z.2 • B z.1 z.2)
       (μ.prod volume) := by
   have hM₀ : -(Module.finrank ℝ (E × E) : ℝ) - 1 < -Module.finrank ℝ (E × E) := sub_one_lt _
-  obtain ⟨C, hC⟩ := (isAmplitude_oscCutoff_smul hB n (-Module.finrank ℝ (E × E) - 1)).norm_le
+  obtain ⟨C, hC⟩ := (hB.oscCutoff_smul_of_growth n (-Module.finrank ℝ (E × E) - 1)).norm_le
   have hf : Continuous fun z : T × (E × E) ↦ oscPhase z.2 • oscCutoff n z.2 • B z.1 z.2 :=
     (continuous_oscPhase.comp continuous_snd).smul
       (((contDiff_oscCutoff n).continuous.comp continuous_snd).smul
@@ -103,7 +93,7 @@ omit [TopologicalSpace T] [SecondCountableTopology T] [OpensMeasurableSpace T]
 private theorem oscIntegral_oscCutoff_eq (hB : IsAmplitude M B) (n : ℕ) (t : T) :
     h t • (oscIntegral fun q ↦ oscCutoff n q • B t q)
       = ∫ q, h t • oscPhase q • oscCutoff n q • B t q := by
-  rw [integral_smul, (isAmplitude_oscCutoff_smul hB n _).oscIntegral_eq_integral (sub_one_lt _) t]
+  rw [integral_smul, (hB.oscCutoff_smul_of_growth n _).oscIntegral_eq_integral (sub_one_lt _) t]
 
 /-- The oscillatory integrals of a family of amplitudes are integrable in the parameter. -/
 theorem integrable_oscIntegral (hB : IsAmplitude M B) (hh : Integrable h μ)
@@ -133,7 +123,7 @@ theorem oscIntegral_integral [SFinite μ] [CompleteSpace H] (hB : IsAmplitude M 
   have h1 := hΦ.tendsto_oscIntegral_oscCutoff ()
   have h2 (n : ℕ) : (oscIntegral fun q ↦ oscCutoff n q • ∫ t, h t • B t q ∂μ)
       = ∫ t, h t • (oscIntegral fun q ↦ oscCutoff n q • B t q) ∂μ := by
-    rw [(isAmplitude_oscCutoff_smul (T := Unit) hΦ n _).oscIntegral_eq_integral (sub_one_lt _) ()]
+    rw [(hΦ.oscCutoff_smul_of_growth n _).oscIntegral_eq_integral (sub_one_lt _) ()]
     simp only [oscIntegral_oscCutoff_eq hB]
     rw [integral_integral_swap (f := fun t q ↦ h t • oscPhase q • oscCutoff n q • B t q)
       (integrable_prod_oscCutoff hB hh hcont0 n)]
@@ -230,26 +220,13 @@ theorem oscIntegral_fourierChar_smul {A : E × E → H} (hA : IsAmplitude M fun 
       (hasSymbolBounds_fourierChar_fst ξ) hB
   -- The functions with cutoff.
   have hcA := HasSymbolBounds.reindex hA.oscCutoff_smul fun n : ℕ ↦ (n, ())
-  have hcut (n : ℕ) : IsAmplitude M₀ fun (_ : Unit) q ↦ oscCutoff n q • A q := by
-    simpa using IsAmplitude.bilinear (ContinuousLinearMap.lsmul ℝ ℝ)
-      (hasSymbolBounds_of_hasCompactSupport (ι := Unit) (contDiff_oscCutoff (E := E) n)
-        (hasCompactSupport_oscCutoff n) (continuous_pairBracket_rpow (M₀ - M))
-        fun q ↦ Real.rpow_pos_of_pos (pairBracket_pos q) _) hA
-  have hev (q : E × E) : ∀ᶠ n : ℕ in atTop, (fun q ↦ oscCutoff n q • A q) =ᶠ[𝓝 q] A := by
-    filter_upwards [eventually_oscCutoff_eq_one q] with n hn
-    filter_upwards [hn] with r hr
-    simp [hr]
-  have h1 : Tendsto (fun n : ℕ ↦ oscIntegral fun q ↦ (𝐞 ⟪q.1, ξ⟫ : ℂ) • oscCutoff n q • A q) atTop
-      (𝓝 (oscIntegral fun q ↦ (𝐞 ⟪q.1, ξ⟫ : ℂ) • A q)) := by
-    refine (hmod hcA).tendsto_oscIntegral (hmod hA) fun q ↦ ?_
-    filter_upwards [hev q] with n hn
-    filter_upwards [hn] with r hr
-    rw [hr]
-  have h2 : Tendsto (fun n : ℕ ↦ oscIntegral fun q ↦ oscCutoff n ((0, ξ) + q) • A ((0, ξ) + q))
-      atTop (𝓝 (oscIntegral fun q ↦ A ((0, ξ) + q))) := by
-    refine (IsAmplitude.comp_add hcA (0, ξ)).tendsto_oscIntegral (hA.comp_add (0, ξ)) fun q ↦ ?_
-    filter_upwards [hev ((0, ξ) + q)] with n hn
-    exact hn.comp_tendsto ((continuous_const_add ((0 : E), ξ)).tendsto q)
+  have hcut (n : ℕ) := hA.oscCutoff_smul_of_growth n M₀
+  have h1 := (hmod hcA).tendsto_oscIntegral (hmod hA) fun q ↦
+    (eventually_oscCutoff_smul_eventuallyEq A q).mono fun n hn ↦ hn.mono fun r hr ↦
+      congrArg ((𝐞 ⟪r.1, ξ⟫ : ℂ) • ·) hr
+  have h2 := (IsAmplitude.comp_add hcA (0, ξ)).tendsto_oscIntegral (hA.comp_add (0, ξ)) fun q ↦
+    (eventually_oscCutoff_smul_eventuallyEq A ((0, ξ) + q)).mono fun n hn ↦
+      hn.comp_tendsto ((continuous_const_add ((0 : E), ξ)).tendsto q)
   refine tendsto_nhds_unique (h1.congr fun n ↦ ?_) h2
   rw [(hmod (hcut n)).oscIntegral_eq_integral hM₀ (),
     ((hcut n).comp_add (0, ξ)).oscIntegral_eq_integral hM₀ ()]
@@ -258,8 +235,7 @@ theorem oscIntegral_fourierChar_smul {A : E × E → H} (hA : IsAmplitude M fun 
   refine integral_congr_ae (.of_forall fun q ↦ ?_)
   simp only [oscPhase, smul_smul, Prod.fst_add, Prod.snd_add, zero_add]
   rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul, inner_add_right]
-  congr 4
-  ring
+  simp
 
 end Translation
 

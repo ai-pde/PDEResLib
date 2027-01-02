@@ -17,6 +17,7 @@ lateral boundary. The function reduces data for the Cauchy–Dirichlet problem w
 
 ## Main results
 
+* `exists_holder_decomposition`: the decomposition into functions with small supports.
 * `exists_hasInitialVelocity`: existence.
 -/
 
@@ -62,34 +63,26 @@ theorem HasInitialVelocity.add (hw : HasInitialVelocity α Ω φ w)
   have hB := hK.add_smul hopen hw.isC21On hv.isC21On hL 1
   simp only [one_smul] at h0 hB
   obtain ⟨h1, h2, h3, h4⟩ := h0
-  have hmem : ∀ x, ∀ᶠ z in 𝓝[Ioi 0 ×ˢ Ω] ((0 : ℝ), x), z ∈ Ioi 0 ×ˢ Ω := fun x ↦
-    eventually_mem_nhdsWithin
-  refine ⟨h1, ⟨_, hB⟩, fun t ht x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
-    fun x hx ↦ ?_⟩
+  refine ⟨h1, ⟨_, hB⟩, fun t ht x hx ↦ ?_, fun x hx ↦ ?_,
+    fun x hx ↦ .congr' (eventually_mem_nhdsWithin.mono fun z hz ↦ (h3 hz).symm) ?_,
+    fun x hx ↦ .congr' (eventually_mem_nhdsWithin.mono fun z hz ↦ (h4 hz).symm) ?_,
+    fun x hx ↦ ((hw.tendsto_timeDeriv x hx).add (hv.tendsto_timeDeriv x hx)).congr'
+      (eventually_mem_nhdsWithin.mono fun z hz ↦ (h2 hz).symm)⟩
   · simpa using (hw.tendsto_lateral t ht x hx).add (hv.tendsto_lateral t ht x hx)
   · simpa using (hw.tendsto_zero x hx).add (hv.tendsto_zero x hx)
-  · have h5 := (hw.tendsto_spaceFDeriv x hx).add (hv.tendsto_spaceFDeriv x hx)
-    rw [add_zero] at h5
-    exact h5.congr' ((hmem x).mono fun z hz ↦ (h3 hz).symm)
-  · have h5 := (hw.tendsto_spaceFDeriv_two x hx).add (hv.tendsto_spaceFDeriv_two x hx)
-    rw [add_zero] at h5
-    exact h5.congr' ((hmem x).mono fun z hz ↦ (h4 hz).symm)
-  · have h5 := (hw.tendsto_timeDeriv x hx).add (hv.tendsto_timeDeriv x hx)
-    exact h5.congr' ((hmem x).mono fun z hz ↦ (h2 hz).symm)
+  · simpa using (hw.tendsto_spaceFDeriv x hx).add (hv.tendsto_spaceFDeriv x hx)
+  · simpa using (hw.tendsto_spaceFDeriv_two x hx).add (hv.tendsto_spaceFDeriv_two x hx)
 
 /-- The zero function. -/
 theorem hasInitialVelocity_zero (hΩ : IsOpen Ω) :
     HasInitialVelocity α Ω (fun _ ↦ 0) fun _ : ℝ × E ↦ (0 : ℝ) := by
   obtain ⟨h1, h2, h3⟩ := derivatives_zero (E := E) (F := ℝ)
   refine ⟨contDiffOn_const.isC21On (isOpen_Ioi.prod hΩ), ⟨0, parabolicHolderTwoBound_zero _⟩,
-    fun _ _ _ _ ↦ tendsto_const_nhds, fun _ _ ↦ tendsto_const_nhds, fun _ _ ↦ ?_, fun _ _ ↦ ?_,
+    fun _ _ _ _ ↦ tendsto_const_nhds, fun _ _ ↦ tendsto_const_nhds,
+    fun _ _ ↦ h2 ▸ tendsto_const_nhds, fun _ _ ↦ h3 ▸ tendsto_const_nhds,
     fun _ _ ↦ ?_⟩
-  · rw [h2]
-    exact tendsto_const_nhds
-  · rw [h3]
-    exact tendsto_const_nhds
-  · rw [h1]
-    exact tendsto_const_nhds
+  rw [h1]
+  exact tendsto_const_nhds
 
 /-- Only the values of the velocity in `Ω` are relevant. -/
 theorem HasInitialVelocity.congr (hw : HasInitialVelocity α Ω φ w) (h : EqOn ψ φ Ω) :
@@ -97,6 +90,29 @@ theorem HasInitialVelocity.congr (hw : HasInitialVelocity α Ω φ w) (h : EqOn 
   { hw with tendsto_timeDeriv := fun x hx ↦ by rw [h hx]; exact hw.tendsto_timeDeriv x hx }
 
 variable [FiniteDimensional ℝ E]
+
+/-- If `φ` vanishes outside of `Ω` and of a small ball, and `Ω` has an exterior cone with the
+directions in `B_δ(e)`, then `φ (x − s y) = 0` for `x ∉ Ω`, `y ∈ B_δ(e)` and small `s`. -/
+theorem exists_scale_of_cone {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω : Set E}
+    {φ : E → ℝ} {x₀ e : E} {δ : ℝ} (hδ : 0 < δ)
+    (hcone : ∀ x ∈ ball x₀ δ, x ∉ Ω → ∀ y ∈ ball e δ, ∀ s ∈ Ico 0 δ, x - s • y ∉ Ω)
+    (h0 : ∀ x ∉ Ω, φ x = 0) (h1 : ∀ x ∉ ball x₀ (δ / 2), φ x = 0) :
+    ∃ r : ℝ, 0 < r ∧ ∀ x ∉ Ω, ∀ y ∈ ball e δ, ∀ s ∈ Ico 0 r, φ (x - s • y) = 0 := by
+  refine ⟨min δ (δ / (2 * (‖e‖ + δ))), by positivity, fun x hxΩ y hy s hs ↦ ?_⟩
+  by_cases hxb : x ∈ ball x₀ δ
+  · exact h0 _ (hcone x hxb hxΩ y hy s ⟨hs.1, hs.2.trans_le (min_le_left _ _)⟩)
+  refine h1 _ fun hmem ↦ hxb ?_
+  have h4 : ‖y‖ ≤ ‖e‖ + δ := by
+    have h5 := norm_sub_norm_le y e
+    rw [← dist_eq_norm] at h5
+    linarith [mem_ball.1 hy]
+  have h5 : dist x (x - s • y) ≤ δ / 2 := by
+    rw [dist_eq_norm, sub_sub_cancel, norm_smul, Real.norm_of_nonneg hs.1]
+    calc s * ‖y‖ ≤ δ / (2 * (‖e‖ + δ)) * (‖e‖ + δ) :=
+          mul_le_mul (hs.2.le.trans (min_le_right _ _)) h4 (norm_nonneg _) (by positivity)
+      _ = _ := by field_simp
+  rw [mem_ball] at hmem ⊢
+  linarith [dist_triangle x (x - s • y) x₀]
 
 /-- **The local construction.** Let `Ω` have an exterior cone at the points near `x₀`. If `φ` is
 Hölder continuous on the whole space and vanishes outside of `Ω` and of a small ball around `x₀`,
@@ -107,22 +123,12 @@ theorem exists_hasInitialVelocity_of_cone (hΩ : IsOpen Ω) (hα : 0 < α) (hα1
     (h0 : ∀ x ∉ Ω, φ x = 0) (h1 : ∀ x ∉ ball x₀ (δ / 2), φ x = 0) :
     ∃ w, HasInitialVelocity α Ω φ w := by
   borelize E
+  obtain ⟨r, hr0, hr⟩ := exists_scale_of_cone hδ hcone h0 h1
   -- the kernel
   let β : ContDiffBump e := ⟨δ / 2, δ, by positivity, by linarith⟩
   set ρ : E → ℝ := β.normed volume with hρ
   have hρ2 : ContDiff ℝ 2 ρ := β.contDiff_normed
   have hρc : HasCompactSupport ρ := β.hasCompactSupport_normed
-  have hρs : ∀ y, ρ y ≠ 0 → y ∈ ball e δ := fun y hy ↦ by
-    have h2 : y ∈ Function.support ρ := hy
-    rwa [hρ, β.support_normed_eq] at h2
-  -- the scale
-  set r := min δ (δ / (2 * (‖e‖ + δ))) with hr
-  have hr0 : 0 < r := by positivity
-  have hrδ : r * (‖e‖ + δ) ≤ δ / 2 := by
-    calc r * (‖e‖ + δ) ≤ δ / (2 * (‖e‖ + δ)) * (‖e‖ + δ) := by
-          gcongr
-          exact min_le_right _ _
-      _ = _ := by field_simp
   have ha : 0 < r ^ 2 := by positivity
   have hsub : ∀ x : E, 𝓝[Ioi 0 ×ˢ Ω] ((0 : ℝ), x) ≤ 𝓝[Ioi 0 ×ˢ univ] (0, x) := fun x ↦
     nhdsWithin_mono _ (prod_mono Subset.rfl (subset_univ _))
@@ -133,61 +139,40 @@ theorem exists_hasInitialVelocity_of_cone (hΩ : IsOpen Ω) (hα : 0 < α) (hα1
     fun x _ ↦ (hlim x).1.mono_left (hsub x), fun x _ ↦ (hlim x).2.1.mono_left (hsub x),
     fun x _ ↦ (hlim x).2.2.1.mono_left (hsub x), fun x _ ↦ (hlim x).2.2.2.mono_left (hsub x)⟩
   -- the lateral boundary values
-  have hxΩ : x ∉ Ω := by
-    rw [hΩ.frontier_eq] at hx
-    exact hx.2
+  rw [hΩ.frontier_eq] at hx
   have hval : velocityLift (r ^ 2) ρ φ (t, x) = 0 := by
-    set s := √(boundedClock (r ^ 2) t) with hs
-    have hs0 : 0 ≤ s := Real.sqrt_nonneg _
-    have hsr : s < r := (Real.sqrt_lt' hr0).2 (boundedClock_lt ha t)
-    have h2 : scaledAverage ρ φ s x = 0 := by
-      refine integral_eq_zero_of_ae (.of_forall fun y ↦ ?_)
-      by_cases hy : ρ y = 0
-      · simp [hy]
-      have hyb := hρs y hy
-      have h3 : φ (x - s • y) = 0 := by
-        by_cases hxb : x ∈ ball x₀ δ
-        · exact h0 _ (hcone x hxb hxΩ y hyb s ⟨hs0, hsr.trans_le (min_le_left _ _)⟩)
-        · refine h1 _ fun hmem ↦ hxb ?_
-          have h4 : ‖y‖ ≤ ‖e‖ + δ := by
-            have h5 := norm_sub_norm_le y e
-            rw [← dist_eq_norm] at h5
-            linarith [mem_ball.1 hyb]
-          have h5 : dist x (x - s • y) ≤ δ / 2 := by
-            rw [dist_eq_norm, sub_sub_cancel, norm_smul, Real.norm_of_nonneg hs0]
-            exact (mul_le_mul hsr.le h4 (norm_nonneg _) hr0.le).trans hrδ
-          have h6 := dist_triangle x (x - s • y) x₀
-          rw [mem_ball] at hmem ⊢
-          linarith
-      simp [h3]
-    change boundedClock (r ^ 2) t • scaledAverage ρ φ s x = 0
-    rw [h2, smul_zero]
+    refine smul_eq_zero_of_right _ (integral_eq_zero_of_ae (.of_forall fun y ↦ ?_))
+    by_cases hy : ρ y = 0
+    · simp [hy]
+    have hyb : y ∈ Function.support ρ := hy
+    rw [hρ, β.support_normed_eq] at hyb
+    exact smul_eq_zero_of_left (hr x hx.2 y hyb _
+      ⟨Real.sqrt_nonneg _, (Real.sqrt_lt' hr0).2 (boundedClock_lt ha t)⟩) _
   have h3 : ContinuousAt (fun x ↦ velocityLift (r ^ 2) ρ φ (t, x)) x :=
     (hC.differentiableAt_space (t, x) ⟨ht, mem_univ _⟩).continuousAt
-  have h4 : Tendsto (fun x ↦ velocityLift (r ^ 2) ρ φ (t, x)) (𝓝 x) (𝓝 0) := by
-    rw [← hval]
-    exact h3
-  exact h4.mono_left nhdsWithin_le_nhds
+  rw [ContinuousAt, hval] at h3
+  exact h3.mono_left nhdsWithin_le_nhds
 
-/-- **Existence of functions with a given initial velocity** which vanishes at the boundary. -/
-theorem exists_hasInitialVelocity (hΩ : IsOpen Ω) (hΩb : IsBounded Ω) (hα : 0 < α) (hα1 : α ≤ 1)
-    (hbd : HasHolderBoundary 2 α Ω) (hφ : HolderBound α N φ Ω)
-    (h0 : ∀ x ∈ frontier Ω, Tendsto φ (𝓝[Ω] x) (𝓝 0)) : ∃ w, HasInitialVelocity α Ω φ w := by
-  classical
-  have hcone : ∀ x : closure Ω, _ := fun x ↦ hbd.exists_exterior_cone hα hα1 hΩ x.2
-  choose e δ hδ hc using hcone
-  have hK : IsCompact (closure Ω) := hΩb.isCompact_closure
+/-- **Decomposition into functions with small supports.** A function in `C^α(Ω)` which vanishes at
+the boundary of the bounded set `Ω` is a finite sum of Hölder functions on the whole space which
+vanish outside of `Ω` and of the balls `B_{δ(x)/2}(x)`. -/
+theorem exists_holder_decomposition (hΩb : IsBounded Ω) (hα : 0 < α) (hα1 : α ≤ 1)
+    (hφ : HolderBound α N φ Ω) (h0 : ∀ x ∈ frontier Ω, Tendsto φ (𝓝[Ω] x) (𝓝 0))
+    {δ : closure Ω → ℝ} (hδ : ∀ x, 0 < δ x) :
+    ∃ (T : Finset (closure Ω)) (ψ : closure Ω → E → ℝ), (∀ x, ∃ L, HolderBound α L (ψ x) univ) ∧
+      (∀ x, ∀ y ∉ Ω, ψ x y = 0) ∧
+      (∀ x : closure Ω, ∀ y ∉ ball (x : E) (δ x / 2), ψ x y = 0) ∧
+      ∀ y ∈ Ω, φ y = ∑ x ∈ T, ψ x y := by
   -- the partition of unity
   let β : ∀ x : closure Ω, ContDiffBump (x : E) := fun x ↦
     ⟨δ x / 4, δ x / 2, by have := hδ x; positivity, by have := hδ x; linarith⟩
-  obtain ⟨T, hT⟩ := hK.elim_finite_subcover (fun x : closure Ω ↦ ball (x : E) (δ x / 4))
-    (fun _ ↦ isOpen_ball) fun x hx ↦ mem_iUnion.2
+  obtain ⟨T, hT⟩ := hΩb.isCompact_closure.elim_finite_subcover
+    (fun x : closure Ω ↦ ball (x : E) (δ x / 4)) (fun _ ↦ isOpen_ball) fun x hx ↦ mem_iUnion.2
       ⟨⟨x, hx⟩, mem_ball_self (by have := hδ ⟨x, hx⟩; positivity)⟩
-  have hβ : ∀ x, ∃ M, HolderBound α M (β x) Ω := fun x ↦ by
-    have h1 : ContDiffHolderOn 2 α (β x) univ :=
-      (β x).contDiff.contDiffOn.contDiffHolderOn isOpen_univ hα1
-    obtain ⟨M, hM⟩ := h1.exists_holderTwoBound hα hα1 hΩb
-    exact ⟨M, hM.zero⟩
+  have hβ : ∀ x, ∃ M, HolderBound α M (β x) Ω := fun x ↦
+    have ⟨M, hM⟩ := ((β x).contDiff.contDiffOn.contDiffHolderOn (k := 2) isOpen_univ
+      hα1).exists_holderTwoBound hα hα1 hΩb
+    ⟨M, hM.zero⟩
   choose M hM using hβ
   set s : E → ℝ := fun y ↦ ∑ x ∈ T, β x y with hs
   have hs1 : ∀ y ∈ Ω, 1 ≤ s y := fun y hy ↦ by
@@ -195,26 +180,30 @@ theorem exists_hasInitialVelocity (hΩ : IsOpen Ω) (hΩb : IsBounded Ω) (hα :
     rw [← (β x).one_of_mem_closedBall (ball_subset_closedBall hxy)]
     exact Finset.single_le_sum (fun i _ ↦ (β i).nonneg) hx
   have hsH := (HolderBound.sum T fun x _ ↦ hM x).inv one_pos hs1
-  -- the parts of the velocity
-  set ψ : closure Ω → E → ℝ := fun x ↦ Ω.indicator fun y ↦ φ y * (β x y * (s y)⁻¹) with hψ
-  have hψH : ∀ x, ∃ L, HolderBound α L (ψ x) univ := fun x ↦ by
-    obtain ⟨B, h1⟩ : ∃ B, HolderBound α B (fun y ↦ β x y * (s y)⁻¹) Ω :=
-      ⟨_, (hM x).bilin (ContinuousLinearMap.mul ℝ ℝ) hsH⟩
-    refine ⟨_, HolderBound.indicator_of_tendsto_zero
-      (hφ.bilin (ContinuousLinearMap.mul ℝ ℝ) h1) hα fun y hy ↦ ?_⟩
-    have h2 : Tendsto (fun z ↦ ‖φ z‖ * B) (𝓝[Ω] y) (𝓝 0) := by
-      simpa using (h0 y hy).norm.mul_const B
-    exact squeeze_zero_norm' (eventually_mem_nhdsWithin.mono fun z hz ↦
-      (norm_mul _ _).trans_le (mul_le_mul_of_nonneg_left (h1.norm_le z hz) (norm_nonneg _))) h2
-  choose L hL using hψH
-  have hw : ∀ x, ∃ w, HasInitialVelocity α Ω (ψ x) w := fun x ↦
-    exists_hasInitialVelocity_of_cone hΩ hα hα1 (hL x) (hδ x) (hc x)
-      (fun y hy ↦ indicator_of_notMem hy _) fun y hy ↦ by
-        have h1 : β x y = 0 := (β x).zero_of_le_dist (not_lt.1 hy)
-        by_cases hyΩ : y ∈ Ω
-        · simp [hψ, hyΩ, h1]
-        · exact indicator_of_notMem hyΩ _
-  choose w hw using hw
+  refine ⟨T, fun x ↦ Ω.indicator fun y ↦ φ y * (β x y * (s y)⁻¹), fun x ↦ ?_,
+    fun x y hy ↦ indicator_of_notMem hy _, fun x y hy ↦ ?_, fun y hy ↦ ?_⟩
+  · have h1 := (hM x).bilin (ContinuousLinearMap.mul ℝ ℝ) hsH
+    refine ⟨_, (hφ.bilin (ContinuousLinearMap.mul ℝ ℝ) h1).indicator_of_tendsto_zero hα
+      fun y hy ↦ ?_⟩
+    refine squeeze_zero_norm' (eventually_mem_nhdsWithin.mono fun z hz ↦ (norm_mul _ _).trans_le
+      (mul_le_mul_of_nonneg_left (h1.norm_le z hz) (norm_nonneg _))) ?_
+    simpa using (h0 y hy).norm.mul_const _
+  · have h1 : β x y = 0 := (β x).zero_of_le_dist (not_lt.1 hy)
+    simp [indicator, h1]
+  · simp only [indicator_of_mem hy]
+    rw [← Finset.mul_sum, ← Finset.sum_mul, mul_inv_cancel₀ (one_pos.trans_le (hs1 y hy)).ne',
+      mul_one]
+
+/-- **Existence of functions with a given initial velocity** which vanishes at the boundary. -/
+theorem exists_hasInitialVelocity (hΩ : IsOpen Ω) (hΩb : IsBounded Ω) (hα : 0 < α) (hα1 : α ≤ 1)
+    (hbd : HasHolderBoundary 2 α Ω) (hφ : HolderBound α N φ Ω)
+    (h0 : ∀ x ∈ frontier Ω, Tendsto φ (𝓝[Ω] x) (𝓝 0)) : ∃ w, HasInitialVelocity α Ω φ w := by
+  classical
+  choose e δ hδ hc using fun x : closure Ω ↦ hbd.exists_exterior_cone hα hα1 hΩ x.2
+  obtain ⟨T, ψ, hψ, h1, h2, h3⟩ := exists_holder_decomposition hΩb hα hα1 hφ h0 hδ
+  choose L hL using hψ
+  choose w hw using fun x ↦
+    exists_hasInitialVelocity_of_cone hΩ hα hα1 (hL x) (hδ x) (hc x) (h1 x) (h2 x)
   have hsum : ∀ T' : Finset (closure Ω), HasInitialVelocity α Ω (fun y ↦ ∑ x ∈ T', ψ x y)
       fun z ↦ ∑ x ∈ T', w x z := fun T' ↦ by
     induction T' using Finset.induction_on with
@@ -222,9 +211,6 @@ theorem exists_hasInitialVelocity (hΩ : IsOpen Ω) (hΩb : IsBounded Ω) (hα :
     | insert x T' hx ih =>
       simp only [Finset.sum_insert hx]
       exact (hw x).add ih hΩ
-  refine ⟨_, (hsum T).congr fun y hy ↦ ?_⟩
-  have h1 : s y ≠ 0 := (one_pos.trans_le (hs1 y hy)).ne'
-  simp only [hψ, indicator_of_mem hy]
-  rw [← Finset.mul_sum, ← Finset.sum_mul, mul_inv_cancel₀ h1, mul_one]
+  exact ⟨_, (hsum T).congr h3⟩
 
 end EllipticRegularity.Parabolic

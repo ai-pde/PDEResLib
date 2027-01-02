@@ -76,33 +76,6 @@ theorem hasTaylorTwoAt_quadratic (c : ℝ) (L : E →L[ℝ] ℝ) (Q : E →L[ℝ
     ContinuousLinearMap.flip_apply]
   ring
 
-/-- If a function lies near `x` below an affine function with equality at `x`, then the quadratic
-form of its second-order expansion is nonpositive. -/
-theorem HasTaylorTwoAt.apply_self_nonpos (h : HasTaylorTwoAt f L Q x) {ℓ : E →L[ℝ] ℝ}
-    (hle : ∀ᶠ y in 𝓝 x, f y ≤ f x + ℓ (y - x)) (v : E) : Q v v ≤ 0 := by
-  refine le_of_forall_pos_le_add fun η hη ↦ ?_
-  set c : ℝ := η / (2 * (‖v‖ ^ 2 + 1)) with hc
-  have hc0 : 0 < c := by positivity
-  have hcv : 2 * (c * ‖v‖ ^ 2) ≤ η := by
-    calc 2 * (c * ‖v‖ ^ 2) ≤ 2 * (c * (‖v‖ ^ 2 + 1)) := by gcongr; linarith
-      _ = η := by rw [hc]; field_simp
-  have hev := (Asymptotics.isLittleO_iff.1 h hc0).and hle
-  have h1 : Tendsto (fun t : ℝ ↦ x + t • v) (𝓝[>] 0) (𝓝 x) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  have h2 : Tendsto (fun t : ℝ ↦ x + (-t) • v) (𝓝[>] 0) (𝓝 x) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
-  obtain ⟨t, ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩, ht⟩ :=
-    (((h1.eventually hev).and (h2.eventually hev)).and self_mem_nhdsWithin).exists
-  have ht0 : 0 < t := ht
-  have ht2 : 0 < t ^ 2 := by positivity
-  simp only [add_sub_cancel_left, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
-    norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, neg_sq,
-    abs_of_nonneg (by positivity : (0 : ℝ) ≤ t ^ 2 * ‖v‖ ^ 2)] at a1 a2 b1 b2
-  have a3 := neg_le_of_abs_le a1
-  have b3 := neg_le_of_abs_le b1
-  have h3 : t ^ 2 * Q v v ≤ t ^ 2 * (2 * (c * ‖v‖ ^ 2)) := by linarith
-  linarith [le_of_mul_le_mul_left h3 ht2]
-
 end Taylor
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {f : E → ℝ} {x x' p p' : E}
@@ -208,7 +181,6 @@ theorem _root_.ConvexOn.exists_isSubgradientAt_sub (hf : ConvexOn ℝ univ f) (y
         inner_smul_right, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, ← neg_sub y x,
         inner_neg_left]
       ring
-    rw [h3] at h1
     have h4 : 0 ≤ t * (f z - (f x + ⟪y - x, z - x⟫ - t / 2 * ‖z - x‖ ^ 2)) := by nlinarith
     linarith [nonneg_of_mul_nonneg_right h4 ht.1]
   have hlim : Tendsto (fun t : ℝ ↦ f x + ⟪y - x, z - x⟫ - t / 2 * ‖z - x‖ ^ 2) (𝓝[>] 0)
@@ -232,6 +204,52 @@ theorem _root_.ConvexOn.exists_proximalMap (hf : ConvexOn ℝ univ f) :
     exact sub_eq_zero.1 (norm_le_zero_iff.1 h1)
 
 omit [FiniteDimensional ℝ E] in
+/-- **Subgradients are continuous where the proximal map has an invertible derivative**: the
+subgradients at points near `x` are near `p`. -/
+private theorem IsSubgradientAt.exists_norm_add_sub_lt {P : E → E}
+    (hP : ∀ y, IsSubgradientAt f (P y) (y - P y))
+    (hP' : ∀ x p, IsSubgradientAt f x p → P (x + p) = x) (h : IsSubgradientAt f x p)
+    {C : ℝ} (hC : 0 < C) (hinv : ∀ᶠ z in 𝓝 (x + p), ‖z - (x + p)‖ ≤ C * ‖P z - x‖) {η : ℝ}
+    (hη : 0 < η) :
+    ∃ δ > 0, ∀ x' q, ‖x' - x‖ < δ → IsSubgradientAt f x' q → ‖x' + q - (x + p)‖ < η := by
+  set y := x + p
+  have hPy : P y = x := hP' x p h
+  obtain ⟨ρ', hρ', hρP⟩ := Metric.eventually_nhds_iff_ball.1 hinv
+  set ρ := min ρ' η / 2
+  have hρ : 0 < ρ := by positivity
+  have hρ1 : ρ < ρ' := (half_lt_self (by positivity)).trans_le (min_le_left _ _)
+  have hρ2 : ρ < η := (half_lt_self (by positivity)).trans_le (min_le_right _ _)
+  refine ⟨ρ / C ^ 2, by positivity, fun x' q hx' hq ↦ ?_⟩
+  set y' := x' + q
+  by_contra! hfar
+  -- the point `z` on the segment from `y` to `y'` at distance `ρ` from `y`
+  have hn : 0 < ‖y' - y‖ := hη.trans_le hfar
+  set t : ℝ := ρ / ‖y' - y‖
+  have ht0 : 0 < t := by positivity
+  have ht1 : t < 1 := (div_lt_one hn).2 (by linarith)
+  set z := y + t • (y' - y)
+  have hzy : z - y = t • (y' - y) := add_sub_cancel_left _ _
+  have hzn : ‖z - y‖ = ρ := by
+    rw [hzy, norm_smul, Real.norm_of_nonneg ht0.le, div_mul_cancel₀ _ hn.ne']
+  have h1 : ρ ≤ C * ‖P z - x‖ :=
+    hzn ▸ hρP z (by rw [mem_ball, dist_eq_norm, hzn]; exact hρ1)
+  have hfirm (z z') : ‖P z - P z'‖ ^ 2 ≤ ⟪z - z', P z - P z'⟫ := by
+    simpa using (hP z).norm_sub_sq_le (hP z')
+  have h2 := hfirm z y
+  rw [hPy, hzy, real_inner_smul_left] at h2
+  have h3 := (sq_nonneg _).trans (hfirm y' z)
+  rw [hP' x' q hq, show y' - z = (1 - t) • (y' - y) by module, real_inner_smul_left] at h3
+  have h4 : ⟪y' - y, P z - x⟫ ≤ ‖y' - y‖ * ‖x' - x‖ := by
+    refine le_trans ?_ (real_inner_le_norm (y' - y) (x' - x))
+    rw [← sub_add_sub_cancel x' (P z) x, inner_add_right]
+    exact le_add_of_nonneg_left (nonneg_of_mul_nonneg_right h3 (sub_pos.2 ht1))
+  have h5 : ‖P z - x‖ ^ 2 ≤ ρ * ‖x' - x‖ := h2.trans ((mul_le_mul_of_nonneg_left h4 ht0.le).trans_eq
+    (by rw [← mul_assoc, div_mul_cancel₀ _ hn.ne']))
+  rw [lt_div_iff₀ (by positivity)] at hx'
+  nlinarith [mul_self_le_mul_self hρ.le h1, mul_le_mul_of_nonneg_left h5 (sq_nonneg C),
+    mul_lt_mul_of_pos_left hx' hρ]
+
+omit [FiniteDimensional ℝ E] in
 /-- **Subgradients are differentiable where the proximal map has an invertible derivative.** If `P`
 has the derivative `T` at `x + p`, then the subgradients `q` at `x'` satisfy
 `q = p + (T⁻¹ - 1) (x' - x) + o(‖x' - x‖)`. -/
@@ -242,100 +260,25 @@ theorem IsSubgradientAt.exists_norm_sub_le {P : E → E}
     (hε : 0 < ε) :
     ∃ δ > 0, ∀ x' q, ‖x' - x‖ < δ → IsSubgradientAt f x' q →
       ‖q - p - (T.symm (x' - x) - (x' - x))‖ ≤ ε * ‖x' - x‖ := by
-  set K : ℝ := ‖(T.symm : E →L[ℝ] E)‖ + 1 with hK
-  have hK0 : 0 < K := by positivity
-  have hKT : ∀ v, ‖T.symm v‖ ≤ K * ‖v‖ := fun v ↦
-    ((T.symm : E →L[ℝ] E).le_opNorm v).trans (by gcongr; linarith)
-  set c : ℝ := min (1 / (2 * K)) (ε / (2 * K ^ 2)) with hc
-  have hc0 : 0 < c := by positivity
-  have hcK : K * c ≤ 1 / 2 := by
-    calc K * c ≤ K * (1 / (2 * K)) := by gcongr; exact min_le_left _ _
-      _ = 1 / 2 := by field_simp
-  have hcε : K * c * (2 * K) ≤ ε := by
-    calc K * c * (2 * K) ≤ K * (ε / (2 * K ^ 2)) * (2 * K) := by gcongr; exact min_le_right _ _
-      _ = ε := by field_simp
-  set y := x + p with hy
+  set y := x + p
   have hPy : P y = x := hP' x p h
+  have hT' : (fun z ↦ T.symm (P z - x) - (z - y)) =o[𝓝 y] fun z ↦ z - y := by
+    refine (((T.symm : E →L[ℝ] E).isBigO_comp _ _).trans_isLittleO hT.isLittleO).congr_left
+      fun z ↦ ?_
+    rw [hPy, ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe, map_sub T.symm,
+      T.symm_apply_apply]
+  have hO : (fun z ↦ z - y) =O[𝓝 y] fun z ↦ P z - x :=
+    (hT'.right_isBigO_add.congr_right fun z ↦ sub_add_cancel _ _).trans
+      ((T.symm : E →L[ℝ] E).isBigO_comp (fun z ↦ P z - x) _)
+  obtain ⟨C, hC, hCP⟩ := hO.exists_pos
   obtain ⟨η, hη, hηP⟩ := Metric.eventually_nhds_iff_ball.1
-    (Asymptotics.isLittleO_iff.1 hT.isLittleO hc0)
-  -- the inverse estimate near `y`
-  have hinv : ∀ z ∈ ball y η, ‖T.symm (P z - x) - (z - y)‖ ≤ K * c * ‖z - y‖ := by
-    intro z hz
-    have h1 := hηP z hz
-    rw [hPy] at h1
-    have h2 : T.symm (P z - x) - (z - y) = T.symm (P z - x - T (z - y)) := by
-      rw [map_sub T.symm (P z - x), T.symm_apply_apply]
-    rw [h2, mul_assoc]
-    exact (hKT _).trans (by gcongr; exact h1)
-  have hinv' : ∀ z ∈ ball y η, ‖z - y‖ ≤ 2 * K * ‖P z - x‖ := by
-    intro z hz
-    have h1 := norm_sub_norm_le (z - y) (T.symm (P z - x))
-    rw [norm_sub_rev (z - y)] at h1
-    have h2 := hinv z hz
-    have h3 := hKT (P z - x)
-    have h4 : K * c * ‖z - y‖ ≤ 1 / 2 * ‖z - y‖ := by gcongr
-    linarith
-  -- a subgradient at a point near `x` is near `p`
-  have hfirm : ∀ z z', ‖P z - P z'‖ ^ 2 ≤ ⟪z - z', P z - P z'⟫ := fun z z' ↦ by
-    simpa using (hP z).norm_sub_sq_le (hP z')
-  set ρ : ℝ := η / 2 with hρ
-  have hρ0 : 0 < ρ := by positivity
-  refine ⟨ρ / (4 * K ^ 2), by positivity, fun x' q hx' hq ↦ ?_⟩
-  set y' := x' + q with hy'
-  have hPy' : P y' = x' := hP' x' q hq
-  have hclose : y' ∈ ball y η := by
-    by_contra hfar
-    rw [mem_ball, dist_eq_norm, not_lt] at hfar
-    have hn : 0 < ‖y' - y‖ := hη.trans_le hfar
-    set t : ℝ := ρ / ‖y' - y‖ with ht
-    have ht0 : 0 < t := by positivity
-    have ht1 : t < 1 := (div_lt_one hn).2 (by linarith)
-    set z := y + t • (y' - y) with hz
-    have hzy : z - y = t • (y' - y) := by rw [hz, add_sub_cancel_left]
-    have hzn : ‖z - y‖ = ρ := by
-      rw [hzy, norm_smul, Real.norm_of_nonneg ht0.le, ht, div_mul_cancel₀ _ hn.ne']
-    have hzb : z ∈ ball y η := by rw [mem_ball, dist_eq_norm, hzn]; linarith
-    have h1 := hinv' z hzb
-    rw [hzn] at h1
-    have h2 := hfirm z y
-    rw [hPy, hzy, inner_smul_left] at h2
-    have h3 := (sq_nonneg _).trans (hfirm y' z)
-    have hyz : y' - z = (1 - t) • (y' - y) := by rw [hz]; module
-    rw [hPy', hyz, inner_smul_left] at h3
-    have h4 : 0 ≤ ⟪y' - y, x' - P z⟫ := nonneg_of_mul_nonneg_right h3 (by simpa using ht1)
-    have h5 : ⟪y' - y, x' - x⟫ = ⟪y' - y, x' - P z⟫ + ⟪y' - y, P z - x⟫ := by
-      rw [← inner_add_right]
-      congr 1
-      abel
-    have h6 := real_inner_le_norm (y' - y) (x' - x)
-    have h7 : (ρ / (2 * K)) ^ 2 ≤ ‖P z - x‖ ^ 2 := by
-      gcongr
-      rw [div_le_iff₀ (by positivity)]
-      linarith
-    have h8 : (ρ / (2 * K)) ^ 2 ≤ t * (‖y' - y‖ * ‖x' - x‖) := by
-      refine (h7.trans h2).trans ?_
-      simp only [conj_trivial]
-      gcongr
-      linarith
-    have h9 : t * (‖y' - y‖ * ‖x' - x‖) = ρ * ‖x' - x‖ := by
-      rw [ht]
-      field_simp
-    rw [h9] at h8
-    have h10 : (ρ / (2 * K)) ^ 2 = ρ * (ρ / (4 * K ^ 2)) := by
-      rw [div_pow, mul_pow]
-      ring
-    rw [h10] at h8
-    exact absurd (le_of_mul_le_mul_left h8 hρ0) (not_le.2 hx')
-  have h1 := hinv y' hclose
-  have h2 := hinv' y' hclose
-  rw [hPy'] at h1 h2
-  have h3 : q - p - (T.symm (x' - x) - (x' - x)) = -(T.symm (x' - x) - (y' - y)) := by
-    rw [hy', hy]
-    abel
-  rw [h3, norm_neg]
-  calc _ ≤ K * c * (2 * K * ‖x' - x‖) := h1.trans (by gcongr)
-    _ = K * c * (2 * K) * ‖x' - x‖ := by ring
-    _ ≤ _ := by gcongr
+    ((hT'.trans_isBigO hO).def hε)
+  obtain ⟨δ, hδ, hδq⟩ := h.exists_norm_add_sub_lt hP hP' hC hCP.bound hη
+  refine ⟨δ, hδ, fun x' q hx' hq ↦ ?_⟩
+  have h1 := hηP (x' + q) (by rw [mem_ball, dist_eq_norm]; exact hδq x' q hx' hq)
+  rw [hP' x' q hq] at h1
+  rwa [show q - p - (T.symm (x' - x) - (x' - x)) = -(T.symm (x' - x) - (x' + q - (x + p))) by abel,
+    norm_neg]
 
 end FiniteDimensional
 
@@ -368,8 +311,7 @@ theorem abs_sub_le_of_increments {G : ℝ → ℝ} {a c : ℝ}
     field_simp
   have hlim : Tendsto (fun n : ℕ ↦ a + c * (1 / ((n : ℝ) + 1))) atTop (𝓝 (a + c * 0)) :=
     (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul c).const_add a
-  rw [mul_zero, add_zero] at hlim
-  exact ge_of_tendsto' hlim key
+  simpa using ge_of_tendsto' hlim key
 
 /-- **Integration of subgradients.** If the subgradients `q` at `x'` satisfy
 `q = p + B (x' - x) + o(‖x' - x‖)`, then `f` has a second-order expansion at `x`. -/
@@ -421,9 +363,7 @@ theorem hasTaylorTwoAt_of_isSubgradientAt (hs : ∀ z, ∃ q, IsSubgradientAt f 
   have h2 : G 1 - G 0 = f y - f x - ⟪p, v⟫ - 1 / 2 * b := by
     simp only [hG, one_smul, zero_smul, add_zero, hyv]
     ring
-  rw [h2] at h1
-  rw [norm_pow, norm_norm, Real.norm_eq_abs]
-  exact h1
+  simpa [h2, norm_pow, norm_norm, Real.norm_eq_abs] using h1
 
 section Measure
 

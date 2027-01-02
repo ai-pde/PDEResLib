@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
+import PDEResLib.Toolkit.MeasureTheory.Lp.BilinearConvergence
 
 /-!
 # The product rule for two Sobolev functions
@@ -36,10 +37,10 @@ exponents, `W^{1,p} · W^{1,q} ⊆ W^{1,r}` when the products lie in `Lʳ`, and
 
 ## Implementation notes
 
-* For `p < ∞` the factor `u` is mollified on a relatively compact neighbourhood of a compact
-  `K ⊆ Ω`: `uₙ = ρₙ ⋆ u` is smooth near `K`, the product rule with the `C¹` multiplier `uₙ` holds
-  there, and `uₙ → u`, `Duₙ → Du` in `Lᵖ(K)`. By Hölder's inequality the products converge in
-  `L¹(K)`, and the closure criterion `PDEResLib.hasWeakFDeriv_of_tendsto_lintegral`
+* For `p < ∞` the factor `u` is approximated near a compact `K ⊆ Ω` by smooth functions `uₙ` with
+  `uₙ → u`, `Duₙ → Du` in `Lᵖ(K)` (`PDEResLib.HasWeakFDeriv.exists_seq_contDiffOn_tendsto`); the
+  product rule with the `C¹` multiplier `uₙ` holds near `K`. By Hölder's inequality the products
+  converge in `L¹(K)`, and the closure criterion `PDEResLib.hasWeakFDeriv_of_tendsto_eLpNorm_one`
   (`Sobolev/Basic/WeakDeriv.lean`) concludes.
 * For `p = ∞` (so `q = 1`) the factor `v` cannot be mollified as a multiplier when `F` is
   infinite-dimensional. The identity is tested with every continuous linear functional `ℓ` on `F`:
@@ -85,7 +86,7 @@ theorem hasWeakFDeriv_of_forall_dual {f : E → F} {Df : E → E →L[ℝ] F}
   rw [(SeparatingDual.eq_iff_forall_dual_eq (R := ℝ))]
   intro ℓ
   have h1 := integrable_fderiv_testFunction_smul φ w hf
-  have h2 := integrable_testFunction_smul φ hDfw
+  have h2 := TestFunction.integrable_smul φ hDfw
   have hℓ := ((hasWeakLineDeriv_iff_integral.1 ((h ℓ).hasWeakLineDeriv w)).2.2 φ)
   rw [map_neg, ← ℓ.integral_comp_comm h1, ← ℓ.integral_comp_comm h2]
   simpa only [map_smul, ContinuousLinearMap.comp_apply] using hℓ
@@ -160,114 +161,29 @@ private theorem hasWeakFDeriv_smul_of_ne_top [p.HolderConjugate q] (hp : p ≠ �
     (hvK : ∀ K, IsCompact K → K ⊆ Ω → MemLp v q (μ.restrict K))
     (hDvK : ∀ K, IsCompact K → K ⊆ Ω → MemLp Dv q (μ.restrict K)) :
     HasWeakFDeriv μ Ω (fun x ↦ u x • v x) (fun x ↦ u x • Dv x + (Du x).smulRight (v x)) := by
-  have hp1 : 1 ≤ p := ENNReal.HolderConjugate.one_le p q
-  refine hasWeakFDeriv_of_tendsto_lintegral
+  refine hasWeakFDeriv_of_tendsto_eLpNorm_one
     (locallyIntegrableOn_smul_of_forall_isCompact huK hvK)
     ((locallyIntegrableOn_smul_of_forall_isCompact huK hDvK).add
       (locallyIntegrableOn_smulRight_of_forall_isCompact hDuK hvK)) fun K hK hKΩ ↦ ?_
-  have hKm : MeasurableSet K := hK.measurableSet
-  obtain ⟨V, hVo, hKV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hK Ω.isOpen hKΩ
-  set Ω' : Opens E := ⟨V, hVo⟩
-  have hΩ' : Ω' ≤ Ω := subset_closure.trans hVΩ
-  have huV : MemLp u p (μ.restrict Ω') :=
-    (huK _ hVc hVΩ).mono_measure (Measure.restrict_mono subset_closure le_rfl)
-  have hDuV : MemLp Du p (μ.restrict Ω') :=
-    (hDuK _ hVc hVΩ).mono_measure (Measure.restrict_mono subset_closure le_rfl)
-  have hu' := hu.mono hΩ'
-  -- the mollifiers, of radii small enough that `K ⊆ Ω'_ε`
-  have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
-    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
-      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  obtain ⟨N, hN⟩ := eventually_atTop.1 (hmoll.eventually
-    (hK.eventually_subset_shrinkOpens (Ω := Ω') hKV))
-  set ψ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / (((n + N : ℕ) : ℝ) + 1))
-  have hψ : Tendsto (fun n ↦ (ψ n).rOut) atTop (𝓝 0) :=
-    hmoll.comp (tendsto_add_atTop_nat N)
-  have hKψ : ∀ n, K ⊆ shrinkOpens Ω' (ψ n).rOut := fun n ↦ hN _ (Nat.le_add_left N n)
-  set W : Opens E := shrinkOpens Ω' (ψ 0).rOut
-  have hWψ : ∀ n, W ≤ shrinkOpens Ω' (ψ n).rOut := fun n ↦ shrinkOpens_anti (by
-    simp only [ψ, bumpOfRadius_rOut Nat.one_div_pos_of_nat]
-    gcongr
-    simp)
-  have hWΩ : W ≤ Ω := (shrinkOpens_le (ψ 0).rOut_pos.le).trans hΩ'
-  set w : ℕ → E → ℝ := fun n ↦ (ψ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] u
-  set Dw : ℕ → E → E →L[ℝ] ℝ := fun n ↦ (ψ n).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] Du
-  have hw : ∀ n, ContDiffOn ℝ ∞ (w n) (shrinkOpens Ω' (ψ n).rOut) := fun n ↦
-    contDiffOn_normed_convolution _ hu'.locallyIntegrableOn
-  have hwd : ∀ n, ∀ x ∈ K, fderiv ℝ (w n) x = Dw n x := fun n x hx ↦
-    hu'.fderiv_normed_convolution _ (hKψ n hx)
-  refine ⟨W, fun n ↦ fun x ↦ w n x • v x,
-    fun n ↦ fun x ↦ w n x • Dv x + (fderiv ℝ (w n) x).smulRight (v x), hKψ 0,
-    Eventually.of_forall fun n ↦ (hv.mono hWΩ).smul_of_contDiffOn
-      (((hw n).of_le (by simp)).mono (hWψ n)), ?_, ?_⟩
-  · -- the functions: Hölder's inequality on `K`
-    have hconv : Tendsto (fun n ↦ eLpNorm (w n - u) p (μ.restrict K)) atTop (𝓝 0) :=
-      tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ hp1 hp huV
-    have hlim := ENNReal.Tendsto.mul_const (b := eLpNorm (fun x ↦ ‖v x‖) q (μ.restrict K)) hconv
-      (Or.inr (hvK K hK hKΩ).norm.eLpNorm_ne_top)
-    rw [zero_mul] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-      fun n ↦ ?_
-    have hwK : AEStronglyMeasurable (w n) (μ.restrict K) :=
-      ((hw n).continuousOn.mono (hKψ n)).aestronglyMeasurable hKm
-    calc ∫⁻ x in K, ‖w n x • v x - u x • v x‖ₑ ∂μ
-        = ∫⁻ x in K, ‖(w n - u) x * ‖v x‖‖ₑ ∂μ := lintegral_congr fun x ↦ by
-          rw [← sub_smul, ← ofReal_norm, ← ofReal_norm, norm_smul, norm_mul, norm_norm,
-            Pi.sub_apply]
-      _ ≤ eLpNorm (w n - u) p (μ.restrict K) * eLpNorm (fun x ↦ ‖v x‖) q (μ.restrict K) :=
-          lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
-            (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)
-            (hvK K hK hKΩ).aestronglyMeasurable.norm
-  · -- the differentials
-    have hconv : Tendsto (fun n ↦ eLpNorm (w n - u) p (μ.restrict K)) atTop (𝓝 0) :=
-      tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ hp1 hp huV
-    have hconvD : Tendsto (fun n ↦ eLpNorm (Dw n - Du) p (μ.restrict K)) atTop (𝓝 0) :=
-      tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ hp1 hp hDuV
-    have hlim := (ENNReal.Tendsto.mul_const (b := eLpNorm (fun x ↦ ‖Dv x‖) q (μ.restrict K))
-      hconv (Or.inr (hDvK K hK hKΩ).norm.eLpNorm_ne_top)).add
-      (ENNReal.Tendsto.mul_const (b := eLpNorm (fun x ↦ ‖v x‖) q (μ.restrict K))
-      hconvD (Or.inr (hvK K hK hKΩ).norm.eLpNorm_ne_top))
-    rw [zero_mul, zero_mul, add_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
-      fun n ↦ ?_
-    have hwK : AEStronglyMeasurable (w n) (μ.restrict K) :=
-      ((hw n).continuousOn.mono (hKψ n)).aestronglyMeasurable hKm
-    have hDwK : AEStronglyMeasurable (Dw n) (μ.restrict K) := by
-      refine (((hw n).continuousOn_fderiv_of_isOpen (shrinkOpens _ _).isOpen (by simp)).mono
-        (hKψ n)).aestronglyMeasurable hKm |>.congr ?_
-      exact (ae_restrict_iff' hKm).2 (Eventually.of_forall fun x hx ↦ hwd n x hx)
-    calc ∫⁻ x in K, ‖(w n x • Dv x + (fderiv ℝ (w n) x).smulRight (v x)) -
-          (u x • Dv x + (Du x).smulRight (v x))‖ₑ ∂μ
-        ≤ ∫⁻ x in K, (‖(w n - u) x * ‖Dv x‖‖ₑ + ‖‖(Dw n - Du) x‖ * ‖v x‖‖ₑ) ∂μ := by
-          refine setLIntegral_mono' hKm fun x hx ↦ ?_
-          rw [hwd n x hx]
-          have heq : (w n x • Dv x + (Dw n x).smulRight (v x)) -
-              (u x • Dv x + (Du x).smulRight (v x)) =
-              (w n x - u x) • Dv x + (Dw n x - Du x).smulRight (v x) := by
-            ext y
-            simp only [sub_apply, add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
-              sub_smul]
-            abel
-          have h1 : ‖(w n x - u x) • Dv x + (Dw n x - Du x).smulRight (v x)‖ ≤
-              ‖(w n - u) x * ‖Dv x‖‖ + ‖‖(Dw n - Du) x‖ * ‖v x‖‖ := by
-            refine (norm_add_le _ _).trans (le_of_eq ?_)
-            rw [norm_smul, ContinuousLinearMap.norm_smulRight_apply, norm_mul, norm_mul,
-              norm_norm, norm_norm, norm_norm, Pi.sub_apply, Pi.sub_apply]
-          rw [heq, ← ofReal_norm, ← ofReal_norm, ← ofReal_norm,
-            ← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
-          exact ENNReal.ofReal_le_ofReal h1
-      _ = ∫⁻ x in K, ‖(w n - u) x * ‖Dv x‖‖ₑ ∂μ + ∫⁻ x in K, ‖‖(Dw n - Du) x‖ * ‖v x‖‖ₑ ∂μ :=
-          lintegral_add_left' ((hwK.sub (huK K hK hKΩ).aestronglyMeasurable).aemeasurable.mul
-            (hDvK K hK hKΩ).aestronglyMeasurable.norm.aemeasurable).eNorm _
-      _ ≤ _ := by
-          refine add_le_add (lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
-            (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)
-            (hDvK K hK hKΩ).aestronglyMeasurable.norm) ?_
-          refine (lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
-            (hDwK.sub (hDuK K hK hKΩ).aestronglyMeasurable).norm
-            (hvK K hK hKΩ).aestronglyMeasurable.norm).trans_eq ?_
-          rw [eLpNorm_norm _ (hDwK.sub (hDuK K hK hKΩ).aestronglyMeasurable)]
+  obtain ⟨W, w, hKW, hWΩ, hw, hwu, hDw⟩ := hu.exists_seq_contDiffOn_tendsto
+    (ENNReal.HolderConjugate.one_le p q) hp huK hDuK hK hKΩ
+  have hwm (n : ℕ) : AEStronglyMeasurable (w n) (μ.restrict K) :=
+    ((hw n).continuousOn.mono hKW).aestronglyMeasurable hK.measurableSet
+  have hDwm (n : ℕ) : AEStronglyMeasurable (fderiv ℝ (w n)) (μ.restrict K) :=
+    (((hw n).continuousOn_fderiv_of_isOpen W.isOpen (by simp)).mono hKW).aestronglyMeasurable
+      hK.measurableSet
+  have h2 := ((ContinuousLinearMap.lsmul ℝ ℝ).tendsto_eLpNorm_bilin_sub_left (r := 1)
+    (hDvK K hK hKΩ) (huK K hK hKΩ).aestronglyMeasurable hwm hwu).add
+    ((StrongDual.smulRightL ℝ E F).tendsto_eLpNorm_bilin_sub_left (r := 1)
+      (hvK K hK hKΩ) (hDuK K hK hKΩ).aestronglyMeasurable hDwm hDw)
+  rw [add_zero] at h2
+  refine ⟨W, fun n x ↦ w n x • v x, fun n x ↦ w n x • Dv x + (fderiv ℝ (w n) x).smulRight (v x),
+    hKW, .of_forall fun n ↦ (hv.mono hWΩ).smul_of_contDiffOn ((hw n).of_le (by simp)),
+    (ContinuousLinearMap.lsmul ℝ ℝ).tendsto_eLpNorm_bilin_sub_left (r := 1)
+      (hvK K hK hKΩ) (huK K hK hKΩ).aestronglyMeasurable hwm hwu,
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ zero_le)
+      fun n ↦ le_of_eq_of_le (congrArg (eLpNorm · 1 _) ?_) (eLpNorm_add_le le_rfl)⟩
+  exact funext fun x ↦ add_sub_add_comm _ _ _ _
 
 /-- **The product rule for weak differentials**: let `u : E → ℝ` and `v : E → F` have weak
 differentials `Du`, `Dv` on `Ω`, with `u, Du ∈ Lᵖ(K)` and `v, Dv ∈ L^q(K)` for every compact

@@ -27,7 +27,6 @@ cutoff `AnnularCutoff.cutoff η ε`. With `σ = volume.toSphere` the surface mea
 open MeasureTheory Set Metric
 open scoped FourierTransform ContDiff RealInnerProductSpace
 
-
 noncomputable section
 
 namespace QuarticSymbol
@@ -37,33 +36,21 @@ variable {n : ℕ}
 /-- `m_I` is homogeneous of degree `0` (for `|I| = 4`). -/
 theorem symbol_smul {I : Fin n → ℕ} (hI : ∑ i, I i = 4) {ρ : ℝ} (hρ : ρ ≠ 0)
     (w : EuclideanSpace ℝ (Fin n)) : symbol I (ρ • w) = symbol I w := by
-  unfold symbol
-  simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
+  simp only [symbol, PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum, hI, ← Finset.mul_sum]
-  rw [mul_div_mul_left _ _ (pow_ne_zero 4 hρ)]
+  exact mul_div_mul_left _ _ (pow_ne_zero 4 hρ)
 
 /-- `m_I(R_i ω) = (−1)^{I_i} m_I(ω)` for the coordinate reflection `R_i`. -/
 theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpace ℝ (Fin n)) :
     symbol I (PDEResLib.Laplace.coordReflection i w) = (-1) ^ I i * symbol I w := by
-  classical
-  unfold symbol
-  have hnum : ∏ j, (PDEResLib.Laplace.coordReflection i w) j ^ I j =
-      (-1) ^ I i * ∏ j, w j ^ I j := by
-    have : ∀ j, (PDEResLib.Laplace.coordReflection i w) j ^ I j =
-        (if j = i then (-1) ^ I i else 1) * w j ^ I j := by
-      intro j
-      by_cases h : j = i
-      · subst h; rw [PDEResLib.Laplace.coordReflection_apply_same, ite_eq_left rfl, neg_pow]
-      · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h, ite_eq_right h, one_mul]
-    simp_rw [this]
-    rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ i (fun _ ↦ ((-1 : ℝ)) ^ I i),
-      ite_eq_left (Finset.mem_univ i)]
-  have hden : ∑ j, (PDEResLib.Laplace.coordReflection i w) j ^ 4 = ∑ j, w j ^ 4 := by
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    by_cases h : j = i
-    · subst h; rw [PDEResLib.Laplace.coordReflection_apply_same, Even.neg_pow (by decide)]
-    · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h]
-  rw [hnum, hden, mul_div_assoc]
+  have h (j : Fin n) : PDEResLib.Laplace.coordReflection i w j =
+      (if j = i then -1 else 1) * w j := by
+    split_ifs with hj
+    · rw [hj, PDEResLib.Laplace.coordReflection_apply_same, neg_one_mul]
+    · rw [PDEResLib.Laplace.coordReflection_apply_of_ne hj, one_mul]
+  have h4 (j : Fin n) : (if j = i then (-1 : ℝ) else 1) ^ 4 = 1 := by split_ifs <;> norm_num
+  simp only [symbol, h, mul_pow, h4, one_mul, Finset.prod_mul_distrib, ite_pow, one_pow,
+    Finset.prod_ite_eq', Finset.mem_univ, ite_true, mul_div_assoc]
 
 /-- A symbol with even exponents is nonnegative. -/
 theorem symbol_nonneg_of_even {I : Fin n → ℕ} (hI : ∀ i, Even (I i))
@@ -126,9 +113,8 @@ theorem integral_sphere_symbol_pos_of_even {I : Fin n → ℕ} (hI : ∑ i, I i 
   obtain ⟨θ₀, hθ₀⟩ := exists_symbol_pos hI heven
   have hU : IsOpen {θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 | 0 < symbol I θ} :=
     isOpen_lt continuous_const (continuous_symbol_sphere I)
-  refine lt_of_lt_of_le (hU.measure_pos _ ⟨θ₀, hθ₀⟩) (measure_mono ?_)
-  intro θ hθ
-  exact (hθ : 0 < symbol I θ).ne'
+  exact (hU.measure_pos _ ⟨θ₀, hθ₀⟩).trans_le
+    (measure_mono fun θ hθ ↦ (hθ : 0 < symbol I θ).ne')
 
 end QuarticSymbol
 
@@ -190,11 +176,7 @@ theorem integral_sphere_fourierInv_cutoff_mul [Nontrivial (EuclideanSpace ℝ (F
   have h2 := integrable_ofReal_cutoff (n := n) hη hε
   rw [ofReal_cutoff_mul_eq] at h1 ⊢
   rw [ofReal_cutoff_eq] at h2 ⊢
-  have hc : ((∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, g θ
-      ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere : ℝ) : ℂ) =
-      ∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, ((g θ : ℝ) : ℂ)
-        ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := (integral_ofReal).symm
-  rw [hc]
+  rw [← integral_complex_ofReal]
   exact RadialFourier.integral_sphere_fourierInv_radial_mul (cutoffProfile η ε)
     (fun w ↦ ((g w : ℝ) : ℂ)) (fun u ρ hρ ↦ by rw [hhom u ρ hρ]) h1 h2 r
 
@@ -226,30 +208,25 @@ theorem not_forall_integral_sphere_fourierInv_cutoff_eq_zero
     rw [hΨ, ofReal_cutoff_eq, RadialFourier.fourierInv_radial_eq_norm_smul _ u₀ x,
       ← ofReal_cutoff_eq (η := η)]
     exact hray _ (norm_pos_iff.2 hx)
-  have hae : 𝓕⁻ Ψ =ᵐ[volume] (0 : EuclideanSpace ℝ (Fin n) → ℂ) := by
-    rw [Filter.EventuallyEq, ae_iff]
-    refine measure_mono_null (fun x hx ↦ ?_) (measure_singleton (0 : EuclideanSpace ℝ (Fin n)))
-    by_contra h0
-    exact hx (hoff x h0)
-  -- Fourier inversion: `Ψ = 𝓕(𝓕⁻Ψ) = 𝓕 0 = 0`
-  have hsmooth : ContDiff ℝ ∞ Ψ := Complex.ofRealCLM.contDiff.comp (contDiff_cutoff hη hε)
-  have hcs : HasCompactSupport Ψ :=
-    (hasCompactSupport_cutoff hη hε).comp_left Complex.ofReal_zero
-  set Ψs : SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ := hcs.toSchwartzMap hsmooth with hΨs
-  have hint' : Integrable (𝓕 Ψ) := by
-    have h := (𝓕 Ψs).integrable (μ := volume)
-    rwa [SchwartzMap.fourier_coe] at h
-  have hinv : 𝓕 (𝓕⁻ Ψ) = Ψ :=
-    hsmooth.continuous.fourier_fourierInv_eq (integrable_ofReal_cutoff hη hε) hint'
-  have h0 : 𝓕 (𝓕⁻ Ψ) u₀ = 0 := by
-    rw [Real.fourier_congr_ae hae]; simp [Real.fourier_eq]
-  rw [hinv] at h0
+  -- `Ψ` is a Schwartz function whose inverse Fourier transform is continuous, hence zero
+  let Ψs : SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ :=
+    ((hasCompactSupport_cutoff hη hε).comp_left Complex.ofReal_zero).toSchwartzMap
+      (Complex.ofRealCLM.contDiff.comp (contDiff_cutoff hη hε))
+  have hinv : ((𝓕⁻ Ψs : SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ) :
+      EuclideanSpace ℝ (Fin n) → ℂ) = 0 :=
+    ((SchwartzMap.continuous _).ae_eq_iff_eq volume continuous_zero).1 <|
+      (Measure.ae_ne volume 0).mono fun x hx ↦ by
+        rw [SchwartzMap.fourierInv_coe]
+        exact hoff x hx
+  have h0 : Ψs u₀ = 0 := by
+    rw [← FourierTransform.fourier_fourierInv_eq (F := SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ) Ψs,
+      SchwartzMap.fourier_coe, hinv]
+    simp [Real.fourier_eq]
   have h1 : Ψ u₀ = 1 := by
     simp only [hΨ]
     rw [cutoff_eq_one hη hε (by rw [mem_sphere_zero_iff_norm.1 u₀.property]; norm_num)
       (by rw [mem_sphere_zero_iff_norm.1 u₀.property]; norm_num), Complex.ofReal_one]
-  rw [h1] at h0
-  exact one_ne_zero h0
+  exact one_ne_zero (h1.symm.trans h0)
 
 end AnnularCutoff
 

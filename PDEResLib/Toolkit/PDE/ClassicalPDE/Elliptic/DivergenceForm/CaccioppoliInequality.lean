@@ -1,8 +1,10 @@
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The Caccioppoli Inequality
@@ -51,54 +53,83 @@ theorem sq_sum_bilin_le {d : ℕ} {a : Fin d → Fin d → ℝ}
     (ξ ζ : Fin d → ℝ) :
     (∑ i, ∑ j, a i j * ξ i * ζ j) ^ 2 ≤
       (∑ i, ∑ j, a i j * ξ i * ξ j) * (∑ i, ∑ j, a i j * ζ i * ζ j) := by
-  -- Abbreviations for the three bilinear form values
-  set Bξξ := ∑ i, ∑ j, a i j * ξ i * ξ j
-  set Bξζ := ∑ i, ∑ j, a i j * ξ i * ζ j
-  set Bζζ := ∑ i, ∑ j, a i j * ζ i * ζ j
-  -- Symmetry of the cross term: B(ζ,ξ) = B(ξ,ζ)
-  have hcross : ∑ i, ∑ j, a i j * ζ i * ξ j = Bξζ := by
-    trans ∑ j, ∑ i, a i j * ζ i * ξ j
-    · exact Finset.sum_comm
-    · congr 1; ext j; congr 1; ext i; rw [hsymm i j]; ring
-  -- Nonneg quadratic: for all t, B(ξ + tζ, ξ + tζ) = Bξξ + 2t Bξζ + t^2 Bζζ ≥ 0
-  have hquad : ∀ t : ℝ, 0 ≤ Bξξ + 2 * t * Bξζ + t ^ 2 * Bζζ := by
-    intro t
-    have pw : ∀ (i j : Fin d), a i j * (ξ i + t * ζ i) * (ξ j + t * ζ j) =
-      a i j * ξ i * ξ j + t * (a i j * ξ i * ζ j) +
-      t * (a i j * ζ i * ξ j) + t ^ 2 * (a i j * ζ i * ζ j) :=
-      fun i j ↦ by ring
-    have hexp : ∑ i, ∑ j, a i j * (ξ i + t * ζ i) * (ξ j + t * ζ j) =
-        Bξξ + 2 * t * Bξζ + t ^ 2 * Bζζ := by
-      simp_rw [pw]
-      simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hcross]
-      ring
-    rw [← hexp]; exact hpsd _
-  -- Discriminant argument
-  have hBζζ_nn : 0 ≤ Bζζ := hpsd ζ
-  by_cases hBζζ : Bζζ = 0
-  · -- Case Bζζ = 0: then Bξζ must be 0
-    have hBξζ_eq : Bξζ = 0 := by
-      by_contra hne
-      have h1 := hquad (-(Bξξ + 1) / (2 * Bξζ))
-      simp only [hBζζ, mul_zero, add_zero] at h1
-      have h3 : 2 * (-(Bξξ + 1) / (2 * Bξζ)) * Bξζ = -(Bξξ + 1) := by
-        field_simp
-      linarith
-    simp [hBξζ_eq, hBζζ]
-  · -- Case Bζζ > 0: substitute t = -Bξζ/Bζζ
-    have hBζζ_pos : 0 < Bζζ := lt_of_le_of_ne hBζζ_nn (Ne.symm hBζζ)
-    have h1 := hquad (-Bξζ / Bζζ)
-    rw [← sub_nonneg]
-    have key : 0 ≤ (Bξξ + 2 * (-Bξζ / Bζζ) * Bξζ + (-Bξζ / Bζζ) ^ 2 * Bζζ) * Bζζ :=
-      mul_nonneg h1 hBζζ_pos.le
-    have halg : (Bξξ + 2 * (-Bξζ / Bζζ) * Bξζ + (-Bξζ / Bζζ) ^ 2 * Bζζ) * Bζζ =
-        Bξξ * Bζζ - Bξζ ^ 2 := by
-      have := hBζζ_pos.ne'
-      field_simp
-      ring
-    linarith
+  have hB (x y : Fin d → ℝ) : Matrix.toBilin' (.of a) x y = ∑ i, ∑ j, a i j * x i * y j := by
+    simp [Matrix.toBilin'_apply, mul_comm]
+  simp only [← hB] at hpsd ⊢
+  refine LinearMap.BilinForm.apply_sq_le_of_symm _ hpsd ⟨fun x y ↦ ?_⟩ ξ ζ
+  rw [RingHom.id_apply, hB, hB, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [hsymm]; ring
 
 /-! ### The Caccioppoli inequality: abstract form on a pair of sets -/
+
+/-- Young's inequality: `0 ≤ x + (a + b)` if `x² ≤ 4ab`, `a, b ≥ 0`. -/
+private theorem add_nonneg_of_sq_le {x a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (h : x ^ 2 ≤ 4 * (a * b)) : 0 ≤ x + (a + b) := by
+  linarith [(abs_le_of_sq_le_sq' (h.trans (by nlinarith [sq_nonneg (a - b)]) :
+    x ^ 2 ≤ (a + b) ^ 2) (add_nonneg ha hb)).1]
+
+/-- If `λ ∑ᵢ ξᵢ² ≤ ∑ᵢⱼ aᵢⱼ ξᵢ ξⱼ ≤ Λ ∑ᵢ ξᵢ²`, then `(∑ᵢⱼ aᵢⱼ pᵢ Dⱼ)² ≤ Λ² |p|² C₀²` for
+`|D| ≤ C₀`. -/
+private theorem sq_sum_bilin_le_of_elliptic {d : ℕ} {a : Fin d → Fin d → ℝ}
+    (hsymm : ∀ i j, a i j = a j i) {lam Lam C₀ : ℝ} (hlam : 0 < lam) (hLam : 0 ≤ Lam)
+    (hlow : ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j)
+    (hup : ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
+    (p D : Fin d → ℝ) (hD : ∑ i, D i ^ 2 ≤ C₀ ^ 2) :
+    (∑ i, ∑ j, a i j * p i * D j) ^ 2 ≤ Lam ^ 2 * (∑ i, p i ^ 2) * C₀ ^ 2 := by
+  have hpsd (ξ : Fin d → ℝ) : 0 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j :=
+    (by positivity : 0 ≤ lam * ∑ i, ξ i ^ 2).trans (hlow ξ)
+  calc _ ≤ (∑ i, ∑ j, a i j * p i * p j) * (∑ i, ∑ j, a i j * D i * D j) :=
+        sq_sum_bilin_le hsymm hpsd p D
+    _ ≤ (Lam * ∑ i, p i ^ 2) * (Lam * C₀ ^ 2) := mul_le_mul (hup p)
+        ((hup D).trans (by gcongr)) (hpsd D) (by positivity)
+    _ = _ := by ring
+
+/-- `λ s² |p|² ≤ ∑ᵢⱼ aᵢⱼ pᵢ (s² pⱼ)` for an elliptic form. -/
+private theorem mul_sq_mul_sum_sq_le {d : ℕ} {a : Fin d → Fin d → ℝ} {lam : ℝ}
+    (hlow : ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j)
+    (p : Fin d → ℝ) (s : ℝ) :
+    lam * (s ^ 2 * ∑ i, p i ^ 2) ≤ ∑ i, ∑ j, a i j * p i * (s ^ 2 * p j) := by
+  simpa only [Finset.mul_sum, mul_left_comm, mul_assoc] using
+    mul_le_mul_of_nonneg_left (hlow p) (sq_nonneg s)
+
+/-- **Absorption.** Let `S ⊆ T`, `∫_T q = 0` and `κ P ≤ q + h` on `T`, where `P ≥ 0` and `κ ≥ 0`.
+Then `κ ∫_S P ≤ ∫_T h`. -/
+theorem mul_setIntegral_le_of_integral_eq_zero {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {S T : Set α} (hT : MeasurableSet T) (hST : S ⊆ T) {P q h : α → ℝ} {κ : ℝ} (hκ : 0 ≤ κ)
+    (hP0 : ∀ x, 0 ≤ P x) (hP : IntegrableOn P T μ) (hq : IntegrableOn q T μ)
+    (hh : IntegrableOn h T μ) (hq0 : ∫ x in T, q x ∂μ = 0)
+    (hle : ∀ x ∈ T, κ * P x ≤ q x + h x) : κ * ∫ x in S, P x ∂μ ≤ ∫ x in T, h x ∂μ := calc
+  _ ≤ κ * ∫ x in T, P x ∂μ := mul_le_mul_of_nonneg_left
+    (setIntegral_mono_set hP (ae_of_all _ hP0) (ae_of_all _ hST)) hκ
+  _ = ∫ x in T, κ * P x ∂μ := (integral_const_mul _ _).symm
+  _ ≤ ∫ x in T, (q x + h x) ∂μ := setIntegral_mono_on (hP.const_mul _) (hq.add hh) hT hle
+  _ = _ := by rw [integral_add hq hh, hq0, zero_add]
+
+/-- Young-type inequality for the cross term: from `c² ≤ Λ²C₀² s`,
+`0 ≤ 2ηwc + (λ/4)η²s + (4Λ²C₀²/λ) w²`. -/
+theorem young_cross_term {lam Lam C₀ η w c s : ℝ} (hlam : 0 < lam) (hs : 0 ≤ s)
+    (hc : c ^ 2 ≤ Lam ^ 2 * s * C₀ ^ 2) :
+    0 ≤ 2 * η * w * c + (lam / 4 * (η ^ 2 * s) + 4 * Lam ^ 2 * C₀ ^ 2 / lam * w ^ 2) := by
+  refine add_nonneg_of_sq_le (by positivity) (by positivity) ?_
+  calc (2 * η * w * c) ^ 2 = 4 * (η * w) ^ 2 * c ^ 2 := by ring
+    _ ≤ 4 * (η * w) ^ 2 * (Lam ^ 2 * s * C₀ ^ 2) := by gcongr
+    _ = _ := by field_simp
+
+/-- **Pointwise absorption** of the cross term, by Cauchy–Schwarz for the form `a` and Young's
+inequality: `0 ≤ Σᵢⱼ aᵢⱼ pᵢ (2 s Dⱼ t) + (λ/2) s² |p|² + (2 Λ² C₀²/λ) t²` if `|D| ≤ C₀`. -/
+private theorem cross_term_add_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ} (hsymm : ∀ i j, a i j = a j i)
+    {lam Lam C₀ : ℝ} (hlam : 0 < lam) (hLam : 0 < Lam)
+    (hlow : ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j)
+    (hup : ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
+    (p D : Fin d → ℝ) (hD : ∑ i, D i ^ 2 ≤ C₀ ^ 2) (s t : ℝ) :
+    0 ≤ (∑ i, ∑ j, a i j * p i * (2 * s * D j * t)) +
+      (lam / 2 * (s ^ 2 * ∑ i, p i ^ 2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * t ^ 2) := by
+  have h := young_cross_term (η := s) (w := t) (mul_pos two_pos hlam) (by positivity)
+    (sq_sum_bilin_le_of_elliptic hsymm hlam hLam.le hlow hup p D hD)
+  convert h using 2
+  · simp only [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  ring
 
 /-- **Caccioppoli inequality, abstract form.** On an arbitrary measure space, for measurable
 `S ⊆ T`: if the coefficient field `a` is symmetric and uniformly elliptic on `T`, the cutoff `η`
@@ -142,169 +173,25 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
     ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ ≤
       max 1 (4 * C₀ ^ 2 * Lam ^ 2 / lam ^ 2) *
         ∫ x in T, v x ^ 2 ∂μ := by
-  /-  Abbreviations  -/
-  set Ip := ∫ x in T, (η x ^ 2 * ∑ i, (p x i) ^ 2) ∂μ with hIp_def
-  set Iv := ∫ x in T, v x ^ 2 ∂μ with hIv_def
-  /-  (1) Split the tested identity:
-      ∫ η²(aᵢⱼ pᵢ pⱼ) = −∫ 2ηv(aᵢⱼ pᵢ Dηⱼ)  -/
-  have hsplit : ∫ x in T,
-      (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) ∂μ =
-    -(∫ x in T,
-      (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) ∂μ) := by
-    have heq : ∫ x in T,
-        (∑ i, ∑ j, a x i j * p x i *
-          (2 * η x * Dη x j * v x + η x ^ 2 * p x j)) ∂μ =
-      ∫ x in T,
-        (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) ∂μ +
-      ∫ x in T,
-        (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) ∂μ := by
-      rw [← integral_add hint_eta_cross hint_eta2_quad]
-      congr 1; ext x
-      simp only [← Finset.sum_add_distrib, ← mul_add]
-    linarith [htested]
-  /-  (2) Lower bound: λ · Ip ≤ ∫ η²(aᵢⱼ pᵢ pⱼ)  -/
-  have hlower_int : lam * Ip ≤ ∫ x in T,
-      (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) ∂μ := by
-    -- First express lam * Ip as an integral
-    have hlam_Ip : lam * Ip = ∫ x in T, lam * (η x ^ 2 * ∑ i, (p x i) ^ 2) ∂μ := by
-      rw [hIp_def, integral_const_mul]
-    rw [hlam_Ip]
-    apply setIntegral_mono_on (hint_eta2p2.const_mul _) hint_eta2_quad
-      (hT)
-    intro x hx
-    have hfact : ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) =
-        η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j := by
-      trans ∑ i, ∑ j, (η x ^ 2 * (a x i j * p x i * p x j))
-      · congr 1; ext i; congr 1; ext j; ring
-      · simp only [← Finset.mul_sum]
-    rw [hfact]
-    calc lam * (η x ^ 2 * ∑ i, (p x i) ^ 2)
-        = η x ^ 2 * (lam * ∑ i, (p x i) ^ 2) := by ring
-      _ ≤ η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j :=
-          mul_le_mul_of_nonneg_left (hell_lower x hx (p x)) (sq_nonneg _)
-  /-  (3) Young / Cauchy–Schwarz upper bound on the RHS:
-      −∫ 2ηv(aᵢⱼ pᵢ Dηⱼ) ≤ (λ/2) Ip + (2Λ²C₀²/λ) Iv  -/
-  have hRHS_bd : -(∫ x in T,
-      (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) ∂μ) ≤
-    lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv := by
-    -- Rewrite as: integral of (cross + lam/2 η²|p|² + 2Λ²C₀²/λ v²) ≥ 0
-    rw [show -(∫ x in T,
-        (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) ∂μ) ≤
-      lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv ↔
-      0 ≤ (∫ x in T,
-        (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) ∂μ) +
-      (lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv)
-      from by constructor <;> intro h <;> linarith]
-    -- Pointwise nonnegativity via AM-GM
-    have hpw_nn : ∀ x ∈ T,
-        0 ≤ (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) +
-          (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
-           2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) := by
-      intro x hx
-      -- PSD from ellipticity lower bound
-      have hpsd : ∀ ξ : Fin d → ℝ, 0 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j := by
-        intro ξ
-        have h1 := hell_lower x hx ξ
-        have h2 : 0 ≤ ∑ i : Fin d, ξ i ^ 2 :=
-          Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-        have h3 : 0 ≤ lam * ∑ i : Fin d, ξ i ^ 2 := mul_nonneg hlam.le h2
-        linarith
-      -- CS: c² ≤ (Σaᵢⱼpᵢpⱼ)(Σaᵢⱼ(Dη)ᵢ(Dη)ⱼ) ≤ Λ²|p|²|Dη|² ≤ Λ²|p|²C₀²
-      set sp2 := ∑ i, (p x i) ^ 2
-      have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-      have hcross_sq : (∑ i, ∑ j, a x i j * p x i * Dη x j) ^ 2 ≤
-          Lam ^ 2 * sp2 * C₀ ^ 2 := by
-        calc (∑ i, ∑ j, a x i j * p x i * Dη x j) ^ 2
-            ≤ (∑ i, ∑ j, a x i j * p x i * p x j) *
-              (∑ i, ∑ j, a x i j * Dη x i * Dη x j) :=
-              sq_sum_bilin_le (hsymm x hx) hpsd (p x) (Dη x)
-          _ ≤ (Lam * sp2) * (Lam * ∑ i, (Dη x i) ^ 2) :=
-              mul_le_mul (hell_upper x hx _) (hell_upper x hx _) (hpsd _) (by positivity)
-          _ ≤ (Lam * sp2) * (Lam * C₀ ^ 2) :=
-              mul_le_mul_of_nonneg_left
-                (mul_le_mul_of_nonneg_left (hDη_bd x) hLam.le) (by positivity)
-          _ = Lam ^ 2 * sp2 * C₀ ^ 2 := by ring
-      -- Factor out the cross term: Σᵢⱼ aᵢⱼ pᵢ(2η(Dη)ⱼv) = 2ηv · c
-      have hcross_rw : ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x) =
-          2 * η x * v x * ∑ i, ∑ j, a x i j * p x i * Dη x j := by
-        trans ∑ i, ∑ j, (2 * η x * v x * (a x i j * p x i * Dη x j))
-        · congr 1; ext i; congr 1; ext j; ring
-        · simp only [← Finset.mul_sum]
-      rw [hcross_rw]
-      set c := ∑ i, ∑ j, a x i j * p x i * Dη x j
-      -- Now reduce to a pure algebra fact
-      -- Multiply through by 2λsp2 (if sp2 = 0, cross = 0 and result is clear)
-      rcases eq_or_lt_of_le hsp2_nn with hsp2_zero | hsp2_pos
-      · -- sp2 = 0 => c = 0
-        have hc0 : c = 0 := by
-          have hle : c ^ 2 ≤ Lam ^ 2 * 0 * C₀ ^ 2 := hsp2_zero ▸ hcross_sq
-          have : Lam ^ 2 * 0 * C₀ ^ 2 = 0 := by ring
-          rw [this] at hle
-          exact sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg c))
-        rw [hc0, hsp2_zero.symm]; simp only [mul_zero, zero_add, ge_iff_le]; positivity
-      · -- sp2 > 0: discriminant argument
-        suffices h : 0 ≤ (2 * η x * v x * c +
-            (lam / 2 * (η x ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * v x ^ 2)) *
-            (2 * lam * sp2) from
-          nonneg_of_mul_nonneg_left h (by positivity)
-        have halg : (2 * η x * v x * c +
-            (lam / 2 * (η x ^ 2 * sp2) + 2 * Lam ^ 2 * C₀ ^ 2 / lam * v x ^ 2)) *
-            (2 * lam * sp2) =
-          (lam * η x * sp2 + 2 * v x * c) ^ 2 +
-          4 * v x ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) := by
-          field_simp; ring
-        rw [halg]
-        have h1 := sq_nonneg (lam * η x * sp2 + 2 * v x * c)
-        have h2 : 0 ≤ 4 * v x ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) :=
-          mul_nonneg (by positivity) (by nlinarith)
-        linarith
-    let cross : α → ℝ := fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)
-    let grad : α → ℝ := fun x ↦ lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2)
-    let lower : α → ℝ := fun x ↦ 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)
-    have hcross : IntegrableOn cross T μ := hint_eta_cross
-    have hgrad : IntegrableOn grad T μ := hint_eta2p2.const_mul _
-    have hlower : IntegrableOn lower T μ := hv2.const_mul _
-    have hnonneg : 0 ≤ ∫ x in T, (cross + (grad + lower)) x ∂μ :=
-      setIntegral_nonneg hT hpw_nn
-    have hgrad_eq : ∫ x in T, grad x ∂μ = lam / 2 * Ip := integral_const_mul _ _
-    have hlower_eq : ∫ x in T, lower x ∂μ = 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv :=
-      integral_const_mul _ _
-    change 0 ≤ (∫ x in T, cross x ∂μ) + (lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv)
-    clear_value cross grad lower
-    change 0 ≤ ∫ x in T, cross x + (grad + lower) x ∂μ at hnonneg
-    rw [integral_add hcross (hgrad.add hlower)] at hnonneg
-    simp only [Pi.add_apply, integral_add hgrad hlower, hgrad_eq, hlower_eq] at hnonneg
-    exact hnonneg
-  /-  (4) Absorb: λIp ≤ (λ/2)Ip + (2Λ²C₀²/λ)Iv  ⟹  Ip ≤ (4Λ²C₀²/λ²)Iv  -/
-  have hIv_nn : 0 ≤ Iv :=
-    setIntegral_nonneg (hT) (fun x _ ↦ sq_nonneg _)
-  have hIp_bd : Ip ≤ 4 * Lam ^ 2 * C₀ ^ 2 / lam ^ 2 * Iv := by
-    have hcombine : lam * Ip ≤ lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv :=
-      hlower_int.trans (hsplit ▸ hRHS_bd)
-    have habsorb : lam / 2 * Ip ≤ 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv := by linarith
-    have h2lam : 0 < lam / 2 := by linarith
-    have hIp_le : Ip ≤ 2 * Lam ^ 2 * C₀ ^ 2 / lam / (lam / 2) * Iv := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ h2lam]
+  have hq : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i *
+      (2 * η x * Dη x j * v x + η x ^ 2 * p x j)) T μ := by
+    simp only [mul_add, Finset.sum_add_distrib]
+    exact hint_eta_cross.add hint_eta2_quad
+  have h := mul_setIntegral_le_of_integral_eq_zero hT hST (half_pos hlam).le
+    (fun x ↦ by positivity) hint_eta2p2 hq (hv2.const_mul (2 * Lam ^ 2 * C₀ ^ 2 / lam)) htested
+    fun x hx ↦ by
+      have h1 := cross_term_add_nonneg (hsymm x hx) hlam hLam (hell_lower x hx) (hell_upper x hx)
+        (p x) (Dη x) (hDη_bd x) (η x) (v x)
+      have h2 := mul_sq_mul_sum_sq_le (hell_lower x hx) (p x) (η x)
+      simp only [mul_add, Finset.sum_add_distrib]
       linarith
-    calc Ip ≤ 2 * Lam ^ 2 * C₀ ^ 2 / lam / (lam / 2) * Iv := hIp_le
-      _ = 4 * Lam ^ 2 * C₀ ^ 2 / lam ^ 2 * Iv := by field_simp; ring
-  /-  (5) Restrict: ∫_{S} |p|² ≤ Ip ≤ (4Λ²C₀²/λ²) Iv  -/
-  have hrestrict : ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ ≤ Ip := by
-    rw [show Ip = ∫ x in T, (η x ^ 2 * ∑ i, (p x i) ^ 2) ∂μ from rfl]
-    have heq : ∀ x ∈ S, (∑ i, (p x i) ^ 2) = η x ^ 2 * ∑ i, (p x i) ^ 2 := by
-      intro x hx; rw [hη1 x hx]; ring
-    rw [setIntegral_congr_fun hS heq]
-    exact setIntegral_mono_set hint_eta2p2
-      (ae_of_all _ fun x ↦
-        mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      (Filter.Eventually.of_forall hST)
-  /-  (6) Package: ≤ max 1 (4C₀²Λ²/λ²) · Iv  -/
-  calc ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ
-      ≤ Ip := hrestrict
-    _ ≤ 4 * Lam ^ 2 * C₀ ^ 2 / lam ^ 2 * Iv := hIp_bd
-    _ = 4 * C₀ ^ 2 * Lam ^ 2 / lam ^ 2 * Iv := by ring
-    _ ≤ max 1 (4 * C₀ ^ 2 * Lam ^ 2 / lam ^ 2) * Iv :=
-        mul_le_mul_of_nonneg_right (le_max_right _ _) hIv_nn
+  rw [integral_const_mul, setIntegral_congr_fun hS (g := fun x ↦ ∑ i, p x i ^ 2)
+    fun x hx ↦ by simp [hη1 x hx]] at h
+  have hv0 : 0 ≤ ∫ x in T, v x ^ 2 ∂μ := by positivity
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hv0)
+  calc _ = 2 / lam * (lam / 2 * ∫ x in S, ∑ i, p x i ^ 2 ∂μ) := by field_simp
+    _ ≤ 2 / lam * (2 * Lam ^ 2 * C₀ ^ 2 / lam * ∫ x in T, v x ^ 2 ∂μ) := by gcongr
+    _ = _ := by ring
 
 /-! ### The Caccioppoli inequality -/
 
@@ -367,61 +254,26 @@ For `−div(A Dw) = div G` (weakly), tested against `η² w` on `B(y, R)` with a
 This is the estimate behind interior `H²` regularity: apply it to `w = ∂_k u` and
 `G = (∂_k A) Du`. -/
 
-/-- Young-type inequality for the cross term: from `c² ≤ Λ²C₀² s`,
-`0 ≤ 2ηwc + (λ/4)η²s + (4Λ²C₀²/λ) w²`. -/
-theorem young_cross_term {lam Lam C₀ η w c s : ℝ} (hlam : 0 < lam) (hs : 0 ≤ s)
-    (hc : c ^ 2 ≤ Lam ^ 2 * s * C₀ ^ 2) :
-    0 ≤ 2 * η * w * c + (lam / 4 * (η ^ 2 * s) + 4 * Lam ^ 2 * C₀ ^ 2 / lam * w ^ 2) := by
-  rcases eq_or_lt_of_le hs with hs0 | hs0
-  · have hc0 : c = 0 := by
-      have : c ^ 2 ≤ 0 := by rw [← hs0] at hc; linarith
-      exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (le_antisymm this (sq_nonneg c))
-    rw [hc0, ← hs0]; simp only [mul_zero, zero_add, ge_iff_le]; positivity
-  · suffices h : 0 ≤ (2 * η * w * c + (lam / 4 * (η ^ 2 * s) + 4 * Lam ^ 2 * C₀ ^ 2 / lam * w ^ 2))
-        * (lam * s) from nonneg_of_mul_nonneg_left h (by positivity)
-    have halg : (2 * η * w * c + (lam / 4 * (η ^ 2 * s) + 4 * Lam ^ 2 * C₀ ^ 2 / lam * w ^ 2))
-        * (lam * s) = (lam / 2 * η * s + 2 * w * c) ^ 2 +
-        4 * w ^ 2 * (Lam ^ 2 * C₀ ^ 2 * s - c ^ 2) := by
-      field_simp
-      ring
-    rw [halg]
-    have h2 : 0 ≤ 4 * w ^ 2 * (Lam ^ 2 * C₀ ^ 2 * s - c ^ 2) :=
-      mul_nonneg (by positivity) (by nlinarith)
-    nlinarith [sq_nonneg (lam / 2 * η * s + 2 * w * c)]
-
 /-- Young-type inequality for the source cross term: from `g² ≤ C₀² t` and `0 ≤ η ≤ 1`,
 `0 ≤ 2ηwg + C₀ (w² + t)`. -/
 theorem young_source_cross {C₀ η w g t : ℝ} (hC₀ : 0 ≤ C₀) (ht : 0 ≤ t) (hη0 : 0 ≤ η)
     (hη1 : η ≤ 1) (hg : g ^ 2 ≤ C₀ ^ 2 * t) :
     0 ≤ 2 * η * w * g + C₀ * (w ^ 2 + t) := by
-  have hbound : |2 * w * g| ≤ C₀ * (w ^ 2 + t) := by
-    have hsq : (2 * w * g) ^ 2 ≤ (C₀ * (w ^ 2 + t)) ^ 2 := by
-      have : (2 * w * g) ^ 2 ≤ 4 * w ^ 2 * (C₀ ^ 2 * t) := by nlinarith [sq_nonneg w]
-      nlinarith [sq_nonneg (C₀ * (w ^ 2 - t))]
-    exact abs_le_of_sq_le_sq' hsq (by positivity) |>.2 |> fun h ↦
-      abs_le.mpr ⟨(abs_le_of_sq_le_sq' hsq (by positivity)).1, h⟩
-  have h1 : -(C₀ * (w ^ 2 + t)) ≤ 2 * w * g := (abs_le.mp hbound).1
-  have h2 : 2 * w * g ≤ C₀ * (w ^ 2 + t) := (abs_le.mp hbound).2
-  have hηwg : 2 * η * w * g = η * (2 * w * g) := by ring
-  rw [hηwg]
-  nlinarith [mul_le_mul_of_nonneg_left h1 hη0, mul_le_mul_of_nonneg_left h2 hη0]
+  rw [mul_add]
+  refine add_nonneg_of_sq_le (by positivity) (by positivity) ?_
+  calc (2 * η * w * g) ^ 2 = 4 * η ^ 2 * w ^ 2 * g ^ 2 := by ring
+    _ ≤ 4 * 1 * w ^ 2 * (C₀ ^ 2 * t) := by gcongr; exact pow_le_one₀ hη0 hη1
+    _ = _ := by ring
 
 /-- Young-type inequality for the source quadratic term: from `h² ≤ s t` and `0 ≤ η ≤ 1`,
 `0 ≤ η²h + (λ/4)η²s + (1/λ) t`. -/
 theorem young_source_quad {lam η h s t : ℝ} (hlam : 0 < lam) (hs : 0 ≤ s) (ht : 0 ≤ t)
     (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hh : h ^ 2 ≤ s * t) :
     0 ≤ η ^ 2 * h + (lam / 4 * (η ^ 2 * s) + 1 / lam * t) := by
-  have hη2 : η ^ 2 ≤ 1 := by nlinarith
-  have hkey : |h| ≤ lam / 4 * s + 1 / lam * t := by
-    have hsq : h ^ 2 ≤ (lam / 4 * s + 1 / lam * t) ^ 2 := by
-      have : (lam / 4 * s + 1 / lam * t) ^ 2 = (lam / 4 * s - 1 / lam * t) ^ 2 + s * t := by
-        field_simp; ring
-      nlinarith [sq_nonneg (lam / 4 * s - 1 / lam * t)]
-    exact abs_le.mpr (abs_le_of_sq_le_sq' hsq (by positivity))
-  have h1 : -(lam / 4 * s + 1 / lam * t) ≤ h := (abs_le.mp hkey).1
-  have h3 : η ^ 2 * (1 / lam * t) ≤ 1 / lam * t :=
-    mul_le_of_le_one_left (by positivity) hη2
-  nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg η)]
+  refine add_nonneg_of_sq_le (by positivity) (by positivity) ?_
+  calc (η ^ 2 * h) ^ 2 = η ^ 2 * η ^ 2 * h ^ 2 := by ring
+    _ ≤ η ^ 2 * 1 * (s * t) := by gcongr; exact pow_le_one₀ hη0 hη1
+    _ = _ := by field_simp
 
 /-- **Pointwise inequality behind the Caccioppoli inequality with source**: at a point where the
 coefficient form is symmetric with ellipticity bounds `λ, Λ`, `|Dη|² ≤ C₀²`, `0 ≤ η ≤ 1`,
@@ -438,50 +290,23 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
         (∑ j, G j * (η ^ 2 * p j)) +
         (lam / 2 * (η ^ 2 * ∑ i, p i ^ 2) + (4 * Lam ^ 2 * C₀ ^ 2 / lam + C₀) * w ^ 2 +
           (C₀ + 1 / lam) * ∑ j, G j ^ 2) := by
-  have hpsd : ∀ ξ : Fin d → ℝ, 0 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j := fun ξ ↦ by
-    have h1 := hell_lower ξ
-    have h2 : 0 ≤ ∑ i, ξ i ^ 2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-    nlinarith [mul_nonneg hlam.le h2]
-  set s := ∑ i, p i ^ 2 with hs_def
-  set t := ∑ j, G j ^ 2 with ht_def
-  have hs : 0 ≤ s := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  have ht : 0 ≤ t := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  -- the three scalar quantities
-  set c := ∑ i, ∑ j, a i j * p i * Dη j with hc_def
-  set g := ∑ j, G j * Dη j with hg_def
-  set h := ∑ j, G j * p j with hh_def
-  have hcross : ∑ i, ∑ j, a i j * p i * (2 * η * Dη j * w) = 2 * η * w * c := by
-    rw [hc_def, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
-  have hGcross : ∑ j, G j * (2 * η * Dη j * w) = 2 * η * w * g := by
-    rw [hg_def, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
-  have hGquad : ∑ j, G j * (η ^ 2 * p j) = η ^ 2 * h := by
-    rw [hh_def, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
-  -- the three Cauchy–Schwarz bounds
-  have hc2 : c ^ 2 ≤ Lam ^ 2 * s * C₀ ^ 2 := by
-    calc c ^ 2 ≤ (∑ i, ∑ j, a i j * p i * p j) * (∑ i, ∑ j, a i j * Dη i * Dη j) :=
-          sq_sum_bilin_le hsymm hpsd p Dη
-      _ ≤ (Lam * s) * (Lam * ∑ i, Dη i ^ 2) :=
-          mul_le_mul (hell_upper _) (hell_upper _) (hpsd _) (by positivity)
-      _ ≤ (Lam * s) * (Lam * C₀ ^ 2) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hDη hLam) (by positivity)
-      _ = Lam ^ 2 * s * C₀ ^ 2 := by ring
-  have hg2 : g ^ 2 ≤ C₀ ^ 2 * t := by
-    calc g ^ 2 ≤ (∑ j, G j ^ 2) * (∑ j, Dη j ^ 2) := Finset.sum_mul_sq_le_sq_mul_sq _ _ _
-      _ ≤ t * C₀ ^ 2 := mul_le_mul_of_nonneg_left hDη ht
-      _ = C₀ ^ 2 * t := by ring
-  have hh2 : h ^ 2 ≤ s * t := by
-    calc h ^ 2 ≤ (∑ j, G j ^ 2) * (∑ j, p j ^ 2) := Finset.sum_mul_sq_le_sq_mul_sq _ _ _
-      _ = s * t := by ring
-  rw [hcross, hGcross, hGquad]
-  have e1 := young_cross_term (η := η) (w := w) hlam hs hc2
-  have e2 := young_source_cross (w := w) hC₀ ht hη.1 hη.2 hg2
-  have e3 := young_source_quad hlam hs ht hη.1 hη.2 hh2
-  nlinarith [e1, e2, e3]
+  have e1 := young_cross_term (η := η) (w := w) hlam (by positivity)
+    (sq_sum_bilin_le_of_elliptic hsymm hlam hLam hell_lower hell_upper p Dη hDη)
+  have e2 := young_source_cross (w := w) (g := ∑ j, G j * Dη j) (t := ∑ j, G j ^ 2) hC₀
+    (by positivity) hη.1 hη.2 ((Finset.sum_mul_sq_le_sq_mul_sq _ _ _).trans
+      (by rw [mul_comm (C₀ ^ 2)]; gcongr))
+  have e3 := young_source_quad (h := ∑ j, G j * p j) (s := ∑ j, p j ^ 2) (t := ∑ j, G j ^ 2) hlam
+    (by positivity) (by positivity) hη.1 hη.2
+    ((Finset.sum_mul_sq_le_sq_mul_sq _ _ _).trans_eq (mul_comm _ _))
+  have hc : ∑ i, ∑ j, a i j * p i * (2 * η * Dη j * w) =
+      2 * η * w * ∑ i, ∑ j, a i j * p i * Dη j := by
+    simp only [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  have hg : ∑ j, G j * (2 * η * Dη j * w) = 2 * η * w * ∑ j, G j * Dη j := by
+    simpa [Finset.mul_sum] using Finset.sum_congr rfl fun j _ ↦ by ring
+  have hh : ∑ j, G j * (η ^ 2 * p j) = η ^ 2 * ∑ j, G j * p j := by
+    simpa [Finset.mul_sum] using Finset.sum_congr rfl fun j _ ↦ by ring
+  linarith
 
 /-- **Caccioppoli inequality with a source term.**  If `w` (with weak gradient `p`) satisfies
 `−div(A Dw) = div G` weakly on `B(y, R)`, tested against `η² w` for a cutoff `η` with
@@ -515,105 +340,32 @@ theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r
     ∫ x in Metric.ball y r, ∑ i, p x i ^ 2 ≤
       2 / lam * ((4 * Lam ^ 2 * C₀ ^ 2 / lam + C₀) * (∫ x in Metric.ball y R, w x ^ 2) +
         (C₀ + 1 / lam) * (∫ x in Metric.ball y R, ∑ j, G x j ^ 2)) := by
-  set BR := Metric.ball y R with hBR
-  have hmeas : MeasurableSet BR := Metric.isOpen_ball.measurableSet
-  set Ip := ∫ x in BR, η x ^ 2 * ∑ i, p x i ^ 2 with hIp_def
-  set Iw := ∫ x in BR, w x ^ 2 with hIw_def
-  set IG := ∫ x in BR, ∑ j, G x j ^ 2 with hIG_def
-  set A := 4 * Lam ^ 2 * C₀ ^ 2 / lam + C₀ with hA_def
-  set B := C₀ + 1 / lam with hB_def
-  /- (1) expand the tested identity into its four pieces -/
-  have hexpand : ∀ x, ∑ j, (2 * η x * Dη x j * w x + η x ^ 2 * p x j) *
-      (∑ i, a x i j * p x i + G x j) =
+  have hexp (x) : ∑ j, (2 * η x * Dη x j * w x + η x ^ 2 * p x j) * (∑ i, a x i j * p x i + G x j) =
       (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
       (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) +
       (∑ j, G x j * (2 * η x * Dη x j * w x)) + (∑ j, G x j * (η x ^ 2 * p x j)) := by
-    intro x
-    rw [Finset.sum_comm (f := fun i j ↦ a x i j * p x i * (2 * η x * Dη x j * w x)),
-      Finset.sum_comm (f := fun i j ↦ a x i j * p x i * (η x ^ 2 * p x j)),
+    rw [Finset.sum_comm, Finset.sum_comm (f := fun i j ↦ a x i j * p x i * (η x ^ 2 * p x j)),
       ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [add_mul, mul_add, mul_add, Finset.mul_sum, Finset.mul_sum]
-    have e1 : ∑ i, a x i j * p x i * (2 * η x * Dη x j * w x) =
-        ∑ i, 2 * η x * Dη x j * w x * (a x i j * p x i) :=
-      Finset.sum_congr rfl fun i _ ↦ by ring
-    have e2 : ∑ i, a x i j * p x i * (η x ^ 2 * p x j) =
-        ∑ i, η x ^ 2 * p x j * (a x i j * p x i) :=
-      Finset.sum_congr rfl fun i _ ↦ by ring
-    rw [e1, e2]
+    simp only [← Finset.sum_mul]
     ring
-  have i1 : IntegrableOn (fun x ↦
-      (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
-      (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j))) BR := hint_cross.add hint_quad
-  have i2 : IntegrableOn (fun x ↦
-      (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
-      (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) +
-      (∑ j, G x j * (2 * η x * Dη x j * w x))) BR := i1.add hint_Gcross
-  have hsplit : ∫ x in BR, ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) =
-      -((∫ x in BR, ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
-        (∫ x in BR, ∑ j, G x j * (2 * η x * Dη x j * w x)) +
-        (∫ x in BR, ∑ j, G x j * (η x ^ 2 * p x j))) := by
-    have h := htested
-    simp_rw [hexpand] at h
-    rw [integral_add i2 hint_Gquad, integral_add i1 hint_Gcross,
-      integral_add hint_cross hint_quad] at h
-    linarith
-  /- (2) lower bound `λ Ip ≤ ∫ η² Σ a p p` -/
-  have hlower : lam * Ip ≤ ∫ x in BR, ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) := by
-    rw [hIp_def, ← integral_const_mul]
-    refine setIntegral_mono_on (hint_eta2p2.const_mul _) hint_quad hmeas fun x hx ↦ ?_
-    have hfact : ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) =
-        η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ ↦ by ring
-    rw [hfact]
-    calc lam * (η x ^ 2 * ∑ i, p x i ^ 2) = η x ^ 2 * (lam * ∑ i, p x i ^ 2) := by ring
-      _ ≤ η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j :=
-          mul_le_mul_of_nonneg_left (hell_lower x hx (p x)) (sq_nonneg _)
-  /- (3) the pointwise Young bound, integrated -/
-  have i3 : IntegrableOn (fun x ↦
-      (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
-      (∑ j, G x j * (2 * η x * Dη x j * w x))) BR := hint_cross.add hint_Gcross
-  have i4 : IntegrableOn (fun x ↦
-      (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
-      (∑ j, G x j * (2 * η x * Dη x j * w x)) + (∑ j, G x j * (η x ^ 2 * p x j))) BR :=
-    i3.add hint_Gquad
-  have i5 : IntegrableOn (fun x ↦
-      lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + A * w x ^ 2) BR :=
-    (hint_eta2p2.const_mul _).add (hw2.const_mul _)
-  have i6 : IntegrableOn (fun x ↦
-      lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + A * w x ^ 2 + B * ∑ j, G x j ^ 2) BR :=
-    i5.add (hG2.const_mul _)
-  have hnn : 0 ≤ ∫ x in BR,
-      ((∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
-      (∑ j, G x j * (2 * η x * Dη x j * w x)) + (∑ j, G x j * (η x ^ 2 * p x j)) +
-      (lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + A * w x ^ 2 + B * ∑ j, G x j ^ 2)) :=
-    setIntegral_nonneg hmeas fun x hx ↦
-      tested_source_integrand_nonneg (hsymm x hx) hlam hLam (hell_lower x hx) (hell_upper x hx)
-        hC₀ (hη01 x) (hDη_bd x)
-  rw [integral_add i4 i6, integral_add i3 hint_Gquad, integral_add hint_cross hint_Gcross,
-    integral_add i5 (hG2.const_mul _), integral_add (hint_eta2p2.const_mul _) (hw2.const_mul _),
-    integral_const_mul, integral_const_mul, integral_const_mul] at hnn
-  /- (4) absorb -/
-  have hIp_bd : Ip ≤ 2 / lam * (A * Iw + B * IG) := by
-    have h1 : lam * Ip ≤ lam / 2 * Ip + A * Iw + B * IG := by
-      have := hlower
-      rw [hsplit] at this
+  have hmeas : MeasurableSet (Metric.ball y R) := Metric.isOpen_ball.measurableSet
+  simp only [hexp] at htested
+  have h := mul_setIntegral_le_of_integral_eq_zero hmeas (Metric.ball_subset_ball hrR)
+    (half_pos hlam).le (fun x ↦ by positivity) hint_eta2p2
+    (((hint_cross.add hint_quad).add hint_Gcross).add hint_Gquad)
+    ((hw2.const_mul (4 * Lam ^ 2 * C₀ ^ 2 / lam + C₀)).add (hG2.const_mul (C₀ + 1 / lam))) htested
+    fun x hx ↦ by
+      have h1 := tested_source_integrand_nonneg (hsymm x hx) hlam hLam (hell_lower x hx)
+        (hell_upper x hx) (G := G x) (w := w x) (p := p x) hC₀ (hη01 x) (hDη_bd x)
+      have h2 := mul_sq_mul_sum_sq_le (hell_lower x hx) (p x) (η x)
+      simp only [Pi.add_apply]
       linarith
-    have h2 : lam / 2 * Ip ≤ A * Iw + B * IG := by linarith
-    rw [show 2 / lam * (A * Iw + B * IG) = (A * Iw + B * IG) / (lam / 2) by field_simp,
-      le_div_iff₀ (by positivity)]
-    linarith
-  /- (5) restrict to the small ball -/
-  have hrestrict : ∫ x in Metric.ball y r, ∑ i, p x i ^ 2 ≤ Ip := by
-    have heq : ∀ x ∈ Metric.ball y r, ∑ i, p x i ^ 2 = η x ^ 2 * ∑ i, p x i ^ 2 := by
-      intro x hx; rw [hη1 x hx]; ring
-    rw [setIntegral_congr_fun Metric.isOpen_ball.measurableSet heq]
-    exact setIntegral_mono_set hint_eta2p2
-      (ae_of_all _ fun x ↦ mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      (Filter.Eventually.of_forall (Metric.ball_subset_ball hrR))
-  exact hrestrict.trans hIp_bd
+  rw [setIntegral_congr_fun Metric.isOpen_ball.measurableSet (g := fun x ↦ ∑ i, p x i ^ 2)
+    fun x hx ↦ by simp [hη1 x hx]] at h
+  simp only [Pi.add_apply] at h
+  rw [integral_add (hw2.const_mul _) (hG2.const_mul _), integral_const_mul, integral_const_mul] at h
+  calc _ = 2 / lam * (lam / 2 * ∫ x in Metric.ball y r, ∑ i, p x i ^ 2) := by field_simp
+    _ ≤ _ := by gcongr
 
 end Elliptic

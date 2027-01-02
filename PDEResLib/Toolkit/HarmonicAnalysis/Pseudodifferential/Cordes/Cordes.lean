@@ -18,47 +18,30 @@ local notation "P" => WithLp 2 (E × E)
 /-- The square of the inverse Helmholtz weight is integrable in dimension less than `4`. -/
 private theorem lintegral_inverseHelmholtzWeightSq_ne_top (hd : Module.finrank ℝ E < 4) :
     (∫⁻ x : E, inverseHelmholtzWeightSq x) ≠ ⊤ := by
-  have hd' : (Module.finrank ℝ E : ℝ) < (4 : ℝ) := by exact_mod_cast hd
-  have hi := integrable_rpow_neg_one_add_norm_sq
-    (E := E) (μ := (volume : Measure E)) hd'
-  have hh (x : E) : inverseHelmholtzWeightSq x ≤
-      ENNReal.ofReal (((1 : ℝ) + ‖x‖ ^ 2) ^ (-(4 : ℝ) / 2)) := by
+  have hi := (integrable_rpow_neg_one_add_norm_sq (E := E) (μ := (volume : Measure E))
+    (r := 4) (by exact_mod_cast hd)).lintegral_lt_top
+  refine ((lintegral_mono fun x ↦ ?_).trans_lt hi).ne
+  have hle : 1 + ‖x‖ ^ 2 ≤ helmholtzWeight x := by
     have hpi : 1 ≤ 4 * Real.pi ^ 2 := by nlinarith [Real.pi_gt_three]
-    have hle : (1 : ℝ) + ‖x‖ ^ 2 ≤ helmholtzWeight x := by
-      unfold helmholtzWeight
-      nlinarith [sq_nonneg ‖x‖]
-    unfold inverseHelmholtzWeightSq
-    rw [← ENNReal.ofReal_inv_of_pos (helmholtzWeight_pos x),
-      ← ENNReal.ofReal_pow (inv_nonneg.mpr (helmholtzWeight_pos x).le)]
-    have he : -(4 : ℝ) / 2 = -(2 : ℝ) := by norm_num
-    rw [he, Real.rpow_neg (by positivity : 0 ≤ (1 : ℝ) + ‖x‖ ^ 2), Real.rpow_two, ← inv_pow]
-    exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (inv_nonneg.mpr (helmholtzWeight_pos x).le)
-      (inv_anti₀ (by positivity) hle) 2)
-  refine ne_top_of_le_ne_top ?_ (lintegral_mono hh)
-  rw [← ofReal_integral_eq_lintegral_ofReal hi
-    (Eventually.of_forall fun _ ↦ Real.rpow_nonneg (by positivity) _)]
-  exact ENNReal.ofReal_ne_top
+    exact add_le_add_right (le_mul_of_one_le_left (sq_nonneg _) hpi) 1
+  rw [inverseHelmholtzWeightSq, ← ENNReal.ofReal_inv_of_pos (helmholtzWeight_pos x),
+    ← ENNReal.ofReal_pow (inv_nonneg.mpr (helmholtzWeight_pos x).le),
+    show -(4 : ℝ) / 2 = -(2 : ℕ) by norm_num, Real.rpow_neg (by positivity), Real.rpow_natCast,
+    ← inv_pow]
+  exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (inv_nonneg.mpr (helmholtzWeight_pos x).le)
+    (inv_anti₀ (by positivity) hle) 2)
 
 /-- There is a compactly supported Schwartz function that is not zero. -/
 private theorem exists_nonzero_compact_window :
-    ∃ w : 𝓢(E, ℂ), HasCompactSupport (w : E → ℂ) ∧
-      0 < ∫ x, ‖w x‖ ^ 2 := by
+    ∃ w : 𝓢(E, ℂ), HasCompactSupport (w : E → ℂ) ∧ eLpNorm w 2 volume ≠ 0 := by
   obtain ⟨b, -, hb, hbD, -, hb₀⟩ :=
     exists_contDiff_tsupport_subset (n := (⊤ : ℕ∞)) (s := (univ : Set E))
       (x := (0 : E)) univ_mem
-  let q (x : E) : ℂ := b x
-  have hq : HasCompactSupport q := hb.comp_left (map_zero Complex.ofRealCLM)
-  have hs : ContDiff ℝ ∞ q := Complex.ofRealCLM.contDiff.comp hbD
-  let w := hq.toSchwartzMap hs
-  refine ⟨w, hq, ?_⟩
-  have hz : w 0 = 1 := by
-    change (b (0 : E) : ℂ) = 1
-    rw [hb₀, Complex.ofReal_one]
-  exact (w.continuous.norm.pow 2).integral_pos_of_hasCompactSupport_nonneg_ne_zero
-    (x := 0) (show HasCompactSupport (fun x ↦ ‖w x‖ ^ 2) from by
-      change HasCompactSupport (fun x ↦ ‖q x‖ ^ 2)
-      simp only [pow_two]
-      exact hq.norm.mul_right (f' := fun x ↦ ‖q x‖)) (fun _ ↦ sq_nonneg _) (by rw [hz]; norm_num)
+  have hq : HasCompactSupport fun x ↦ (b x : ℂ) := hb.comp_left Complex.ofReal_zero
+  refine ⟨hq.toSchwartzMap (Complex.ofRealCLM.contDiff.comp hbD), hq, fun h ↦ ?_⟩
+  rw [eLpNorm_eq_zero_iff two_ne_zero,
+    (SchwartzMap.continuous _).ae_eq_iff_eq volume continuous_zero] at h
+  exact one_ne_zero ((congrArg Complex.ofReal hb₀).symm.trans (congrFun h 0))
 
 /-- Cordes's bilinear bound for smooth left symbols in dimension at most
 three, with only two bounded derivatives required in each block. -/
@@ -70,15 +53,9 @@ theorem exists_enorm_leftSymbolPairing_le (hd : Module.finrank ℝ E < 4) :
   obtain ⟨w, hw, hpos⟩ := exists_nonzero_compact_window (E := E)
   obtain ⟨D, hD, hSob⟩ := exists_lintegral_sq_localSymbol_helmholtz_le w hw
   let W := ∫⁻ x, ‖w x‖ₑ ^ 2
-  have hWe : ENNReal.ofReal (∫ x, ‖w x‖ ^ 2 : ℝ) = W := by
-    rw [ofReal_integral_eq_lintegral_ofReal
-      ((w.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num))
-      (Eventually.of_forall fun x ↦ sq_nonneg ‖w x‖)]
-    apply lintegral_congr
-    intro x
-    rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
-  have hW₀ : W ≠ 0 := hWe ▸ ENNReal.ofReal_ne_zero_iff.mpr hpos
-  have hWt : W ≠ ⊤ := hWe ▸ ENNReal.ofReal_ne_top
+  have hWe : eLpNorm w 2 volume ^ 2 = W := eLpNorm_two_sq (by fun_prop)
+  have hW₀ : W ≠ 0 := hWe ▸ pow_ne_zero 2 hpos
+  have hWt : W ≠ ⊤ := hWe ▸ ENNReal.pow_ne_top (w.memLp 2 two_ne_zero volume).eLpNorm_ne_top
   let B := ∫⁻ x : E, inverseHelmholtzWeightSq x
   refine ⟨D * B * W⁻¹, ENNReal.mul_ne_top
     (ENNReal.mul_ne_top hD (lintegral_inverseHelmholtzWeightSq_ne_top hd))
@@ -128,10 +105,11 @@ private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Conti
       (RCLike.continuous_conj.comp_aestronglyMeasurable (Lp.aestronglyMeasurable u))
       (Eventually.of_forall fun x ↦ (RCLike.norm_conj (u x)).symm)
   have he : q =ᵐ[volume] (fun x ↦ conj (u x)) := by
-    refine FourierL2.ae_eq_of_integral_schwartz_mul_eq hq.locallyIntegrable
+    refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq hq.locallyIntegrable
       (hU.locallyIntegrable one_le_two) fun f ↦ ?_
     have h := LinearMap.extendOfNorm_eq (f := T) denseRange_schwartzToL2 ⟨B, hB⟩ f
     change S (schwartzToL2 f) = ∫ x, f x * q x at h
+    simp only [smul_eq_mul]
     rw [← h, ← hu, InnerProductSpace.toDual_apply_apply, MeasureTheory.L2.inner_def]
     apply integral_congr_ae
     filter_upwards [f.coeFn_toLp two_ne_zero volume] with x hx
@@ -163,8 +141,6 @@ private theorem integrable_leftQuantize_integrand {a : P → ℂ} (ha : Continuo
   refine ((𝓕 g).integrable.norm.const_mul M).mono'
     (Continuous.aestronglyMeasurable ?_) (Eventually.of_forall
       (norm_leftQuantize_integrand_le hM g x))
-  have ht := (WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm.continuous
-  have hg := (𝓕 g).continuous
   fun_prop
 
 /-- The left quantization of a bounded continuous symbol gives continuous functions. -/
@@ -251,18 +227,10 @@ theorem exists_bounded_leftQuantization (hd : Module.finrank ℝ E < 4) :
   let F (g : 𝓢(E, ℂ)) : L² := (hLp g).toLp (leftQuantize a g)
   let T : 𝓢(E, ℂ) →ₗ[ℂ] L² :=
     { toFun := F
-      map_add' := fun f g ↦ by
-        apply Lp.ext
-        filter_upwards [(hLp (f + g)).coeFn_toLp, (hLp f).coeFn_toLp,
-          (hLp g).coeFn_toLp, Lp.coeFn_add (F f) (F g)] with x hfg hf hg hx
-        change F (f + g) x = (F f + F g) x
-        rw [hfg, hx, Pi.add_apply, hf, hg, leftQuantize_add ha.continuous hM.norm_le]
-      map_smul' := fun c f ↦ by
-        apply Lp.ext
-        filter_upwards [(hLp (c • f)).coeFn_toLp, (hLp f).coeFn_toLp,
-          Lp.coeFn_smul c (F f)] with x hcf hf hx
-        change F (c • f) x = (c • F f) x
-        rw [hcf, hx, Pi.smul_apply, hf, leftQuantize_smul, smul_eq_mul] }
+      map_add' := fun f g ↦ MemLp.toLp_congr _ ((hLp f).add (hLp g)) (.of_forall fun x ↦
+        leftQuantize_add ha.continuous hM.norm_le f g x)
+      map_smul' := fun c f ↦ MemLp.toLp_congr _ ((hLp f).const_smul c) (.of_forall fun x ↦
+        leftQuantize_smul a c f x) }
   have hT (g : 𝓢(E, ℂ)) : ‖T g‖ ≤ (C * M) * ‖schwartzToL2 g‖ :=
     (h ha hM g).choose_spec
   have hM₀ := (norm_nonneg (a 0)).trans (hM.norm_le 0)

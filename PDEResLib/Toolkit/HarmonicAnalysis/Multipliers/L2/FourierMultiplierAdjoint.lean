@@ -67,39 +67,25 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem mulL2_add (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s (f + g) = mulL2 s f + mulL2 s g := by
   refine Lp.ext ?_
-  have h1 := coeFn_mulL2 s (f + g)
-  have h2 := coeFn_mulL2 s f
-  have h3 := coeFn_mulL2 s g
-  have h4 := Lp.coeFn_add (mulL2 s f) (mulL2 s g)
-  have h5 := Lp.coeFn_add f g
-  filter_upwards [h1, h2, h3, h4, h5] with x h1 h2 h3 h4 h5
+  filter_upwards [coeFn_mulL2 s (f + g), coeFn_mulL2 s f, coeFn_mulL2 s g,
+    Lp.coeFn_add (mulL2 s f) (mulL2 s g), Lp.coeFn_add f g] with x h1 h2 h3 h4 h5
   rw [h1, h4, Pi.add_apply, h2, h3, h5, Pi.add_apply, mul_add]
 
 /-- `mulL2 s` preserves scalar multiplication. -/
 theorem mulL2_smul (s : BoundedSymbol V) (c : ℂ) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s (c • g) = c • mulL2 s g := by
   refine Lp.ext ?_
-  have h1 := coeFn_mulL2 s (c • g)
-  have h2 := coeFn_mulL2 s g
-  have h4 := Lp.coeFn_smul c (mulL2 s g)
-  have h5 := Lp.coeFn_smul c g
-  filter_upwards [h1, h2, h4, h5] with x h1 h2 h4 h5
+  filter_upwards [coeFn_mulL2 s (c • g), coeFn_mulL2 s g, Lp.coeFn_smul c (mulL2 s g),
+    Lp.coeFn_smul c g] with x h1 h2 h4 h5
   rw [h1, h4, Pi.smul_apply, h2, h5, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
   ring
 
 /-- `‖m · g‖ ≤ ‖m‖_∞ ‖g‖`. -/
 theorem norm_mulL2_le (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     ‖mulL2 s g‖ ≤ s.bound * ‖g‖ := by
-  have hb : 0 ≤ s.bound := s.bound_nonneg
-  have hsq : ‖mulL2 s g‖ ^ 2 ≤ (s.bound * ‖g‖) ^ 2 := by
-    rw [norm_mulL2_sq, mul_pow, norm_sq_eq_integral, ← integral_const_mul]
-    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x ↦ by positivity)
-      ((Lp.memLp g).integrable_norm_pow two_ne_zero |>.const_mul _)
-      (Filter.Eventually.of_forall fun x ↦ ?_)
-    have := s.norm_le x
-    have h0 := norm_nonneg (s.m x)
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h0 this 2) (by positivity)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
+  refine Lp.norm_le_mul_norm_of_ae_le_mul ((coeFn_mulL2 s g).mono fun x hx ↦ ?_)
+  rw [hx, norm_mul]
+  exact mul_le_mul_of_nonneg_right (s.norm_le x) (norm_nonneg _)
 
 /-- Multiplication by a bounded symbol as a bounded operator on `L²`. -/
 def mulL2CLM (s : BoundedSymbol V) :
@@ -117,10 +103,8 @@ def mulL2CLM (s : BoundedSymbol V) :
 theorem mulL2_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s₁ (mulL2 s₂ g) = mulL2 (s₁.mul s₂) g := by
   refine Lp.ext ?_
-  have h1 := coeFn_mulL2 s₁ (mulL2 s₂ g)
-  have h2 := coeFn_mulL2 s₂ g
-  have h3 := coeFn_mulL2 (s₁.mul s₂) g
-  filter_upwards [h1, h2, h3] with x h1 h2 h3
+  filter_upwards [coeFn_mulL2 s₁ (mulL2 s₂ g), coeFn_mulL2 s₂ g, coeFn_mulL2 (s₁.mul s₂) g]
+    with x h1 h2 h3
   rw [h1, h2, h3, BoundedSymbol.mul_m, mul_assoc]
 
 /-! ### Linearity, boundedness and composition of `multiplier` -/
@@ -180,23 +164,16 @@ theorem inner_mulL2_left (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure
     inner ℂ (mulL2 s f) g = inner ℂ f (mulL2 s.conjSymbol g) := by
   rw [L2.inner_def, L2.inner_def]
   refine integral_congr_ae ?_
-  have h1 := coeFn_mulL2 s f
-  have h2 := coeFn_mulL2 s.conjSymbol g
-  filter_upwards [h1, h2] with x h1 h2
+  filter_upwards [coeFn_mulL2 s f, coeFn_mulL2 s.conjSymbol g] with x h1 h2
   rw [RCLike.inner_apply, RCLike.inner_apply, h1, h2, BoundedSymbol.conjSymbol_m, map_mul]
   ring
 
 /-- `⟪T_m f, g⟫ = ⟪f, T_{conj m} g⟫` in `L²` (Plancherel). -/
 theorem inner_multiplier_left (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
     inner ℂ (multiplier s f) g = inner ℂ f (multiplier s.conjSymbol g) := by
-  unfold multiplier
-  have e1 : inner ℂ (𝓕⁻ (mulL2 s (𝓕 f)) : Lp ℂ 2 (volume : Measure V)) g =
-      inner ℂ (mulL2 s (𝓕 f)) (𝓕 g : Lp ℂ 2 (volume : Measure V)) := by
-    rw [← Lp.inner_fourier_eq, FourierTransform.fourier_fourierInv_eq]
-  have e2 : inner ℂ f (𝓕⁻ (mulL2 s.conjSymbol (𝓕 g)) : Lp ℂ 2 (volume : Measure V)) =
-      inner ℂ (𝓕 f : Lp ℂ 2 (volume : Measure V)) (mulL2 s.conjSymbol (𝓕 g)) := by
-    rw [← Lp.inner_fourier_eq, FourierTransform.fourier_fourierInv_eq]
-  rw [e1, e2, inner_mulL2_left]
+  rw [multiplier, multiplier, ← Lp.inner_fourier_eq, ← Lp.inner_fourier_eq f,
+    FourierTransform.fourier_fourierInv_eq, FourierTransform.fourier_fourierInv_eq,
+    inner_mulL2_left]
 
 /-- **Adjoint of a Fourier multiplier**: `(T_m)† = T_{conj m}`. -/
 theorem adjoint_multiplierCLM (s : BoundedSymbol V) :

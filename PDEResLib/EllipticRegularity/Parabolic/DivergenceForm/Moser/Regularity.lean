@@ -64,15 +64,6 @@ theorem Moser.exists_ae_abs_le_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam : 
     refine (setLAverage_lt_top ?_).ne
     rw [restrict_cylinder]
     exact hu'.1.memLp.integrable_sq.lintegral_lt_top.ne
-  have key {w : ℝ} (hw : ENNReal.ofReal w ^ (2 : ℝ) ≤ ENNReal.ofReal C * I) :
-      w ≤ √C * (I ^ (1 / 2 : ℝ)).toReal := by
-    rcases le_or_gt w 0 with h2 | h2
-    · exact h2.trans (by positivity)
-    rw [← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow, ← Real.sqrt_mul hC.le]
-    refine Real.le_sqrt_of_sq_le ?_
-    rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow h2.le, ← ENNReal.ofReal_toReal hI,
-      ← ENNReal.ofReal_mul hC.le] at hw
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hw
   have hle (v : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (hv : ∀ y, v y ^ 2 = u y ^ 2) :
       ⨍⁻ y in cylinder z R, ENNReal.ofReal (v y) ^ (2 : ℝ) ≤ I := by
     refine laverage_mono_ae (.of_forall fun y ↦ ?_)
@@ -83,8 +74,10 @@ theorem Moser.exists_ae_abs_le_of_isWeakSolution (d : ℕ+) {lam : ℝ} (hlam : 
     · rw [ENNReal.ofReal_pow h2]
   filter_upwards [h hu'.isWeakSubsolution hA' hκ hR, h hneg.isWeakSubsolution hA' hκ hR]
     with y h2 h3
-  have h4 := key (h2.trans (mul_le_mul' le_rfl (hle u fun _ ↦ rfl)))
-  have h5 := key (h3.trans (mul_le_mul' le_rfl (hle (-u) fun y ↦ by simp)))
+  have h4 := le_sqrt_mul_toReal_of_ofReal_rpow_two_le hC.le hI
+    (h2.trans (mul_le_mul' le_rfl (hle u fun _ ↦ rfl)))
+  have h5 := le_sqrt_mul_toReal_of_ofReal_rpow_two_le hC.le hI
+    (h3.trans (mul_le_mul' le_rfl (hle (-u) fun y ↦ by simp)))
   rw [Pi.neg_apply] at h5
   exact abs_le.2 ⟨by linarith, h4⟩
 

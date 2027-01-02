@@ -54,9 +54,6 @@ instance : CoeFun (C0Semigroup 𝕜 X) fun _ ↦ ℝ → X →L[𝕜] X := ⟨to
 
 variable (T : C0Semigroup 𝕜 X)
 
-/-- `T.toFun` equals the underlying function of `T`. -/
-@[simp] theorem toFun_eq_coe : T.toFun = ⇑T := rfl
-
 /-- `T 0` equals one. -/
 @[simp] theorem map_zero : T 0 = 1 := T.map_zero'
 
@@ -82,8 +79,7 @@ theorem continuousOn_apply (x : X) : ContinuousOn (fun t ↦ T t x) (Ici 0) :=
 
 /-- Strong continuity at `0`: `T t x → x` as `t → 0⁺`. -/
 theorem tendsto_apply_zero (x : X) : Tendsto (fun t ↦ T t x) (𝓝[≥] 0) (𝓝 x) := by
-  have h := T.continuousOn_apply x 0 self_mem_Ici
-  rwa [ContinuousWithinAt, T.map_zero_apply] at h
+  simpa [ContinuousWithinAt, T.map_zero_apply] using T.continuousOn_apply x 0 self_mem_Ici
 
 /-- Strong continuity at `0` from the right. -/
 theorem tendsto_apply_zero' (x : X) : Tendsto (fun t ↦ T t x) (𝓝[>] 0) (𝓝 x) :=
@@ -102,9 +98,7 @@ theorem IsBound.norm_apply_le {M ω : ℝ} (h : T.IsBound M ω) {t : ℝ} (ht : 
 
 /-- The constant of an exponential bound is nonnegative. -/
 theorem IsBound.nonneg {M ω : ℝ} (h : T.IsBound M ω) : 0 ≤ M := by
-  have := h 0 le_rfl
-  simp only [mul_zero, Real.exp_zero, mul_one] at this
-  exact (norm_nonneg _).trans this
+  simpa using (norm_nonneg _).trans (h 0 le_rfl)
 
 /-- A growth bound stays true with larger constants. -/
 theorem IsBound.mono {M M' ω ω' : ℝ} (h : T.IsBound M ω) (hM : M ≤ M') (hω : ω ≤ ω') :
@@ -127,62 +121,60 @@ theorem exists_isBound [CompleteSpace X] : ∃ M ω : ℝ, 1 ≤ M ∧ 0 ≤ ω 
   have hM0 : 0 < M := lt_of_lt_of_le one_pos hM1
   have hbase : ∀ r ∈ Icc (0 : ℝ) 1, ‖T r‖ ≤ M := fun r hr ↦
     (hC ⟨r, hr⟩).trans (le_max_left _ _)
-  have hind : ∀ n : ℕ, ∀ r ∈ Icc (0 : ℝ) 1, ‖T (n + r)‖ ≤ M ^ (n + 1) := by
-    intro n
+  have hpow (n : ℕ) : ‖T n‖ ≤ M ^ n := by
     induction n with
-    | zero => intro r hr; simpa using hbase r hr
+    | zero => simpa [ContinuousLinearMap.one_def] using ContinuousLinearMap.norm_id_le
     | succ n ih =>
-      intro r hr
-      have h : ((n + 1 : ℕ) : ℝ) + r = 1 + (n + r) := by push_cast; ring
-      rw [h, T.map_add zero_le_one (add_nonneg n.cast_nonneg hr.1)]
-      calc ‖T 1 * T (n + r)‖ ≤ ‖T 1‖ * ‖T (n + r)‖ := norm_mul_le _ _
-        _ ≤ M * M ^ (n + 1) :=
-          mul_le_mul (hbase 1 ⟨zero_le_one, le_rfl⟩) (ih r hr) (norm_nonneg _) hM0.le
-        _ = M ^ (n + 1 + 1) := by ring
+      rw [Nat.cast_succ, T.map_add n.cast_nonneg zero_le_one, pow_succ]
+      exact (norm_mul_le _ _).trans (mul_le_mul ih (hbase 1 ⟨zero_le_one, le_rfl⟩)
+        (norm_nonneg _) (by positivity))
   refine ⟨M, Real.log M, hM1, Real.log_nonneg hM1, fun t ht ↦ ?_⟩
-  set n := ⌊t⌋₊
-  have hn : (n : ℝ) ≤ t := Nat.floor_le ht
-  have hr : t - n ∈ Icc (0 : ℝ) 1 := ⟨sub_nonneg.2 hn, by linarith [Nat.lt_floor_add_one t]⟩
-  have h1 := hind n (t - n) hr
-  have e : (n : ℝ) + (t - n) = t := by ring
-  rw [e] at h1
-  have hMn : M ^ n = Real.exp (n * Real.log M) := by rw [Real.exp_natCast_mul, Real.exp_log hM0]
-  calc ‖T t‖ ≤ M ^ (n + 1) := h1
-    _ = M * M ^ n := by ring
+  have hn : 0 ≤ t - ⌊t⌋₊ := sub_nonneg.2 (Nat.floor_le ht)
+  calc ‖T t‖ = ‖T ⌊t⌋₊ * T (t - ⌊t⌋₊)‖ := by
+        rw [← T.map_add (Nat.cast_nonneg _) hn, add_sub_cancel]
+    _ ≤ M ^ ⌊t⌋₊ * M := (norm_mul_le _ _).trans (mul_le_mul (hpow _)
+        (hbase _ ⟨hn, by linarith [Nat.lt_floor_add_one t]⟩) (norm_nonneg _) (by positivity))
     _ ≤ M * Real.exp (Real.log M * t) := by
-      refine mul_le_mul_of_nonneg_left ?_ hM0.le
-      rw [hMn]
-      exact Real.exp_le_exp.2 (by nlinarith [Real.log_nonneg hM1])
+        rw [mul_comm, mul_comm _ t, ← Real.exp_log (pow_pos hM0 _), Real.log_pow]
+        have := Real.log_nonneg hM1
+        gcongr
+        exact Nat.floor_le ht
 
 /-- Joint continuity of `(t, x) ↦ T t x` on `[0, ∞) × X`. -/
 theorem continuousOn_uncurry [CompleteSpace X] :
     ContinuousOn (fun p : ℝ × X ↦ T p.1 p.2) (Ici 0 ×ˢ univ) := by
   obtain ⟨M, ω, hM1, hω, hT⟩ := T.exists_isBound
   intro p hp
-  have hp1 : 0 ≤ p.1 := hp.1
-  set K := M * Real.exp (ω * (p.1 + 1))
-  have h2 : Tendsto (fun q : ℝ × X ↦ T q.1 p.2) (𝓝[Ici 0 ×ˢ univ] p) (𝓝 (T p.1 p.2)) :=
-    ((T.continuousOn_apply p.2).comp continuousOn_fst
-      (fun _ (hq : _ ∈ Ici (0 : ℝ) ×ˢ (univ : Set X)) ↦ hq.1)) p hp
-  have h1 : Tendsto (fun q : ℝ × X ↦ T q.1 (q.2 - p.2)) (𝓝[Ici 0 ×ˢ univ] p) (𝓝 0) := by
-    have hlim : Tendsto (fun q : ℝ × X ↦ K * ‖q.2 - p.2‖) (𝓝[Ici 0 ×ˢ univ] p) (𝓝 0) := by
-      have : Tendsto (fun q : ℝ × X ↦ ‖q.2 - p.2‖) (𝓝 p) (𝓝 0) := by
-        have hc : Continuous fun q : ℝ × X ↦ ‖q.2 - p.2‖ :=
-          (continuous_snd.sub continuous_const).norm
-        simpa using hc.tendsto p
-      simpa using (this.const_mul K).mono_left nhdsWithin_le_nhds
-    refine squeeze_zero_norm' ?_ hlim
-    have hlt : ∀ᶠ q in 𝓝[Ici 0 ×ˢ univ] p, q.1 < p.1 + 1 :=
-      nhdsWithin_le_nhds ((continuous_fst.tendsto p).eventually (gt_mem_nhds (by linarith)))
-    filter_upwards [self_mem_nhdsWithin, hlt] with q hq hq2
-    refine (hT.norm_apply_le hq.1 _).trans ?_
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-    exact mul_le_mul_of_nonneg_left
-      (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hq2.le hω)) (by linarith)
-  have := h1.add h2
-  rw [zero_add] at this
-  refine this.congr fun q ↦ ?_
-  simp [map_sub]
+  have h := continuousOn_prod_of_continuousOn_lipschitzOnWith' (fun q : ℝ × X ↦ T q.1 q.2)
+    (s := Icc 0 (p.1 + 1)) (t := univ) (M * Real.exp (ω * (p.1 + 1))).toNNReal
+    (fun t ht ↦ ((T t).lipschitzWith.weaken ?_).lipschitzOnWith)
+    fun x _ ↦ (T.continuousOn_apply x).mono Icc_subset_Ici_self
+  · refine (h p ⟨⟨hp.1, by linarith⟩, hp.2⟩).mono_of_mem_nhdsWithin ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
+      ((continuous_fst.tendsto p).eventually (gt_mem_nhds (lt_add_one p.1)))] with q hq hq2
+    exact ⟨⟨hq.1, hq2.le⟩, hq.2⟩
+  · refine NNReal.coe_le_coe.1 (((hT t ht.1).trans ?_).trans (Real.le_coe_toNNReal _))
+    gcongr
+    exact ht.2
+
+/-- Joint continuity of `(t, x) ↦ T (max t 0) x` on `ℝ × X`: the semigroup extended by the
+identity to negative times. -/
+theorem continuous_uncurry_max [CompleteSpace X] :
+    Continuous fun p : ℝ × X ↦ T (max p.1 0) p.2 :=
+  T.continuousOn_uncurry.comp_continuous (f := fun p : ℝ × X ↦ (max p.1 0, p.2)) (by fun_prop)
+    fun _ ↦ ⟨mem_Ici.2 (le_max_right _ _), mem_univ _⟩
+
+/-- Continuity of `r ↦ T (a r) (f r)` for continuous `a ≥ 0` and `f`. -/
+theorem continuousOn_comp_apply [CompleteSpace X] {a : ℝ → ℝ} {f : ℝ → X} {s : Set ℝ}
+    (ha : ContinuousOn a s) (hf : ContinuousOn f s) (has : ∀ r ∈ s, 0 ≤ a r) :
+    ContinuousOn (fun r ↦ T (a r) (f r)) s :=
+  T.continuousOn_uncurry.comp (ha.prodMk hf) fun r hr ↦ ⟨has r hr, mem_univ _⟩
+
+/-- Continuity of the Duhamel integrand `s ↦ T (t − s) g(s)` on `[0, t]`. -/
+theorem continuousOn_sub_apply [CompleteSpace X] {g : ℝ → X} {t : ℝ}
+    (hg : ContinuousOn g (Icc 0 t)) : ContinuousOn (fun s ↦ T (t - s) (g s)) (Icc 0 t) :=
+  T.continuousOn_comp_apply (continuousOn_const.sub continuousOn_id) hg
+    fun _ hs ↦ sub_nonneg.2 hs.2
 
 /-- The rescaled semigroup `t ↦ e^{−μt} T t`. -/
 def rescale (μ : ℝ) : C0Semigroup 𝕜 X where

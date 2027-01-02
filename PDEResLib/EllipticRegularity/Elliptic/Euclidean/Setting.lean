@@ -26,6 +26,11 @@ The abstract theorems (`Elliptic/Energy/Boundedness.lean`,
 * `ae_abs_le_of_memDeGiorgi` — `|u| ≤ C (⨍_{B_R} |u|ᵖ)^{1/p}` in `B_{R/2}` for
   `u ∈ W^{1,p}(B_R) ∩ DG_p(B_R)`;
 * `exists_holder_deGiorgi` — Hölder continuity for `u` in `DG_p` on `B_2`.
+
+## References
+
+* E. De Giorgi, *Sulla differenziabilità e l'analiticità delle estremali degli integrali multipli
+  regolari*, Mem. Accad. Sci. Torino, 1957.
 -/
 
 open MeasureTheory Metric TopologicalSpace PDEResLib
@@ -96,43 +101,29 @@ theorem euclideanAdm_affine {x : EuclideanSpace ℝ (Fin d)} {r : ℝ} :
   have hc : MemWkp volume B (ENNReal.ofReal p) 1 fun _ ↦ b :=
     memWkp_one_iff.2 ⟨memLp_const b, 0, hasWeakFDeriv_const b,
       MemLp.zero (ε := EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)⟩
-  have hD : HasWeakFDeriv volume B (fun y ↦ a * u y + b)
-      fun y ↦ a • weakFDeriv volume B u (id y) :=
-    ((((hu.hasWeakFDeriv_weakFDeriv le_rfl).const_smul a).add
-      (hasWeakFDeriv_const (μ := volume) (Ω := B) b))).congr_ae
-      (ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun _ ↦ by simp)
-  have hgrad := norm_weakFDeriv_ae_eq_of_hasWeakFDeriv _ u a id hD
-  simp only [id, abs_of_nonneg ha] at hgrad
-  refine ⟨((hu.const_smul a).add hc).congr_ae (ae_of_all _ fun _ ↦ rfl), ?_,
-    fun y ↦ mul_nonneg ha (hg0 y)⟩
-  filter_upwards [hgrad, hg] with y h1 h2
-  rw [h1, h2]
+  refine ⟨(hu.const_smul a).add hc, ?_, fun y ↦ mul_nonneg ha (hg0 y)⟩
+  filter_upwards [((hu.hasWeakFDeriv_weakFDeriv le_rfl).const_smul a).add
+    (hasWeakFDeriv_const b) |>.weakFDeriv_ae_eq, hg] with y h1 h2
+  exact (congrArg norm h1).trans (by simp [norm_smul, abs_of_nonneg ha, ← h2])
 
 /-- Admissible pairs are closed under `(u, g) ↦ (−u, g)`. -/
 theorem euclideanAdm_neg {x : EuclideanSpace ℝ (Fin d)} {r : ℝ} :
     ∀ ug ∈ euclideanAdm d p x r, ((fun y ↦ -ug.1 y), ug.2) ∈ euclideanAdm d p x r := by
   rintro ⟨u, g⟩ ⟨hu, hg, hg0⟩
-  set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x r, isOpen_ball⟩
-  have hD : HasWeakFDeriv volume B (fun y ↦ -u y)
-      fun y ↦ (-1 : ℝ) • weakFDeriv volume B u (id y) :=
-    (hu.hasWeakFDeriv_weakFDeriv le_rfl).neg.congr_ae (ae_of_all _ fun _ ↦ rfl)
-      (ae_of_all _ fun _ ↦ by simp)
-  have hgrad := norm_weakFDeriv_ae_eq_of_hasWeakFDeriv _ u (-1) id hD
-  simp only [id, abs_neg, abs_one, one_mul] at hgrad
-  exact ⟨hu.neg, hgrad.trans hg, hg0⟩
+  refine ⟨hu.neg, ?_, hg0⟩
+  filter_upwards [(hu.hasWeakFDeriv_weakFDeriv le_rfl).neg.weakFDeriv_ae_eq, hg] with y h1 h2
+  exact (congrArg norm h1).trans ((norm_neg _).trans h2)
 
 /-- The first component of an admissible pair is in `Lᵖ` on the ball. -/
 theorem euclideanAdm_lintegral_lt_top (hp : 0 < p) {x : EuclideanSpace ℝ (Fin d)} {r : ℝ} :
     ∀ ug ∈ euclideanAdm d p x r, ∫⁻ y in ball x r, ENNReal.ofReal (|ug.1 y| ^ p) < ⊤ := by
   rintro ⟨u, g⟩ ⟨hu, -, -⟩
   have hm : AEStronglyMeasurable u (volume.restrict (ball x r)) := hu.memLp.aestronglyMeasurable
-  have hn := eLpNorm_norm (p := ENNReal.ofReal p) (μ := volume.restrict (ball x r)) u hm
-  simp only [Real.norm_eq_abs] at hn
   dsimp only
-  have habs : AEStronglyMeasurable (fun y ↦ |u y|) (volume.restrict (ball x r)) :=
-    hm.norm
-  rw [← eLpNorm_ofReal_rpow hp habs (fun y ↦ abs_nonneg _), hn]
-  exact ENNReal.rpow_lt_top_of_nonneg hp.le hu.memLp.eLpNorm_ne_top
+  rw [← eLpNorm_ofReal_rpow hp (f := fun y ↦ |u y|) hm.norm fun y ↦ abs_nonneg _]
+  refine ENNReal.rpow_lt_top_of_nonneg hp.le ?_
+  rw [show (fun y ↦ |u y|) = fun y ↦ ‖u y‖ from rfl, eLpNorm_norm u hm]
+  exact hu.memLp.eLpNorm_ne_top
 
 /-! ### The isoperimetric inequality for pairs -/
 
@@ -154,49 +145,33 @@ theorem exists_isoperimetric_pair (hp : 1 ≤ p) :
             ∫⁻ y in ball x₀ r ∩ {y | k < u y ∧ u y < h}, ENNReal.ofReal (g y) := by
   obtain ⟨C', hC', hI⟩ := exists_isoperimetric_of_subset
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (by simp)
-  set V₁ := (volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal
-  have hV₁t : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
-  have hV₁ : 0 < V₁ := ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' hV₁t
+  set V₁ := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)
+  have hV₁ : 0 < V₁ := volume_real_ball_pos d
   set a := 1 - 1 / (d : ℝ)
   have hd : (d : ℝ) ≠ 0 := by exact_mod_cast d.pos.ne'
   refine ⟨C' * V₁ ^ (-a), by positivity, ?_⟩
   intro x₀ r hr Ω hBΩ v hv u g hvu hvg k h hkh hZ
-  set B := ball x₀ r
-  have hB : MeasurableSet B := measurableSet_ball
-  have hvu' := (ae_restrict_iff' hB).1 hvu
-  have hm : ∀ P : ℝ → Prop, volume (B ∩ {y | P (v y)}) = volume (B ∩ {y | P (u y)}) :=
-    fun P ↦ measure_congr <| by
-      filter_upwards [hvu'] with y hy
-      change (y ∈ B ∧ P (v y)) ↔ (y ∈ B ∧ P (u y))
-      exact ⟨fun h' ↦ ⟨h'.1, hy h'.1 ▸ h'.2⟩, fun h' ↦ ⟨h'.1, (hy h'.1).symm ▸ h'.2⟩⟩
-  have hiso := hI x₀ r hr Ω hBΩ (ENNReal.ofReal p) (ENNReal.one_le_ofReal.2 hp) v hv k h hkh
-    (by rw [hm (· ≤ k)]; exact hZ)
-  have hint : ∫⁻ y in B ∩ {y | k < v y ∧ v y < h}, ‖weakFDeriv volume Ω v y‖ₑ =
-      ∫⁻ y in B ∩ {y | k < u y ∧ u y < h}, ENNReal.ofReal (g y) := by
-    rw [Measure.restrict_congr_set (show (B ∩ {y | k < v y ∧ v y < h} : Set _) =ᵐ[volume]
-      (B ∩ {y | k < u y ∧ u y < h} : Set _) from by
-        filter_upwards [hvu'] with y hy
-        change (y ∈ B ∧ (k < v y ∧ v y < h)) ↔ (y ∈ B ∧ (k < u y ∧ u y < h))
-        exact ⟨fun h' ↦ ⟨h'.1, hy h'.1 ▸ h'.2⟩,
-          fun h' ↦ ⟨h'.1, (hy h'.1).symm ▸ h'.2⟩⟩)]
-    refine lintegral_congr_ae ?_
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left hvg] with y hy
-    rw [← ofReal_norm, hy]
-  rw [hm (· ≤ k), hm (h ≤ ·), hint, finrank_euclideanSpace_fin] at hiso
+  set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x₀ r, isOpen_ball⟩
+  -- the inequality for `u` on the ball
+  have hug : ∀ᵐ y ∂volume.restrict (ball x₀ r), ‖weakFDeriv volume B u y‖ = g y := by
+    filter_upwards [((hv.hasWeakFDeriv_weakFDeriv le_rfl).mono
+      (show B ≤ Ω from hBΩ)).weakFDeriv_ae_eq,
+      weakFDeriv_congr_ae (μ := volume) (Ω := B) hvu, hvg] with y h1 h2 h3
+    rw [← h2, h1, h3]
+  have hiso := hI x₀ r hr B subset_rfl (ENNReal.ofReal p) (ENNReal.one_le_ofReal.2 hp) u
+    ((hv.mono_set hBΩ).congr_ae hvu) k h hkh hZ
+  rw [lintegral_congr_ae (ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left
+    (hug.mono fun y hy ↦ show _ = ENNReal.ofReal (g y) by rw [← ofReal_norm, hy])),
+    finrank_euclideanSpace_fin] at hiso
   refine hiso.trans_eq ?_
   -- `C' rᵈ = C r |B_r|^{1−1/d}` with `|B_r| = rᵈ |B_1|`
-  have hvol : volume B ^ a = ENNReal.ofReal ((r ^ (d : ℕ) * V₁) ^ a) := by
-    rw [Measure.addHaar_ball_of_pos volume x₀ hr, finrank_euclideanSpace_fin,
-      ← ENNReal.ofReal_toReal hV₁t, ← ENNReal.ofReal_mul (by positivity),
-      ENNReal.ofReal_rpow_of_nonneg (by positivity)
-        (sub_nonneg.mpr (div_le_one_of_le₀ (Nat.one_le_cast.mpr d.pos) (by positivity)))]
-  change _ = ENNReal.ofReal (C' * V₁ ^ (-a) * r) * volume B ^ a * _
+  have hvol : volume (ball x₀ r) ^ a = ENNReal.ofReal ((r ^ (d : ℕ) * V₁) ^ a) := by
+    rw [volume_ball_eq x₀ hr, ENNReal.ofReal_rpow_of_pos (by positivity)]
   rw [hvol, ← ENNReal.ofReal_mul (by positivity)]
   congr 2
   rw [Real.mul_rpow (by positivity) hV₁.le, ← Real.rpow_natCast, ← Real.rpow_mul hr.le,
     show ((d : ℕ) : ℝ) * a = ((d : ℕ) : ℝ) - 1 by simp only [a]; field_simp,
     Real.rpow_sub_one hr.ne', Real.rpow_neg hV₁.le]
-  have : 0 < V₁ ^ a := Real.rpow_pos_of_pos hV₁ a
   field_simp
 
 /-! ### The Euclidean energy setting -/

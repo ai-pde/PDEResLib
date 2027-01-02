@@ -61,29 +61,36 @@ private theorem sq_mul_bound_le {σ α τ A F M g t S : ℝ} {m : ℕ} (hσ : σ
   have hD2 : g ^ 2 * (g / 2) ^ (-σ) ≤ 4 := by
     have h1 : (g / 2) ^ (-σ) ≤ (g / 2) ^ (-2 : ℝ) :=
       Real.rpow_le_rpow_of_exponent_ge (by positivity) (by linarith) (by linarith)
-    have h2 : (g / 2) ^ (-2 : ℝ) = ((g / 2) ^ 2)⁻¹ := by
-      rw [Real.rpow_neg (by positivity), Real.rpow_two]
-    calc g ^ 2 * (g / 2) ^ (-σ) ≤ g ^ 2 * ((g / 2) ^ 2)⁻¹ := by rw [← h2]; gcongr
+    rw [Real.rpow_neg (by positivity) 2, Real.rpow_two] at h1
+    calc _ ≤ g ^ 2 * ((g / 2) ^ 2)⁻¹ := by gcongr
       _ = 4 := by field_simp; norm_num
   have hMσ : M ^ σ ≤ M ^ 2 := by
     rw [← Real.rpow_two]
     exact Real.rpow_le_rpow_of_exponent_le hM0 hσ.le
-  have hg2 : g ^ 2 ≤ 1 := by nlinarith
-  have e1 : g ^ 2 * (4 * S / g ^ 2 + (M * t) ^ σ *
-      (F * t ^ α + 2 ^ m * A * t ^ α * (g / 2) ^ (-σ))) = 4 * S +
-        M ^ σ * (g ^ 2 * F + 2 ^ m * A * (g ^ 2 * (g / 2) ^ (-σ))) * (t ^ σ * t ^ α) := by
-    rw [Real.mul_rpow (by linarith) ht0.le, mul_add, mul_div_cancel₀ _ (by positivity)]
-    ring
-  have h1 : g ^ 2 * F ≤ 1 * F := by gcongr
+  have h1 : g ^ 2 * F ≤ 2 ^ m * F := by
+    gcongr
+    exact (pow_le_one₀ hg0.le hg1).trans h2m
   have h2 : 2 ^ m * A * (g ^ 2 * (g / 2) ^ (-σ)) ≤ 2 ^ m * A * 4 := by gcongr
-  have h3 : 1 * F ≤ 2 ^ m * F := by gcongr
-  have e2 : g ^ 2 * F + 2 ^ m * A * (g ^ 2 * (g / 2) ^ (-σ)) ≤ 4 * 2 ^ m * (A + F) := by
-    have : 0 ≤ 2 ^ m * F := by positivity
-    linarith
-  have e3 : M ^ σ * (g ^ 2 * F + 2 ^ m * A * (g ^ 2 * (g / 2) ^ (-σ))) * (t ^ σ * t ^ α) ≤
-      M ^ 2 * (4 * 2 ^ m * (A + F)) * t ^ τ := by gcongr
-  rw [e1]
-  linarith
+  have h3 : 0 ≤ 2 ^ m * F := by positivity
+  rw [Real.mul_rpow (by linarith) ht0.le, mul_add, mul_div_cancel₀ _ (by positivity)]
+  calc _ = 4 * S + M ^ σ * (g ^ 2 * F + 2 ^ m * A * (g ^ 2 * (g / 2) ^ (-σ))) *
+        (t ^ σ * t ^ α) := by ring
+    _ ≤ 4 * S + M ^ 2 * (4 * 2 ^ m * (A + F)) * t ^ τ := by gcongr; linarith
+    _ = _ := by ring
+
+/-- The weighted bound for steps which are not small compared with the distance `g` to the
+boundary. -/
+private theorem sq_mul_le_of_le_mul {α τ A F M g t W : ℝ} {m : ℕ} (hτ : τ ≤ 2 + α) (hA : 0 ≤ A)
+    (hF : 0 ≤ F) (hg0 : 0 ≤ g) (hg : g ≤ 4 * M * t) (ht0 : 0 < t) (ht1 : t ≤ 1)
+    (hW : W ≤ 2 ^ m * A * t ^ α) :
+    g ^ 2 * W ≤ 16 * M ^ 2 * 2 ^ m * ((A + F) * t ^ τ) := by
+  have h2 : t ^ 2 * t ^ α ≤ t ^ τ := by
+    rw [← Real.rpow_two, ← Real.rpow_add ht0]
+    exact Real.rpow_le_rpow_of_exponent_ge ht0 ht1 hτ
+  calc _ ≤ g ^ 2 * (2 ^ m * A * t ^ α) := by gcongr
+    _ ≤ (4 * M * t) ^ 2 * (2 ^ m * A * t ^ α) := by gcongr
+    _ = 16 * M ^ 2 * 2 ^ m * (A * (t ^ 2 * t ^ α)) := by ring
+    _ ≤ _ := by gcongr; linarith
 
 /-- **One step of the iteration**: the bound for the difference with the step `h` in terms of the
 difference with the step `2 h`, a small multiple of the weighted supremum `S` of the difference
@@ -106,74 +113,69 @@ private theorem weighted_step {β C₁ σ α τ A F M : ℝ} {m : ℕ} {u : E �
   have hx0 := norm_nonneg x
   set g := 3 / 4 - ‖x‖ with hg
   have hg0 : 0 < g := by linarith
-  have hg1 : g ≤ 3 / 4 := by linarith
   have hM0 : 1 ≤ M := by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have hMh : 0 < M * ‖h‖ := by positivity
   set ε := C₁ * M⁻¹ ^ β * (m * 2 ^ m / 2) with hεdef
   have hε0 : 0 ≤ ε := by positivity
   have h2m : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ one_le_two
   have hS0 : 0 ≤ S := (by positivity : (0 : ℝ) ≤ g ^ 2 * |Δ_[h]^[m] u x|).trans (hS x hx)
-  have hpow : ‖h‖ ^ σ * ‖h‖ ^ α ≤ ‖h‖ ^ τ := by
-    rw [← Real.rpow_add hh0]
-    exact Real.rpow_le_rpow_of_exponent_ge hh0 hh1 hτσ
   rcases lt_or_ge (g / 4) (M * ‖h‖) with hreg | hreg
   · -- the step is not small compared with the distance to the boundary
-    have h1 : g ^ 2 ≤ 16 * M ^ 2 * ‖h‖ ^ 2 := by nlinarith
-    have h2 : ‖h‖ ^ 2 * ‖h‖ ^ α ≤ ‖h‖ ^ τ := by
-      refine le_trans ?_ hpow
-      gcongr
-      rw [← Real.rpow_two]
-      exact Real.rpow_le_rpow_of_exponent_ge hh0 hh1 hσ.le
-    have h3 : g ^ 2 * |Δ_[h]^[m] u x| ≤ 16 * M ^ 2 * 2 ^ m * ((A + F) * ‖h‖ ^ τ) := by
-      calc _ ≤ 16 * M ^ 2 * ‖h‖ ^ 2 * (2 ^ m * A * ‖h‖ ^ α) := by gcongr; exact hG x
-        _ = 16 * M ^ 2 * 2 ^ m * (A * (‖h‖ ^ 2 * ‖h‖ ^ α)) := by ring
-        _ ≤ _ := by gcongr; linarith
-    have h4 : 0 ≤ g ^ 2 * |Δ_[h + h]^[m] u x| := by positivity
-    have h5 : 0 ≤ 4 * ε * S := by positivity
-    have h6 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 2 ^ m)
+    have h3 := mul_le_mul_of_nonneg_left (sq_mul_le_of_le_mul (τ := τ) (M := M) (F := F)
+      (by linarith) hA hF hg0.le (by linarith) hh0 hh1 (hG x)) (by positivity : (0 : ℝ) ≤ 2 ^ m)
+    have h4 : 0 ≤ g ^ 2 * |Δ_[h + h]^[m] u x| + 4 * ε * S := by positivity
     linarith
-  · set D := g / 2 with hD
-    have hD0 : 0 < D := by positivity
-    have hD1 : D ≤ 1 := by linarith
-    have hW : ∀ y ∈ ball x D, |Δ_[h]^[m] u y| ≤ 4 * S / g ^ 2 := fun y hy ↦ by
-      have h1 : ‖y‖ < ‖x‖ + D := by
-        rw [mem_ball, dist_eq_norm] at hy
-        linarith [norm_sub_norm_le y x]
-      have h2 := hS y (by rw [mem_ball_zero_iff]; linarith)
-      have h3 : g ^ 2 / 4 ≤ (3 / 4 - ‖y‖) ^ 2 := by nlinarith
+  · have hball {r : ℝ} {y : E} (hy : y ∈ ball x r) : ‖y‖ < ‖x‖ + r := by
+      linarith [norm_sub_norm_le y x, mem_ball_iff_norm.1 hy]
+    have hW (y : E) (hy : y ∈ ball x (g / 2)) : |Δ_[h]^[m] u y| ≤ 4 * S / g ^ 2 := by
+      have h1 := hball hy
+      have h3 : (g / 2) ^ 2 ≤ (3 / 4 - ‖y‖) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) (by linarith) 2
       rw [le_div_iff₀ (by positivity)]
-      nlinarith [mul_le_mul_of_nonneg_right h3 (abs_nonneg (Δ_[h]^[m] u y))]
-    have hbs : ball x (D / 2) ⊆ ball 0 (3 / 4) := fun y hy ↦ by
-      rw [mem_ball, dist_eq_norm] at hy
-      rw [mem_ball_zero_iff]
-      linarith [norm_sub_norm_le y x]
-    set P := 4 * S / g ^ 2 + (M * ‖h‖) ^ σ * (F * ‖h‖ ^ α + 2 ^ m * A * ‖h‖ ^ α * D ^ (-σ)) with hP
+      linarith [hS y (by rw [mem_ball_zero_iff]; linarith),
+        mul_le_mul_of_nonneg_right h3 (abs_nonneg (Δ_[h]^[m] u y))]
+    set P := 4 * S / g ^ 2 +
+      (M * ‖h‖) ^ σ * (F * ‖h‖ ^ α + 2 ^ m * A * ‖h‖ ^ α * (g / 2) ^ (-σ))
     have key := two_pow_mul_abs_fwdDiff_iter_le h m u x (B := C₁ * M⁻¹ ^ β * P) fun j hj ↦ by
       have hj' : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
-      have hmem : ∀ i : ℕ, (i : ℝ) ≤ m → x + i • h ∈ ball x (M * ‖h‖ / 2) := fun i hi ↦ by
+      have hmem (i : ℕ) (hi : (i : ℝ) ≤ m) : x + i • h ∈ ball x (M * ‖h‖ / 2) := by
         rw [mem_ball, dist_eq_norm, add_sub_cancel_left]
         refine (norm_nsmul_le).trans_lt ?_
         nlinarith
-      rw [fwdDiff_iter_succ_apply, add_assoc, ← succ_nsmul]
-      refine (hol _ D (M * ‖h‖) x hMh (by linarith) hbs hW _
-        (hmem (j + 1) (by push_cast; exact hj')) _ (hmem j (by linarith))).trans (le_of_eq ?_)
       have e : dist (x + (j + 1) • h) (x + j • h) / (M * ‖h‖) = M⁻¹ := by
         rw [dist_eq_norm, succ_nsmul, add_sub_add_left_eq_sub, add_sub_cancel_left]
         field_simp
-      rw [e]
-    have hPle := sq_mul_bound_le (m := m) hσ hA hF hg0 (hg1.trans (by norm_num)) hM0 hh0 hpow
-      (S := S)
-    rw [← hD, ← hP] at hPle
+      rw [fwdDiff_iter_succ_apply, add_assoc, ← succ_nsmul, ← e]
+      exact hol _ (g / 2) (M * ‖h‖) x hMh (by linarith) (fun y hy ↦ by
+        rw [mem_ball_zero_iff]; linarith [hball hy]) hW _ (hmem (j + 1) (by push_cast; exact hj'))
+        _ (hmem j (by linarith))
+    have hPle : g ^ 2 * P ≤ 4 * S + 4 * M ^ 2 * 2 ^ m * ((A + F) * ‖h‖ ^ τ) :=
+      sq_mul_bound_le hσ hA hF hg0 (by linarith) hM0 hh0 (by
+        rw [← Real.rpow_add hh0]
+        exact Real.rpow_le_rpow_of_exponent_ge hh0 hh1 hτσ)
     have h7 := mul_le_mul_of_nonneg_left key (by positivity : 0 ≤ g ^ 2)
     have h8 := mul_le_mul_of_nonneg_left hPle hε0
     have e5 : g ^ 2 * (|Δ_[h + h]^[m] u x| + m * 2 ^ m * (C₁ * M⁻¹ ^ β * P) / 2) =
         g ^ 2 * |Δ_[h + h]^[m] u x| + ε * (g ^ 2 * P) := by rw [hεdef]; ring
-    rw [e5] at h7
-    have h9 : ε * (4 * M ^ 2 * 2 ^ m * ((A + F) * ‖h‖ ^ τ)) ≤
-        2 ^ m * (16 * M ^ 2 * 2 ^ m) * ((A + F) * ‖h‖ ^ τ) := by
-      have h10 : 0 ≤ 4 * M ^ 2 * 2 ^ m * ((A + F) * ‖h‖ ^ τ) := by positivity
-      nlinarith [mul_le_mul_of_nonneg_right hε h10, mul_le_mul_of_nonneg_right h2m h10]
-    linarith
+    have h10 : 0 ≤ 4 * M ^ 2 * 2 ^ m * ((A + F) * ‖h‖ ^ τ) := by positivity
+    have h9 := (mul_le_mul_of_nonneg_right hε h10).trans (mul_le_mul_of_nonneg_right h2m h10)
+    linarith [mul_nonneg (zero_le_one.trans h2m) h10]
+
+/-- **The step of the induction over dyadic scales**: if `(q + 2 δ) a ≤ b + δ S + R K` whenever
+`a ≤ S`, then the bound `q R K / δ` for `b` implies the bound `R K / δ` for `a`. -/
+private theorem le_div_mul_of_forall_le_add {X : Type*} {s : Set X} {a b : X → ℝ}
+    {p q δ R K S₀ : ℝ} (hδ : 0 < δ) (hq : 0 < q) (hp : p = q + 2 * δ) (h0 : ∀ x ∈ s, a x ≤ S₀)
+    (h : ∀ S, (∀ x ∈ s, a x ≤ S) → ∀ x ∈ s, p * a x ≤ b x + δ * S + R * K)
+    (hb : ∀ x ∈ s, b x ≤ q * (R / δ) * K) (x : X) (hx : x ∈ s) : a x ≤ R / δ * K := by
+  have hp0 : 0 < p := by linarith
+  refine (le_div_of_forall_le_mul_add (θ := δ / p) (b := (q * (R / δ) * K + R * K) / p)
+    ((div_lt_one hp0).2 (by linarith)) h0 (fun S hS x hx ↦ ?_) x hx).trans_eq ?_
+  · rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ hp0]
+    linarith [h S hS x hx, hb x hx]
+  · have h1 : p - δ ≠ 0 := by linarith
+    rw [one_sub_div hp0.ne', div_div_div_cancel_right₀ hp0.ne', div_eq_iff h1, hp]
+    field_simp
+    ring
 
 /-- **Decay of differences.** Let `|u(x) − u(y)| ≤ A |x − y|^α` on `ℝᵈ`, `α ≥ 0`, and let the
 differences `Δ_h^m u`, `‖h‖ ≤ 1/(4m)`, satisfy the extremal inequalities in `B_{3/4}` with the
@@ -200,27 +202,18 @@ theorem exists_abs_fwdDiff_iter_le_rpow (hd : 0 < d) {σ₀ τ₀ : ℝ} (hl : 0
   have h2τ : (0 : ℝ) < 2 ^ τ₀ := by positivity
   -- the choice of `M`
   obtain ⟨M, hM, hMε1, hMε⟩ : ∃ M : ℝ, 2 * m + 1 ≤ M ∧ C₁ * M⁻¹ ^ β * (m * 2 ^ m / 2) ≤ 1 ∧
-      4 * (C₁ * M⁻¹ ^ β * (m * 2 ^ m / 2)) ≤ δ := by
-    have h1 : Filter.Tendsto (fun M : ℝ ↦ C₁ * M⁻¹ ^ β * (m * 2 ^ m / 2)) Filter.atTop
-        (nhds (C₁ * 0 * (m * 2 ^ m / 2))) := by
-      refine ((Filter.Tendsto.const_mul C₁ ?_).mul_const _)
-      have := tendsto_inv_atTop_zero (𝕜 := ℝ) |>.rpow_const (p := β) (Or.inr hβ.le)
-      rwa [Real.zero_rpow hβ.ne'] at this
-    rw [mul_zero, zero_mul] at h1
-    obtain ⟨M, h2, h3, h4⟩ := ((Filter.eventually_ge_atTop (2 * (m : ℝ) + 1)).and
-      ((h1.eventually (ge_mem_nhds one_pos)).and
-        (h1.eventually (ge_mem_nhds (by positivity : 0 < δ / 4))))).exists
-    exact ⟨M, h2, h3, by linarith⟩
+      C₁ * M⁻¹ ^ β * (m * 2 ^ m / 2) ≤ δ / 4 := by
+    have h1 := (((tendsto_inv_atTop_zero (𝕜 := ℝ)).rpow_const (.inr hβ.le)).const_mul
+      C₁).mul_const (m * 2 ^ m / 2 : ℝ)
+    rw [Real.zero_rpow hβ.ne', mul_zero, zero_mul] at h1
+    exact ((Filter.eventually_ge_atTop _).and ((h1.eventually (ge_mem_nhds one_pos)).and
+      (h1.eventually (ge_mem_nhds (by positivity))))).exists
   set R : ℝ := 2 ^ m * (16 * M ^ 2 * 2 ^ m) with hR
   have hM0 : 0 < M := by linarith
-  have hR0 : 0 < R := by positivity
-  set Q : ℝ := R / δ with hQ
-  have hQ0 : 0 < Q := by positivity
-  refine ⟨16 * Q, by positivity,
+  refine ⟨16 * (R / δ), by positivity,
     fun σ hσ0 hσ α τ A F u hτ0 hττ hτσ hA hF hu heq h hh x hx ↦ ?_⟩
-  have hσ' : 0 < σ := hσ₀.trans_le hσ0
   -- the difference with step `h` is bounded by `2^m A ‖h‖^α`
-  have hG : ∀ (h y : E), |Δ_[h]^[m] u y| ≤ 2 ^ m * A * ‖h‖ ^ α := fun h y ↦ by
+  have hG (h y : E) : |Δ_[h]^[m] u y| ≤ 2 ^ m * A * ‖h‖ ^ α := by
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
     refine (abs_fwdDiff_iter_succ_le_of_holder hu h k y).trans ?_
     rw [← mul_assoc]
@@ -229,95 +222,50 @@ theorem exists_abs_fwdDiff_iter_le_rpow (hd : 0 < d) {σ₀ τ₀ : ℝ} (hl : 0
     · exact k.le_succ
   rcases eq_or_ne h 0 with rfl | h0
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
-    have : Δ_[(0 : E)]^[k + 1] u x = 0 := by
-      rw [fwdDiff_iter_succ_apply, add_zero, sub_self]
-    rw [Nat.succ_eq_add_one, this, abs_zero]
+    rw [fwdDiff_iter_succ_apply, add_zero, sub_self, abs_zero]
     positivity
-  have hstep : ∀ (h : E), h ≠ 0 → m * ‖h‖ ≤ 1 / 4 → ∀ S, (∀ x ∈ ball (0 : E) (3 / 4),
-      (3 / 4 - ‖x‖) ^ 2 * |Δ_[h]^[m] u x| ≤ S) → ∀ x ∈ ball (0 : E) (3 / 4),
-      2 ^ m * ((3 / 4 - ‖x‖) ^ 2 * |Δ_[h]^[m] u x|) ≤
-        (3 / 4 - ‖x‖) ^ 2 * |Δ_[h + h]^[m] u x| + δ * S + R * ((A + F) * ‖h‖ ^ τ) := by
-    intro h h0 hh S hS x hx
-    have hh0 := norm_pos_iff.2 h0
-    have hS0 : 0 ≤ S := (mul_nonneg (sq_nonneg _) (abs_nonneg _)).trans (hS x hx)
-    obtain ⟨e1, e2⟩ := heq h hh
-    have h1 := weighted_step (τ := τ) (F := F) hC₁ hσ hτσ hA hF hM hh0 (by nlinarith) (hG h)
-      (fun W D ρ x hρ hρD hsub hW ↦ hol σ hσ0 hσ _ W _ D ρ _ x (by positivity) (by positivity)
-        hρ hρD (e1.mono hsub fun _ _ ↦ le_rfl) (e2.mono hsub fun _ _ ↦ le_rfl) hW (hG h))
-      hMε1 hS hx
-    have h2 := mul_le_mul_of_nonneg_right hMε hS0
-    linarith
-  have h2m : (0 : ℝ) < 2 ^ m := by positivity
-  have hδm : δ / 2 ^ m < 1 := by rw [div_lt_one h2m, hδ]; linarith
-  have habs : ∀ (h : E), h ≠ 0 → m * ‖h‖ ≤ 1 / 4 → (∀ x ∈ ball (0 : E) (3 / 4),
-      (3 / 4 - ‖x‖) ^ 2 * |Δ_[h + h]^[m] u x| ≤ 2 ^ τ₀ * Q * ((A + F) * ‖h‖ ^ τ)) →
-      ∀ x ∈ ball (0 : E) (3 / 4),
-        (3 / 4 - ‖x‖) ^ 2 * |Δ_[h]^[m] u x| ≤ Q * ((A + F) * ‖h‖ ^ τ) := by
-    intro h h0 hh h2 x hx
-    set K := (A + F) * ‖h‖ ^ τ
-    have h3 := le_div_of_forall_le_mul_add (s := ball (0 : E) (3 / 4))
-      (a := fun x ↦ (3 / 4 - ‖x‖) ^ 2 * |Δ_[h]^[m] u x|) (S₀ := 2 ^ m * A * ‖h‖ ^ α)
-      (b := (2 ^ τ₀ * Q * K + R * K) / 2 ^ m) hδm (fun x hx ↦ ?_) (fun S hS x hx ↦ ?_) x hx
-    · refine h3.trans (le_of_eq ?_)
-      have e1 : (2 : ℝ) ^ m = 2 ^ τ₀ + 2 * δ := by rw [hδ]; ring
-      have e2 : R = Q * δ := by rw [hQ, div_mul_cancel₀ _ hδ0.ne']
-      have e3 : (2 : ℝ) ^ m - δ ≠ 0 := by rw [e1]; linarith
-      rw [one_sub_div h2m.ne', div_div_div_cancel_right₀ h2m.ne', div_eq_iff e3, e2]
-      linear_combination -Q * K * e1
-    · have hx' : ‖x‖ < 3 / 4 := by simpa using hx
-      have h4 : (3 / 4 - ‖x‖) ^ 2 ≤ 1 := by nlinarith [norm_nonneg x]
-      calc _ ≤ 1 * |Δ_[h]^[m] u x| := by gcongr
-        _ ≤ _ := by rw [one_mul]; exact hG h x
-    · have h4 := hstep h h0 hh S hS x hx
-      have h5 := h2 x hx
-      rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ h2m]
-      linarith
   have main := dyadic_induction (ρ := 1 / (4 * m))
     (P := fun h : E ↦ ∀ x ∈ ball (0 : E) (3 / 4),
-      (3 / 4 - ‖x‖) ^ 2 * |Δ_[h]^[m] u x| ≤ Q * ((A + F) * ‖h‖ ^ τ))
+      (3 / 4 - ‖x‖) ^ 2 * |Δ_[h]^[m] u x| ≤ R / δ * ((A + F) * ‖h‖ ^ τ))
     (fun h hl hu x hx ↦ ?_) (fun h hh ih ↦ ?_) h0 (by rw [lt_div_iff₀ (by positivity)]; linarith) x
     (ball_subset_ball (by norm_num) hx)
   · have hx' : ‖x‖ < 1 / 2 := by simpa using hx
-    have h1 : 1 / 16 ≤ (3 / 4 - ‖x‖) ^ 2 := by nlinarith
-    have h2 := mul_le_mul_of_nonneg_right h1 (abs_nonneg (Δ_[h]^[m] u x))
-    linarith
+    have h1 : (1 / 4) ^ 2 ≤ (3 / 4 - ‖x‖) ^ 2 := pow_le_pow_left₀ (by norm_num) (by linarith) 2
+    linarith [mul_le_mul_of_nonneg_right h1 (abs_nonneg (Δ_[h]^[m] u x))]
   · -- steps of size one
-    have hh0 : 0 < ‖h‖ := (by positivity : 0 < 1 / (4 * (m : ℝ)) / 2).trans_le hl
-    have hmh : 1 / 8 ≤ m * ‖h‖ := by
-      rw [div_div, div_le_iff₀ (by positivity)] at hl
-      linarith
-    have hh1 : ‖h‖ ≤ 1 := by
-      rw [lt_div_iff₀ (by positivity)] at hu
-      nlinarith
     have hx' : ‖x‖ < 3 / 4 := by simpa using hx
-    have h1 : (3 / 4 - ‖x‖) ^ 2 ≤ 16 * M ^ 2 * ‖h‖ ^ 2 := by
-      have h2 : 1 / 4 ≤ M * ‖h‖ := by nlinarith
-      nlinarith [norm_nonneg x]
-    have h2 : ‖h‖ ^ 2 * ‖h‖ ^ α ≤ ‖h‖ ^ τ := by
-      rw [← Real.rpow_two, ← Real.rpow_add hh0]
-      exact Real.rpow_le_rpow_of_exponent_ge hh0 hh1 (by linarith)
-    have hRQ : 16 * M ^ 2 * 2 ^ m ≤ Q := by
-      rw [hQ, le_div_iff₀ hδ0, hR, mul_comm]
-      gcongr
-      rw [hδ]
-      linarith
-    calc _ ≤ 16 * M ^ 2 * ‖h‖ ^ 2 * (2 ^ m * A * ‖h‖ ^ α) := by gcongr; exact hG h x
-      _ = 16 * M ^ 2 * 2 ^ m * (A * (‖h‖ ^ 2 * ‖h‖ ^ α)) := by ring
-      _ ≤ Q * ((A + F) * ‖h‖ ^ τ) := by gcongr; linarith
+    rw [div_div, div_le_iff₀ (by positivity)] at hl
+    rw [lt_div_iff₀ (by positivity)] at hu
+    refine (sq_mul_le_of_le_mul (τ := τ) (M := M) (F := F) (by linarith) hA hF (by linarith)
+      (by nlinarith [norm_nonneg x, norm_nonneg h]) (by nlinarith) (by nlinarith)
+      (hG h x)).trans ?_
+    gcongr
+    rw [le_div_iff₀ hδ0, hR, mul_comm]
+    gcongr
+    linarith
   · rcases eq_or_ne h 0 with rfl | h0
     · simpa using ih
-    refine habs h h0 ?_ fun x hx ↦ ?_
-    · rw [div_div, lt_div_iff₀ (by positivity)] at hh
-      linarith
+    have hh0 := norm_pos_iff.2 h0
+    rw [div_div, lt_div_iff₀ (by positivity)] at hh
+    have hh4 : m * ‖h‖ ≤ 1 / 4 := by linarith
+    obtain ⟨e1, e2⟩ := heq h hh4
+    refine le_div_mul_of_forall_le_add (p := 2 ^ m) (q := 2 ^ τ₀) (S₀ := 2 ^ m * A * ‖h‖ ^ α)
+      (b := fun x ↦ (3 / 4 - ‖x‖) ^ 2 * |Δ_[h + h]^[m] u x|) hδ0 h2τ (by rw [hδ]; ring)
+      (fun x hx ↦ ?_) (fun S hS x hx ↦ ?_) fun x hx ↦ ?_
+    · have hx' : ‖x‖ < 3 / 4 := by simpa using hx
+      exact (mul_le_of_le_one_left (abs_nonneg _) (pow_le_one₀ (by linarith)
+        (by linarith [norm_nonneg x]))).trans (hG h x)
+    · have hS0 : 0 ≤ S := (mul_nonneg (sq_nonneg _) (abs_nonneg _)).trans (hS x hx)
+      have h1 := weighted_step (τ := τ) (F := F) hC₁ hσ hτσ hA hF hM hh0 (by nlinarith) (hG h)
+        (fun W D ρ x hρ hρD hsub hW ↦ hol σ hσ0 hσ _ W _ D ρ _ x (by positivity) (by positivity)
+          hρ hρD (e1.mono hsub fun _ _ ↦ le_rfl) (e2.mono hsub fun _ _ ↦ le_rfl) hW (hG h))
+        hMε1 hS hx
+      linarith [mul_le_mul_of_nonneg_right hMε hS0]
     · have h1 := ih x hx
       rw [two_smul] at h1
-      refine h1.trans ?_
       have h2 : ‖h + h‖ ^ τ = 2 ^ τ * ‖h‖ ^ τ := by
         rw [← two_smul ℝ, norm_smul, Real.norm_ofNat, Real.mul_rpow zero_le_two (norm_nonneg _)]
-      have h3 : (2 : ℝ) ^ τ ≤ 2 ^ τ₀ := Real.rpow_le_rpow_of_exponent_le one_le_two hττ
-      rw [h2]
-      calc _ = 2 ^ τ * (Q * ((A + F) * ‖h‖ ^ τ)) := by ring
-        _ ≤ 2 ^ τ₀ * (Q * ((A + F) * ‖h‖ ^ τ)) := by gcongr
-        _ = _ := by ring
+      calc _ ≤ 2 ^ τ * (R / δ) * ((A + F) * ‖h‖ ^ τ) := h1.trans_eq (by rw [h2]; ring)
+        _ ≤ _ := by gcongr; exact one_le_two
 
 end EllipticRegularity

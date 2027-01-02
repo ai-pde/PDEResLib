@@ -26,39 +26,19 @@ theorem recurrence_step {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1 < b) (hε :
     C₀ * b ^ n * ((C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) * (b ^ (-1 / ε)) ^ n) ^ (1 + ε)
       = (C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) * (b ^ (-1 / ε)) ^ (n + 1) := by
   have hb0 : 0 < b := by linarith
-  have hε0 : ε ≠ 0 := hε
-  -- rewrite natural powers as real powers
-  have hqn : (b ^ (-1 / ε)) ^ n = b ^ (-1 / ε * n) := by
-    rw [Real.rpow_mul hb0.le, Real.rpow_natCast]
-  have hqn1 : (b ^ (-1 / ε)) ^ (n + 1) = b ^ (-1 / ε * (n + 1 : ℕ)) := by
-    rw [Real.rpow_mul hb0.le, Real.rpow_natCast]
-  have hbn : b ^ n = b ^ (n : ℝ) := (Real.rpow_natCast b n).symm
-  rw [hqn, hqn1, hbn]
-  have h1 : 0 ≤ C₀ ^ (-1 / ε) := (Real.rpow_pos_of_pos hC₀ _).le
-  have h2 : 0 ≤ b ^ (-1 / ε ^ 2) := (Real.rpow_pos_of_pos hb0 _).le
-  have h3 : 0 ≤ b ^ (-1 / ε * n) := (Real.rpow_pos_of_pos hb0 _).le
-  rw [Real.mul_rpow (mul_nonneg h1 h2) h3, Real.mul_rpow h1 h2, ← Real.rpow_mul hC₀.le,
-    ← Real.rpow_mul hb0.le, ← Real.rpow_mul hb0.le]
-  -- collect powers of `C₀` and of `b`
-  have hC : C₀ * C₀ ^ (-1 / ε * (1 + ε)) = C₀ ^ (-1 / ε) := by
-    rw [show C₀ * C₀ ^ (-1 / ε * (1 + ε)) = C₀ ^ (1 + -1 / ε * (1 + ε)) by
-      rw [Real.rpow_add hC₀, Real.rpow_one]]
-    congr 1
-    field_simp
-    ring
-  have hB : b ^ (n : ℝ) * (b ^ (-1 / ε ^ 2 * (1 + ε)) * b ^ (-1 / ε * n * (1 + ε)))
-      = b ^ (-1 / ε ^ 2) * b ^ (-1 / ε * ((n + 1 : ℕ) : ℝ)) := by
-    rw [← Real.rpow_add hb0, ← Real.rpow_add hb0, ← Real.rpow_add hb0]
-    congr 1
-    push_cast
-    field_simp
-    ring
-  calc C₀ * b ^ (n : ℝ) * (C₀ ^ (-1 / ε * (1 + ε)) * b ^ (-1 / ε ^ 2 * (1 + ε))
-        * b ^ (-1 / ε * n * (1 + ε)))
-      = (C₀ * C₀ ^ (-1 / ε * (1 + ε))) *
-          (b ^ (n : ℝ) * (b ^ (-1 / ε ^ 2 * (1 + ε)) * b ^ (-1 / ε * n * (1 + ε)))) := by ring
-    _ = C₀ ^ (-1 / ε) * (b ^ (-1 / ε ^ 2) * b ^ (-1 / ε * ((n + 1 : ℕ) : ℝ))) := by rw [hC, hB]
-    _ = _ := by ring
+  -- with `s = C₀ ^ (-1 / ε)`, `d = b ^ (-1 / ε²)` and `r = b ^ (-1 / ε)`, the `ε`-th powers are
+  -- `s ^ ε = C₀⁻¹`, `d ^ ε = r` and `r ^ ε = b⁻¹`
+  have hs : (C₀ ^ (-1 / ε)) ^ ε = C₀⁻¹ := by
+    rw [← Real.rpow_mul hC₀.le, div_mul_cancel₀ _ hε, Real.rpow_neg_one]
+  have hr : (b ^ (-1 / ε)) ^ ε = b⁻¹ := by
+    rw [← Real.rpow_mul hb0.le, div_mul_cancel₀ _ hε, Real.rpow_neg_one]
+  have hd : (b ^ (-1 / ε ^ 2)) ^ ε = b ^ (-1 / ε) := by
+    rw [← Real.rpow_mul hb0.le]; field_simp
+  rw [Real.rpow_add (by positivity), Real.rpow_one, Real.mul_rpow (by positivity) (by positivity),
+    Real.mul_rpow (by positivity) (by positivity), hs, hd, ← Real.rpow_pow_comm (by positivity),
+    hr, inv_pow]
+  field_simp
+  exact (pow_succ' _ n).symm
 
 /-- **De Giorgi's iteration lemma** (explicit threshold). Let `C₀ > 0`, `b > 1`, `ε > 0` and let
 `Y : ℕ → ℝ` be nonnegative with `Y (n+1) ≤ C₀ bⁿ (Y n)^{1+ε}` for all `n`. If
@@ -75,24 +55,16 @@ theorem tendsto_zero_of_le_mul_rpow {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1
   have hq0 : 0 ≤ q := (Real.rpow_pos_of_pos hb0 _).le
   have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg hb (by
     rw [neg_div]; exact neg_neg_of_pos (one_div_pos.mpr hε))
-  have hδ0 : 0 ≤ δ := mul_nonneg (Real.rpow_pos_of_pos hC₀ _).le (Real.rpow_pos_of_pos hb0 _).le
   have hbound : ∀ n, Y n ≤ δ * q ^ n := by
     intro n
     induction n with
     | zero => simpa using hinit
     | succ n ih =>
-      calc Y (n + 1) ≤ C₀ * b ^ n * (Y n) ^ (1 + ε) := hrec n
-        _ ≤ C₀ * b ^ n * (δ * q ^ n) ^ (1 + ε) := by
-            have hpow : (Y n) ^ (1 + ε) ≤ (δ * q ^ n) ^ (1 + ε) :=
-              Real.rpow_le_rpow (hY0 n) ih (by linarith)
-            have hpos : 0 ≤ C₀ * b ^ n := by positivity
-            exact mul_le_mul_of_nonneg_left hpow hpos
-        _ = δ * q ^ (n + 1) := recurrence_step hC₀ hb hε.ne' n
+      exact (hrec n).trans ((mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (hY0 n) ih
+        (by linarith)) (by positivity)).trans_eq (recurrence_step hC₀ hb hε.ne' n))
   refine ⟨hbound, ?_⟩
-  have hlim : Tendsto (fun n : ℕ ↦ δ * q ^ n) atTop (𝓝 0) := by
-    have := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul δ
-    simpa using this
-  exact squeeze_zero hY0 hbound hlim
+  exact squeeze_zero hY0 hbound
+    (by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul δ)
 
 /-- **De Giorgi's iteration lemma** (existential form): for `C₀ > 0`, `b > 1`, `ε > 0` there is
 `δ > 0`, depending only on `C₀, b, ε`, such that every nonnegative sequence with
@@ -114,24 +86,11 @@ theorem sq_mul_measure_level_set_le_integral {α : Type*} [MeasurableSpace α] {
   have hmarkov := mul_meas_ge_le_integral_of_nonneg (μ := μ.restrict B)
     (f := fun x ↦ max (u x - k) 0 ^ 2) (Eventually.of_forall fun x ↦ sq_nonneg _) hint
     ((h - k) ^ 2)
-  have hsub : {x | h < u x} ⊆ {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} := by
-    intro x hx
-    simp only [Set.mem_ofPred_eq] at hx ⊢
-    have h1 : h - k ≤ max (u x - k) 0 := le_max_of_le_left (by linarith)
-    exact pow_le_pow_left₀ (by linarith) h1 2
-  have hle : (μ.restrict B) {x | h < u x} ≤
-      (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} :=
-    measure_mono hsub
-  have hfin : (μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} < ⊤ :=
-    hint.measure_ge_lt_top (by positivity)
-  have htoReal : ((μ.restrict B) {x | h < u x}).toReal
-      ≤ ((μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2}).toReal :=
-    ENNReal.toReal_mono hfin.ne hle
-  rw [Measure.restrict_apply' hB] at htoReal
-  rw [measureReal_def] at hmarkov
-  calc (h - k) ^ 2 * (μ ({x | h < u x} ∩ B)).toReal
-      ≤ (h - k) ^ 2 * ((μ.restrict B) {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2}).toReal :=
-        mul_le_mul_of_nonneg_left htoReal (sq_nonneg _)
-    _ ≤ ∫ x in B, max (u x - k) 0 ^ 2 ∂μ := hmarkov
+  have hsub : {x | h < u x} ⊆ {x | (h - k) ^ 2 ≤ max (u x - k) 0 ^ 2} := fun x (hx : h < u x) ↦
+    pow_le_pow_left₀ (sub_nonneg.2 hkh.le) (le_max_of_le_left (by linarith)) 2
+  have hle := ENNReal.toReal_mono (hint.measure_ge_lt_top (pow_pos (sub_pos.2 hkh) 2)).ne
+    (measure_mono hsub)
+  rw [Measure.restrict_apply' hB] at hle
+  exact (mul_le_mul_of_nonneg_left hle (sq_nonneg _)).trans hmarkov
 
 end DeGiorgi

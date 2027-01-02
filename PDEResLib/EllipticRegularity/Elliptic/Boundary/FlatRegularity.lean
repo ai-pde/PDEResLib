@@ -38,12 +38,96 @@ local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 variable {x₀ : 𝔼 d} {ℓ : (𝔼 d) →L[ℝ] ℝ} {c α lam M R : ℝ} {A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d}
   {F : (𝔼 d) → 𝔼 d} {g u : (𝔼 d) → ℝ}
 
+/-- If there is a linear form `ℓ ≠ 0` on the space, then the dimension is positive. -/
+theorem exists_pnat_eq_of_ne_zero (hℓ : ℓ ≠ 0) : ∃ d' : ℕ+, (d' : ℕ) = d := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · exact absurd (Subsingleton.elim ℓ 0) hℓ
+  · exact ⟨⟨d, hd⟩, rfl⟩
+
+/-- **The gradient estimate up to a flat boundary for functions of class `C¹`.** Let
+`−∇·(A ∇w − P) + b·∇w = f` in `B_R(x₀) ∩ H`, and let the extension of `w` by zero be in `H¹`. With
+fixed `A` and a fixed bound of `b`, the `C^α` norm of `∇w` on `B_{R/2}(x₀) ∩ H` is bounded by the
+`L²` average of `w`, the `C^α` norm of `P` and the maximum of `f`. -/
+theorem exists_fderiv_holderBound_halfSpace_of_drift {d : ℕ+} {x₀ : 𝔼 d} {ℓ : (𝔼 d) →L[ℝ] ℝ}
+    {c α lam M R B : ℝ} {A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d} (hℓ : ℓ ≠ 0) (hα : 0 < α) (hα1 : α < 1)
+    (hlam : 0 < lam) (hR : 0 < R) (hB : 0 ≤ B)
+    (hlow : ∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ)
+    (hsym : ∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, ∀ ξ η, inner ℝ (A x ξ) η = inner ℝ ξ (A x η))
+    (hA : HolderBound α M A (ball x₀ R ∩ halfSpace ℓ c)) :
+    ∃ C, 0 ≤ C ∧ ∀ (b P : (𝔼 d) → 𝔼 d) (f w : (𝔼 d) → ℝ) (N : ℝ),
+      IsWeakNegDiv (⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c)
+        (fun x ↦ A x (dualVector _ (fderiv ℝ w x)) - P x) (fun x ↦ f x - fderiv ℝ w x (b x)) →
+      ContDiffOn ℝ 1 w (ball x₀ R ∩ halfSpace ℓ c) →
+      ContinuousOn b (ball x₀ R ∩ halfSpace ℓ c) → (∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, ‖b x‖ ≤ B) →
+      ContinuousOn f (ball x₀ R ∩ halfSpace ℓ c) → (∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, |f x| ≤ N) →
+      HolderBound α N P (ball x₀ R ∩ halfSpace ℓ c) →
+      MemWkp volume ⟨ball x₀ R, isOpen_ball⟩ 2 1 ((halfSpace ℓ c : Set (𝔼 d)).indicator w) →
+      HolderBound α (C * ((eLpNorm w 2 (((euclidean d).avgMeasure x₀ R).restrict
+        (halfSpace ℓ c))).toReal + N)) (fderiv ℝ w) (ball x₀ (R / 2) ∩ halfSpace ℓ c) := by
+  have hAc := hA.continuousOn hα
+  lift α to ℝ≥0 using hα.le
+  obtain ⟨q, hq, hαq⟩ := exists_exponent_le d hα1
+  obtain ⟨C, hC, h⟩ := exists_contDiffOn_halfSpace_of_isWeakSolution d (by exact_mod_cast hα)
+    (by exact_mod_cast hα1) hq hαq hlam M (M * R ^ (α : ℝ) + B * R)
+  set H : Set (𝔼 d) := ((halfSpace ℓ c : Opens (𝔼 d)) : Set (𝔼 d))
+  have hopen : IsOpen (ball x₀ R ∩ H) := isOpen_ball.inter (halfSpace ℓ c).isOpen
+  have hM := hA.nonneg
+  have hfin : volume (ball x₀ R ∩ H) ≠ ⊤ :=
+    measure_ne_top_of_subset inter_subset_left measure_ball_lt_top.ne
+  have : IsFiniteMeasure (volume.restrict (ball x₀ R ∩ H)) := isFiniteMeasure_restrict.2 hfin
+  set V := (volume.restrict (ball x₀ R ∩ H) univ ^ (q : ℝ≥0∞).toReal⁻¹).toReal
+  refine ⟨C * (1 + R ^ (1 + (α : ℝ)) + R ^ (2 - (d : ℝ) / q) * V) / R * (1 + (1 / R) ^ (α : ℝ)),
+    by positivity, fun b P f w N hw hw1 hbc hb hfc hf hP hw0 ↦ ?_⟩
+  have hN := hP.nonneg
+  have hwm : MemWkp volume (⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c) 2 1 w :=
+    (hw0.mono_set (Ω' := ⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c) inter_subset_left).congr_ae
+      (ae_restrict_of_forall_mem hopen.measurableSet fun x hx ↦ indicator_of_mem hx.2 w)
+  have hell : IsEllipticCoeff (⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c) lam M A :=
+    ⟨hlam, hAc.aestronglyMeasurable hopen.measurableSet,
+      ae_restrict_of_forall_mem hopen.measurableSet hlow,
+      ae_restrict_of_forall_mem hopen.measurableSet hA.norm_le⟩
+  have hfm := hfc.aestronglyMeasurable (μ := volume) hopen.measurableSet
+  have hfb := ae_restrict_of_forall_mem (μ := volume) hopen.measurableSet hf
+  obtain ⟨v, hwv, hv, h1, h2⟩ := h x₀ R ℓ c A b P f w M.toNNReal N.toNNReal B hR hℓ
+    (isWeakSolution_of_isWeakNegDiv_drift (Ω := ⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c) hw1 hwm
+      hAc hbc hfc (hP.continuousOn hα) hw) hw0 hell hsym hA.holderOnWith
+    (by rw [Real.coe_toNNReal _ hM]; exact le_add_of_nonneg_right (by positivity))
+    (hbc.aestronglyMeasurable hopen.measurableSet)
+    (ae_restrict_of_forall_mem hopen.measurableSet hb) hB (le_add_of_nonneg_left (by positivity))
+    (MemLp.of_bound hfm N hfb) hP.holderOnWith _ rfl
+  have hopen' : IsOpen (ball x₀ (R / 2) ∩ H) := isOpen_ball.inter (halfSpace ℓ c).isOpen
+  -- the representative is the function itself
+  have heq : EqOn v w (ball x₀ (R / 2) ∩ H) := Measure.eqOn_open_of_ae_eq (μ := volume) hwv.symm
+    hopen' hv.continuousOn (hw1.continuousOn.mono
+      (inter_subset_inter_left _ (ball_subset_ball (half_le_self hR.le))))
+  have hD : ∀ x ∈ ball x₀ (R / 2) ∩ H, fderiv ℝ v x = fderiv ℝ w x := fun x hx ↦
+    (heq.eventuallyEq_of_mem (hopen'.mem_nhds hx)).fderiv_eq
+  set E := (eLpNorm w 2 (((euclidean d).avgMeasure x₀ R).restrict H)).toReal
+  have hE : 0 ≤ E := ENNReal.toReal_nonneg
+  have hfq : (eLpNorm f q (volume.restrict (ball x₀ R ∩ H))).toReal ≤ V * N := by
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity)
+      (measure_ne_top _ _)) ENNReal.ofReal_ne_top) (eLpNorm_le_of_ae_bound hfm hfb)).trans_eq ?_
+    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hN]
+  have hdata : C * (E + ((N.toNNReal : ℝ) * R ^ (1 + (α : ℝ)) + R ^ (2 - (d : ℝ) / q) *
+      (eLpNorm f q (volume.restrict (ball x₀ R ∩ H))).toReal)) ≤
+        C * (1 + R ^ (1 + (α : ℝ)) + R ^ (2 - (d : ℝ) / q) * V) * (E + N) := by
+    have h3 : 0 ≤ N + (R ^ (1 + (α : ℝ)) + R ^ (2 - (d : ℝ) / q) * V) * E := by positivity
+    rw [Real.coe_toNNReal _ hN, mul_assoc]
+    gcongr
+    linarith [mul_le_mul_of_nonneg_left hfq (by positivity : 0 ≤ R ^ (2 - (d : ℝ) / q))]
+  rw [mul_right_comm, div_mul_eq_mul_div]
+  refine holderBound_of_norm_sub_le_div_rpow (by positivity) hR (fun x hx ↦ ?_) fun x hx y hy ↦ ?_
+  · rw [← hD x hx, le_div_iff₀' hR]
+    exact (h1 x hx).trans hdata
+  · rw [← hD x hx, ← hD y hy, div_mul_eq_mul_div, le_div_iff₀' hR]
+    exact (h2 x hx y hy).trans (mul_le_mul_of_nonneg_right hdata (by positivity))
+
 /-- **The estimate up to a flat boundary in the form used for difference quotients.** With fixed
 coefficients on `B_R(x₀) ∩ H`, the `C^α` norm of the differential on `B_{R/2}(x₀) ∩ H` is bounded by
 the maximum of the solution and the `C^α` norm of the field `P` on the right side, for solutions
 with zero boundary values. -/
 theorem exists_fderiv_holderBound_halfSpace (hℓ : ℓ ≠ 0) (hα : 0 < α) (hα1 : α < 1)
-    (hlam : 0 < lam) (hR : 0 < R) (hR1 : R ≤ 1)
+    (hlam : 0 < lam) (hR : 0 < R) (_hR1 : R ≤ 1)
     (hlow : ∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ)
     (hsym : ∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, ∀ ξ η, inner ℝ (A x ξ) η = inner ℝ ξ (A x η))
     (hA : HolderBound α M A (ball x₀ R ∩ halfSpace ℓ c)) :
@@ -56,78 +140,23 @@ theorem exists_fderiv_holderBound_halfSpace (hℓ : ℓ ≠ 0) (hα : 0 < α) (h
       (∀ x ∈ ball x₀ R ∩ halfSpace ℓ c, ‖fderiv ℝ w x‖ ≤ N') →
       (∀ y ∈ ball x₀ R, ℓ y = c → Tendsto w (𝓝[halfSpace ℓ c] y) (𝓝 0)) →
       HolderBound α (C * N) (fderiv ℝ w) (ball x₀ (R / 2) ∩ halfSpace ℓ c) := by
-  have hd : 0 < d := by
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · exact absurd (Subsingleton.elim ℓ 0) hℓ
-    · exact hd
-  obtain ⟨d, rfl⟩ : ∃ d' : ℕ+, (d' : ℕ) = d := ⟨⟨d, hd⟩, rfl⟩
-  lift α to ℝ≥0 using hα.le
-  obtain ⟨q, hq, hαq⟩ := exists_exponent_le d hα1
-  obtain ⟨C, hC, h⟩ := exists_contDiffOn_halfSpace_of_isWeakSolution d
-    (by exact_mod_cast hα) (by exact_mod_cast hα1) hq hαq hlam M (M * R ^ (α : ℝ))
-  refine ⟨2 * C / R * (1 + (1 / R) ^ (α : ℝ)), by positivity,
-    fun P w N N' hw hw1 hP hwN hwN' hw0 ↦ ?_⟩
-  set H : Set (𝔼 d) := ((halfSpace ℓ c : Opens (𝔼 d)) : Set (𝔼 d)) with hH
-  have hopen : IsOpen (ball x₀ R ∩ H) := isOpen_ball.inter (halfSpace ℓ c).isOpen
-  have hM := hA.nonneg
+  obtain ⟨d, rfl⟩ := exists_pnat_eq_of_ne_zero hℓ
+  obtain ⟨C, hC, h⟩ := exists_fderiv_holderBound_halfSpace_of_drift hℓ hα hα1 hlam hR le_rfl hlow
+    hsym hA
+  refine ⟨2 * C, by positivity, fun P w N N' hw hw1 hP hwN hwN' hw0 ↦ ?_⟩
+  have hopen : IsOpen (ball x₀ R ∩ (halfSpace ℓ c : Set (𝔼 d))) :=
+    isOpen_ball.inter (halfSpace ℓ c).isOpen
   have hN := hP.nonneg
-  have hAc : ContinuousOn A (ball x₀ R ∩ H) :=
-    hA.holderOnWith.continuousOn (by exact_mod_cast hα)
-  have hPc : ContinuousOn P (ball x₀ R ∩ H) :=
-    hP.holderOnWith.continuousOn (by exact_mod_cast hα)
-  have hw0' := memWkp_indicator_of_tendsto_zero (V := ⟨ball x₀ R, isOpen_ball⟩) (convex_ball x₀ R)
-    measure_ball_lt_top.ne (fun x hx ↦ (hw1.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      one_ne_zero) hwN hwN' hw0
-  have hwm : MemWkp volume (⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c) 2 1 w := by
-    refine (hw0'.mono_set (Ω' := ⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c)
-      inter_subset_left).congr_ae ?_
-    exact (ae_restrict_iff' hopen.measurableSet).2 (ae_of_all _ fun x hx ↦ indicator_of_mem hx.2 w)
-  have hsol := isWeakSolution_of_isWeakNegDiv (Ω := ⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c)
-    hw1 hwm hAc hPc hw
-  have hell : IsEllipticCoeff (⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c) lam M A :=
-    ⟨hlam, hAc.aestronglyMeasurable hopen.measurableSet,
-      (ae_restrict_iff' hopen.measurableSet).2 (ae_of_all _ hlow),
-      (ae_restrict_iff' hopen.measurableSet).2 (ae_of_all _ hA.norm_le)⟩
-  obtain ⟨v, hwv, hv, h1, h2⟩ := h x₀ R ℓ c A 0 P 0 w M.toNNReal N.toNNReal 0 hR hℓ hsol hw0' hell
-    hsym hA.holderOnWith (by rw [Real.coe_toNNReal _ hM]) aestronglyMeasurable_zero
-    (ae_of_all _ fun x ↦ by simp) le_rfl
-    (by simpa using mul_nonneg hM (by positivity)) MemLp.zero hP.holderOnWith _ rfl
-  have hs : ball x₀ (R / 2) ∩ H ⊆ ball x₀ R ∩ H :=
-    inter_subset_inter_left _ (ball_subset_ball (half_le_self hR.le))
-  have hopen' : IsOpen (ball x₀ (R / 2) ∩ H) := isOpen_ball.inter (halfSpace ℓ c).isOpen
-  -- the representative is the function itself
-  have heq : EqOn v w (ball x₀ (R / 2) ∩ H) := Measure.eqOn_open_of_ae_eq (μ := volume) hwv.symm
-    hopen' hv.continuousOn (hw1.continuousOn.mono hs)
-  have hD : ∀ x ∈ ball x₀ (R / 2) ∩ H, fderiv ℝ v x = fderiv ℝ w x := fun x hx ↦
-    (heq.eventuallyEq_of_mem (hopen'.mem_nhds hx)).fderiv_eq
-  have hdata : (eLpNorm w 2 (((euclidean d).avgMeasure x₀ R).restrict H)).toReal +
-      ((N.toNNReal : ℝ) * R ^ (1 + (α : ℝ)) + R ^ (2 - (d : ℝ) / q) *
-        (eLpNorm (0 : (𝔼 d) → ℝ) q (volume.restrict (ball x₀ R ∩ H))).toReal) ≤ 2 * N := by
-    have h3 : R ^ (1 + (α : ℝ)) ≤ 1 := Real.rpow_le_one hR.le hR1 (by positivity)
-    have h4 := ENNReal.toReal_le_of_le_ofReal hN
-      (eLpNorm_avgMeasure_restrict_le (halfSpace ℓ c) hR hw1.continuousOn hwN)
-    rw [Real.coe_toNNReal _ hN, eLpNorm_zero, ENNReal.toReal_zero, mul_zero, add_zero]
-    linarith [mul_le_of_le_one_right hN h3]
-  have hK : 2 * C / R * N ≤ 2 * C / R * (1 + (1 / R) ^ (α : ℝ)) * N := by
-    gcongr
-    exact le_mul_of_one_le_right (by positivity) (le_add_of_nonneg_right (by positivity))
-  refine ⟨by positivity, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-  · refine le_trans ?_ hK
-    have h3 := (h1 x hx).trans (mul_le_mul_of_nonneg_left hdata hC.le)
-    rw [hD x hx] at h3
-    rw [div_mul_eq_mul_div, le_div_iff₀ hR]
-    linarith
-  · have h3 := (h2 x hx y hy).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hdata hC.le) (by positivity))
-    rw [hD x hx, hD y hy, div_eq_mul_one_div (dist x y),
-      Real.mul_rpow dist_nonneg (by positivity)] at h3
-    have h4 : ‖fderiv ℝ w x - fderiv ℝ w y‖ ≤
-        2 * C / R * (1 / R) ^ (α : ℝ) * N * dist x y ^ (α : ℝ) := by
-      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hR]
-      linarith
-    refine h4.trans ?_
-    gcongr
-    linarith
+  refine (h 0 P 0 w N (by convert hw using 2; simp) hw1
+    continuousOn_const (by simp) continuousOn_const (by simp [hN]) hP
+    (memWkp_indicator_of_tendsto_zero (V := ⟨ball x₀ R, isOpen_ball⟩)
+      (convex_ball x₀ R) measure_ball_lt_top.ne (fun x hx ↦
+        (hw1.contDiffAt (hopen.mem_nhds hx)).differentiableAt one_ne_zero) hwN hwN' hw0)).mono
+          subset_rfl ?_
+  rw [mul_comm 2 C, mul_assoc]
+  gcongr
+  linarith [ENNReal.toReal_le_of_le_ofReal hN
+    (eLpNorm_avgMeasure_restrict_le (halfSpace ℓ c) hR hw1.continuousOn hwN)]
 
 /-- **The tangential second derivatives.** For a solution of class `C²` in the interior and in
 `C^{1,α}` up to the boundary, with zero boundary values, the second derivatives `∂_v ∇u` with `v` in
@@ -151,105 +180,53 @@ theorem exists_tangential_holderBound (hℓ : ℓ ≠ 0) (hα : 0 < α) (hα1 : 
     ∃ N, HolderBound α N (fun x ↦ fderiv ℝ (fderiv ℝ u) x v)
       (ball x₀ (R / 4) ∩ halfSpace ℓ c) := by
   set H : Set (𝔼 d) := ((halfSpace ℓ c : Opens (𝔼 d)) : Set (𝔼 d)) with hH
-  set Ω : Opens (𝔼 d) := ⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c with hΩ
   have hU : IsOpen (ball x₀ R ∩ H) := isOpen_ball.inter (halfSpace ℓ c).isOpen
-  have hgc : ContinuousOn g (ball x₀ R ∩ H) := fun x hx ↦
-    ((hg.locHolderOn hU).continuousAt hα hx).continuousWithinAt
+  have hgc := hg.continuousOn hα
   have hu' : ContDiffOn ℝ 1 u (ball x₀ R ∩ H) := hu.of_le one_le_two
   have hdiff : ∀ {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G] {k : (𝔼 d) → G},
       ContDiffOn ℝ 1 k (ball x₀ R ∩ H) → ∀ x ∈ ball x₀ R ∩ H, DifferentiableAt ℝ k x :=
     fun hk x hx ↦ (hk.contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero
-  have hTR : ball x₀ (R / 2) ∩ H ⊆ ball x₀ R ∩ H :=
-    inter_subset_inter_left _ (ball_subset_ball (half_le_self hR.le))
-  -- the steps of the difference quotients
-  set δ := R / (2 * (‖v‖ + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδv : δ * ‖v‖ ≤ R / 2 := by
-    rw [hδ, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith [norm_nonneg v]
-  set a : ℕ → ℝ := fun n ↦ δ * (1 / ((n : ℝ) + 1)) with ha
-  have ha1 : ∀ n, a n ≠ 0 := fun n ↦ by positivity
-  have haδ : ∀ n, |a n| ≤ δ := fun n ↦ by
-    rw [abs_of_nonneg (by positivity)]
-    exact mul_le_of_le_one_right hδ0.le (div_le_one_of_le₀ (by simp) (by positivity))
-  have ha0 : Tendsto a atTop (𝓝 0) := by
-    simpa only [mul_zero] using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ
-  have hball : ∀ n, ∀ x ∈ ball x₀ (R / 2), ∀ t ∈ Icc (0 : ℝ) 1, x + t • a n • v ∈ ball x₀ R := by
-    intro n x hx t ht
-    have h1 : ‖t • a n • v‖ ≤ δ * ‖v‖ := by
-      rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1]
-      calc t * (|a n| * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-            gcongr
-            exacts [ht.2, haδ n]
-        _ = _ := one_mul _
-    rw [mem_ball, dist_eq_norm] at hx ⊢
-    calc ‖x + t • a n • v - x₀‖ = ‖(x - x₀) + t • a n • v‖ := by congr 1; abel
-      _ ≤ ‖x - x₀‖ + ‖t • a n • v‖ := norm_add_le _ _
-      _ < R := by linarith
+  have hR2 : ball x₀ (R / 2) ⊆ ball x₀ R := ball_subset_ball (half_le_self hR.le)
+  have hTR : ball x₀ (R / 2) ∩ H ⊆ ball x₀ R ∩ H := inter_subset_inter_left _ hR2
   have hℓv : ∀ (x : 𝔼 d) (s : ℝ), ℓ (x + s • v) = ℓ x := fun x s ↦ by simp [hv]
-  have hseg : ∀ n, ∀ x ∈ ball x₀ (R / 2) ∩ H, ∀ t ∈ Icc (0 : ℝ) 1,
-      x + t • a n • v ∈ ball x₀ R ∩ H := fun n x hx t ht ↦ ⟨hball n x hx.1 t ht, by
-    change c < ℓ (x + t • a n • v)
-    rw [smul_smul, hℓv]
-    exact hx.2⟩
-  have hend : ∀ n, ∀ x ∈ ball x₀ (R / 2) ∩ H, x + a n • v ∈ ball x₀ R ∩ H := fun n x hx ↦ by
-    simpa using hseg n x hx 1 (by simp)
-  -- the uniform estimate
-  have hG := hu1.clm_comp (dualVector (𝔼 d) : ((𝔼 d) →L[ℝ] ℝ) →L[ℝ] 𝔼 d)
-  set K : ℝ := N₂ * ‖v‖ + 2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d)‖ * (N₁ * ‖v‖) *
-    (‖(dualVector (𝔼 d) : ((𝔼 d) →L[ℝ] ℝ) →L[ℝ] 𝔼 d)‖ * N₃)) +
-      ‖ContinuousLinearMap.toSpanSingleton ℝ v‖ * N₄
-  have hP : ∀ n, HolderBound α K (fun x ↦ PDEResLib.diffQuot (a n) v F x -
-      PDEResLib.diffQuot (a n) v A x (dualVector _ (fderiv ℝ u (x + a n • v))) -
-        segmentAverage (a n • v) g x • v) (ball x₀ (R / 2) ∩ H) := fun n ↦
-    ((hF2.diffQuot (ha1 n) (hdiff hF1) (hseg n)).sub
-      (HolderBound.bilin (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d))
-        (hA2.diffQuot (ha1 n) (hdiff hA1) (hseg n)) (hG.comp_add _ (hend n)))).sub
-      ((hg.segmentAverage hgc (hseg n)).clm_comp (ContinuousLinearMap.toSpanSingleton ℝ v))
   obtain ⟨C, hC0, hC⟩ := exists_fderiv_holderBound_halfSpace hℓ hα hα1 hlam (half_pos hR)
     ((half_le_self hR.le).trans hR1) (fun x hx ↦ hlow x (hTR hx)) (fun x hx ↦ hsym x (hTR hx))
     (hA.mono hTR le_rfl)
-  have hw1 : ∀ n, ContDiffOn ℝ 1 (PDEResLib.diffQuot (a n) v u) (ball x₀ (R / 2) ∩ H) := fun n ↦
-    contDiffOn_diffQuot hu' hTR (hend n)
-  have hfd : ∀ n, ∀ x ∈ ball x₀ (R / 2) ∩ H, fderiv ℝ (PDEResLib.diffQuot (a n) v u) x =
-      PDEResLib.diffQuot (a n) v (fderiv ℝ u) x := fun n x hx ↦
-    fderiv_diffQuot (hdiff hu' _ (hend n x hx)) (hdiff hu' _ (hTR hx))
-  have hest : ∀ n, HolderBound α (C * max K (N₃ * ‖v‖))
-      (fderiv ℝ (PDEResLib.diffQuot (a n) v u)) (ball x₀ (R / 2 / 2) ∩ H) := fun n ↦
-    hC _ _ _ (|a n|⁻¹ * (N₃ + N₃)) (h.diffQuot_flux
-      (T := ⟨ball x₀ (R / 2), isOpen_ball⟩ ⊓ halfSpace ℓ c) hu'
-      hA1.continuousOn hF1.continuousOn hgc (ha1 n) (hseg n))
-      (hw1 n) ((hP n).mono subset_rfl (le_max_left _ _))
-      (fun x hx ↦ ((hu1.diffQuot (ha1 n) (hdiff hu') (hseg n)).norm_le x hx).trans
-        (le_max_right _ _)) (fun x hx ↦ by
-        rw [hfd n x hx, PDEResLib.diffQuot, norm_smul, norm_inv, Real.norm_eq_abs]
-        gcongr
-        exact (norm_sub_le _ _).trans
-          (add_le_add (hu1.norm_le _ (hend n x hx)) (hu1.norm_le _ (hTR hx)))) fun y hy hyc ↦ by
-        have h1 : Tendsto (fun x ↦ x + a n • v) (𝓝[H] y) (𝓝[H] (y + a n • v)) :=
-          tendsto_nhdsWithin_iff.2 ⟨((continuous_add_const _).tendsto y).mono_left
-            nhdsWithin_le_nhds, eventually_mem_nhdsWithin.mono fun x hx ↦ by
-              change c < ℓ (x + a n • v)
-              rw [hℓv]
-              exact hx⟩
-        have h2 := (hu0 (y + a n • v) (by simpa using hball n y hy 1 (by simp))
-          ((hℓv _ _).trans hyc)).comp h1
-        have h3 := (h2.sub (hu0 y (ball_subset_ball (half_le_self hR.le) hy) hyc)).const_smul
-          (a n)⁻¹
-        rwa [sub_zero, smul_zero] at h3
   have hRR : ball x₀ (R / 4) ∩ H ⊆ ball x₀ (R / 2 / 2) ∩ H :=
     inter_subset_inter_left _ (ball_subset_ball (by linarith))
-  refine ⟨_, HolderBound.of_tendsto (l := atTop)
-    (fun n ↦ (hest n).mono hRR le_rfl) fun x hx ↦ ?_⟩
-  -- the limit
-  have hx2 : x ∈ ball x₀ (R / 2) ∩ H := ⟨ball_subset_ball (by linarith) hx.1, hx.2⟩
-  have h2 : DifferentiableAt ℝ (fderiv ℝ u) x :=
-    ((hu.contDiffAt (hU.mem_nhds (hTR hx2))).fderiv_right (m := 1)
-      (by norm_num)).differentiableAt one_ne_zero
-  simp only [hfd _ x hx2]
-  have h3 := (h2.hasFDerivAt.hasLineDerivAt v).tendsto_slope_zero.comp
-    (tendsto_nhdsWithin_iff.2 ⟨ha0, .of_forall ha1⟩)
-  exact h3
+  obtain ⟨K, hK⟩ := exists_holderBound_diffQuot_flux_data (T := ball x₀ (R / 2) ∩ H) (v := v)
+    (hdiff hA1) hA2 (hdiff hF1) hF2 hu1 hgc hg
+  refine ⟨C * max K (N₃ * ‖v‖), holderBound_fderiv_apply_of_diffQuot (fun x hx ↦
+    (differentiableAt_and_fderiv_of_contDiffOn hu hU
+      ⟨ball_subset_ball (by linarith) hx.1, hx.2⟩).2) ?_⟩
+  filter_upwards [self_mem_nhdsWithin,
+    nhdsWithin_le_nhds (eventually_segment_subset_ball hR x₀ v)] with t ht hball
+  have hseg : ∀ x ∈ ball x₀ (R / 2) ∩ H, ∀ s ∈ Icc (0 : ℝ) 1, x + s • t • v ∈ ball x₀ R ∩ H :=
+    fun x hx s hs ↦ ⟨hball x hx.1 s hs, by
+      change c < ℓ (x + s • t • v)
+      rw [smul_smul, hℓv]
+      exact hx.2⟩
+  have hend : ∀ x ∈ ball x₀ (R / 2) ∩ H, x + t • v ∈ ball x₀ R ∩ H := fun x hx ↦ by
+    simpa using hseg x hx 1 (by simp)
+  refine ((hC _ _ _ (|t|⁻¹ * (N₃ + N₃)) (h.diffQuot_flux
+    (T := ⟨ball x₀ (R / 2), isOpen_ball⟩ ⊓ halfSpace ℓ c) hu' hA1.continuousOn hF1.continuousOn hgc
+    ht hseg) (contDiffOn_diffQuot hu' hTR hend) ((hK t ht hseg).mono subset_rfl (le_max_left _ _))
+    (fun x hx ↦ ((hu1.diffQuot ht (hdiff hu') hseg).norm_le x hx).trans (le_max_right _ _))
+    (fun x hx ↦ norm_fderiv_diffQuot_le (hdiff hu') hu1.norm_le (hTR hx) (hend x hx))
+    fun y hy hyc ↦ ?_).mono hRR le_rfl).congr fun x hx ↦ ?_
+  · -- the boundary values of the difference quotients
+    have h1 : Tendsto (fun x ↦ x + t • v) (𝓝[H] y) (𝓝[H] (y + t • v)) :=
+      tendsto_nhdsWithin_iff.2 ⟨((continuous_add_const _).tendsto y).mono_left
+        nhdsWithin_le_nhds, eventually_mem_nhdsWithin.mono fun x hx ↦ by
+          change c < ℓ (x + t • v)
+          rw [hℓv]
+          exact hx⟩
+    have h2 := (((hu0 (y + t • v) (by simpa using hball y hy 1 (by simp))
+      ((hℓv _ _).trans hyc)).comp h1).sub (hu0 y (hR2 hy) hyc)).const_smul t⁻¹
+    rwa [sub_zero, smul_zero] at h2
+  · have hx2 := (inter_subset_inter_left H (ball_subset_ball (by linarith)) :
+      ball x₀ (R / 4) ∩ H ⊆ ball x₀ (R / 2) ∩ H) hx
+    exact (fderiv_diffQuot (hdiff hu' _ (hend x hx2)) (hdiff hu' _ (hTR hx2))).symm
 
 /-! ### The normal second derivative -/
 
@@ -262,81 +239,58 @@ theorem exists_holderBound_of_tangential {S : Set (𝔼 d)} (hℓ : ℓ ≠ 0) (
     (htr : HolderBound α N (fun x ↦ hessianTrace (A x) (B x)) S)
     (htan : ∀ v, ℓ v = 0 → ∃ N, HolderBound α N (fun x ↦ B x v) S) :
     ∃ N, HolderBound α N B S := by
-  set n := (InnerProductSpace.toDual ℝ (𝔼 d)).symm ℓ with hn
+  set n := dualVector (𝔼 d) ℓ with hn
   have hℓn : ∀ x, ℓ x = inner ℝ n x := fun x ↦ (InnerProductSpace.toDual_symm_apply).symm
-  have hn0 : n ≠ 0 := by simpa [hn] using hℓ
-  set m := ‖n‖ ^ 2 with hm
+  have hn0 : n ≠ 0 := by simpa [hn, dualVector_apply] using hℓ
+  set m := ‖n‖ ^ 2
   have hm0 : 0 < m := by positivity
   have hℓnn : ℓ n = m := by rw [hℓn, real_inner_self_eq_norm_sq]
-  set e := stdOrthonormalBasis ℝ (𝔼 d) with he
-  -- the projection to the hyperplane
-  set P : (𝔼 d) → 𝔼 d := fun v ↦ v - (ℓ v / m) • n with hP
+  -- the part `D(x)` of `B(x)` with the first argument projected to the hyperplane
+  set P : (𝔼 d) →L[ℝ] 𝔼 d := ContinuousLinearMap.id ℝ (𝔼 d) - m⁻¹ • ℓ.smulRight n with hP
   have hPℓ : ∀ v, ℓ (P v) = 0 := fun v ↦ by
-    simp only [hP, map_sub, map_smul, hℓnn, smul_eq_mul]
+    simp only [hP, sub_apply, smul_apply, map_sub, map_smul, ContinuousLinearMap.id_apply,
+      ContinuousLinearMap.smulRight_apply, hℓnn, smul_eq_mul]
     field_simp
     ring
-  have hPv : ∀ v, v = P v + (ℓ v / m) • n := fun v ↦ by simp [hP]
-  choose NT hNT using fun v ↦ htan (P v) (hPℓ v)
-  have hap : ∀ v w, HolderBound α _ (fun x ↦ B x (P v) w) S := fun v w ↦
-    (hNT v).clm_comp (ContinuousLinearMap.apply ℝ ℝ w)
-  have hAv : ∀ v, HolderBound α _ (fun x ↦ A x v) S := fun v ↦
-    hA.clm_comp (ContinuousLinearMap.apply ℝ (𝔼 d) v)
-  -- the value at the normal vector
-  have hq := (hAv n).clm_comp ℓ
+  have hBD : ∀ x v, B x v = (B x).comp P v + (m⁻¹ * ℓ v) • B x n := fun x v ↦ by
+    simp [hP, smul_smul]
+  obtain ⟨N₁, hD⟩ : ∃ N, HolderBound α N (fun x ↦ (B x).comp P) S :=
+    exists_holderBound_of_clm_apply fun v ↦ htan (P v) (hPℓ v)
   have hqm : ∀ x ∈ S, lam * m ≤ ℓ (A x n) := fun x hx ↦ by
     rw [hℓn, real_inner_comm]
     exact hlow x hx n
+  -- the value at the normal vector
   have key : ∀ x ∈ S, B x n n = (ℓ (A x n))⁻¹ * (m * (m * (hessianTrace (A x) (B x) -
-      ∑ i, B x (P (e i)) (A x (e i))) - ∑ j, inner ℝ (e j) (A x n) * B x (P (e j)) n)) := by
-    intro x hx
+      hessianTrace (A x) ((B x).comp P)) - (B x).comp P (A x n) n)) := fun x hx ↦ by
     have hq0 : ℓ (A x n) ≠ 0 := ((by positivity : 0 < lam * m).trans_le (hqm x hx)).ne'
-    have h1 : ∑ i, ℓ (e i) • A x (e i) = A x n := by
-      conv_rhs => rw [← e.sum_repr' n]
-      simp only [map_sum, map_smul]
-      exact Finset.sum_congr rfl fun i _ ↦ by rw [hℓn, real_inner_comm]
-    have h2 : hessianTrace (A x) (B x) = ∑ i, B x (P (e i)) (A x (e i)) +
+    have h1 : B x n (A x n) = ∑ i, ℓ (stdOrthonormalBasis ℝ (𝔼 d) i) *
+        B x n (A x (stdOrthonormalBasis ℝ (𝔼 d) i)) :=
+      apply_dualVector_eq_sum ((B x n).comp (A x)) ℓ
+    have h2 : hessianTrace (A x) (B x) = hessianTrace (A x) ((B x).comp P) +
         m⁻¹ * B x n (A x n) := by
-      rw [hessianTrace, ← h1, map_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      rw [hessianTrace, hessianTrace, h1, Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      have h6 := congrArg (fun z ↦ B x z (A x (e i))) (hPv (e i))
-      simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul] at h6
-      rw [← he, h6, map_smul, smul_eq_mul]
-      ring
-    have h3 : B x n (A x n) = ∑ j, inner ℝ (e j) (A x n) * B x (P (e j)) n +
-        ℓ (A x n) / m * B x n n := by
-      have h4 : A x n = ∑ j, inner ℝ (e j) (A x n) • P (e j) + (ℓ (A x n) / m) • n := by
-        have h5 : ∑ j, inner ℝ (e j) (A x n) • P (e j) = P (A x n) := by
-          conv_rhs => rw [← e.sum_repr' (A x n)]
-          simp only [hP, map_sum, map_smul, smul_sub, Finset.sum_sub_distrib, Finset.sum_div,
-            Finset.sum_smul, smul_smul, smul_eq_mul, mul_div_assoc]
-        rw [h5]
-        exact hPv _
-      conv_lhs => rw [h4]
-      simp only [hB x hx n, map_add, map_sum, map_smul, add_apply, sum_apply, smul_apply,
-        smul_eq_mul]
+      conv_lhs => rw [hBD]
+      rw [add_apply, smul_apply, smul_eq_mul, mul_assoc]
+    have h3 : B x n (A x n) = (B x).comp P (A x n) n + m⁻¹ * ℓ (A x n) * B x n n := by
+      rw [hB x hx n, hBD x (A x n), add_apply, smul_apply, smul_eq_mul]
     rw [h2, h3]
     field_simp
     ring
-  have hnn : ∃ N, HolderBound α N (fun x ↦ B x n n) S := by
-    have h1 := HolderBound.sum Finset.univ fun i _ ↦ HolderBound.bilin
-      (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] ℝ)) (hNT (e i)) (hAv (e i))
-    have h2 := HolderBound.sum Finset.univ fun j _ ↦ HolderBound.bilin
-      (ContinuousLinearMap.mul ℝ ℝ) ((hAv n).clm_comp (innerSL ℝ (e j))) (hap (e j) n)
-    have h3 := (((htr.sub h1).clm_comp (ContinuousLinearMap.mul ℝ ℝ m)).sub h2).clm_comp
-      (ContinuousLinearMap.mul ℝ ℝ m)
-    exact ⟨_, (HolderBound.bilin (ContinuousLinearMap.mul ℝ ℝ)
-      (hq.inv (by positivity : 0 < lam * m) hqm) h3).congr fun x hx ↦ key x hx⟩
-  obtain ⟨N₀, hnn⟩ := hnn
+  have hAn := hA.clm_comp (ContinuousLinearMap.apply ℝ (𝔼 d) n)
+  have hnn := (HolderBound.bilin (ContinuousLinearMap.mul ℝ ℝ)
+    ((hAn.clm_comp ℓ).inv (by positivity : 0 < lam * m) hqm)
+    ((((htr.sub (HolderBound.hessianTrace hA hD)).const_smul m).sub
+      ((hD.clm_apply hAn).clm_comp (ContinuousLinearMap.apply ℝ ℝ n))).const_smul m)).congr
+        fun x hx ↦ key x hx
   refine exists_holderBound_of_clm_apply fun v ↦ exists_holderBound_of_clm_apply fun w ↦ ?_
-  refine ⟨_, ((hap v w).add (((hap w n).add (hnn.clm_comp
-    (ContinuousLinearMap.mul ℝ ℝ (ℓ w / m)))).clm_comp
-      (ContinuousLinearMap.mul ℝ ℝ (ℓ v / m)))).congr fun x hx ↦ ?_⟩
-  change B x v w = B x (P v) w + ℓ v / m * (B x (P w) n + ℓ w / m * B x n n)
-  have h1 : B x n w = B x (P w) n + ℓ w / m * B x n n := by
-    conv_lhs => rw [hPv w]
-    rw [map_add, map_smul, smul_eq_mul, hB x hx n (P w)]
-  conv_lhs => rw [hPv v]
-  rw [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h1]
+  have hDa := fun v w ↦ (hD.clm_comp (ContinuousLinearMap.apply ℝ _ v)).clm_comp
+    (ContinuousLinearMap.apply ℝ ℝ w)
+  refine ⟨_, ((hDa v w).add (((hDa w n).add (hnn.const_smul (m⁻¹ * ℓ w))).const_smul
+    (m⁻¹ * ℓ v))).congr fun x hx ↦ ?_⟩
+  change B x v w = (B x).comp P v w + m⁻¹ * ℓ v * ((B x).comp P w n + m⁻¹ * ℓ w * B x n n)
+  rw [hBD x v, add_apply, smul_apply, smul_eq_mul, hB x hx n w, hBD x w, add_apply, smul_apply,
+    smul_eq_mul]
 
 /-- **`C^{2,α}` regularity up to a flat boundary.** Let `u ∈ C¹` solve `−∇·(A ∇u − F) = g` in
 `B_R(x₀) ∩ H` and tend to zero at the points of `B_R(x₀) ∩ ∂H`. If `A` is elliptic and symmetric and
@@ -361,8 +315,6 @@ theorem IsWeakNegDiv.exists_hessian_holderBound_halfSpace (hℓ : ℓ ≠ 0) (h�
       ∃ N, HolderBound α N (fderiv ℝ (fderiv ℝ u)) (ball x₀ (R / 4) ∩ halfSpace ℓ c) := by
   set Ω : Opens (𝔼 d) := ⟨ball x₀ R, isOpen_ball⟩ ⊓ halfSpace ℓ c with hΩ
   have hU : IsOpen (ball x₀ R ∩ halfSpace ℓ c) := isOpen_ball.inter (halfSpace ℓ c).isOpen
-  have hgc : ContinuousOn g (ball x₀ R ∩ halfSpace ℓ c) := fun x hx ↦
-    ((hg.locHolderOn hU).continuousAt hα hx).continuousWithinAt
   have hu2 : ContDiffOn ℝ 2 u (ball x₀ R ∩ halfSpace ℓ c) :=
     (h.contDiffHolderOn_two hα hα1 (fun x hx ↦ ⟨lam, hlam, hlow x hx⟩)
       ((contDiffHolderOn_one_iff hU hα).2 ⟨hu, hu1.locHolderOn hU⟩)
@@ -373,7 +325,7 @@ theorem IsWeakNegDiv.exists_hessian_holderBound_halfSpace (hℓ : ℓ ≠ 0) (h�
     inter_subset_inter_left _ (ball_subset_ball (by linarith))
   -- the trace
   have hcl := IsWeakNegDiv.isClassicalSolution (b := 0) (f := g) (Ω := Ω)
-    (by simpa using h) hu2 hA1 hF1 continuousOn_const hgc
+    (by simpa using h) hu2 hA1 hF1 continuousOn_const (hg.continuousOn hα)
   set e := stdOrthonormalBasis ℝ (𝔼 d) with he
   have h1 := HolderBound.sum Finset.univ fun i _ ↦
     (hF2.clm_comp (ContinuousLinearMap.apply ℝ (𝔼 d) (e i))).clm_comp (innerSL ℝ (e i))

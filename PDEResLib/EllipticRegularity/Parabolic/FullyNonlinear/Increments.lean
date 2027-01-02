@@ -22,6 +22,11 @@ normed space. The parabolic distance of `z` and `z + e h` is `‖h‖^θ`, with 
 
 * `exists_holder_of_isParabolicPucci_bounded`: the Hölder estimate for bounded right-hand sides.
 * `exists_increment_bounds`: the bounds for the increments.
+
+## References
+
+* L. Wang, *On the regularity theory of fully nonlinear parabolic equations: II*, Comm. Pure Appl.
+  Math. 45 (1992), 141–178.
 -/
 
 open Metric Filter Topology PDEResLib Set MeasureTheory
@@ -54,33 +59,26 @@ theorem exists_holder_of_isParabolicPucci_bounded (hd : 0 < d) (hl : 0 < lam) (h
       ∀ z ∈ cylinder z₀ (R / 2), ∀ w ∈ cylinder z₀ (R / 2),
         |u z - u w| ≤ C * (parabolicDist z w / R) ^ α * (M + R ^ 2 * N) := by
   obtain ⟨α, C, hα, hC, hmain⟩ := exists_holder_of_isParabolicPucci (d := d) hd hl hlL
-  set ω : ℝ := (volume (ball (0 : 𝔼 d) 1)).toReal with hω
-  set V : ℝ := ω ^ (1 / (d + 1) : ℝ) with hV
+  obtain ⟨ω, hω⟩ : ∃ ω, ω = (volume (ball (0 : 𝔼 d) 1)).toReal := ⟨_, rfl⟩
+  have hω0 : 0 ≤ ω := hω ▸ ENNReal.toReal_nonneg
+  obtain ⟨V, hV⟩ : ∃ V, V = ω ^ (1 / (d + 1) : ℝ) := ⟨_, rfl⟩
+  have hV0 : 0 ≤ V := by rw [hV]; positivity
   refine ⟨α, C * (1 + V), hα, by positivity,
     fun u f M N z₀ R hR hN hsub hsup hf hfN hM z hz w hw ↦ ?_⟩
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM z₀ (mem_cylinder_self z₀ hR))
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  have hd1 : (0 : ℝ) < d + 1 := by positivity
-  have hvol : volume (cylinder z₀ R) = ENNReal.ofReal (R ^ (d + 2) * ω) := by
-    rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc,
-      Measure.addHaar_ball volume _ hR.le, finrank_euclideanSpace_fin,
-      ← ENNReal.ofReal_toReal (measure_ball_lt_top (x := (0 : 𝔼 d)) (r := 1)).ne,
-      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by simpa using sq_nonneg R)]
-    congr 1
+  have hvol : (volume (cylinder z₀ R)).toReal = R ^ (d + 2) * ω := by
+    rw [cylinder, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc, sub_sub_cancel,
+      Measure.addHaar_ball volume _ hR.le, finrank_euclideanSpace_fin, ENNReal.toReal_mul,
+      ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
+      ENNReal.toReal_ofReal (by positivity), ← hω]
     ring
   have hcm : MeasurableSet (cylinder z₀ R) := measurableSet_Ioc.prod measurableSet_ball
-  have hfm : AEStronglyMeasurable f (volume.restrict (cylinder z₀ R)) := hf.aestronglyMeasurable hcm
-  have hnorm : eLpNorm f (d + 1 : ℕ) (volume.restrict (cylinder z₀ R)) ≤
-      ENNReal.ofReal ((R ^ (d + 2) * ω) ^ (1 / (d + 1) : ℝ) * N) := by
-    refine (eLpNorm_le_of_ae_bound (C := N) hfm ((ae_restrict_iff' hcm).2
-      (ae_of_all _ fun y hy ↦ hfN y hy))).trans (le_of_eq ?_)
-    rw [Measure.restrict_apply_univ, hvol, ENNReal.toReal_natCast,
-      ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
-      ← ENNReal.ofReal_mul (by positivity)]
-    push_cast
-    rw [one_div]
+  have hnorm := eLpNorm_restrict_le_of_forall_abs_le hcm (volume_Ioc_prod_ball_ne_top _ _ _ _)
+    (hf.aestronglyMeasurable hcm) (d + 1) hfN
+  rw [hvol] at hnorm
   have h1 := hmain u f _ M z₀ R hR (by positivity) hsub hsup hf hnorm hM z hz w hw
-  have h2 : R ^ (d / (d + 1) : ℝ) * ((R ^ (d + 2) * ω) ^ (1 / (d + 1) : ℝ) * N) =
+  have h2 : R ^ (d / (d + 1) : ℝ) * ((R ^ (d + 2) * ω) ^ ((d + 1 : ℕ) : ℝ)⁻¹ * N) =
       V * (R ^ 2 * N) := by
     have h3 : R ^ (d / (d + 1) : ℝ) * (R ^ (d + 2)) ^ (1 / (d + 1) : ℝ) = R ^ 2 := by
       rw [← Real.rpow_natCast R (d + 2), ← Real.rpow_mul hR.le, ← Real.rpow_add hR,
@@ -89,12 +87,11 @@ theorem exists_holder_of_isParabolicPucci_bounded (hd : 0 < d) (hl : 0 < lam) (h
       push_cast
       field_simp
       ring
-    rw [Real.mul_rpow (by positivity) (by positivity), ← hV, ← h3]
+    rw [Nat.cast_succ, ← one_div, Real.mul_rpow (by positivity) hω0, ← hV, ← h3]
     ring
   rw [h2] at h1
   refine h1.trans ?_
-  have hV0 : 0 ≤ V := by positivity
-  have hD : 0 ≤ parabolicDist z w := parabolicDist_nonneg z w
+  have hD := parabolicDist_nonneg z w
   have h3 : M + V * (R ^ 2 * N) ≤ (1 + V) * (M + R ^ 2 * N) := by
     have : 0 ≤ V * M := by positivity
     have : 0 ≤ R ^ 2 * N := by positivity
@@ -122,11 +119,9 @@ structure IsParabolicLipschitzData (lam Lam : ℝ) (F : Matrix (Fin d) (Fin d) �
 /-- The right-hand side is continuous. -/
 theorem IsParabolicLipschitzData.continuousOn {M N : ℝ}
     (h : IsParabolicLipschitzData lam Lam F f u M N) : ContinuousOn f (cylinder 0 1) := by
-  have h1 : LipschitzOnWith N.toNNReal f (cylinder 0 1) := by
-    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
-    rw [Real.coe_toNNReal _ h.nonneg, Real.dist_eq, dist_eq_norm]
-    exact h.lipschitz x hx y hy
-  exact h1.continuousOn
+  refine (LipschitzOnWith.of_dist_le' (K := N) fun x hx y hy ↦ ?_).continuousOn
+  rw [Real.dist_eq, dist_eq_norm]
+  exact h.lipschitz x hx y hy
 
 /-- The vectors `e h` are **backward shifts** with the exponent `θ`: they do not point to the
 future, they have the norm of `h`, and they move points by the parabolic distance `‖h‖^θ`. -/
@@ -257,15 +252,16 @@ theorem exists_secondDifferenceData (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ L
   have hk0 : 0 ≤ ‖k‖ := norm_nonneg k
   have hsr : 0 < s - r := by linarith
   -- the power of the second shift
-  have hpow : (‖k‖ ^ θ / ρ) ^ α ≤ 4 ^ α * (s - r) ^ (-α) * ‖k‖ ^ (θ * α) := by
-    have h1 : ‖k‖ ^ θ / ρ = 2 * (s - r)⁻¹ * ‖k‖ ^ θ := by
-      rw [hρ]
-      field_simp
-    rw [h1, Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by norm_num)
+  have hpow : (2 * (‖k‖ ^ θ / ρ)) ^ α = 4 ^ α * (s - r) ^ (-α) * ‖k‖ ^ (θ * α) := by
+    rw [show 2 * (‖k‖ ^ θ / ρ) = 4 * (s - r)⁻¹ * ‖k‖ ^ θ by rw [hρ]; field_simp; ring,
+      Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by norm_num)
       (by positivity), ← Real.rpow_mul hk0, Real.inv_rpow hsr.le, ← Real.rpow_neg hsr.le]
-    gcongr
-    norm_num
+  have hN' : 0 ≤ N * ‖h‖ := by positivity
   rw [hsplit, abs_neg]
+  suffices h : |u (x + e h) - u x - (u (x + e k + e h) - u (x + e k))| ≤
+      (C + 2) * (2 * (‖k‖ ^ θ / ρ)) ^ α * (A + N * ‖h‖) by
+    rw [hpow] at h
+    exact h.trans_eq (by ring)
   rcases lt_or_ge (‖k‖ ^ θ) (ρ / 2) with h1 | h1
   · have h2 := hinc F f u M N hdata (e h) x ρ A hρ0 hρ1 (hcyl.trans (pastBox_subset (by linarith)))
       (fun z hz ↦ he.add_mem (hcyl hz) (by linarith)) (fun z hz ↦ hAu z (hcyl hz)) x
@@ -274,28 +270,19 @@ theorem exists_secondDifferenceData (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ L
         rw [Prod.fst_add]
         linarith [he.time_nonpos k]) (by rwa [he.dist_eq]))
     rw [he.dist_eq, he.norm_eq] at h2
-    calc _ ≤ C * (‖k‖ ^ θ / ρ) ^ α * (A + N * ‖h‖) := h2
-      _ ≤ (C + 2) * (4 ^ α * (s - r) ^ (-α) * ‖k‖ ^ (θ * α)) * (A + N * ‖h‖) := by
-          gcongr
-          linarith
-      _ = _ := by ring
+    refine h2.trans ?_
+    gcongr
+    · exact le_add_of_nonneg_right two_pos.le
+    · exact le_mul_of_one_le_left (by positivity) one_le_two
   · have h2 := abs_le.1 (hAu x (hcyl (mem_cylinder_self x hρ0)))
     have h3 := abs_le.1 (hAu (x + e k) (he.add_mem hx (by linarith)))
-    have h4 : 1 ≤ 4 ^ α * (s - r) ^ (-α) * ‖k‖ ^ (θ * α) := by
-      have h5 : 1 ≤ 4 * (s - r)⁻¹ * ‖k‖ ^ θ := by
-        rw [hρ] at h1
-        calc (1 : ℝ) = 4 * (s - r)⁻¹ * ((s - r) / 2 / 2) := by
-              field_simp
-              norm_num
-          _ ≤ _ := by gcongr
-      have h6 := Real.one_le_rpow h5 hα.le
-      rwa [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by norm_num)
-        (by positivity), ← Real.rpow_mul hk0, Real.inv_rpow hsr.le, ← Real.rpow_neg hsr.le] at h6
-    have h5 : 0 ≤ N * ‖h‖ := by positivity
+    have h4 : 1 ≤ (2 * (‖k‖ ^ θ / ρ)) ^ α := by
+      refine Real.one_le_rpow ?_ hα.le
+      rw [mul_div_assoc', one_le_div hρ0]
+      linarith
     calc _ ≤ 2 * A := abs_le.2 ⟨by linarith, by linarith⟩
-      _ ≤ (C + 2) * 1 * (A + N * ‖h‖) := by nlinarith [mul_nonneg hC.le hA, mul_nonneg hC.le h5]
-      _ ≤ (C + 2) * (4 ^ α * (s - r) ^ (-α) * ‖k‖ ^ (θ * α)) * (A + N * ‖h‖) := by gcongr
-      _ = _ := by ring
+      _ ≤ (C + 2) * 1 * (A + N * ‖h‖) := by nlinarith [mul_nonneg hC.le hA, mul_nonneg hC.le hN']
+      _ ≤ _ := by gcongr
 
 /-- **The bounds for the increments.** The increments are bounded by the norm of the shift, and
 they satisfy a Hölder estimate for the parabolic distance with the same factor. -/

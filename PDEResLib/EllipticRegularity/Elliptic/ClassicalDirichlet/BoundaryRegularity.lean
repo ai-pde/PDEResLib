@@ -14,7 +14,13 @@ the boundary, if `A` is of class `C^{1,α}` and `b` and `f` are of class `C^α`.
 * `contDiffHolderOn_one_comp`: compositions of maps in `C^{1,α}_loc` with maps in `C^{2,α}_loc`.
 * `BoundaryChart.contDiffHolderOn_matrix`: the regularity of the matrix on the flat side.
 * `BoundaryChart.exists_holderTwoBound_of_memWkpZero`: the regularity near a boundary point.
+* `IsClassicalSolution.exists_holderTwoBound_nhds`: the regularity near a point of the domain.
 * `IsClassicalSolution.exists_holderTwoBound_of_memWkpZero`: the regularity in `Ω`.
+
+## References
+
+* D. Gilbarg, N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer,
+  2001, Chapter 6.
 -/
 
 open Metric Set Filter Bornology TopologicalSpace MeasureTheory
@@ -91,12 +97,11 @@ theorem BoundaryChart.memWkp_indicator_comp_invFun {Ω : Opens (𝔼 d)} {x₀ :
       change Φ.toFun (Φ.invFun y) ∈ ball (Φ.toFun x₀) Φ.radius
       rw [Φ.right_inv]
       exact hy) fun y _ ↦ Φ.right_inv y
-  refine h2.congr_ae ((ae_restrict_iff' isOpen_ball.measurableSet).2 (ae_of_all _ fun y hy ↦ ?_))
+  refine h2.congr_ae (ae_restrict_of_forall_mem isOpen_ball.measurableSet fun y hy ↦ ?_)
   have h3 : Φ.invFun y ∈ (Ω : Set (𝔼 d)) ↔ y ∈ (Φ.halfSpace : Set (𝔼 d)) := Φ.invFun_mem_iff y hy
-  by_cases hyH : y ∈ (Φ.halfSpace : Set (𝔼 d))
-  · rw [Function.comp_apply, indicator_of_mem (h3.2 hyH), indicator_of_mem hyH]
-    rfl
-  · rw [Function.comp_apply, indicator_of_notMem fun h ↦ hyH (h3.1 h), indicator_of_notMem hyH]
+  simp only [Function.comp_apply, indicator]
+  congr 1
+  exact propext h3
 
 variable {Ω : Opens (𝔼 d)} {A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d} {b : (𝔼 d) → 𝔼 d} {f u : (𝔼 d) → ℝ}
 
@@ -115,21 +120,18 @@ theorem BoundaryChart.exists_holderTwoBound_comp_invFun_of_memWkpZero {x₀ : �
   obtain ⟨M₁, hA1⟩ := ((contDiffHolderOn_zero_iff hα).1
     (hA.of_succ isOpen_univ hα1.le)).exists_holderBound_of_isBounded hα
       (Φ.isBounded_nbhd Φ.radius)
-  have hM₁ : 0 ≤ max M₁ M := hA1.nonneg.trans (le_max_left _ _)
-  obtain ⟨-, L, -, hL, -, -, -, hΨL⟩ := Φ.exists_bounds hα hα1.le Φ.radius
+  obtain ⟨-, L, -, hL, -, -, hΨL⟩ := Φ.exists_bounds_inter hα hα1.le
   obtain ⟨lam', M', hlam', hco⟩ := Φ.exists_coeff_bounds hα hα1.le hlam (max M₁ M)
   have h0 : HolderBound α (max M₁ M) (0 : (𝔼 d) → ℝ) (Φ.nbhd Φ.radius ∩ Ω) :=
-    ⟨hM₁, fun x _ ↦ by simpa using hM₁, fun x _ y _ ↦ by
-      simp only [Pi.zero_apply, sub_self, norm_zero]
-      positivity⟩
+    holderBound_const_of_le (v := (0 : ℝ))
+      (norm_zero.trans_le (hA1.nonneg.trans (le_max_left _ _))) _
   obtain ⟨g1, g2, g3, g4, -⟩ := hco A b 0 (fun x hx ↦ hlow x hx.2) (fun x hx ↦ hsym x hx.2)
     (hA1.mono inter_subset_left (le_max_left _ _)) (hb.mono hs (le_max_right _ _)) h0
   obtain ⟨hm1, hm2⟩ := (contDiffHolderOn_one_iff isOpen_univ hα).1
     (Φ.contDiffHolderOn_matrix hα hα1.le hA)
   obtain ⟨N₁, hN₁⟩ := hm2.exists_holderBound_of_isBounded hα
     (isBounded_ball (x := Φ.toFun x₀) (r := Φ.radius))
-  have hf' := (hf.mono hs le_rfl).comp_of_lipschitz hα.le (Φ.mapsTo_invFun le_rfl) hL
-    fun x hx y hy ↦ hΨL x hx.1 y hy.1
+  have hf' := (hf.mono hs le_rfl).comp_of_lipschitz hα.le (Φ.mapsTo_invFun le_rfl) hL hΨL
   have hw : IsClassicalSolution (Φ.flatBall Φ.radius ∩ Φ.halfSpace) (Φ.matrix A) (Φ.drift A b) 0
       (f ∘ Φ.invFun) (u ∘ Φ.invFun) := (h.mono hs).comp_invFun Φ Ω.isOpen le_rfl
   have h1 := hw.exists_holderTwoBound_halfSpace Φ.form_ne_zero hα hα1 hlam' hr Φ.radius_le_one g1
@@ -168,6 +170,29 @@ theorem BoundaryChart.exists_holderTwoBound_of_memWkpZero {x₀ : 𝔼 d}
     rw [Φ.comp_invFun_comp_toFun] at h5
     exact ⟨_, h5⟩
 
+/-- **Regularity near a point of the domain** of classical solutions for coefficients which are
+bounded in `C^α`, where `A` is of class `C^{1,α}`. -/
+theorem IsClassicalSolution.exists_holderTwoBound_nhds (hα : 0 < α) (hα1 : α < 1) (hlam : 0 < lam)
+    (h : IsClassicalSolution Ω A b 0 f u) (hlow : ∀ x ∈ Ω, ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ)
+    (hA : ContDiffHolderOn 1 α A univ) (hb : HolderBound α M b Ω) (hf : HolderBound α N f Ω)
+    {x : 𝔼 d} (hx : x ∈ Ω) : ∃ V ∈ 𝓝 x, ∃ K, HolderTwoBound α K u (V ∩ Ω) := by
+  obtain ⟨r, hrΩ, hr, hr1⟩ := (((eventually_closedBall_subset (Ω.isOpen.mem_nhds hx)).filter_mono
+    nhdsWithin_le_nhds).and (Ioc_mem_nhdsGT one_pos)).exists
+  have hs : ball x r ⊆ Ω := ball_subset_closedBall.trans hrΩ
+  obtain ⟨P, hP⟩ := (isCompact_closedBall x r).exists_bound_of_continuousOn
+    (h.contDiffOn.continuousOn.mono hrΩ)
+  obtain ⟨M₁, hA1⟩ := ((contDiffHolderOn_zero_iff hα).1
+    (hA.of_succ isOpen_univ hα1.le)).exists_holderBound_of_isBounded hα
+    (isBounded_ball (x := x) (r := r))
+  obtain ⟨C, -, hC⟩ := exists_holderTwoBound_ball d hα hα1 hlam (max M₁ M) hr hr1
+  exact ⟨ball x (r / 2), ball_mem_nhds _ (half_pos hr), _,
+    (hC x A b 0 f u (max N P) (fun y hy ↦ hlow y (hs hy)) (hA1.mono Subset.rfl (le_max_left _ _))
+      (hb.mono hs (le_max_right _ _)) (holderBound_const_of_le (v := (0 : ℝ))
+        (norm_zero.trans_le (hA1.nonneg.trans (le_max_left _ _))) _)
+      (h.mono hs) (hf.mono hs (le_max_left _ _))
+      fun y hy ↦ (hP y (ball_subset_closedBall hy)).trans (le_max_right _ _)).mono
+        inter_subset_left le_rfl⟩
+
 /-- **Regularity up to the boundary.** Let `Ω` be a bounded open set with a boundary of class
 `C^{2,α}`, `α ∈ (0, 1)`. Classical solutions `u ∈ H¹₀(Ω)` of `tr(A D²u) + b·∇u = f`, with a
 symmetric and elliptic matrix `A` of class `C^{1,α}` and with `b` and `f` in `C^α(Ω)`, tend to zero
@@ -191,26 +216,7 @@ theorem IsClassicalSolution.exists_holderTwoBound_of_memWkpZero (hα : 0 < α) (
   have hloc : ∀ x ∈ closure (Ω : Set (𝔼 d)), ∃ V ∈ 𝓝 x, ∃ K, HolderTwoBound α K u (V ∩ Ω) := by
     intro x hx
     by_cases hxΩ : x ∈ (Ω : Set (𝔼 d))
-    · obtain ⟨r, hr, hrΩ⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (hΩ.mem_nhds hxΩ)
-      have hR : 0 < min r 1 := lt_min hr one_pos
-      have hs : ball x (min r 1) ⊆ closedBall x r :=
-        (ball_subset_ball (min_le_left _ _)).trans ball_subset_closedBall
-      obtain ⟨P, hP⟩ := (isCompact_closedBall x r).exists_bound_of_continuousOn
-        (h.contDiffOn.continuousOn.mono hrΩ)
-      obtain ⟨M₁, hA1⟩ := ((contDiffHolderOn_zero_iff hα).1
-        (hA.of_succ isOpen_univ hα1.le)).exists_holderBound_of_isBounded hα
-        (isBounded_ball (x := x) (r := min r 1))
-      have hM₁ : 0 ≤ max M₁ M := hA1.nonneg.trans (le_max_left _ _)
-      obtain ⟨C, -, hC⟩ :=
-        exists_holderTwoBound_ball d hα hα1 hlam (max M₁ M) hR (min_le_right r 1)
-      exact ⟨ball x (min r 1 / 2), ball_mem_nhds _ (half_pos hR), _,
-        (hC x A b 0 f u (max N P) (fun y hy ↦ hlow y (hrΩ (hs hy)))
-          (hA1.mono Subset.rfl (le_max_left _ _)) (hb.mono (hs.trans hrΩ) (le_max_right _ _))
-          ⟨hM₁, fun y _ ↦ by simpa using hM₁, fun y _ z _ ↦ by
-            simp only [Pi.zero_apply, sub_self, norm_zero]
-            positivity⟩
-          (h.mono (hs.trans hrΩ)) (hf.mono (hs.trans hrΩ) (le_max_left _ _))
-          fun y hy ↦ (hP y (hs hy)).trans (le_max_right _ _)).mono inter_subset_left le_rfl⟩
+    · exact h.exists_holderTwoBound_nhds hα hα1 hlam hlow hA hb hf hxΩ
     · exact (hbdy x (by rw [hΩ.frontier_eq]; exact ⟨hx, hxΩ⟩)).2
   choose! V hV K hK using hloc
   obtain ⟨C₀, -, hC₀⟩ := exists_holderTwoBound_of_cover (E := 𝔼 d) (F := ℝ) hΩb.isCompact_closure

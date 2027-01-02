@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.LowerOrder
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.LowerOrder
+import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.EhrlingLemma
 
 /-!
 # `W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on domains with the cone condition and Ehrling's inequality
@@ -28,7 +29,7 @@ and Ehrling's inequality `‖u‖_{W^{k,p}} ≤ ε ‖u‖_{W^{k',p}} + C_ε ‖
 ## Implementation notes
 
 All statements are instances of the domain-independent reductions of
-`Sobolev/Compactness/Convex/LowerOrder.lean`
+`Sobolev/Compactness/Criteria/LowerOrder.lean`
 (`PDEResLib.totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded_of_lt` and
 `PDEResLib.WkpSpace.totallyBounded_inclusion_image_of_totallyBounded` and their consequences),
 with the Rellich–Kondrachov theorem on cone-condition domains
