@@ -182,14 +182,15 @@ theorem mapsTo_kinetic_map_ball_ball {p : Phase d} {s t R : ℝ} (hz : z ∈ bal
   linarith [mem_ball.1 hz]
 
 /-- The derivative of a function composed with the Galilean scaling. -/
-theorem fderiv_comp_map (hφ : Differentiable ℝ φ) (z : Phase d) (r : ℝ) (y q : Phase d) :
-    fderiv ℝ (fun y ↦ φ ((kinetic d).map z r y)) y q = fderiv ℝ φ ((kinetic d).map z r y)
+theorem fderiv_comp_map {z : Phase d} {r : ℝ} {y : Phase d}
+    (hφ : DifferentiableAt ℝ φ ((kinetic d).map z r y)) (q : Phase d) : fderiv ℝ (fun y ↦ φ ((kinetic d).map z r y)) y q = fderiv ℝ φ ((kinetic d).map z r y)
       (r ^ 2 * q.1, r ^ 3 • q.2.1 + (r ^ 2 * q.1) • z.2.2, r • q.2.2) := by
   let L : Phase d →L[ℝ] Phase d := (r ^ 2 • ContinuousLinearMap.id ℝ ℝ).prodMap
     ((r ^ 3 • ContinuousLinearMap.id ℝ _).prodMap (r • ContinuousLinearMap.id ℝ _))
   have e (y : Phase d) : (kinetic d).map z r y = kmul z (L y) := rfl
+  rw [e] at hφ
   have h : HasFDerivAt (fun y ↦ φ (kmul z (L y))) _ y :=
-    (((hφ _).hasFDerivAt.comp (L y) (hasFDerivAt_kmul z (L y)))).comp y L.hasFDerivAt
+    (hφ.hasFDerivAt.comp (L y) (hasFDerivAt_kmul z (L y))).comp y L.hasFDerivAt
   simp only [e, h.fderiv]
   simp [L]
 
@@ -197,7 +198,7 @@ theorem fderiv_comp_map (hφ : Differentiable ℝ φ) (z : Phase d) (r : ℝ) (y
 theorem transport_comp_map (hφ : Differentiable ℝ φ) (z : Phase d) (r : ℝ) (y : Phase d) :
     transport (fun y ↦ φ ((kinetic d).map z r y)) y =
       r ^ 2 * transport φ ((kinetic d).map z r y) := by
-  rw [transport, fderiv_comp_map hφ]
+  rw [transport, fderiv_comp_map (hφ _)]
   refine (congrArg _ ?_).trans (map_smul _ (r ^ 2) _)
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [kinetic]
   module
@@ -206,7 +207,7 @@ theorem transport_comp_map (hφ : Differentiable ℝ φ) (z : Phase d) (r : ℝ)
 theorem vGrad_comp_map (hφ : Differentiable ℝ φ) (z : Phase d) (r : ℝ) (y : Phase d) :
     vGrad (fun y ↦ φ ((kinetic d).map z r y)) y = r • vGrad φ ((kinetic d).map z r y) := by
   refine ext_inner_right ℝ fun w ↦ ?_
-  rw [inner_vGrad, fderiv_comp_map hφ, real_inner_smul_left, inner_vGrad]
+  rw [inner_vGrad, fderiv_comp_map (hφ _), real_inner_smul_left, inner_vGrad]
   exact (congrArg _ (by simp)).trans (map_smul _ r _)
 
 /-- Every test function in `V` is the pullback of a test function in `U ⊇ T_{z,r}(V)`. -/

@@ -193,9 +193,9 @@ theorem fderiv_fderiv_apply_comm {X F : Type*} [NormedAddCommGroup X] [NormedSpa
   simpa [fderiv_clm_apply h (differentiableAt_const _)] using
     (hf.isSymmSndFDerivAt (by simp)) b a
 
-omit [FiniteDimensional ℝ E] in
 /-- The third differential is symmetric in the first and in the last argument. -/
-theorem fderiv_three_rotate {z : ℝ × E} (hv : ContDiffAt ℝ 3 v z) (a b c : ℝ × E) :
+theorem fderiv_three_rotate {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {v : X → ℝ}
+    {z : X} (hv : ContDiffAt ℝ 3 v z) (a b c : X) :
     fderiv ℝ (fderiv ℝ (fderiv ℝ v)) z c a b = fderiv ℝ (fderiv ℝ (fderiv ℝ v)) z a b c := by
   have h1 : ContDiffAt ℝ 2 (fderiv ℝ v) z := hv.fderiv_right (by norm_num)
   have h2 : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ v)) z :=
@@ -205,7 +205,7 @@ theorem fderiv_three_rotate {z : ℝ × E} (hv : ContDiffAt ℝ 3 v z) (a b c : 
   have h4 : (fun w ↦ fderiv ℝ (fderiv ℝ v) w c b) =ᶠ[𝓝 z] fun w ↦ fderiv ℝ (fderiv ℝ v) w b c := by
     filter_upwards [hv.eventually (by simp)] with w hw
     exact ((hw.of_le (by norm_num : (2 : WithTop ℕ∞) ≤ 3)).isSymmSndFDerivAt (by simp)) c b
-  have h5 : ∀ b c : ℝ × E, fderiv ℝ (fun w ↦ fderiv ℝ (fderiv ℝ v) w c b) z a =
+  have h5 : ∀ b c : X, fderiv ℝ (fun w ↦ fderiv ℝ (fderiv ℝ v) w c b) z a =
       fderiv ℝ (fderiv ℝ (fderiv ℝ v)) z a c b := fun b c ↦ by
     rw [(hasFDerivAt_apply_apply h2.hasFDerivAt c b).fderiv]
     rfl
