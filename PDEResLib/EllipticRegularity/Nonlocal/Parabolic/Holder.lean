@@ -23,45 +23,6 @@ variable {d : ℕ} {s μ H : ℝ}
 /-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-- **Continuous representatives from the oscillation on balls**: if `f` is within `K r^α` of a
-constant on `B_r(x)` for all `x ∈ U` and `r ≤ ρ`, then `f` agrees almost everywhere on `U` with a
-function which is continuous on `U`. The exceptional set is found with a countable family of
-balls. -/
-private theorem exists_continuousOn_of_ball_osc {f : E → ℝ} {U : Set E} (hU : IsOpen U)
-    {K α ρ : ℝ} (hα : 0 < α) (hρ : 0 < ρ) (h : ∀ x ∈ U, ∀ r, 0 < r → r ≤ ρ →
-      ∃ c : ℝ, ∀ᵐ y ∂volume.restrict (ball x r), |f y - c| ≤ K * r ^ α) :
-    ∃ v : E → ℝ, ContinuousOn v U ∧ ∀ᵐ x ∂volume.restrict U, f x = v x := by
-  choose! c hc using h
-  have hall : ∀ᵐ y : E, ∀ (n : ℕ) (q : ℚ), denseSeq E n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ ρ →
-      y ∈ ball (denseSeq E n) q → |f y - c (denseSeq E n) q| ≤ K * (q : ℝ) ^ α := by
-    refine ae_all_iff.2 fun n ↦ ae_all_iff.2 fun q ↦ ?_
-    simp only [Filter.eventually_imp_distrib_left]
-    exact fun h1 h2 h3 ↦ (ae_restrict_iff' measurableSet_ball).1 (hc _ h1 q h2 h3)
-  have hcl := (Measure.dense_of_ae hall).open_subset_closure_inter hU
-  set S := U ∩ {y | ∀ (n : ℕ) (q : ℚ), denseSeq E n ∈ U → 0 < (q : ℝ) → (q : ℝ) ≤ ρ →
-    y ∈ ball (denseSeq E n) q → |f y - c (denseSeq E n) q| ≤ K * (q : ℝ) ^ α}
-  have hlim : ∀ x ∈ U, ∃ l, Tendsto f (𝓝[S] x) (𝓝 l) := fun x hx ↦ by
-    have := mem_closure_iff_nhdsWithin_neBot.1 (hcl hx)
-    refine cauchy_map_iff_exists_tendsto.1 (Metric.cauchy_iff.2 ⟨this.map f, fun ε hε ↦ ?_⟩)
-    obtain ⟨η, hη, hηρ, hηε⟩ := exists_mul_rpow_le_of_pos hα |K| (by positivity : 0 < ε / 3) hρ
-    obtain ⟨q, hq0, hqη⟩ := exists_rat_btwn hη
-    obtain ⟨n, hnU, hnx⟩ := (denseRange_denseSeq E).exists_mem_open
-      (hU.inter (isOpen_ball (x := x) (ε := q))) ⟨x, hx, mem_ball_self hq0⟩
-    refine ⟨f '' (S ∩ ball (denseSeq E n) q), image_mem_map (inter_mem self_mem_nhdsWithin
-      (mem_nhdsWithin_of_mem_nhds (isOpen_ball.mem_nhds (mem_ball_comm.1 hnx)))), ?_⟩
-    have hq : K * (q : ℝ) ^ α ≤ |K| * η ^ α := by gcongr; exact le_abs_self K
-    rintro _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩
-    have h1 := hy.1.2 n q hnU hq0 (hqη.le.trans hηρ.le) hy.2
-    have h2 := hz.1.2 n q hnU hq0 (hqη.le.trans hηρ.le) hz.2
-    rw [Real.dist_eq, abs_lt]
-    rw [abs_le] at h1 h2
-    constructor <;> linarith
-  refine ⟨extendFrom S f, continuousOn_extendFrom hcl hlim, ?_⟩
-  filter_upwards [ae_restrict_of_ae hall, ae_restrict_mem hU.measurableSet] with y hy hyU
-  obtain ⟨l, hl⟩ := hlim y hyU
-  rw [extendFrom_eq (hcl hyU) hl]
-  exact tendsto_nhds_unique (tendsto_pure_nhds f y) (hl.mono_left (pure_le_nhdsWithin ⟨hyU, hy⟩))
-
 /-- A bound which holds almost everywhere on the open set `V` holds at every point of `U ∩ V` for
 the representative which is continuous on `U`. -/
 private theorem abs_sub_le_of_ae_restrict {f v : E → ℝ} {U V : Set E} (hU : IsOpen U)
@@ -77,13 +38,14 @@ private theorem abs_sub_le_of_ae_restrict {f v : E → ℝ} {U V : Set E} (hU : 
   rw [← hy.2.2 hy.1.1]
   exact hy.2.1 hy.1.2
 
-/-- **Hölder representatives from the oscillation on cylinders**: if for all `t ∈ J`, `x ∈ U` and `r
-≤ ρ` the function `u` is within `K r^α` of a constant on `[t − r^{2s}, t] × B_r(x)`, then there is a
-function `v` which agrees with `u(t)` almost everywhere on `U` for every `t ∈ J`, is bounded by the
-same constants as `u`, and satisfies `|v(t, x) − v(t', x')| ≤ 6 K (2δ)^α` at the distance `δ ≤ ρ/2`.
--/
+/-- **Hölder representatives from the oscillation on cylinders**: if for all `t ∈ J`, `x ∈ U` and
+`r ≤ ρ` the function `u` is within `K r^α` of a constant on `[t − r^{2s}, t] × B_r(x)`, and if every
+`u(t)` with `t ∈ J` is bounded almost everywhere on `U`, then there is a function `v` which agrees
+with `u(t)` almost everywhere on `U` for every `t ∈ J`, is bounded by the same constants as `u`, and
+satisfies `|v(t, x) − v(t', x')| ≤ 6 K (2δ)^α` at the distance `δ ≤ ρ/2`. -/
 theorem exists_holder_of_cylinder_osc (hs : 0 < s) {J : Set ℝ} {U : Set E} (hU : IsOpen U)
     {u : ℝ → E → ℝ} {K α ρ : ℝ} (hK : 0 ≤ K) (hα : 0 < α) (hρ : 0 < ρ)
+    (hb : ∀ t ∈ J, ∃ M : ℝ, ∀ᵐ x ∂volume.restrict U, |u t x| ≤ M)
     (h : ∀ t ∈ J, ∀ x ∈ U, ∀ r, 0 < r → r ≤ ρ → ∃ c : ℝ, ∀ τ ∈ Icc (t - r ^ (2 * s)) t,
       ∀ᵐ y ∂volume.restrict (ball x r), |u τ y - c| ≤ K * r ^ α) :
     ∃ v : ℝ → E → ℝ, (∀ t ∈ J, ∀ᵐ x ∂volume.restrict U, u t x = v t x) ∧
@@ -92,8 +54,15 @@ theorem exists_holder_of_cylinder_osc (hs : 0 < s) {J : Set ℝ} {U : Set E} (hU
         |t - t'| ≤ δ ^ (2 * s) → |v t x - v t' x'| ≤ 6 * K * (2 * δ) ^ α := by
   have hself : ∀ (t r : ℝ), 0 < r → t ∈ Icc (t - r ^ (2 * s)) t := fun t r hr ↦
     ⟨sub_le_self _ (by positivity), le_rfl⟩
-  choose! v hvc hv using fun t ht ↦ exists_continuousOn_of_ball_osc (f := u t) hU hα hρ
-    fun x hx r hr hrρ ↦ (h t ht x hx r hr hrρ).imp fun c hc ↦ hc t (hself t r hr)
+  have hex : ∀ t ∈ J, ∃ v : E → ℝ, ContinuousOn v U ∧ ∀ᵐ x ∂volume.restrict U, u t x = v x := by
+    intro t ht
+    obtain ⟨M, hM⟩ := hb t ht
+    obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_of_oscillation_decay hU (le_max_right M 0) hK hα hρ
+      (hM.mono fun _ hx ↦ hx.trans (le_max_left _ _)) fun x hx r hr hrρ ↦
+        (h t ht x hx r hr hrρ).imp fun c hc ↦ hc t (hself t r hr)
+    exact ⟨v, (holderOnWith_of_abs_sub_le (by positivity) hα.le hvh).continuousOn
+      (Real.toNNReal_pos.2 hα), hv⟩
+  choose! v hvc hv using hex
   -- both points are in the cylinder of radius `2 δ` whose vertex is the later point
   have hhol : ∀ t ∈ J, ∀ x ∈ U, ∀ t' ∈ J, ∀ x' ∈ U, ∀ δ, 0 < δ → 2 * δ ≤ ρ → dist x x' ≤ δ →
       t' ≤ t → t - t' ≤ δ ^ (2 * s) → |v t x - v t' x'| ≤ 6 * K * (2 * δ) ^ α := by
@@ -174,11 +143,12 @@ theorem exists_holder_of_mem_pfdgClass (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) (
     refine ⟨c, fun τ hτ ↦ (hc τ hτ).mono fun y hy ↦ hy.trans (le_of_eq ?_)⟩
     rw [show r / (R / 2) = 2 / R * r by field_simp, Real.mul_rpow (by positivity) hr.le]
     ring
+  have hMJ : ∀ t ∈ J, ∀ᵐ x ∂volume.restrict (ball x₀ (R / 2)), |u t x| ≤ M := fun t ht ↦
+    ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith))
+      (hM t (hJ t ht ⟨sub_le_self _ (by positivity), le_rfl⟩))
   obtain ⟨v, hv1, hv2, hv3⟩ := exists_holder_of_cylinder_osc hs isOpen_ball (by positivity) hα
-    (by positivity) hK
-  have hvM : ∀ t ∈ J, ∀ x ∈ ball x₀ (R / 2), |v t x| ≤ M := fun t ht x hx ↦
-    hv2 t ht M (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith))
-      (hM t (hJ t ht ⟨sub_le_self _ (by positivity), le_rfl⟩))) x hx
+    (by positivity) (fun t ht ↦ ⟨M, hMJ t ht⟩) hK
+  have hvM := fun t ht ↦ hv2 t ht M (hMJ t ht)
   refine ⟨v, fun t ht ↦ ⟨hv1 t ht, hvM t ht⟩, fun t ht x hx t' ht' x' hx' ↦ ?_⟩
   have hx0 : 0 ≤ dist x x' := dist_nonneg
   have hτ0 : 0 ≤ |t - t'| ^ (1 / (2 * s)) := by positivity

@@ -14,6 +14,7 @@ For the affine map `T y = a + r y` (`r > 0`):
   hence `∫_{T⁻¹ S} F ∘ T dμ = r^{−dim E} ∫_S F dμ` and `⨍_{T⁻¹ S} F ∘ T dμ = ⨍_S F dμ`;
 * on `ℝᵈ = EuclideanSpace ℝ (Fin d)` with Lebesgue measure:
   `volume_preimage_affine`, `volume_eq_preimage_affine` (`|T⁻¹ S| = r^{−d} |S|`),
+  `mul_volume_le_rescaled` (the fraction of a ball on which a function is large),
   `setLIntegral_eq_comp_affine`, `setLIntegral_ball_eq_comp_affine`, `lintegral_eq_comp_affine`
   (`∫_S f = rᵈ ∫_{T⁻¹ S} f ∘ T`),
   `eLpNorm_comp_affine` (`‖g ∘ T‖_{L^d(T⁻¹ S)} = r^{−1} ‖g‖_{L^d(S)}`),
@@ -113,6 +114,21 @@ theorem setLIntegral_eq_comp_affine (f : E → ENNReal) (a : E) {r : ℝ} (hr : 
 theorem volume_eq_preimage_affine (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
     volume S = ENNReal.ofReal (r ^ d) * volume ((fun y ↦ a + r • y) ⁻¹' S) := by
   simpa using setLIntegral_eq_comp_affine 1 a hr S
+
+/-- The fraction of the unit ball on which the rescaled function `1 − a⁻¹ v(x₀ + r ·)` is not
+positive. -/
+theorem mul_volume_le_rescaled {x₀ : E} {r a : ℝ} (hr : 0 < r) (ha : 0 < a) {v : E → ℝ}
+    {m : ℝ≥0∞} (h : m * volume (ball x₀ r) ≤ volume {y | y ∈ ball x₀ r ∧ a ≤ v y}) :
+    m * volume (ball (0 : E) 1) ≤
+      volume {y | y ∈ ball (0 : E) 1 ∧ a⁻¹ * -v (x₀ + r • y) + 1 ≤ 0} := by
+  have e1 : (fun y ↦ x₀ + r • y) ⁻¹' ball x₀ r = ball (0 : E) 1 := by
+    simpa only [mul_one] using preimage_affine_ball_zero x₀ hr 1
+  rw [volume_eq_preimage_affine x₀ hr (ball x₀ r), volume_eq_preimage_affine x₀ hr
+    {y | y ∈ ball x₀ r ∧ a ≤ v y}, mul_left_comm, e1] at h
+  refine ((ENNReal.mul_le_mul_iff_right (by simp [hr]) ENNReal.ofReal_ne_top).1 h).trans
+    (measure_mono fun y hy ↦ ⟨e1 ▸ hy.1, ?_⟩)
+  have h3 : 1 ≤ a⁻¹ * v (x₀ + r • y) := by rw [inv_mul_eq_div, one_le_div ha]; exact hy.2
+  linarith
 
 /-- **Change of variables** on balls: `∫_{B_{rρ}(a + r c)} f = rᵈ ∫_{B_ρ(c)} f(a + r y) dy`. -/
 theorem setLIntegral_ball_eq_comp_affine (f : E → ENNReal) (a c : E) {r : ℝ} (hr : 0 < r)

@@ -102,9 +102,7 @@ theorem ae_fractionalTail_comp_affine_le {t₀ R ρ : ℝ} {x₀ : E} (hR : 0 < 
       fractionalTail d s (fun y ↦ f (t₀ + R ^ (2 * s) * τ) (x₀ + R • y)) 0 ρ ≤ T := by
   filter_upwards [ae_restrict_comp_affine t₀ (by positivity : 0 < R ^ (2 * s)) measurableSet_Icc
     measurableSet_Icc (fun τ ↦ add_rpow_mul_mem_Icc hR) h] with τ h2
-  have h1 := fractionalTail_comp_affine (s := s) (f (t₀ + R ^ (2 * s) * τ)) x₀ 0 hR hρ
-  rw [smul_zero, add_zero] at h1
-  exact h1.trans_le h2
+  exact (fractionalTail_scale (f _) x₀ hR hρ).trans_le h2
 
 /-- **The dichotomy at unit scale**: if `|w| ≤ 1` on `[−1, 0] × B_1` and the tails of `(±w − 1)₊`
 are small, then `w ≤ 1 − θ` or `−w ≤ 1 − θ` on `[−2^{−2s}, 0] × B_{1/2}`, if the bound `N` of the

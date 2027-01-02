@@ -33,8 +33,8 @@ Thm 1.4) — that verification belongs to the papers.
   Faber–Krahn inequality (`Nonlocal/Energy/FaberKrahn.lean`); `β = d/(4s)`.
 * Measure-to-pointwise: on `B_ρ` with `|B_1 ∖ B_ρ| ≤ μ₀|B_1|/2`, the good term at level `1 − η`
   bounds `|{u > 1 − η/2} ∩ B_ρ| ≲ η` (`volume_superlevel_le`); local boundedness of
-  `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by the dyadic
-  decomposition and recentring (`tail_pos_shift_le`), gives `u ≤ 1 − η/4` on `B_{1/8}(x₀)`;
+  `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by
+  `exists_tail_shift_le`, gives `u ≤ 1 − η/4` on `B_{1/8}(x₀)`;
   countably many such balls cover `B_{1/2}` (`ae_restrict_ball_of_forall`).
 
 ## References
@@ -491,39 +491,31 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 ≤ s) (hH : 0 ≤ H) {T : Tail
   have h4 : 0 ≤ H * (c₁ + c₂ * (1 + T.C)) * V * η ^ 2 := by positivity
   linarith
 
-/-- **Tail of the shifted truncation**: if `u ≤ 1` on `B_1`, `Tail((u − 1)₊; 0, 1) ≤ ε` and
-`|x₀| < 1/2`, then `Tail((u − 1 + κ)₊; x₀, 1/8) ≤ C² ε + C κ` (dyadic decomposition and recentring
-of the tail functional). -/
-theorem tail_pos_shift_le {s : ℝ} {T : TailFunctional (euclidean d)}
-    (hT : T.tail = fractionalTail d s) {u : E → ℝ}
-    (h1 : ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) {ε κ : ℝ} (hε : 0 ≤ ε) (hκ : 0 ≤ κ)
-    (htail : fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 1 ≤ ENNReal.ofReal ε) {x₀ : E}
-    (hx₀ : x₀ ∈ ball (0 : E) (1 / 2)) :
-    fractionalTail d s (fun y ↦ max (1 * u y + -(1 - κ)) 0) x₀ (1 / 8) ≤
-      ENNReal.ofReal (T.C ^ 2 * ε + T.C * κ) := by
+variable (d) in
+/-- **The tail of a shifted truncation**: if `u ≤ 1` on `B_1` and `Tail((u − 1)₊; 0, 1) ≤ κ`, then
+`Tail((u − 1 + κ)₊; x₀, ρ) ≤ D κ` for `|x₀| ≤ 1/2` and `ρ ≤ 1`. -/
+theorem exists_tail_shift_le {s : ℝ} (hs : 0 < s) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (u : E → ℝ) (κ : ℝ), 0 < κ →
+      (∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) →
+      fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 1 ≤ ENNReal.ofReal κ →
+      ∀ x₀ : E, ‖x₀‖ ≤ 1 / 2 → ∀ ρ, 0 < ρ → ρ ≤ 1 →
+        fractionalTail d s (fun y ↦ max (u y - (1 - κ)) 0) x₀ ρ ≤ ENNReal.ofReal (D * κ) := by
+  obtain ⟨T, -, hT⟩ := exists_fractionalTail d hs
   have hC := T.C_pos
-  have hx₀' : ‖x₀‖ < 1 / 2 := mem_ball_zero_iff.mp hx₀
-  have hu1 : ∀ z R, ball z R ⊆ ball (0 : E) 1 →
-      ∀ᵐ y ∂volume.restrict (ball z R), |max (u y - 1) 0| ≤ 0 := fun z R hz ↦ by
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset hz h1] with y hy
-    rw [max_eq_right (by linarith), abs_zero]
-  have hT1 : fractionalTail d s (fun y ↦ max (u y - 1) 0) x₀ (1 / 8) ≤
-      ENNReal.ofReal (T.C ^ 2 * ε) := by
-    have hdec := T.decomp (fun y ↦ max (u y - 1) 0) x₀ (1 / 8) 2 (fun _ ↦ 0) (by norm_num)
-      fun j hj ↦ hu1 x₀ _ (ball_subset_ball' (by
-        rw [dist_zero_right]; interval_cases j <;> norm_num <;> linarith))
-    have hrec := T.recenter (fun y ↦ max (u y - 1) 0) x₀ hx₀ 0 (hu1 0 1 subset_rfl)
-    rw [hT] at hdec hrec
-    simp only [mul_zero, Finset.sum_const_zero, ENNReal.ofReal_zero, zero_add] at hdec hrec
-    rw [show (2 : ℝ) ^ 2 * (1 / 8) = 1 / 2 by norm_num] at hdec
-    rw [sq, mul_assoc, ENNReal.ofReal_mul hC.le, ENNReal.ofReal_mul hC.le]
-    refine hdec.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_)
-      (hrec.trans (mul_le_mul' le_rfl htail)))
-    exact mul_le_of_le_one_right hC.le (Real.rpow_le_one_of_one_le_of_nonpos one_le_two
-      (by have := T.σ_pos; nlinarith))
-  rw [mul_comm T.C κ]
-  exact fractionalTail_le_ofReal_add hT hκ (by positivity)
-    (.of_forall fun y ↦ abs_max_zero_le_add (b := u y - 1) (by linarith) hκ) x₀ (by norm_num) hT1
+  refine ⟨2 ^ ((d : ℝ) + 2 * s) + T.C, by positivity, fun u κ hκ h1 htail x₀ hx₀ ρ hρ hρ1 ↦ ?_⟩
+  have h2 : fractionalTail d s (fun y ↦ max (u y - 1) 0) x₀ ρ ≤
+      ENNReal.ofReal (2 ^ ((d : ℝ) + 2 * s) * κ) := by
+    refine (fractionalTail_le_of_dist_le (x := 0) (R := 1) (σ := 1 / 2) hs.le one_pos hρ.le
+      (by norm_num) (by rwa [dist_zero_right, mul_one]) ?_).trans ?_
+    · filter_upwards [h1] with y hy
+      exact max_eq_right (by linarith)
+    · rw [ENNReal.ofReal_mul (p := 2 ^ ((d : ℝ) + 2 * s)) (by positivity)]
+      refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) htail
+      rw [show (1 - 1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.inv_rpow zero_le_two, ← Real.rpow_neg
+        zero_le_two, neg_neg, div_one]
+      exact mul_le_of_le_one_left (by positivity) (Real.rpow_le_one hρ.le hρ1 (by positivity))
+  exact (fractionalTail_le_ofReal_add hT hκ.le (by positivity) (.of_forall fun y ↦
+    abs_max_zero_le_add (by linarith) hκ.le) x₀ hρ h2).trans_eq (by ring_nf)
 
 /-- **Average of the shifted truncation**: if `u ≤ 1` on `B_1` and `|{u > 1 − κ} ∩ B_ρ| ≤ a`, then
 on `B_{1/4}(x₀) ⊆ B_1 ∩ B_ρ`, `⨍ (u − 1 + κ)₊² ≤ κ² 4ᵈ a / |B_1|`. -/
@@ -586,6 +578,7 @@ theorem exists_ae_le_one_sub_of_memFDGPlus (hd : 0 < d) {s H μ₀ : ℝ} (hs : 
   have hV : 0 < V := volume_real_ball_pos d
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hC := T.C_pos
+  obtain ⟨D, hD, hDt⟩ := exists_tail_shift_le d hs
   -- radii: `|B_1 ∖ B_ρ| ≤ μ₀ |B_1| / 2`, room for the Caccioppoli inequality in `B_{r₁}`
   set ρ := max (7 / 8) (1 - μ₀ / (2 * d))
   have hρ78 : 7 / 8 ≤ ρ := le_max_left _ _
@@ -601,7 +594,7 @@ theorem exists_ae_le_one_sub_of_memFDGPlus (hd : 0 < d) {s H μ₀ : ℝ} (hs : 
     positivity
   -- constants: `δ` for the tail, then `η` for the measure of the superlevel set
   obtain ⟨δ, hδ, hδ1, hδC⟩ := exists_pos_le_mul_le one_pos (by norm_num : (0 : ℝ) < 1 / 4)
-    (by positivity : 0 ≤ T.C ^ 2 + T.C)
+    hD.le
   set B := C₁ * δ ^ (-β)
   have hB : 0 < B := by positivity
   obtain ⟨η, hη, hη2, hQη⟩ := exists_pos_le_mul_le one_half_pos (by norm_num : (0 : ℝ) < 1 / 16)
@@ -624,8 +617,9 @@ theorem exists_ae_le_one_sub_of_memFDGPlus (hd : 0 < d) {s H μ₀ : ℝ} (hs : 
     ((huP.affine zero_le_one _).mono hsub) δ hδ hδ1
   rw [show (1 / 4 : ℝ) / 2 = 1 / 8 by norm_num] at hb
   have hη0 : 0 ≤ η / 2 := by positivity
-  have hTv := tail_pos_shift_le hT h1 hη0 hη0 htail hx₀
+  have hTv := hDt u (η / 2) (by positivity) h1 htail x₀ hx₀'.le (1 / 8) (by norm_num) (by norm_num)
   have hav := setLAverage_pos_shift_le hum h1 hη0 (by positivity) hsub hsubρ hA
+  simp only [one_mul, ← sub_eq_add_neg] at hb hav
   have hm' : B * √((η / 2) ^ 2 * (4 ^ d * (K * η) / V)) ≤ η / 8 := by
     refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).1 ?_
     rw [mul_pow, Real.sq_sqrt (by positivity)]

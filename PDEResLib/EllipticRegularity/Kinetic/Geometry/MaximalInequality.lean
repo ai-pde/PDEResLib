@@ -110,43 +110,30 @@ theorem cyl_subset_cyl_enlarge {z₁ z₂ : Phase d} {r₁ r₂ : ℝ} (hr₁ : 
   obtain ⟨b1, b2, b3, b4⟩ := mem_cyl.1 hw₂
   have hr₂ : 0 < r₂ := (norm_nonneg _).trans_lt b4
   have hsq : r₂ ^ 2 ≤ 4 * r₁ ^ 2 := by nlinarith
-  have hcube : r₂ ^ 3 ≤ 8 * r₁ ^ 3 := by
-    have := pow_le_pow_left₀ hr₂.le h12 3
-    nlinarith
+  have hcube : r₂ ^ 3 ≤ 8 * r₁ ^ 3 := by linarith [pow_le_pow_left₀ hr₂.le h12 3, mul_pow 2 r₁ 3]
   intro q hq
   obtain ⟨c1, c2, c3, c4⟩ := mem_cyl.1 hq
-  -- velocities
-  have hv21 : ‖z₂.2.2 - z₁.2.2‖ < r₂ + r₁ := by
-    calc ‖z₂.2.2 - z₁.2.2‖ = ‖-(w.2.2 - z₂.2.2) + (w.2.2 - z₁.2.2)‖ := by congr 1; abel
-      _ ≤ ‖w.2.2 - z₂.2.2‖ + ‖w.2.2 - z₁.2.2‖ := (norm_add_le _ _).trans (by rw [norm_neg])
-      _ < r₂ + r₁ := add_lt_add b4 a4
-  -- times
-  have hts : |q.1 - w.1| ≤ 4 * r₁ ^ 2 := abs_le.2 ⟨by linarith, by linarith⟩
-  -- positions: the decomposition along the intersection point
-  have hdecomp : q.2.1 - (enlarge z₁ r₁).2.1 - (q.1 - (enlarge z₁ r₁).1) • (enlarge z₁ r₁).2.2 =
-      (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2) - (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2) +
-        (w.2.1 - z₁.2.1 - (w.1 - z₁.1) • z₁.2.2) + (q.1 - w.1) • (z₂.2.2 - z₁.2.2) := by
-    simp only [enlarge]
-    module
+  have hv21 : ‖z₂.2.2 - z₁.2.2‖ < r₂ + r₁ :=
+    (norm_sub_le_norm_sub_add_norm_sub _ w.2.2 _).trans_lt
+      (add_lt_add (by rwa [norm_sub_rev]) a4)
   have hlast : ‖(q.1 - w.1) • (z₂.2.2 - z₁.2.2)‖ ≤ 4 * r₁ ^ 2 * (3 * r₁) := by
     rw [norm_smul, Real.norm_eq_abs]
-    exact mul_le_mul hts (by linarith) (norm_nonneg _) (by positivity)
-  refine mem_cyl.2 ⟨?_, ?_, ?_, ?_⟩
-  · simp only [enlarge]; nlinarith
-  · simp only [enlarge]; linarith
-  · rw [hdecomp]
-    calc _ ≤ ‖q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2‖ + ‖w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2‖ +
-          ‖w.2.1 - z₁.2.1 - (w.1 - z₁.1) • z₁.2.2‖ + ‖(q.1 - w.1) • (z₂.2.2 - z₁.2.2)‖ :=
-          (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
-            (add_le_add (norm_sub_le _ _) le_rfl)) le_rfl)
-      _ < r₂ ^ 3 + r₂ ^ 3 + r₁ ^ 3 + 4 * r₁ ^ 2 * (3 * r₁) := by
-          have := add_lt_add (add_lt_add c3 b3) a3
-          linarith
-      _ ≤ (5 * r₁) ^ 3 := by nlinarith [pow_pos hr₁ 3]
-  · simp only [enlarge]
-    calc ‖q.2.2 - z₁.2.2‖ = ‖(q.2.2 - z₂.2.2) + (z₂.2.2 - z₁.2.2)‖ := by congr 1; abel
-      _ ≤ ‖q.2.2 - z₂.2.2‖ + ‖z₂.2.2 - z₁.2.2‖ := norm_add_le _ _
-      _ < 5 * r₁ := by linarith
+    exact mul_le_mul (abs_le.2 ⟨by linarith, by linarith⟩) (by linarith) (norm_nonneg _)
+      (by positivity)
+  refine mem_cyl.2 ⟨by simp only [enlarge]; nlinarith, by simp only [enlarge]; linarith, ?_, ?_⟩
+  · -- the decomposition along the intersection point
+    have hdecomp : q.2.1 - (enlarge z₁ r₁).2.1 -
+        (q.1 - (enlarge z₁ r₁).1) • (enlarge z₁ r₁).2.2 =
+        (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2) - (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2) +
+          (w.2.1 - z₁.2.1 - (w.1 - z₁.1) • z₁.2.2) + (q.1 - w.1) • (z₂.2.2 - z₁.2.2) := by
+      simp only [enlarge]
+      module
+    rw [hdecomp]
+    refine norm_add₃_le.trans_lt ?_
+    linarith [norm_sub_le (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2)
+      (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2), mul_pow 5 r₁ 3, pow_pos hr₁ 3]
+  · exact (norm_sub_le_norm_sub_add_norm_sub _ z₂.2.2 _).trans_lt
+      (by simp only [enlarge]; linarith)
 
 /-- The **kinetic maximal function** `M g (z) = sup_{Q ∋ z} ⨍_Q |g|`, the supremum over all
 kinetic cylinders `Q = Q_r(z₀)` containing `z`. -/
@@ -169,24 +156,17 @@ theorem exists_radius_bound {g : Phase d → ℝ} {κ : ℝ≥0∞} (hκ : κ �
     (hg : ∫⁻ y, ‖g y‖ₑ ≠ ⊤) :
     ∃ R : ℝ, ∀ z₀ r, 0 < r → κ * volume (cyl z₀ r) < ∫⁻ y in cyl z₀ r, ‖g y‖ₑ → r ≤ R := by
   set c := volume (cyl (0 : Phase d) 1)
-  have hc0 : c ≠ 0 := (kinetic d).measure_cyl_pos.ne'
-  have hcκ : κ * c ≠ 0 := mul_ne_zero hκ hc0
+  have hcκ : κ * c ≠ 0 := mul_ne_zero hκ (kinetic d).measure_cyl_pos.ne'
   refine ⟨max 1 ((∫⁻ y, ‖g y‖ₑ) / (κ * c)).toReal, fun z₀ r hr h ↦ ?_⟩
-  have h1 : ENNReal.ofReal (r ^ (4 * (d : ℝ) + 2)) * (κ * c) < ∫⁻ y, ‖g y‖ₑ := by
-    calc _ = κ * volume (cyl z₀ r) := by rw [volume_cyl z₀ hr]; ring
-      _ < _ := h.trans_le (setLIntegral_le_lintegral _ _)
-  have h2 : ENNReal.ofReal (r ^ (4 * (d : ℝ) + 2)) < (∫⁻ y, ‖g y‖ₑ) / (κ * c) := by
-    rwa [ENNReal.lt_div_iff_mul_lt (Or.inl hcκ) (Or.inr (ENNReal.ofReal_pos.2 (by positivity)).ne')]
-  have h3 : r ^ (4 * (d : ℝ) + 2) ≤ ((∫⁻ y, ‖g y‖ₑ) / (κ * c)).toReal := by
-    have := ENNReal.toReal_mono (ENNReal.div_ne_top hg hcκ) h2.le
-    rwa [ENNReal.toReal_ofReal (by positivity)] at this
-  rcases le_or_gt r 1 with hr1 | hr1
+  rcases le_total r 1 with hr1 | hr1
   · exact hr1.trans (le_max_left _ _)
-  · refine le_trans ?_ (h3.trans (le_max_right _ _))
-    calc r = r ^ (1 : ℝ) := (Real.rpow_one r).symm
-      _ ≤ r ^ (4 * (d : ℝ) + 2) :=
-          Real.rpow_le_rpow_of_exponent_le hr1.le
-            (by linarith [show (0 : ℝ) ≤ d from Nat.cast_nonneg d])
+  refine le_max_of_le_right ((ENNReal.ofReal_le_iff_le_toReal (ENNReal.div_ne_top hg hcκ)).1
+    ((ENNReal.le_div_iff_mul_le (.inl hcκ) (.inr hg)).2 ?_))
+  calc ENNReal.ofReal r * (κ * c) ≤ ENNReal.ofReal (r ^ (4 * (d : ℝ) + 2)) * (κ * c) := by
+        gcongr
+        exact Real.self_le_rpow_of_one_le hr1 (by linarith [d.cast_nonneg (α := ℝ)])
+    _ = κ * volume (cyl z₀ r) := by rw [volume_cyl z₀ hr, mul_left_comm]
+    _ ≤ _ := h.le.trans (setLIntegral_le_lintegral _ _)
 
 /-- **The kinetic maximal inequality** (Imbert, Lemma 4.10.4):
 `κ |{M g > κ}| ≤ 5^{4d+2} ∫ |g|` for every `κ`. -/
@@ -195,14 +175,12 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
   -- trivial cases
   rcases eq_or_ne κ 0 with rfl | hκ0
   · simp
-  rcases eq_or_ne κ ⊤ with rfl | hκt
-  · simp
   rcases eq_or_ne (∫⁻ z, ‖g z‖ₑ) ⊤ with hg | hg
   · rw [hg, ENNReal.mul_top (by positivity)]
     exact le_top
   -- the good cylinders, indexed by (centre, radius)
   set t : Set (Phase d × ℝ) :=
-    {a | 0 < a.2 ∧ κ * volume (cyl a.1 a.2) < ∫⁻ y in cyl a.1 a.2, ‖g y‖ₑ} with ht
+    {a | 0 < a.2 ∧ κ * volume (cyl a.1 a.2) < ∫⁻ y in cyl a.1 a.2, ‖g y‖ₑ}
   obtain ⟨R, hR⟩ := exists_radius_bound hκ0 hg
   obtain ⟨u, hut, hdisj, hcover⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement
     (fun a : Phase d × ℝ ↦ cyl a.1 a.2) t (fun a ↦ a.2) 2 one_lt_two
@@ -215,30 +193,23 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
     obtain ⟨b, hbu, hne, hle⟩ := hcover (z₀, r) ⟨hr, hQ⟩
     exact mem_biUnion hbu <| cyl_subset_cyl_enlarge (hut hbu).1 (by rwa [inter_comm]) hle hzQ
   -- the chosen cylinders are countably many
-  have hcount : u.Countable := by
-    have h := Measure.countable_meas_pos_of_disjoint_iUnion (μ := volume)
-      (As := fun i : u ↦ cyl i.val.1 i.val.2) (fun i ↦ measurableSet_cyl _ _)
-      (fun i j hij ↦ hdisj i.property j.property (Subtype.coe_injective.ne hij))
-    have huniv : {i : u | 0 < volume (cyl i.val.1 i.val.2)} = univ :=
-      eq_univ_of_forall fun i ↦ volume_cyl_pos _ (hut i.property).1
-    rw [huniv, countable_univ_iff] at h
-    exact countable_coe_iff.1 h
+  have hcount : u.Countable := countable_coe_iff.1 <| countable_univ_iff.1 <|
+    (Measure.countable_meas_pos_of_disjoint_iUnion (μ := volume)
+      (As := fun i : u ↦ cyl i.1.1 i.1.2) (fun i ↦ measurableSet_cyl _ _)
+      fun i j hij ↦ hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono
+        fun i _ ↦ volume_cyl_pos _ (hut i.2).1
   calc κ * volume {z | κ < maximalFunction g z}
-      ≤ κ * ∑' b : u, volume (cyl (enlarge b.val.1 b.val.2) (5 * b.val.2)) :=
-        by gcongr; exact (measure_mono hsub).trans (measure_biUnion_le _ hcount _)
-    _ = 5 ^ (4 * d + 2) * ∑' b : u, κ * volume (cyl b.val.1 b.val.2) := by
-        rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
-        congr 1
-        funext b
-        rw [volume_cyl_enlarge _ (hut b.property).1]
-        ring
-    _ ≤ 5 ^ (4 * d + 2) * ∑' b : u, ∫⁻ y in cyl b.val.1 b.val.2, ‖g y‖ₑ :=
-        by gcongr with b; exact (hut b.property).2.le
-    _ = 5 ^ (4 * d + 2) * ∫⁻ y in ⋃ b ∈ u, cyl b.1 b.2, ‖g y‖ₑ := by
-        rw [lintegral_biUnion₀ hcount (fun b _ ↦ (measurableSet_cyl _ _).nullMeasurableSet)
-          (fun i hi j hj hij ↦ (hdisj hi hj hij).aedisjoint)]
-    _ ≤ 5 ^ (4 * d + 2) * ∫⁻ z, ‖g z‖ₑ :=
-        by gcongr; exact Measure.restrict_le_self
+      ≤ κ * ∑' b : u, volume (cyl (enlarge b.1.1 b.1.2) (5 * b.1.2)) := by
+        gcongr; exact (measure_mono hsub).trans (measure_biUnion_le _ hcount _)
+    _ = 5 ^ (4 * d + 2) * ∑' b : u, κ * volume (cyl b.1.1 b.1.2) := by
+        simp_rw [fun b : u ↦ volume_cyl_enlarge b.1.1 (hut b.2).1, ENNReal.tsum_mul_left,
+          mul_left_comm κ]
+    _ ≤ 5 ^ (4 * d + 2) * ∑' b : u, ∫⁻ y in cyl b.1.1 b.1.2, ‖g y‖ₑ := by
+        gcongr with b; exact (hut b.2).2.le
+    _ ≤ 5 ^ (4 * d + 2) * ∫⁻ z, ‖g z‖ₑ := by
+        gcongr
+        exact (lintegral_biUnion hcount (fun _ _ ↦ measurableSet_cyl _ _) hdisj _).symm.trans_le
+          (setLIntegral_le_lintegral _ _)
 
 /-- The maximal inequality in the book's form: `|{M g > κ}| ≤ (5^{4d+2}/κ) ‖g‖_{L¹}` for
 `κ ≠ 0`. -/

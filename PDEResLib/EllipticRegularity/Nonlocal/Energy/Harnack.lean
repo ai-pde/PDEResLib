@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.WeakHarnack
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.LocalMaximum
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageNorms
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Class
 
 /-!
@@ -42,38 +43,6 @@ variable {d : ℕ} {s H : ℝ}
 /-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-- **The tail at another centre**: if `v = 0` a.e. on `B_R(x)` and `|z − x| ≤ σ R` with `σ < 1`,
-then `Tail(v; z, ρ) ≤ (ρ/R)^{2s} (1 − σ)^{−d−2s} Tail(v; x, R)`. -/
-theorem fractionalTail_le_of_dist_le (hs : 0 ≤ s) {v : E → ℝ} {x z : E} {R ρ σ : ℝ} (hR : 0 < R)
-    (hρ : 0 ≤ ρ) (hσ1 : σ < 1) (hz : dist z x ≤ σ * R)
-    (hv : ∀ᵐ y ∂volume.restrict (ball x R), v y = 0) :
-    fractionalTail d s v z ρ ≤
-      ENNReal.ofReal ((ρ / R) ^ (2 * s) * (1 - σ) ^ (-((d : ℝ) + 2 * s))) *
-        fractionalTail d s v x R := by
-  have hσ : 0 < 1 - σ := by linarith
-  have hq : 0 ≤ (d : ℝ) + 2 * s := by positivity
-  have h1 : ∀ᵐ y : E, ‖v y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s))) ≤
-      ENNReal.ofReal ((1 - σ) ^ (-((d : ℝ) + 2 * s))) * (ball x R)ᶜ.indicator
-        (fun y ↦ ‖v y‖ₑ * ENNReal.ofReal (‖y - x‖ ^ (-((d : ℝ) + 2 * s)))) y := by
-    filter_upwards [(ae_restrict_iff' measurableSet_ball).1 hv] with y hy
-    by_cases h : y ∈ ball x R
-    · simp [hy h]
-    · rw [indicator_of_mem (mem_compl h), mul_left_comm, ← ENNReal.ofReal_mul (by positivity)]
-      gcongr
-      have h2 := norm_sub_rpow_neg_le hq (mul_lt_of_lt_one_left hR hσ1) (dist_eq_norm z x ▸ hz)
-        (by simpa [dist_eq_norm] using h : R ≤ ‖y - x‖)
-      rwa [norm_sub_rev, show R / (R - σ * R) = (1 - σ)⁻¹ by field_simp, Real.inv_rpow hσ.le,
-        ← Real.rpow_neg hσ.le] at h2
-  calc _ ≤ ENNReal.ofReal (ρ ^ (2 * s)) * _ :=
-        mul_le_mul' le_rfl ((setLIntegral_le_lintegral _ _).trans (lintegral_mono_ae h1))
-    _ = _ := by
-      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_indicator
-        measurableSet_ball.compl, fractionalTail, ← mul_assoc, ← mul_assoc,
-        ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-        Real.div_rpow hρ hR.le]
-      congr 2
-      field_simp
-
 /-- The tail of `u₋` on a ball `B_ρ(z)` with `ρ ≤ r/κ` and centre in `B_{κR}(x)`, for `u ≥ 0` on
 `B_R(x)`. -/
 private theorem fractionalTail_negPart_le (hs : 0 ≤ s) {κ R r T ρ : ℝ} {x z : E} {u : E → ℝ}
@@ -111,8 +80,6 @@ theorem exists_expansion_positivity_of_memFDGMinus (hd : 0 < d) (hs : 0 < s) (hs
     fun z r hr u hu hu2 hP hu0 t ht hT hm ↦ ?_⟩
   have ht' : 0 ≤ t⁻¹ := inv_nonneg.2 ht.le
   have haff : Measurable fun y : E ↦ z + r • y := (measurableEmbedding_affine z hr.ne').measurable
-  have hpre : (fun y : E ↦ z + r • y) ⁻¹' ball z r = ball 0 1 := by
-    simpa only [smul_zero, add_zero, mul_one] using preimage_affine_ball z (0 : E) hr 1
   have h1 : ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), 0 ≤ u (z + r • y) := by
     refine (ae_restrict_cyl_iff (G := euclidean d) hr one_pos (P := fun y ↦ 0 ≤ u y)).1 ?_
     rwa [mul_one]
@@ -120,7 +87,7 @@ theorem exists_expansion_positivity_of_memFDGMinus (hd : 0 < d) (hs : 0 < s) (hs
     (lintegral_sq_affine_lt_top (lintegral_sq_comp_affine_lt_top (u := fun x ↦ -u x) hr
       (by simpa only [neg_sq] using hu2)) _ _)
     ((MemFDGPlus.comp_affine hr hP).affine ht' 1)
-    (h1.mono fun y hy ↦ by linarith [mul_nonneg ht' hy]) ?_ ?_
+    (h1.mono fun y hy ↦ by linarith [mul_nonneg ht' hy]) ?_ (mul_volume_le_rescaled hr ht hm)
   · rw [← mul_one_div r 2]
     refine (ae_restrict_cyl_iff (G := euclidean d) hr one_half_pos (z := z)
       (P := fun y ↦ min θ 1 * t ≤ u y)).2 (key.mono fun y hy ↦ ?_)
@@ -137,14 +104,6 @@ theorem exists_expansion_positivity_of_memFDGMinus (hd : 0 < d) (hs : 0 < s) (hs
     rw [← ENNReal.ofReal_mul ht']
     congr 1
     field_simp
-  · have e : {y : E | y ∈ ball (0 : E) 1 ∧ t⁻¹ * -u (z + r • y) + 1 ≤ 0} =
-        (fun y ↦ z + r • y) ⁻¹' {y | y ∈ ball z r ∧ t ≤ u y} := by
-      ext y
-      rw [mem_ofPred_eq, ← hpre]
-      refine and_congr_right fun _ ↦ ?_
-      rw [mul_neg, neg_add_le_iff_le_add, add_zero, inv_mul_eq_div, one_le_div ht]
-    rw [e, ← hpre, volume_preimage_affine z hr, volume_preimage_affine z hr, mul_left_comm]
-    exact mul_le_mul' le_rfl hm
 
 variable (d) in
 /-- **The weak Harnack inequality for the lower fractional De Giorgi class**: for `u ≥ 0` on
@@ -417,29 +376,17 @@ theorem exists_ae_le_rpow_of_mem_fdgClass (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1
   · simp only [Real.rpow_two]
     exact ((lintegral_mono fun y ↦ ofReal_posPart_sq_le _).trans_lt hu.2.1).ne
   · simp only [Real.rpow_two] at hI
-    have h1 : ∀ n : ℕ, ∀ᵐ y ∂volume.restrict (ball x r), u y ≤ 1 / 2 * (M + 1 / ((n : ℝ) + 1)) +
-        C₀ * ((a / ((t - r) ^ d * volume.real (ball (0 : E) 1))) ^ (1 / 2 : ℝ) + T) := fun n ↦ by
-      have hn := Nat.one_div_pos_of_nat (α := ℝ) (n := n)
-      exact hrec x R T hT u hu hu0 hTail r t a _ hrt (by linarith) ha (by positivity) hI
-        (huM.mono fun y hy ↦ by linarith)
-    filter_upwards [ae_all_iff.2 h1] with y hy
-    have hlim := (((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_add M).const_mul
-      (1 / 2 : ℝ)).add_const
-        (C₀ * ((a / ((t - r) ^ d * volume.real (ball (0 : E) 1))) ^ (1 / 2 : ℝ) + T))
-    rw [add_zero] at hlim
-    exact ge_of_tendsto' hlim hy
+    refine ae_le_of_forall_pos_le_add fun η hη ↦ ?_
+    have h1 (X : ℝ) : 1 / 2 * (M + η) + X ≤ 1 / 2 * M + X + η := by linarith
+    exact (hrec x R T hT u hu hu0 hTail r t a (M + η) hrt (by linarith) ha (by positivity) hI
+      (huM.mono fun y hy ↦ by linarith)).mono fun y hy ↦ hy.trans (h1 _)
 
 /-- Averages over a ball and over a larger ball. -/
 theorem setLAverage_ball_le_mul {x z : E} {δ r : ℝ} (hδ : 0 < δ) (hr : 0 < r)
     (h : ball z δ ⊆ ball x r) (f : E → ℝ≥0∞) :
     ⨍⁻ y in ball z δ, f y ∂volume ≤
-      ENNReal.ofReal ((r / δ) ^ d) * ⨍⁻ y in ball x r, f y ∂volume := by
-  have h1 : volume (ball x r) = ENNReal.ofReal ((r / δ) ^ d) * volume (ball z δ) := by
-    rw [volume_ball_eq x hr, volume_ball_eq z hδ, ← ENNReal.ofReal_mul (by positivity), ← mul_assoc,
-      ← mul_pow, div_mul_cancel₀ _ hδ.ne']
-  rw [setLAverage_eq, setLAverage_eq, h1, ← mul_div_assoc, ENNReal.mul_div_mul_left _ _
-    (ENNReal.ofReal_pos.2 (by positivity)).ne' ENNReal.ofReal_ne_top]
-  exact ENNReal.div_le_div_right (lintegral_mono_set h) _
+      ENNReal.ofReal ((r / δ) ^ d) * ⨍⁻ y in ball x r, f y ∂volume :=
+  setLAverage_ball_le_of_subset hδ hr h f
 
 variable (d) in
 /-- **The Harnack inequality for fractional De Giorgi classes**: if `u ≥ 0` on `B_R(x)` and

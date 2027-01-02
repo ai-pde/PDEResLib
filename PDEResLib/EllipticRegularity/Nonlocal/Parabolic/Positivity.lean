@@ -46,33 +46,6 @@ theorem setLIntegral_posPart_sq_le {u : ℝ → E → ℝ} {I : Set ℝ} (hI : M
   rw [← ENNReal.ofReal_mul hm, sq]
   exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (max_le hx hm) (le_max_right _ _))
 
-variable (d) in
-
-/-- **The tail of a shifted truncation**: if `u ≤ 1` on `B_1` and `Tail((u − 1)₊; 0, 1) ≤ κ`, then
-`Tail((u − 1 + κ)₊; x₀, ρ) ≤ D κ` for `|x₀| ≤ 1/2` and `ρ ≤ 1`. -/
-theorem exists_tail_shift_le (hs : 0 < s) :
-    ∃ D : ℝ, 0 < D ∧ ∀ (u : E → ℝ) (κ : ℝ), 0 < κ →
-      (∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) →
-      fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 1 ≤ ENNReal.ofReal κ →
-      ∀ x₀ : E, ‖x₀‖ ≤ 1 / 2 → ∀ ρ, 0 < ρ → ρ ≤ 1 →
-        fractionalTail d s (fun y ↦ max (u y - (1 - κ)) 0) x₀ ρ ≤ ENNReal.ofReal (D * κ) := by
-  obtain ⟨T, -, hT⟩ := exists_fractionalTail d hs
-  have hC := T.C_pos
-  refine ⟨2 ^ ((d : ℝ) + 2 * s) + T.C, by positivity, fun u κ hκ h1 htail x₀ hx₀ ρ hρ hρ1 ↦ ?_⟩
-  have h2 : fractionalTail d s (fun y ↦ max (u y - 1) 0) x₀ ρ ≤
-      ENNReal.ofReal (2 ^ ((d : ℝ) + 2 * s) * κ) := by
-    refine (fractionalTail_le_of_dist_le (x := 0) (R := 1) (σ := 1 / 2) hs.le one_pos hρ.le
-      (by norm_num) (by rwa [dist_zero_right, mul_one]) ?_).trans ?_
-    · filter_upwards [h1] with y hy
-      exact max_eq_right (by linarith)
-    · rw [ENNReal.ofReal_mul (p := 2 ^ ((d : ℝ) + 2 * s)) (by positivity)]
-      refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) htail
-      rw [show (1 - 1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.inv_rpow zero_le_two, ← Real.rpow_neg
-        zero_le_two, neg_neg, div_one]
-      exact mul_le_of_le_one_left (by positivity) (Real.rpow_le_one hρ.le hρ1 (by positivity))
-  exact (fractionalTail_le_ofReal_add hT hκ.le (by positivity) (.of_forall fun y ↦
-    abs_max_zero_le_add (by linarith) hκ.le) x₀ hρ h2).trans_eq (by ring_nf)
-
 /-- The energy of `(u − 1 + κ)₊` for functions `u ≤ 1` on `B_1`. -/
 theorem setLIntegral_sq_shift_le {u : E → ℝ} {κ r : ℝ} (hκ : 0 ≤ κ) (hr : r ≤ 1)
     (h1 : ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) :
@@ -351,9 +324,6 @@ private theorem memPFDGPlus_decay_step {δ θ₂ ε₂ θ S t : ℝ} (hδ : 0 < 
     (ht0 : 0 ≤ t) (htS : t + δ ≤ S)
     (ht : ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)), u t y ≤ 1 - θ) :
     ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)), u (t + δ) y ≤ 1 - θ * θ₂ := by
-  have hsub : ∀ τ ∈ Icc 0 δ, t + τ ∈ Icc 0 S := fun τ hτ ↦
-    ⟨by linarith [hτ.1], by linarith [hτ.2]⟩
-  have hv := hstep (fun τ y ↦ θ⁻¹ * u (t + τ) y + -(θ⁻¹ * (1 - θ)))
   have hsub : ∀ τ ∈ Icc 0 δ, t + τ ∈ Icc 0 S := fun τ hτ ↦
     ⟨by linarith [hτ.1], by linarith [hτ.2]⟩
   have hθ' := inv_pos.2 hθ

@@ -359,20 +359,15 @@ theorem exists_unit_localBound_of_memPFDGPlus (hd : 0 < d) (hs : 0 < s) (hs1 : s
       (lintegral_mono fun t ↦ (lintegral_mono_set (ball_subset_ball
         (by linarith : 3 / 4 ≤ 3 / 4 + dyad j / 4))).trans (setLIntegral_sq_pos_part_anti
         (mul_le_of_le_one_right hk.le (by linarith)) _))
-  have hle (n : ℕ) :
-      ∀ᵐ x ∂volume.restrict (ball (0 : E) (1 / 2)), u t x ≤ k + 1 / ((n : ℝ) + 1) := by
-    have h1 := (hP.mono (Icc_subset_Icc (by norm_num : (-1 : ℝ) ≤ -(3 / 4)) le_rfl)
-      subset_rfl).energy_le
-      hH hu (T' := -(1 / 2)) (by norm_num) (by norm_num) (x₀ := 0) (ρ := 1 / 2) (r := 3 / 4)
-      (by norm_num) (by norm_num) (ball_subset_ball (by norm_num))
-      (by positivity : 0 < 1 / ((n : ℝ) + 1)) le_rfl (by positivity : 0 ≤ 4 * T) hzero
-      (ae_restrict_of_ae_restrict_of_subset
-        (Icc_subset_Icc (by norm_num) le_rfl)
-        (tail_trunc_le hs hs1 htail (3 / 4) (by norm_num) (by norm_num) k hk.le)) le_rfl ht
-    exact ae_le_of_setLIntegral_sq_posPart_eq_zero (hu.comp measurable_prodMk_left)
-      (le_antisymm (le_self_add.trans (h1.trans_eq (by simp))) zero_le)
-  filter_upwards [ae_all_iff.2 hle] with x hx
-  exact ge_of_tendsto' (by simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_add k) hx
+  refine ae_le_of_forall_pos_le_add fun η hη ↦ ?_
+  have h1 := (hP.mono (Icc_subset_Icc (by norm_num : (-1 : ℝ) ≤ -(3 / 4)) le_rfl)
+    subset_rfl).energy_le hH hu (T' := -(1 / 2)) (by norm_num) (by norm_num) (x₀ := 0) (ρ := 1 / 2)
+    (r := 3 / 4) (by norm_num) (by norm_num) (ball_subset_ball (by norm_num)) hη le_rfl
+    (by positivity : 0 ≤ 4 * T) hzero
+    (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc (by norm_num) le_rfl)
+      (tail_trunc_le hs hs1 htail (3 / 4) (by norm_num) (by norm_num) k hk.le)) le_rfl ht
+  exact ae_le_of_setLIntegral_sq_posPart_eq_zero (hu.comp measurable_prodMk_left)
+    (le_antisymm (le_self_add.trans (h1.trans_eq (by simp))) zero_le)
 
 /-- **Local boundedness with tail** on the cylinders `[t₀ − r^{2s}, t₀] × B_r(x₀)`: `u ≤ k` on `[t₀
 − r^{2s}/2, t₀] × B_{r/2}(x₀)` if `k ≥ δ T` and `k²` is at least `C` times the average of `u₊²`,
@@ -401,10 +396,8 @@ theorem exists_localBound_of_memPFDGPlus (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1)
       fractionalTail d s (fun x ↦ max (v τ x) 0) 0 (1 / 2) ≤ ENNReal.ofReal T := by
     filter_upwards [ae_restrict_comp_affine t₀ hl measurableSet_Icc measurableSet_Icc hmaps htail]
       with τ h
-    have h1 := fractionalTail_comp_affine (s := s)
-      (fun y ↦ max (u (t₀ + r ^ (2 * s) * τ) y) 0) x₀ 0 hr (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    rw [smul_zero, add_zero, mul_one_div] at h1
-    exact h1.trans_le h
+    rw [← mul_one_div] at h
+    exact (fractionalTail_scale (fun y ↦ max (u _ y) 0) x₀ hr one_half_pos.le).trans_le h
   have hvI : ENNReal.ofReal C * (∫⁻ t in Icc (-1 : ℝ) 0, ∫⁻ x in ball (0 : E) 1,
       ENNReal.ofReal (max (v t x) 0 ^ 2)) ≤ ENNReal.ofReal (k ^ 2) := by
     have h := setLIntegral_Icc_eq_comp_affine (fun t ↦ ∫⁻ x in ball x₀ r,

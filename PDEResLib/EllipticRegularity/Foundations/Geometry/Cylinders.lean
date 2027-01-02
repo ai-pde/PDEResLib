@@ -24,7 +24,8 @@ different families of "cylinders". A `CylinderGeometry` on a measure space `(X, 
   `𝒬 = 4d + 2`.
 
 `ae_restrict_of_forall_nhds` passes from properties that hold almost everywhere near every point,
-for example on small cylinders, to a whole set.
+for example on small cylinders, to a whole set. `ae_le_of_forall_pos_le_add` removes an arbitrary
+error from a bound that holds almost everywhere.
 -/
 
 open MeasureTheory Metric Topology
@@ -342,5 +343,11 @@ theorem ae_restrict_of_forall_nhds {X : Type*} [TopologicalSpace X] [SecondCount
   exact ⟨{y | ¬P y} ∩ V, Filter.mem_of_superset (Filter.inter_mem self_mem_nhdsWithin
     (mem_nhdsWithin_of_mem_nhds hV)) fun y hy ↦ ⟨(Classical.not_imp.1 hy.1).2, hy.2⟩,
     measure_mono_null subset_rfl (le_antisymm ((Measure.le_restrict_apply _ _).trans_eq hP) bot_le)⟩
+
+/-- An almost everywhere bound with an arbitrary error. -/
+theorem ae_le_of_forall_pos_le_add {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → ℝ}
+    {c : ℝ} (h : ∀ η, 0 < η → ∀ᵐ x ∂μ, f x ≤ c + η) : ∀ᵐ x ∂μ, f x ≤ c :=
+  eventually_le_const_iff_forall_gt_eventually_lt_const.2 fun b hb ↦
+    (h ((b - c) / 2) (by linarith)).mono fun x hx ↦ by linarith
 
 end EllipticRegularity

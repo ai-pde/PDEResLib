@@ -132,14 +132,6 @@ theorem exists_le_add_integral_farMass (hd : 0 < d) (hs : 0 < s) (hs1 : s < 1) {
   simp only [hv, indicator_of_mem (ball_subset_ball (by linarith : r / 4 ≤ r) hxb)] at hx
   linarith
 
-/-- An almost everywhere bound with an arbitrary error. -/
-theorem ae_le_of_forall_pos_le_add {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → ℝ}
-    {c : ℝ} (h : ∀ η, 0 < η → ∀ᵐ x ∂μ, f x ≤ c + η) : ∀ᵐ x ∂μ, f x ≤ c := by
-  filter_upwards [ae_all_iff.2 fun n : ℕ ↦ h (1 / ((n : ℝ) + 1)) (by positivity)] with x hx
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  obtain ⟨n, hn⟩ := exists_nat_one_div_lt hε
-  linarith [hx n]
-
 /-- The tail of `v₊` restricted to `B_r(x₀)` for `v ≤ m` in this ball. -/
 private theorem fractionalTail_indicator_posPart_le (hs : 0 < s) {v : E → ℝ} {x₀ : E} {r ρ m : ℝ}
     (hρ : 0 < ρ) (hm : 0 ≤ m) (hv : ∀ᵐ x ∂volume.restrict (ball x₀ r), v x ≤ m) :

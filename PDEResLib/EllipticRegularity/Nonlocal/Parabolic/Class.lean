@@ -182,11 +182,8 @@ theorem IsParabolicNonlocalSub.memPFDGPlus (hd : 0 < d) (hs : 0 < s) (hs1 : s < 
   obtain ⟨t₀, hKt⟩ := hK.kernel.exists
   have hlam := hKt.lam_pos
   have hr0 : 0 < r := hρ.trans hρr
-  have hrR : r ≤ R := by
-    have h := Metric.diam_mono hr isBounded_ball
-    rw [Metric.diam_ball_eq _ hr0.le,
-      Metric.diam_ball_eq _ (pos_of_mem_ball (hr (mem_ball_self hr0))).le] at h
-    linarith
+  have hrR : r ≤ R :=
+    radius_le_of_ball_subset (d := ⟨d, hd⟩) (pos_of_mem_ball (hr (mem_ball_self hr0))) hr
   obtain ⟨η, hη⟩ := exists_isCaccioppoliCutoff x₀ hρr
   obtain ⟨hη1, hη2, hη3⟩ := hη.sq
   have hmid : closedBall x₀ ((r + ρ) / 2) ⊆ ball z R :=

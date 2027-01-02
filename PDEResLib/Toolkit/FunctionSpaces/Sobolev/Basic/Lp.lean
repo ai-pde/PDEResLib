@@ -38,6 +38,9 @@ derivatives.
 * `PDEResLib.eLpNorm_le_of_tendsto_eLpNorm_sub`: bounds in `L^q` pass to limits in `Lᵖ`.
 * `PDEResLib.tendsto_eLpNorm_zero_of_dominated`: **dominated convergence in `Lᵖ`** (`p < ∞`,
   along a countably generated filter); `ENNReal.tendsto_zero_of_tendsto_rpow`.
+* `PDEResLib.memLp_and_tendsto_eLpNorm_smul_sub`: pointwise limits of `cₙ a`, `|cₙ| ≤ 1`, `a ∈ Lᵖ`,
+  are limits in `Lᵖ` (`p < ∞`).
+* `PDEResLib.memLp_of_forall_notMem_eq_zero`: functions of `Lᵖ(K)` that vanish off `K` are in `Lᵖ`.
 * `PDEResLib.eLpNorm_le_of_norm_le_of_support_subset`: `‖f‖_{Lᵖ} ≤ ν(K)^{1/p} C` for `‖f‖ ≤ C`
   vanishing off `K`, and the superadditivity `PDEResLib.sum_eLpNorm_rpow_restrict_le` of
   `S ↦ ‖f‖_{Lᵖ(S)}ᵖ` over a.e.-disjoint pieces.
@@ -290,6 +293,29 @@ theorem tendsto_eLpNorm_zero_of_dominated {ι : Type*} {l : Filter ι} [l.IsCoun
     (hlim.mono fun x hx ↦ ?_)
   · exact ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 (hx.trans (le_abs_self _))) hq.le
   · simpa [ENNReal.zero_rpow_of_pos hq] using hx.eNorm.ennrpow_const p.toReal
+
+/-- Pointwise limits of `cₙ a` with `|cₙ| ≤ 1` and `a ∈ Lᵖ` are limits in `Lᵖ`. -/
+theorem memLp_and_tendsto_eLpNorm_smul_sub {α V : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] {p : ℝ≥0∞} (hp : p ≠ ⊤) {c : ℕ → α → ℝ}
+    (mc : ∀ n, AEStronglyMeasurable (c n) μ) (hc : ∀ n x, |c n x| ≤ 1) {a a₀ : α → V}
+    (ha : MemLp a p μ) (h : ∀ x, Tendsto (fun n ↦ c n x • a x) atTop (𝓝 (a₀ x))) :
+    MemLp a₀ p μ ∧ Tendsto (fun n ↦ eLpNorm ((fun x ↦ c n x • a x) - a₀) p μ) atTop (𝓝 0) := by
+  have m (n : ℕ) := (mc n).smul ha.aestronglyMeasurable
+  have m₀ := aestronglyMeasurable_of_tendsto_ae atTop m (.of_forall h)
+  have b (n : ℕ) (x : α) : ‖c n x • a x‖ ≤ ‖a x‖ :=
+    (norm_smul _ _).trans_le (mul_le_of_le_one_left (norm_nonneg _) (hc n x))
+  have b₀ (x : α) : ‖a₀ x‖ ≤ ‖a x‖ := le_of_tendsto' (h x).norm (b · x)
+  refine ⟨ha.mono m₀ (.of_forall b₀), tendsto_eLpNorm_zero_of_dominated hp (fun n ↦ (m n).sub m₀)
+    (ha.norm.add ha.norm) (fun n ↦ .of_forall fun x ↦ ?_) (.of_forall fun x ↦ ?_)⟩
+  · exact (norm_sub_le _ _).trans (add_le_add (b n x) (b₀ x))
+  · simpa using (h x).sub_const (a₀ x)
+
+/-- A function which vanishes off `K` and is in `Lᵖ(K)` is in `Lᵖ` of the whole space. -/
+theorem memLp_of_forall_notMem_eq_zero {α V : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup V] {p : ℝ≥0∞} {K : Set α} (hK : MeasurableSet K) {a : α → V}
+    (ha : MemLp a p (μ.restrict K)) (h0 : ∀ x ∉ K, a x = 0) : MemLp a p μ := by
+  have h := (memLp_indicator_iff_restrict hK.nullMeasurableSet (f := a)).2 ha
+  rwa [indicator_eq_self.2 (Function.support_subset_iff'.2 h0)] at h
 
 /-- **Tails in `Lᵖ` vanish**, `p < ∞`: if `g ∈ Lᵖ` and almost every point eventually leaves the
 measurable sets `A i`, along a countably generated filter, then `‖1_{A i} g‖_{Lᵖ} → 0`. -/

@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
 import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageMeasure
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
@@ -22,11 +23,13 @@ norms by powers of the quotient of the radii.
 * `CylinderGeometry.eLpNorm_avgMeasure_le_of_two_step`: an `L^p` estimate with the `L²` norm of the
   same function on the right side, combined with an `L²` estimate.
 * `exists_enorm_sq_le_average_add`: the bound of a function by its average and a small remainder.
+* `setLAverage_le_mul_of_subset`, `setLAverage_ball_le_of_subset`: averages over comparable sets,
+  one contained in the other.
 * `sqrt_setAverage_sq_le`: the quadratic mean of a bounded function.
 * `memLp_restrict_of_isCompact`: local integrability gives integrability on compact sets.
 -/
 
-open MeasureTheory Set Topology
+open MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal
 
 noncomputable section
@@ -51,6 +54,26 @@ theorem sqrt_setAverage_sq_le {X : Type*} [MeasurableSpace X] {ν : Measure X} {
       exact h x hx
   rw [setAverage_eq, smul_eq_mul, inv_mul_eq_div]
   exact div_le_of_le_mul₀ measureReal_nonneg (by positivity) ((Real.le_norm_self _).trans h1)
+
+/-- **Averages over comparable sets**: if `S ⊆ T` and `|T| ≤ K |S|`, then `⨍_S g ≤ K ⨍_T g`. -/
+theorem setLAverage_le_mul_of_subset {α : Type*} [MeasurableSpace α] {μ : Measure α} {S T : Set α}
+    (hST : S ⊆ T) (hT : μ T ≠ ⊤) {K : ℝ≥0∞} (hK : μ T ≤ K * μ S) (g : α → ℝ≥0∞) :
+    ⨍⁻ y in S, g y ∂μ ≤ K * ⨍⁻ y in T, g y ∂μ := by
+  rw [setLAverage_eq, setLAverage_eq]
+  refine ENNReal.div_le_of_le_mul ((lintegral_mono_set hST).trans ?_)
+  rcases eq_or_ne (μ T) 0 with h0 | h0
+  · simp [setLIntegral_measure_zero T g h0]
+  · refine (ENNReal.div_mul_cancel h0 hT).symm.trans_le ((mul_le_mul' le_rfl hK).trans_eq ?_)
+    ring
+
+/-- Averages over balls, one contained in the other. -/
+theorem setLAverage_ball_le_of_subset {d : ℕ} {x z : EuclideanSpace ℝ (Fin d)} {r R : ℝ}
+    (hr : 0 < r) (hR : 0 < R) (hsub : ball z r ⊆ ball x R) (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
+    ⨍⁻ y in ball z r, g y ∂volume ≤
+      ENNReal.ofReal ((R / r) ^ d) * ⨍⁻ y in ball x R, g y ∂volume := by
+  refine setLAverage_le_mul_of_subset hsub measure_ball_lt_top.ne (le_of_eq ?_) g
+  rw [volume_ball_eq x hR, volume_ball_eq z hr, ← ENNReal.ofReal_mul (by positivity), ← mul_assoc,
+    ← mul_pow, div_mul_cancel₀ _ hr.ne']
 
 /-- The square of a sum of two extended nonnegative numbers. -/
 theorem ennreal_add_sq_le (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by

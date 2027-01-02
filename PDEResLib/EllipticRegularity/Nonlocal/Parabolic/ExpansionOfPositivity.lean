@@ -29,21 +29,6 @@ variable {d : ℕ} {s : ℝ}
 /-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-- The fraction of the unit ball on which the rescaled function `1 − a⁻¹ v(x₀ + r ·)` is not
-positive. -/
-private theorem mul_volume_le_rescaled {x₀ : E} {r a : ℝ} (hr : 0 < r) (ha : 0 < a) {v : E → ℝ}
-    {m : ℝ≥0∞} (h : m * volume (ball x₀ r) ≤ volume {y | y ∈ ball x₀ r ∧ a ≤ v y}) :
-    m * volume (ball (0 : E) 1) ≤
-      volume {y | y ∈ ball (0 : E) 1 ∧ a⁻¹ * -v (x₀ + r • y) + 1 ≤ 0} := by
-  have e1 : (fun y ↦ x₀ + r • y) ⁻¹' ball x₀ r = ball (0 : E) 1 := by
-    simpa only [mul_one] using preimage_affine_ball_zero x₀ hr 1
-  rw [volume_eq_preimage_affine x₀ hr (ball x₀ r), volume_eq_preimage_affine x₀ hr
-    {y | y ∈ ball x₀ r ∧ a ≤ v y}, mul_left_comm, e1] at h
-  refine ((ENNReal.mul_le_mul_iff_right (by simp [hr]) ENNReal.ofReal_ne_top).1 h).trans
-    (measure_mono fun y hy ↦ ⟨e1 ▸ hy.1, ?_⟩)
-  have h3 : 1 ≤ a⁻¹ * v (x₀ + r • y) := by rw [inv_mul_eq_div, one_le_div ha]; exact hy.2
-  linarith
-
 /-- The primitive from `t₀` of a nonnegative function on `[t₀, t]`, extended by zero, is largest at
 the time `t`. -/
 private theorem intervalIntegral_indicator_le {t₀ t : ℝ} {p : ℝ → ℝ} (hp0 : ∀ τ, 0 ≤ p τ)

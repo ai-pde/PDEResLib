@@ -187,26 +187,6 @@ theorem laverage_rpow_le_laverage_rpow {α : Type*} [MeasurableSpace α] {μ : M
   · simpa [eLpNorm', laverage] using eLpNorm'_le_eLpNorm'_of_exponent_le hq hqp
       ((μ univ)⁻¹ • μ) (hf.smul_measure _).aestronglyMeasurable
 
-/-- **Averages over comparable sets**: if `S ⊆ T` and `|T| ≤ K |S|`, then `⨍_S g ≤ K ⨍_T g`. -/
-theorem setLAverage_le_mul_of_subset {α : Type*} [MeasurableSpace α] {μ : Measure α} {S T : Set α}
-    (hST : S ⊆ T) (hT : μ T ≠ ⊤) {K : ℝ≥0∞} (hK : μ T ≤ K * μ S) (g : α → ℝ≥0∞) :
-    ⨍⁻ y in S, g y ∂μ ≤ K * ⨍⁻ y in T, g y ∂μ := by
-  rw [setLAverage_eq, setLAverage_eq]
-  refine ENNReal.div_le_of_le_mul ((lintegral_mono_set hST).trans ?_)
-  rcases eq_or_ne (μ T) 0 with h0 | h0
-  · simp [setLIntegral_measure_zero T g h0]
-  · refine (ENNReal.div_mul_cancel h0 hT).symm.trans_le ((mul_le_mul' le_rfl hK).trans_eq ?_)
-    ring
-
-/-- Averages over balls, one contained in the other. -/
-theorem setLAverage_ball_le_of_subset {x z : EuclideanSpace ℝ (Fin d)} {r R : ℝ} (hr : 0 < r)
-    (hR : 0 < R) (hsub : ball z r ⊆ ball x R) (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
-    ⨍⁻ y in ball z r, g y ∂volume ≤
-      ENNReal.ofReal ((R / r) ^ (d : ℕ)) * ⨍⁻ y in ball x R, g y ∂volume := by
-  refine setLAverage_le_mul_of_subset hsub measure_ball_lt_top.ne (le_of_eq ?_) g
-  rw [volume_ball_eq_mul x hR, volume_ball_eq_mul z hr, ← mul_assoc,
-    ← ENNReal.ofReal_mul (by positivity), ← mul_pow, div_mul_cancel₀ _ hr.ne']
-
 /-- Averages over concentric balls with comparable radii. -/
 theorem setLAverage_ball_le (x : EuclideanSpace ℝ (Fin d)) {r R : ℝ} (hR : 0 < R)
     (hr : R / 2 ≤ r) (hrR : r ≤ R) (g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :

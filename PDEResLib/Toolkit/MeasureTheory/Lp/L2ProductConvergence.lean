@@ -12,7 +12,9 @@ estimate proved for smooth approximants is passed to the limit:
 * `L2Convergence.tendsto_integral_mul`: `f n → f`, `g n → g` in `L²` imply
   `∫ f n · g n → ∫ f · g` (and `tendsto_integral_abs_mul_abs` for `∫ |f n||g n|`);
 * `L2Convergence.tendsto_integral_norm_sq`: `∫ ‖f n‖² → ∫ ‖f‖²`.
- The facts which hold for every exponent `p` are in `LpCauchyLimit.lean` and
+* `PDEResLib.integrable_inner_of_memLp`: `⟪f, g⟫` is integrable for `f, g ∈ L²`.
+
+The facts which hold for every exponent `p` are in `LpCauchyLimit.lean` and
 `LpLimitUniqueness.lean`.
 -/
 
@@ -164,3 +166,15 @@ theorem tendsto_integral_abs_mul_abs {f g : ℕ → α → ℝ} {f₀ g₀ : α 
     (tendsto_eLpNorm_abs_sub (fun n ↦ (hg n).aestronglyMeasurable) hg₀.aestronglyMeasurable hgL)
 
 end L2Convergence
+
+namespace PDEResLib
+
+/-- The inner product of two square integrable functions is integrable. -/
+theorem integrable_inner_of_memLp {α V : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] {a b : α → V} (ha : MemLp a 2 μ)
+    (hb : MemLp b 2 μ) : Integrable (fun x ↦ inner ℝ (a x) (b x)) μ := by
+  refine (L2.integrable_inner (𝕜 := ℝ) (ha.toLp a) (hb.toLp b)).congr ?_
+  filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with x h1 h2
+  rw [h1, h2]
+
+end PDEResLib

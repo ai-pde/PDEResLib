@@ -13,7 +13,9 @@ of variables are in `Foundations/Geometry/Affine.lean`):
 * `gagliardo_comp_affine`, `goodTerm_comp_affine` — the Gagliardo double integral on balls and
   the good term `∫_{B} f(x) ∫ g(y) |x − y|^q dy dx` pick up the factor `r^{2d+q}`;
 * `fractionalTail_le_of_ae_eq_zero` — if `v = 0` a.e. on `B_R(z)`, then
-  `Tail(v; z, r) ≤ Tail(v; z, R)` for `r ≤ R`.
+  `Tail(v; z, r) ≤ Tail(v; z, R)` for `r ≤ R`;
+* `fractionalTail_le_of_dist_le` — if `v = 0` a.e. on `B_R(x)`, then `Tail(v; z, ρ)` is bounded by
+  `Tail(v; x, R)` for `z ∈ B_R(x)`.
 -/
 
 open MeasureTheory Metric
@@ -102,6 +104,39 @@ theorem norm_sub_rpow_neg_le {V : Type*} [NormedAddCommGroup V] {x₀ x y : V} {
   refine (Real.rpow_le_rpow_of_nonpos (by positivity) h (neg_nonpos.2 hq)).trans_eq ?_
   rw [Real.mul_rpow (by positivity) hy0.le, Real.rpow_neg (by positivity),
     ← Real.inv_rpow (by positivity), inv_div]
+
+/-- **The tail at another centre**: if `v = 0` a.e. on `B_R(x)` and `|z − x| ≤ σ R` with `σ < 1`,
+then `Tail(v; z, ρ) ≤ (ρ/R)^{2s} (1 − σ)^{−d−2s} Tail(v; x, R)`. -/
+theorem fractionalTail_le_of_dist_le {s : ℝ} (hs : 0 ≤ s) {v : E → ℝ} {x z : E} {R ρ σ : ℝ}
+    (hR : 0 < R) (hρ : 0 ≤ ρ) (hσ1 : σ < 1) (hz : dist z x ≤ σ * R)
+    (hv : ∀ᵐ y ∂volume.restrict (ball x R), v y = 0) :
+    fractionalTail d s v z ρ ≤
+      ENNReal.ofReal ((ρ / R) ^ (2 * s) * (1 - σ) ^ (-((d : ℝ) + 2 * s))) *
+        fractionalTail d s v x R := by
+  have hσ : 0 < 1 - σ := by linarith
+  have hq : 0 ≤ (d : ℝ) + 2 * s := by positivity
+  have h1 : ∀ᵐ y : E, ‖v y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s))) ≤
+      ENNReal.ofReal ((1 - σ) ^ (-((d : ℝ) + 2 * s))) * (ball x R)ᶜ.indicator
+        (fun y ↦ ‖v y‖ₑ * ENNReal.ofReal (‖y - x‖ ^ (-((d : ℝ) + 2 * s)))) y := by
+    filter_upwards [(ae_restrict_iff' measurableSet_ball).1 hv] with y hy
+    by_cases h : y ∈ ball x R
+    · simp [hy h]
+    · rw [Set.indicator_of_mem (Set.mem_compl h), mul_left_comm,
+        ← ENNReal.ofReal_mul (by positivity)]
+      gcongr
+      have h2 := norm_sub_rpow_neg_le hq (mul_lt_of_lt_one_left hR hσ1) (dist_eq_norm z x ▸ hz)
+        (by simpa [dist_eq_norm] using h : R ≤ ‖y - x‖)
+      rwa [norm_sub_rev, show R / (R - σ * R) = (1 - σ)⁻¹ by field_simp, Real.inv_rpow hσ.le,
+        ← Real.rpow_neg hσ.le] at h2
+  calc _ ≤ ENNReal.ofReal (ρ ^ (2 * s)) * _ :=
+        mul_le_mul' le_rfl ((setLIntegral_le_lintegral _ _).trans (lintegral_mono_ae h1))
+    _ = _ := by
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_indicator
+        measurableSet_ball.compl, fractionalTail, ← mul_assoc, ← mul_assoc,
+        ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+        Real.div_rpow hρ hR.le]
+      congr 2
+      field_simp
 
 /-- The tail is monotone for a.e. inequalities. -/
 theorem fractionalTail_mono_ae {s : ℝ} {u v : E → ℝ} (huv : ∀ᵐ y : E, |u y| ≤ |v y|) (z : E)

@@ -5,18 +5,16 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
 /-!
 # Domains with a boundary of class `C^{2,α}`
 
-A domain has a boundary of class `C^{k,α}` if it is locally the region above the graph of a function
-in `C^{k,α}_loc`. For `k = 2` a neighborhood of each boundary point is mapped to a ball by a
-diffeomorphism in `C^{2,α}_loc` which maps the domain to a half-space.
+If a domain has a boundary of class `C^{2,α}` (`PDEResLib.HasHolderBoundary`), a neighborhood of
+each boundary point is mapped to a ball by a diffeomorphism in `C^{2,α}_loc` which maps the domain
+to a half-space.
 
 ## Main definitions
 
-* `HasHolderBoundary k α Ω`: boundaries of class `C^{k,α}`.
 * `BoundaryChart α Ω x₀`: a diffeomorphism which flattens the boundary near `x₀`.
 
 ## Main results
 
-* `contDiffHolderOn_two_comp`: compositions of maps in `C^{2,α}_loc`.
 * `HasHolderBoundary.nonempty_boundaryChart`: existence of charts.
 * `BoundaryChart.exists_bounds`: the bounds of the maps of a chart.
 
@@ -30,37 +28,6 @@ open Metric Set Filter Bornology TopologicalSpace
 open scoped Topology
 
 noncomputable section
-
-namespace PDEResLib
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The set `Ω` has a boundary of class `C^{k,α}`: locally it is the region above the graph of a
-function in `C^{k,α}_loc`. -/
-def HasHolderBoundary (k : ℕ) (α : ℝ) (Ω : Set E) : Prop :=
-  HasGraphBoundary (fun _ g ↦ ContDiffHolderOn k α g univ) Ω
-
-/-- Compositions of maps in `C^{2,α}_loc`. -/
-theorem contDiffHolderOn_two_comp {E' F : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [ProperSpace E] [ProperSpace E'] {α : ℝ} (hα : 0 < α)
-    (hα1 : α ≤ 1) {f : E' → F} {Φ : E → E'} (hf : ContDiffHolderOn 2 α f univ)
-    (hΦ : ContDiffHolderOn 2 α Φ univ) : ContDiffHolderOn 2 α (f ∘ Φ) univ := by
-  have hf1 : ContDiff ℝ 2 f := contDiffOn_univ.1 hf.1
-  have hΦ1 : ContDiff ℝ 2 Φ := contDiffOn_univ.1 hΦ.1
-  refine (contDiffHolderOn_two_iff isOpen_univ hα).2 ⟨(hf1.comp hΦ1).contDiffOn, fun x _ ↦ ?_⟩
-  have hb : IsBounded (Φ '' ball x 1) :=
-    ((isCompact_closedBall x 1).image hΦ1.continuous).isBounded.subset
-      (image_mono ball_subset_closedBall)
-  obtain ⟨r, hr⟩ := hb.subset_ball 0
-  obtain ⟨M, hM⟩ := hΦ.exists_holderTwoBound hα hα1 (isBounded_ball (x := x) (r := 1))
-  obtain ⟨N, hN⟩ := hf.exists_holderTwoBound hα hα1 (isBounded_ball (x := (0 : E')) (r := r))
-  obtain ⟨L, hL, hΦL⟩ := exists_lipschitz_of_isBounded (hΦ1.of_le one_le_two)
-    (isBounded_ball (x := x) (r := 1))
-  obtain ⟨C, -, hC⟩ := exists_holderTwoBound_comp (F := F) hα.le isOpen_ball isOpen_ball
-    (mapsTo_iff_image_subset.2 hr) hΦ1.contDiffOn hM hL hΦL
-  exact (hC f N hf1.contDiffOn hN).two.locHolderOn isOpen_ball x (mem_ball_self one_pos)
-
-end PDEResLib
 
 namespace EllipticRegularity
 

@@ -47,9 +47,9 @@ import PDEResLib.EllipticRegularity.Elliptic.Viscosity.WeakHarnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
 import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
-import PDEResLib.EllipticRegularity.Kinetic.KernelConvolution
-import PDEResLib.EllipticRegularity.Kinetic.MaximalInequality
-import PDEResLib.EllipticRegularity.Kinetic.Young
+import PDEResLib.EllipticRegularity.Kinetic.Convolution.KernelConvolution
+import PDEResLib.EllipticRegularity.Kinetic.Geometry.MaximalInequality
+import PDEResLib.EllipticRegularity.Kinetic.Convolution.Young
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Class
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Iteration
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.LocalBound
