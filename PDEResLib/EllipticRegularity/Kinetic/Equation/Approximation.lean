@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Function.L2Space
+import PDEResLib.EllipticRegularity.Kinetic.Equation.EllipticSubsolutions
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Mollification
 
 /-!
@@ -29,23 +30,10 @@ theorem IsKineticSub.indicator {U V L : Set (Phase d)} {f g : Phase d → ℝ}
     {H S : Phase d → EuclideanSpace ℝ (Fin d)} (h : IsKineticSub U f H S g)
     (hL : MeasurableSet L) (hVL : V ⊆ L) (hLU : L ⊆ U) :
     IsKineticSub V (L.indicator f) (L.indicator H) (L.indicator S) (L.indicator g) := by
-  have hV {φ : Phase d → ℝ} (hφ : IsTest V φ) : IsTest U φ :=
-    hφ.mono (hVL.trans hLU)
-  have h0 {φ : Phase d → ℝ} (hφ : IsTest V φ) {z} (hz : z ∉ L) : φ z = 0 ∧ fderiv ℝ φ z = 0 :=
-    have hz : z ∉ tsupport φ := fun h ↦ hz (hVL (hφ.tsupport_subset h))
-    ⟨image_eq_zero_of_notMem_tsupport hz, fderiv_of_notMem_tsupport ℝ hz⟩
-  refine ⟨fun K hK hc ↦ (h.memLp K (hK.trans (hVL.trans hLU)) hc).indicator hL.nullMeasurableSet,
-    fun K hK hc ↦ (h.memLp_grad K (hK.trans (hVL.trans hLU)) hc).indicator hL.nullMeasurableSet,
-    fun K hK hc ↦ (h.memLp_flux K (hK.trans (hVL.trans hLU)) hc).indicator hL.nullMeasurableSet,
-    fun K hK hc ↦ (h.integrableOn K (hK.trans (hVL.trans hLU)) hc).indicator hL, fun φ hφ w ↦ ?_,
-    fun φ hφ hp ↦ ?_⟩
-  · convert h.weakGrad φ (hV hφ) w using 3 with z
-    · by_cases hz : z ∈ L <;> simp [hz, inner_vGrad, h0 hφ]
-    · funext z
-      by_cases hz : z ∈ L <;> simp [hz, h0 hφ]
-  · convert h.le φ (hV hφ) hp using 3 with z z
-    · by_cases hz : z ∈ L <;> simp [hz, transport, vGrad, h0 hφ]
-    · by_cases hz : z ∈ L <;> simp [hz, h0 hφ]
+  have e {W : Type} [Zero W] (a : Phase d → W) : a =ᵐ[volume.restrict V] L.indicator a :=
+    (ae_restrict_of_ae_restrict_of_subset hVL (ae_restrict_mem hL)).mono fun _ hz ↦
+      (indicator_of_mem hz a).symm
+  exact (h.mono (hVL.trans hLU)).congr_ae (e f) (e H) (e S) (e g)
 
 section Mollify
 

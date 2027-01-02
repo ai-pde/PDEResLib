@@ -18,6 +18,7 @@ smooth solutions of `L h = 0` to solutions.
 
 * `flowDeriv f`, `vFDeriv f`: the derivative along the free flow and the differential in `v`.
 * `kolmogorovOp A f`: the function `L f`.
+* `IsKineticC2On f U`: `f`, `∇ᵥ f`, `∇ᵥ² f` and the derivative along the free flow are continuous.
 * `IsKolmogorov A h U`: `h` is smooth on `U` and `L h = 0` there.
 
 ## Main results
@@ -100,16 +101,26 @@ theorem kolmogorovOp_add_const_mul {f g : Phase d → ℝ} {z : Phase d} (K : �
   simp only [kolmogorovOp_eq]
   exact caloricOp_add_const_mul A K (contDiffAt_comp_flowCoord hf) (contDiffAt_comp_flowCoord hg)
 
+/-- The free flow is continuous in the time. -/
+theorem continuous_freeFlow (z : Phase d) : Continuous (freeFlow z) := by
+  unfold freeFlow
+  fun_prop
+
 /-- The derivative along the free flow of a differentiable function. -/
 theorem flowDeriv_eq_fderiv {f : Phase d → F} {z : Phase d} (hf : DifferentiableAt ℝ f z) :
     flowDeriv f z = fderiv ℝ f z (1, z.2.2, 0) := by
   have h : HasDerivAt (freeFlow z) (1, z.2.2, 0) 0 := by
-    have h1 := (hasDerivAt_id' (0 : ℝ)).smul_const z.2.2
-    rw [one_smul] at h1
-    exact ((hasDerivAt_id' (0 : ℝ)).const_add z.1).prodMk
-      ((h1.const_add z.2.1).prodMk (hasDerivAt_const (0 : ℝ) z.2.2))
+    unfold freeFlow
+    simpa using ((hasDerivAt_id' (0 : ℝ)).const_add z.1).prodMk
+      ((((hasDerivAt_id' (0 : ℝ)).smul_const z.2.2).const_add z.2.1).prodMk
+        (hasDerivAt_const (0 : ℝ) z.2.2))
   rw [← freeFlow_zero z] at hf
   exact (hf.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h).deriv.trans (by rw [freeFlow_zero])
+
+/-- The map `(t, x, v) ↦ (0, v, 0)`, the nilpotent part of the free flow. -/
+def flowShift (d : ℕ) : Phase d →L[ℝ] Phase d :=
+  (ContinuousLinearMap.inr ℝ ℝ _).comp ((ContinuousLinearMap.inl ℝ _ _).comp
+    ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ ℝ _)))
 
 /-- The embedding of the velocities into the phase space. -/
 private def vEmb (d : ℕ) : EuclideanSpace ℝ (Fin d) →L[ℝ] Phase d :=
@@ -154,6 +165,11 @@ theorem vFDeriv_vFDeriv_apply {f : Phase d → F} {z : Phase d} (hf : ContDiffAt
     fderiv_clm_apply h3 (differentiableAt_const _)]
   simp
 
+/-- The second differential in the velocity is symmetric. -/
+theorem vFDeriv_vFDeriv_comm {f : Phase d → ℝ} {z : Phase d} (hf : ContDiffAt ℝ 2 f z)
+    (a b : EuclideanSpace ℝ (Fin d)) : vFDeriv (vFDeriv f) z a b = vFDeriv (vFDeriv f) z b a := by
+  simpa only [vFDeriv_vFDeriv_apply hf] using hf.isSymmSndFDerivAt (by simp) _ _
+
 /-- The operator in terms of the differentials of a function of class `C²`. -/
 theorem kolmogorovOp_eq_fderiv {f : Phase d → ℝ} {z : Phase d} (hf : ContDiffAt ℝ 2 f z) :
     kolmogorovOp A f z = fderiv ℝ f z (1, z.2.2, 0) -
@@ -161,6 +177,42 @@ theorem kolmogorovOp_eq_fderiv {f : Phase d → ℝ} {z : Phase d} (hf : ContDif
         (0, 0, A (stdOrthonormalBasis ℝ _ i)) := by
   simp only [kolmogorovOp, flowDeriv_eq_fderiv (hf.differentiableAt two_ne_zero), hessianTrace,
     vFDeriv_vFDeriv_apply hf]
+
+/-! ### The kinetic class -/
+
+/-- The **kinetic class `C²`** on a set `U`: the function `f`, its differentials `∇ᵥ f` and `∇ᵥ² f`
+and the derivative `(∂ₜ + v·∇ₓ) f` along the free flow exist and are continuous on `U`. -/
+structure IsKineticC2On (f : Phase d → ℝ) (U : Set (Phase d)) : Prop where
+  /-- The function is differentiable along the free flow. -/
+  differentiableAt_flow : ∀ z ∈ U, DifferentiableAt ℝ (fun s ↦ f (freeFlow z s)) 0
+  /-- The function is differentiable in the velocity. -/
+  differentiableAt_v : ∀ z ∈ U, DifferentiableAt ℝ (fun w ↦ f (z.1, z.2.1, w)) z.2.2
+  /-- The differential in the velocity is differentiable in the velocity. -/
+  differentiableAt_vFDeriv : ∀ z ∈ U,
+    DifferentiableAt ℝ (fun w ↦ vFDeriv f (z.1, z.2.1, w)) z.2.2
+  /-- The function is continuous. -/
+  continuousOn : ContinuousOn f U
+  /-- The derivative along the free flow is continuous. -/
+  continuousOn_flowDeriv : ContinuousOn (flowDeriv f) U
+  /-- The differential in the velocity is continuous. -/
+  continuousOn_vFDeriv : ContinuousOn (vFDeriv f) U
+  /-- The second differential in the velocity is continuous. -/
+  continuousOn_vFDeriv_two : ContinuousOn (vFDeriv (vFDeriv f)) U
+
+/-- Functions of class `C²` belong to the kinetic class. -/
+theorem _root_.ContDiff.isKineticC2On {f : Phase d → ℝ} {U : Set (Phase d)}
+    (hf : ContDiff ℝ 2 f) : IsKineticC2On f U := by
+  have hd : ∀ z, DifferentiableAt ℝ f z := hf.differentiable two_ne_zero
+  have h1 : ContDiff ℝ 1 (vFDeriv f) := contDiff_iff_contDiffAt.2 fun z ↦
+    contDiffAt_vFDeriv hf.contDiffAt (by norm_num)
+  have h2 : ContDiff ℝ 0 (vFDeriv (vFDeriv f)) := contDiff_iff_contDiffAt.2 fun z ↦
+    contDiffAt_vFDeriv h1.contDiffAt (by norm_num)
+  exact ⟨fun z _ ↦ (hd _).comp 0 (by unfold freeFlow; fun_prop),
+    fun z _ ↦ (hd _).comp z.2.2 (by fun_prop),
+    fun z _ ↦ (h1.differentiable one_ne_zero _).comp z.2.2 (by fun_prop),
+    hf.continuous.continuousOn, ((hf.continuous_fderiv two_ne_zero).clm_apply
+      (by fun_prop)).continuousOn.congr fun z _ ↦ flowDeriv_eq_fderiv (hd z),
+    h1.continuous.continuousOn, h2.continuous.continuousOn⟩
 
 /-! ### Solutions -/
 
@@ -179,6 +231,20 @@ theorem IsKolmogorov.contDiffAt (h1 : IsKolmogorov A h U) (hU : IsOpen U) (hz : 
     ContDiffAt ℝ n h z :=
   (h1.contDiffOn.contDiffAt (hU.mem_nhds hz)).of_le (WithTop.coe_le_coe.2 le_top)
 
+/-- The second differential of a directional derivative. -/
+private theorem fderiv_fderiv_fderiv_apply (hh : ContDiffAt ℝ 3 h z) (a b c : Phase d) :
+    fderiv ℝ (fderiv ℝ fun w ↦ fderiv ℝ h w a) z b c =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ h)) z a b c := by
+  have h1 : ContDiffAt ℝ 2 (fderiv ℝ h) z := hh.fderiv_right (by norm_num)
+  have h2 : (fun w ↦ fderiv ℝ (fun w ↦ fderiv ℝ h w a) w c) =ᶠ[𝓝 z]
+      fun w ↦ fderiv ℝ (fderiv ℝ h) w c a := by
+    filter_upwards [hh.eventually (by simp)] with w hw
+    exact fderiv_fderiv_apply (hw.of_le (by norm_num)) c a
+  have h3 := (h1.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  rw [← fderiv_fderiv_apply (h1.clm_apply contDiffAt_const), h2.fderiv_eq,
+    (hasFDerivAt_apply_apply h3.hasFDerivAt c a).fderiv, fderiv_three_rotate hh b c a]
+  rfl
+
 /-- **The equation of the directional derivatives**: `L (∂_a h) = −∂_{(0, a_v, 0)} h` for a solution
 `h` and a vector `a = (a_t, a_x, a_v)`. -/
 theorem IsKolmogorov.kolmogorovOp_fderiv_apply (h1 : IsKolmogorov A h U) (hU : IsOpen U)
@@ -186,39 +252,22 @@ theorem IsKolmogorov.kolmogorovOp_fderiv_apply (h1 : IsKolmogorov A h U) (hU : I
     kolmogorovOp A (fun w ↦ fderiv ℝ h w a) z = -fderiv ℝ h z (0, a.2.2, 0) := by
   have h2 : ∀ w ∈ U, ContDiffAt ℝ 2 h w := fun w hw ↦ h1.contDiffAt hU hw 2
   have h3 : ContDiffAt ℝ 3 h z := h1.contDiffAt hU hz 3
-  have hD : HasFDerivAt (fderiv ℝ h) _ z :=
-    ((h3.fderiv_right (m := 2) (by norm_num)).differentiableAt two_ne_zero).hasFDerivAt
-  have hD2 : HasFDerivAt (fderiv ℝ (fderiv ℝ h)) _ z :=
-    (((h3.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1)
-      (by norm_num)).differentiableAt one_ne_zero).hasFDerivAt
-  let J : Phase d →L[ℝ] Phase d := (ContinuousLinearMap.inr ℝ ℝ _).comp
-    ((ContinuousLinearMap.inl ℝ _ _).comp ((ContinuousLinearMap.snd ℝ _ _).comp
-      (ContinuousLinearMap.snd ℝ ℝ _)))
-  have hY : HasFDerivAt (fun w : Phase d ↦ ((1, w.2.2, 0) : Phase d)) J z := by
-    simpa [J] using (J.hasFDerivAt (x := z)).const_add (1, 0, 0)
+  have h4 : ContDiffAt ℝ 2 (fderiv ℝ h) z := h3.fderiv_right (by norm_num)
+  have hD2 := ((h4.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasFDerivAt
+  have hY : HasFDerivAt (fun w : Phase d ↦ ((1, w.2.2, 0) : Phase d)) (flowShift d) z := by
+    simpa [flowShift] using ((flowShift d).hasFDerivAt (x := z)).const_add (1, 0, 0)
   -- the derivative of the equation
-  have h4 := ((hD.clm_apply hY).fun_sub (HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦
-    hasFDerivAt_apply_apply hD2 (0, 0, stdOrthonormalBasis ℝ _ i)
-      (0, 0, A (stdOrthonormalBasis ℝ _ i)))).unique
+  have h5 := (((h4.differentiableAt two_ne_zero).hasFDerivAt.clm_apply hY).fun_sub
+    (HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦ hasFDerivAt_apply_apply hD2
+      (0, 0, stdOrthonormalBasis ℝ _ i) (0, 0, A (stdOrthonormalBasis ℝ _ i)))).unique
         ((hasFDerivAt_const (0 : ℝ) z).congr_of_eventuallyEq (by
           filter_upwards [hU.mem_nhds hz] with w hw
           rw [← kolmogorovOp_eq_fderiv (h2 w hw), h1.eq_zero w hw]))
-  have h5 := congrArg (fun L ↦ L a) h4
-  -- the differentials of the directional derivative
-  have h6 : ∀ b c, fderiv ℝ (fderiv ℝ fun w ↦ fderiv ℝ h w a) z b c =
-      fderiv ℝ (fderiv ℝ (fderiv ℝ h)) z a b c := fun b c ↦ by
-    have h7 : (fun w ↦ fderiv ℝ (fun w ↦ fderiv ℝ h w a) w c) =ᶠ[𝓝 z]
-        fun w ↦ fderiv ℝ (fderiv ℝ h) w c a := by
-      filter_upwards [hU.mem_nhds hz] with w hw
-      exact fderiv_fderiv_apply (h2 w hw) c a
-    rw [← fderiv_fderiv_apply ((h3.fderiv_right (m := 2) (by norm_num)).clm_apply
-      contDiffAt_const), h7.fderiv_eq,
-      (hasFDerivAt_apply_apply hD2 c a).fderiv, fderiv_three_rotate h3 b c a]
-    rfl
-  rw [kolmogorovOp_eq_fderiv ((h3.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const),
-    fderiv_fderiv_apply (h2 z hz), (h2 z hz).isSymmSndFDerivAt (by simp) _ a]
-  simp only [h6]
-  simp [J] at h5
+  have h6 := congrArg (fun L ↦ L a) h5
+  rw [kolmogorovOp_eq_fderiv (h4.clm_apply contDiffAt_const), fderiv_fderiv_apply (h2 z hz),
+    (h2 z hz).isSymmSndFDerivAt (by simp) _ a]
+  simp only [fderiv_fderiv_fderiv_apply h3]
+  simp [flowShift] at h6
   linarith
 
 /-- The derivatives in directions without a velocity component are solutions. -/
@@ -232,30 +281,23 @@ theorem IsKolmogorov.fderiv_apply (h1 : IsKolmogorov A h U) (hU : IsOpen U) {a :
 /-- **The Galilean derivatives** `∂_{v_e} h + (t − t₀) ∂_{x_e} h` of a solution are solutions. -/
 theorem IsKolmogorov.galileanDeriv (h1 : IsKolmogorov A h U) (hU : IsOpen U) (t₀ : ℝ)
     (e : EuclideanSpace ℝ (Fin d)) :
-    IsKolmogorov A (fun w ↦ fderiv ℝ h w (0, (w.1 - t₀) • e, e)) U := by
-  have h2 := h1.fderiv_apply hU (a := (0, e, 0)) rfl
-  have h3 : ContDiffOn ℝ ∞ (fun w ↦ fderiv ℝ h w (0, 0, e)) U :=
-    (h1.contDiffOn.fderiv_of_isOpen hU (by simp)).clm_apply contDiffOn_const
-  have h4 : ContDiff ℝ ∞ fun w : Phase d ↦ w.1 - t₀ := by fun_prop
-  have h5 : (fun w ↦ fderiv ℝ h w (0, (w.1 - t₀) • e, e)) =
-      fun w ↦ fderiv ℝ h w (0, 0, e) + 1 * ((w.1 - t₀) * fderiv ℝ h w (0, e, 0)) := by
-    ext w
-    rw [one_mul, ← smul_eq_mul, ← map_smul, ← map_add]
-    simp
-  refine ⟨?_, fun z hz ↦ ?_⟩
-  · rw [h5]
-    exact h3.add (contDiffOn_const.mul (h4.contDiffOn.mul h2.contDiffOn))
-  have h6 : vFDeriv (fun w : Phase d ↦ w.1 - t₀) = 0 := funext fun w ↦ by simp [vFDeriv]
-  have h7 : kolmogorovOp A (fun w : Phase d ↦ w.1 - t₀) z = 1 := by
-    have h8 : vFDeriv (0 : Phase d → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) z = 0 := by
-      simp [vFDeriv]
-    simp [kolmogorovOp, h6, h8, hessianTrace, flowDeriv, freeFlow]
-  have h9 : ∀ {g : Phase d → ℝ}, ContDiffOn ℝ ∞ g U → ContDiffAt ℝ 2 g z := fun hg ↦
-    (hg.contDiffAt (hU.mem_nhds hz)).of_le (WithTop.coe_le_coe.2 le_top)
-  rw [h5, kolmogorovOp_add_const_mul 1 (h9 h3) (h9 (h4.contDiffOn.mul h2.contDiffOn)),
-    kolmogorovOp_mul (h9 h4.contDiffOn) (h9 h2.contDiffOn), h1.kolmogorovOp_fderiv_apply hU hz,
-    h2.eq_zero z hz, h6, h7]
-  simp [gradForm]
+    IsKolmogorov A (fun w ↦ fderiv ℝ h w (0, (w.1 - t₀) • e, e)) U where
+  contDiffOn := (h1.contDiffOn.fderiv_of_isOpen hU (by simp)).clm_apply (by fun_prop)
+  eq_zero z hz := by
+    have hD (a : Phase d) : ContDiffAt ℝ 2 (fun w ↦ fderiv ℝ h w a) z :=
+      ((h1.contDiffAt hU hz 3).fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
+    have ht : ContDiffAt ℝ 2 (fun w : Phase d ↦ w.1 - t₀) z := by fun_prop
+    have h2 : (fun w ↦ fderiv ℝ h w (0, (w.1 - t₀) • e, e)) =
+        fun w ↦ fderiv ℝ h w (0, 0, e) + 1 * ((w.1 - t₀) * fderiv ℝ h w (0, e, 0)) := by
+      ext w
+      rw [one_mul, ← smul_eq_mul, ← map_smul, ← map_add]
+      simp
+    have h3 : vFDeriv (fun w : Phase d ↦ w.1 - t₀) = 0 := funext fun w ↦ by simp [vFDeriv]
+    have h4 : kolmogorovOp A (fun w : Phase d ↦ w.1 - t₀) z = 1 := by
+      simp [kolmogorovOp, vFDeriv, hessianTrace, flowDeriv, freeFlow]
+    rw [h2, kolmogorovOp_add_const_mul 1 (hD _) (ht.mul (hD _)), kolmogorovOp_mul ht (hD _),
+      h1.kolmogorovOp_fderiv_apply hU hz, (h1.fderiv_apply hU rfl).eq_zero z hz, h3, h4]
+    simp [gradForm]
 
 /-- The differential of a Galilean derivative in directions without a time component. -/
 theorem fderiv_galileanDeriv (hh : ContDiffAt ℝ 2 h z) (t₀ : ℝ) (b : EuclideanSpace ℝ (Fin d))
@@ -264,9 +306,8 @@ theorem fderiv_galileanDeriv (hh : ContDiffAt ℝ 2 h z) (t₀ : ℝ) (b : Eucli
       fderiv ℝ (fderiv ℝ h) z q (0, (z.1 - t₀) • b, b) := by
   have h1 : HasFDerivAt (fun w : Phase d ↦ ((0, (w.1 - t₀) • b, b) : Phase d))
       ((ContinuousLinearMap.fst ℝ ℝ _).smulRight ((0, b, 0) : Phase d)) z := by
-    have h2 := ((ContinuousLinearMap.fst ℝ ℝ _).smulRight ((0, b, 0) : Phase d)).hasFDerivAt
-      (x := z) |>.add_const (0, -t₀ • b, b)
-    simpa [sub_eq_add_neg, add_smul] using h2
+    simpa [sub_eq_add_neg, add_smul] using ((ContinuousLinearMap.fst ℝ ℝ _).smulRight
+      ((0, b, 0) : Phase d)).hasFDerivAt (x := z) |>.add_const (0, -t₀ • b, b)
   rw [(((hh.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasFDerivAt.clm_apply
     h1).fderiv]
   simp [hq]

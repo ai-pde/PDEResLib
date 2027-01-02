@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.LocalMaximum
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Scaling
 import PDEResLib.EllipticRegularity.Kinetic.Equation.Truncation
@@ -44,7 +45,7 @@ private theorem eLpNorm_two_max_sub_le {X : Type*} [MeasurableSpace X] {μ : Mea
     (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 2 < p) (h : ℝ) :
     eLpNorm (fun x ↦ max (f x - h) 0) 2 μ ≤
       eLpNorm (fun x ↦ max (f x - h) 0) (ENNReal.ofReal p) μ *
-        μ {x | h < f x} ^ (1 / 2 - 1 / p) := by
+        (μ {x | h < f x} ^ (1 / 2 : ℝ)) ^ (1 - 2 / p) := by
   have hE : NullMeasurableSet {x | h < f x} μ :=
     nullMeasurableSet_lt aemeasurable_const hf.aemeasurable
   have hm : AEStronglyMeasurable (fun x ↦ max (f x - h) 0) μ := by fun_prop
@@ -55,7 +56,8 @@ private theorem eLpNorm_two_max_sub_le {X : Type*} [MeasurableSpace X] {μ : Mea
   rw [← e, eLpNorm_indicator_eq_eLpNorm_restrict hE, e]
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (ENNReal.le_ofReal_iff_toReal_le (by simp)
     (by linarith) |>.2 (by simpa using hp.le)) hm.restrict).trans ?_
-  rw [Measure.restrict_apply_univ, ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofNat]
+  rw [Measure.restrict_apply_univ, ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofNat,
+    ← ENNReal.rpow_mul, show 1 / 2 * (1 - 2 / p) = 1 / 2 - 1 / p by ring]
   gcongr
   exact Measure.restrict_le_self
 
@@ -127,16 +129,11 @@ private theorem exists_eLpNorm_max_sub_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam)
     simpa using mul_le_of_le_one_left' (ENNReal.ofReal_le_one.2 hA1)
   have h1 := hgain (s * R) (s' * R) _ _ _ _ (by positivity) hρ (by nlinarith) hw
     (.of_forall fun z ↦ le_max_right _ _) fun z ↦ indicator_nonneg (fun _ _ ↦ hA0) z
-  have h2 : volume.restrict (ball (0 : Phase d) (s * R)) {z | h < f z} ^ (1 / 2 - 1 / p) ≤
-      b ^ (1 - 2 / p) := by
-    refine le_trans ?_ (ENNReal.rpow_le_rpow hm hθ.le)
-    rw [← ENNReal.rpow_mul, show 1 / 2 * (1 - 2 / p) = 1 / 2 - 1 / p by ring]
-    exact ENNReal.rpow_le_rpow (Measure.restrict_mono (ball_subset_ball hρ.le) le_rfl _)
-      (by rw [show 1 / 2 - 1 / p = 1 / 2 * (1 - 2 / p) by ring]; positivity)
-  refine ((eLpNorm_two_max_sub_le (mf.mono_measure (Measure.restrict_mono
-    (ball_subset_ball hρ.le) le_rfl)) hp h).trans (mul_le_mul' (h1.trans
-      (mul_le_mul_right (add_le_add hwb hGb) _)) h2)).trans_eq
-        (ofReal_gain_mul_eq hC hR hss hδ hθ.le a)
+  have hμ : volume.restrict (ball (0 : Phase d) (s * R)) ≤ μ :=
+    Measure.restrict_mono (ball_subset_ball hρ.le) le_rfl
+  exact ((eLpNorm_two_max_sub_le (mf.mono_measure hμ) hp h).trans (mul_le_mul' (h1.trans
+    (mul_le_mul_right (add_le_add hwb hGb) _)) (ENNReal.rpow_le_rpow ((ENNReal.rpow_le_rpow (hμ _)
+      (by norm_num)).trans hm) hθ.le))).trans_eq (ofReal_gain_mul_eq hC hR hss hδ hθ.le a)
 
 /-- **Smallness implies boundedness**: subsolutions with small data are at most one. -/
 private theorem exists_ae_le_one_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ}
@@ -179,29 +176,22 @@ theorem exists_ae_le_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {La
       ∀ᵐ z ∂volume.restrict (ball 0 (R / 2)),
         f z ≤ C * ((eLpNorm (fun z ↦ max (f z) 0) 2 (volume.restrict (ball 0 R))).toReal + A) := by
   obtain ⟨δ, hδ, hone⟩ := exists_ae_le_one_of_isEllipticSub d hlam hLam hR
-  refine ⟨1 + δ⁻¹, by positivity, fun f H S A hA h hf ↦ ?_⟩
+  refine ⟨1 + δ⁻¹, by positivity, fun f H S A hA h hf ↦
+    ae_le_of_forall_pos_le_add fun ε hε ↦ ?_⟩
   set n := (eLpNorm (fun z ↦ max (f z) 0) 2 (volume.restrict (ball 0 R))).toReal
-  have hn : 0 ≤ n := ENNReal.toReal_nonneg
-  rcases (add_nonneg hn hA).eq_or_lt with h0 | h0
-  · have h1 := ((ENNReal.toReal_eq_zero_iff _).1 (by linarith : n = 0)).resolve_right
-      hf.eLpNorm_ne_top
-    filter_upwards [ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (half_le_self hR.le))
-      ((eLpNorm_eq_zero_iff two_ne_zero).1 h1)] with z hz
-    rw [← h0, mul_zero]
-    exact max_eq_right_iff.1 hz
-  have hN : 0 < (1 + δ⁻¹) * (n + A) := by positivity
-  set N := (1 + δ⁻¹) * (n + A)
-  have hnN : δ⁻¹ * n ≤ N := by nlinarith [inv_pos.2 hδ, mul_nonneg (inv_pos.2 hδ).le hA]
-  have hAN : A ≤ N := by nlinarith [inv_pos.2 hδ, mul_nonneg (inv_pos.2 hδ).le h0.le]
-  have hg := h.const_mul_add (inv_nonneg.2 hN.le) 0
-  simp only [add_zero] at hg
-  have e : (fun z ↦ max (N⁻¹ * f z) 0) = N⁻¹ • fun z ↦ max (f z) 0 := by
+  have hδn : 0 ≤ δ⁻¹ * n := mul_nonneg (by positivity) ENNReal.toReal_nonneg
+  have hδA : 0 ≤ δ⁻¹ * A := by positivity
+  have hn0 : 0 ≤ n := ENNReal.toReal_nonneg
+  set N := (1 + δ⁻¹) * (n + A) + ε with hN
+  have hN0 : 0 < N := by positivity
+  have e : (fun z ↦ max (N⁻¹ * f z + 0) 0) = fun z ↦ N⁻¹ * max (f z) 0 := by
     ext z
-    simp [mul_max_of_nonneg _ _ (inv_nonneg.2 hN.le)]
-  refine (hone _ _ _ _ (by positivity) ((inv_mul_le_one₀ hN).2 hAN) hg ?_).mono
-    fun z ↦ (inv_mul_le_one₀ hN).1
-  rw [e, eLpNorm_const_smul, Real.eNorm_of_nonneg (inv_nonneg.2 hN.le),
-    ← ENNReal.ofReal_toReal hf.eLpNorm_ne_top, ← ENNReal.ofReal_mul (inv_nonneg.2 hN.le)]
-  exact ENNReal.ofReal_le_ofReal ((inv_mul_le_iff₀ hN).2 (by rwa [inv_mul_le_iff₀' hδ] at hnN))
+    simp [mul_max_of_nonneg _ _ (inv_nonneg.2 hN0.le)]
+  refine (hone _ _ _ _ (by positivity) ((inv_mul_le_one₀ hN0).2 (by linarith))
+    (h.const_mul_add (inv_nonneg.2 hN0.le) 0) ?_).mono fun z hz ↦ ?_
+  · rw [e]
+    refine eLpNorm_inv_mul_le hN0 ((ENNReal.ofReal_toReal hf.eLpNorm_ne_top).symm.trans_le
+      (ENNReal.ofReal_le_ofReal ((inv_mul_le_iff₀ hδ).1 (by linarith))))
+  · rwa [add_zero, inv_mul_le_one₀ hN0] at hz
 
 end EllipticRegularity.Kinetic

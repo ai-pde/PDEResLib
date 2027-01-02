@@ -125,16 +125,13 @@ theorem hasDerivAt_comp_gaussPath (hg : Differentiable ℝ g) (z : Phase d) (σ 
     HasDerivAt (fun σ ↦ g (kmul z (gaussPath β (σ, p)))) (pathDeriv β g z (σ, p)) σ := by
   have h2 : HasDerivAt (fun σ : ℝ ↦ -σ ^ 2) (-(2 * σ)) σ := by
     simpa using (hasDerivAt_pow 2 σ).fun_neg
-  have h3 : HasDerivAt (fun σ : ℝ ↦ kmul z (-σ ^ 2, 0, 0)) (-(2 * σ) • (1, z.2.2, 0)) σ := by
-    have h : ∀ r : ℝ, kmul z (r, 0, 0) = z + r • (1, z.2.2, 0) := fun r ↦ by
-      refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [kmul]
-    simp only [h]
-    exact (h2.smul_const _).const_add z
-  have h4 := h3.add ((hasDerivAt_pathMap β σ).clm_apply (hasDerivAt_const σ p))
-  have h5 : (fun σ ↦ kmul z (gaussPath β (σ, p))) =
-      fun σ ↦ kmul z (-σ ^ 2, 0, 0) + pathMap β σ p := funext fun σ ↦ kmul_gaussPath β z σ p
-  rw [map_zero, add_zero] at h4
-  exact HasFDerivAt.comp_hasDerivAt σ (hg _).hasFDerivAt (h5 ▸ h4)
+  have e (σ : ℝ) : kmul z (-σ ^ 2, 0, 0) = z + -σ ^ 2 • (1, z.2.2, 0) :=
+    Prod.ext (by simp [kmul]) (Prod.ext (by simp [kmul]) (by simp [kmul]))
+  have h3 := ((h2.smul_const ((1, z.2.2, 0) : Phase d)).const_add z).add
+    ((hasDerivAt_pathMap β σ).clm_apply (hasDerivAt_const σ p))
+  rw [map_zero, add_zero] at h3
+  refine HasFDerivAt.comp_hasDerivAt σ (hg _).hasFDerivAt (h3.congr_of_eventuallyEq ?_)
+  exact .of_forall fun σ ↦ (kmul_gaussPath β z σ p).trans (by rw [e]; rfl)
 
 /-- The measure on the times `0 ≤ σ ≤ S` and the Gaussian variables. -/
 def pathMeasure (ι : Type*) [Fintype ι] (S : ℝ) : Measure (ℝ × GaussSpace ι) :=
@@ -143,13 +140,16 @@ def pathMeasure (ι : Type*) [Fintype ι] (S : ℝ) : Measure (ℝ × GaussSpace
 /-- The measure is finite. -/
 instance : IsFiniteMeasure (pathMeasure ι S) := by unfold pathMeasure; infer_instance
 
+/-- Almost every time in the measure on the paths is between `0` and `S`. -/
+theorem ae_mem_pathMeasure : ∀ᵐ q ∂pathMeasure ι S, q.1 ∈ Icc 0 S :=
+  Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
+
 /-- The derivative along the random path is continuous. -/
 theorem continuous_pathDeriv (hg : ContDiff ℝ 1 g) (z : Phase d) :
     Continuous (pathDeriv β g z) := by
   have hk : Continuous fun q : ℝ × GaussSpace ι ↦ kmul z (gaussPath β q) :=
     contDiff_kmul.continuous.comp (continuous_const.prodMk (continuous_gaussPath β))
-  have h1 : Continuous fun σ : ℝ ↦ -(2 * σ) • ((1, z.2.2, 0) : Phase d) := by fun_prop
-  exact ((hg.continuous_fderiv one_ne_zero).comp hk).clm_apply ((h1.comp continuous_fst).add
+  exact ((hg.continuous_fderiv one_ne_zero).comp hk).clm_apply (.add (by fun_prop)
     (((continuous_speedMap β).comp continuous_fst).clm_apply continuous_snd))
 
 /-- The derivative along the random path is integrable. -/
@@ -164,24 +164,25 @@ theorem integrable_pathDeriv (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g)
     (((integrable_const _).add ((IsGaussian.integrable_fun_id
       (μ := stdGaussian (GaussSpace ι))).norm.const_mul M)).const_mul C).comp_snd _
   refine hp.mono' (continuous_pathDeriv β hg z).aestronglyMeasurable ?_
-  have hs : ∀ᵐ q ∂pathMeasure ι S, q.1 ∈ Icc 0 S :=
-    Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
-  filter_upwards [hs] with q hq
+  filter_upwards [ae_mem_pathMeasure] with q hq
   exact ContinuousLinearMap.le_of_opNorm_le_of_le _ (hC _) ((norm_add_le _ _).trans
     (add_le_add (hK _ hq) (ContinuousLinearMap.le_of_opNorm_le _ (hM _ hq) _)))
 
-/-- Almost every time in the measure on the paths is between `0` and `S`. -/
-theorem ae_mem_pathMeasure : ∀ᵐ q ∂pathMeasure ι S, q.1 ∈ Icc 0 S :=
-  Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
+/-- A continuous function with compact support and values in a normed space on the random path is
+integrable. -/
+private theorem integrable_comp_kmul_gaussPath_aux {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {g : Phase d → F} (hg : Continuous g) (hgc : HasCompactSupport g)
+    (z : Phase d) (σ : ℝ) :
+    Integrable (fun p ↦ g (kmul z (gaussPath β (σ, p)))) (stdGaussian (GaussSpace ι)) := by
+  have hm : Continuous fun p ↦ gaussPath β (σ, p) := (continuous_gaussPath β).comp (by fun_prop)
+  simpa using integrable_rightAverage (k := 1) (K := 1) hm.aestronglyMeasurable
+    aestronglyMeasurable_const (by simp) hg hgc z
 
 /-- A continuous function with compact support on the random path is integrable. -/
 theorem integrable_comp_kmul_gaussPath (hg : Continuous g) (hgc : HasCompactSupport g)
     (z : Phase d) (σ : ℝ) :
-    Integrable (fun p ↦ g (kmul z (gaussPath β (σ, p)))) (stdGaussian (GaussSpace ι)) := by
-  have hm : Continuous fun p ↦ gaussPath β (σ, p) :=
-    (continuous_gaussPath β).comp (by fun_prop)
-  simpa using integrable_rightAverage (k := 1) (K := 1) hm.aestronglyMeasurable
-    aestronglyMeasurable_const (by simp) hg hgc z
+    Integrable (fun p ↦ g (kmul z (gaussPath β (σ, p)))) (stdGaussian (GaussSpace ι)) :=
+  integrable_comp_kmul_gaussPath_aux β hg hgc z σ
 
 /-- The function `∂ₜ g + v·∇ₓ g − 1/2 ∑ i, (∂_{β_i})² g` on the random path, with the derivatives of
 `z ↦ g (z ∘ ζ)`. -/
@@ -196,29 +197,19 @@ theorem integral_pathOp (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g) (z :
     ∫ p, 2 * σ * pathOp β g z (σ, p) ∂stdGaussian (GaussSpace ι) =
       -∫ p, pathDeriv β g z (σ, p) ∂stdGaussian (GaussSpace ι) := by
   have hD : ContDiff ℝ 1 (fderiv ℝ g) := hg.fderiv_right (by norm_num)
-  have hg1 : ContDiff ℝ 1 g := hg.of_le one_le_two
-  have hDc := hgc.fderiv (𝕜 := ℝ)
-  have i1 : ∀ a, Integrable (fun p ↦ fderiv ℝ g (kmul z (gaussPath β (σ, p))) a)
-      (stdGaussian (GaussSpace ι)) := fun a ↦ integrable_comp_kmul_gaussPath β
-    (g := fun w ↦ fderiv ℝ g w a) (hD.continuous.clm_apply continuous_const)
-    (hgc.fderiv_apply (𝕜 := ℝ) a) z σ
-  have i2 : ∀ a b, Integrable (fun p ↦ fderiv ℝ (fderiv ℝ g) (kmul z (gaussPath β (σ, p))) a b)
-      (stdGaussian (GaussSpace ι)) := fun a b ↦ integrable_comp_kmul_gaussPath β
-    (g := fun w ↦ fderiv ℝ (fderiv ℝ g) w a b)
-    (((hD.continuous_fderiv one_ne_zero).clm_apply continuous_const).clm_apply continuous_const)
-    ((hDc.fderiv (𝕜 := ℝ)).mono fun w hw h ↦ hw (by simp [h])) z σ
+  have i1 (a : Phase d) := (integrable_comp_kmul_gaussPath_aux β hD.continuous
+    (hgc.fderiv (𝕜 := ℝ)) z σ).apply_continuousLinearMap a
+  have i2 (a b : Phase d) := ((integrable_comp_kmul_gaussPath_aux β
+    (hD.continuous_fderiv one_ne_zero) ((hgc.fderiv (𝕜 := ℝ)).fderiv (𝕜 := ℝ)) z
+      σ).apply_continuousLinearMap a).apply_continuousLinearMap b
   have h1 := integral_fderiv_affine_stdGaussian hg hgc (kmul z (-σ ^ 2, 0, 0)) (pathMap β σ)
     (speedMap β σ) (EuclideanSpace.basisFun _ ℝ)
-  simp only [← kmul_gaussPath] at h1
-  have h2 : ∀ p, ∑ j, fderiv ℝ (fderiv ℝ g) (kmul z (gaussPath β (σ, p)))
-      (pathMap β σ (EuclideanSpace.basisFun _ ℝ j)) (speedMap β σ (EuclideanSpace.basisFun _ ℝ j)) =
-      _ := fun p ↦ sum_pathMap_speedMap β
-    (fun a b ↦ hg.contDiffAt.isSymmSndFDerivAt (by simp) a b) σ
+  have i3 := integrable_fderiv_affine_stdGaussian (hg.of_le one_le_two) hgc
+    (kmul z (-σ ^ 2, 0, 0)) (pathMap β σ) (speedMap β σ)
+  simp only [← kmul_gaussPath] at h1 i3
   rw [← integral_finsetSum _ fun _ _ ↦ i2 _ _] at h1
-  simp only [h2] at h1
-  have i3 := integrable_fderiv_affine_stdGaussian hg1 hgc (kmul z (-σ ^ 2, 0, 0)) (pathMap β σ)
-    (speedMap β σ)
-  simp only [← kmul_gaussPath] at i3
+  simp only [fun p ↦ sum_pathMap_speedMap β (B := fderiv ℝ (fderiv ℝ g) (kmul z
+    (gaussPath β (σ, p)))) (fun a b ↦ hg.contDiffAt.isSymmSndFDerivAt (by simp) a b) σ] at h1
   simp only [pathOp, pathDeriv, map_add, map_smul, smul_eq_mul]
   rw [integral_add ((i1 _).const_mul _) i3, h1, integral_const_mul, integral_const_mul,
     integral_const_mul, integral_sub (i1 _) ((integrable_finsetSum _ fun _ _ ↦ i2 _ _).const_mul _),
@@ -278,27 +269,25 @@ private theorem kolmogorovOp_gaussSol_eq
   have hk := aestronglyMeasurable_weight (ι := ι) (S := S)
   have hK := ae_abs_weight_le (ι := ι) (S := S)
   have hT := ae_abs_gaussPath_fst_le (S := S) β
+  have hg2 : ContDiff ℝ 2 g := hg.of_le (WithTop.coe_le_coe.2 le_top)
+  have hu := ((contDiff_gaussSol (S := S) β hg hgc).of_le
+    (WithTop.coe_le_coe.2 le_top : (2 : WithTop ℕ∞) ≤ ∞)).contDiffAt (x := z)
+  unfold gaussSol at hu ⊢
   have i1 := integrable_rightAverage hζ hk hK (g := fun w ↦ fderiv ℝ g w (1, z.2.2, 0))
     ((hg1.continuous_fderiv one_ne_zero).clm_apply continuous_const)
     (hgc.fderiv_apply (𝕜 := ℝ) _) z
-  have i2 := (integrable_finsetSum Finset.univ fun i _ ↦ integrable_fderiv_fderiv_rightAverage hζ
-    hk hK hT (hg.of_le (WithTop.coe_le_coe.2 le_top)) hgc z (0, 0, β i) (0, 0, β i)).const_mul
-      (1 / 2)
-  have hu : ContDiff ℝ 2 (gaussSol β S g) :=
-    (contDiff_gaussSol β hg hgc).of_le (WithTop.coe_le_coe.2 le_top)
-  have h := hβ (vFDeriv (vFDeriv (gaussSol β S g)) z) fun a b ↦ by
-    rw [vFDeriv_vFDeriv_apply hu.contDiffAt, vFDeriv_vFDeriv_apply hu.contDiffAt]
-    exact hu.contDiffAt.isSymmSndFDerivAt (by simp) _ _
-  simp only [vFDeriv_vFDeriv_apply hu.contDiffAt] at h
+  have i2 (i : ι) := integrable_fderiv_fderiv_rightAverage hζ hk hK hT hg2 hgc z (0, 0, β i)
+    (0, 0, β i)
+  have i3 := (integrable_finsetSum Finset.univ fun i _ ↦ i2 i).const_mul (1 / 2)
+  have h := hβ _ (vFDeriv_vFDeriv_comm hu)
+  simp only [vFDeriv_vFDeriv_apply hu,
+    fderiv_fderiv_rightAverage_apply hζ hk hK hT hg hgc] at h
   simp only [two_mul_pathOp_eq]
-  refine ⟨i1.sub i2, ?_⟩
+  refine ⟨i1.sub i3, ?_⟩
   have h0 : ∀ w, fderiv ℝ g w (0, 0, 0) = 0 := fun w ↦ map_zero _
-  rw [integral_sub i1 i2, integral_const_mul, integral_finsetSum _ fun i _ ↦
-    integrable_fderiv_fderiv_rightAverage hζ hk hK hT (hg.of_le (WithTop.coe_le_coe.2 le_top)) hgc z
-      (0, 0, β i) (0, 0, β i), kolmogorovOp, flowDeriv_eq_fderiv (hu.differentiable two_ne_zero z)]
-  simp only [← fderiv_fderiv_rightAverage_apply hζ hk hK hT hg hgc]
-  rw [gaussSol] at h ⊢
-  rw [fderiv_rightAverage_apply hζ hk hK hT hg1 hgc, h]
+  rw [integral_sub i1 i3, integral_const_mul, integral_finsetSum _ fun i _ ↦ i2 i, h, kolmogorovOp,
+    flowDeriv_eq_fderiv (hu.differentiableAt two_ne_zero),
+    fderiv_rightAverage_apply hζ hk hK hT hg1 hgc]
   simp [rightAverage, h0]
 
 /-- **The solution operator solves the equation** up to the mean of `g` at the time `t − S²`. -/
@@ -313,9 +302,7 @@ theorem kolmogorovOp_gaussSol
   obtain ⟨h2, h1⟩ := kolmogorovOp_gaussSol_eq (S := S) β hβ hg hgc z
   have h3 : ∀ p : GaussSpace ι, ∫ σ in Icc 0 S, pathDeriv β g z (σ, p) =
       g (kmul z (gaussPath β (S, p))) - g z := fun p ↦ by
-    have h0 : kmul z (gaussPath β (0, p)) = z := by
-      rw [kmul_gaussPath]
-      refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [kmul, pathMap, gaussMap]
+    have h0 : kmul z (gaussPath β (0, p)) = z := by simp [kmul, gaussPath, pathMap, gaussMap]
     have hc : Continuous fun σ ↦ pathDeriv β g z (σ, p) :=
       (continuous_pathDeriv β hg1 z).comp (by fun_prop)
     rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hS,
@@ -344,13 +331,11 @@ theorem abs_gaussSol_le (hS : 0 ≤ S) {M : ℝ} {z : Phase d} (hM : ∀ y, y.1 
       one_smul, integral_const_mul, integral_Icc_eq_integral_Ioc,
       ← intervalIntegral.integral_of_le hS, integral_id]
     ring
-  rw [← h, ← Real.norm_eq_abs]
-  refine norm_integral_le_of_norm_le (G := ℝ) hw ?_
+  refine (norm_integral_le_of_norm_le (G := ℝ) hw ?_).trans_eq h
   filter_upwards [ae_mem_pathMeasure] with q hq
-  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg zero_le_two hq.1)]
-  refine mul_le_mul_of_nonneg_left (hM _ ?_) (mul_nonneg zero_le_two hq.1)
-  rw [kmul_gaussPath_fst]
-  exact sub_le_self _ (sq_nonneg _)
+  have h2 : 0 ≤ 2 * q.1 := mul_nonneg zero_le_two hq.1
+  rw [norm_smul, Real.norm_of_nonneg h2]
+  exact mul_le_mul_of_nonneg_left (hM _ (by simp [kmul_gaussPath_fst, sq_nonneg])) h2
 
 /-- The solution operator solves the equation exactly before the time `t₀ + S²` if `g` vanishes
 before the time `t₀`. -/

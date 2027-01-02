@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
   `transport_mul_comp`, `vGrad_mul_comp` with a further factor.
 * `integral_transport_eq_zero`, `integral_vDiv_eq_zero`, `integral_inner_vGrad_eq_zero`: the
   integrals of derivatives of compactly supported functions vanish.
+* `integral_mul_fderiv_eq`: integration by parts.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -67,6 +68,13 @@ theorem vGrad_mul_comp {Φ : ℝ → ℝ} (hφ : DifferentiableAt ℝ φ z) (hΦ
       (φ z * deriv Φ (u z)) • vGrad u z + Φ (u z) • vGrad φ z := by
   rw [vGrad_mul (u := fun z ↦ Φ (u z)) hφ ((hΦ _).comp z hu), vGrad_comp_real (hΦ _) hu, smul_smul]
 
+/-- The transport derivative and the velocity gradient of a `C¹` function are continuous. -/
+theorem _root_.ContDiff.continuous_transport_vGrad (hφ : ContDiff ℝ 1 φ) :
+    Continuous (transport φ) ∧ Continuous (vGrad φ) := by
+  have h := hφ.continuous_fderiv one_ne_zero
+  exact ⟨h.clm_apply (by fun_prop), (InnerProductSpace.toDual ℝ _).symm.continuous.comp
+    (h.clm_comp continuous_const)⟩
+
 /-- The transport derivative of a smooth function is continuous. -/
 @[fun_prop]
 theorem continuous_transport (hφ : ContDiff ℝ ∞ φ) : Continuous (transport φ) :=
@@ -90,8 +98,28 @@ theorem vGrad_of_notMem_tsupport (hz : z ∉ tsupport φ) : vGrad φ z = 0 := by
 theorem transport_of_notMem_tsupport (hz : z ∉ tsupport φ) : transport φ z = 0 := by
   simp [transport, fderiv_of_notMem_tsupport ℝ hz]
 
+/-- A function, its velocity gradient and its transport derivative vanish off the support. -/
+theorem eq_zero_of_notMem_tsupport (hz : z ∉ tsupport φ) :
+    φ z = 0 ∧ vGrad φ z = 0 ∧ transport φ z = 0 :=
+  ⟨image_eq_zero_of_notMem_tsupport hz, vGrad_of_notMem_tsupport hz,
+    transport_of_notMem_tsupport hz⟩
+
+/-- The transport derivative of a compactly supported `C¹` function is integrable. -/
+theorem integrable_transport (hu : ContDiff ℝ 1 u) (hs : HasCompactSupport u) :
+    Integrable (transport u) :=
+  hu.continuous_transport_vGrad.1.integrable_of_hasCompactSupport
+    (.intro hs.isCompact fun _ ↦ transport_of_notMem_tsupport)
+
+/-- The velocity divergence of a compactly supported `C¹` field is integrable. -/
+theorem integrable_vDiv (hS : ContDiff ℝ 1 S) (hs : HasCompactSupport S) : Integrable (vDiv S) := by
+  have h (q : Phase d) : Continuous fun z ↦ fderiv ℝ S z q :=
+    (hS.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  unfold vDiv
+  exact Continuous.integrable_of_hasCompactSupport (by fun_prop) (.intro hs.isCompact fun z hz ↦ by
+    simp [fderiv_of_notMem_tsupport ℝ hz])
+
 /-- Integration by parts of a directional derivative against a smooth function. -/
-private theorem integral_mul_fderiv_eq {c : Phase d → ℝ} (hc : ContDiff ℝ 1 c)
+theorem integral_mul_fderiv_eq {c : Phase d → ℝ} (hc : ContDiff ℝ 1 c)
     (hu : ContDiff ℝ 1 u) (hs : HasCompactSupport u) (q : Phase d) :
     Integrable (fun z ↦ c z * fderiv ℝ u z q) ∧
       ∫ z, c z * fderiv ℝ u z q = -∫ z, fderiv ℝ c z q * u z := by
@@ -117,25 +145,22 @@ theorem integral_inner_vGrad_eq_zero (hu : ContDiff ℝ 1 u) (hs : HasCompactSup
 /-- The integral of the transport derivative of a compactly supported function vanishes. -/
 theorem integral_transport_eq_zero (hu : ContDiff ℝ 1 u) (hs : HasCompactSupport u) :
     ∫ z, transport u z = 0 := by
-  let c (i : Fin d) : Phase d →L[ℝ] ℝ := (EuclideanSpace.proj i).comp
-    ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ ℝ _))
-  have h (z : Phase d) : transport u z = fderiv ℝ u z (1, 0, 0) +
-      ∑ i, c i z * fderiv ℝ u z (0, EuclideanSpace.single i 1, 0) := by
-    let ℓ := (fderiv ℝ u z).comp ((ContinuousLinearMap.inr ℝ ℝ _).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d))))
-    have hv : ℓ z.2.2 = ∑ i, z.2.2 i * ℓ (EuclideanSpace.single i 1) := by
-      conv_lhs => rw [← (EuclideanSpace.basisFun (Fin d) ℝ).sum_repr z.2.2]
-      simp
-    rw [transport, show ((1, z.2.2, 0) : Phase d) = (1, 0, 0) + (0, z.2.2, 0) by simp, map_add]
-    exact congrArg _ hv
-  have h0 (i : Fin d) :=
-    integral_mul_fderiv_eq (c i).contDiff hu hs (0, EuclideanSpace.single i 1, 0)
-  simp only [h]
-  rw [integral_add (integral_fderiv_apply_eq_zero hu hs _).1
-    (integrable_finsetSum _ fun i _ ↦ (h0 i).1), integral_finsetSum _ fun i _ ↦ (h0 i).1,
-    (integral_fderiv_apply_eq_zero hu hs _).2]
-  simp only [(h0 _).2, ContinuousLinearMap.fderiv]
-  simp [c]
+  let Φ : Phase d ≃ₜ Phase d := ⟨⟨fun z ↦ (z.1, z.2.1 + z.1 • z.2.2, z.2.2),
+    fun z ↦ (z.1, z.2.1 - z.1 • z.2.2, z.2.2), fun z ↦ by simp, fun z ↦ by simp⟩,
+    by fun_prop, by fun_prop⟩
+  have hΦ : MeasurePreserving Φ volume volume := (MeasurePreserving.id volume).skew_product
+    (g := fun (t : ℝ) (q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) ↦
+      (q.1 + t • q.2, q.2)) (by fun_prop)
+    (.of_forall fun t ↦ (measurePreserving_fiberShear t).map_eq)
+  have e (z : Phase d) : transport u (Φ z) = fderiv ℝ (u ∘ Φ) z (1, 0, 0) := by
+    have hs : HasFDerivAt (fun z : Phase d ↦ z.2) (.snd ℝ _ _) z := hasFDerivAt_snd
+    have h : HasFDerivAt Φ _ z :=
+      hasFDerivAt_fst.prodMk ((hs.fst.fun_add (hasFDerivAt_fst.fun_smul hs.snd)).prodMk hs.snd)
+    rw [((hu.differentiable one_ne_zero _).hasFDerivAt.comp z h).fderiv]
+    simp [transport, Φ]
+  rw [← hΦ.integral_comp Φ.measurableEmbedding]
+  simp only [e]
+  exact (integral_fderiv_apply_eq_zero (hu.comp (by simp [Φ]; fun_prop)) (hs.comp_homeomorph Φ) _).2
 
 /-- The integral of the velocity divergence of a compactly supported field vanishes. -/
 theorem integral_vDiv_eq_zero (hS : ContDiff ℝ 1 S) (hs : HasCompactSupport S) :

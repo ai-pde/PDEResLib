@@ -98,10 +98,10 @@ private theorem IsKineticSub.integrableOn_source {f g : Phase d → ℝ}
     {H S : Phase d → EuclideanSpace ℝ (Fin d)} (h : IsKineticSub U f H S g) (lam Lam : ℝ)
     (K : Set (Phase d)) (hK : K ⊆ U) (hKc : IsCompact K) :
     IntegrableOn (fun z ↦ Lam * ‖H z‖ + 1 - lam * ‖H z‖ ^ 2) K := by
-  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
+  have hv := (hKc.measure_lt_top (μ := volume)).ne
   have hH := (h.memLp_grad K hK hKc).norm
-  exact (((hH.integrable one_le_two).const_mul Lam).add (integrable_const 1)).sub
-    (hH.integrable_sq.const_mul lam)
+  exact (((hH.integrableOn_of_subset one_le_two le_rfl hv).const_mul Lam).add
+    (integrableOn_const hv)).sub (hH.integrable_sq.const_mul lam)
 
 /-- `logPart ε f` is a subsolution, with the good term in the source. -/
 private theorem IsEllipticSub.exists_isKineticSub_logPart (hU : IsOpen U) (hlam : 0 ≤ lam)
@@ -173,37 +173,22 @@ theorem exists_integral_sq_grad_le (hlam : 0 < lam) {η : Phase d → ℝ} (hη 
       IsKineticSub U W H S (fun z ↦ Lam * ‖H z‖ + 1 - lam * ‖H z‖ ^ 2) →
         ∫ z, η z ^ 2 * ‖H z‖ ^ 2 ≤ C * (1 + M) := by
   have cη := hη.contDiff
-  have hφ : IsTest U fun z ↦ η z * η z := ⟨cη.mul cη, hη.hasCompactSupport.mul_right,
-    tsupport_mul_subset_left.trans hη.tsupport_subset⟩
   have hK := hη.hasCompactSupport.isCompact
-  have hU := hη.tsupport_subset
-  have cT := continuous_transport hφ.contDiff
-  have cG := continuous_vGrad hφ.contDiff
-  have z0 {z : Phase d} (hz : z ∉ tsupport η) : η z = 0 ∧ vGrad η z = 0 ∧
-      transport (fun z ↦ η z * η z) z = 0 ∧ vGrad (fun z ↦ η z * η z) z = 0 :=
-    have h := notMem_subset (tsupport_mul_subset_left (g := η)) hz
-    ⟨image_eq_zero_of_notMem_tsupport hz, vGrad_of_notMem_tsupport hz,
-      transport_of_notMem_tsupport h, vGrad_of_notMem_tsupport h⟩
+  have hφ := hη.mul hη
   have ia : Integrable fun z ↦ η z * η z + (Lam * (|η z| + 2 * ‖vGrad η z‖)) ^ 2 / (2 * lam) :=
-    Continuous.integrable_of_hasCompactSupport (by fun_prop) (.intro hK fun z hz ↦ by simp [z0 hz])
-  have iT := (cT.integrable_of_hasCompactSupport (μ := volume)
-    (.intro hK fun z hz ↦ (z0 hz).2.2.1)).abs
+    Continuous.integrable_of_hasCompactSupport (by fun_prop) (.intro hK fun z hz ↦ by
+      simp [image_eq_zero_of_notMem_tsupport hz, vGrad_of_notMem_tsupport hz])
+  have iT := ((continuous_transport hφ.contDiff).integrable_of_hasCompactSupport (μ := volume)
+    (.intro hφ.hasCompactSupport.isCompact fun z ↦ transport_of_notMem_tsupport)).abs
   have a0 := integral_nonneg (μ := volume) fun z ↦ add_nonneg (mul_self_nonneg (η z))
     (by positivity : 0 ≤ (Lam * (|η z| + 2 * ‖vGrad η z‖)) ^ 2 / (2 * lam))
   have T0 := integral_nonneg (μ := volume) fun z ↦ abs_nonneg (transport (fun z ↦ η z * η z) z)
   refine ⟨2 / lam * (_ + _), mul_nonneg (by positivity) (add_nonneg a0 T0),
     fun W H S M hM hW hfl h ↦ ?_⟩
-  have : IsFiniteMeasure (volume.restrict (tsupport η)) :=
-    isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
-  have z1 (z : Phase d) (hz : z ∉ tsupport η) : η z * η z = 0 := by simp [z0 hz]
-  have i1 := integrable_mul_of_integrableOn_support hK (h.integrableOn _ hU hK) (by fun_prop) z1
-  have i2 := integrable_mul_of_integrableOn_support hK (h.memLp_grad _ hU hK).norm.integrable_sq
-    (by fun_prop) z1
-  have i3 := integrable_mul_of_integrableOn_support hK ((h.memLp _ hU hK).integrable one_le_two) cT
-    fun z hz ↦ (z0 hz).2.2.1
-  have i4 := (show IntegrableOn _ _ from integrable_inner_of_memLp (h.memLp_flux _ hU hK)
-    ((cG.memLp_of_hasCompactSupport (.intro hK fun z hz ↦ (z0 hz).2.2.2)).restrict
-      _)).integrable_of_forall_notMem_eq_zero fun z hz ↦ by simp [z0 hz]
+  obtain ⟨i3, i4, i1⟩ := h.integrable_test hφ
+  have i2 := integrable_mul_of_integrableOn_support hK (c := fun z ↦ η z * η z)
+    (h.memLp_grad _ hη.tsupport_subset hK).norm.integrable_sq (by fun_prop)
+    fun z hz ↦ by simp [image_eq_zero_of_notMem_tsupport hz]
   have hle := (integral_mono_ae (((i1.add (i2.const_mul (lam / 2))).sub ia).sub (iT.const_mul M))
     (i3.neg.add i4) (ae_energy_le hlam hη hW hfl)).trans (h.le _ hφ fun z ↦ mul_self_nonneg _)
   rw [integral_sub' ((i1.add (i2.const_mul _)).sub ia) (iT.const_mul M),
@@ -227,11 +212,10 @@ theorem exists_isEllipticSub_logPart {U : Set (Phase d)} (hU : IsOpen U) {lam La
   refine ⟨C, hC, fun f H S ε A hε hε1 _ hA h hf ↦ ?_⟩
   obtain ⟨H', S', hfl, hs⟩ := h.exists_isKineticSub_logPart hU hlam.le hε hA hf
   have hl : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
-  refine ⟨H', S', ⟨hs.mono_source (fun K hK hKc ↦ ?_) (.of_forall fun z ↦ ?_), hfl⟩,
+  refine ⟨H', S', hs.isEllipticSub hfl (fun _ _ hK ↦ integrableOn_const hK.measure_lt_top.ne)
+    (.of_forall fun z ↦ sub_le_self _ (by positivity)),
     hE _ _ _ _ hl (hf.mono fun z hz ↦ ?_) hfl hs⟩
-  · simpa using hs.integrableOn_source 0 Lam K hK hKc
-  · exact sub_le_self _ (by positivity)
-  · rw [logPart, abs_of_nonneg (le_max_right _ _), one_div, Real.log_inv]
-    exact max_le (neg_le_neg (Real.log_le_log hε (by linarith))) (by simpa using hl)
+  rw [logPart, abs_of_nonneg (le_max_right _ _), one_div, Real.log_inv]
+  exact max_le (neg_le_neg (Real.log_le_log hε (by linarith))) (by simpa using hl)
 
 end EllipticRegularity.Kinetic

@@ -64,19 +64,6 @@ theorem IsDivergenceSolution.comp_map (h : IsDivergenceSolution U f H S g) {z : 
       (hKc.image (contDiff_kinetic_map z r).continuous))).const_mul _⟩
   convert h.neg.comp_map hr hV using 1 <;> ext1 y <;> simp
 
-/-- The terms of the weak form of a subsolution are integrable. -/
-private theorem IsKineticSub.integrable_test (h : IsKineticSub U f H S g) {φ : Phase d → ℝ}
-    (hφ : IsTest U φ) :
-    Integrable (fun z ↦ -(f z * transport φ z) + inner ℝ (S z) (vGrad φ z)) ∧
-      Integrable fun z ↦ g z * φ z := by
-  have hK := hφ.hasCompactSupport.isCompact
-  have cφ := hφ.contDiff
-  exact ⟨(integrable_mul_of_support hK (h.memLp _ hφ.tsupport_subset hK) (by fun_prop) fun z hz ↦
-    transport_of_notMem_tsupport hz).neg.add (integrable_inner_of_support hK
-      (h.memLp_flux _ hφ.tsupport_subset hK) (by fun_prop) fun z hz ↦ vGrad_of_notMem_tsupport hz),
-    integrable_mul_of_integrableOn_support hK (h.integrableOn _ hφ.tsupport_subset hK)
-      cφ.continuous fun z hz ↦ image_eq_zero_of_notMem_tsupport hz⟩
-
 /-- The sum of two subsolutions. -/
 theorem IsKineticSub.add (h : IsKineticSub U f H S g) (h' : IsKineticSub U f' H' S' g') :
     IsKineticSub U (f + f') (H + H') (S + S') (g + g') := by
@@ -85,28 +72,15 @@ theorem IsKineticSub.add (h : IsKineticSub U f H S g) (h' : IsKineticSub U f' H'
     fun K hK hKc ↦ (h.memLp_flux K hK hKc).add (h'.memLp_flux K hK hKc),
     fun K hK hKc ↦ (h.integrableOn K hK hKc).add (h'.integrableOn K hK hKc), fun φ hφ w ↦ ?_,
     fun φ hφ h0 ↦ ?_⟩
-  · have hK := hφ.hasCompactSupport.isCompact
-    have cφ := hφ.contDiff
-    have i {f} (hf : MemLp f 2 (volume.restrict (tsupport φ))) := integrable_mul_of_support hK hf
-      (c := fun z ↦ inner ℝ (vGrad φ z) w) (by fun_prop)
-        fun z hz ↦ by simp [vGrad_of_notMem_tsupport hz]
-    have j {H : Phase d → EuclideanSpace ℝ (Fin d)}
-        (hH : MemLp H 2 (volume.restrict (tsupport φ))) := integrable_inner_of_support hK hH
-      (c := fun z ↦ φ z • w) (by fun_prop) fun z hz ↦ by simp [image_eq_zero_of_notMem_tsupport hz]
-    simp only [real_inner_smul_right] at j
+  · obtain ⟨i1, i2⟩ := h.integrable_weakGrad hφ w
+    obtain ⟨j1, j2⟩ := h'.integrable_weakGrad hφ w
     simp only [Pi.add_apply, add_mul, inner_add_left, mul_add]
-    rw [integral_add (i (h.memLp _ hφ.tsupport_subset hK)) (i (h'.memLp _ hφ.tsupport_subset hK)),
-      integral_add (j (h.memLp_grad _ hφ.tsupport_subset hK))
-        (j (h'.memLp_grad _ hφ.tsupport_subset hK)), h.weakGrad φ hφ w, h'.weakGrad φ hφ w, neg_add]
-  · obtain ⟨i1, i2⟩ := h.integrable_test hφ
-    obtain ⟨j1, j2⟩ := h'.integrable_test hφ
-    refine Eq.trans_le ?_ ((add_le_add (h.le φ hφ h0) (h'.le φ hφ h0)).trans_eq ?_)
-    · rw [← integral_add i1 j1]
-      refine integral_congr_ae (.of_forall fun z ↦ ?_)
-      simp only [Pi.add_apply, inner_add_left]
-      ring
-    · rw [← integral_add i2 j2]
-      simp only [Pi.add_apply, add_mul]
+    rw [integral_add i1 j1, integral_add i2 j2, h.weakGrad φ hφ w, h'.weakGrad φ hφ w, neg_add]
+  · obtain ⟨i1, i2, i3⟩ := h.integrable_test hφ
+    obtain ⟨j1, j2, j3⟩ := h'.integrable_test hφ
+    have e := add_le_add (h.le φ hφ h0) (h'.le φ hφ h0)
+    rw [← integral_add (i1.fun_neg.fun_add i2) (j1.fun_neg.fun_add j2), ← integral_add i3 j3] at e
+    convert e using 3 with z <;> simp only [Pi.add_apply, inner_add_left] <;> ring
 
 /-- Affine functions of the velocity solve the equation with every constant flux. -/
 private theorem isKineticSub_affine (U : Set (Phase d)) (c : ℝ)

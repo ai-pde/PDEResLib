@@ -10,7 +10,6 @@ them by smooth functions. The translations only use earlier times.
 
 ## Main definitions
 
-* `IsKineticC2On f U`: the class of functions.
 * `leftMean ρ g`: the average over left translations.
 
 ## Main results
@@ -30,25 +29,6 @@ namespace EllipticRegularity.Kinetic
 variable {d : ℕ} {A : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)} {f : Phase d → ℝ}
   {U : Set (Phase d)}
 
-/-- The **kinetic class `C²`** on a set `U`: the function `f`, its differentials `∇ᵥ f` and `∇ᵥ² f`
-and the derivative `(∂ₜ + v·∇ₓ) f` along the free flow exist and are continuous on `U`. -/
-structure IsKineticC2On (f : Phase d → ℝ) (U : Set (Phase d)) : Prop where
-  /-- The function is differentiable along the free flow. -/
-  differentiableAt_flow : ∀ z ∈ U, DifferentiableAt ℝ (fun s ↦ f (freeFlow z s)) 0
-  /-- The function is differentiable in the velocity. -/
-  differentiableAt_v : ∀ z ∈ U, DifferentiableAt ℝ (fun w ↦ f (z.1, z.2.1, w)) z.2.2
-  /-- The differential in the velocity is differentiable in the velocity. -/
-  differentiableAt_vFDeriv : ∀ z ∈ U,
-    DifferentiableAt ℝ (fun w ↦ vFDeriv f (z.1, z.2.1, w)) z.2.2
-  /-- The function is continuous. -/
-  continuousOn : ContinuousOn f U
-  /-- The derivative along the free flow is continuous. -/
-  continuousOn_flowDeriv : ContinuousOn (flowDeriv f) U
-  /-- The differential in the velocity is continuous. -/
-  continuousOn_vFDeriv : ContinuousOn (vFDeriv f) U
-  /-- The second differential in the velocity is continuous. -/
-  continuousOn_vFDeriv_two : ContinuousOn (vFDeriv (vFDeriv f)) U
-
 /-- The Kolmogorov operator of a function of the class is continuous. -/
 theorem IsKineticC2On.continuousOn_kolmogorovOp (hf : IsKineticC2On f U) :
     ContinuousOn (kolmogorovOp A f) U :=
@@ -66,22 +46,17 @@ theorem IsKineticC2On.mono {V : Set (Phase d)} (hf : IsKineticC2On f U) (h : V �
   continuousOn_vFDeriv := hf.continuousOn_vFDeriv.mono h
   continuousOn_vFDeriv_two := hf.continuousOn_vFDeriv_two.mono h
 
-/-- Functions of class `C²` belong to the kinetic class. -/
-theorem _root_.ContDiff.isKineticC2On (hf : ContDiff ℝ 2 f) : IsKineticC2On f U := by
-  have hd : ∀ z, DifferentiableAt ℝ f z := hf.differentiable two_ne_zero
-  have h1 : ContDiff ℝ 1 (vFDeriv f) := contDiff_iff_contDiffAt.2 fun z ↦
-    contDiffAt_vFDeriv hf.contDiffAt (by norm_num)
-  have hc : Continuous fun z ↦ fderiv ℝ f z (1, z.2.2, 0) :=
-    (hf.continuous_fderiv two_ne_zero).clm_apply (by fun_prop)
-  have h2 : ContDiff ℝ 0 (vFDeriv (vFDeriv f)) := contDiff_iff_contDiffAt.2 fun z ↦
-    contDiffAt_vFDeriv h1.contDiffAt (by norm_num)
-  have hflow : flowDeriv f = fun z ↦ fderiv ℝ f z (1, z.2.2, 0) :=
-    funext fun z ↦ flowDeriv_eq_fderiv (hd z)
-  exact ⟨fun z _ ↦ (hd _).comp 0 (by unfold freeFlow; fun_prop),
-    fun z _ ↦ (hd _).comp z.2.2 (by fun_prop),
-    fun z _ ↦ (h1.differentiable one_ne_zero _).comp z.2.2 (by fun_prop),
-    hf.continuous.continuousOn, hflow ▸ hc.continuousOn, h1.continuous.continuousOn,
-    h2.continuous.continuousOn⟩
+/-- Functions which agree near a point agree near it as functions of the velocity. -/
+private theorem eventuallyEq_velocity {F : Type*} {f g : Phase d → F} {z : Phase d}
+    (h : f =ᶠ[𝓝 z] g) :
+    (fun w ↦ f (z.1, z.2.1, w)) =ᶠ[𝓝 z.2.2] fun w ↦ g (z.1, z.2.1, w) :=
+  have hc : ContinuousAt (fun w ↦ ((z.1, z.2.1, w) : Phase d)) z.2.2 := by fun_prop
+  hc.eventually h
+
+/-- The differential in the velocity only depends on the values near the point. -/
+theorem vFDeriv_congr {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : Phase d → F}
+    {z : Phase d} (h : f =ᶠ[𝓝 z] g) : vFDeriv f z = vFDeriv g z :=
+  (eventuallyEq_velocity h).fderiv_eq
 
 /-- The differential in the velocity of a difference. -/
 theorem vFDeriv_fun_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : Phase d → F}
@@ -89,16 +64,6 @@ theorem vFDeriv_fun_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {
     (hg : DifferentiableAt ℝ (fun w ↦ g (z.1, z.2.1, w)) z.2.2) :
     vFDeriv (fun y ↦ f y - g y) z = vFDeriv f z - vFDeriv g z :=
   fderiv_fun_sub hf hg
-
-/-- The derivatives of a difference of functions of the kinetic class. -/
-private theorem IsKineticC2On.vFDeriv_two_sub {g : Phase d → ℝ} (hf : IsKineticC2On f U)
-    (hg : IsKineticC2On g U) (hU : IsOpen U) {z : Phase d} (hz : z ∈ U) :
-    (fun w ↦ vFDeriv (fun y ↦ f y - g y) (z.1, z.2.1, w)) =ᶠ[𝓝 z.2.2]
-      fun w ↦ vFDeriv f (z.1, z.2.1, w) - vFDeriv g (z.1, z.2.1, w) := by
-  have hc : Continuous fun w : EuclideanSpace ℝ (Fin d) ↦ ((z.1, z.2.1, w) : Phase d) := by
-    fun_prop
-  filter_upwards [(hU.preimage hc).mem_nhds hz] with w hw
-  exact vFDeriv_fun_sub (hf.differentiableAt_v _ hw) (hg.differentiableAt_v _ hw)
 
 /-- **Differences** of functions of the kinetic class. -/
 theorem IsKineticC2On.sub {g : Phase d → ℝ} (hf : IsKineticC2On f U) (hg : IsKineticC2On g U)
@@ -108,14 +73,15 @@ theorem IsKineticC2On.sub {g : Phase d → ℝ} (hf : IsKineticC2On f U) (hg : I
     fun z hz ↦ deriv_fun_sub (hf.differentiableAt_flow z hz) (hg.differentiableAt_flow z hz)
   have h2 : ∀ z ∈ U, vFDeriv (fun y ↦ f y - g y) z = vFDeriv f z - vFDeriv g z :=
     fun z hz ↦ vFDeriv_fun_sub (hf.differentiableAt_v z hz) (hg.differentiableAt_v z hz)
+  have h2' : ∀ z ∈ U, vFDeriv (fun y ↦ f y - g y) =ᶠ[𝓝 z] fun y ↦ vFDeriv f y - vFDeriv g y :=
+    fun z hz ↦ (hU.eventually_mem hz).mono h2
   have h3 : ∀ z ∈ U, vFDeriv (vFDeriv (fun y ↦ f y - g y)) z =
-      vFDeriv (vFDeriv f) z - vFDeriv (vFDeriv g) z := fun z hz ↦
-    (hf.vFDeriv_two_sub hg hU hz).fderiv_eq.trans
-      (vFDeriv_fun_sub (hf.differentiableAt_vFDeriv z hz) (hg.differentiableAt_vFDeriv z hz))
+      vFDeriv (vFDeriv f) z - vFDeriv (vFDeriv g) z := fun z hz ↦ (vFDeriv_congr (h2' z hz)).trans
+    (vFDeriv_fun_sub (hf.differentiableAt_vFDeriv z hz) (hg.differentiableAt_vFDeriv z hz))
   refine ⟨⟨fun z hz ↦ (hf.differentiableAt_flow z hz).sub (hg.differentiableAt_flow z hz),
     fun z hz ↦ (hf.differentiableAt_v z hz).sub (hg.differentiableAt_v z hz),
     fun z hz ↦ ((hf.differentiableAt_vFDeriv z hz).sub
-      (hg.differentiableAt_vFDeriv z hz)).congr_of_eventuallyEq (hf.vFDeriv_two_sub hg hU hz),
+      (hg.differentiableAt_vFDeriv z hz)).congr_of_eventuallyEq (eventuallyEq_velocity (h2' z hz)),
     hf.continuousOn.sub hg.continuousOn,
     (hf.continuousOn_flowDeriv.sub hg.continuousOn_flowDeriv).congr h1,
     (hf.continuousOn_vFDeriv.sub hg.continuousOn_vFDeriv).congr h2,
@@ -139,19 +105,18 @@ theorem IsKineticC2On.comp_map (hf : IsKineticC2On f U) (z : Phase d) (r : ℝ) 
   have hm := mapsTo_preimage ((kinetic d).map z r) U
   refine ⟨fun y hy ↦ ?_, fun y hy ↦
     differentiableAt_v_comp_map (hf.differentiableAt_v _ hy), fun y hy ↦ ?_,
-    hf.continuousOn.comp hc hm, ?_, ?_, ?_⟩
+    hf.continuousOn.comp hc hm,
+    (continuousOn_const.mul (hf.continuousOn_flowDeriv.comp hc hm)).congr fun y _ ↦
+      flowDeriv_comp_map f z r y,
+    ((hf.continuousOn_vFDeriv.comp hc hm).const_smul r).congr fun y _ ↦ vFDeriv_comp_map f z r y,
+    ((hf.continuousOn_vFDeriv_two.comp hc hm).const_smul (r ^ 2)).congr fun y _ ↦
+      vFDeriv_vFDeriv_comp_map f z r y⟩
   · simp only [Function.comp_apply, kinetic_map_freeFlow]
     exact DifferentiableAt.comp (0 : ℝ) (f := fun s ↦ r ^ 2 * s)
       (g := fun s ↦ f (freeFlow ((kinetic d).map z r y) s))
         (by simpa using hf.differentiableAt_flow _ hy) (by fun_prop)
   · simp only [vFDeriv_comp_map]
     exact (differentiableAt_v_comp_map (hf.differentiableAt_vFDeriv _ hy)).const_smul r
-  · rw [funext (flowDeriv_comp_map f z r)]
-    exact continuousOn_const.mul (hf.continuousOn_flowDeriv.comp hc hm)
-  · rw [funext (vFDeriv_comp_map f z r)]
-    exact (hf.continuousOn_vFDeriv.comp hc hm).const_smul r
-  · rw [funext (vFDeriv_vFDeriv_comp_map f z r)]
-    exact (hf.continuousOn_vFDeriv_two.comp hc hm).const_smul (r ^ 2)
 
 /-! ### Means of left translates -/
 
@@ -227,12 +192,10 @@ theorem IsKineticC2On.hasDerivAt_freeFlow (hf : IsKineticC2On f U) {z : Phase d}
     HasDerivAt (fun s ↦ f (freeFlow z s)) (flowDeriv f (freeFlow z s)) s := by
   have h1 := (hf.differentiableAt_flow _ hz).hasDerivAt
   rw [← sub_self s] at h1
+  have e (r : ℝ) : freeFlow (freeFlow z s) (r - s) = freeFlow z r := by
+    simp [freeFlow, sub_smul, add_assoc]
   have h2 := h1.comp_sub_const s s
-  have e : (fun r ↦ f (freeFlow (freeFlow z s) (r - s))) = fun r ↦ f (freeFlow z r) := by
-    funext r
-    refine congrArg f (Prod.ext ?_ (Prod.ext ?_ rfl)) <;> simp only [freeFlow]
-    exacts [by ring, by module]
-  rw [e, sub_self] at h2
+  simp only [e, sub_self] at h2
   exact h2
 
 /-- **Means of left translates commute with the derivative along the free flow.** -/
@@ -242,10 +205,9 @@ theorem flowDeriv_leftMean (hρ : Continuous ρ) (hρc : HasCompactSupport ρ) (
   have hc := (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := ℝ)).continuous.comp_continuousOn
     hf.continuousOn_flowDeriv
   have e : ∀ ζ s, kmul ζ (freeFlow z s) = freeFlow (kmul ζ z) s := fun ζ s ↦ by
-    refine Prod.ext ?_ (Prod.ext ?_ rfl) <;> simp only [kmul, freeFlow]
-    exacts [by ring, by module]
+    simpa [kinetic, kmul] using kinetic_map_freeFlow ζ 1 z s
   have h := (hasFDerivAt_leftMean hρ hρc hU hf.continuousOn hc (T := freeFlow z) (x₀ := 0)
-    (by unfold freeFlow; fun_prop) (by simpa using hz) fun ζ s hs ↦ by
+    (continuous_freeFlow z) (by simpa using hz) fun ζ s hs ↦ by
       simp only [e] at hs ⊢
       exact (hf.hasDerivAt_freeFlow hs).hasFDerivAt).hasDerivAt.deriv
   refine h.trans ?_
@@ -259,11 +221,9 @@ theorem vFDeriv_vFDeriv_leftMean (hρ : Continuous ρ) (hρc : HasCompactSupport
     vFDeriv (vFDeriv (leftMean ρ f)) z = leftMean ρ (vFDeriv (vFDeriv f)) z := by
   rw [← vFDeriv_leftMean hρ hρc hU hf.differentiableAt_vFDeriv hf.continuousOn_vFDeriv
     hf.continuousOn_vFDeriv_two hz]
-  have hV := (isOpen_forall_kmul_mem hρc hU).preimage
-    (by fun_prop : Continuous fun w : EuclideanSpace ℝ (Fin d) ↦ (z.1, z.2.1, w))
-  refine Filter.EventuallyEq.fderiv_eq ?_
-  filter_upwards [hV.mem_nhds hz] with w hw
-  exact vFDeriv_leftMean hρ hρc hU hf.differentiableAt_v hf.continuousOn hf.continuousOn_vFDeriv hw
+  refine vFDeriv_congr ?_
+  filter_upwards [(isOpen_forall_kmul_mem hρc hU).mem_nhds hz] with y hy
+  exact vFDeriv_leftMean hρ hρc hU hf.differentiableAt_v hf.continuousOn hf.continuousOn_vFDeriv hy
 
 /-- The trace as a continuous linear map. -/
 private def traceCLM (A : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) :
@@ -311,39 +271,27 @@ theorem abs_leftMean_sub_le (hρ : Continuous ρ) (hρc : HasCompactSupport ρ) 
 
 end Means
 
-/-- The differential in the velocity only depends on the values near the point. -/
-theorem vFDeriv_congr {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : Phase d → F}
-    {z : Phase d} (h : f =ᶠ[𝓝 z] g) : vFDeriv f z = vFDeriv g z :=
-  have hc : ContinuousAt (fun w ↦ ((z.1, z.2.1, w) : Phase d)) z.2.2 := by fun_prop
-  Filter.EventuallyEq.fderiv_eq (hc.eventually h)
-
 /-- The Kolmogorov operator only depends on the values near the point. -/
 theorem kolmogorovOp_congr {g : Phase d → ℝ} {z : Phase d} (h : f =ᶠ[𝓝 z] g) :
     kolmogorovOp A f z = kolmogorovOp A g z := by
-  have h1 : flowDeriv f z = flowDeriv g z := by
-    refine Filter.EventuallyEq.deriv_eq ?_
-    have hc : ContinuousAt (freeFlow z) 0 := by unfold freeFlow; fun_prop
-    exact hc.eventually (by rwa [freeFlow_zero])
+  have h1 : flowDeriv f z = flowDeriv g z :=
+    Filter.EventuallyEq.deriv_eq (((continuous_freeFlow z).tendsto' 0 z (freeFlow_zero z)) h)
   rw [kolmogorovOp, kolmogorovOp, h1,
     vFDeriv_congr (h.eventuallyEq_nhds.mono fun _ h ↦ vFDeriv_congr h)]
 
 /-- Small left translations of a compact set stay in an open set and change a continuous function
 little. -/
 private theorem setOf_abs_sub_lt_mem_nhds (hf : ContinuousOn f U) (hU : IsOpen U)
-    {K O : Set (Phase d)} (hK : IsCompact K) (hO : IsOpen O) (hKU : K ⊆ U) (hKO : K ⊆ O) {η : ℝ}
-    (hη : 0 < η) :
-    {ζ | ∀ z ∈ K, (kmul ζ z ∈ U ∧ kmul ζ z ∈ O) ∧ |f (kmul ζ z) - f z| < η} ∈ 𝓝 0 := by
-  have hm : Continuous fun q : Phase d × Phase d ↦ kmul q.1 q.2 := contDiff_kmul.continuous
-  have hP : IsOpen {q : Phase d × Phase d | (kmul q.1 q.2 ∈ U ∧ kmul q.1 q.2 ∈ O) ∧ q.2 ∈ U} :=
-    ((hU.preimage hm).inter (hO.preimage hm)).inter (hU.preimage continuous_snd)
-  have hc : ContinuousOn (fun q : Phase d × Phase d ↦ |f (kmul q.1 q.2) - f q.2|)
-      {q | (kmul q.1 q.2 ∈ U ∧ kmul q.1 q.2 ∈ O) ∧ q.2 ∈ U} :=
-    (ContinuousOn.sub (hf.comp hm.continuousOn fun _ h ↦ And.left (And.left h))
-      (hf.comp continuousOn_snd fun _ h ↦ And.right h)).abs
+    {K : Set (Phase d)} (hK : IsCompact K) (hKU : K ⊆ U) {η : ℝ} (hη : 0 < η) :
+    {ζ | ∀ z ∈ K, kmul ζ z ∈ U ∧ |f (kmul ζ z) - f z| < η} ∈ 𝓝 0 := by
   refine hK.eventually_forall_of_forall_eventually fun z hz ↦ ?_
-  filter_upwards [(hc.isOpen_inter_preimage hP (isOpen_Iio (a := η))).mem_nhds (x := (0, z))
-    (by simp [hKU hz, hKO hz, hη])] with q hq
-  exact ⟨hq.1.1, hq.2⟩
+  have hN := hU.mem_nhds (hKU hz)
+  have hm : Tendsto (fun q : Phase d × Phase d ↦ kmul q.1 q.2) (𝓝 (0, z)) (𝓝 z) :=
+    contDiff_kmul.continuous.tendsto' _ _ (by simp [kmul])
+  have hc := (hf.continuousAt hN).tendsto
+  refine (hm.eventually hN).and (((hc.comp hm).sub (hc.comp
+    (continuous_snd.tendsto (0, z)))).abs.eventually_lt_const ?_)
+  simpa using hη
 
 /-- **Approximation by smooth functions from earlier times.** Let `K ⊆ U ∩ O` be compact and let
 `|L f| ≤ ε` at the points of `U ∩ O` with the times `t ≤ T`, where the times in `K` are at most `T`.
@@ -353,19 +301,17 @@ theorem IsKineticC2On.exists_contDiff_approx (hf : IsKineticC2On f U) (hU : IsOp
     (hη : 0 < η) (hT : ∀ z ∈ K, z.1 ≤ T)
     (hε : ∀ y ∈ U, y ∈ O → y.1 ≤ T → |kolmogorovOp A f y| ≤ ε) :
     ∃ w : Phase d → ℝ, ContDiff ℝ ∞ w ∧ ∀ z ∈ K, |w z - f z| ≤ η ∧ |kolmogorovOp A w z| ≤ ε := by
-  obtain ⟨V, hVN, hV, h0V⟩ := _root_.mem_nhds_iff.1
-    (setOf_abs_sub_lt_mem_nhds hf.continuousOn hU hK hO hKU hKO hη)
+  have hV := setOf_abs_sub_lt_mem_nhds (hf.continuousOn.mono inter_subset_left) (hU.inter hO) hK
+    (subset_inter hKU hKO) hη
   -- a translation to earlier times
-  have hc : Continuous fun a : ℝ ↦ ((-a, 0, 0) : Phase d) := by fun_prop
-  obtain ⟨a, haV, ha⟩ : ∃ a : ℝ, ((-a, 0, 0) : Phase d) ∈ V ∧ 0 < a :=
-    (((hc.continuousAt.eventually (hV.mem_nhds (by beta_reduce; rwa [neg_zero]))).filter_mono
-      nhdsWithin_le_nhds).and self_mem_nhdsWithin).exists (f := 𝓝[>] (0 : ℝ))
-  have hV' : IsOpen (V ∩ {ζ | ζ.1 < 0}) := hV.inter (isOpen_Iio.preimage continuous_fst)
-  obtain ⟨ρ, hρ, h0, h1⟩ := exists_isTest_integral_eq_one
-    (hV'.mem_nhds ⟨haV, neg_lt_zero.2 ha⟩)
+  obtain ⟨ζ₀, hζ₀, hζ₀'⟩ := mem_closure_iff_nhds.1 ((closure_setOf_fst_lt (d := d) 0).ge
+    (le_refl (0 : ℝ))) _ (interior_mem_nhds.2 hV)
+  obtain ⟨ρ, hρ, h0, h1⟩ := exists_isTest_integral_eq_one ((isOpen_interior.inter
+    (isOpen_Iio.preimage continuous_fst)).mem_nhds ⟨hζ₀, hζ₀'⟩)
   have hρc := hρ.hasCompactSupport
-  have hρK : ∀ z ∈ K, ∀ ζ ∈ tsupport ρ, kmul ζ z ∈ U := fun z hz ζ hζ ↦
-    (hVN (hρ.tsupport_subset hζ).1 z hz).1.1
+  have hN : ∀ z ∈ K, ∀ ζ ∈ tsupport ρ, kmul ζ z ∈ U ∩ O ∧ |f (kmul ζ z) - f z| < η :=
+    fun z hz ζ hζ ↦ interior_subset (hρ.tsupport_subset hζ).1 z hz
+  have hρK : ∀ z ∈ K, ∀ ζ ∈ tsupport ρ, kmul ζ z ∈ U := fun z hz ζ hζ ↦ (hN z hz ζ hζ).1.1
   obtain ⟨M, hM, hKM, hMU⟩ := exists_compact_between ((hρc.isCompact.prod hK).image
     contDiff_kmul.continuous) hU (image_subset_iff.2 fun q hq ↦ hρK _ hq.2 _ hq.1)
   refine ⟨mollify ρ (M.indicator f), contDiff_mollify hρ.contDiff hρc
@@ -377,17 +323,14 @@ theorem IsKineticC2On.exists_contDiff_approx (hf : IsKineticC2On f U) (hU : IsOp
     rw [mollify_eq_integral, ← leftMean, leftMean_eq, leftMean_eq]
     exact setIntegral_congr_fun (isClosed_tsupport ρ).measurableSet fun ζ hζ ↦ by
       simp only [indicator_of_mem (interior_subset (hy ζ hζ))]
-  have hN := fun ζ (hζ : ζ ∈ tsupport ρ) ↦ hVN (hρ.tsupport_subset hζ).1 z hz
   refine ⟨?_, ?_⟩
   · rw [e.eq_of_nhds]
     exact abs_leftMean_sub_le hρ.contDiff.continuous hρc h0 h1 hf.continuousOn (hρK z hz)
-      fun ζ hζ ↦ (hN ζ hζ).2.le
-  · rw [kolmogorovOp_congr e, kolmogorovOp_leftMean hρ.contDiff.continuous hρc hU hf (hρK z hz),
-      ← sub_zero (leftMean _ _ _)]
-    refine abs_leftMean_sub_le hρ.contDiff.continuous hρc h0 h1 hf.continuousOn_kolmogorovOp
-      (hρK z hz) fun ζ hζ ↦ ?_
-    rw [sub_zero]
-    exact hε _ (hN ζ hζ).1.1 (hN ζ hζ).1.2
+      fun ζ hζ ↦ (hN z hz ζ hζ).2.le
+  · rw [kolmogorovOp_congr e, kolmogorovOp_leftMean hρ.contDiff.continuous hρc hU hf (hρK z hz)]
+    simpa using abs_leftMean_sub_le hρ.contDiff.continuous hρc h0 h1 hf.continuousOn_kolmogorovOp
+      (hρK z hz) (c := 0) fun ζ hζ ↦ (sub_zero (kolmogorovOp A f _)).symm ▸ hε _
+        (hρK z hz ζ hζ) (hN z hz ζ hζ).1.2
       ((add_le_of_nonpos_left (hρ.tsupport_subset hζ).2.le).trans (hT z hz))
 
 end EllipticRegularity.Kinetic

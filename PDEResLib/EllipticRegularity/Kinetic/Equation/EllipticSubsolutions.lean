@@ -12,6 +12,8 @@ import PDEResLib.EllipticRegularity.Kinetic.Equation.Limits
 ## Main results
 
 * `IsKineticSub.mono`, `IsEllipticSub.mono`: restriction to smaller sets.
+* `IsKineticSub.isEllipticSub`: subsolutions with an elliptic flux and a bounded source.
+* `IsEllipticSub.mono_source`: the source can be increased.
 -/
 
 open MeasureTheory Set Filter Topology Metric
@@ -44,11 +46,23 @@ theorem IsKineticSub.mono (h : IsKineticSub U f H S g) (hV : V ⊆ U) : IsKineti
 
 /-- Subsolutions on an open set are measurable there. -/
 theorem IsKineticSub.aestronglyMeasurable (h : IsKineticSub U f H S g) (hU : IsOpen U) :
-    AEStronglyMeasurable f (volume.restrict U) := by
-  refine LocallyIntegrableOn.aestronglyMeasurable
-    ((locallyIntegrableOn_iff hU.isLocallyClosed).2 fun K hK hKc ↦ ?_)
-  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-  exact (h.memLp K hK hKc).integrable one_le_two
+    AEStronglyMeasurable f (volume.restrict U) :=
+  LocallyIntegrableOn.aestronglyMeasurable ((locallyIntegrableOn_iff hU.isLocallyClosed).2
+    fun K hK hKc ↦ (h.memLp K hK hKc).integrableOn_of_subset one_le_two le_rfl
+      hKc.measure_lt_top.ne)
+
+/-- A subsolution with an elliptic flux and a source that is bounded by `Lam ‖H‖ + G`. -/
+theorem IsKineticSub.isEllipticSub (h : IsKineticSub U f H S g) (hS : IsEllipticFlux U lam Lam H S)
+    (hG : ∀ K ⊆ U, IsCompact K → IntegrableOn G K)
+    (hle : ∀ᵐ z ∂volume.restrict U, g z ≤ Lam * ‖H z‖ + G z) : IsEllipticSub U lam Lam f H S G :=
+  ⟨h.mono_source (fun K hK hKc ↦ (((h.memLp_grad K hK hKc).integrableOn_of_subset one_le_two le_rfl
+    hKc.measure_lt_top.ne).norm.const_mul Lam).add (hG K hK hKc)) hle, hS⟩
+
+/-- The bound of the source of a subsolution with an elliptic flux can be increased. -/
+theorem IsEllipticSub.mono_source (h : IsEllipticSub U lam Lam f H S G) {G' : Phase d → ℝ}
+    (hG : ∀ K ⊆ U, IsCompact K → IntegrableOn G' K) (hle : ∀ᵐ z ∂volume.restrict U, G z ≤ G' z) :
+    IsEllipticSub U lam Lam f H S G' :=
+  h.sub.isEllipticSub h.flux hG (hle.mono fun _ hz ↦ add_le_add_right hz _)
 
 /-- Subsolutions with an elliptic flux on `U` are such subsolutions on subsets of `U`. -/
 theorem IsEllipticSub.mono (h : IsEllipticSub U lam Lam f H S G) (hV : V ⊆ U) :

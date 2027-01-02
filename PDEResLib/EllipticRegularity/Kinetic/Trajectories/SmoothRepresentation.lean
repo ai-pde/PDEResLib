@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import PDEResLib.EllipticRegularity.Kinetic.Geometry.ProductRules
 import PDEResLib.EllipticRegularity.Kinetic.Trajectories.Basic
 
 /-!
@@ -52,10 +53,6 @@ theorem sub_comp_trajectory_eq_integral {F : Phase d → ℝ} (hF : ContDiff ℝ
     (m : (𝔼 d) × 𝔼 d) :
     F 0 - F (trajectory R m) = ∫ σ in Ioc 0 R, (4 * σ ^ 3 * transport F (trajectory σ m) -
       inner ℝ (vGrad F (trajectory σ m)) ((2 * σ) • m.1 + (3 * σ ^ 2) • m.2)) := by
-  have hm : Continuous fun σ ↦ trajectory σ m :=
-    contDiff_trajectory.continuous.comp (.prodMk_left m)
-  have hF' := (contDiff_vGrad hF).continuous
-  have hT := (contDiff_transport hF).continuous
   have h0 : trajectory 0 m = 0 := by simp [trajectory]
   rw [← intervalIntegral.integral_of_le hR, intervalIntegral.integral_eq_sub_of_hasDerivAt
     (f := fun σ ↦ -F (trajectory σ m)) (fun σ _ ↦ (hasDerivAt_comp_trajectory
@@ -83,7 +80,6 @@ theorem integral_mul_vDiv_trajectory {ψ : (𝔼 d) × (𝔼 d) → ℝ} (hψ : 
     ∫ m, ψ m * (4 * σ ^ 3 * vDiv S (trajectory σ m)) =
       -∫ m, ∑ i, fderiv ℝ ψ m ((-24 * σ) • EuclideanSpace.single i 1,
         (28 : ℝ) • EuclideanSpace.single i 1) * S (trajectory σ m) i := by
-  have ht := continuous_trajectory (d := d) σ
   have : (volume : Measure ((𝔼 d) × 𝔼 d)).IsAddHaarMeasure :=
     Measure.prod.instIsAddHaarMeasure _ _
   have hS' := hS.continuous_fderiv (by simp)
@@ -174,10 +170,6 @@ theorem exists_setIntegral_deriv_trajectory_le
           |G (trajectory σ m)|) := by
   obtain ⟨C, hC0, hC⟩ := exists_weight_le hψ M R₀
   refine ⟨C, hC0, fun F G S hF hS hG σ hσ h ↦ ?_⟩
-  have ht := continuous_trajectory (d := d) σ
-  have hF' := (contDiff_vGrad hF).continuous
-  have hT := (contDiff_transport hF).continuous
-  have hD := (contDiff_vDiv hS).continuous
   have hψ' := hψ.continuous_fderiv (by simp)
   have hi {k : (𝔼 d) × (𝔼 d) → ℝ} (hk : Continuous k) := integrableOn_parameters hk M
   have hparts := integral_mul_vDiv_trajectory hψ
@@ -211,10 +203,6 @@ theorem exists_zero_le_integral_trajectory
         C * ∫ c, (‖vGrad F c‖ + ‖S c‖ + |G c|) ∂trajectoryMeasure d R M := by
   obtain ⟨C, hC0, hC⟩ := exists_setIntegral_deriv_trajectory_le hψ hψ0 hψM R₀
   refine ⟨C, hC0, fun F G S hF hS hG R hR hR₀ h ↦ ?_⟩
-  have ht := (contDiff_trajectory (d := d)).continuous
-  have htR := continuous_trajectory (d := d) R
-  have hF' := (contDiff_vGrad hF).continuous
-  have hT := (contDiff_transport hF).continuous
   have hJ := integrable_parameters (h := fun q ↦ ψ q.2 * (4 * q.1 ^ 3 *
     transport F (trajectory q.1 q.2) - inner ℝ (vGrad F (trajectory q.1 q.2))
       ((2 * q.1) • q.2.1 + (3 * q.1 ^ 2) • q.2.2))) (by fun_prop) R M
@@ -234,8 +222,8 @@ theorem exists_zero_le_integral_trajectory
         fun σ hσ ↦ hC F G S hF hS hG σ ⟨hσ.1, hσ.2.trans hR₀⟩ (h σ hσ)
     _ = _ := by
         rw [integral_integral hN, integral_const_mul, trajectoryMeasure, integral_map
-          ht.measurable.aemeasurable (by fun_prop : Continuous _).aestronglyMeasurable,
-          Measure.prod_restrict]
+          (by fun_prop : Measurable _).aemeasurable
+          (by fun_prop : Continuous _).aestronglyMeasurable, Measure.prod_restrict]
         rfl
 
 end EllipticRegularity.Kinetic

@@ -12,6 +12,7 @@ the noise, which costs an integrable weight. Hence `L u = ∇ᵥ·G + g` has a s
 
 * `gaussSol_fderiv`: integration by parts on the random path.
 * `eLpNorm_gaussSol_le`, `eLpNorm_gaussSol_fderiv_le`: the bounds in `L²`.
+* `vDiv_eq_sum_inner`: the divergence in the velocity in an orthonormal basis.
 * `exists_kolmogorovOp_eq_vDiv`: solvability with a source in divergence form.
 
 ## References
@@ -94,25 +95,27 @@ theorem eLpNorm_gaussSol_fderiv_le (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSu
 
 end Path
 
+/-- The divergence in the velocity in an orthonormal basis. -/
+theorem vDiv_eq_sum_inner {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ (EuclideanSpace ℝ (Fin d))) (G : Phase d → EuclideanSpace ℝ (Fin d))
+    (z : Phase d) : vDiv G z = ∑ i, ⟪b i, fderiv ℝ G z (0, 0, b i)⟫ := by
+  let T : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
+    (fderiv ℝ G z).toLinearMap ∘ₗ LinearMap.inr ℝ ℝ _ ∘ₗ LinearMap.inr ℝ _ _
+  refine Eq.trans ?_ ((T.trace_eq_sum_inner (EuclideanSpace.basisFun _ ℝ)).symm.trans
+    (T.trace_eq_sum_inner b))
+  simp [vDiv, T, EuclideanSpace.inner_single_left]
+
 /-- The divergence in the velocity in an orthonormal basis, with the vectors `s_i b_i` and
 `s_i⁻¹ b_i`. -/
 theorem vDiv_eq_sum {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ (EuclideanSpace ℝ (Fin d)))
     {s : ι → ℝ} (hs : ∀ i, s i ≠ 0) {G : Phase d → EuclideanSpace ℝ (Fin d)}
     (hG : Differentiable ℝ G) (z : Phase d) :
     vDiv G z = ∑ i, fderiv ℝ (fun z ↦ ⟪(s i)⁻¹ • b i, G z⟫) z (0, 0, s i • b i) := by
-  let T : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
-    (fderiv ℝ G z).toLinearMap ∘ₗ LinearMap.inr ℝ ℝ _ ∘ₗ LinearMap.inr ℝ _ _
-  have h1 : vDiv G z = T.trace ℝ _ := by
-    rw [T.trace_eq_sum_inner (EuclideanSpace.basisFun _ ℝ)]
-    simp [vDiv, T, EuclideanSpace.inner_single_left]
-  rw [h1, T.trace_eq_sum_inner b]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  refine (vDiv_eq_sum_inner b G z).trans (Finset.sum_congr rfl fun i _ ↦ ?_)
   have h2 : ((0, 0, s i • b i) : Phase d) = s i • (0, 0, b i) := by simp
-  have h3 : fderiv ℝ (fun z ↦ ⟪(s i)⁻¹ • b i, G z⟫) z = _ :=
-    ((innerSL ℝ ((s i)⁻¹ • b i)).hasFDerivAt.comp z (hG z).hasFDerivAt).fderiv
-  rw [h3, h2, map_smul, smul_eq_mul, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
-    real_inner_smul_left, mul_inv_cancel_left₀ (hs i)]
-  rfl
+  rw [fderiv_inner_apply ℝ (differentiableAt_const _) (hG z), h2, map_smul, real_inner_smul_left,
+    real_inner_smul_right, inv_mul_cancel_left₀ (hs i)]
+  simp
 
 section Path
 
@@ -182,12 +185,11 @@ theorem exists_kolmogorovOp_eq_vDiv (d : ℕ) {lam : ℝ} (hlam : 0 < lam) (Lam 
   have e : (fun z ↦ vDiv G z + g z) = fun z ↦ ∑ i, fderiv ℝ
       (fun z ↦ ⟪(√(2 * m i))⁻¹ • b i, G z⟫) z (0, 0, √(2 * m i) • b i) + g z :=
     funext fun z ↦ by rw [vDiv_eq_sum b (fun i ↦ (hm0 i).ne') (hG.differentiable (by simp))]
-  have hv : HasCompactSupport (vDiv G) := .intro hGc.isCompact fun z hz ↦ by
-    simp [vDiv, fderiv_of_notMem_tsupport ℝ hz]
-  have hv0 (z : Phase d) (hz : z.1 < -1) : vDiv G z = 0 := by
-    have h1 : G =ᶠ[𝓝 z] 0 :=
-      Filter.eventually_of_mem ((isOpen_lt continuous_fst continuous_const).mem_nhds hz) hG0
-    simp [vDiv, h1.fderiv_eq]
+  have h0 {z : Phase d} (h : G =ᶠ[𝓝 z] 0) : vDiv G z = 0 := by simp [vDiv, h.fderiv_eq]
+  have hv : HasCompactSupport (vDiv G) := .intro hGc.isCompact fun z hz ↦
+    h0 (notMem_tsupport_iff_eventuallyEq.1 hz)
+  have hv0 (z : Phase d) (hz : z.1 < -1) : vDiv G z = 0 :=
+    h0 (eventually_of_mem ((isOpen_lt continuous_fst continuous_const).mem_nhds hz) hG0)
   have hs := (contDiff_vDiv hG).add hg
   refine ⟨gaussSol (fun i ↦ √(2 * m i) • b i) 2 fun z ↦ vDiv G z + g z,
     contDiff_gaussSol _ hs (hv.add hgc), fun z hz ↦ kolmogorovOp_gaussSol_of_eq_zero _

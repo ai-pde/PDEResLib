@@ -6,7 +6,7 @@ import PDEResLib.EllipticRegularity.Kinetic.Equation.Cutoff
 
 For a nonnegative subsolution the square is a subsolution, and the term `-2 S · H` of its source
 controls the velocity gradient `H`. The square has an unbounded derivative, so the chain rule is
-applied to `2 (√(1 + δ s²) - 1) / δ`, and `δ → 0`.
+applied to `(1 - exp(-δ s²)) / δ`, and `δ → 0`.
 
 ## Main results
 
@@ -22,55 +22,42 @@ namespace EllipticRegularity.Kinetic
 
 variable {d : ℕ}
 
-/-- The function `2 (√(1 + δ s²) - 1) / δ`, which increases to `s²` as `δ → 0`. -/
-private def sqApprox (δ s : ℝ) : ℝ := 2 / δ * (√(1 + δ * s ^ 2) - 1)
+/-- The function `(1 - exp(-δ s²)) / δ`, which increases to `s²` as `δ → 0`. -/
+private def sqApprox (δ s : ℝ) : ℝ := (1 - Real.exp (-(δ * s ^ 2))) / δ
 
 /-- The first two derivatives of `sqApprox`. -/
 private theorem deriv_sqApprox {δ : ℝ} (hδ : 0 < δ) :
-    deriv (sqApprox δ) = (fun s ↦ 2 * s / √(1 + δ * s ^ 2)) ∧
-      deriv (deriv (sqApprox δ)) = fun s ↦ 2 / √(1 + δ * s ^ 2) ^ 3 := by
-  have h0 (s : ℝ) : 0 < 1 + δ * s ^ 2 := by positivity
-  have h (s : ℝ) : HasDerivAt (fun s ↦ √(1 + δ * s ^ 2)) (δ * s / √(1 + δ * s ^ 2)) s := by
-    refine ((((hasDerivAt_pow 2 s).const_mul δ).const_add 1).sqrt (h0 s).ne').congr_deriv ?_
-    field_simp
-    simp [mul_comm]
-  have h1 : deriv (sqApprox δ) = fun s ↦ 2 * s / √(1 + δ * s ^ 2) := funext fun s ↦
-    ((((h s).sub_const 1).const_mul (2 / δ)).congr_deriv (by field_simp)).deriv
-  refine ⟨h1, h1 ▸ funext fun s ↦ ((((hasDerivAt_id s).const_mul 2).div (h s)
-    (Real.sqrt_pos.2 (h0 s)).ne').congr_deriv ?_).deriv⟩
-  have h2 := Real.sq_sqrt (h0 s).le
-  have hs := Real.sqrt_pos.2 (h0 s)
-  simp only [id]
-  field_simp
-  rw [h2]
+    deriv (sqApprox δ) = (fun s ↦ 2 * s * Real.exp (-(δ * s ^ 2))) ∧
+      deriv (deriv (sqApprox δ)) =
+        fun s ↦ 2 * (1 - 2 * (δ * s ^ 2)) * Real.exp (-(δ * s ^ 2)) := by
+  have h (s : ℝ) := ((hasDerivAt_pow 2 s).const_mul δ).fun_neg.exp
+  have h1 : deriv (sqApprox δ) = fun s ↦ 2 * s * Real.exp (-(δ * s ^ 2)) := funext fun s ↦
+    ((((h s).const_sub 1).div_const δ).congr_deriv (by field_simp; simp [mul_comm])).deriv
+  refine ⟨h1, h1 ▸ funext fun s ↦
+    ((((hasDerivAt_id s).const_mul 2).mul (h s)).congr_deriv ?_).deriv⟩
+  simp only [id, Nat.cast_ofNat]
   ring
 
 /-- Bounds of `sqApprox` and its derivatives. -/
 private theorem sqApprox_bounds {δ : ℝ} (hδ : 0 < δ) :
-    ContDiff ℝ 2 (sqApprox δ) ∧ (∀ s, |deriv (sqApprox δ) s| ≤ 2 / √δ + 2) ∧
-      (∀ s, 0 ≤ deriv (deriv (sqApprox δ)) s ∧ deriv (deriv (sqApprox δ)) s ≤ 2) ∧
+    (∀ s, |deriv (sqApprox δ) s| ≤ 1 / δ + 2) ∧ (∀ s, |deriv (deriv (sqApprox δ)) s| ≤ 2) ∧
       (∀ s, 0 ≤ s → 0 ≤ deriv (sqApprox δ) s ∧ deriv (sqApprox δ) s ≤ 2 * s) ∧
       ∀ s, 0 ≤ sqApprox δ s ∧ sqApprox δ s ≤ s ^ 2 := by
-  have h0 (s : ℝ) : 0 < 1 + δ * s ^ 2 := by positivity
-  have h1 (s : ℝ) : 1 ≤ √(1 + δ * s ^ 2) := Real.one_le_sqrt.2 (by nlinarith [h0 s, sq_nonneg s])
+  have h0 (s : ℝ) : 0 ≤ δ * s ^ 2 := by positivity
+  have h1 (s : ℝ) : Real.exp (-(δ * s ^ 2)) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (h0 s))
+  have h2 (s : ℝ) := Real.add_one_le_exp (δ * s ^ 2)
   rw [(deriv_sqApprox hδ).2, (deriv_sqApprox hδ).1]
-  refine ⟨contDiff_const.mul (((contDiff_const.add (contDiff_const.mul (contDiff_id.pow 2))).sqrt
-    fun s ↦ (h0 s).ne').sub contDiff_const), fun s ↦ ?_, fun s ↦ ⟨by positivity, ?_⟩,
-    fun s hs ↦ ⟨by positivity, div_le_self (by positivity) (h1 s)⟩, fun s ↦ ⟨?_, ?_⟩⟩
-  · have hd := Real.sqrt_pos.2 hδ
-    have h2 : |s| * √δ ≤ √(1 + δ * s ^ 2) := by
-      rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_mul (sq_nonneg s)]
-      exact Real.sqrt_le_sqrt (by linarith)
-    rw [abs_div, abs_mul, abs_two, abs_of_pos (Real.sqrt_pos.2 (h0 s)),
-      div_le_iff₀ (Real.sqrt_pos.2 (h0 s))]
-    calc 2 * |s| = 2 / √δ * (|s| * √δ) := by field_simp
-      _ ≤ 2 / √δ * √(1 + δ * s ^ 2) := by gcongr
-      _ ≤ _ := by gcongr; linarith
-  · exact div_le_self zero_le_two (one_le_pow₀ (h1 s))
-  · exact mul_nonneg (by positivity) (sub_nonneg.2 (h1 s))
-  · have h2 := Real.sq_sqrt (h0 s).le
-    rw [sqApprox, div_mul_eq_mul_div, div_le_iff₀ hδ]
-    nlinarith [sq_nonneg (√(1 + δ * s ^ 2) - 1)]
+  refine ⟨fun s ↦ ?_, fun s ↦ ?_, fun s hs ↦ ⟨by positivity, mul_le_of_le_one_right
+    (by positivity) (h1 s)⟩, fun s ↦ ⟨div_nonneg (sub_nonneg.2 (h1 s)) hδ.le, ?_⟩⟩
+  · rw [abs_mul, abs_mul, abs_two, Real.abs_exp, Real.exp_neg, ← div_eq_mul_inv,
+      div_le_iff₀ (Real.exp_pos _)]
+    have h3 : 1 / δ * (δ * s ^ 2) = |s| ^ 2 := by field_simp; simp
+    nlinarith [sq_nonneg (|s| - 1), h0 s, one_div_pos.2 hδ, h2 s]
+  · rw [abs_mul, Real.abs_exp, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _),
+      abs_le]
+    constructor <;> nlinarith [h0 s, Real.quadratic_le_exp_of_nonneg (h0 s)]
+  · rw [sqApprox, div_le_iff₀ hδ]
+    linarith [Real.add_one_le_exp (-(δ * s ^ 2))]
 
 /-- The integrand on the right side of the energy inequality. -/
 private def energyTerm (f g θ : Phase d → ℝ) (S : Phase d → EuclideanSpace ℝ (Fin d))
@@ -104,45 +91,35 @@ private theorem IsKineticSub.integral_deriv_sqApprox_le {U : Set (Phase d)} {f g
         ∫ z, energyTerm f g θ S z := by
   have hK := hθ.hasCompactSupport.isCompact
   have hKU := hθ.tsupport_subset
-  have cθ := hθ.contDiff
-  have e0 {z : Phase d} (hz : z ∉ tsupport θ) := And.intro (image_eq_zero_of_notMem_tsupport hz)
-    (And.intro (vGrad_of_notMem_tsupport hz) (transport_of_notMem_tsupport hz))
-  obtain ⟨k1, k2, k3, k4, k5⟩ := sqApprox_bounds hδ
-  have hB (s : ℝ) : |deriv (deriv (sqApprox δ)) s| ≤ 2 / √δ + 2 := by
-    rw [abs_of_nonneg (k3 s).1]
-    exact (k3 s).2.trans (le_add_of_nonneg_left (by positivity))
-  have hc := h.comp hU isClosed_Ici (convex_Ici 0) hf k1 k2 hB fun s hs ↦ (k4 s hs).1
-  have c2 : Continuous (deriv (deriv (sqApprox δ))) :=
-    ((contDiff_succ_iff_deriv (n := 1).1 k1).2.2).continuous_deriv le_rfl
-  have iA : Integrable fun z ↦ -(sqApprox δ (f z) * transport θ z) +
-      inner ℝ (deriv (sqApprox δ) (f z) • S z) (vGrad θ z) :=
-    (integrable_mul_of_support hK (hc.memLp _ hKU hK) (continuous_transport cθ)
-      fun z hz ↦ (e0 hz).2.2).neg.add (integrable_inner_of_support hK (hc.memLp_flux _ hKU hK)
-        (continuous_vGrad cθ) fun z hz ↦ (e0 hz).2.1)
-  have iB := integrable_mul_of_integrableOn_support hK (hc.integrableOn _ hKU hK) cθ.continuous
-    fun z hz ↦ (e0 hz).1
-  have iC := integrable_mul_of_integrableOn_support hK ((integrable_inner_of_memLp
-    (h.memLp_flux _ hKU hK) (h.memLp_grad _ hKU hK)).bdd_mul (c2.comp_aestronglyMeasurable
-      (h.memLp _ hKU hK).aestronglyMeasurable) (.of_forall fun z ↦ hB (f z))) cθ.continuous
-    fun z hz ↦ (e0 hz).1
+  obtain ⟨k2, k3, k4, k5⟩ := sqApprox_bounds hδ
+  have k1 : ContDiff ℝ 2 (sqApprox δ) := by unfold sqApprox; fun_prop
+  have hc := h.comp hU isClosed_Ici (convex_Ici 0) hf k1 k2
+    (fun s ↦ (k3 s).trans (le_add_of_nonneg_left (by positivity))) fun s hs ↦ (k4 s hs).1
+  have c2 : Continuous (deriv (deriv (sqApprox δ))) := by
+    rw [(deriv_sqApprox hδ).2]
+    fun_prop
+  obtain ⟨i1, i2⟩ := hθ.integrable_mul_transport (hc.memLp _ hKU hK) (hc.memLp_flux _ hKU hK)
+  have iA := i1.fun_neg.fun_add i2
+  have iB := hθ.integrable_mul (hc.integrableOn _ hKU hK)
+  have iC := hθ.integrable_mul ((integrable_inner_of_memLp (h.memLp_flux _ hKU hK)
+    (h.memLp_grad _ hKU hK)).bdd_mul (c2.comp_aestronglyMeasurable
+      (h.memLp _ hKU hK).aestronglyMeasurable) (.of_forall fun z ↦ k3 (f z)))
   refine ⟨iC, (le_add_of_nonneg_right (sub_nonneg.2 (hc.le θ hθ h0))).trans ?_⟩
   rw [← integral_sub iB iA]
-  refine (integral_add iC (iB.sub iA)).symm.trans_le (integral_mono_ae (iC.add (iB.sub iA))
-    (h.integrable_energyTerm hg2 hθ) ?_)
+  refine (integral_add iC (iB.sub iA)).symm.trans_le (integral_mono_ae
+    (iC.add (iB.sub iA)) (h.integrable_energyTerm hg2 hθ) ?_)
   filter_upwards [(ae_restrict_iff' hU.measurableSet).1 hf,
     (ae_restrict_iff' hU.measurableSet).1 hg] with z hf hg
   by_cases hz : z ∈ tsupport θ
-  · have h1 := neg_le_of_abs_le (abs_real_inner_le_norm (S z) (vGrad θ z))
-    have h3 := mul_le_mul_of_nonneg_left h1 (k4 _ (hf (hKU hz))).1
-    have h4 := mul_le_mul_of_nonneg_right (k4 _ (hf (hKU hz))).2
-      (mul_nonneg (norm_nonneg (S z)) (norm_nonneg (vGrad θ z)))
-    have h5 := mul_le_mul_of_nonneg_right (k4 _ (hf (hKU hz))).2
-      (mul_nonneg (hg (hKU hz)) (h0 z))
-    have h6 := mul_le_mul_of_nonneg_left (le_abs_self (transport θ z)) (k5 (f z)).1
-    have h7 := mul_le_mul_of_nonneg_right (k5 (f z)).2 (abs_nonneg (transport θ z))
+  · obtain ⟨k6, k7⟩ := k4 _ (hf (hKU hz))
+    have h1 := mul_le_mul_of_nonneg k7 (neg_le.1 (neg_le_of_abs_le (abs_real_inner_le_norm
+      (S z) (vGrad θ z)))) k6 (by positivity)
+    have h2 := mul_le_mul_of_nonneg_right k7 (mul_nonneg (hg (hKU hz)) (h0 z))
+    have h3 := mul_le_mul_of_nonneg (k5 (f z)).2 (le_abs_self (transport θ z)) (k5 (f z)).1
+      (abs_nonneg _)
     simp only [Pi.sub_apply, energyTerm, real_inner_smul_left]
     linarith
-  · simp [energyTerm, e0 hz]
+  · simp [energyTerm, eq_zero_of_notMem_tsupport hz]
 
 /-- **The energy inequality** for nonnegative subsolutions, tested with `θ ≥ 0`. -/
 private theorem IsKineticSub.integral_inner_le {U : Set (Phase d)} {f g θ : Phase d → ℝ}
@@ -151,25 +128,23 @@ private theorem IsKineticSub.integral_inner_le {U : Set (Phase d)} {f g θ : Pha
     (hg2 : MemLp g 2 (volume.restrict (tsupport θ))) (hθ : IsTest U θ) (h0 : ∀ z, 0 ≤ θ z) :
     2 * ∫ z, inner ℝ (S z) (H z) * θ z ≤ ∫ z, energyTerm f g θ S z := by
   have hK := hθ.hasCompactSupport.isCompact
-  have iC := integrable_mul_of_integrableOn_support hK (integrable_inner_of_memLp
+  have iC := hθ.integrable_mul (integrable_inner_of_memLp
     (h.memLp_flux _ hθ.tsupport_subset hK) (h.memLp_grad _ hθ.tsupport_subset hK))
-      hθ.contDiff.continuous fun z ↦ image_eq_zero_of_notMem_tsupport
   have hδ (n : ℕ) : 0 < 1 / ((n : ℝ) + 1) := Nat.one_div_pos_of_nat
   have hs (n : ℕ) := h.integral_deriv_sqApprox_le hU hf hg hg2 hθ h0 (hδ n)
   have ht (s : ℝ) : Tendsto (fun n : ℕ ↦ deriv (deriv (sqApprox (1 / ((n : ℝ) + 1)))) s) atTop
       (𝓝 2) := by
+    have hc : Continuous fun δ : ℝ ↦ 2 * (1 - 2 * (δ * s ^ 2)) * Real.exp (-(δ * s ^ 2)) := by
+      fun_prop
     simp only [(deriv_sqApprox (hδ _)).2]
-    have h0 : √(1 + 0 * s ^ 2) ^ 3 ≠ 0 := by simp
-    have hc : ContinuousAt (fun δ : ℝ ↦ 2 / √(1 + δ * s ^ 2) ^ 3) 0 :=
-      continuousAt_const.div (by fun_prop : ContinuousAt (fun δ : ℝ ↦ √(1 + δ * s ^ 2) ^ 3) 0) h0
     simpa [Function.comp_def] using
-      hc.tendsto.comp (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+      (hc.tendsto 0).comp (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   rw [← integral_const_mul]
   refine le_of_tendsto' (tendsto_integral_of_dominated_convergence
     (fun z ↦ 2 * ‖inner ℝ (S z) (H z) * θ z‖) (fun n ↦ (hs n).1.aestronglyMeasurable)
     (iC.norm.const_mul 2) (fun n ↦ .of_forall fun z ↦ ?_) (.of_forall fun z ↦ ?_)) fun n ↦ (hs n).2
-  · rw [mul_assoc, norm_mul, Real.norm_of_nonneg ((sqApprox_bounds (hδ n)).2.2.1 _).1]
-    exact mul_le_mul_of_nonneg_right ((sqApprox_bounds (hδ n)).2.2.1 _).2 (norm_nonneg _)
+  · rw [mul_assoc, norm_mul]
+    exact mul_le_mul_of_nonneg_right ((sqApprox_bounds (hδ n)).2.1 _) (norm_nonneg _)
   · simpa only [mul_assoc] using (ht (f z)).mul_const (inner ℝ (S z) (H z) * θ z)
 
 /-- The terms of the energy inequality with the cutoff `η²` are absorbed by Young's inequality. -/
@@ -178,18 +153,14 @@ private theorem energyTerm_sq_le {lam Lam f G η T h s n : ℝ} (hlam : 0 < lam)
     f ^ 2 * |2 * (η * T)| + 2 * (f * s * (2 * |η| * n)) + 2 * (f * (Lam * h + G) * (η * η)) ≤
       lam * (h ^ 2 * (η * η)) + (2 + 8 * (Lam ^ 2 / lam)) *
         (f ^ 2 * (n ^ 2 + |η * T| + η ^ 2) + η ^ 2 * G ^ 2) := by
-  have h1 : 4 * Lam * (|η| * h) * (f * n) ≤
-      lam / 2 * (|η| * h) ^ 2 + 8 * (Lam ^ 2 / lam) * (f * n) ^ 2 := by
+  have young (c x y : ℝ) : c * Lam * x * y ≤
+      lam / 2 * x ^ 2 + c ^ 2 / 2 * (Lam ^ 2 / lam) * y ^ 2 := by
     rw [← sub_nonneg]
-    convert (by positivity : 0 ≤ (lam * (|η| * h) - 4 * Lam * (f * n)) ^ 2 / (2 * lam)) using 1
+    convert (by positivity : 0 ≤ (lam * x - c * Lam * y) ^ 2 / (2 * lam)) using 1
     field_simp
     ring
-  have h2 : 2 * Lam * (|η| * h) * (f * |η|) ≤
-      lam / 2 * (|η| * h) ^ 2 + 2 * (Lam ^ 2 / lam) * (f * |η|) ^ 2 := by
-    rw [← sub_nonneg]
-    convert (by positivity : 0 ≤ (lam * (|η| * h) - 2 * Lam * (f * |η|)) ^ 2 / (2 * lam)) using 1
-    field_simp
-    ring
+  have h1 := young 4 (|η| * h) (f * n)
+  have h2 := young 2 (|η| * h) (f * |η|)
   have h3 := mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 4 * f * |η| * n)
   have h4 : 0 ≤ Lam ^ 2 / lam * (f ^ 2 * (6 * |η| ^ 2 + 8 * |η * T|) + 8 * (|η| ^ 2 * G ^ 2)) := by
     positivity

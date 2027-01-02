@@ -161,13 +161,10 @@ private theorem lintegral_trajectoryMeasure_le_indicator {R R' M : ℝ} (hR : R 
 private theorem measurable_sub_integral_trajectory {ψ : (𝔼 d) × (𝔼 d) → ℝ} (hψ : Measurable ψ)
     {u : Phase d → ℝ} (hu : Measurable u) : Measurable fun q : Phase d × ℝ ↦
       ENNReal.ofReal (u q.1 - ∫ m, ψ m * u (kmul q.1 (trajectory q.2 m))) := by
-  have h : Measurable fun p : (Phase d × ℝ) × (𝔼 d) × (𝔼 d) ↦ kmul p.1.1 (trajectory p.1.2 p.2) :=
-    isKernel_kmul.measurable.comp ((measurable_fst.comp measurable_fst).prodMk
-      (measurable_trajectory.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd)))
-  have h' : Measurable fun p : (Phase d × ℝ) × (𝔼 d) × (𝔼 d) ↦
-      ψ p.2 * u (kmul p.1.1 (trajectory p.1.2 p.2)) := (hψ.comp measurable_snd).mul (hu.comp h)
+  have h : Measurable fun p : (Phase d × ℝ) × (𝔼 d) × (𝔼 d) ↦
+      ψ p.2 * u (kmul p.1.1 (trajectory p.1.2 p.2)) := by fun_prop
   exact ((hu.comp measurable_fst).sub
-    h'.stronglyMeasurable.integral_prod_right'.measurable).ennreal_ofReal
+    h.stronglyMeasurable.integral_prod_right'.measurable).ennreal_ofReal
 
 /-- **Averages over end points of trajectories.** If `0 ≤ u ≤ L` vanishes on a proportion
 `ν` of the set of earlier times, then for many final times `s ∈ (1, 2]` the average of `u` is at
@@ -189,17 +186,13 @@ theorem exists_integral_trajectory_le (d : ℕ) :
   refine ⟨min (c * κ) 1, by positivity, min_le_right _ _,
     fun B u L hu0 huL hB hBm hBv huB z hz P hP ↦ ?_⟩
   have hL : 0 ≤ L := (hu0 0).trans (huL 0)
-  have hψi : Integrable ψ := by
-    by_contra h
-    simp [integral_undef h] at hψ1
   have : IsProbabilityMeasure (volume.restrict (Ioc (1 : ℝ) 2)) := ⟨by norm_num⟩
   have hfin : ∫⁻ σ in Ioc (1 : ℝ) 2, volume {m ∈ closedBall (0 : (𝔼 d) × 𝔼 d) M |
       kmul z (trajectory σ m) ∈ B} ≠ ⊤ := ((lintegral_mono fun σ ↦
     measure_mono (sep_subset _ _)).trans_lt (by simp [measure_closedBall_lt_top])).ne
   obtain ⟨s, hs, hκs⟩ := exists_notMem_null_lintegral_le hfin (ae_iff.1 hP)
-  have hzs : Measurable fun m : (𝔼 d) × 𝔼 d ↦ kmul z (trajectory s m) :=
-    (isKernel_kmul.left z).measurable.comp (continuous_trajectory s).measurable
-  refine ⟨s, not_not.1 hs, (integral_mul_le_of_eq_zero hψi hψ0 hψ1
+  have hzs : Measurable fun m : (𝔼 d) × 𝔼 d ↦ kmul z (trajectory s m) := by fun_prop
+  refine ⟨s, not_not.1 hs, (integral_mul_le_of_eq_zero (integrable_of_integral_eq_one hψ1) hψ0 hψ1
     (fun m ↦ hu0 (kmul z (trajectory s m))) (fun m ↦ huL _) hL
     (measurableSet_closedBall.inter (hzs hBm)) (fun m hm ↦ huB _ hm.2) hc
     (fun m hm ↦ hcψ m hm.1) ((hpar z hz B hB hBm hBv).trans hκs)).trans ?_⟩

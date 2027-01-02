@@ -86,25 +86,16 @@ theorem kolmogorovOp_kinPoly (hB : ∀ v w, B v w = B w v) (y : Phase d) :
 /-- The points of a cylinder are limits of interior points. -/
 theorem cyl_subset_closure_interior (z : Phase d) (r : ℝ) :
     cyl z r ⊆ closure (interior (cyl z r)) := by
+  have hO : IsOpen {q : Phase d | z.1 - r ^ 2 < q.1 ∧
+      ‖q.2.1 - z.2.1 - (q.1 - z.1) • z.2.2‖ < r ^ 3 ∧ ‖q.2.2 - z.2.2‖ < r} := by
+    simp only [ofPred_and]
+    exact (isOpen_lt (by fun_prop) (by fun_prop)).inter
+      ((isOpen_lt (by fun_prop) (by fun_prop)).inter (isOpen_lt (by fun_prop) (by fun_prop)))
   intro y hy
   obtain ⟨h1, h2, h3, h4⟩ := mem_cyl.1 hy
-  have hx : Continuous fun q : Phase d ↦ ‖q.2.1 - z.2.1 - (q.1 - z.1) • z.2.2‖ := by fun_prop
-  have hv : Continuous fun q : Phase d ↦ ‖q.2.2 - z.2.2‖ := by fun_prop
-  have hO : IsOpen {q : Phase d | z.1 - r ^ 2 < q.1 ∧ q.1 < z.1 ∧
-      ‖q.2.1 - z.2.1 - (q.1 - z.1) • z.2.2‖ < r ^ 3 ∧ ‖q.2.2 - z.2.2‖ < r} :=
-    (isOpen_lt continuous_const continuous_fst).inter ((isOpen_lt continuous_fst
-      continuous_const).inter ((isOpen_lt hx continuous_const).inter (isOpen_lt hv
-        continuous_const)))
-  have hsub := interior_maximal (s := cyl z r) (fun _ h ↦ mem_cyl.2
-    (And.imp_right (And.imp_left le_of_lt) h)) hO
-  have hc : Continuous fun s ↦ freeFlow y s := by unfold freeFlow; fun_prop
-  have ht : Tendsto (freeFlow y) (𝓝[<] 0) (𝓝 y) :=
-    (hc.tendsto' 0 y (freeFlow_zero y)).mono_left nhdsWithin_le_nhds
-  refine mem_closure_of_tendsto ht ?_
-  have e1 := ht.eventually ((isOpen_lt continuous_const continuous_fst).mem_nhds h1)
-  have e2 := ht.eventually ((isOpen_lt hx continuous_const).mem_nhds h3)
-  filter_upwards [e1, e2, self_mem_nhdsWithin] with s h1' h3' hs
-  exact hsub ⟨h1', (add_lt_of_neg_right y.1 hs).trans_le h2, h3', h4⟩
+  refine closure_mono (interior_maximal ?_ (hO.inter (isOpen_Iio.preimage continuous_fst)))
+    (hO.inter_closure ⟨⟨h1, h3, h4⟩, (closure_setOf_fst_lt z.1).ge h2⟩)
+  exact fun q ⟨⟨k1, k3, k4⟩, k2⟩ ↦ mem_cyl.2 ⟨k1, le_of_lt k2, k3, k4⟩
 
 /-- **Essential and pointwise bounds** on a cylinder agree for continuous functions. -/
 theorem forall_cyl_abs_le_iff_ae {w : Phase d → ℝ} {r X : ℝ} (hw : ContinuousOn w (cyl z r)) :
@@ -119,15 +110,12 @@ theorem forall_cyl_abs_le_iff_ae {w : Phase d → ℝ} {r X : ℝ} (hw : Continu
 theorem eLpNorm_top_avgMeasure_cyl_le_iff {w : Phase d → ℝ} {r X : ℝ} (hr : 0 < r) (hX : 0 ≤ X)
     (hw : ContinuousOn w (cyl z r)) :
     eLpNorm w ⊤ ((kinetic d).avgMeasure z r) ≤ ENNReal.ofReal X ↔ ∀ y ∈ cyl z r, |w y| ≤ X := by
-  have hm := hw.aestronglyMeasurable (μ := volume) (measurableSet_cyl z r)
-  rw [← forall_cyl_abs_le_iff_ae hw]
-  refine ⟨fun h ↦ (CylinderGeometry.ae_avgMeasure_iff (G := kinetic d) z hr).1 ?_,
-    fun h ↦ CylinderGeometry.eLpNorm_avgMeasure_le_of_ae_bound (G := kinetic d) hr hm h⟩
-  rw [eLpNorm_exponent_top (CylinderGeometry.aestronglyMeasurable_avgMeasure (G := kinetic d) hm)]
-    at h
-  filter_upwards [ae_le_eLpNormEssSup (f := w) (μ := (kinetic d).avgMeasure z r)] with y hy
-  have h1 := hy.trans h
-  rwa [← ofReal_norm, ENNReal.ofReal_le_ofReal_iff hX, Real.norm_eq_abs] at h1
+  have hm := (kinetic d).aestronglyMeasurable_avgMeasure (r := r)
+    (hw.aestronglyMeasurable (μ := volume) (measurableSet_cyl z r))
+  rw [← forall_cyl_abs_le_iff_ae hw, ← (kinetic d).ae_avgMeasure_iff z hr, eLpNorm_exponent_top hm]
+  refine ⟨fun h ↦ ?_, fun h ↦ eLpNormEssSup_le_of_ae_bound h⟩
+  filter_upwards [ae_le_eLpNormEssSup (f := w)] with y hy
+  simpa [← ofReal_norm, ENNReal.ofReal_le_ofReal_iff hX] using hy.trans h
 
 /-! ### The approximation space -/
 
@@ -137,18 +125,25 @@ def kinFun (d : ℕ) : ParabCoeff d →ₗ[ℝ] Phase d → ℝ where
   map_add' v w := by rw [map_add]; rfl
   map_smul' b v := by rw [map_smul]; rfl
 
+/-- Continuous functions belong to `L^s` of the normalized measure of a bounded cylinder. -/
+theorem memLp_avgMeasure_of_continuous {G : CylinderGeometry (Phase d) volume} {w : Phase d → ℝ}
+    (hw : Continuous w) {r : ℝ} (hr : 0 < r) (hb : Bornology.IsBounded (G.cyl z r)) (s : ℝ≥0∞) :
+    MemLp w s (G.avgMeasure z r) := by
+  have := G.isProbabilityMeasure_avgMeasure z hr
+  obtain ⟨C, hC⟩ := hb.isCompact_closure.exists_bound_of_continuousOn hw.continuousOn
+  refine .of_bound hw.aestronglyMeasurable C ((G.ae_avgMeasure_iff z hr).2 ?_)
+  filter_upwards [ae_restrict_mem (G.measurableSet_cyl z r)] with y hy
+    using hC y (subset_closure hy)
+
 /-- The polynomials are bounded on the unit cylinder. -/
 private theorem memLp_kinFun (s : ℝ≥0∞) (v : ParabCoeff d) :
     MemLp (kinFun d v) s ((kinetic d).avgMeasure (kinetic d).origin 1) := by
-  have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := kinetic d)
-    (kinetic d).origin one_pos
-  refine .of_bound (contDiff_kinPoly (n := 0) (z := 0)).continuous.aestronglyMeasurable
-    (|v.1.1| + ‖v.1.2.1‖ * 1 + 1 / 2 * (‖v.1.2.2.val‖ * 1 ^ 2) + |v.2| * 1 ^ 2) ?_
-  rw [CylinderGeometry.ae_avgMeasure_iff _ one_pos]
-  filter_upwards [ae_restrict_mem (measurableSet_cyl 0 1)] with y (hy : y ∈ cyl 0 1)
-  obtain ⟨h1, h2, -, h4⟩ := mem_cyl.1 hy
-  refine abs_parabPoly_le (z := 0) (y := (y.1, y.2.2)) (abs_le.2 ⟨?_, ?_⟩) h4.le <;>
-    simp only [Prod.fst_zero, one_pow] at h1 h2 ⊢ <;> linarith
+  refine memLp_avgMeasure_of_continuous (contDiff_kinPoly (n := 0) (z := 0)).continuous one_pos
+    ((isBounded_ball (x := 0) (r := 2)).subset fun y (hy : y ∈ cyl 0 1) ↦ ?_) s
+  obtain ⟨h1, h2, h3, h4⟩ := mem_cyl.1 hy
+  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero] at h1 h2 h3 h4
+  simp only [mem_ball_zero_iff, Prod.norm_def, max_lt_iff, Real.norm_eq_abs, abs_lt]
+  exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
 /-- A polynomial is determined by its values on the unit cylinder. -/
 private theorem eq_zero_of_kinFun_ae_eq_zero (v : ParabCoeff d)
@@ -206,38 +201,54 @@ private theorem velocityAffineFun_eq_kinFun (v : ℝ × (EuclideanSpace ℝ (Fin
     velocityAffineFun d v = kinFun d ((v.1, v.2, 0), 0) :=
   funext fun y ↦ congrFun (spaceAffineFun_eq_parabFun v) (y.1, y.2.2)
 
+/-- An affine function of the velocity is determined by its values on the unit cylinder. -/
+theorem eq_zero_of_velocityAffineFun_ae_eq_zero (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ))
+    (h : velocityAffineFun d v =ᵐ[volume.restrict (cyl 0 1)] 0) : v = 0 := by
+  have h1 := eq_zero_of_kinFun_ae_eq_zero _ (velocityAffineFun_eq_kinFun v ▸
+    ((kinetic d).ae_avgMeasure_iff 0 one_pos).2 h)
+  exact Prod.ext (congrArg (fun w ↦ w.1.1) h1) (congrArg (fun w ↦ w.1.2.1) h1)
+
 /-- The composition of an affine function of the velocity with a Galilean scaling. -/
 theorem velocityAffineFun_comp_map (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ))
     (z : Phase d) (r : ℝ) : velocityAffineFun d v ∘ (kinetic d).map z r =
       velocityAffineFun d (v.1 + v.2 z.2.2, r • v.2) :=
   funext fun y ↦ congrFun (spaceAffineFun_comp_map v (z.1, z.2.2) r) (y.1, y.2.2)
 
+/-- The growth of the coefficients of an affine function of the velocity under a dilation. -/
+theorem velocityAffineFun_comp_map_zero (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)) {r : ℝ}
+    (hr : 0 < r) (hr1 : r ≤ 1) :
+    ∃ w, velocityAffineFun d v ∘ (kinetic d).map 0 r = velocityAffineFun d w ∧
+      ‖v‖ ≤ r ^ (-1 : ℝ) * ‖w‖ := by
+  refine ⟨_, velocityAffineFun_comp_map v 0 r, ?_⟩
+  simpa using norm_affineCoeff_le v.1 v.2 hr hr1
+
 /-- The **approximation space of affine functions of the velocity** on kinetic cylinders. -/
 def kineticAffineSpace (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) :
-    ApproximationSpace (kinetic d) s 1 := by
-  refine ApproximationSpace.ofLinearMap hs (velocityAffineFun d) (fun v ↦ ?_) (fun v h ↦ ?_)
+    ApproximationSpace (kinetic d) s 1 :=
+  ApproximationSpace.ofLinearMap hs (velocityAffineFun d)
+    (fun v ↦ velocityAffineFun_eq_kinFun v ▸ memLp_kinFun s _)
+    (fun v h ↦ eq_zero_of_velocityAffineFun_ae_eq_zero v
+      (((kinetic d).ae_avgMeasure_iff 0 one_pos).1 h))
     (fun v z r _ ↦ ⟨_, velocityAffineFun_comp_map v z r⟩)
-    fun v r hr hr1 ↦ ⟨_, velocityAffineFun_comp_map v _ r, ?_⟩
-  · exact velocityAffineFun_eq_kinFun v ▸ memLp_kinFun s _
-  · have h1 := eq_zero_of_kinFun_ae_eq_zero _ (velocityAffineFun_eq_kinFun v ▸ h)
-    exact Prod.ext (congrArg (fun w ↦ w.1.1) h1) (congrArg (fun w ↦ w.1.2.1) h1)
-  · change ‖v‖ ≤ r ^ (-1 : ℝ) * ‖(v.1 + v.2 0, r • v.2)‖
-    rw [map_zero, add_zero]
-    exact norm_affineCoeff_le v.1 v.2 hr hr1
+    fun v _ hr hr1 ↦ velocityAffineFun_comp_map_zero v hr hr1
+
+/-- Polynomials of degree one. -/
+theorem kinPoly_zero_zero (z : Phase d) (c : ℝ) (l : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) :
+    kinPoly z c l 0 0 = fun y ↦ c + l (y.2.2 - z.2.2) := by
+  ext y
+  simp [kinPoly, parabPoly, quadPoly]
 
 /-- The elements of the space are the functions `c + l(v − v₀)`, for any center `z`. -/
 theorem mem_kineticAffineSpace {s : ℝ≥0∞} {hs : 1 ≤ s} {p : Phase d → ℝ} (z : Phase d) :
     p ∈ (kineticAffineSpace d hs).carrier ↔ ∃ c l, p = kinPoly z c l 0 0 := by
+  simp only [kinPoly_zero_zero]
   constructor
   · rintro ⟨v, rfl⟩
-    refine ⟨v.1 + v.2 z.2.2, v.2, funext fun y ↦ ?_⟩
-    change v.1 + v.2 y.2.2 = _
-    simp [kinPoly, parabPoly, quadPoly]
+    obtain ⟨c, l, h⟩ := (mem_parabolicAffineSpace (hs := hs) (z.1, z.2.2)).1 ⟨v, rfl⟩
+    exact ⟨c, l, funext fun y ↦ congrFun h (y.1, y.2.2)⟩
   · rintro ⟨c, l, rfl⟩
-    refine ⟨(c - l z.2.2, l), funext fun y ↦ ?_⟩
-    change c - l z.2.2 + l y.2.2 = _
-    simp only [kinPoly, parabPoly, quadPoly, zero_apply, zero_mul, add_zero, map_sub, sub_self]
-    ring
+    obtain ⟨v, h⟩ := (mem_parabolicAffineSpace (hs := hs) (z.1, z.2.2)).2 ⟨c, l, rfl⟩
+    exact ⟨v, funext fun y ↦ congrFun h (y.1, y.2.2)⟩
 
 /-- **The coefficients of a polynomial of kinetic degree two** are bounded by its size on a
 cylinder. -/

@@ -49,30 +49,6 @@ theorem IsKineticHolderOn.mono_const {F : Type*} [NormedAddCommGroup F] {g : Pha
     IsKineticHolderOn g V α K' :=
   fun z hz r hr y hy ↦ (h z hz r hr y hy).trans (by gcongr)
 
-/-- The Galilean scaling maps the cylinder `Q_r(y)` onto `Q_{Rr}(T_{z,R} y)`. -/
-theorem kinetic_map_mem_cyl_iff (z y w : Phase d) {R r : ℝ} (hR : 0 < R) :
-    (kinetic d).map z R w ∈ cyl ((kinetic d).map z R y) (R * r) ↔ w ∈ cyl y r := by
-  have h1 : ((kinetic d).map z R w).1 - ((kinetic d).map z R y).1 = R ^ 2 * (w.1 - y.1) := by
-    simp only [kinetic]
-    ring
-  have h2 : ((kinetic d).map z R w).2.1 - ((kinetic d).map z R y).2.1 -
-      (((kinetic d).map z R w).1 - ((kinetic d).map z R y).1) • ((kinetic d).map z R y).2.2 =
-        R ^ 3 • (w.2.1 - y.2.1 - (w.1 - y.1) • y.2.2) := by
-    simp only [kinetic]
-    module
-  have h3 : ((kinetic d).map z R w).2.2 - ((kinetic d).map z R y).2.2 = R • (w.2.2 - y.2.2) := by
-    simp only [kinetic]
-    module
-  rw [mem_cyl, mem_cyl, h2, h3, norm_smul, norm_smul, Real.norm_of_nonneg hR.le,
-    Real.norm_of_nonneg (pow_nonneg hR.le 3), mul_pow, mul_pow, mul_lt_mul_iff_right₀ hR,
-    mul_lt_mul_iff_right₀ (pow_pos hR 3)]
-  have hR2 : 0 < R ^ 2 := by positivity
-  refine and_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩ (and_congr_left' ⟨fun h ↦ ?_, fun h ↦ ?_⟩)
-  · exact lt_of_mul_lt_mul_left (by linarith) hR2.le
-  · linarith [mul_lt_mul_of_pos_left h hR2]
-  · exact le_of_mul_le_mul_left (by linarith) hR2
-  · linarith [mul_le_mul_of_nonneg_left h hR2.le]
-
 /-- Hölder bounds under the Galilean scaling. -/
 theorem IsKineticHolderOn.comp_map {F : Type*} [NormedAddCommGroup F] {g : Phase d → F}
     {V : Set (Phase d)} {α K : ℝ} (h : IsKineticHolderOn g V α K) (z : Phase d) {R : ℝ}
@@ -154,28 +130,26 @@ theorem comp_map (h : IsKineticSchauderSolution V α lam Lam κ Φ S A b c g f) 
       (A ∘ (kinetic d).map z R) (R • (b ∘ (kinetic d).map z R))
       (R ^ 2 • (c ∘ (kinetic d).map z R)) (R ^ 2 • (g ∘ (kinetic d).map z R))
       (f ∘ (kinetic d).map z R) := by
-  have hR2 : 0 ≤ R ^ 2 := by positivity
-  have hR21 : R ^ 2 ≤ 1 := pow_le_one₀ hR.le hR1
   have hRα : R ^ α ≤ 1 := Real.rpow_le_one hR.le hR1 hα
   have hκR : κ * R ^ α ≤ κ := mul_le_of_le_one_right hκ hRα
-  refine ⟨fun y hy ↦ h.lower _ hy, fun y hy ↦ h.upper _ hy, fun y hy ↦ ?_, fun y hy ↦ ?_,
-    fun y hy ↦ ?_, (h.matrix_holder.comp_map z hR).mono_const hκR,
-    ((h.drift_holder.comp_map z hR).const_smul R).mono_const ?_,
-    ((h.potential_holder.comp_map z hR).const_smul (R ^ 2)).mono_const ?_,
+  have hn : ‖R‖ ≤ 1 := (Real.norm_of_nonneg hR.le).trans_le hR1
+  have hn2 : ‖R ^ 2‖ ≤ 1 := (norm_pow R 2).trans_le (pow_le_one₀ (norm_nonneg R) hn)
+  have hs {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {s : ℝ} {x : F} (hs : ‖s‖ ≤ 1)
+      (hx : ‖x‖ ≤ κ) : ‖s • x‖ ≤ κ :=
+    (norm_smul_le s x).trans ((mul_le_of_le_one_left (norm_nonneg x) hs).trans hx)
+  have hsκ {s : ℝ} (hs : ‖s‖ ≤ 1) : ‖s‖ * (κ * R ^ α) ≤ κ :=
+    (mul_le_of_le_one_left (by positivity) hs).trans hκR
+  refine ⟨fun y hy ↦ h.lower _ hy, fun y hy ↦ h.upper _ hy, fun y hy ↦ hs hn (h.norm_drift_le _ hy),
+    fun y hy ↦ hs (x := c _) hn2 (h.abs_potential_le _ hy), fun y hy ↦ ?_,
+    (h.matrix_holder.comp_map z hR).mono_const hκR,
+    ((h.drift_holder.comp_map z hR).const_smul R).mono_const (hsκ hn),
+    ((h.potential_holder.comp_map z hR).const_smul (R ^ 2)).mono_const (hsκ hn2),
     ((h.rhs_holder.comp_map z hR).const_smul (R ^ 2)).mono_const ?_, fun y hy ↦ h.abs_le _ hy,
     fun y hy ↦ ?_⟩
-  · rw [Pi.smul_apply, norm_smul, Real.norm_of_nonneg hR.le]
-    exact (mul_le_of_le_one_left (norm_nonneg _) hR1).trans (h.norm_drift_le _ hy)
-  · rw [Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hR2]
-    exact (mul_le_of_le_one_left (abs_nonneg _) hR21).trans (h.abs_potential_le _ hy)
-  · rw [Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hR2]
-    exact mul_le_mul_of_nonneg_left (h.abs_rhs_le _ hy) hR2
-  · rw [Real.norm_of_nonneg hR.le]
-    exact (mul_le_of_le_one_left (by positivity) hR1).trans hκR
-  · rw [Real.norm_of_nonneg hR2]
-    exact (mul_le_of_le_one_left (by positivity) hR21).trans hκR
-  · rw [Real.norm_of_nonneg hR2]
-    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hΦ hRα) hR2
+  · rw [Pi.smul_apply, smul_eq_mul, abs_mul, abs_sq]
+    exact mul_le_mul_of_nonneg_left (h.abs_rhs_le _ hy) (sq_nonneg R)
+  · rw [Real.norm_of_nonneg (sq_nonneg R)]
+    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hΦ hRα) (sq_nonneg R)
   · rw [kolmogorovOp_comp_map, vFDeriv_comp_map, Function.comp_apply, h.eq _ hy]
     simp only [Pi.smul_apply, Function.comp_apply, smul_apply, map_smul, smul_eq_mul]
     ring
@@ -220,87 +194,26 @@ theorem abs_kolmogorovOp_frozen_sub_le (h : IsKineticSchauderSolution V α lam L
       (ρ ^ α * (Φ + κ * P₁ + κ * S + d * κ * P₂) + κ * (T / ρ) + κ * (ρ * P₁ + T)) *
         (r / ρ) ^ α := by
   have hκ : 0 ≤ κ := (norm_nonneg _).trans (h.norm_drift_le z hz)
-  have hα := Real.div_rpow hr.le hρ.le α
-  have hρα : 0 < ρ ^ α := by positivity
-  have h3 := sq_mul_abs_frozen_error_le (T₀ := (ρ * P₁ + T) / ρ ^ α) (T₁ := T / ρ / ρ ^ α)
-    (δ := r ^ α) zero_le_one hκ (by positivity) (by simpa using h.rhs_holder z hz r hr y hy)
-    ((one_mul _).trans_le h1) (l' := vFDeriv f z) (by
-      rw [one_mul, ← mul_le_mul_iff_right₀ hρ]
-      refine hT₁.trans_eq ?_
-      rw [hα]
-      field_simp) (by simpa using h.drift_holder z hz r hr y hy)
-    (by simpa using h.norm_drift_le z hz) (by simpa using h.abs_potential_le y hy.2)
-    (by simpa using h.potential_holder z hz r hr y hy) (hT₀.trans_eq (by rw [hα]; field_simp))
-    (h.abs_le z hz) (h.matrix_holder z hz r hr y hy) (P₂ := P₂)
-    (H := vFDeriv (vFDeriv f) y) (by rwa [one_pow, one_mul])
+  have hδ (s : ℝ) : s * (r / ρ) ^ α = s / ρ ^ α * r ^ α := by
+    rw [Real.div_rpow hr.le hρ.le]
+    ring
+  rw [hδ] at hT₀ hT₁ ⊢
+  have h3 := sq_mul_abs_frozen_error_le (T₁ := T / ρ ^ α / ρ) (δ := r ^ α) (l' := vFDeriv f z)
+    (H := vFDeriv (vFDeriv f) y) (P₂ := P₂) zero_le_one hκ (by positivity)
+    (by simpa using h.rhs_holder z hz r hr y hy) ((one_mul _).trans_le h1)
+    (by rwa [one_mul, div_mul_eq_mul_div, le_div_iff₀' hρ])
+    (by simpa using h.drift_holder z hz r hr y hy) (by simpa using h.norm_drift_le z hz)
+    (by simpa using h.abs_potential_le y hy.2) (by simpa using h.potential_holder z hz r hr y hy)
+    hT₀ (h.abs_le z hz) (h.matrix_holder z hz r hr y hy) (by rwa [one_pow, one_mul])
   rw [one_pow, one_mul] at h3
   convert h3 using 1
   · rw [kolmogorovOp_eq_add (A z) (A y), h.eq y hy.2, h.eq z hz]
     simp only [map_sub, sub_apply]
     ring_nf
-  · rw [hα]
-    field_simp
+  · field_simp
     ring
 
 end IsKineticSchauderSolution
-
-/-- **The size of the frozen data** at the scale `ρ ≤ 1`, where `w = ρ^α`: all constants are bounded
-by multiples of `S + Φ + ρ P₁ + ρ² w P₂`. -/
-private theorem frozen_data_le {n κ Λ C₁ ρ w S Φ P₁ P₂ G T : ℝ} (hn : 0 ≤ n) (hκ : 0 ≤ κ)
-    (hΛ : 0 ≤ Λ) (hC₁ : 0 ≤ C₁) (hρ : 0 < ρ) (hρw : ρ ≤ w) (hw1 : w ≤ 1) (hS : 0 ≤ S) (hΦ : 0 ≤ Φ)
-    (hP₁ : 0 ≤ P₁) (hP₂ : 0 ≤ P₂) (hG : G ≤ κ * P₁ + κ * S + Φ)
-    (hT : T = C₁ * (S + ρ ^ 2 * (κ * P₁ + κ * S + Φ + n * (Λ + Λ) * P₂))) :
-    S + ρ ^ 2 * G + ρ ^ 2 * (w * (Φ + κ * P₁ + κ * S + n * κ * P₂) + κ * (T / ρ) +
-        κ * (ρ * P₁ + T)) ≤
-      (3 + 3 * κ + n * κ + 2 * κ * (C₁ * (1 + κ + 2 * n * Λ))) *
-        (S + Φ + ρ * P₁ + ρ ^ 2 * w * P₂) := by
-  set Q := S + Φ + ρ * P₁ + ρ ^ 2 * w * P₂ with hQ
-  have hw : 0 < w := hρ.trans_le hρw
-  have hρ1 := hρw.trans hw1
-  have hρ2 : ρ ^ 2 ≤ ρ := by nlinarith
-  have hP₁ρ : 0 ≤ ρ * P₁ := by positivity
-  have hP₂ρ : 0 ≤ ρ ^ 2 * w * P₂ := by positivity
-  have h1 : ρ ^ 2 * (κ * P₁ + κ * S + Φ) ≤ κ * (ρ * P₁) + κ * S + Φ := by
-    have h2 : ρ ^ 2 * (κ * P₁) ≤ ρ * (κ * P₁) := by gcongr
-    have h3 : ρ ^ 2 * (κ * S + Φ) ≤ κ * S + Φ :=
-      mul_le_of_le_one_left (by positivity) (hρ2.trans hρ1)
-    linarith
-  have h2 : ρ * T ≤ C₁ * (1 + κ + 2 * n * Λ) * Q := by
-    have h3 : ρ * (ρ ^ 2 * (κ * P₁ + κ * S + Φ)) ≤ κ * (ρ * P₁) + κ * S + Φ :=
-      (mul_le_of_le_one_left (by positivity) hρ1).trans h1
-    have h4 : ρ * (ρ ^ 2 * P₂) ≤ w * (ρ ^ 2 * P₂) := by gcongr
-    have h5 : ρ * S ≤ S := mul_le_of_le_one_left hS hρ1
-    have h6 : 0 ≤ n * Λ := by positivity
-    rw [hT, mul_left_comm, mul_assoc C₁]
-    refine mul_le_mul_of_nonneg_left ?_ hC₁
-    have h7 := mul_le_mul_of_nonneg_left h4 h6
-    have h8 : 0 ≤ κ * Φ + 2 * (n * Λ * (S + Φ + ρ * P₁)) + ρ * P₁ +
-        (1 + κ) * (ρ ^ 2 * w * P₂) := by positivity
-    rw [hQ]
-    linarith
-  have hT0 : 0 ≤ T := by rw [hT]; positivity
-  have h3 : ρ ^ 2 * (w * (Φ + κ * P₁ + κ * S + n * κ * P₂)) ≤
-      Φ + κ * (ρ * P₁) + κ * S + n * κ * (ρ ^ 2 * w * P₂) := by
-    have h4 : ρ ^ 2 * w * (κ * P₁) ≤ ρ * (κ * P₁) :=
-      mul_le_mul_of_nonneg_right ((mul_le_of_le_one_right (sq_nonneg ρ) hw1).trans hρ2)
-        (by positivity)
-    have h5 : ρ ^ 2 * w * (κ * S + Φ) ≤ κ * S + Φ :=
-      mul_le_of_le_one_left (by positivity) ((mul_le_of_le_one_right (sq_nonneg ρ) hw1).trans
-        (hρ2.trans hρ1))
-    linarith
-  have h4 : ρ ^ 2 * (κ * (T / ρ)) = κ * (ρ * T) := by field_simp
-  have h5 : ρ ^ 2 * (κ * (ρ * P₁ + T)) ≤ κ * (ρ * P₁) + κ * (ρ * T) := by
-    have h6 : ρ ^ 2 * (κ * (ρ * P₁)) ≤ κ * (ρ * P₁) :=
-      mul_le_of_le_one_left (by positivity) (hρ2.trans hρ1)
-    have h7 : ρ ^ 2 * (κ * T) ≤ ρ * (κ * T) := by gcongr
-    linarith
-  have h6 := mul_le_mul_of_nonneg_left h2 hκ
-  have h7 := mul_le_mul_of_nonneg_left hG (sq_nonneg ρ)
-  have h8 : 0 ≤ 3 * (ρ * P₁) + (3 + 3 * κ) * (ρ ^ 2 * w * P₂) + (1 + 3 * κ) * Φ + (2 + κ) * S +
-      n * κ * (S + Φ + ρ * P₁) := by positivity
-  rw [mul_add, mul_add, h4]
-  rw [hQ] at h6 ⊢
-  linarith
 
 /-- **The equation with the coefficients frozen at `z`**: the operator with the coefficients `A(z)`
 is Hölder continuous at `z`, and the size of the data contains the bound `P₂` of the second-order
@@ -318,31 +231,57 @@ theorem exists_frozen_holder (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
           C * (S + Φ + ρ * P₁ + ρ ^ 2 * ρ ^ α * P₂) ∧
         ∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cyl z r,
           |kolmogorovOp (A z) f y - kolmogorovOp (A z) f z| ≤ M * (r / ρ) ^ α := by
-  obtain ⟨C₁, hC₁, hgrad⟩ := exists_vFDeriv_sub_le d hα hα1 hlam Lam
-  refine ⟨3 + 3 * κ + d * κ + 2 * κ * (C₁ * (1 + κ + 2 * d * max Lam 0)), by positivity,
+  have hΛ : 0 ≤ max Lam 0 := le_max_right _ _
+  obtain ⟨C₁, hC₁, hgrad⟩ := exists_vFDeriv_sub_le d hα hα1 hlam (max Lam 0)
+  set K := C₁ * (1 * (2 + 2 * κ) + d * (max Lam 0 + max Lam 0) * 1) with hK
+  refine ⟨1 + (2 * κ + 1) + (1 * (1 + 2 * κ) + d * κ + κ * K + κ * (1 * (1 + K))), by positivity,
     fun U z ρ Φ S P₁ P₂ A b c g f hU hf hsub h hρ hρ1 hΦ h1 h2 ↦ ?_⟩
   have hz : z ∈ cyl z (2 * ρ) := self_mem_cyl z (by positivity)
   have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le z hz)
-  have hP₁ : 0 ≤ P₁ := (norm_nonneg _).trans (h1 z hz)
-  have hP₂ : 0 ≤ P₂ := (norm_nonneg _).trans (h2 z hz)
-  have hΛ : 0 ≤ Lam := (norm_nonneg _).trans (h.upper z hz)
-  have hρsub : cyl z ρ ⊆ cyl z (2 * ρ) := (kinetic d).cyl_mono z (by linarith)
-  set N := κ * P₁ + κ * S + Φ + d * (Lam + Lam) * P₂ with hN
-  set T := C₁ * (S + ρ ^ 2 * N) with hT
-  refine ⟨ρ ^ α * (Φ + κ * P₁ + κ * S + d * κ * P₂) + κ * (T / ρ) + κ * (ρ * P₁ + T), by positivity,
-    ?_, fun r hr hrρ y hy ↦ ?_⟩
-  · rw [max_eq_left hΛ]
-    exact frozen_data_le d.cast_nonneg hκ hΛ hC₁.le hρ
-      (Real.self_le_rpow_of_le_one hρ.le hρ1 hα1.le) (Real.rpow_le_one hρ.le hρ1 hα.le) hS hΦ.le hP₁
-      hP₂ (h.abs_kolmogorovOp_le hz (h1 z hz)) hT
-  · have hy' := hρsub ((kinetic d).cyl_mono z hrρ hy)
-    obtain ⟨h3, h4⟩ := hgrad (A z) U z ρ N S f (h.lower z hz) (h.upper z hz) hU hf hsub hρ
-      (by positivity) (fun w hw ↦ h.abs_kolmogorovOp_frozen_le hw hz (h1 w hw) (h2 w hw)) h.abs_le r
-      hr hrρ y hy
-    refine h.abs_kolmogorovOp_frozen_sub_le hz hρ hr ⟨hy, hy'⟩ (h1 y hy') (h2 y hy') h3
-      (h4.trans ?_)
-    gcongr
-    exact h1 z hz
+  have hP₁ : 0 ≤ ρ * P₁ := mul_nonneg hρ.le ((norm_nonneg _).trans (h1 z hz))
+  have hw : 0 < ρ ^ α := by positivity
+  have hρw : ρ ≤ ρ ^ α := Real.self_le_rpow_of_le_one hρ.le hρ1 hα1.le
+  have hw1 : ρ ^ α ≤ 1 := Real.rpow_le_one hρ.le hρ1 hα.le
+  have hP₂ : 0 ≤ ρ ^ 2 * ρ ^ α * P₂ :=
+    mul_nonneg (by positivity) ((norm_nonneg _).trans (h2 z hz))
+  -- all data are bounded by multiples of `q`
+  obtain ⟨q, hq⟩ : ∃ q, S + Φ + ρ * P₁ + ρ ^ 2 * ρ ^ α * P₂ = ρ ^ 2 * q :=
+    ⟨_, (mul_div_cancel₀ _ (by positivity)).symm⟩
+  have hq0 : 0 < q := pos_of_mul_pos_right (by linarith : 0 < ρ ^ 2 * q) (sq_nonneg ρ)
+  have hqρ : ρ ^ 2 * q ≤ ρ * q := by gcongr; exact pow_le_of_le_one hρ.le hρ1 two_ne_zero
+  have hqq : ρ * q ≤ q := mul_le_of_le_one_left hq0.le hρ1
+  have h' : IsKineticSchauderSolution (cyl z (2 * ρ)) α lam (max Lam 0) κ q q A b c g f :=
+    { h.mono_rhs (by linarith : Φ ≤ q) with
+      upper := fun y hy ↦ (h.upper y hy).trans (le_max_left _ _)
+      abs_le := fun y hy ↦ (h.abs_le y hy).trans (by linarith) }
+  have h1' : ∀ y ∈ cyl z (2 * ρ), ‖vFDeriv f y‖ ≤ q := fun y hy ↦
+    (h1 y hy).trans (le_of_mul_le_mul_left (by linarith) hρ)
+  have h2' : ∀ y ∈ cyl z (2 * ρ), ‖vFDeriv (vFDeriv f) y‖ ≤ q / ρ ^ α := fun y hy ↦
+    (h2 y hy).trans ((le_div_iff₀' hw).2 (le_of_mul_le_mul_left (by linarith) (sq_pos_of_pos hρ)))
+  rw [hq]
+  refine ⟨(1 * (1 + 2 * κ) + d * κ + κ * K + κ * (1 * (1 + K))) * q, by positivity, ?_,
+    fun r hr hrρ y hy ↦ ?_⟩
+  · linarith [mul_le_mul_of_nonneg_left (h'.abs_kolmogorovOp_le hz (h1' z hz)) (sq_nonneg ρ)]
+  have hy' := (kinetic d).cyl_mono z (by linarith : r ≤ 2 * ρ) hy
+  have h3 := hgrad (A z) U z ρ _ (ρ ^ 2 * q) f (h'.lower z hz) (h'.upper z hz) hU hf hsub hρ
+    (by positivity) (fun w hw ↦ h'.abs_kolmogorovOp_frozen_le hw hz (h1' w hw) (h2' w hw))
+    (fun w hw ↦ (h.abs_le w hw).trans (by linarith)) r hr hrρ y hy
+  have hT : C₁ * (ρ ^ 2 * q + ρ ^ 2 * (κ * q + κ * q + q +
+      d * (max Lam 0 + max Lam 0) * (q / ρ ^ α))) ≤ K * (ρ * q) := by
+    calc _ = C₁ * (ρ * (2 + 2 * κ) + d * (max Lam 0 + max Lam 0) * (ρ / ρ ^ α)) * (ρ * q) := by
+          field_simp
+          ring
+      _ ≤ _ := by
+        rw [hK]
+        gcongr
+        exact (div_le_one hw).2 hρw
+  refine (h'.abs_kolmogorovOp_frozen_sub_le (T := K * (ρ * q)) hz hρ hr ⟨hy, hy'⟩ (h1' y hy')
+    (h2' y hy') (h3.1.trans (by gcongr)) (h3.2.trans (by gcongr; exact h1' z hz))).trans ?_
+  gcongr
+  calc _ = (ρ ^ α * (1 + 2 * κ) + d * κ + κ * K + κ * (ρ * (1 + K))) * q := by
+        field_simp
+        ring
+    _ ≤ _ := by gcongr
 
 /-- **The second-order estimate at one point** for Hölder continuous coefficients. Let `f` be a
 solution on `Q_{2ρ}(z)`, `ρ ≤ 1`, with `|∇ᵥ f| ≤ P₁` and `|∇ᵥ² f| ≤ P₂` there. Then the polynomial
@@ -368,46 +307,43 @@ theorem exists_kinetic_local_estimate (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 
   obtain ⟨C₃, hC₃0, hfr⟩ := exists_frozen_holder d hα hα1 hlam Lam hκ
   obtain ⟨C₂, hC₂, happ⟩ := exists_kinetic_approximation d hα hα1 hlam Lam
   obtain ⟨K, hK, hcoeff⟩ := exists_kinPoly_coeff_le d
-  refine ⟨max C₃ (max (C₂ * C₃) (K * (1 + C₂ * C₃))), by positivity,
+  refine ⟨K * (1 + C₂ * C₃) + (C₃ + C₂ * C₃), by positivity,
     fun U z ρ Φ S P₁ P₂ A b c g f hU hf hsub h hρ hρ1 hΦ h1 h2 ↦ ?_⟩
   have hz : z ∈ cyl z (2 * ρ) := self_mem_cyl z (by positivity)
   have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le z hz)
-  have hP₁ : 0 ≤ P₁ := (norm_nonneg _).trans (h1 z hz)
-  have hP₂ : 0 ≤ P₂ := (norm_nonneg _).trans (h2 z hz)
+  have hP : 0 ≤ Φ + ρ * P₁ + ρ ^ 2 * ρ ^ α * P₂ := by
+    have hP₁ : 0 ≤ P₁ := (norm_nonneg _).trans (h1 z hz)
+    have hP₂ : 0 ≤ P₂ := (norm_nonneg _).trans (h2 z hz)
+    positivity
   have hρsub : cyl z ρ ⊆ cyl z (2 * ρ) := (kinetic d).cyl_mono z (by linarith)
-  set Q := S + Φ + ρ * P₁ + ρ ^ 2 * ρ ^ α * P₂ with hQ
   obtain ⟨M, hM, hsize, hfreeze⟩ := hfr U z ρ Φ S P₁ P₂ A b c g f hU hf hsub h hρ hρ1 hΦ h1 h2
   obtain ⟨c', l, B, a, hB, hp⟩ := happ (A z) U z ρ _ M S f (h.lower z hz) (h.upper z hz) hU hf
     (hρsub.trans hsub) hρ hM hfreeze fun y hy ↦ h.abs_le y (hρsub hy)
+  set Q := S + Φ + ρ * P₁ + ρ ^ 2 * ρ ^ α * P₂
+  have hSQ : S ≤ Q := by linarith
+  have hQ0 : 0 ≤ Q := hS.trans hSQ
   have hp' : ∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cyl z r,
       |f y - kinPoly z c' l B a y| ≤ C₂ * C₃ * Q * (r / ρ) ^ (2 + α) := fun r hr hrρ y hy ↦ by
     refine (hp r hr hrρ y hy).trans ?_
     rw [mul_assoc C₂ C₃]
     gcongr
-  have hQ0 : 0 ≤ Q := by positivity
   obtain ⟨rfl, rfl, rfl⟩ := hf.eq_taylor_of_approx hα hU hρ (by positivity) (hρsub.trans hsub) hB
     hp'
+  have hρM : ρ ^ 2 * M ≤ C₃ * Q := by
+    linarith [(by positivity : 0 ≤ ρ ^ 2 * |kolmogorovOp (A z) f z|)]
   refine ⟨?_, fun r hr hrρ y hy ↦ ?_, a, fun r hr hrρ y hy ↦ (hp' r hr hrρ y hy).trans ?_⟩
-  · refine ((hcoeff z ρ ((1 + C₂ * C₃) * Q) (f z) a (vFDeriv f z) _ hρ hB fun y hy ↦
-      ?_).2.2.1).trans ?_
+  · refine ((hcoeff z ρ ((1 + C₂ * C₃) * Q) (f z) a (vFDeriv f z) _ hρ hB
+      fun y hy ↦ ?_).2.2.1).trans ?_
     · have h3 := hp' ρ hρ le_rfl y hy
       rw [div_self hρ.ne', Real.one_rpow, mul_one, abs_sub_comm] at h3
-      have h4 := h.abs_le y (hρsub hy)
-      have h5 : S ≤ Q := by
-        have : 0 ≤ Φ + ρ * P₁ + ρ ^ 2 * ρ ^ α * P₂ := by positivity
-        linarith
-      have h6 := abs_sub_abs_le_abs_sub (kinPoly z (f z) (vFDeriv f z) (vFDeriv (vFDeriv f) z) a y)
-        (f y)
-      linarith
+      linarith [h.abs_le y (hρsub hy), (abs_sub_abs_le_abs_sub _ _).trans h3]
     · rw [← mul_assoc]
       gcongr
-      exact (le_max_right _ _).trans (le_max_right _ _)
-  · have h3 := mul_le_mul_of_nonneg_left (hfreeze r hr hrρ y hy) (sq_nonneg ρ)
-    rw [← mul_assoc] at h3
-    refine h3.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
-    have h4 : 0 ≤ S + ρ ^ 2 * |kolmogorovOp (A z) f z| := by positivity
-    exact (by linarith : ρ ^ 2 * M ≤ C₃ * Q).trans (by gcongr; exact le_max_left _ _)
+      exact le_add_of_nonneg_right (by positivity)
+  · calc _ ≤ ρ ^ 2 * (M * (r / ρ) ^ α) := by gcongr; exact hfreeze r hr hrρ y hy
+      _ ≤ C₃ * Q * (r / ρ) ^ α := by rw [← mul_assoc]; gcongr
+      _ ≤ _ := by gcongr; linarith [(by positivity : 0 ≤ K * (1 + C₂ * C₃) + C₂ * C₃)]
   · gcongr
-    exact (le_max_left _ _).trans (le_max_right _ _)
+    linarith [(by positivity : 0 ≤ K * (1 + C₂ * C₃) + C₃)]
 
 end EllipticRegularity.Kinetic

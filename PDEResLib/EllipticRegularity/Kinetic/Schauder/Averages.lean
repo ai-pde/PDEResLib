@@ -7,7 +7,9 @@ import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
 
 The function `z ↦ ∫ k(τ) g(z ∘ ζ(τ)) dν(τ)` is smooth if `g` is smooth with compact support, and its
 derivatives are averages of derivatives of `g`. The right translation by `ζ` is affine, and its
-differential maps `(0, 0, a)` to `(0, ζ_t a, a)`.
+differential maps `(0, 0, a)` to `(0, ζ_t a, a)`. The differential of an average over affine maps is
+again such an average, with weights in the linear maps, and this gives the derivatives of all
+orders.
 
 ## Main definitions
 
@@ -27,13 +29,9 @@ noncomputable section
 
 namespace EllipticRegularity.Kinetic
 
-variable {d : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {Ω : Type*}
-  [MeasurableSpace Ω] {ν : Measure Ω} {ζ : Ω → Phase d} {k : Ω → ℝ} {g : Phase d → F}
-
-/-- The map `(t, x, v) ↦ (0, v, 0)`, the nilpotent part of the free flow. -/
-def flowShift (d : ℕ) : Phase d →L[ℝ] Phase d :=
-  (ContinuousLinearMap.inr ℝ ℝ _).comp ((ContinuousLinearMap.inl ℝ _ _).comp
-    ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ ℝ _)))
+variable {d : ℕ} {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
+  [NormedSpace ℝ G] {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} {ζ : Ω → Phase d} {k : Ω → ℝ}
+  {g : Phase d → F}
 
 /-- The differential of the right translation by `ζ`. -/
 def rightDiff (ζ : Phase d) : Phase d →L[ℝ] Phase d :=
@@ -45,45 +43,145 @@ theorem rightDiff_apply (ζ a : Phase d) : rightDiff ζ a = (a.1, a.2.1 + ζ.1 �
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [rightDiff, flowShift]
 
 /-- Right translations are affine. -/
+theorem kmul_eq_rightDiff_add (z ζ : Phase d) : kmul z ζ = rightDiff ζ z + ζ := by
+  rw [rightDiff_apply]
+  exact Prod.ext rfl (Prod.ext (add_right_comm _ _ _) rfl)
+
+/-- The differential of a right translation. -/
 theorem hasFDerivAt_kmul_left (ζ z : Phase d) :
     HasFDerivAt (fun z ↦ kmul z ζ) (rightDiff ζ) z := by
-  have h : (fun z ↦ kmul z ζ) = fun z ↦ rightDiff ζ z + ζ := by
-    ext1 z
-    rw [rightDiff_apply]
-    refine Prod.ext rfl (Prod.ext ?_ rfl)
-    simp only [kmul, Prod.snd_add, Prod.fst_add]
-    abel
-  rw [h]
+  simp only [kmul_eq_rightDiff_add]
   exact (rightDiff ζ).hasFDerivAt.add_const ζ
+
+/-! ### Averages with weights in the linear maps -/
+
+section OperatorWeight
+
+variable {L : Ω → F →L[ℝ] G} {T : ℝ}
+
+/-- The weight `D ↦ L ∘ D ∘ R` with the differential `R` of the right translation by `ζ`, which
+occurs in the differential of an average with the weight `L`. -/
+private def diffWeight (ζ : Phase d) (L : F →L[ℝ] G) : (Phase d →L[ℝ] F) →L[ℝ] Phase d →L[ℝ] G :=
+  (ContinuousLinearMap.compL ℝ _ F G L).comp
+    ((ContinuousLinearMap.compL ℝ _ _ F).flip (rightDiff ζ))
+
+/-- Measurable and bounded weights in the linear maps. -/
+private def IsWeight (ν : Measure Ω) (L : Ω → F →L[ℝ] G) : Prop :=
+  AEStronglyMeasurable L ν ∧ ∃ K, ∀ᵐ τ ∂ν, ‖L τ‖ ≤ K
+
+/-- The weight of the differential is measurable and bounded. -/
+private theorem IsWeight.diffWeight (hL : IsWeight ν L) (hζ : AEStronglyMeasurable ζ ν)
+    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) : IsWeight ν (fun τ ↦ diffWeight (ζ τ) (L τ)) := by
+  obtain ⟨hL, K, hK⟩ := hL
+  have hc : Continuous fun p : Phase d × (F →L[ℝ] G) ↦ Kinetic.diffWeight p.1 p.2 := by
+    unfold Kinetic.diffWeight rightDiff; fun_prop
+  refine ⟨hc.comp_aestronglyMeasurable (hζ.prodMk hL),
+    K * (‖ContinuousLinearMap.id ℝ (Phase d)‖ + T * ‖flowShift d‖), ?_⟩
+  filter_upwards [hT, hK] with τ h1 h2
+  have hK0 := (norm_nonneg _).trans h2
+  have hT0 := (abs_nonneg _).trans h1
+  have hR : ‖rightDiff (ζ τ)‖ ≤ ‖ContinuousLinearMap.id ℝ (Phase d)‖ + T * ‖flowShift d‖ :=
+    (norm_add_le _ _).trans (by rw [norm_smul, Real.norm_eq_abs]; gcongr)
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun D ↦ ?_
+  calc ‖(L τ).comp (D.comp (rightDiff (ζ τ)))‖ ≤ ‖L τ‖ * (‖D‖ * ‖rightDiff (ζ τ)‖) :=
+        ((L τ).opNorm_comp_le _).trans (by gcongr; exact D.opNorm_comp_le _)
+    _ ≤ K * (‖D‖ * (‖ContinuousLinearMap.id ℝ (Phase d)‖ + T * ‖flowShift d‖)) := by gcongr
+    _ = _ := by ring
+
+/-- The function under the integral is integrable. -/
+private theorem integrable_opAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hL : IsWeight ν L) (hg : Continuous g) (hgc : HasCompactSupport g) (z : Phase d) :
+    Integrable (fun τ ↦ L τ (g (kmul z (ζ τ)))) ν := by
+  obtain ⟨hL, K, hK⟩ := hL
+  obtain ⟨C, hC⟩ := hgc.exists_bound_of_continuous hg
+  have hm : Continuous fun ζ ↦ g (kmul z ζ) :=
+    hg.comp (contDiff_kmul.continuous.comp (by fun_prop : Continuous fun ζ ↦ (z, ζ)))
+  refine .of_bound ((ContinuousLinearMap.id ℝ _).aestronglyMeasurable_comp₂ hL
+    (hm.comp_aestronglyMeasurable hζ)) (K * C) ?_
+  filter_upwards [hK] with τ hτ using (L τ).le_of_opNorm_le_of_le hτ (hC _)
+
+/-- The function under the integral in the differential is integrable. -/
+private theorem integrable_fderiv_opAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hL : IsWeight ν L) (hg : ContDiff ℝ 1 g)
+    (hgc : HasCompactSupport g) (z : Phase d) :
+    Integrable (fun τ ↦ diffWeight (ζ τ) (L τ) (fderiv ℝ g (kmul z (ζ τ)))) ν :=
+  integrable_opAverage hζ (hL.diffWeight hζ hT) (hg.continuous_fderiv one_ne_zero)
+    (hgc.fderiv (𝕜 := ℝ)) z
+
+/-- **Differentiation of averages.** The differential is an average of the same kind. -/
+private theorem hasFDerivAt_opAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hL : IsWeight ν L) (hg : ContDiff ℝ 1 g)
+    (hgc : HasCompactSupport g) (z : Phase d) :
+    HasFDerivAt (fun z ↦ ∫ τ, L τ (g (kmul z (ζ τ))) ∂ν)
+      (∫ τ, diffWeight (ζ τ) (L τ) (fderiv ℝ g (kmul z (ζ τ))) ∂ν) z := by
+  obtain ⟨C, hC⟩ := exists_norm_fderiv_le_of_hasCompactSupport hg hgc
+  have hi := integrable_opAverage hζ hL hg.continuous hgc
+  obtain ⟨K, hK⟩ := (hL.diffWeight hζ hT).2
+  refine hasFDerivAt_integral_of_dominated_of_fderiv_le (bound := fun _ ↦ K * C)
+    (F' := fun z τ ↦ diffWeight (ζ τ) (L τ) (fderiv ℝ g (kmul z (ζ τ)))) univ_mem
+    (.of_forall fun z ↦ (hi z).1) (hi z)
+    (integrable_fderiv_opAverage hζ hT hL hg hgc z).1 ?_ (integrable_const _)
+    (.of_forall fun τ z _ ↦ ?_)
+  · filter_upwards [hK] with τ hτ z _ using ContinuousLinearMap.le_of_opNorm_le_of_le _ hτ (hC _)
+  · exact (L τ).hasFDerivAt.comp z
+      ((hg.differentiable one_ne_zero _).hasFDerivAt.comp z (hasFDerivAt_kmul_left (ζ τ) z))
+
+/-- Averages of smooth functions with compact support are smooth. -/
+private theorem contDiff_opAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hL : IsWeight ν L) (hg : ContDiff ℝ ∞ g)
+    (hgc : HasCompactSupport g) :
+    ContDiff ℝ ∞ fun z ↦ ∫ τ, L τ (g (kmul z (ζ τ))) ∂ν := by
+  refine contDiff_infty.2 fun n ↦ ?_
+  have h := hasFDerivAt_opAverage hζ hT hL (hg.of_le (WithTop.coe_le_coe.2 le_top)) hgc
+  induction n generalizing F G with
+  | zero => exact contDiff_zero.2 (continuous_iff_continuousAt.2 fun z ↦ (h z).continuousAt)
+  | succ n ih =>
+    have hD := hg.fderiv_right (m := ∞) (by simp)
+    have hL' := hL.diffWeight hζ hT
+    exact contDiff_succ_iff_hasFDerivAt.2 ⟨_, ih hL' hD (hgc.fderiv (𝕜 := ℝ))
+      (hasFDerivAt_opAverage hζ hT hL' (hD.of_le (WithTop.coe_le_coe.2 le_top))
+        (hgc.fderiv (𝕜 := ℝ))), h⟩
+
+end OperatorWeight
+
+/-! ### Averages with weights in the numbers -/
 
 /-- The **average** `∫ k(τ) g(z ∘ ζ(τ)) dν(τ)` over right translations. -/
 def rightAverage (ν : Measure Ω) (ζ : Ω → Phase d) (k : Ω → ℝ) (g : Phase d → F) (z : Phase d) :
     F :=
   ∫ τ, k τ • g (kmul z (ζ τ)) ∂ν
 
+/-- A weight in the numbers as a weight in the linear maps. -/
+private theorem isWeight_lsmul (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] {K : ℝ}
+    (hk : AEStronglyMeasurable k ν) (hK : ∀ᵐ τ ∂ν, |k τ| ≤ K) :
+    IsWeight ν (fun τ ↦ ContinuousLinearMap.lsmul ℝ ℝ (E := F) (k τ)) :=
+  ⟨(ContinuousLinearMap.lsmul ℝ ℝ (E := F)).continuous.comp_aestronglyMeasurable hk, K,
+    hK.mono fun _ h ↦ (ContinuousLinearMap.opNorm_lsmul_apply_le _).trans h⟩
+
 /-- The function under the integral is integrable. -/
 theorem integrable_rightAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
     (hk : AEStronglyMeasurable k ν) {K : ℝ} (hK : ∀ᵐ τ ∂ν, |k τ| ≤ K) (hg : Continuous g)
-    (hgc : HasCompactSupport g) (z : Phase d) : Integrable (fun τ ↦ k τ • g (kmul z (ζ τ))) ν := by
-  obtain ⟨C, hC⟩ := hgc.exists_bound_of_continuous hg
-  have hm : Continuous fun ζ ↦ g (kmul z ζ) :=
-    hg.comp (contDiff_kmul.continuous.comp (by fun_prop : Continuous fun ζ ↦ (z, ζ)))
-  refine .of_bound (hk.smul (hm.comp_aestronglyMeasurable hζ)) (K * C) ?_
-  filter_upwards [hK] with τ hτ
-  rw [norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul hτ (hC _) (norm_nonneg _) ((abs_nonneg _).trans hτ)
+    (hgc : HasCompactSupport g) (z : Phase d) : Integrable (fun τ ↦ k τ • g (kmul z (ζ τ))) ν :=
+  integrable_opAverage hζ (isWeight_lsmul F hk hK) hg hgc z
 
-/-- The composition of the differential with a linear map has compact support. -/
-private theorem hasCompactSupport_fderiv_comp (hgc : HasCompactSupport g)
-    (L : Phase d →L[ℝ] Phase d) : HasCompactSupport fun w ↦ (fderiv ℝ g w).comp L :=
-  (hgc.fderiv (𝕜 := ℝ)).mono fun w hw h ↦ hw (by simp [h])
+/-- **Averages of smooth functions with compact support are smooth.** -/
+theorem contDiff_rightAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hk : AEStronglyMeasurable k ν) {K T : ℝ} (hK : ∀ᵐ τ ∂ν, |k τ| ≤ K)
+    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) :
+    ContDiff ℝ ∞ (rightAverage ν ζ k g) :=
+  contDiff_opAverage hζ hT (isWeight_lsmul F hk hK) hg hgc
 
-/-- A bound of the product of a weight with the time of the translations. -/
-private theorem ae_abs_mul_fst_le {K T : ℝ} (hK : ∀ᵐ τ ∂ν, |k τ| ≤ K)
-    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) : ∀ᵐ τ ∂ν, |k τ * (ζ τ).1| ≤ K * T := by
-  filter_upwards [hK, hT] with τ h1 h2
-  rw [abs_mul]
-  exact mul_le_mul h1 h2 (abs_nonneg _) ((abs_nonneg _).trans h1)
+/-- The function under the integral in the part of the differential which comes from `flowShift` is
+integrable. -/
+private theorem integrable_fderiv_comp_flowShift [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
+    (hk : AEStronglyMeasurable k ν) {K T : ℝ} (hK : ∀ᵐ τ ∂ν, |k τ| ≤ K)
+    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) (z : Phase d) :
+    Integrable (fun τ ↦ (k τ * (ζ τ).1) • (fderiv ℝ g (kmul z (ζ τ))).comp (flowShift d)) ν := by
+  have hc : HasCompactSupport fun w ↦ (fderiv ℝ g w).comp (flowShift d) :=
+    (hgc.fderiv (𝕜 := ℝ)).mono fun w hw h ↦ hw (by simp [h])
+  simp only [mul_comm (k _), mul_smul]
+  exact (integrable_rightAverage hζ hk hK ((hg.continuous_fderiv one_ne_zero).clm_comp
+    continuous_const) hc z).bdd_smul T hζ.fst hT
 
 /-- **Differentiation of averages.** -/
 theorem hasFDerivAt_rightAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
@@ -92,48 +190,12 @@ theorem hasFDerivAt_rightAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurabl
     HasFDerivAt (rightAverage ν ζ k g) (rightAverage ν ζ k (fderiv ℝ g) z +
       rightAverage ν ζ (fun τ ↦ k τ * (ζ τ).1)
         (fun w ↦ (fderiv ℝ g w).comp (flowShift d)) z) z := by
-  have hD := hg.continuous_fderiv one_ne_zero
-  have hDc := hgc.fderiv (𝕜 := ℝ)
-  obtain ⟨C, hC⟩ := hDc.exists_bound_of_continuous hD
-  have hkT := ae_abs_mul_fst_le hK hT
-  have i1 := integrable_rightAverage hζ hk hK hD hDc
-  have i2 := integrable_rightAverage (k := fun τ ↦ k τ * (ζ τ).1) hζ (hk.mul hζ.fst) hkT
-    (hD.clm_comp continuous_const) (hasCompactSupport_fderiv_comp hgc (flowShift d))
-  rw [rightAverage, rightAverage, ← integral_add (i1 z) (i2 z)]
-  refine (hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F' := fun z τ ↦ k τ • fderiv ℝ g (kmul z (ζ τ)) +
-      (k τ * (ζ τ).1) • (fderiv ℝ g (kmul z (ζ τ))).comp (flowShift d))
-    (bound := fun _ ↦ K * C + K * T * (C * ‖flowShift d‖)) univ_mem
-    (.of_forall fun z ↦ (integrable_rightAverage hζ hk hK hg.continuous hgc z).1)
-    (integrable_rightAverage hζ hk hK hg.continuous hgc z) ((i1 z).add (i2 z)).1 ?_
-    (integrable_const _) (.of_forall fun τ z _ ↦ ?_))
-  · filter_upwards [hK, hkT] with τ h1 h2 w _
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_smul, Real.norm_eq_abs]
-    · exact mul_le_mul h1 (hC _) (norm_nonneg _) ((abs_nonneg _).trans h1)
-    · exact mul_le_mul h2 ((ContinuousLinearMap.opNorm_comp_le _ _).trans
-        (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _))) (norm_nonneg _)
-          ((abs_nonneg _).trans h2)
-  · refine (((hg.differentiable one_ne_zero _).hasFDerivAt.comp z
-      (hasFDerivAt_kmul_left (ζ τ) z)).const_smul (k τ)).congr_fderiv
-        (ContinuousLinearMap.ext fun a ↦ ?_)
-    simp [rightDiff, mul_smul]
-
-/-- **Averages of smooth functions with compact support are smooth.** -/
-theorem contDiff_rightAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
-    (hk : AEStronglyMeasurable k ν) {K T : ℝ} (hK : ∀ᵐ τ ∂ν, |k τ| ≤ K)
-    (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) :
-    ContDiff ℝ ∞ (rightAverage ν ζ k g) := by
-  refine contDiff_infty.2 fun n ↦ ?_
-  induction n generalizing F k K with
-  | zero =>
-    exact contDiff_zero.2 (continuous_iff_continuousAt.2 fun z ↦ (hasFDerivAt_rightAverage hζ hk hK
-      hT (hg.of_le (WithTop.coe_le_coe.2 le_top)) hgc z).continuousAt)
-  | succ n ih =>
-    have h := hasFDerivAt_rightAverage hζ hk hK hT (hg.of_le (WithTop.coe_le_coe.2 le_top)) hgc
-    have hD := hg.fderiv_right (m := ∞) (by simp)
-    refine contDiff_succ_iff_hasFDerivAt.2 ⟨_, ?_, h⟩
-    exact (ih hk hK hD (hgc.fderiv (𝕜 := ℝ))).add (ih (hk.mul hζ.fst)
-      (ae_abs_mul_fst_le hK hT) (hD.clm_comp contDiff_const) (hasCompactSupport_fderiv_comp hgc _))
+  refine (hasFDerivAt_opAverage hζ hT (isWeight_lsmul F hk hK) hg hgc z).congr_fderiv ?_
+  rw [rightAverage, rightAverage, ← integral_add (integrable_rightAverage hζ hk hK
+    (hg.continuous_fderiv one_ne_zero) (hgc.fderiv (𝕜 := ℝ)) z)
+      (integrable_fderiv_comp_flowShift hζ hk hK hT hg hgc z)]
+  refine integral_congr_ae (.of_forall fun τ ↦ ContinuousLinearMap.ext fun a ↦ ?_)
+  simp [diffWeight, rightDiff, mul_smul, smul_comm (k τ)]
 
 /-- The differential of an average. -/
 theorem fderiv_rightAverage_apply [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
@@ -142,13 +204,10 @@ theorem fderiv_rightAverage_apply [IsFiniteMeasure ν] (hζ : AEStronglyMeasurab
     (z a : Phase d) : fderiv ℝ (rightAverage ν ζ k g) z a =
       rightAverage ν ζ k (fun w ↦ fderiv ℝ g w a) z +
         rightAverage ν ζ (fun τ ↦ k τ * (ζ τ).1) (fun w ↦ fderiv ℝ g w (0, a.2.2, 0)) z := by
-  have hD := hg.continuous_fderiv one_ne_zero
   rw [(hasFDerivAt_rightAverage hζ hk hK hT hg hgc z).fderiv, add_apply, rightAverage, rightAverage,
-    ContinuousLinearMap.integral_apply
-      (integrable_rightAverage hζ hk hK hD (hgc.fderiv (𝕜 := ℝ)) z),
-    ContinuousLinearMap.integral_apply (integrable_rightAverage (k := fun τ ↦ k τ * (ζ τ).1) hζ
-      (hk.mul hζ.fst) (ae_abs_mul_fst_le hK hT) (hD.clm_comp continuous_const)
-      (hasCompactSupport_fderiv_comp hgc (flowShift d)) z)]
+    ContinuousLinearMap.integral_apply (integrable_rightAverage hζ hk hK
+      (hg.continuous_fderiv one_ne_zero) (hgc.fderiv (𝕜 := ℝ)) z),
+    ContinuousLinearMap.integral_apply (integrable_fderiv_comp_flowShift hζ hk hK hT hg hgc z)]
   rfl
 
 /-- The second differential of an average of a smooth function. -/
@@ -158,41 +217,18 @@ theorem fderiv_fderiv_rightAverage_apply [IsFiniteMeasure ν] (hζ : AEStronglyM
     (z a b : Phase d) : fderiv ℝ (fderiv ℝ (rightAverage ν ζ k g)) z a b =
       ∫ τ, k τ •
         fderiv ℝ (fderiv ℝ g) (kmul z (ζ τ)) (rightDiff (ζ τ) a) (rightDiff (ζ τ) b) ∂ν := by
-  have hg1 : ContDiff ℝ 1 g := hg.of_le (WithTop.coe_le_coe.2 le_top)
-  have hd : ∀ c, ContDiff ℝ ∞ fun w ↦ fderiv ℝ g w c := fun c ↦
-    (hg.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
-  have hc : ∀ c, HasCompactSupport fun w ↦ fderiv ℝ g w c := fun c ↦ hgc.fderiv_apply (𝕜 := ℝ) c
-  have hu := contDiff_rightAverage hζ hk hK hT hg hgc
-  rw [← fderiv_fderiv_apply (hu.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt]
-  simp only [fderiv_rightAverage_apply hζ hk hK hT hg1 hgc _ b]
-  have hk' : AEStronglyMeasurable (fun τ ↦ k τ * (ζ τ).1) ν := hk.mul hζ.fst
-  have hk2 : AEStronglyMeasurable (fun τ ↦ k τ * (ζ τ).1 * (ζ τ).1) ν := hk'.mul hζ.fst
-  have hK' := ae_abs_mul_fst_le hK hT
-  have hK2 := ae_abs_mul_fst_le hK' hT
-  have h1 : ∀ c, ContDiff ℝ 1 fun w ↦ fderiv ℝ g w c := fun c ↦
-    (hd c).of_le (WithTop.coe_le_coe.2 le_top)
-  have h2 : ∀ c w e, fderiv ℝ (fun w ↦ fderiv ℝ g w c) w e = fderiv ℝ (fderiv ℝ g) w e c :=
-    fun c w e ↦ fderiv_fderiv_apply (hg.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt e c
-  have i : ∀ {k : Ω → ℝ} {K : ℝ}, AEStronglyMeasurable k ν → (∀ᵐ τ ∂ν, |k τ| ≤ K) → ∀ c e,
-      Integrable (fun τ ↦ k τ • fderiv ℝ (fun w ↦ fderiv ℝ g w c) (kmul z (ζ τ)) e) ν :=
-    fun hk hK c e ↦ integrable_rightAverage hζ hk hK
-      (((h1 c).continuous_fderiv one_ne_zero).clm_apply continuous_const)
-      ((hc c).fderiv_apply (𝕜 := ℝ) e) z
-  rw [fderiv_fun_add ((contDiff_rightAverage hζ hk hK hT (hd _) (hc _)).differentiable (by simp) z)
-    ((contDiff_rightAverage hζ hk' hK' hT (hd _) (hc _)).differentiable (by simp) z), add_apply,
-    fderiv_rightAverage_apply hζ hk hK hT (h1 _) (hc _),
-    fderiv_rightAverage_apply hζ hk' hK' hT (h1 _) (hc _)]
-  simp only [rightAverage]
-  rw [← integral_add (i hk hK _ _) (i hk' hK' _ _),
-    ← integral_add (i hk' hK' _ _) (i hk2 hK2 _ _),
-    ← integral_add ((i hk hK _ _).fun_add (i hk' hK' _ _))
-      ((i hk' hK' _ _).fun_add (i hk2 hK2 _ _))]
-  refine integral_congr_ae (.of_forall fun τ ↦ ?_)
-  have e : ∀ c : Phase d, rightDiff (ζ τ) c = c + (ζ τ).1 • (0, c.2.2, 0) := fun c ↦ by
-    rw [rightDiff_apply]
-    refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp
-  simp only [h2, e, map_add, map_smul, add_apply, smul_apply]
-  module
+  have hg2 : ContDiff ℝ 2 g := hg.of_le (WithTop.coe_le_coe.2 le_top)
+  have hD : ContDiff ℝ 1 (fderiv ℝ g) := hg2.fderiv_right (by norm_num)
+  have hDc := hgc.fderiv (𝕜 := ℝ)
+  have hL := isWeight_lsmul F hk hK
+  have hL' := hL.diffWeight hζ hT
+  have h1 : fderiv ℝ (rightAverage ν ζ k g) = _ := funext fun z ↦
+    (hasFDerivAt_opAverage hζ hT hL (hg2.of_le one_le_two) hgc z).fderiv
+  have hi := integrable_fderiv_opAverage hζ hT hL' hD hDc z
+  rw [h1, (hasFDerivAt_opAverage hζ hT hL' hD hDc z).fderiv,
+    ContinuousLinearMap.integral_apply hi,
+    ContinuousLinearMap.integral_apply (hi.apply_continuousLinearMap a)]
+  rfl
 
 /-- The function under the integral in the second differential is integrable. -/
 theorem integrable_fderiv_fderiv_rightAverage [IsFiniteMeasure ν] (hζ : AEStronglyMeasurable ζ ν)
@@ -200,25 +236,10 @@ theorem integrable_fderiv_fderiv_rightAverage [IsFiniteMeasure ν] (hζ : AEStro
     (hT : ∀ᵐ τ ∂ν, |(ζ τ).1| ≤ T) (hg : ContDiff ℝ 2 g) (hgc : HasCompactSupport g)
     (z a b : Phase d) : Integrable (fun τ ↦ k τ •
       fderiv ℝ (fderiv ℝ g) (kmul z (ζ τ)) (rightDiff (ζ τ) a) (rightDiff (ζ τ) b)) ν := by
-  have hD := (hg.fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero
-  have hm : Continuous fun ζ ↦ kmul z ζ :=
-    contDiff_kmul.continuous.comp (by fun_prop : Continuous fun ζ ↦ (z, ζ))
-  have hr : ∀ a : Phase d, Continuous fun ζ ↦ rightDiff ζ a := fun a ↦ by
-    simp only [rightDiff_apply]; fun_prop
-  obtain ⟨D, hD'⟩ := exists_norm_fderiv_le_of_hasCompactSupport (hg.fderiv_right (by norm_num))
-    (hgc.fderiv (𝕜 := ℝ))
-  set N := ‖ContinuousLinearMap.id ℝ (Phase d)‖ + T * ‖flowShift d‖
-  refine .of_bound (C := K * (D * (N * ‖a‖) * (N * ‖b‖))) (hk.smul
-    ((((hD.comp hm).clm_apply (hr a)).clm_apply (hr b)).comp_aestronglyMeasurable hζ)) ?_
-  filter_upwards [hK, hT] with τ h1 h2
-  have h3 : ‖rightDiff (ζ τ)‖ ≤ N := (norm_add_le _ _).trans <| by
-    rw [norm_smul, Real.norm_eq_abs]
-    exact add_le_add_right (mul_le_mul_of_nonneg_right h2 (norm_nonneg _)) _
-  rw [norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul h1 (ContinuousLinearMap.le_of_opNorm_le_of_le _
-    (ContinuousLinearMap.le_of_opNorm_le_of_le _ (hD' _)
-      (ContinuousLinearMap.le_of_opNorm_le _ h3 _))
-    (ContinuousLinearMap.le_of_opNorm_le _ h3 _)) (norm_nonneg _) ((abs_nonneg _).trans h1)
+  have hL := isWeight_lsmul F hk hK
+  have hL' := hL.diffWeight hζ hT
+  exact ((integrable_fderiv_opAverage hζ hT hL' (hg.fderiv_right (by norm_num))
+    (hgc.fderiv (𝕜 := ℝ)) z).apply_continuousLinearMap a).apply_continuousLinearMap b
 
 /-- **Right translations preserve the measure**, so the average is bounded in `Lᵖ` by the integral
 of the weight times the norm of `g`. -/

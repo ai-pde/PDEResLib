@@ -38,7 +38,7 @@ undercounts the measure of the enlarged cylinder.
   arXiv:2601.15238, Lemma 4.10.4.
 -/
 
-open MeasureTheory Metric Set
+open MeasureTheory Metric Set Filter
 open scoped ENNReal
 
 noncomputable section
@@ -106,35 +106,27 @@ theorem volume_cyl_enlarge (z : Phase d) {r : ℝ} (hr : 0 < r) :
 theorem cyl_subset_cyl_enlarge {z₁ z₂ : Phase d} {r₁ r₂ : ℝ} (hr₁ : 0 < r₁)
     (hne : (cyl z₁ r₁ ∩ cyl z₂ r₂).Nonempty) (h12 : r₂ ≤ 2 * r₁) :
     cyl z₂ r₂ ⊆ cyl (enlarge z₁ r₁) (5 * r₁) := by
-  obtain ⟨w, hw₁, hw₂⟩ := hne
-  obtain ⟨a1, a2, a3, a4⟩ := mem_cyl.1 hw₁
-  obtain ⟨b1, b2, b3, b4⟩ := mem_cyl.1 hw₂
+  rintro q ⟨c1, c2, c3, c4⟩
+  obtain ⟨w, ⟨a1, a2, a3, a4⟩, b1, b2, b3, b4⟩ := hne
   have hr₂ : 0 < r₂ := (norm_nonneg _).trans_lt b4
   have hsq : r₂ ^ 2 ≤ 4 * r₁ ^ 2 := by nlinarith
   have hcube : r₂ ^ 3 ≤ 8 * r₁ ^ 3 := by linarith [pow_le_pow_left₀ hr₂.le h12 3, mul_pow 2 r₁ 3]
-  intro q hq
-  obtain ⟨c1, c2, c3, c4⟩ := mem_cyl.1 hq
   have hv21 : ‖z₂.2.2 - z₁.2.2‖ < r₂ + r₁ :=
     (norm_sub_le_norm_sub_add_norm_sub _ w.2.2 _).trans_lt
       (add_lt_add (by rwa [norm_sub_rev]) a4)
-  have hlast : ‖(q.1 - w.1) • (z₂.2.2 - z₁.2.2)‖ ≤ 4 * r₁ ^ 2 * (3 * r₁) := by
-    rw [norm_smul, Real.norm_eq_abs]
-    exact mul_le_mul (abs_le.2 ⟨by linarith, by linarith⟩) (by linarith) (norm_nonneg _)
-      (by positivity)
-  refine mem_cyl.2 ⟨by simp only [enlarge]; nlinarith, by simp only [enlarge]; linarith, ?_, ?_⟩
-  · -- the decomposition along the intersection point
-    have hdecomp : q.2.1 - (enlarge z₁ r₁).2.1 -
-        (q.1 - (enlarge z₁ r₁).1) • (enlarge z₁ r₁).2.2 =
-        (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2) - (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2) +
-          (w.2.1 - z₁.2.1 - (w.1 - z₁.1) • z₁.2.2) + (q.1 - w.1) • (z₂.2.2 - z₁.2.2) := by
-      simp only [enlarge]
-      module
-    rw [hdecomp]
-    refine norm_add₃_le.trans_lt ?_
-    linarith [norm_sub_le (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2)
-      (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2), mul_pow 5 r₁ 3, pow_pos hr₁ 3]
-  · exact (norm_sub_le_norm_sub_add_norm_sub _ z₂.2.2 _).trans_lt
-      (by simp only [enlarge]; linarith)
+  have hlast : ‖(q.1 - w.1) • (z₂.2.2 - z₁.2.2)‖ ≤ 4 * r₁ ^ 2 * (3 * r₁) :=
+    (norm_smul _ _).trans_le (mul_le_mul (abs_sub_le_iff.2 ⟨by linarith, by linarith⟩)
+      (by linarith) (norm_nonneg _) (by positivity))
+  refine mem_cyl.2 ⟨by simp only [enlarge]; nlinarith, by simp only [enlarge]; linarith, ?_,
+    (norm_sub_le_norm_sub_add_norm_sub _ z₂.2.2 _).trans_lt (by simp only [enlarge]; linarith)⟩
+  -- the decomposition along the intersection point
+  rw [show q.2.1 - (enlarge z₁ r₁).2.1 - (q.1 - (enlarge z₁ r₁).1) • (enlarge z₁ r₁).2.2 =
+      (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2) - (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2) +
+        (w.2.1 - z₁.2.1 - (w.1 - z₁.1) • z₁.2.2) + (q.1 - w.1) • (z₂.2.2 - z₁.2.2) by
+    simp only [enlarge]; module]
+  refine norm_add₃_le.trans_lt ?_
+  linarith [norm_sub_le (q.2.1 - z₂.2.1 - (q.1 - z₂.1) • z₂.2.2)
+    (w.2.1 - z₂.2.1 - (w.1 - z₂.1) • z₂.2.2), mul_pow 5 r₁ 3, pow_pos hr₁ 3]
 
 /-- **Vitali's covering lemma for kinetic cylinders**: from a family of cylinders with bounded radii
 one can choose countably many disjoint ones whose enlargements contain all cylinders. -/
@@ -154,6 +146,24 @@ theorem exists_disjoint_cyl_covering {ι : Type*} (c : ι → Phase d) (r : ι �
   · obtain ⟨b, hbu, hne, hle⟩ := hcover a ha
     exact ⟨b, hbu, cyl_subset_cyl_enlarge (h0 b (hut hbu)) (by rwa [inter_comm]) hle⟩
 
+/-- **Covering estimate from a disjoint family**: if the sets `B a` cover `E`, the sets `A a` are
+disjoint subsets of `F` and `μ (B a) ≤ c ν (A a)`, then `μ E ≤ c ν F`. -/
+theorem measure_le_mul_of_pairwiseDisjoint {X ι : Type*} [MeasurableSpace X] {μ ν : Measure X}
+    {u : Set ι} (hu : u.Countable) {A B : ι → Set X} {E F : Set X} {c : ℝ≥0∞}
+    (hA : ∀ a ∈ u, MeasurableSet (A a)) (hd : u.PairwiseDisjoint A)
+    (hE : ∀ᵐ x ∂μ, x ∈ E → ∃ a ∈ u, x ∈ B a) (hF : ∀ a ∈ u, A a ≤ᵐ[ν] F)
+    (h : ∀ a ∈ u, μ (B a) ≤ c * ν (A a)) : μ E ≤ c * ν F := by
+  calc μ E ≤ ∑' a : u, μ (B a) := 
+        (measure_mono_ae (hE.mono fun x h hx ↦ mem_iUnion₂.2 (by simpa using h hx))).trans
+          (measure_biUnion_le _ hu _)
+    _ ≤ ∑' a : u, c * ν (A a) := tsum_le_tsum fun a ↦ h a a.2
+    _ = c * ν (⋃ a ∈ u, A a) := by rw [ENNReal.tsum_mul_left, measure_biUnion hu hd hA]
+    _ ≤ c * ν F := by
+        gcongr 1
+        refine measure_mono_ae (((ae_ball_iff hu).2 hF).mono fun x h hx ↦ ?_)
+        obtain ⟨a, ha, hxa⟩ := mem_iUnion₂.1 hx
+        exact h a ha hxa
+
 /-- The **kinetic maximal function** `M g (z) = sup_{Q ∋ z} ⨍_Q |g|`, the supremum over all
 kinetic cylinders `Q = Q_r(z₀)` containing `z`. -/
 def maximalFunction (g : Phase d → ℝ) (z : Phase d) : ℝ≥0∞ :=
@@ -170,22 +180,28 @@ theorem exists_cyl_of_lt_maximalFunction {g : Phase d → ℝ} {κ : ℝ≥0∞}
   rwa [ENNReal.lt_div_iff_mul_lt (Or.inl (volume_cyl_pos z₀ hr).ne')
     (Or.inl (volume_cyl_lt_top z₀ hr).ne)] at h
 
-/-- Cylinders with `κ |Q_r| < ∫ |g| < ∞` have bounded radii. -/
-theorem exists_radius_bound {g : Phase d → ℝ} {κ : ℝ≥0∞} (hκ : κ ≠ 0)
-    (hg : ∫⁻ y, ‖g y‖ₑ ≠ ⊤) :
-    ∃ R : ℝ, ∀ z₀ r, 0 < r → κ * volume (cyl z₀ r) < ∫⁻ y in cyl z₀ r, ‖g y‖ₑ → r ≤ R := by
+/-- Cylinders with `κ |Q_r| ≤ m < ∞` have bounded radii. -/
+theorem exists_radius_bound_of_volume_le {κ m : ℝ≥0∞} (hκ : κ ≠ 0) (hm : m ≠ ⊤) :
+    ∃ R : ℝ, ∀ (z₀ : Phase d) r, 0 < r → κ * volume (cyl z₀ r) ≤ m → r ≤ R := by
   set c := volume (cyl (0 : Phase d) 1)
   have hcκ : κ * c ≠ 0 := mul_ne_zero hκ (kinetic d).measure_cyl_pos.ne'
-  refine ⟨max 1 ((∫⁻ y, ‖g y‖ₑ) / (κ * c)).toReal, fun z₀ r hr h ↦ ?_⟩
+  refine ⟨max 1 (m / (κ * c)).toReal, fun z₀ r hr h ↦ ?_⟩
   rcases le_total r 1 with hr1 | hr1
   · exact hr1.trans (le_max_left _ _)
-  refine le_max_of_le_right ((ENNReal.ofReal_le_iff_le_toReal (ENNReal.div_ne_top hg hcκ)).1
-    ((ENNReal.le_div_iff_mul_le (.inl hcκ) (.inr hg)).2 ?_))
+  refine le_max_of_le_right ((ENNReal.ofReal_le_iff_le_toReal (ENNReal.div_ne_top hm hcκ)).1
+    ((ENNReal.le_div_iff_mul_le (.inl hcκ) (.inr hm)).2 ?_))
   calc ENNReal.ofReal r * (κ * c) ≤ ENNReal.ofReal (r ^ (4 * (d : ℝ) + 2)) * (κ * c) := by
         gcongr
         exact Real.self_le_rpow_of_one_le hr1 (by linarith [d.cast_nonneg (α := ℝ)])
     _ = κ * volume (cyl z₀ r) := by rw [volume_cyl z₀ hr, mul_left_comm]
-    _ ≤ _ := h.le.trans (setLIntegral_le_lintegral _ _)
+    _ ≤ _ := h
+
+/-- Cylinders with `κ |Q_r| < ∫ |g| < ∞` have bounded radii. -/
+theorem exists_radius_bound {g : Phase d → ℝ} {κ : ℝ≥0∞} (hκ : κ ≠ 0)
+    (hg : ∫⁻ y, ‖g y‖ₑ ≠ ⊤) :
+    ∃ R : ℝ, ∀ z₀ r, 0 < r → κ * volume (cyl z₀ r) < ∫⁻ y in cyl z₀ r, ‖g y‖ₑ → r ≤ R :=
+  (exists_radius_bound_of_volume_le hκ hg).imp fun _ hR z₀ r hr h ↦
+    hR z₀ r hr (h.le.trans (setLIntegral_le_lintegral _ _))
 
 /-- **The kinetic maximal inequality** (Imbert, Lemma 4.10.4):
 `κ |{M g > κ}| ≤ 5^{4d+2} ∫ |g|` for every `κ`. -/

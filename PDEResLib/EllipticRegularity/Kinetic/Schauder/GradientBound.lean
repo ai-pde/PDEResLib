@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Kinetic.Equation.Scaling
 import PDEResLib.EllipticRegularity.Kinetic.Schauder.Operator
 
 /-!
@@ -30,21 +31,17 @@ theorem le_of_kolmogorovOp_nonpos (hA : ∀ ξ, 0 ≤ inner ℝ (A ξ) ξ) {K : 
       (∀ᶠ s in 𝓝[<] 0, freeFlow z s ∈ K) ∧ ∀ᶠ v in 𝓝 z.2.2, (z.1, z.2.1, v) ∈ K) :
     ∀ z ∈ K, w z ≤ M := by
   intro z hz
-  obtain ⟨B, hB⟩ : ∃ B : ℝ, ∀ y ∈ K, |y.1| ≤ B :=
-    hK.exists_bound_of_continuousOn continuous_fst.continuousOn
-  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB z hz)
-  have hBt : ∀ p ∈ K, z.1 - p.1 ≤ 2 * B + 1 := fun p hp ↦ by
-    linarith only [(abs_le.1 (hB z hz)).2, (abs_le.1 (hB p hp)).1]
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn (f := fun y : Phase d ↦ z.1 - y.1)
+    (by fun_prop)
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB z hz)
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  set η := ε / (2 * B + 1)
+  set η := ε / (B + 1)
   have hη : 0 < η := by positivity
-  obtain ⟨p, hp, hmax⟩ := hK.exists_isMaxOn ⟨z, hz⟩
-    (f := fun y ↦ w y - η * y.1)
-    (hw.sub (continuous_const.mul continuous_fst).continuousOn)
+  have hηB : η * (B + 1) = ε := div_mul_cancel₀ _ (by positivity)
+  obtain ⟨p, hp, hmax⟩ := hK.exists_isMaxOn ⟨z, hz⟩ (hw.sub (g := fun y ↦ η * y.1) (by fun_prop))
   have hmax' : ∀ y ∈ K, w y - η * y.1 ≤ w p - η * p.1 := fun y hy ↦ hmax hy
   rcases h p hp with hpM | ⟨h1, h2, h3, h4⟩
-  · have h6 := mul_le_mul_of_nonneg_left (hBt p hp) hη.le
-    rw [div_mul_cancel₀ _ (by positivity)] at h6
+  · have h6 := mul_le_mul_of_nonneg_left ((le_abs_self _).trans (hB p hp)) hη.le
     linarith [hmax' z hz]
   · exfalso
     have h5 : hessianTrace A (vFDeriv (vFDeriv w) p) ≤ 0 :=
@@ -110,16 +107,8 @@ theorem kolmogorovOp_bernstein_nonpos (hA : ∀ ξ, 0 ≤ inner ℝ (A ξ) ξ) {
       2 * b * (φ y * p y * (φ y * (φ y * (φ y * q y)))) +
       4 * b ^ 2 * (φ y * (φ y * (φ y * q y)) * (φ y * (φ y * (φ y * q y)))) +
       K * (h y * h y)) y ≤ 0 := by
-  have hP := hφ.mul hp
-  have hQ := hφ.mul (hφ.mul (hφ.mul hq))
-  rw [kolmogorovOp_add_const_mul _ (((hP.mul hP).add (contDiffAt_const.mul (hP.mul hQ))).add
-      (contDiffAt_const.mul (hQ.mul hQ))) (hh.mul hh),
-    kolmogorovOp_add_const_mul _ ((hP.mul hP).add (contDiffAt_const.mul (hP.mul hQ))) (hQ.mul hQ),
-    kolmogorovOp_add_const_mul _ (hP.mul hP) (hP.mul hQ), kolmogorovOp_mul hP hP,
-    kolmogorovOp_mul hP hQ, kolmogorovOp_mul hQ hQ, kolmogorovOp_mul hh hh, kolmogorovOp_mul hφ hp,
-    kolmogorovOp_mul hφ (hφ.mul (hφ.mul hq)), kolmogorovOp_mul hφ (hφ.mul hq),
-    kolmogorovOp_mul hφ hq, vFDeriv_mul hφ hp, vFDeriv_mul hφ (hφ.mul (hφ.mul hq)),
-    vFDeriv_mul hφ (hφ.mul hq), vFDeriv_mul hφ hq, hh0, hp0, hq0]
+  simp (disch := fun_prop) only [kolmogorovOp_add_const_mul, kolmogorovOp_mul, vFDeriv_mul, hh0,
+    hp0, hq0]
   have hform := fun l ↦ le_gradForm (lam := 0) (fun ξ ↦ by simpa using hA ξ) l
   have i0 := hform (vFDeriv φ y)
   have i1 := hform ((1 / 2 * φ y) • vFDeriv p y + (5 / 2 * p y) • vFDeriv φ y)
@@ -143,89 +132,50 @@ private theorem exists_cutoff_bound {φ : Phase d → ℝ} (hφ : ContDiff ℝ �
     (hK : IsCompact K) (Lam : ℝ) :
     ∃ M : ℝ, 1 ≤ M ∧ ∀ A : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d), ‖A‖ ≤ Lam →
       ∀ y ∈ K, |kolmogorovOp A φ y| ≤ M ∧ gradForm A (vFDeriv φ y) (vFDeriv φ y) ≤ M := by
-  have h2 : ∀ y, ContDiffAt ℝ 2 φ y := fun y ↦ (hφ.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt
-  obtain ⟨M₀, h0⟩ := hK.exists_bound_of_continuousOn (f := flowDeriv φ) (by
-    simp only [funext fun y ↦ flowDeriv_eq_fderiv ((h2 y).differentiableAt two_ne_zero)]
-    exact ((hφ.continuous_fderiv (by simp)).clm_apply (by fun_prop)).continuousOn)
-  obtain ⟨M₁, h1⟩ := hK.exists_bound_of_continuousOn (f := vFDeriv φ) fun y _ ↦
-    (contDiffAt_vFDeriv (m := 1) (h2 y) (by norm_num)).continuousAt.continuousWithinAt
-  obtain ⟨M₂, h3⟩ := hK.exists_bound_of_continuousOn (f := vFDeriv (vFDeriv φ)) fun y _ ↦
-    (contDiffAt_vFDeriv (m := 0) (contDiffAt_vFDeriv (m := 1) (h2 y) (by norm_num))
-      (by norm_num)).continuousAt.continuousWithinAt
-  refine ⟨max 1 (max (M₀ + d * (Lam * M₂)) (2 * Lam * M₁ ^ 2)), le_max_left _ _,
-    fun A hA y hy ↦ ⟨?_, ?_⟩⟩
-  · have hLam := (norm_nonneg A).trans hA
-    refine le_trans ?_ ((le_max_left _ _).trans (le_max_right _ _))
-    refine (abs_sub _ _).trans (add_le_add (h0 y hy) ((abs_hessianTrace_le _ _).trans ?_))
-    rw [finrank_euclideanSpace_fin]
-    gcongr
-    exact h3 y hy
-  · have hLam := (norm_nonneg A).trans hA
-    refine ((gradForm_le hA _).trans ?_).trans ((le_max_right _ _).trans (le_max_right _ _))
-    gcongr
-    exact h1 y hy
+  have h := (hφ.of_le (WithTop.coe_le_coe.2 le_top)).isKineticC2On (U := univ)
+  have h0 := continuousOn_univ.1 h.continuousOn_flowDeriv
+  have h1 := continuousOn_univ.1 h.continuousOn_vFDeriv
+  have h2 := continuousOn_univ.1 h.continuousOn_vFDeriv_two
+  have hc := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    Lam).prod hK
+  obtain ⟨M₁, hM₁⟩ := hc.exists_bound_of_continuousOn (f := fun q ↦ kolmogorovOp q.1 φ q.2)
+    (by unfold kolmogorovOp hessianTrace; fun_prop)
+  obtain ⟨M₂, hM₂⟩ := hc.exists_bound_of_continuousOn
+    (f := fun q ↦ gradForm q.1 (vFDeriv φ q.2) (vFDeriv φ q.2)) (by unfold gradForm; fun_prop)
+  refine ⟨max 1 (max M₁ M₂), le_max_left _ _, fun A hA y hy ↦ ?_⟩
+  have hq : (A, y) ∈ closedBall 0 Lam ×ˢ K := ⟨mem_closedBall_zero_iff.2 hA, hy⟩
+  exact ⟨(hM₁ _ hq).trans (by simp), (le_abs_self _).trans ((hM₂ _ hq).trans (by simp))⟩
 
 /-- The closed box `[-1, 0] × B̄₁ × B̄₁`. -/
 def unitBox (d : ℕ) : Set (Phase d) := Icc (-1) 0 ×ˢ closedBall 0 1 ×ˢ closedBall 0 1
 
-/-- The cutoff function `(1 + t) (1 − |x|²) (1 − |v|²)`. -/
-private def boxCutoff (y : Phase d) : ℝ := (1 + y.1) * ((1 - ‖y.2.1‖ ^ 2) * (1 - ‖y.2.2‖ ^ 2))
-
-/-- The cutoff function is smooth. -/
-private theorem contDiff_boxCutoff : ContDiff ℝ ∞ (boxCutoff (d := d)) := by
-  have h1 : ContDiff ℝ ∞ fun y : Phase d ↦ ‖y.2.1‖ ^ 2 := contDiff_snd.fst.norm_sq ℝ
-  have h2 : ContDiff ℝ ∞ fun y : Phase d ↦ ‖y.2.2‖ ^ 2 := contDiff_snd.snd.norm_sq ℝ
-  exact (contDiff_const.add contDiff_fst).mul ((contDiff_const.sub h1).mul (contDiff_const.sub h2))
-
-/-- The cutoff function on the box: it is between zero and one, and the points where it is positive
-are in the interior, or at the final time. -/
-private theorem boxCutoff_mem {y : Phase d} (hy : y ∈ unitBox d) : |boxCutoff y| ≤ 1 ∧
-    (boxCutoff y ≠ 0 → (∀ᶠ s in 𝓝[<] 0, freeFlow y s ∈ unitBox d) ∧
-      ∀ᶠ v in 𝓝 y.2.2, (y.1, y.2.1, v) ∈ unitBox d) := by
-  obtain ⟨⟨ht1, ht0⟩, hx, hv⟩ := hy
-  rw [mem_closedBall_zero_iff] at hx hv
-  have hx2 : ‖y.2.1‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) hx
-  have hv2 : ‖y.2.2‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) hv
-  refine ⟨?_, fun h ↦ ?_⟩
-  · rw [boxCutoff, abs_of_nonneg (mul_nonneg (by linarith) (mul_nonneg (by linarith)
-      (by linarith)))]
-    refine (mul_le_of_le_one_left (mul_nonneg (by linarith) (by linarith)) (by linarith)).trans ?_
-    exact (mul_le_of_le_one_left (by linarith) (by linarith [sq_nonneg ‖y.2.1‖])).trans
-      (by linarith [sq_nonneg ‖y.2.2‖])
-  · obtain ⟨h1, h2, h3⟩ : 1 + y.1 ≠ 0 ∧ 1 - ‖y.2.1‖ ^ 2 ≠ 0 ∧ 1 - ‖y.2.2‖ ^ 2 ≠ 0 := by
-      simpa [boxCutoff, not_or] using h
-    have ht : -1 < y.1 := lt_of_le_of_ne ht1 fun h ↦ h1 (by linarith)
-    have hx' : ‖y.2.1‖ < 1 := lt_of_le_of_ne hx fun h ↦ h2 (by rw [h]; norm_num)
-    have hv' : ‖y.2.2‖ < 1 := lt_of_le_of_ne hv fun h ↦ h3 (by rw [h]; norm_num)
-    constructor
-    · have c1 : ∀ᶠ s in 𝓝 (0 : ℝ), -1 < y.1 + s :=
-        (by fun_prop : Continuous fun s ↦ y.1 + s).continuousAt.eventually_const_lt (by simpa)
-      have c2 : ∀ᶠ s in 𝓝 (0 : ℝ), ‖y.2.1 + s • y.2.2‖ < 1 :=
-        (by fun_prop : Continuous fun s : ℝ ↦ ‖y.2.1 + s • y.2.2‖).continuousAt.eventually_lt_const
-          (by simpa)
-      filter_upwards [c1.filter_mono nhdsWithin_le_nhds, c2.filter_mono nhdsWithin_le_nhds,
-        self_mem_nhdsWithin] with s s1 s2 s3
-      exact ⟨⟨s1.le, (add_neg_of_nonpos_of_neg ht0 s3).le⟩, mem_closedBall_zero_iff.2 s2.le,
-        mem_closedBall_zero_iff.2 hv⟩
-    · filter_upwards [continuous_norm.continuousAt.eventually_lt_const hv'] with v hv
-      exact ⟨⟨ht1, ht0⟩, mem_closedBall_zero_iff.2 hx, mem_closedBall_zero_iff.2 hv.le⟩
+/-- Near the points of the open unit ball in the box, the box contains the earlier points on the
+free flow and the points with other velocities. -/
+private theorem eventually_mem_unitBox {y : Phase d} (hy : y ∈ unitBox d) (hy1 : y ∈ ball 0 1) :
+    (∀ᶠ s in 𝓝[<] 0, freeFlow y s ∈ unitBox d) ∧
+      ∀ᶠ v in 𝓝 y.2.2, (y.1, y.2.1, v) ∈ unitBox d := by
+  have hbox : ∀ q ∈ ball (0 : Phase d) 1, q.1 ≤ 0 → q ∈ unitBox d := fun q hq h ↦ by
+    obtain ⟨h1, h2, h3⟩ := norm_phase_le_iff.1 (mem_ball_zero_iff.1 hq).le
+    exact ⟨⟨(abs_le.1 h1).1, h⟩, mem_closedBall_zero_iff.2 h2, mem_closedBall_zero_iff.2 h3⟩
+  constructor
+  · filter_upwards [nhdsWithin_le_nhds (((continuous_freeFlow y).tendsto' 0 y
+      (freeFlow_zero y)).eventually (isOpen_ball.mem_nhds hy1)), self_mem_nhdsWithin] with s h1 h2
+    exact hbox _ h1 (add_nonpos hy.1.2 (le_of_lt h2))
+  · have hc' : Continuous fun v ↦ ((y.1, y.2.1, v) : Phase d) := by fun_prop
+    exact (hc'.continuousAt.eventually (isOpen_ball.mem_nhds hy1)).mono fun v h ↦ hbox _ h hy.1.2
 
 /-- The derivative in a direction of the velocity is bounded by the quadratic form of the matrix. -/
-private theorem mul_sq_fderiv_le {lam : ℝ} (hlam : 0 < lam)
+private theorem mul_sq_fderiv_le {lam M : ℝ} (hlam : 0 < lam) (hM : 0 ≤ M)
     (hlow : ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A ξ) ξ) {h : Phase d → ℝ} {y : Phase d}
     (hd : DifferentiableAt ℝ h y) (e : EuclideanSpace ℝ (Fin d)) :
-    2000 * fderiv ℝ h y (0, 0, e) ^ 2 ≤
-      1000 / lam * ‖e‖ ^ 2 * gradForm A (vFDeriv h y) (vFDeriv h y) := by
-  have h3 : fderiv ℝ h y (0, 0, e) ^ 2 ≤ (‖vFDeriv h y‖ * ‖e‖) ^ 2 := by
-    rw [← vFDeriv_apply hd]
-    exact sq_le_sq.2 (((vFDeriv h y).le_opNorm e).trans (le_abs_self _))
-  calc _ ≤ 2000 * (‖vFDeriv h y‖ * ‖e‖) ^ 2 := by gcongr
-    _ = 1000 / lam * ‖e‖ ^ 2 * (2 * lam * ‖vFDeriv h y‖ ^ 2) := by
+    2000 * M * fderiv ℝ h y (0, 0, e) ^ 2 ≤
+      1000 * M / lam * ‖e‖ ^ 2 * gradForm A (vFDeriv h y) (vFDeriv h y) := by
+  rw [← vFDeriv_apply hd, ← sq_abs]
+  calc _ ≤ 2000 * M * (‖vFDeriv h y‖ * ‖e‖) ^ 2 := by gcongr; exact (vFDeriv h y).le_opNorm e
+    _ = 1000 * M / lam * ‖e‖ ^ 2 * (2 * lam * ‖vFDeriv h y‖ ^ 2) := by
       field_simp
       ring
-    _ ≤ _ := by
-      gcongr
-      exact le_gradForm hlow (vFDeriv h y)
+    _ ≤ _ := by gcongr; exact le_gradForm hlow (vFDeriv h y)
 
 /-- The bounds of the derivatives `p` and `q` by a bound of the Bernstein function. -/
 private theorem abs_le_of_bernstein {b k N p q h n : ℝ} (hb0 : 0 < b) (hb1 : b ≤ 1 / 2) (hk : 0 < k)
@@ -254,53 +204,42 @@ theorem exists_gradient_le_of_isKolmogorov (d : ℕ) {lam : ℝ} (hlam : 0 < lam
         |fderiv ℝ h 0 (0, 0, e)| ≤ C * N * ‖e‖ ∧ |fderiv ℝ h 0 (0, e, 0)| ≤ C * N * ‖e‖ := by
   have hK : IsCompact (unitBox d) :=
     isCompact_Icc.prod ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
-  obtain ⟨M, hM, hcut⟩ := exists_cutoff_bound (contDiff_boxCutoff (d := d)) hK Lam
+  let φ : ContDiffBump (0 : Phase d) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+  obtain ⟨M, hM, hcut⟩ := exists_cutoff_bound φ.contDiff hK Lam
   set b := (432 * M)⁻¹
   have hb0 : 0 < b := by positivity
   have hb : b * (432 * M) = 1 := inv_mul_cancel₀ (by positivity)
-  have hb1 : b ≤ 1 / 432 := by
-    rw [one_div]
-    exact inv_anti₀ (by norm_num) (by linarith)
   set k := 1000 * M / lam
   have hk : 0 < k := by positivity
   refine ⟨√k / b, by positivity, fun A hlow hup U h N hU hh hsub hN e ↦ ?_⟩
+  have hA : ∀ ξ, 0 ≤ inner ℝ (A ξ) ξ := fun ξ ↦ (by positivity : 0 ≤ lam * ‖ξ‖ ^ 2).trans (hlow ξ)
   have h0 : (0 : Phase d) ∈ unitBox d := by simp [unitBox]
   have hN0 : 0 ≤ N := (abs_nonneg _).trans (hN 0 h0)
-  have hq := hh.fderiv_apply hU (a := (0, e, 0)) rfl
+  have hφ : ∀ y, ContDiffAt ℝ 2 φ y := fun y ↦ φ.contDiffAt
+  have hh2 := fun y hy ↦ hh.contDiffAt hU (z := y) hy 2
   have hp : ∀ y ∈ U, ContDiffAt ℝ 2 (fun w ↦ fderiv ℝ h w (0, 0, e)) y := fun y hy ↦
     ((hh.contDiffAt hU hy 3).fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
-  have hφ : ∀ y, ContDiffAt ℝ 2 (boxCutoff (d := d)) y := fun y ↦
-    (contDiff_boxCutoff.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt
-  have hhN : ∀ y ∈ unitBox d, k * ‖e‖ ^ 2 * (h y * h y) ≤ k * ‖e‖ ^ 2 * N ^ 2 := fun y hy ↦ by
-    rw [← sq]
-    exact mul_le_mul_of_nonneg_left (sq_le_sq' (abs_le.1 (hN y hy)).1 (abs_le.1 (hN y hy)).2)
-      (by positivity)
+  have hq := hh.fderiv_apply hU (a := (0, e, 0)) rfl
   have hP := fun y hy ↦ (hφ y).mul (hp y hy)
   have hQ := fun y (hy : y ∈ U) ↦ (hφ y).mul ((hφ y).mul ((hφ y).mul (hq.contDiffAt hU hy 2)))
   have hW := fun y hy ↦ ((((hP y hy).mul (hP y hy)).add ((contDiffAt_const (c := 2 * b)).mul
     ((hP y hy).mul (hQ y hy)))).add ((contDiffAt_const (c := 4 * b ^ 2)).mul
       ((hQ y hy).mul (hQ y hy)))).add ((contDiffAt_const (c := k * ‖e‖ ^ 2)).mul
-        ((hh.contDiffAt hU hy 2).mul (hh.contDiffAt hU hy 2)))
-  have key := le_of_kolmogorovOp_nonpos (M := k * ‖e‖ ^ 2 * N ^ 2)
-    (fun ξ ↦ (by positivity : 0 ≤ lam * ‖ξ‖ ^ 2).trans (hlow ξ)) hK
+        ((hh2 y hy).mul (hh2 y hy)))
+  have key := le_of_kolmogorovOp_nonpos (M := k * ‖e‖ ^ 2 * N ^ 2) hA hK
     (fun y hy ↦ (hW y (hsub hy)).continuousAt.continuousWithinAt) (fun y hy ↦ ?_) 0 h0
-  · have h1 : boxCutoff (0 : Phase d) = 1 := by simp [boxCutoff]
-    simp only [h1, one_mul] at key
-    exact abs_le_of_bernstein hb0 (by linarith) hk hN0 (norm_nonneg e) key
-  · rcases eq_or_ne (boxCutoff y) 0 with h1 | h1
-    · left
-      simpa [h1] using hhN y hy
+  · simp only [φ.eventuallyEq_one.eq_of_nhds, one_mul, Pi.one_apply] at key
+    exact abs_le_of_bernstein hb0 (by nlinarith) hk hN0 (norm_nonneg e) key
+  · by_cases hy1 : y ∈ ball 0 1
     · have hyU := hsub hy
-      refine .inr ⟨hW y hyU, ?_, (boxCutoff_mem hy).2 h1⟩
-      refine kolmogorovOp_bernstein_nonpos
-        (fun ξ ↦ (by positivity : 0 ≤ lam * ‖ξ‖ ^ 2).trans (hlow ξ)) (hφ y) (hh.contDiffAt hU hyU 2)
-        (hp y hyU) (hq.contDiffAt hU hyU 2) (hh.eq_zero y hyU)
-        (hh.kolmogorovOp_fderiv_apply hU hyU _) (hq.eq_zero y hyU) hM hb (boxCutoff_mem hy).1
-        (hcut A hup y hy).1 (hcut A hup y hy).2 ?_
-      have h2 := mul_sq_fderiv_le hlam hlow ((hh.contDiffAt hU hyU 2).differentiableAt
-        two_ne_zero) e
-      calc _ ≤ M * (1000 / lam * ‖e‖ ^ 2 * gradForm A (vFDeriv h y) (vFDeriv h y)) := by
-            linarith [mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ M)]
-        _ = _ := by ring
+      refine .inr ⟨hW y hyU, ?_, eventually_mem_unitBox hy hy1⟩
+      exact kolmogorovOp_bernstein_nonpos hA (hφ y) (hh2 y hyU) (hp y hyU) (hq.contDiffAt hU hyU 2)
+        (hh.eq_zero y hyU) (hh.kolmogorovOp_fderiv_apply hU hyU _) (hq.eq_zero y hyU) hM hb
+        ((abs_of_nonneg φ.nonneg).trans_le φ.le_one) (hcut A hup y hy).1 (hcut A hup y hy).2
+        (mul_sq_fderiv_le hlam (by positivity) hlow ((hh2 y hyU).differentiableAt two_ne_zero) e)
+    · left
+      have h1 : φ y = 0 := φ.zero_of_le_dist (not_lt.1 hy1)
+      have h2 : h y * h y ≤ N ^ 2 := by nlinarith [abs_le.1 (hN y hy)]
+      simpa [h1] using mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ k * ‖e‖ ^ 2)
 
 end EllipticRegularity.Kinetic

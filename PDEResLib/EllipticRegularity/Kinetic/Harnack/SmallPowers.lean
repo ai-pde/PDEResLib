@@ -32,9 +32,7 @@ theorem exists_ae_le_of_eLpNorm_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam :
   set M := ‖p‖ + R
   have hM : 0 < 1 + M := by positivity
   set c := ((1 + M)⁻¹) ^ (-(2 * d + 1 : ℝ))
-  have hc : 1 ≤ c := Real.one_le_rpow_of_pos_of_le_one_of_nonpos (by positivity)
-    (inv_le_one_of_one_le₀ (le_add_of_nonneg_right (by positivity))) (neg_nonpos.2 (by positivity))
-  refine ⟨C * c, by positivity, fun f H S A s t a hA h hst ht ha hf ↦
+  refine ⟨C * (c + 1), by positivity, fun f H S A s t a hA h hst ht ha hf ↦
     ae_restrict_of_forall_nhds measurableSet_ball fun z hz ↦ ?_⟩
   have hts : 0 < t - s := sub_pos.2 hst
   obtain ⟨hzM, hρ, hρ1, hT⟩ := mapsTo_kinetic_map_ball_ball hz hst ht
@@ -59,7 +57,8 @@ theorem exists_ae_le_of_eLpNorm_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam :
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ((add_le_add (ENNReal.toReal_le_of_le_ofReal (by positivity) hn)
     (mul_le_mul (pow_le_one₀ hρ.le hρ1) le_rfl hA zero_le_one)).trans ?_) hC.le
-  nlinarith
+  have : 0 ≤ (t - s) ^ (-(2 * d + 1 : ℝ)) * a + c * A := by positivity
+  linarith
 
 /-- **Local boundedness by small powers**: a subsolution is bounded above on the ball of half the
 radius by `(∫ f₊^ε)^{1/ε}` and the bound of the source, for `0 < ε < 2`. -/

@@ -92,17 +92,13 @@ private theorem exists_closedBall_isTest (d : ℕ) (M : ℝ) :
     ∃ (r : ℝ) (η : Phase d → ℝ), 10 ≤ r ∧ IsTest (ball 0 (r + 1)) η ∧
       (∀ z ∈ closedBall 0 r, η z = 1) ∧ ∀ z ∈ ball (0 : Phase d) 1, ∀ σ ∈ Icc (0 : ℝ) 2,
         ∀ m ∈ closedBall 0 M, kmul z (trajectory σ m) ∈ closedBall 0 r := by
-  have hc : Continuous fun q : Phase d × ℝ × EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
-      kmul q.1 (trajectory q.2.1 q.2.2) :=
-    contDiff_kmul.continuous.comp
-      (continuous_fst.prodMk (contDiff_trajectory.continuous.comp continuous_snd))
-  obtain ⟨r, hr⟩ := (((isCompact_closedBall 0 1).prod (isCompact_Icc.prod
-    (isCompact_closedBall 0 M))).image hc).isBounded.subset_closedBall 0
+  obtain ⟨K, hK, hKt⟩ := exists_isCompact_trajectory (isCompact_closedBall (0 : Phase d) 1) 2 M
+  obtain ⟨r, hr⟩ := hK.isBounded.subset_closedBall 0
   let b : ContDiffBump (0 : Phase d) := ⟨max r 10, max r 10 + 1 / 2, by positivity, by simp⟩
   refine ⟨max r 10, b, le_max_right _ _, ⟨b.contDiff, b.hasCompactSupport, ?_⟩,
     fun z hz ↦ b.one_of_mem_closedBall hz, fun z hz σ hσ m hm ↦
-      closedBall_subset_closedBall (le_max_left _ _) (hr ⟨(z, σ, m),
-        ⟨ball_subset_closedBall hz, hσ, hm⟩, rfl⟩)⟩
+      closedBall_subset_closedBall (le_max_left _ _) (hr (hKt z (ball_subset_closedBall hz) σ hσ
+        m hm))⟩
   rw [b.tsupport_eq]
   exact closedBall_subset_ball (by simp [b]; norm_num)
 
@@ -126,6 +122,13 @@ private theorem setIntegral_norm_sq_le {U K : Set (Phase d)} {η : Phase d → �
   exact (setIntegral_congr_fun hK.measurableSet fun z hz ↦ by simp [hηK z hz]).trans_le
     (setIntegral_le_integral hi (.of_forall fun z ↦ by positivity))
 
+/-- The `L²` norm as the square root of an integral. -/
+private theorem eLpNorm_two_eq_ofReal_sqrt {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
+    eLpNorm f 2 μ = ENNReal.ofReal √(∫ x, ‖f x‖ ^ 2 ∂μ) := by
+  rw [← L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hf,
+    ENNReal.ofReal_toReal hf.eLpNorm_ne_top]
+
 /-- The size of the gradient, the flux and the source of a subsolution in `L²(K)`, if the gradient
 is bounded in `L²` with a weight that is one on `K`. -/
 private theorem IsEllipticSub.eLpNorm_error_le {U K : Set (Phase d)} {lam Lam D : ℝ}
@@ -138,16 +141,9 @@ private theorem IsEllipticSub.eLpNorm_error_le {U K : Set (Phase d)} {lam Lam D 
   have hH := h.sub.memLp_grad K hKU hK
   have h1 : MemLp (fun _ : Phase d ↦ (1 : ℝ)) 2 (volume.restrict K) := memLp_const 1
   have hHD : eLpNorm H 2 (volume.restrict K) ≤ ENNReal.ofReal √D := by
-    rw [← ENNReal.ofReal_toReal hH.eLpNorm_ne_top,
-      L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hH]
-    exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt
-      ((setIntegral_norm_sq_le hη hK hηK
-        (h.sub.memLp_grad _ hη.tsupport_subset hη.hasCompactSupport)).trans hD))
-  have h1e : eLpNorm (fun _ : Phase d ↦ (1 : ℝ)) 2 (volume.restrict K) =
-      ENNReal.ofReal √(volume.real K) := by
-    rw [← ENNReal.ofReal_toReal h1.eLpNorm_ne_top,
-      L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h1]
-    simp
+    rw [eLpNorm_two_eq_ofReal_sqrt hH]
+    exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt ((setIntegral_norm_sq_le hη hK hηK
+      (h.sub.memLp_grad _ hη.tsupport_subset hη.hasCompactSupport)).trans hD))
   have hc : 0 ≤ 1 + 2 * Lam := by positivity
   calc _ ≤ eLpNorm ((1 + 2 * Lam) • (fun z ↦ ‖H z‖) + fun _ ↦ 1) 2 (volume.restrict K) := by
         refine eLpNorm_mono_eNorm_ae ((hH.aestronglyMeasurable.eNorm.add
@@ -162,11 +158,12 @@ private theorem IsEllipticSub.eLpNorm_error_le {U K : Set (Phase d)} {lam Lam D 
         exact ENNReal.ofReal_le_ofReal (by linarith)
     _ ≤ _ := by
         refine (eLpNorm_add_le one_le_two).trans ?_
-        rw [eLpNorm_const_smul, eLpNorm_norm _ hH.aestronglyMeasurable, h1e,
-          Real.eNorm_of_nonneg hc,
+        rw [eLpNorm_const_smul, eLpNorm_norm _ hH.aestronglyMeasurable,
+          eLpNorm_two_eq_ofReal_sqrt h1, Real.eNorm_of_nonneg hc,
           ENNReal.ofReal_add (mul_nonneg hc (Real.sqrt_nonneg D)) (Real.sqrt_nonneg _),
           ENNReal.ofReal_mul hc]
         gcongr
+        simp
 
 /-- **The logarithm in `L²`.** Up to a multiple of `√(1 + L)` in `L²`, the logarithm of a
 subsolution that is nonpositive on a proportion `ν` of the set of earlier times is at most
@@ -237,13 +234,9 @@ theorem exists_ae_logPart_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ} 
   have hL : 0 ≤ L := Real.log_nonneg ((one_le_div hε).2 hε1)
   have hw := (hW.mono (V := ball 0 1) (ball_subset_ball (by linarith))).posPart_sub_const
     isOpen_ball hlam.le ((1 - c) * L)
-  have hw1 (K : Set (Phase d)) (hK : K ⊆ ball 0 1) (hc : IsCompact K) :
-      IntegrableOn (fun z ↦ Lam * ‖{z | (1 - c) * L < logPart ε f z}.indicator H' z‖ + 1) K := by
-    have : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hc.measure_lt_top⟩
-    exact ((hw.sub.memLp_grad K hK hc).integrable one_le_two).norm.const_mul Lam |>.add
-      (integrable_const 1)
-  have hw' : IsEllipticSub (ball 0 1) lam Lam _ _ _ fun _ ↦ 1 := ⟨hw.sub.mono_source hw1
-    (.of_forall fun z ↦ add_le_add_right (indicator_le_self' (by simp) z) _), hw.flux⟩
+  have hw' : IsEllipticSub (ball 0 1) lam Lam _ _ _ fun _ ↦ 1 :=
+    hw.mono_source (fun _ _ hK ↦ integrableOn_const hK.measure_lt_top.ne)
+      (.of_forall fun z ↦ indicator_le_self' (by simp) z)
   have hm : MemLp (fun z ↦ max (logPart ε f z - (1 - c) * L) 0) 2 (volume.restrict (ball 0 1)) :=
     (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hL2.trans_lt ENNReal.ofReal_lt_top)
   have key := hloc _ _ _ 1 zero_le_one hw' (by simpa using hm)

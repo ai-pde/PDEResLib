@@ -71,32 +71,28 @@ theorem exists_oscillation_decay_of_isEllipticSub (d : ℕ) {lam : ℝ} (hlam : 
         b ≤ f ((kinetic d).map z (s * τ ^ k) y) ∧
           f ((kinetic d).map z (s * τ ^ k) y) ≤ b + η ^ k * L := by
   obtain ⟨R, θ, δ, hR, hθ, hθ1, hδ, hstep⟩ := exists_decay_step d hlam hLam
-  set r : ℝ := 1 / 2 with hr2
-  have hr : 0 < r := one_half_pos
-  have hr1 : r ≤ 1 := by rw [hr2]; norm_num
   have hR0 : 0 < R := by linarith
-  have hτ0 : 0 < r / R := by positivity
-  have hτ : r / R ≤ 1 / 2 := by rw [div_le_iff₀ hR0]; linarith
+  have hτ0 : 0 < 1 / 2 / R := by positivity
+  have hτ : 1 / 2 / R ≤ 1 / 2 := div_le_self (by norm_num) (by linarith)
   have hη : 0 < 1 - θ / 2 := by linarith
-  refine ⟨R, r / R, 1 - θ / 2, δ, by linarith, hτ0, by linarith, hη, by linarith, hδ,
+  refine ⟨R, 1 / 2 / R, 1 - θ / 2, δ, by linarith, hτ0, by linarith, hη, by linarith, hδ,
     fun U f H S A a L z s hA hL hAL h h' hs hs1 hU h0 k ↦ ?_⟩
   induction k with
   | zero => exact ⟨a, by simpa using h0⟩
   | succ k ih =>
     obtain ⟨b, hb⟩ := ih
-    have hp : (r / R) ^ k ≤ 1 := pow_le_one₀ hτ0.le (by linarith)
-    have hρ : 0 < s * (r / R) ^ k := by positivity
-    have hρs : s * (r / R) ^ k ≤ s := mul_le_of_le_one_right hs.le hp
-    have hρ2 : (s * (r / R) ^ k) ^ 2 ≤ (1 - θ / 2) ^ k := calc
-      _ ≤ s * (r / R) ^ k := by nlinarith
-      _ ≤ (r / R) ^ k := mul_le_of_le_one_left (by positivity) hs1
-      _ ≤ _ := pow_le_pow_left₀ hτ0.le (by linarith) k
+    have hp : (1 / 2 / R) ^ k ≤ 1 := pow_le_one₀ hτ0.le (by linarith)
+    have hρ : 0 < s * (1 / 2 / R) ^ k := by positivity
+    have hρs : s * (1 / 2 / R) ^ k ≤ s := mul_le_of_le_one_right hs.le hp
+    have hρ2 : (s * (1 / 2 / R) ^ k) ^ 2 ≤ (1 - θ / 2) ^ k :=
+      (pow_le_of_le_one hρ.le (hρs.trans hs1) two_ne_zero).trans ((mul_le_of_le_one_left
+        (by positivity) hs1).trans (pow_le_pow_left₀ hτ0.le (by linarith) k))
     obtain ⟨b', hb'⟩ := hstep _ _ _ _ _ _ b ((1 - θ / 2) ^ k * L) (by positivity) (by positivity)
       (by nlinarith [mul_le_mul_of_nonneg_right hρ2 hA,
         mul_le_mul_of_nonneg_left hAL (pow_nonneg hη.le k)])
       (h.comp_map hLam hρ (hρs.trans hs1) (hU _ hρ hρs))
       (h'.comp_map hLam hρ (hρs.trans hs1) (hU _ hρ hρs)) hb
-    have hT : MapsTo ((kinetic d).map 0 (r / R)) (ball 0 R) (ball 0 r) := by
+    have hT : MapsTo ((kinetic d).map 0 (1 / 2 / R)) (ball 0 R) (ball 0 (1 / 2)) := by
       simpa [hR0.ne'] using mapsTo_kinetic_map_ball hτ0 (by linarith) norm_zero.le R
     refine ⟨b', ((kinetic d).ae_restrict_comp_map hτ0 hT hb').mono fun y hy ↦ ?_⟩
     simp only [Function.comp_apply, kinetic_map_map_zero, mul_assoc, ← pow_succ] at hy

@@ -193,17 +193,6 @@ private theorem exists_volume_lt_le_pow (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {
       field_simp
     linarith [ht k]
 
-/-- The norm `(∫ u^ε)^{1/ε}` is homogeneous. -/
-private theorem lintegral_const_mul_rpow {α : Type*} [MeasurableSpace α] (μ : Measure α) {u : α → ℝ}
-    (hu : ∀ y, 0 ≤ u y) {c ε : ℝ} (hc : 0 ≤ c) (hε : 0 < ε) :
-    (∫⁻ y, ENNReal.ofReal ((c * u y) ^ ε) ∂μ) ^ (1 / ε) =
-      ENNReal.ofReal c * (∫⁻ y, ENNReal.ofReal (u y ^ ε) ∂μ) ^ (1 / ε) := by
-  simp only [Real.mul_rpow hc (hu _), ENNReal.ofReal_mul (Real.rpow_nonneg hc ε)]
-  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
-    ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← Real.rpow_mul hc,
-    mul_one_div_cancel hε.ne', Real.rpow_one]
-
 /-- **The normalized estimate**: the integral of a power over a ball of earlier times is bounded if
 the supersolution is not almost everywhere at least `1` on `Q_{1/2}`. -/
 private theorem exists_setLIntegral_rpow_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) {Lam : ℝ}
@@ -212,8 +201,7 @@ private theorem exists_setLIntegral_rpow_le (d : ℕ) {lam : ℝ} (hlam : 0 < la
       (H S : Phase d → EuclideanSpace ℝ (Fin d)) (A : ℝ), 0 ≤ A → A ≤ δ → Measurable h →
       IsEllipticSub (ball 0 R) lam Lam (-h) H S (fun _ ↦ A) → (∀ z, 0 ≤ h z) →
       (¬∀ᵐ z ∂volume.restrict (cyl 0 (1 / 2)), 1 ≤ h z) →
-      (∫⁻ y in ball (pastCenter d) (1 / 4), ENNReal.ofReal (h y ^ ε)) ^ (1 / ε) ≤
-        ENNReal.ofReal K := by
+      ∫⁻ y in ball (pastCenter d) (1 / 4), ENNReal.ofReal (h y ^ ε) ≤ ENNReal.ofReal (K ^ ε) := by
   obtain ⟨R, M₀, M, δ, hR, hM₀, hM, hδ, hdec⟩ := exists_volume_lt_le_pow d hlam hLam
   set V := ball (pastCenter d) (1 / 4)
   have hV0 : volume V ≠ 0 := (measure_ball_pos _ _ (by norm_num)).ne'
@@ -226,19 +214,16 @@ private theorem exists_setLIntegral_rpow_le (d : ℕ) {lam : ℝ} (hlam : 0 < la
   obtain ⟨ε, K, hε, hε1, hK, hcake⟩ := exists_setLIntegral_rpow_le_of_measure_gt_pow_le
     (μ := (volume : Measure (Phase d))) hM (r := (1 / 2) ^ (4 * d + 2)) (by positivity)
     (pow_lt_one₀ (by norm_num) (by norm_num) (by lia)) (le_max_left 1 C)
-  refine ⟨R, ε, M₀ * (K * (volume V).toReal) ^ (1 / ε), δ, hR, hε, hε1,
-    mul_pos hM₀ (Real.rpow_pos_of_pos (mul_pos hK (ENNReal.toReal_pos hV0 hVt)) _), hδ,
+  have hKV : 0 < K * (volume V).toReal := mul_pos hK (ENNReal.toReal_pos hV0 hVt)
+  refine ⟨R, ε, M₀ * (K * (volume V).toReal) ^ ε⁻¹, δ, hR, hε, hε1, by positivity, hδ,
     fun h H S A hA hAδ hm hh h0 hnot ↦ ?_⟩
-  have h1 (y) : 0 ≤ h y / M₀ := div_nonneg (h0 y) hM₀.le
-  have key := hcake V (fun y ↦ h y / M₀) measurableSet_ball (hm.div_const M₀) (fun y _ ↦ h1 y)
-    fun k ↦ ?_
-  · have e := lintegral_const_mul_rpow (volume.restrict V) h1 hM₀.le hε
-    simp only [mul_div_cancel₀ _ hM₀.ne'] at e
-    rw [e, ENNReal.ofReal_mul hM₀.le, ← ENNReal.ofReal_rpow_of_nonneg (by positivity)
-      (by positivity), ENNReal.ofReal_mul hK.le, ENNReal.ofReal_toReal hVt]
-    gcongr
-  · have hsub : {y | y ∈ V ∧ M ^ k < h y / M₀} ⊆ {z | M₀ * M ^ k < h z} ∩ pastBall d k :=
-      fun y hy ↦ ⟨(lt_div_iff₀' hM₀).1 hy.2,
+  have key := hcake V (fun y ↦ M₀⁻¹ * h y) measurableSet_ball (hm.const_mul _)
+    (fun y _ ↦ mul_nonneg (inv_nonneg.2 hM₀.le) (h0 y)) fun k ↦ ?_
+  · rwa [setLIntegral_inv_mul_rpow_le_iff measurableSet_ball (fun y _ ↦ h0 y) hM₀,
+      ← ENNReal.ofReal_toReal hVt, ← ENNReal.ofReal_mul hK.le, ← ENNReal.ofReal_mul (by positivity),
+      ← Real.rpow_inv_rpow hKV.le hε.ne', ← Real.mul_rpow hM₀.le (by positivity)] at key
+  · have hsub : {y | y ∈ V ∧ M ^ k < M₀⁻¹ * h y} ⊆ {z | M₀ * M ^ k < h z} ∩ pastBall d k :=
+      fun y hy ↦ ⟨(lt_inv_mul_iff₀ hM₀).1 hy.2,
         ball_subset_ball (le_add_of_nonneg_right (by positivity)) hy.1⟩
     refine (measure_mono hsub).trans ((hdec h H S A hA hAδ hm hh h0 hnot k).trans ?_)
     refine (mul_le_of_le_one_left' (ENNReal.ofReal_le_one.2
@@ -309,9 +294,9 @@ theorem exists_weakHarnack_of_isEllipticSub_neg (d : ℕ) {lam : ℝ} (hlam : 0 
   have h2 := hmain (fun z ↦ τ⁻¹ * u z) _ _ _ (by positivity) ((inv_mul_le_iff₀' hτ).2 hAτ)
     ((hm.measurable_mk.max measurable_const).const_mul _) (by convert h1 using 2; simp)
     (fun z ↦ mul_nonneg (inv_nonneg.2 hτ.le) (hu0 z)) ?_
-  · rwa [lintegral_const_mul_rpow _ hu0 (inv_nonneg.2 hτ.le) hε, ENNReal.ofReal_inv_of_pos hτ,
-      ENNReal.inv_mul_le_iff (ENNReal.ofReal_pos.2 hτ).ne' ENNReal.ofReal_ne_top,
-      ← ENNReal.ofReal_mul hτ.le, mul_comm] at h2
+  · rwa [one_div ε, ENNReal.rpow_inv_le_iff hε, ENNReal.ofReal_rpow_of_nonneg (by positivity) hε.le,
+      mul_comm K, Real.mul_rpow hτ.le hK.le, ENNReal.ofReal_mul (by positivity),
+      ← setLIntegral_inv_mul_rpow_le_iff measurableSet_ball (fun y _ ↦ hu0 y) hτ]
   · simpa [le_inv_mul_iff₀ hτ] using hnot
 
 end EllipticRegularity.Kinetic

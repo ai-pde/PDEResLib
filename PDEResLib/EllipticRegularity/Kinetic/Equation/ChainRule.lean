@@ -10,6 +10,8 @@ velocity gradient `Φ'(f) H`, flux `Φ'(f) S` and source `Φ'(f) g - Φ''(f) S �
 ## Main results
 
 * `IsKineticSub.comp`: the chain rule.
+* `isKineticSub_of_contDiff_one`: continuously differentiable functions that satisfy the inequality
+  at every point are subsolutions.
 -/
 
 open MeasureTheory Set Filter Topology PDEResLib
@@ -21,50 +23,39 @@ namespace EllipticRegularity.Kinetic
 
 variable {d : ℕ} {U : Set (Phase d)} {f g : Phase d → ℝ} {H S : Phase d → EuclideanSpace ℝ (Fin d)}
 
-/-- The chain rule for smooth subsolutions. -/
-private theorem integral_comp_le {φ F G Φ : _ → ℝ} {S : Phase d → EuclideanSpace ℝ (Fin d)}
-    (hφ : IsTest univ φ) (h0 : ∀ z, 0 ≤ φ z) (hF : ContDiff ℝ ∞ F) (hS : ContDiff ℝ ∞ S)
-    (hG : ContDiff ℝ ∞ G) (hΦ : ContDiff ℝ 2 Φ) (hΦ0 : ∀ z ∈ tsupport φ, 0 ≤ deriv Φ (F z))
-    (hle : ∀ z ∈ tsupport φ, transport F z ≤ vDiv S z + G z) :
-    ∫ z, (-(Φ (F z) * transport φ z) + inner ℝ (deriv Φ (F z) • S z) (vGrad φ z)) ≤
-      ∫ z, (deriv Φ (F z) * G z - deriv (deriv Φ) (F z) * inner ℝ (S z) (vGrad F z)) * φ z := by
-  have hφ1 := hφ.contDiff.of_le (m := 1) (by simp)
-  have hF1 := hF.of_le (m := 1) (by simp)
-  have hS1 := hS.of_le (m := 1) (by simp)
-  have hΦ1 : ContDiff ℝ 1 (deriv Φ) := (contDiff_succ_iff_deriv (n := 1).1 hΦ).2.2
-  have hc : ContDiff ℝ 1 fun z ↦ φ z * deriv Φ (F z) := hφ1.mul (hΦ1.comp hF1)
-  have dφ := hφ1.differentiable one_ne_zero
-  have dF := hF1.differentiable one_ne_zero
-  have h1 := (congrArg (integral volume) (funext fun z ↦ transport_mul_comp (dφ z)
-    (hΦ.differentiable two_ne_zero) (dF z))).symm.trans (integral_transport_eq_zero
-      (hφ1.mul ((hΦ.of_le one_le_two).comp hF1)) hφ.hasCompactSupport.mul_right)
-  have h2 := (congrArg (integral volume) (funext fun z ↦ (vDiv_smul
-    (hc.differentiable one_ne_zero z)
-    (hS1.differentiable one_ne_zero z)).trans (congrArg (fun w ↦ _ + inner ℝ (S z) w)
-      (vGrad_mul_comp (dφ z) (hΦ1.differentiable one_ne_zero) (dF z))))).symm.trans
-        (integral_vDiv_eq_zero (hc.smul hS1) hφ.hasCompactSupport.mul_right.smul_right)
-  have cφ := hφ.contDiff
-  have c0 := hΦ.continuous
-  have c1 := hΦ1.continuous
-  have c2 := hΦ1.continuous_deriv le_rfl
-  have cF := hF.continuous
+/-- `C¹` functions with `(∂ₜ + v·∇ₓ) F ≤ ∇ᵥ·S + G` on `V` are weak subsolutions. -/
+theorem isKineticSub_of_contDiff_one {V : Set (Phase d)} {F G : Phase d → ℝ}
+    {S : Phase d → EuclideanSpace ℝ (Fin d)} (hF : ContDiff ℝ 1 F) (hS : ContDiff ℝ 1 S)
+    (hG : Continuous G) (hle : ∀ z ∈ V, transport F z ≤ vDiv S z + G z) :
+    IsKineticSub V F (vGrad F) S G := by
+  have cH := hF.continuous_transport_vGrad.2
   have cS := hS.continuous
-  have cG := hG.continuous
-  have int {u : Phase d → ℝ} (hu : Continuous u) (h : ∀ z ∉ tsupport φ, u z = 0) : Integrable u :=
-    hu.integrable_of_hasCompactSupport (.intro hφ.hasCompactSupport.isCompact h)
-  have z0 {z : Phase d} (hz : z ∉ tsupport φ) :=
-    And.intro (image_eq_zero_of_notMem_tsupport hz)
-      (And.intro (transport_of_notMem_tsupport hz) (vGrad_of_notMem_tsupport hz))
-  have h3 := (integral_sub (int (by fun_prop) fun z hz ↦ by simp [z0 hz])
-    (int (by fun_prop) fun z hz ↦ by simp [z0 hz])).trans (sub_eq_zero.2 (h1.trans h2.symm))
-  rw [← sub_nonneg, ← integral_sub (int (by fun_prop) fun z hz ↦ by simp [z0 hz])
-    (int (by fun_prop) fun z hz ↦ by simp [z0 hz]), ← h3]
-  refine integral_mono (int (by fun_prop) fun z hz ↦ by simp [z0 hz])
-    (int (by fun_prop) fun z hz ↦ by simp [z0 hz]) fun z ↦ ?_
-  by_cases hz : z ∈ tsupport φ
-  · simp only [inner_add_right, real_inner_smul_right, real_inner_smul_left]
-    linarith [mul_le_mul_of_nonneg_left (hle z hz) (mul_nonneg (h0 z) (hΦ0 z hz))]
-  · simp [z0 hz]
+  have cF := hF.continuous
+  refine ⟨fun K _ hK ↦ ?_, fun K _ hK ↦ ?_, fun K _ hK ↦ ?_,
+    fun K _ hK ↦ hG.continuousOn.integrableOn_compact hK, fun φ hφ w ↦ ?_, fun φ hφ h0 ↦ ?_⟩
+  any_goals exact memLp_restrict_of_continuousOn hK (by fun_prop)
+  all_goals have hφ1 := hφ.contDiff.of_le (m := 1) (by simp)
+  · simpa only [inner_vGrad, mul_comm (φ _)] using
+      (integral_mul_fderiv_eq hF hφ1 hφ.hasCompactSupport (0, 0, w)).2
+  · have hs := hφ.hasCompactSupport
+    have cφ := hφ.contDiff
+    have int {u : Phase d → ℝ} (hu : Continuous u) (h : ∀ z ∉ tsupport φ, u z = 0) :
+        Integrable u := hu.integrable_of_hasCompactSupport (.intro hs.isCompact h)
+    have hT := integrable_transport (hφ1.mul hF) hs.mul_right
+    have hD := integrable_vDiv (hφ1.smul hS) hs.smul_right
+    have iG : Integrable fun z ↦ G z * φ z :=
+      int (by fun_prop) fun z hz ↦ by simp [eq_zero_of_notMem_tsupport hz]
+    have e := integral_add (iG.sub hT) hD
+    rw [integral_sub' iG hT, integral_transport_eq_zero (hφ1.mul hF) hs.mul_right,
+      integral_vDiv_eq_zero (hφ1.smul hS) hs.smul_right, sub_zero, add_zero] at e
+    refine (integral_mono (int (by fun_prop) fun z hz ↦ by simp [eq_zero_of_notMem_tsupport hz])
+      ((iG.sub hT).add hD) fun z ↦ ?_).trans_eq e
+    change _ ≤ G z * φ z - transport (fun z ↦ φ z * F z) z + vDiv (fun z ↦ φ z • S z) z
+    rw [transport_mul (hφ1.differentiable one_ne_zero z) (hF.differentiable one_ne_zero z),
+      vDiv_smul (hφ1.differentiable one_ne_zero z) (hS.differentiable one_ne_zero z)]
+    by_cases hz : z ∈ tsupport φ
+    · linarith [mul_le_mul_of_nonneg_left (hle z (hφ.tsupport_subset hz)) (h0 z)]
+    · simp [eq_zero_of_notMem_tsupport hz]
 
 /-- `Φ(f)` is a subsolution near a compact set for a smooth subsolution `f`. -/
 private theorem isKineticSub_comp_of_contDiff {V : Set (Phase d)} {F G : Phase d → ℝ} {Φ : ℝ → ℝ}
@@ -75,40 +66,26 @@ private theorem isKineticSub_comp_of_contDiff {V : Set (Phase d)} {F G : Phase d
       (fun z ↦ deriv Φ (F z) • S z)
       (fun z ↦ deriv Φ (F z) * G z - deriv (deriv Φ) (F z) * inner ℝ (S z) (vGrad F z)) := by
   have hΦ1 : ContDiff ℝ 1 (deriv Φ) := (contDiff_succ_iff_deriv (n := 1).1 hΦ).2.2
-  have c0 := hΦ.continuous
-  have c1 := hΦ1.continuous
   have c2 := hΦ1.continuous_deriv le_rfl
-  have cF := hF.continuous
-  have cS := hS.continuous
-  have cG := hG.continuous
-  refine ⟨fun K _ hK ↦ ?_, fun K _ hK ↦ ?_, fun K _ hK ↦ ?_, fun K _ hK ↦ ?_, fun φ hφ w ↦ ?_,
-    fun φ hφ h0 ↦ integral_comp_le (hφ.mono (subset_univ _)) h0 hF hS hG hΦ
-      (fun z hz ↦ hΦ0 z (hφ.tsupport_subset hz)) fun z hz ↦ hle z (hφ.tsupport_subset hz)⟩
-  any_goals exact memLp_restrict_of_continuousOn hK (by fun_prop)
-  · exact ContinuousOn.integrableOn_compact hK (by fun_prop)
-  · have dφ := (hφ.contDiff.of_le (m := 1) (by simp))
-    have h1 := integral_inner_vGrad_eq_zero (dφ.mul ((hΦ.of_le one_le_two).comp
-      (hF.of_le (m := 1) (by simp)))) hφ.hasCompactSupport.mul_right w
-    have cφ := hφ.contDiff
-    have int {u : Phase d → ℝ} (hu : Continuous u) (h : ∀ z ∉ tsupport φ, u z = 0) :
-        Integrable u := hu.integrable_of_hasCompactSupport (.intro hφ.hasCompactSupport.isCompact h)
-    rw [← add_eq_zero_iff_eq_neg, ← integral_add
-      (int (by fun_prop) fun z hz ↦ by simp [vGrad_of_notMem_tsupport hz])
-      (int (by fun_prop) fun z hz ↦ by simp [image_eq_zero_of_notMem_tsupport hz]), ← h1]
-    refine integral_congr_ae (.of_forall fun z ↦ ?_)
-    dsimp only
-    rw [show vGrad (fun x ↦ φ x * (Φ ∘ F) x) z = _ from vGrad_mul_comp
-      (dφ.differentiable one_ne_zero z) (hΦ.differentiable two_ne_zero)
-      (hF.differentiable (by simp) z)]
-    simp only [inner_add_left, real_inner_smul_left]
-    ring
+  have hF1 := hF.of_le (m := 1) (by simp)
+  have hS1 := hS.of_le (m := 1) (by simp)
+  have dF := hF1.differentiable one_ne_zero
+  have dΦ := hΦ.differentiable two_ne_zero
+  have dΦ1 := hΦ1.differentiable one_ne_zero
+  rw [← funext fun z ↦ vGrad_comp_real (dΦ _) (dF z)]
+  refine isKineticSub_of_contDiff_one ((hΦ.of_le one_le_two).comp hF1) ((hΦ1.comp hF1).smul hS1)
+    (by fun_prop) fun z hz ↦ ?_
+  rw [transport_comp_real (dΦ _) (dF z), vDiv_smul (φ := fun z ↦ deriv Φ (F z))
+    ((dΦ1 _).comp z (dF z)) (hS1.differentiable one_ne_zero z), vGrad_comp_real (dΦ1 _) (dF z),
+    real_inner_smul_right]
+  linarith [mul_le_mul_of_nonneg_left (hle z hz) (hΦ0 z hz)]
 
 /-- Smooth functions with `(∂ₜ + v·∇ₓ) F ≤ ∇ᵥ·S + G` on `V` are weak subsolutions. -/
 theorem isKineticSub_of_contDiff {V : Set (Phase d)} {F G : Phase d → ℝ}
     {S : Phase d → EuclideanSpace ℝ (Fin d)} (hF : ContDiff ℝ ∞ F) (hS : ContDiff ℝ ∞ S)
     (hG : ContDiff ℝ ∞ G) (hle : ∀ z ∈ V, transport F z ≤ vDiv S z + G z) :
-    IsKineticSub V F (vGrad F) S G := by
-  simpa using isKineticSub_comp_of_contDiff (Φ := id) hF hS hG contDiff_id (by simp) hle
+    IsKineticSub V F (vGrad F) S G :=
+  isKineticSub_of_contDiff_one (hF.of_le (by simp)) (hS.of_le (by simp)) hG.continuous hle
 
 /-- `uₙ - ⟪aₙ, bₙ⟫` converges in `L¹` if `uₙ` does, and `aₙ`, `bₙ` converge in `L²`. -/
 private theorem tendsto_eLpNorm_sub_inner {α V : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -140,13 +117,13 @@ private theorem tendsto_eLpNorm_comp_smul_sub {α V : Type*} [MeasurableSpace α
     (fun n ↦ hc.comp_aestronglyMeasurable (mF n)) ma ha (fun _ _ ↦ hB _)
     (hF.mono fun _ hx ↦ (hc.tendsto _).comp hx) ta
 
-/-- A bounded multiple of an `Lᵖ` function is in `Lᵖ`. -/
-private theorem memLp_smul_of_bound {α V : Type*} [MeasurableSpace α] {μ : Measure α}
-    [NormedAddCommGroup V] [NormedSpace ℝ V] {p : ℝ≥0∞} {c : α → ℝ} {a : α → V} {B : ℝ}
-    (hc : AEStronglyMeasurable c μ) (hB : ∀ x, |c x| ≤ B) (ha : MemLp a p μ) :
-    MemLp (fun x ↦ c x • a x) p μ :=
-  ha.of_le_mul (c := B) (hc.smul ha.aestronglyMeasurable) <| .of_forall fun x ↦ by
-    rw [norm_smul]; gcongr; exact hB x
+/-- Products of an `Lᵖ` function and a bounded continuous function of `f` are in `Lᵖ`. -/
+private theorem memLp_comp_smul {α V : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] {p : ℝ≥0∞} {c : ℝ → ℝ} (hc : Continuous c) {B : ℝ}
+    (hB : ∀ s, |c s| ≤ B) {f : α → ℝ} (hf : AEStronglyMeasurable f μ) {a : α → V}
+    (ha : MemLp a p μ) : MemLp (fun x ↦ c (f x) • a x) p μ :=
+  ha.of_le_mul (c := B) ((hc.comp_aestronglyMeasurable hf).smul ha.aestronglyMeasurable) <|
+    .of_forall fun x ↦ by rw [norm_smul]; gcongr; exact hB _
 
 /-- A bound of the derivative is a Lipschitz constant. -/
 private theorem abs_sub_le_of_abs_deriv_le {Φ : ℝ → ℝ} {B : ℝ} (hΦ : Differentiable ℝ Φ)
@@ -195,8 +172,8 @@ private theorem IsKineticSub.exists_approx_comp (h : IsKineticSub U f H S g) (hU
       (fun n ↦ mG _) (memLp_one_iff_integrable.2 (h.integrableOn K hKU hK)) (tG.comp t)
     have h2 := tendsto_eLpNorm_comp_smul_sub one_le_two (by simp) c2 hB' (fun n ↦ mF (ns n)) hae
       (fun n ↦ mS _) (h.memLp_flux K hKU hK) (tS.comp t)
-    have h3 := tendsto_eLpNorm_sub_inner (memLp_smul_of_bound (c2.comp_aestronglyMeasurable mf)
-      (fun _ ↦ hB' _) (h.memLp_flux K hKU hK)) (h.memLp_grad K hKU hK)
+    have h3 := tendsto_eLpNorm_sub_inner (memLp_comp_smul c2 hB' mf (h.memLp_flux K hKU hK))
+      (h.memLp_grad K hKU hK)
       (fun n ↦ (c2.comp_aestronglyMeasurable (mF (ns n))).smul (mS _)) (fun n ↦ mH _) h1 h2
       (tH.comp t)
     simp only [Pi.smul_apply', real_inner_smul_left, smul_eq_mul] at h3
@@ -211,28 +188,21 @@ theorem IsKineticSub.comp (h : IsKineticSub U f H S g) (hU : IsOpen U) {I : Set 
       (fun z ↦ deriv Φ (f z) * g z - deriv (deriv Φ) (f z) * inner ℝ (S z) (H z)) := by
   have hΦ1 : ContDiff ℝ 1 (deriv Φ) := (contDiff_succ_iff_deriv (n := 1).1 hΦ).2.2
   have c1 := hΦ1.continuous
-  have c2 := hΦ1.continuous_deriv le_rfl
   have m {K : Set (Phase d)} (hK : K ⊆ U) (hKc : IsCompact K) :=
     (h.memLp K hK hKc).aestronglyMeasurable
-  have mg {K : Set (Phase d)} (hK : K ⊆ U) (hKc : IsCompact K) :=
-    memLp_smul_of_bound (c1.comp_aestronglyMeasurable (m hK hKc)) (fun _ ↦ hB _)
-      (memLp_one_iff_integrable.2 (h.integrableOn K hK hKc))
-  have mS {K : Set (Phase d)} (hK : K ⊆ U) (hKc : IsCompact K) :=
-    memLp_smul_of_bound (c2.comp_aestronglyMeasurable (m hK hKc)) (fun _ ↦ hB' _)
-      (h.memLp_flux K hK hKc)
-  have hL := abs_sub_le_of_abs_deriv_le (hΦ.differentiable two_ne_zero) hB
   refine .of_tendsto (fun K hK hKc ↦ ?_)
-    (fun K hK hKc ↦ memLp_smul_of_bound (c1.comp_aestronglyMeasurable (m hK hKc)) (fun _ ↦ hB _)
-      (h.memLp_grad K hK hKc))
-    (fun K hK hKc ↦ memLp_smul_of_bound (c1.comp_aestronglyMeasurable (m hK hKc)) (fun _ ↦ hB _)
-      (h.memLp_flux K hK hKc))
-    (fun K hK hKc ↦ (memLp_one_iff_integrable.1 (mg hK hKc)).sub (by
-      simpa only [real_inner_smul_left] using
-        integrable_inner_of_memLp (mS hK hKc) (h.memLp_grad K hK hKc))) fun K hK hKc ↦ ?_
-  · have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-    refine (((h.memLp K hK hKc).norm.const_mul B).add (memLp_const |Φ 0|)).mono'
-      (hΦ.continuous.comp_aestronglyMeasurable (m hK hKc)) (.of_forall fun z ↦ ?_)
-    simpa using (norm_le_norm_sub_add (Φ (f z)) (Φ 0)).trans (add_le_add_left (hL _ _) _)
+    (fun K hK hKc ↦ memLp_comp_smul c1 hB (m hK hKc) (h.memLp_grad K hK hKc))
+    (fun K hK hKc ↦ memLp_comp_smul c1 hB (m hK hKc) (h.memLp_flux K hK hKc))
+    (fun K hK hKc ↦ .sub (memLp_one_iff_integrable.1 (memLp_comp_smul c1 hB (m hK hKc)
+      (memLp_one_iff_integrable.2 (h.integrableOn K hK hKc)))) (memLp_one_iff_integrable.1
+        (memLp_comp_smul (hΦ1.continuous_deriv le_rfl) hB' (m hK hKc) (memLp_one_iff_integrable.2
+          (integrable_inner_of_memLp (h.memLp_flux K hK hKc) (h.memLp_grad K hK hKc))))))
+    fun K hK hKc ↦ ?_
+  · refine (((h.memLp K hK hKc).norm.const_mul B).add
+      (memLp_restrict_of_continuousOn hKc (continuousOn_const (c := |Φ 0|)))).mono'
+        (hΦ.continuous.comp_aestronglyMeasurable (m hK hKc)) (.of_forall fun z ↦ ?_)
+    simpa using (norm_le_norm_sub_add (Φ (f z)) (Φ 0)).trans (add_le_add_left
+      (abs_sub_le_of_abs_deriv_le (hΦ.differentiable two_ne_zero) hB _ _) _)
   · obtain ⟨F, G, H', S', hs⟩ := h.exists_approx_comp hU hI hIc hfI hΦ hB hB' hΦ0 hK hKc
     exact ⟨K, F, G, H', S', Subset.rfl, hs⟩
 

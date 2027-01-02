@@ -167,13 +167,10 @@ theorem exists_velocity_gradient_holder (d : ℕ) {α lam Lam K : ℝ} (hα : 0 
   have hSo : IsOpen (cylTwo z₀ (R / 2)) := isOpen_cylTwo _ _
   have hder (z : Phase d) (hz : z ∈ cylTwo z₀ (R / 2)) := hE.hasFDerivAt hα hR hSo hz
   have hfR : IntegrableOn f (cylTwo z₀ R) := by
-    have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := twoSidedKinetic d) z₀ hR
-    have h1 : MemLp f 2 ((twoSidedKinetic d).avgMeasure z₀ R) :=
-      memLp_iff_eLpNorm_of_isFiniteMeasure.2 (hfX.trans_lt ENNReal.ofReal_lt_top)
-    have h2 := h1.integrable one_le_two
-    rwa [CylinderGeometry.avgMeasure, integrable_smul_measure (ENNReal.inv_ne_zero.2
-      (CylinderGeometry.measure_cyl_ne_top (G := twoSidedKinetic d) z₀ hR)) (ENNReal.inv_ne_top.2
-        (CylinderGeometry.measure_cyl_ne_zero (G := twoSidedKinetic d) z₀ hR))] at h2
+    have : IsFiniteMeasure (volume.restrict (cylTwo z₀ R)) := isFiniteMeasure_restrict.2
+      (CylinderGeometry.measure_cyl_ne_top (G := twoSidedKinetic d) z₀ hR)
+    exact ((CylinderGeometry.memLp_avgMeasure_iff hR).1 ((memLp_iff_eLpNorm_of_ne_zero
+      two_ne_zero).2 (hfX.trans_lt ENNReal.ofReal_lt_top))).integrable one_le_two
   have hfc := (ae_restrict_iff' hSo.measurableSet).2 (happ.ae_eq hα (by positivity)
     (isOpen_cylTwo z₀ R).measurableSet hfR fun z hz ↦ cylTwo_subset_of_mem_half hz
       (mul_le_of_le_one_left (by positivity) hσ1))

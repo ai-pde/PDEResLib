@@ -102,19 +102,17 @@ theorem IsWeakSolution.isKineticSub (h : IsWeakSolution U A b g f H)
       (hA.aestronglyMeasurable.mono_measure (r hK)) (h.memLp_grad K hK hKc).aestronglyMeasurable)
     ((hA.upper.mono fun z hz ↦ (A z).le_of_opNorm_le hz _).filter_mono (ae_mono (r hK))),
     fun K hK hKc ↦ ?_, h.weakGrad, fun φ hφ _ ↦ (h.eq φ hφ).le⟩
-  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-  exact (h.memLp_source hA hg hgM hK hKc).integrable one_le_two
+  exact (h.memLp_source hA hg hgM hK hKc).integrableOn_of_subset one_le_two le_rfl
+    hKc.measure_lt_top.ne
 
 /-- **Weak solutions are subsolutions with an elliptic flux**, for a bounded source. -/
 theorem IsWeakSolution.isEllipticSub (h : IsWeakSolution U A b g f H)
     (hA : IsEllipticCoeff U lam Lam A b) (hg : AEStronglyMeasurable g (volume.restrict U))
     (hgM : ∀ᵐ z ∂volume.restrict U, |g z| ≤ M) :
-    IsEllipticSub U lam Lam f H (fun z ↦ A z (H z)) fun _ ↦ M := by
-  refine ⟨(h.isKineticSub hA hg hgM).mono_source (fun K hK hKc ↦ ?_)
-    ((hA.abs_inner_add_le hgM H).mono fun z hz ↦ (le_abs_self _).trans hz),
-    hA.lower.mono fun z hz ↦ hz _, hA.upper.mono fun z hz ↦ (A z).le_of_opNorm_le hz _⟩
-  have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-  exact (((h.memLp_grad K hK hKc).integrable one_le_two).norm.const_mul Lam).add
-    (integrable_const M)
+    IsEllipticSub U lam Lam f H (fun z ↦ A z (H z)) fun _ ↦ M :=
+  (h.isKineticSub hA hg hgM).isEllipticSub
+    ⟨hA.lower.mono fun z hz ↦ hz _, hA.upper.mono fun z hz ↦ (A z).le_of_opNorm_le hz _⟩
+    (fun _ _ hK ↦ integrableOn_const hK.measure_lt_top.ne)
+    ((hA.abs_inner_add_le hgM H).mono fun z hz ↦ (le_abs_self _).trans hz)
 
 end EllipticRegularity.Kinetic

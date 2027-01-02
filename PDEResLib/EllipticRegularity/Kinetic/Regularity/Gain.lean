@@ -88,8 +88,7 @@ private theorem exists_setIntegral_sq_grad_le (d : ℕ) {lam : ℝ} (hlam : 0 < 
   rw [mul_div_assoc, mul_assoc, ← integral_add hfm.integrable_sq hGm.integrable_sq, mul_div_assoc,
     ← div_pow, ← integral_const_mul (3 * _),
     ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := ball 0 r) fun z hz ↦ by
-      have hz := fun h ↦ hz (hη.tsupport_subset h)
-      simp [vGrad_of_notMem_tsupport hz, image_eq_zero_of_notMem_tsupport hz]]
+      simp [eq_zero_of_notMem_tsupport fun h ↦ hz (hη.tsupport_subset h)]]
   refine mul_le_mul_of_nonneg_left (integral_mono_of_nonneg (.of_forall fun z ↦ by positivity)
     ((hfm.integrable_sq.add hGm.integrable_sq).const_mul _) (.of_forall fun z ↦ ?_)) hC
   have h2 : η z ^ 2 ≤ 1 := pow_le_one₀ (hη01 z).1 (hη01 z).2
@@ -150,13 +149,9 @@ theorem exists_ae_ofReal_le_lintegral_trajectory (d : ℕ) (R : ℝ) :
   obtain ⟨C, hC, h⟩ := exists_ae_le_trajectory (ψ := ψ.normed volume) ψ.contDiff_normed
     ψ.nonneg_normed ψ.integral_normed ψ.tsupport_normed_eq.subset (2 * |R| + 1)
   refine ⟨2 * |R| + 1, C, hC, fun F g H S hF h0 ↦ ?_⟩
-  have hc : Continuous fun q : Phase d × ℝ × _ ↦ kmul q.1 (trajectory q.2.1 q.2.2) :=
-    contDiff_kmul.continuous.comp
-      (continuous_fst.prodMk (contDiff_trajectory.continuous.comp continuous_snd))
-  filter_upwards [h univ (ball 0 R) _ F g H S isOpen_univ measurableSet_ball
-    (((isCompact_closedBall 0 R).prod (isCompact_Icc.prod (isCompact_closedBall 0 1))).image hc)
-    (subset_univ _) hF (fun z hz σ hσ m hm ↦
-      ⟨(z, σ, m), ⟨ball_subset_closedBall hz, hσ, hm⟩, rfl⟩) _ (by positivity) le_rfl,
+  obtain ⟨K, hK, hKt⟩ := exists_isCompact_trajectory (isCompact_closedBall (0 : Phase d) R) _ 1
+  filter_upwards [h univ (ball 0 R) K F g H S isOpen_univ measurableSet_ball hK (subset_univ _) hF
+    (fun z hz ↦ hKt z (ball_subset_closedBall hz)) _ (by positivity) le_rfl,
     ae_restrict_mem measurableSet_ball] with z hz hzR
   have h1 : z.1 < R := (le_abs_self _).trans_lt ((norm_fst_le z).trans_lt (by simpa using hzR))
   have h2 := le_self_pow₀ (a := 2 * |R| + 1) (by linarith [abs_nonneg R]) four_ne_zero
@@ -169,15 +164,13 @@ theorem exists_ae_ofReal_le_lintegral_trajectory (d : ℕ) (R : ℝ) :
 theorem IsKineticSub.aemeasurable_eNorm_add {f g : Phase d → ℝ}
     {H S : Phase d → EuclideanSpace ℝ (Fin d)} (h : IsKineticSub univ f H S g) :
     AEMeasurable (fun z ↦ ‖H z‖ₑ + ‖S z‖ₑ + ‖g z‖ₑ) volume := by
-  have hm {V : Type} [NormedAddCommGroup V] {u : Phase d → V}
-      (hu : ∀ K ⊆ univ, IsCompact K → IntegrableOn u K) : AEMeasurable (‖u ·‖ₑ) volume :=
-    (locallyIntegrable_iff.2 fun K hK ↦ hu K (subset_univ K) hK).aestronglyMeasurable.eNorm
-  have hL {V : Type} [NormedAddCommGroup V] {u : Phase d → V}
-      (hu : ∀ K ⊆ univ, IsCompact K → MemLp u 2 (volume.restrict K)) :
-      AEMeasurable (‖u ·‖ₑ) volume := hm fun K hK hKc ↦
-    have : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hKc.measure_lt_top⟩
-    (hu K hK hKc).integrable one_le_two
-  exact ((hL h.memLp_grad).add (hL h.memLp_flux)).add (hm h.integrableOn)
+  have hm {V : Type} [NormedAddCommGroup V] {p : ℝ≥0∞} (hp : 1 ≤ p) {u : Phase d → V}
+      (hu : ∀ K ⊆ univ, IsCompact K → MemLp u p (volume.restrict K)) :
+      AEMeasurable (‖u ·‖ₑ) volume :=
+    (locallyIntegrable_iff.2 fun K hK ↦ (hu K (subset_univ K) hK).integrableOn_of_subset hp le_rfl
+      hK.measure_lt_top.ne).aestronglyMeasurable.eNorm
+  exact ((hm one_le_two h.memLp_grad).add (hm one_le_two h.memLp_flux)).add
+    (hm le_rfl fun K hK hKc ↦ memLp_one_iff_integrable.2 (h.integrableOn K hK hKc))
 
 /-- **Gain of integrability for subsolutions on the whole space** that vanish for `t ≤ -R`. -/
 theorem exists_eLpNorm_le_of_isKineticSub_univ (d : ℕ) :
@@ -259,8 +252,7 @@ private theorem exists_cutoff_eLpNorm_le (d : ℕ) {Lam : ℝ} (hLam : 0 ≤ Lam
         ← ENNReal.ofReal_add (by positivity) (by positivity)]
       exact ENNReal.ofReal_le_ofReal (norm_cutoff_le (hη01 z) (hG z) hLam h1
         (hz (hη'.tsupport_subset hzη)) (hN z) (hT z))
-    · simp [vGrad_of_notMem_tsupport hzη, transport_of_notMem_tsupport hzη,
-        image_eq_zero_of_notMem_tsupport hzη]
+    · simp [eq_zero_of_notMem_tsupport hzη]
   · rw [eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_ball.nullMeasurableSet,
       ← eLpNorm_norm H (memLp_ball_of_lt h.sub.memLp_grad hsr).aestronglyMeasurable,
       ← eLpNorm_norm f (memLp_ball_of_lt h.sub.memLp hsr).aestronglyMeasurable]

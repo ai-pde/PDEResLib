@@ -93,11 +93,12 @@ theorem exists_hessian_oscillation_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) (La
   refine ⟨C₃ * (C₂ * C₁) + 2 * (C₂ * C₁), by positivity,
     fun A hlow hup U h N hU hh hsub hN θ hθ hθ1 y hy ↦ ?_⟩
   have hm : ∀ {r s : ℝ}, r ≤ s → cyl (0 : Phase d) r ⊆ cyl 0 s := fun h ↦ (kinetic d).cyl_mono _ h
-  have h0 : (0 : Phase d) ∈ cyl 0 θ := self_mem_cyl _ hθ
   have hN0 : 0 ≤ N := (abs_nonneg _).trans (hN 0 (self_mem_cyl _ one_pos))
   have h4 := h1 A hlow hup U h N hU hh hsub hN
   have hs4 : cyl (0 : Phase d) (1 / 4) ⊆ U := (hm (by norm_num)).trans hsub
   have hs16 : cyl (0 : Phase d) (1 / 4 / 4) ⊆ U := (hm (by norm_num)).trans hsub
+  have hx : ∀ b : EuclideanSpace ℝ (Fin d), ‖((0, b, 0) : Phase d)‖ ≤ ‖b‖ := fun b ↦
+    norm_phase_le_iff.2 ⟨by simp, le_rfl, by simp⟩
   have ht : ∀ w ∈ cyl (0 : Phase d) (1 / 4), |w.1 - 0| ≤ 1 := fun w hw ↦ by
     rw [sub_zero]
     exact (norm_phase_le_iff.1 (norm_le_of_mem_cyl_zero (by norm_num) hw)).1.trans (by norm_num)
@@ -106,22 +107,21 @@ theorem exists_hessian_oscillation_le (d : ℕ) {lam : ℝ} (hlam : 0 < lam) (La
   have hg := h2 A hlow hup U _ (C₁ * N * ‖b‖) hU (hh.galileanDeriv hU 0 b) hs4 fun w hw ↦
     (fderiv ℝ h w).le_of_opNorm_le_of_le (h4 w hw) (norm_galilean_le (ht w hw) b)
   have hk := h2 A hlow hup U _ (C₁ * N * ‖b‖) hU (hh.fderiv_apply hU (a := (0, b, 0)) rfl) hs4
-    fun w hw ↦ (fderiv ℝ h w).le_of_opNorm_le_of_le (h4 w hw)
-      (norm_phase_le_iff.2 ⟨by simp, le_rfl, by simp⟩)
+    fun w hw ↦ (fderiv ℝ h w).le_of_opNorm_le_of_le (h4 w hw) (hx b)
   have hs := h3 A hlow hup U _ (C₂ * (C₁ * N * ‖b‖) * ‖a‖) hU
     ((hh.galileanDeriv hU 0 b).galileanDeriv hU 0 a) hs16 (fun w hw ↦
       (fderiv ℝ _ w).le_of_opNorm_le_of_le (hg w hw)
-        (norm_galilean_le (ht w (hm (by norm_num) hw)) a)) y (hm hθ1 hy) 0 (hm hθ1 h0)
+        (norm_galilean_le (ht w (hm (by norm_num) hw)) a)) y (hm hθ1 hy) 0
+    (self_mem_cyl _ (by norm_num))
   have hy16 : y ∈ cyl 0 (1 / 4 / 4) := hm (by linarith) hy
   have hyθ := norm_le_of_mem_cyl_zero (by linarith) hy
-  have e1 := (fderiv ℝ _ y).le_of_opNorm_le_of_le (hg y hy16)
-    (norm_phase_le_iff.2 ⟨by simp, le_rfl, by simp⟩ : ‖((0, a, 0) : Phase d)‖ ≤ ‖a‖)
+  have e1 := (fderiv ℝ _ y).le_of_opNorm_le_of_le (hg y hy16) (hx a)
   have e2 := (fderiv ℝ _ y).le_of_opNorm_le_of_le (hk y hy16)
     (norm_phase_le_iff.2 ⟨by simp, by simp, le_rfl⟩ : ‖((0, 0, a) : Phase d)‖ ≤ ‖a‖)
   have e3 := (abs_mul _ _).trans_le (mul_le_mul ((norm_phase_le_iff.1 le_rfl).1.trans hyθ)
     ((abs_add_le _ _).trans (add_le_add e1 e2)) (abs_nonneg _) hθ.le)
-  replace hs := hs.trans (mul_le_mul_of_nonneg_left
-    (by rwa [sub_zero] : ‖y - 0‖ ≤ θ) (by positivity))
+  replace hs := hs.trans (mul_le_mul_of_nonneg_left (by rwa [sub_zero] : ‖y - 0‖ ≤ θ)
+    (by positivity))
   rw [vFDeriv_vFDeriv_eq_galileanDeriv hU hh (hs16 hy16),
     vFDeriv_vFDeriv_eq_galileanDeriv hU hh (hsub (self_mem_cyl _ one_pos)),
     show ∀ c : ℝ, (0 : Phase d).1 * c = 0 from zero_mul]
@@ -197,17 +197,16 @@ theorem exists_parabPoly_approx_of_isKolmogorov (d : ℕ) {lam : ℝ} (hlam : 0 
       (flowDeriv_eq_fderiv (hd.differentiableAt two_ne_zero))
   -- the time derivative is a solution
   have ht : ∀ w ∈ cyl 0 θ, |fderiv ℝ h w (1, 0, 0) - hessianTrace A (vFDeriv (vFDeriv h) 0)| ≤
-      C₂ * (C₁ * N) * θ := fun w hw ↦ by
+      C₂ * (C₁ * N * 1) * θ := fun w hw ↦ by
+    have h5 := h2 A hlow hup U _ (C₁ * N * 1) hU (hh.fderiv_apply hU (a := (1, 0, 0)) rfl)
+      ((hm (by norm_num)).trans hsub) (fun q hq ↦ (fderiv ℝ h q).le_of_opNorm_le_of_le
+        (h1 A hlow hup U h N hU hh hsub hN q hq) (norm_phase_le_iff.2 (by simp))) w (hm hθ2 hw) 0
+          (self_mem_cyl _ (by norm_num))
     rw [e0]
-    refine (h2 A hlow hup U _ (C₁ * N) hU (hh.fderiv_apply hU (a := (1, 0, 0)) rfl)
-      ((hm (by norm_num)).trans hsub) (fun q hq ↦ ?_) w (hm hθ2 hw) 0
-        (self_mem_cyl _ (by norm_num))).trans ?_
-    · refine ((fderiv ℝ h q).le_of_opNorm_le_of_le (h1 A hlow hup U h N hU hh hsub hN q hq)
-        (norm_phase_le_iff.2 ?_)).trans_eq (mul_one _)
-      simp
-    · gcongr
-      rw [sub_zero]
-      exact norm_le_of_mem_cyl_zero (by linarith) hw
+    refine h5.trans ?_
+    gcongr
+    rw [sub_zero]
+    exact norm_le_of_mem_cyl_zero (by linarith) hw
   have hT := abs_sub_parabPoly_le_of_contDiffOn hU
     (hh.contDiffOn.of_le (WithTop.coe_le_coe.2 le_top)) ((hm (by linarith)).trans hsub)
     (h3 A hlow hup U h N hU hh hsub hN θ hθ hθ1) ht hy'

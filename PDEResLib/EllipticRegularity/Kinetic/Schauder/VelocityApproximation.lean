@@ -103,14 +103,11 @@ private theorem exists_velocity_improvement (d : ℕ) {α lam Lam K : ℝ} (hα 
             (r / ρ) ^ (1 + α) * (ε * (ρ * ‖v.2‖) + C * (ρ ^ 2 * M))) := by
   obtain ⟨θ, η₀, C, hθ, hθ1, hη₀, hC, himp⟩ := exists_affine_improvement d hlam Lam hα1
   refine ⟨θ, C, hθ, hθ1, hC, fun ε hε ↦ ?_⟩
-  have ht : Tendsto (fun σ : ℝ ↦ (K + Lam) * σ ^ α) (𝓝[>] 0) (𝓝 0) := by
-    simpa [hα.ne'] using ((Real.continuousAt_rpow_const 0 α (.inr hα.le)).tendsto.const_mul
-      (K + Lam)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-  obtain ⟨σ, hσε, hσ0, hσ1⟩ := ((ht.eventually_lt_const (lt_min hη₀ (div_pos hε hC))).and
-    (Ioc_mem_nhdsGT one_pos)).exists
-  obtain ⟨hσ2, hσ3⟩ := lt_min_iff.1 hσε
-  rw [lt_div_iff₀' hC] at hσ3
-  refine ⟨σ, hσ0, hσ1, fun z ρ A b H g f M hρσ hf hA hAz hg hgM hM r Y v hr hrρ hY hfY ↦ ?_⟩
+  obtain ⟨σ, hσ0, hσ1, hσε⟩ := exists_mul_rpow_le_of_pos hα (K + Lam)
+    (lt_min hη₀ (div_pos hε hC)) one_pos
+  obtain ⟨hσ2, hσ3⟩ := le_min_iff.1 hσε
+  rw [le_div_iff₀' hC] at hσ3
+  refine ⟨σ, hσ0, hσ1.le, fun z ρ A b H g f M hρσ hf hA hAz hg hgM hM r Y v hr hrρ hY hfY ↦ ?_⟩
   have hρ := hr.trans_le hrρ
   have hLam : 0 ≤ Lam := (norm_nonneg _).trans hAz.upper
   have hsmall {t : ℝ} (ht : 0 ≤ t) (h : t ≤ σ) : (K + Lam) * t ^ α ≤ (K + Lam) * σ ^ α := by gcongr
@@ -124,28 +121,22 @@ private theorem exists_velocity_improvement (d : ℕ) {α lam Lam K : ℝ} (hα 
       (fun y : Phase d ↦ f y - (w.1 + w.2 (y.2.2 - z.2.2)))
   obtain ⟨c, l, hcl⟩ := himp (A z) hAz.lower hAz.upper _ _ _ _ _ _ Y v.1 (r • v.2)
     ((hf.isDivergenceSolution hA hg hgM).comp_map hr hmap)
-    (hA.isNearConstantFlux hAz hgM hα1.le hK hr hrρ (hρσ.trans hσ1)) (by positivity)
-    ((hsmall hr.le (hrρ.trans hρσ)).trans hσ2.le) (by positivity) hY
+    (hA.isNearConstantFlux hAz hgM hα1.le hK hr hrρ (hρσ.trans hσ1.le)) (by positivity)
+    ((hsmall hr.le (hrρ.trans hρσ)).trans hσ2) (by positivity) hY
     ((hscale 1 one_pos v).trans_le (by rwa [mul_one]))
   refine ⟨(c, r⁻¹ • l), ?_⟩
   have h1 := hscale θ hθ (c, r⁻¹ • l)
   rw [smul_inv_smul₀ hr.ne', mul_comm r θ] at h1
   refine (h1.symm.trans_le hcl).trans (ENNReal.ofReal_le_ofReal (add_le_add le_rfl ?_))
-  have k0 : (r / ρ) ^ (1 + α) = r / ρ * (r ^ α / ρ ^ α) := by
-    rw [Real.rpow_add (by positivity), Real.rpow_one, Real.div_rpow hr.le hρ.le]
-  have k1 : r ^ 2 ≤ (r / ρ) ^ (1 + α) * ρ ^ 2 := by
-    have h2 := Real.rpow_le_rpow_of_exponent_ge (by positivity) ((div_le_one hρ).2 hrρ)
-      (by linarith : 1 + α ≤ 2)
-    rw [Real.rpow_two, div_pow] at h2
-    exact (div_le_iff₀ (by positivity)).1 h2
-  have k2 : C * ((K + Lam) * ρ ^ α) ≤ ε :=
-    (mul_le_mul_of_nonneg_left (hsmall hρ.le hρσ) hC.le).trans hσ3.le
-  have k3 := mul_le_mul_of_nonneg_left k2
-    (by positivity : 0 ≤ (r / ρ) ^ (1 + α) * (ρ * ‖v.2‖))
-  have k4 := mul_le_mul_of_nonneg_left k1 (by positivity : 0 ≤ C * M)
-  have k5 : C * ((K + Lam) * r ^ α * ‖r • v.2‖) =
-      (r / ρ) ^ (1 + α) * (ρ * ‖v.2‖) * (C * ((K + Lam) * ρ ^ α)) := by
-    rw [norm_smul, Real.norm_of_nonneg hr.le, k0]
+  have hq : 0 < r / ρ := by positivity
+  have k1 := Real.rpow_le_rpow_of_exponent_ge hq ((div_le_one hρ).2 hrρ) (by linarith : 1 + α ≤ 2)
+  have k2 := (mul_le_mul_of_nonneg_left (hsmall hρ.le hρσ) hC.le).trans hσ3
+  have k3 := mul_le_mul_of_nonneg_left k2 (by positivity : 0 ≤ (r / ρ) ^ (1 + α) * (ρ * ‖v.2‖))
+  have k4 := mul_le_mul_of_nonneg_right k1 (by positivity : 0 ≤ C * (ρ ^ 2 * M))
+  have k5 : C * ((K + Lam) * r ^ α * ‖r • v.2‖ + r ^ 2 * M) = (r / ρ) ^ (1 + α) * (ρ * ‖v.2‖) *
+      (C * ((K + Lam) * ρ ^ α)) + (r / ρ) ^ (2 : ℝ) * (C * (ρ ^ 2 * M)) := by
+    rw [norm_smul, Real.norm_of_nonneg hr.le, Real.rpow_add hq, Real.rpow_one,
+      Real.div_rpow hr.le hρ.le, Real.rpow_two]
     field_simp
   linarith
 

@@ -71,6 +71,42 @@ theorem contDiff_kmul : ContDiff ℝ ∞ fun q : Phase d × Phase d ↦ kmul q.1
 theorem contDiff_kinv : ContDiff ℝ ∞ (kinv : Phase d → Phase d) := by
   unfold kinv; fun_prop
 
+section Regularity
+
+variable {X : Type*} {f g : X → Phase d}
+
+/-- Products for the group law depend smoothly on a parameter. -/
+@[fun_prop]
+theorem _root_.ContDiff.kmul [NormedAddCommGroup X] [NormedSpace ℝ X] {n : WithTop ℕ∞}
+    (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) : ContDiff ℝ n fun x ↦ kmul (f x) (g x) := by
+  unfold Kinetic.kmul; fun_prop
+
+/-- Inverses for the group law depend smoothly on a parameter. -/
+@[fun_prop]
+theorem _root_.ContDiff.kinv [NormedAddCommGroup X] [NormedSpace ℝ X] {n : WithTop ℕ∞}
+    (hf : ContDiff ℝ n f) : ContDiff ℝ n fun x ↦ kinv (f x) := by
+  unfold Kinetic.kinv; fun_prop
+
+/-- Products for the group law depend continuously on a parameter. -/
+@[fun_prop]
+theorem _root_.Continuous.kmul [TopologicalSpace X] (hf : Continuous f) (hg : Continuous g) :
+    Continuous fun x ↦ kmul (f x) (g x) := by
+  unfold Kinetic.kmul; fun_prop
+
+/-- Inverses for the group law depend continuously on a parameter. -/
+@[fun_prop]
+theorem _root_.Continuous.kinv [TopologicalSpace X] (hf : Continuous f) :
+    Continuous fun x ↦ kinv (f x) := by
+  unfold Kinetic.kinv; fun_prop
+
+/-- Products for the group law are measurable functions of a parameter. -/
+@[fun_prop]
+theorem _root_.Measurable.kmul [MeasurableSpace X] (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun x ↦ kmul (f x) (g x) := by
+  unfold Kinetic.kmul; fun_prop
+
+end Regularity
+
 /-- Left translations preserve the Lebesgue measure. -/
 theorem measurePreserving_kmul_left (z : Phase d) :
     MeasurePreserving (kmul z) volume volume := by

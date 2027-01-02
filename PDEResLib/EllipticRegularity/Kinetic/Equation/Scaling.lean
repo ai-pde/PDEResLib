@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
-import PDEResLib.EllipticRegularity.Kinetic.Equation.EllipticSubsolutions
+import PDEResLib.EllipticRegularity.Kinetic.Equation.Truncation
 
 /-!
 # Invariances of the class of kinetic subsolutions
@@ -108,42 +108,47 @@ theorem norm_phase_le_iff {q : Phase d} {c : ℝ} :
     ‖q‖ ≤ c ↔ |q.1| ≤ c ∧ ‖q.2.1‖ ≤ c ∧ ‖q.2.2‖ ≤ c := by
   rw [norm_prod_le_iff, norm_prod_le_iff, Real.norm_eq_abs]
 
+/-- The norm of a point with a shear of its position by a multiple of the velocity of `z`. -/
+private theorem norm_shear_le {a s m : ℝ} {b c : EuclideanSpace ℝ (Fin d)} (ha : |a| ≤ m)
+    (hs : |s| ≤ m) (hb : ‖b‖ ≤ m) (hc : ‖c‖ ≤ m) (z : Phase d) :
+    ‖((a, b + s • z.2.2, c) : Phase d)‖ ≤ (1 + ‖z‖) * m := by
+  have hm : 0 ≤ m := (abs_nonneg a).trans ha
+  have hmz : m ≤ (1 + ‖z‖) * m := le_mul_of_one_le_left hm (by linarith [norm_nonneg z])
+  refine norm_phase_le_iff.2 ⟨ha.trans hmz, (norm_add_le _ _).trans ?_, hc.trans hmz⟩
+  rw [norm_smul, Real.norm_eq_abs, add_mul, one_mul, mul_comm ‖z‖]
+  gcongr
+  exact (norm_phase_le_iff.1 le_rfl).2.2
+
 /-- For `r ≤ 1`, the point `T_{z,r} y` is at distance at most `r (1 + ‖z‖) ‖y‖` from `z`. -/
 theorem dist_kinetic_map_le (hr : 0 ≤ r) (hr1 : r ≤ 1) (z y : Phase d) :
     dist ((kinetic d).map z r y) z ≤ r * (1 + ‖z‖) * ‖y‖ := by
-  obtain ⟨-, -, hz⟩ := norm_phase_le_iff.1 (le_refl ‖z‖)
   obtain ⟨h1, h2, h3⟩ := norm_phase_le_iff.1 (le_refl ‖y‖)
   have r2 : r ^ 2 ≤ r := pow_le_of_le_one hr hr1 two_ne_zero
   have r3 : r ^ 3 ≤ r := pow_le_of_le_one hr hr1 three_ne_zero
-  have k : r * ‖y‖ + r * ‖y‖ * ‖z‖ = r * (1 + ‖z‖) * ‖y‖ := by ring
-  have k0 : 0 ≤ r * ‖y‖ * ‖z‖ := by positivity
-  rw [dist_eq_norm, norm_phase_le_iff, ← k]
-  simp only [kinetic, Prod.fst_sub, Prod.snd_sub, add_assoc, add_sub_cancel_left, abs_mul, abs_pow,
-    abs_of_nonneg hr, norm_smul, Real.norm_of_nonneg hr]
-  refine ⟨le_add_of_le_of_nonneg (by gcongr) k0, (norm_add_le _ _).trans ?_,
-    le_add_of_le_of_nonneg (by gcongr) k0⟩
-  simp only [norm_smul, norm_mul, norm_pow, Real.norm_eq_abs, abs_of_nonneg hr]
-  gcongr
+  have e : (kinetic d).map z r y - z =
+      (r ^ 2 * y.1, r ^ 3 • y.2.1 + (r ^ 2 * y.1) • z.2.2, r • y.2.2) := by
+    refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [kinetic, add_assoc]
+  rw [dist_eq_norm, e, mul_comm r, mul_assoc]
+  refine norm_shear_le ?_ ?_ ?_ ?_ z <;>
+    simp only [abs_mul, norm_smul, norm_pow, abs_pow, abs_of_nonneg hr, Real.norm_of_nonneg hr] <;>
+    gcongr
 
 /-- For `r ≤ 1`, a point `T_{z,r} y` near `z` comes from a small `y`. -/
 theorem pow_mul_norm_le_dist_kinetic_map (hr : 0 ≤ r) (hr1 : r ≤ 1) (z y : Phase d) :
     r ^ 3 * ‖y‖ ≤ (1 + ‖z‖) * dist ((kinetic d).map z r y) z := by
   rw [dist_eq_norm, ← Real.norm_of_nonneg (pow_nonneg hr 3), ← norm_smul]
   set q := (kinetic d).map z r y - z with hq
-  obtain ⟨-, -, hz⟩ := norm_phase_le_iff.1 (le_refl ‖z‖)
   obtain ⟨h1, h2, h3⟩ := norm_phase_le_iff.1 (le_refl ‖q‖)
-  have e : r ^ 3 • y = (r * q.1, q.2.1 - q.1 • z.2.2, r ^ 2 • q.2.2) := by
+  have e : r ^ 3 • y = (r * q.1, q.2.1 + (-q.1) • z.2.2, r ^ 2 • q.2.2) := by
     refine Prod.ext ?_ (Prod.ext ?_ ?_) <;>
       simp only [hq, kinetic, Prod.fst_sub, Prod.snd_sub, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
     exacts [by ring, by module, by module]
-  have k0 : 0 ≤ ‖q‖ * ‖z‖ := by positivity
-  rw [e, norm_phase_le_iff, add_mul, one_mul, mul_comm ‖z‖]
-  simp only [abs_mul, norm_smul, norm_pow, abs_of_nonneg hr, Real.norm_of_nonneg hr]
-  refine ⟨le_add_of_le_of_nonneg ((mul_le_of_le_one_left (abs_nonneg _) hr1).trans h1) k0,
-    (norm_sub_le _ _).trans ?_, le_add_of_le_of_nonneg
-      ((mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ hr hr1)).trans h3) k0⟩
-  rw [norm_smul, Real.norm_eq_abs]
-  gcongr
+  rw [e]
+  refine norm_shear_le ?_ (by rwa [abs_neg]) h2 ?_ z
+  · rw [abs_mul, abs_of_nonneg hr]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hr1).trans h1
+  · rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+    exact (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ hr hr1)).trans h3
 
 /-- For `r ≤ 1`, the scaling `T_{z,r}` maps `B_ρ(0)` into a ball of radius comparable to `r ρ`. -/
 theorem mapsTo_kinetic_map_ball (hr : 0 < r) (hr1 : r ≤ 1) {M : ℝ} (hz : ‖z‖ ≤ M) (ρ : ℝ) :
@@ -250,9 +255,9 @@ theorem IsKineticSub.const_mul_add (h : IsKineticSub U f H S g) {a : ℝ} (ha : 
     IsKineticSub U (fun z ↦ a * f z + b) (fun z ↦ a • H z) (fun z ↦ a • S z)
       (fun z ↦ a * g z) := by
   have hm (K) (hK : K ⊆ U) (hKc : IsCompact K) :
-      MemLp (fun z ↦ a * f z + b) 2 (volume.restrict K) := by
-    have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-    exact ((h.memLp K hK hKc).const_mul a).add (memLp_const b)
+      MemLp (fun z ↦ a * f z + b) 2 (volume.restrict K) :=
+    ((h.memLp K hK hKc).const_mul a).add
+      (PDEResLib.memLp_restrict_of_continuousOn hKc continuousOn_const)
   refine ⟨hm, fun K hK hKc ↦ (h.memLp_grad K hK hKc).const_smul a,
     fun K hK hKc ↦ (h.memLp_flux K hK hKc).const_smul a,
     fun K hK hKc ↦ (h.integrableOn K hK hKc).const_mul a, fun φ hφ w ↦ ?_, fun φ hφ h0 ↦ ?_⟩
@@ -280,14 +285,10 @@ theorem IsEllipticSub.const_mul_add {U : Set (Phase d)} {lam Lam : ℝ} {f G : P
     {H S : Phase d → EuclideanSpace ℝ (Fin d)} (h : IsEllipticSub U lam Lam f H S G) {a : ℝ}
     (ha : 0 ≤ a) (b : ℝ) : IsEllipticSub U lam Lam (fun z ↦ a * f z + b) (fun z ↦ a • H z)
       (fun z ↦ a • S z) (fun z ↦ a * G z) := by
-  refine ⟨?_, h.flux.lower.mono fun z hz ↦ ?_, h.flux.upper.mono fun z hz ↦ ?_⟩
-  · convert h.sub.const_mul_add ha b using 2 with z
-    rw [norm_smul, Real.norm_of_nonneg ha]
-    ring
-  · rw [norm_smul, mul_pow, Real.norm_of_nonneg ha, real_inner_smul_left, real_inner_smul_right]
-    nlinarith [mul_le_mul_of_nonneg_left hz (sq_nonneg a)]
-  · rw [norm_smul, norm_smul, mul_left_comm]
-    exact mul_le_mul_of_nonneg_left hz (norm_nonneg a)
+  refine ⟨?_, h.flux.smul fun _ ↦ a⟩
+  convert h.sub.const_mul_add ha b using 2 with z
+  rw [norm_smul, Real.norm_of_nonneg ha]
+  ring
 
 /-- The pullback of a kinetic subsolution under `T_{z,r}`; the source is multiplied by `r²`. -/
 theorem IsKineticSub.comp_map (h : IsKineticSub U f H S g) (hr : 0 < r)
@@ -315,20 +316,15 @@ theorem IsKineticSub.comp_map (h : IsKineticSub U f H S g) (hr : 0 < r)
   · have hψ0 (q) : 0 ≤ ψ q := by
       obtain ⟨y, rfl⟩ := (kinetic d).surjective_map z r hr q
       exact h0 y
-    have h1 := (kinetic d).integral_comp_map (z := z) hr fun q ↦
-      r ^ 2 * (-(f q * transport ψ q) + inner ℝ (S q) (vGrad ψ q))
-    have h2 := (kinetic d).integral_comp_map (z := z) hr fun q ↦ r ^ 2 * (g q * ψ q)
-    have h3 := h.le ψ hψ hψ0
-    calc _ = ∫ y, r ^ 2 * (-(f ((kinetic d).map z r y) * transport ψ ((kinetic d).map z r y)) +
-          inner ℝ (S ((kinetic d).map z r y)) (vGrad ψ ((kinetic d).map z r y))) :=
-        integral_congr_ae (.of_forall fun y ↦ by
-          simp only [vGrad_comp_map dψ, transport_comp_map dψ, real_inner_smul_left,
-            real_inner_smul_right, Function.comp_apply]
-          ring)
-      _ ≤ ∫ y, r ^ 2 * (g ((kinetic d).map z r y) * ψ ((kinetic d).map z r y)) := by
-        rw [h1, h2, integral_const_mul, integral_const_mul]
-        gcongr
-      _ = _ := by simp only [mul_assoc]
+    have h1 := mul_le_mul_of_nonneg_left (h.le ψ hψ hψ0)
+      (by positivity : 0 ≤ r ^ 2 * r ^ (-(kinetic d).dim))
+    rw [mul_assoc, mul_assoc, ← (kinetic d).integral_comp_map (z := z) hr,
+      ← (kinetic d).integral_comp_map (z := z) hr, ← integral_const_mul, ← integral_const_mul] at h1
+    convert h1 using 3 with y y
+    · simp only [vGrad_comp_map dψ, transport_comp_map dψ, real_inner_smul_left,
+        real_inner_smul_right, Function.comp_apply]
+      ring
+    · ring
 
 /-- **Scaling**: the pullback of a subsolution under `T_{z,r}` is a subsolution, for `r ≤ 1`. -/
 theorem IsEllipticSub.comp_map {V U : Set (Phase d)} {lam Lam : ℝ} {f G : Phase d → ℝ}
@@ -338,22 +334,19 @@ theorem IsEllipticSub.comp_map {V U : Set (Phase d)} {lam Lam : ℝ} {f G : Phas
     IsEllipticSub V lam Lam (f ∘ (kinetic d).map z r) (fun y ↦ r • H ((kinetic d).map z r y))
       (fun y ↦ r • S ((kinetic d).map z r y)) (fun y ↦ r ^ 2 * G ((kinetic d).map z r y)) := by
   have hs := h.sub.comp_map hr hV
-  refine ⟨hs.mono_source (fun K hK hKc ↦ ?_) (.of_forall fun y ↦ ?_),
-    ((kinetic d).ae_restrict_comp_map hr hV h.flux.lower).mono fun y hy ↦ ?_,
-    ((kinetic d).ae_restrict_comp_map hr hV h.flux.upper).mono fun y hy ↦ ?_⟩
-  · have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.2 hKc.measure_lt_top.ne
-    have i := ((hs.memLp_grad K hK hKc).integrable one_le_two).norm.const_mul Lam
-    refine (i.add ((hs.integrableOn K hK hKc).sub (i.const_mul r))).congr (.of_forall fun y ↦ ?_)
-    simp only [Pi.add_apply, Pi.sub_apply, norm_smul, Real.norm_of_nonneg hr.le]
+  have hf : IsEllipticFlux V lam Lam (H ∘ (kinetic d).map z r) (S ∘ (kinetic d).map z r) :=
+    ⟨(kinetic d).ae_restrict_comp_map hr hV h.flux.lower,
+      (kinetic d).ae_restrict_comp_map hr hV h.flux.upper⟩
+  refine hs.isEllipticSub (hf.smul fun _ ↦ r) (fun K hK hKc ↦ ?_) (.of_forall fun y ↦ ?_)
+  · have i := ((hs.memLp_grad K hK hKc).integrableOn_of_subset one_le_two le_rfl
+      hKc.measure_lt_top.ne).norm.const_mul Lam
+    refine ((hs.integrableOn K hK hKc).sub (i.const_mul r)).congr (.of_forall fun y ↦ ?_)
+    simp only [Pi.sub_apply, norm_smul, Real.norm_of_nonneg hr.le]
     ring
   · rw [norm_smul, Real.norm_of_nonneg hr.le, mul_add]
     have : r ^ 2 * (Lam * ‖H ((kinetic d).map z r y)‖) ≤
       r * (Lam * ‖H ((kinetic d).map z r y)‖) := by gcongr; nlinarith
     linarith
-  · rw [norm_smul, mul_pow, Real.norm_of_nonneg hr.le, real_inner_smul_left, real_inner_smul_right]
-    nlinarith [mul_le_mul_of_nonneg_left hy (sq_nonneg r)]
-  · rw [norm_smul, norm_smul, mul_left_comm]
-    exact mul_le_mul_of_nonneg_left hy (norm_nonneg r)
 
 end Kinetic
 

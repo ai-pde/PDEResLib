@@ -66,8 +66,7 @@ theorem exists_seq_isTest {K : Set (Phase d)} (hK : IsCompact K) (hV : IsOpen V)
 /-- The mollification is the mean `∫ ρ(ζ) f(ζ ∘ z) dζ` of the left translates. -/
 theorem mollify_eq_integral (ρ : Phase d → ℝ) (f : Phase d → E) (z : Phase d) :
     mollify ρ f z = ∫ ζ, ρ ζ • f (kmul ζ z) := by
-  have hc : Continuous fun ζ ↦ kmul ζ z :=
-    contDiff_kmul.continuous.comp (continuous_id.prodMk continuous_const)
+  have hc : Continuous fun ζ ↦ kmul ζ z := by fun_prop
   have hi : Function.Injective fun ζ ↦ kmul ζ z := fun a b h ↦ by
     simpa [kmul_assoc] using congrArg (kmul · (kinv z)) h
   rw [mollify, ← (measurePreserving_kmul_right z).integral_comp (hc.measurableEmbedding hi)]
@@ -76,12 +75,12 @@ theorem mollify_eq_integral (ρ : Phase d → ℝ) (f : Phase d → E) (z : Phas
 /-- The kernel `w ↦ ρ(w ∘ z⁻¹)` is a test function in `V` if `supp ρ ∘ z ⊆ V`. -/
 theorem IsTest.comp_kmul_kinv (hρ : IsTest N ρ) {z : Phase d} (hz : ∀ ζ ∈ N, kmul ζ z ∈ V) :
     IsTest V fun w ↦ ρ (kmul w (kinv z)) := by
-  have hT : IsCompact ((fun ζ ↦ kmul ζ z) '' tsupport ρ) := hρ.hasCompactSupport.isCompact.image
-    (contDiff_kmul.continuous.comp (continuous_id.prodMk continuous_const))
+  have hT : IsCompact ((fun ζ ↦ kmul ζ z) '' tsupport ρ) :=
+    hρ.hasCompactSupport.isCompact.image (by fun_prop)
   have h0 (w) (hw : w ∉ (fun ζ ↦ kmul ζ z) '' tsupport ρ) : ρ (kmul w (kinv z)) = 0 :=
     image_eq_zero_of_notMem_tsupport fun h ↦ hw ⟨_, h, by simp [kmul_assoc]⟩
-  refine ⟨hρ.contDiff.comp (contDiff_kmul.comp (contDiff_id.prodMk contDiff_const)),
-    .intro hT h0, (closure_minimal (fun w hw ↦ ?_) hT.isClosed).trans ?_⟩
+  refine ⟨hρ.contDiff.comp (by fun_prop), .intro hT h0,
+    (closure_minimal (fun w hw ↦ ?_) hT.isClosed).trans ?_⟩
   · exact not_imp_comm.1 (h0 w) hw
   · exact image_subset_iff.2 fun ζ hζ ↦ hz ζ (hρ.tsupport_subset hζ)
 
@@ -121,8 +120,7 @@ theorem contDiff_mollify (hρ : ContDiff ℝ ∞ ρ) (hρc : HasCompactSupport �
   obtain ⟨k, hk, h0⟩ := exists_isCompact_kernel_eq_zero hρc (‖z‖ + 1)
   have h := contDiffOn_convolution_right_with_param_comp (μ := volume) (n := ⊤)
     (ContinuousLinearMap.lsmul ℝ ℝ).flip (v := fun _ ↦ (0 : Phase d)) contDiffOn_const
-    Metric.isOpen_ball hk h0 hf (hρ.comp (contDiff_kmul.comp
-      (contDiff_snd.neg.prodMk (contDiff_kinv.comp contDiff_fst)))).contDiffOn
+    Metric.isOpen_ball hk h0 hf (hρ.comp (by fun_prop)).contDiffOn
   simp only [convolution, zero_sub, neg_neg] at h
   exact h.contDiffAt (Metric.isOpen_ball.mem_nhds (by simp))
 
@@ -132,8 +130,7 @@ theorem fderiv_mollify_apply (hρ : ContDiff ℝ ∞ ρ) (hρc : HasCompactSuppo
     fderiv ℝ (mollify ρ f) z q = ∫ w, fderiv ℝ (fun z ↦ ρ (kmul w (kinv z))) z q • f w := by
   obtain ⟨k, hk, h0⟩ := exists_isCompact_kernel_eq_zero hρc (‖z‖ + 1)
   let g : Phase d → Phase d → ℝ := fun z x ↦ ρ (kmul (-x) (kinv z))
-  have hg : ContDiff ℝ ∞ ↿g := hρ.comp (contDiff_kmul.comp
-    (contDiff_snd.neg.prodMk (contDiff_kinv.comp contDiff_fst)))
+  have hg : ContDiff ℝ ∞ ↿g := hρ.comp (by fun_prop)
   have hz : z ∈ Metric.ball 0 (‖z‖ + 1) := by simp
   have hs : HasCompactSupport fun x ↦ fderiv ℝ ↿g (z, x) := .intro hk fun x hx ↦ by
     have h : ↿g =ᶠ[𝓝 (z, x)] 0 := by
@@ -223,7 +220,7 @@ theorem tendsto_eLpNorm_comp_kmul_sub {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p �
     Tendsto (fun ζ ↦ eLpNorm (fun z ↦ f (kmul ζ z) - f z) p volume) (𝓝 0) (𝓝 0) := by
   have : Fact (1 ≤ p) := ⟨hp⟩
   let T (ζ : Phase d) : C(Phase d, Phase d) :=
-    ⟨kmul ζ, contDiff_kmul.continuous.comp (continuous_const.prodMk continuous_id)⟩
+    ⟨kmul ζ, by fun_prop⟩
   have hT (ζ) : MeasurePreserving (T ζ) volume volume := measurePreserving_kmul_left ζ
   have h := (tendsto_const_nhds (x := hf.toLp f)).compMeasurePreservingLp
     ((ContinuousMap.continuous_of_continuous_uncurry T contDiff_kmul.continuous).tendsto 0)

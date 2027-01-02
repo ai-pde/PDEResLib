@@ -217,50 +217,47 @@ theorem setLIntegral_enorm_le_wnorm {g : X → ℝ} (hg : AEMeasurable g μ) {p 
     ∫⁻ x in E, ‖g x‖ₑ ∂μ ≤
       ENNReal.ofReal (p / (p - 1)) * WeakLp.wnorm g p μ * μ E ^ (1 - 1 / p) := by
   have hp0 : 0 < p := by linarith
-  have hp1 : 0 < p - 1 := by linarith
-  have he : 0 ≤ 1 - 1 / p := sub_nonneg.2 ((div_le_one hp0).2 hp.le)
-  set W := WeakLp.wnorm g p μ with hW
+  set W := WeakLp.wnorm g p μ
   rcases eq_or_ne (μ E) 0 with hE0 | hE0
   · simp [Measure.restrict_eq_zero.2 hE0]
   rcases eq_or_ne W ⊤ with hWt | hWt
-  · rw [hWt, ENNReal.mul_top (by simpa using div_pos hp0 hp1),
+  · rw [hWt, ENNReal.mul_top (by simpa using div_pos hp0 (sub_pos.2 hp)),
       ENNReal.top_mul (ENNReal.rpow_pos (pos_iff_ne_zero.2 hE0) hEfin).ne']
     exact le_top
   have hdist (t : ℝ) (ht : 0 < t) : (μ.restrict E) {x | t < ‖g x‖} ≤ (W / ENNReal.ofReal t) ^ p :=
     (Measure.restrict_apply_le _ _).trans
       ((ofReal_mul_rpow_one_div_le_iff ht hp0).1 (WeakLp.le_wnorm g p μ ht))
-  have hlayer : ∫⁻ x in E, ‖g x‖ₑ ∂μ = ∫⁻ t in Ioi 0, (μ.restrict E) {x | t < ‖g x‖} := by
-    simp_rw [← ofReal_norm]
-    exact lintegral_eq_lintegral_meas_lt _ (ae_of_all _ fun x ↦ norm_nonneg _) hg.norm.restrict
-  rw [hlayer]
+  simp_rw [← ofReal_norm]
+  rw [lintegral_eq_lintegral_meas_lt _ (ae_of_all _ fun x ↦ norm_nonneg _) hg.norm.restrict]
   rcases eq_or_ne W 0 with hW0 | hW0
-  · refine (setLIntegral_mono' measurableSet_Ioi hdist).trans ?_
-    simp [hW0, hp0]
-  obtain ⟨w, hw, hWw⟩ : ∃ w : ℝ, 0 < w ∧ W = ENNReal.ofReal w :=
-    ⟨_, ENNReal.toReal_pos hW0 hWt, (ENNReal.ofReal_toReal hWt).symm⟩
-  obtain ⟨a, ha, hEa⟩ : ∃ a : ℝ, 0 < a ∧ μ E = ENNReal.ofReal a :=
-    ⟨_, ENNReal.toReal_pos hE0 hEfin, (ENNReal.ofReal_toReal hEfin).symm⟩
-  have hs : 0 < w * a ^ (-1 / p) := by positivity
-  rw [← Ioc_union_Ioi_eq_Ioi hs.le]
-  calc _ ≤ (∫⁻ _ in Ioc 0 (w * a ^ (-1 / p)), μ E) +
-        ∫⁻ t in Ioi (w * a ^ (-1 / p)), ENNReal.ofReal (w ^ p) * ENNReal.ofReal (t ^ (-p)) := by
+  · exact (setLIntegral_mono' measurableSet_Ioi hdist).trans (by simp [hW0, hp0])
+  have hw := ENNReal.toReal_pos hW0 hWt
+  have ha := ENNReal.toReal_pos hE0 hEfin
+  have hs : 0 < W.toReal * (μ E).toReal ^ (-1 / p) := by positivity
+  have h0 : 0 ≤ -(W.toReal * (μ E).toReal ^ (-1 / p)) ^ (-p + 1) / (-p + 1) :=
+    div_nonneg_of_nonpos (neg_nonpos.2 (by positivity)) (by linarith)
+  calc _ ≤ (∫⁻ _ in Ioc 0 (W.toReal * (μ E).toReal ^ (-1 / p)), μ E) +
+        ∫⁻ t in Ioi (W.toReal * (μ E).toReal ^ (-1 / p)),
+          ENNReal.ofReal (W.toReal ^ p) * ENNReal.ofReal (t ^ (-p)) := by
+        rw [← Ioc_union_Ioi_eq_Ioi hs.le]
         refine (lintegral_union_le _ _ _).trans (add_le_add (lintegral_mono fun t ↦
           (measure_mono (subset_univ _)).trans_eq (Measure.restrict_apply_univ E))
-          (setLIntegral_mono' measurableSet_Ioi fun t ht ↦ ?_))
+          (setLIntegral_mono' measurableSet_Ioi fun t ht ↦ (hdist t (hs.trans ht)).trans_eq ?_))
         have ht0 : 0 < t := hs.trans ht
-        refine (hdist t ht0).trans_eq ?_
-        rw [hWw, ← ENNReal.ofReal_div_of_pos ht0, ENNReal.ofReal_rpow_of_nonneg (by positivity)
-          hp0.le, Real.div_rpow hw.le ht0.le, Real.rpow_neg ht0.le, div_eq_mul_inv,
-          ENNReal.ofReal_mul (by positivity)]
-    _ = _ := by
-        have h0 : 0 ≤ -(w * a ^ (-1 / p)) ^ (-p + 1) / (-p + 1) :=
-          div_nonneg_of_nonpos (neg_nonpos.2 (by positivity)) (by linarith)
-        rw [setLIntegral_const, Real.volume_Ioc, sub_zero, hEa, ← ENNReal.ofReal_mul ha.le,
+        rw [← ENNReal.ofReal_toReal hWt, ← ENNReal.ofReal_div_of_pos ht0,
+          ENNReal.toReal_ofReal hw.le,
+          ENNReal.ofReal_rpow_of_nonneg (by positivity) hp0.le,
+          Real.div_rpow hw.le ht0.le,
+          Real.rpow_neg ht0.le, div_eq_mul_inv, ENNReal.ofReal_mul (by positivity)]
+    _ = ENNReal.ofReal (p / (p - 1) * W.toReal * (μ E).toReal ^ (1 - 1 / p)) := by
+        rw [setLIntegral_const, Real.volume_Ioc, sub_zero, ← layer_cake_identity hp hw ha,
           lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_Ioi_rpow (by linarith) hs,
-          ← neg_div, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-          (by positivity), layer_cake_identity hp hw ha, hWw,
-          ENNReal.ofReal_rpow_of_nonneg ha.le he,
-          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+          ← neg_div, ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul ha.le,
+          ENNReal.ofReal_mul hw.le,
+          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hEfin]
+    _ = _ := by
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul' hw.le,
+          ENNReal.ofReal_toReal hWt, ← ENNReal.ofReal_rpow_of_pos ha, ENNReal.ofReal_toReal hEfin]
 
 /-- **Weak `L^p` from integrals over sets of finite measure**: if
 `∫_E |h| ≤ A |E|^{1 − 1/p}` for every measurable `E` of finite measure, then

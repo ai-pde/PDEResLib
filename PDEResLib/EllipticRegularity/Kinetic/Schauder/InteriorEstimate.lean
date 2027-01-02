@@ -36,19 +36,15 @@ theorem cyl_subset_closedBall {z : Phase d} (hz : ‖z‖ ≤ 1) {r : ℝ} (hr1 
   intro y hy
   obtain ⟨h1, h2, h3, h4⟩ := mem_cyl.1 hy
   have hr : 0 < r := (norm_nonneg _).trans_lt h4
-  have hr2 : r ^ 2 ≤ r := by nlinarith
-  have hr3 : r ^ 3 ≤ r ^ 2 := pow_le_pow_of_le_one hr.le hr1 (by norm_num)
+  have hr2 : r ^ 2 ≤ r := pow_le_of_le_one hr.le hr1 two_ne_zero
+  have hr3 : r ^ 3 ≤ r := pow_le_of_le_one hr.le hr1 three_ne_zero
   have ht : |y.1 - z.1| ≤ r ^ 2 := abs_le.2 ⟨by linarith, by nlinarith⟩
-  have hv : ‖z.2.2‖ ≤ 1 := (norm_snd_le z.2).trans ((norm_snd_le z).trans hz)
-  have hx : ‖y.2.1 - z.2.1‖ ≤ r ^ 3 + r ^ 2 * 1 := by
-    rw [← sub_add_cancel (y.2.1 - z.2.1) ((y.1 - z.1) • z.2.2)]
-    refine norm_add_le_of_le h3.le ?_
-    rw [norm_smul, Real.norm_eq_abs]
-    gcongr
-  refine ⟨mem_closedBall_iff_norm.2 (max_le ?_ (max_le ?_ ?_)), h2⟩
-  · exact (show ‖(y - z).1‖ ≤ r ^ 2 from ht).trans (by linarith)
-  · exact (show ‖(y - z).2.1‖ ≤ _ from hx).trans (by linarith)
-  · exact (show ‖(y - z).2.2‖ ≤ r from h4.le).trans (by linarith)
+  have hx : ‖(y.1 - z.1) • z.2.2‖ ≤ r ^ 2 * 1 := by
+    rw [norm_smul]
+    exact mul_le_mul ht ((norm_phase_le_iff.1 hz).2.2) (norm_nonneg _) (sq_nonneg r)
+  refine ⟨mem_closedBall_iff_norm.2 (norm_phase_le_iff.2 ⟨ht.trans (by linarith), ?_,
+    h4.le.trans (by linarith)⟩), h2⟩
+  exact (norm_le_norm_sub_add (y.2.1 - z.2.1) ((y.1 - z.1) • z.2.2)).trans (by linarith)
 
 /-- The unit cylinder is the past part of the unit ball. -/
 theorem mem_cyl_zero_one_iff {y : Phase d} : y ∈ cyl 0 1 ↔ ‖y‖ < 1 ∧ y.1 ≤ 0 := by
@@ -70,9 +66,8 @@ theorem IsKineticC2On.mul_norm_vFDeriv_le {f : Phase d → ℝ} {U : Set (Phase 
   have hmem : ∀ w ∈ closedBall y.2.2 (τ * δ),
       (y.1, y.2.1, w) ∈ closedBall z δ ∩ {y : Phase d | y.1 ≤ 0} := fun w hw ↦ by
     have h3 : ((y.1, y.2.1, w) : Phase d) ∈ closedBall y (δ / 2) := by
-      rw [mem_closedBall, Prod.dist_eq, Prod.dist_eq, dist_self, dist_self]
-      exact max_le (by positivity) (max_le (by positivity) ((mem_closedBall.1 hw).trans
-        (by nlinarith)))
+      have h4 : dist w y.2.2 ≤ δ / 2 := (mem_closedBall.1 hw).trans (by nlinarith)
+      simpa [Prod.dist_eq, hδ.le] using h4
     exact ⟨closedBall_subset_closedBall' (by linarith [mem_closedBall.1 hy.1]) h3, hy.2⟩
   have h3 : ∀ w ∈ closedBall y.2.2 (τ * δ),
       δ ^ 2 * ‖fderiv ℝ (fderiv ℝ fun w ↦ f (y.1, y.2.1, w)) w‖ ≤ δ ^ 2 * M := fun w hw ↦ by
@@ -94,53 +89,45 @@ theorem exists_sq_mul_norm_le (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
       (∀ y ∈ closedBall z δ ∩ {y | y.1 ≤ 0}, ‖vFDeriv (vFDeriv f) y‖ ≤ M) →
       δ ^ 2 * ‖vFDeriv (vFDeriv f) z‖ ≤ C * (S + Φ) + (1 / 2) ^ (2 + 1) * (δ ^ 2 * M) := by
   obtain ⟨C₀, hC₀, hloc⟩ := exists_kinetic_local_estimate d hα hα1 hlam Lam hκ
-  set C := max C₀ 1 with hC
-  have hC1 : 1 ≤ C := le_max_right _ _
-  obtain ⟨σ, hσ, hσ1, hCσ⟩ := exists_mul_rpow_le_mul_rpow hα C (by norm_num : (0 : ℝ) < 1 / 16)
-    (by norm_num : (0 : ℝ) < 1 / 8)
-  rw [Real.rpow_zero, mul_one] at hCσ
-  set τ := σ / (16 * C) with hτ
-  have hτ0 : 0 < τ := by positivity
-  have hτ1 : τ ≤ 1 / 2 := (div_le_self hσ.le (by linarith)).trans (by linarith)
-  refine ⟨C * (1 + 32 * C) / σ ^ 2, by positivity,
+  obtain ⟨τ, σ, C, hτ, hτ1, hσ, hσ1, hC, habs⟩ := exists_absorption_scale hα
+    (by positivity : 0 < 4 * C₀) (by positivity : (0 : ℝ) < (1 / 2) ^ (2 + 1))
+  refine ⟨C * (1 + 2 / τ), by positivity,
     fun U z δ Φ S M A b c g f hU hf hsub h hz1 hz hδ hδ1 hΦ hM ↦ ?_⟩
   have hzδ : z ∈ closedBall z δ ∩ {y | y.1 ≤ 0} := ⟨mem_closedBall_self hδ.le, hz⟩
   have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le z hzδ)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM z hzδ)
-  have hcyl : cyl z (2 * (σ * δ)) ⊆ closedBall z (δ / 2) ∩ {y | y.1 ≤ 0} := fun y hy ↦ by
+  have hcyl : cyl z (2 * (σ / 2 * δ)) ⊆ closedBall z (δ / 2) ∩ {y | y.1 ≤ 0} := fun y hy ↦ by
     obtain ⟨h1, h2⟩ := cyl_subset_closedBall hz1 (by nlinarith) hy
     exact ⟨closedBall_subset_closedBall (by nlinarith) h1, h2.trans hz⟩
   have hcyl' := hcyl.trans (inter_subset_inter_left _ (closedBall_subset_closedBall
     (half_le_self hδ.le)))
-  have h1 := (hloc U z (σ * δ) Φ S ((2 * S / τ + τ * (δ ^ 2 * M)) / δ) M A b c g f hU hf
-    (hcyl'.trans hsub) (h.mono hcyl') (by positivity) (by nlinarith) hΦ (fun y hy ↦
-      (le_div_iff₀' hδ).2 (hf.mul_norm_vFDeriv_le hU hδ hτ0 hτ1 hsub h.abs_le hM (hcyl hy)))
-    fun y hy ↦ hM y (hcyl' hy)).1
-  have h2 : (σ * δ) ^ α * M ≤ σ ^ α * M := by
+  -- the estimate at one point, with the interpolation of the gradient
+  have h1 := (hloc U z (σ / 2 * δ) Φ S ((2 * S / (σ * τ) + σ * τ * (δ ^ 2 * M)) / δ) M A b c g f hU
+    hf (hcyl'.trans hsub) (h.mono hcyl') (by positivity) (by nlinarith) hΦ (fun y hy ↦
+      (le_div_iff₀' hδ).2 (hf.mul_norm_vFDeriv_le hU hδ (by positivity) (by nlinarith) hsub h.abs_le
+        hM (hcyl hy))) fun y hy ↦ hM y (hcyl' hy)).1
+  have h2 : (σ / 2 * δ) ^ α ≤ σ ^ α := by
     gcongr
-    exact mul_le_of_le_one_right hσ.le hδ1
-  have h3 : σ * δ * ((2 * S / τ + τ * (δ ^ 2 * M)) / δ) =
-      32 * C * S + σ ^ 2 * (δ ^ 2 * M) / (16 * C) := by
-    rw [hτ]
-    field_simp
-    ring
-  have h4 : C * (σ ^ 2 * δ ^ 2 * (σ ^ α * M)) ≤ 1 / 16 * (σ ^ 2 * (δ ^ 2 * M)) := by
-    linarith [mul_le_mul_of_nonneg_right hCσ (by positivity : 0 ≤ σ ^ 2 * (δ ^ 2 * M))]
-  have h5 : σ ^ 2 * (δ ^ 2 * ‖vFDeriv (vFDeriv f) z‖) ≤
-      C * (S + Φ + (32 * C * S + σ ^ 2 * (δ ^ 2 * M) / (16 * C)) +
-        σ ^ 2 * δ ^ 2 * (σ ^ α * M)) := by
-    rw [← mul_assoc, ← mul_pow, ← h3]
-    refine h1.trans (mul_le_mul (le_max_left _ _) ?_ (by positivity) (by positivity))
-    rw [mul_assoc ((σ * δ) ^ 2)]
+    nlinarith
+  have h3 : σ / 2 * δ * ((2 * S / (σ * τ) + σ * τ * (δ ^ 2 * M)) / δ) =
+      2 / τ * S / 2 + σ ^ 2 * τ * (δ ^ 2 * M) / 2 := by field_simp
+  refine (habs (S := (1 + 2 / τ) * S) (by positivity) hΦ.le (P := δ ^ 2 * M) (by positivity)
+    ?_).trans ?_
+  · calc _ = 4 * ((σ / 2 * δ) ^ 2 * ‖vFDeriv (vFDeriv f) z‖) := by ring
+      _ ≤ 4 * (C₀ * (S + Φ + (2 / τ * S / 2 + σ ^ 2 * τ * (δ ^ 2 * M) / 2) +
+          (σ / 2 * δ) ^ 2 * σ ^ α * M)) := by
+        rw [← h3]
+        refine mul_le_mul_of_nonneg_left (h1.trans ?_) zero_le_four
+        gcongr
+      _ ≤ _ := by
+        rw [Real.rpow_add hσ, Real.rpow_two, ← mul_assoc]
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        have h4 : 0 ≤ 2 / τ * S / 2 + σ ^ 2 * (8 * ((1 + 2 / τ) * S) / τ) +
+          3 / 2 * (σ ^ 2 * τ * (δ ^ 2 * M)) + 3 / 4 * (σ ^ 2 * σ ^ α * (δ ^ 2 * M)) := by positivity
+        linarith
+  · rw [mul_assoc C]
     gcongr
-  have h6 : C * (σ ^ 2 * (δ ^ 2 * M) / (16 * C)) = 1 / 16 * (σ ^ 2 * (δ ^ 2 * M)) := by
-    field_simp
-  refine le_of_mul_le_mul_left (h5.trans ?_) (by positivity : 0 < σ ^ 2)
-  have h7 : σ ^ 2 * (C * (1 + 32 * C) / σ ^ 2 * (S + Φ)) = C * (1 + 32 * C) * (S + Φ) := by
-    field_simp
-  rw [mul_add (σ ^ 2), h7]
-  have h8 : 0 ≤ C * C * Φ := by positivity
-  linarith
+    linarith [(by positivity : 0 ≤ 2 / τ * Φ)]
 
 /-- **The weighted interior estimate** of the second-order derivatives: a solution with `|f| ≤ S` on
 the unit cylinder satisfies `(1 − |z|)² |∇ᵥ² f(z)| ≤ C (S + Φ)`. -/
@@ -156,27 +143,31 @@ theorem exists_weighted_hessian_le (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 : �
   refine ⟨4 * (2 ^ (2 + 1) * C), by positivity, fun U Φ S A b c g f hU hf hsub h hΦ z hz ↦ ?_⟩
   obtain ⟨hz1, hz0⟩ := mem_cyl_zero_one_iff.1 hz
   -- the radius in the middle between `|z|` and one
-  set R := (1 + ‖z‖) / 2 with hR
-  have hR1 : R < 1 := by linarith
+  obtain ⟨R, hR⟩ : ∃ R, ‖z‖ = 2 * R - 1 := ⟨(1 + ‖z‖) / 2, by ring⟩
   have hsubR : closedBall 0 R ∩ {y : Phase d | y.1 ≤ 0} ⊆ cyl 0 1 := fun y hy ↦
-    mem_cyl_zero_one_iff.2 ⟨(mem_closedBall_zero_iff.1 hy.1).trans_lt hR1, hy.2⟩
-  have hK : IsCompact (closedBall 0 R ∩ {y : Phase d | y.1 ≤ 0}) :=
-    (isCompact_closedBall 0 R).inter_right (isClosed_le continuous_fst continuous_const)
-  obtain ⟨K, hK⟩ := hK.exists_bound_of_continuousOn
-    (hf.continuousOn_vFDeriv_two.mono (hsubR.trans hsub))
+    mem_cyl_zero_one_iff.2 ⟨(mem_closedBall_zero_iff.1 hy.1).trans_lt (by linarith), hy.2⟩
+  obtain ⟨K, hK⟩ := ((isCompact_closedBall 0 R).inter_right (isClosed_le continuous_fst
+    continuous_const)).exists_bound_of_continuousOn
+      (hf.continuousOn_vFDeriv_two.mono (hsubR.trans hsub))
   have h1 := le_of_local_absorption (Ω := {y : Phase d | y.1 ≤ 0}) (x₀ := 0) (R := R) (k := 2)
     (a := C * (S + Φ)) (g := fun y ↦ ‖vFDeriv (vFDeriv f) y‖) (fun _ _ ↦ norm_nonneg _)
     (fun y hy ↦ hK y ⟨ball_subset_closedBall hy.1, hy.2⟩) (fun y hy δ M hδ hδR hM ↦ by
-      rw [dist_zero_right] at hδR
       have h2 : closedBall y δ ∩ {y : Phase d | y.1 ≤ 0} ⊆ cyl 0 1 := fun w hw ↦ hsubR
-        ⟨closedBall_subset_closedBall' (by rw [dist_zero_right]; linarith) hw.1, hw.2⟩
+        ⟨closedBall_subset_closedBall' (by linarith) hw.1, hw.2⟩
+      rw [dist_zero_right] at hδR
       have hy1 := mem_ball_zero_iff.1 hy.1
       exact hstep U y δ Φ S M A b c g f hU hf (h2.trans hsub) (h.mono h2) (by linarith) hy.2 hδ
         (by linarith [norm_nonneg y]) hΦ hM) z ⟨mem_ball_zero_iff.2 (by linarith), hz0⟩
-  rw [dist_zero_right, show R - ‖z‖ = (1 - ‖z‖) / 2 by rw [hR]; ring] at h1
-  calc _ = 4 * (((1 - ‖z‖) / 2) ^ 2 * ‖vFDeriv (vFDeriv f) z‖) := by ring
-    _ ≤ 4 * (2 ^ (2 + 1) * (C * (S + Φ))) := by gcongr
-    _ = _ := by ring
+  rw [dist_zero_right, hR] at h1
+  rw [hR]
+  linarith
+
+/-- A number is bounded by its difference from the trace `tr(A B)` and the norm of `B`. -/
+private theorem abs_le_add_norm {A : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ} {Λ : ℝ} (hA : ‖A‖ ≤ Λ)
+    (s : ℝ) : |s| ≤ |s - hessianTrace A B| + d * Λ * ‖B‖ := by
+  have h := mul_abs_hessianTrace_le zero_le_one hA (one_mul ‖B‖).le
+  linarith [abs_sub_abs_le_abs_sub s (hessianTrace A B)]
 
 /-- The bounds of the derivatives at the points of the unit cylinder with `|z| ≤ 3/4`. -/
 theorem exists_kinetic_derivatives_le (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 : α < 1) {lam : ℝ}
@@ -189,8 +180,8 @@ theorem exists_kinetic_derivatives_le (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 
       ∀ z, ‖z‖ ≤ 3 / 4 → z.1 ≤ 0 → ‖vFDeriv f z‖ ≤ C * (S + Φ) ∧
         ‖vFDeriv (vFDeriv f) z‖ ≤ C * (S + Φ) ∧ |flowDeriv f z| ≤ C * (S + Φ) := by
   obtain ⟨C, hC, hw⟩ := exists_weighted_hessian_le d hα hα1 hlam Lam hκ
-  set C₁ := 64 * C + 32 with hC₁
-  refine ⟨C₁ + (κ * C₁ + κ + 1 + d * max Lam 0 * C₁), by positivity,
+  set K := 64 * C + 32 with hK
+  refine ⟨K + (κ * K + κ + 1 + d * max Lam 0 * K), by positivity,
     fun U Φ S A b c g f hU hf hsub h hΦ z hz hz0 ↦ ?_⟩
   have hzmem : z ∈ cyl 0 1 := mem_cyl_zero_one_iff.2 ⟨by linarith, hz0⟩
   have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le z hzmem)
@@ -202,34 +193,25 @@ theorem exists_kinetic_derivatives_le (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 
   have h2 : ∀ y ∈ closedBall z (1 / 8) ∩ {y : Phase d | y.1 ≤ 0},
       ‖vFDeriv (vFDeriv f) y‖ ≤ 64 * (C * (S + Φ)) := fun y hy ↦ by
     have h3 := hw U Φ S A b c g f hU hf hsub h hΦ y (hmem y hy).2
-    have h4 : (1 / 8 : ℝ) ^ 2 ≤ (1 - ‖y‖) ^ 2 :=
-      pow_le_pow_left₀ (by norm_num) (by linarith [(hmem y hy).1]) 2
-    linarith [mul_le_mul_of_nonneg_right h4 (norm_nonneg (vFDeriv (vFDeriv f) y))]
-  have h1 := hf.mul_norm_vFDeriv_le hU (by norm_num) (by norm_num) le_rfl
-    (fun y hy ↦ hsub (hmem y hy).2) (fun y hy ↦ h.abs_le y (hmem y hy).2) h2
-    ⟨mem_closedBall_self (by norm_num), hz0⟩
-  have hN : 0 ≤ S + Φ := by positivity
-  have hCN : 0 ≤ C * (S + Φ) := by positivity
-  have h3 : ‖vFDeriv f z‖ ≤ C₁ * (S + Φ) := by
-    rw [hC₁]
+    have h4 : (1 / 8) ^ 2 * ‖vFDeriv (vFDeriv f) y‖ ≤ C * (S + Φ) :=
+      le_trans (by gcongr; linarith [(hmem y hy).1]) h3
     linarith
-  have h4 : ‖vFDeriv (vFDeriv f) z‖ ≤ C₁ * (S + Φ) := by
-    rw [hC₁]
+  have hzball : z ∈ closedBall z (1 / 8 / 2) ∩ {y : Phase d | y.1 ≤ 0} :=
+    ⟨mem_closedBall_self (by norm_num), hz0⟩
+  have h1 := hf.mul_norm_vFDeriv_le hU (by norm_num) (by norm_num) le_rfl
+    (fun y hy ↦ hsub (hmem y hy).2) (fun y hy ↦ h.abs_le y (hmem y hy).2) h2 hzball
+  have hCN : 0 ≤ C * (S + Φ) := by positivity
+  have h3 : ‖vFDeriv f z‖ ≤ K * (S + Φ) := by linarith
+  have h4 : ‖vFDeriv (vFDeriv f) z‖ ≤ K * (S + Φ) := by
     linarith [h2 z ⟨mem_closedBall_self (by norm_num), hz0⟩]
-  have hle : C₁ * (S + Φ) ≤
-      (C₁ + (κ * C₁ + κ + 1 + d * max Lam 0 * C₁)) * (S + Φ) := by
-    gcongr
-    exact le_add_of_nonneg_right (by positivity)
-  refine ⟨h3.trans hle, h4.trans hle, ?_⟩
-  have h5 := h.abs_kolmogorovOp_le hzmem h3
-  have h6 := mul_abs_hessianTrace_le zero_le_one ((h.upper z hzmem).trans (le_max_left Lam 0))
-    ((one_mul _).trans_le h4)
-  rw [one_mul] at h6
-  rw [show flowDeriv f z = kolmogorovOp (A z) f z + hessianTrace (A z) (vFDeriv (vFDeriv f) z) by
-    rw [kolmogorovOp]; ring]
-  refine (abs_add_le _ _).trans ((add_le_add h5 h6).trans ?_)
-  have h7 : 0 ≤ κ * Φ + S + C₁ * (S + Φ) := by positivity
-  linarith
+  have h5 := abs_le_add_norm (B := vFDeriv (vFDeriv f) z) ((h.upper z hzmem).trans
+    (le_max_left Lam 0)) (flowDeriv f z)
+  have h6 := h.abs_kolmogorovOp_le hzmem h3
+  have h7 : d * max Lam 0 * ‖vFDeriv (vFDeriv f) z‖ ≤ d * max Lam 0 * (K * (S + Φ)) := by gcongr
+  have h8 : 0 ≤ (κ * K + κ + 1 + d * max Lam 0 * K) * (S + Φ) := by positivity
+  rw [kolmogorovOp] at h6
+  refine ⟨by linarith, by linarith, ?_⟩
+  linarith [(by positivity : 0 ≤ κ * Φ + S + K * (S + Φ))]
 
 /-- A Hölder bound at small scales and a bound of the function give a Hölder bound. -/
 theorem isKineticHolderOn_of_le {F : Type*} [NormedAddCommGroup F] {g : Phase d → F}
@@ -266,7 +248,7 @@ theorem exists_kinetic_taylor_approx (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 :
             C * (S + Φ) * r ^ (2 + α) := by
   obtain ⟨C₁, hC₁, hbd⟩ := exists_kinetic_derivatives_le d hα hα1 hlam Lam hκ
   obtain ⟨C₂, hC₂, hloc⟩ := exists_kinetic_local_estimate d hα hα1 hlam Lam hκ
-  refine ⟨C₂ * (1 + 2 * C₁) * 16 ^ 3, by positivity,
+  refine ⟨C₂ * (1 + 1 / 16 * C₁ + (1 / 16) ^ 2 * (1 / 16) ^ α * C₁) * 16 ^ (2 + α), by positivity,
     fun U Φ S A b c g f hU hf hsub h hΦ z hz hz0 ↦ ?_⟩
   have hz1 : ∀ y ∈ cyl z (2 * (1 / 16)), ‖y‖ ≤ 3 / 4 ∧ y.1 ≤ 0 := fun y hy ↦ by
     obtain ⟨h1, h2⟩ := cyl_subset_closedBall (by linarith) (by norm_num) hy
@@ -274,33 +256,19 @@ theorem exists_kinetic_taylor_approx (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 :
       h2.trans hz0⟩
   have hz2 : cyl z (2 * (1 / 16)) ⊆ cyl 0 1 := fun y hy ↦
     mem_cyl_zero_one_iff.2 ⟨by linarith [(hz1 y hy).1], (hz1 y hy).2⟩
-  have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le 0 (self_mem_cyl 0 one_pos))
   have hbd' := fun y hy ↦ hbd U Φ S A b c g f hU hf hsub h hΦ y (hz1 y hy).1 (hz1 y hy).2
   obtain ⟨-, h1, a, h2⟩ := hloc U z (1 / 16) Φ S _ _ A b c g f hU hf (hz2.trans hsub) (h.mono hz2)
     (by norm_num) (by norm_num) hΦ (fun y hy ↦ (hbd' y hy).1) fun y hy ↦ (hbd' y hy).2.1
-  set N := S + Φ with hN
-  set Q := N + 1 / 16 * (C₁ * N) + (1 / 16) ^ 2 * (1 / 16) ^ α * (C₁ * N) with hQ
-  have hN0 : 0 ≤ N := by positivity
-  have hQ1 : Q ≤ (1 + 2 * C₁) * N := by
-    have h3 : (1 / 16 : ℝ) ^ α * (C₁ * N) ≤ 1 * (C₁ * N) := by
-      gcongr
-      exact Real.rpow_le_one (by norm_num) (by norm_num) hα.le
-    have h4 : 0 ≤ C₁ * N := by positivity
-    rw [hQ]
+  have hpow : ∀ r β : ℝ, 0 < r → (r / (1 / 16)) ^ β = 16 ^ β * r ^ β := fun r β hr ↦ by
+    rw [← Real.mul_rpow (by norm_num) hr.le]
+    ring_nf
+  refine ⟨fun r hr hr1 y hy ↦ ?_, a, fun r hr hr1 y hy ↦ (h2 r hr hr1 y hy).trans_eq ?_⟩
+  · have h3 := h1 r hr hr1 y hy
+    rw [hpow r α hr] at h3
+    rw [Real.rpow_add (by norm_num), Real.rpow_two]
     linarith
-  have hpow : ∀ r β K : ℝ, 0 < r → (16 : ℝ) ^ β ≤ K →
-      C₂ * Q * (r / (1 / 16)) ^ β ≤ C₂ * (1 + 2 * C₁) * N * r ^ β * K := by
-    intro r β K hr hK
-    rw [div_div_eq_mul_div, div_one, Real.mul_rpow hr.le (by norm_num)]
-    calc C₂ * Q * (r ^ β * 16 ^ β) ≤ C₂ * ((1 + 2 * C₁) * N) * (r ^ β * K) := by gcongr
-      _ = _ := by ring
-  refine ⟨fun r hr hr1 y hy ↦ ?_, a, fun r hr hr1 y hy ↦ ?_⟩
-  · have h3 := (h1 r hr hr1 y hy).trans (hpow r α 16 hr (by
-      simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 16) hα1.le))
-    linarith
-  · refine ((h2 r hr hr1 y hy).trans (hpow r _ (16 ^ 3) hr ?_)).trans_eq (by ring)
-    exact_mod_cast Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 16)
-      (by push_cast; linarith : 2 + α ≤ (3 : ℕ))
+  · rw [hpow r _ hr]
+    ring
 
 /-- **Variation of the second-order derivatives** between the points of the half cylinder at small
 kinetic distances. -/
@@ -316,50 +284,33 @@ theorem exists_kinetic_derivatives_sub_le (d : ℕ) {α : ℝ} (hα : 0 < α) (h
         |flowDeriv f y - flowDeriv f z| ≤ C * (S + Φ) * r ^ α := by
   obtain ⟨C, hC, happ⟩ := exists_kinetic_taylor_approx d hα hα1 hlam Lam hκ
   obtain ⟨K, hK, hcoeff⟩ := exists_kinPoly_coeff_sub_le d
-  set E := K * (9 * C) with hE
+  set E := K * (C * 2 ^ (2 + α) + C) with hE
   refine ⟨E + (C + d * max Lam 0 * E), by positivity,
     fun U Φ S A b c g f hU hf hsub h hΦ z hz hz0 r hr hr1 y hy hy1 ↦ ?_⟩
   have hmem : ∀ w : Phase d, ‖w‖ ≤ 1 / 2 → w.1 ≤ 0 → w ∈ cyl 0 1 := fun w hw hw0 ↦
     mem_cyl_zero_one_iff.2 ⟨by linarith, hw0⟩
   have hy0 : y.1 ≤ 0 := (mem_cyl.1 hy).2.1.trans hz0
-  have hN : 0 ≤ S + Φ := by
-    linarith [(abs_nonneg _).trans (h.abs_le 0 (self_mem_cyl 0 one_pos))]
+  have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le z (hmem z hz hz0))
   obtain ⟨h1, a, h2⟩ := happ U Φ S A b c g f hU hf hsub h hΦ z hz hz0
   obtain ⟨-, a', h3⟩ := happ U Φ S A b c g f hU hf hsub h hΦ y hy1 hy0
-  have hpow : ∀ s : ℝ, 0 < s → s ^ (2 + α) = s ^ 2 * s ^ α := fun s hs ↦ by
-    rw [Real.rpow_add hs, Real.rpow_two]
   have h4 : ‖vFDeriv (vFDeriv f) y - vFDeriv (vFDeriv f) z‖ ≤ E * (S + Φ) * r ^ α := by
-    have h5 := (hcoeff z y r _ _ _ _ _ _ f _ _ _ _ hy
-      (hf.vFDeriv_symm hU (hsub (hmem z hz hz0))) (hf.vFDeriv_symm hU (hsub (hmem y hy1 hy0)))
-      (h2 (2 * r) (by positivity) (by linarith)) (h3 r hr (by linarith))).2
-    have h6 : (2 * r) ^ (2 + α) ≤ 8 * (r ^ 2 * r ^ α) := by
-      rw [hpow _ (by positivity), Real.mul_rpow two_pos.le hr.le]
-      have h7 : (2 : ℝ) ^ α ≤ 2 := by
-        simpa using Real.rpow_le_rpow_of_exponent_le one_le_two hα1.le
-      have h8 := mul_le_mul_of_nonneg_right h7 (by positivity : 0 ≤ r ^ 2 * r ^ α)
-      linarith
     rw [norm_sub_rev]
-    refine le_of_mul_le_mul_left (h5.trans ?_) (by positivity : 0 < r ^ 2)
-    rw [hpow r hr]
-    have h7 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ K * (C * (S + Φ)))
-    rw [hE]
-    linarith
-  have h5 := h1 r hr (by linarith) y hy
-  have h6 := mul_abs_hessianTrace_le zero_le_one
-    ((h.upper z (hmem z hz hz0)).trans (le_max_left Lam 0)) ((one_mul _).trans_le h4)
-  have h7 : 0 ≤ (S + Φ) * r ^ α := by positivity
-  have h8 : 0 ≤ (C + d * max Lam 0 * E) * ((S + Φ) * r ^ α) := by positivity
-  refine ⟨h4.trans (by linarith), ?_⟩
-  rw [one_mul, hessianTrace_sub] at h6
-  have h9 : flowDeriv f y - flowDeriv f z = kolmogorovOp (A z) f y - kolmogorovOp (A z) f z +
-      (hessianTrace (A z) (vFDeriv (vFDeriv f) y) -
-        hessianTrace (A z) (vFDeriv (vFDeriv f) z)) := by
-    rw [kolmogorovOp, kolmogorovOp]
+    refine le_of_mul_le_mul_left ((hcoeff z y r _ _ _ _ _ _ f _ _ _ _ hy
+      (hf.vFDeriv_symm hU (hsub (hmem z hz hz0))) (hf.vFDeriv_symm hU (hsub (hmem y hy1 hy0)))
+      (h2 (2 * r) (by positivity) (by linarith)) (h3 r hr (by linarith))).2.trans_eq ?_)
+      (by positivity : 0 < r ^ 2)
+    rw [Real.mul_rpow two_pos.le hr.le, Real.rpow_add hr, Real.rpow_two]
     ring
-  have h10 : 0 ≤ E * ((S + Φ) * r ^ α) := by positivity
-  rw [h9]
-  refine (abs_add_le _ _).trans ((add_le_add h5 h6).trans ?_)
-  linarith
+  have h5 := abs_le_add_norm (B := vFDeriv (vFDeriv f) y - vFDeriv (vFDeriv f) z)
+    ((h.upper z (hmem z hz hz0)).trans (le_max_left Lam 0)) (flowDeriv f y - flowDeriv f z)
+  have h6 := h1 r hr (by linarith) y hy
+  rw [hessianTrace_sub, sub_sub_sub_comm] at h5
+  have h7 : d * max Lam 0 * ‖vFDeriv (vFDeriv f) y - vFDeriv (vFDeriv f) z‖ ≤
+      d * max Lam 0 * (E * (S + Φ) * r ^ α) := by gcongr
+  refine ⟨h4.trans ?_, (h5.trans (add_le_add h6 h7)).trans ?_⟩
+  · gcongr
+    exact le_add_of_nonneg_right (by positivity)
+  · linarith [(by positivity : 0 ≤ E * (S + Φ) * r ^ α)]
 
 /-- The interior Schauder estimate on the unit cylinder, for a positive bound of the right side. -/
 private theorem exists_kinetic_schauder_unit (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 : α < 1) {lam : ℝ}
@@ -377,12 +328,9 @@ private theorem exists_kinetic_schauder_unit (d : ℕ) {α : ℝ} (hα : 0 < α)
   obtain ⟨C₂, hC₂, hosc⟩ := exists_kinetic_derivatives_sub_le d hα hα1 hlam Lam hκ
   refine ⟨C₁ + (C₂ + 2 * C₁ / (1 / 32) ^ α), by positivity,
     fun U Φ S A b c g f hU hf hsub h hΦ ↦ ?_⟩
-  have hN : 0 ≤ S + Φ := by
-    linarith [(abs_nonneg _).trans (h.abs_le 0 (self_mem_cyl 0 one_pos))]
-  have hV : ∀ z ∈ cyl (0 : Phase d) (1 / 2), ‖z‖ ≤ 1 / 2 ∧ z.1 ≤ 0 := fun z hz ↦ by
-    obtain ⟨h1, h2, h3, h4⟩ := mem_cyl.1 hz
-    simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, smul_zero] at h1 h2 h3 h4
-    exact ⟨norm_phase_le_iff.2 ⟨abs_le.2 ⟨by linarith, by linarith⟩, by linarith, h4.le⟩, h2⟩
+  have hS : 0 ≤ S := (abs_nonneg _).trans (h.abs_le 0 (self_mem_cyl 0 one_pos))
+  have hV : ∀ z ∈ cyl (0 : Phase d) (1 / 2), ‖z‖ ≤ 1 / 2 ∧ z.1 ≤ 0 := fun z hz ↦
+    ⟨norm_le_of_mem_cyl_zero (by norm_num) hz, (mem_cyl.1 hz).2.1⟩
   have hb := fun z hz ↦ hbd U Φ S A b c g f hU hf hsub h hΦ z (by linarith [(hV z hz).1])
     (hV z hz).2
   have ho := fun z hz r hr hr1 y (hy : y ∈ cyl z r ∩ cyl 0 (1 / 2)) ↦
@@ -423,14 +371,11 @@ theorem exists_kinetic_schauder_estimate (d : ℕ) {α : ℝ} (hα : 0 < α) (h�
   obtain ⟨C, hC, hest⟩ := exists_kinetic_schauder_unit d hα hα1 hlam Lam hκ
   refine ⟨C, hC, fun U z₀ R Φ S A b c g f hU hf hsub hR hR1 h ↦ ?_⟩
   set T := (kinetic d).map z₀ R with hT
-  have hT0 : T 0 = z₀ := by simp [hT, kinetic]
-  have hcyl : ∀ r, T ⁻¹' cyl z₀ (R * r) = cyl 0 r := fun r ↦ by
-    ext y
-    rw [← hT0]
-    exact kinetic_map_mem_cyl_iff z₀ 0 y hR
-  have hsurj : ∀ z, ∃ y, T y = z := (kinetic d).surjective_map z₀ R hR
+  have hcyl : ∀ {r y}, T y ∈ cyl z₀ (R * r) ↔ y ∈ cyl 0 r := kinetic_map_mem_cyl_zero_iff z₀ _ hR
+  have hcyl1 : T ⁻¹' cyl z₀ R = cyl 0 1 := ext fun y ↦ by rw [← hcyl, mul_one, mem_preimage]
+  have hhalf : ∀ {y}, T y ∈ cyl z₀ (R / 2) → y ∈ cyl 0 (1 / 2) := fun hy ↦
+    hcyl.1 (by rwa [mul_one_div])
   have hΦ : 0 ≤ Φ := (abs_nonneg _).trans (h.abs_rhs_le z₀ (self_mem_cyl z₀ hR))
-  have hcyl1 : T ⁻¹' cyl z₀ R = cyl 0 1 := by simpa using hcyl 1
   have h1 := h.comp_map hα.le hκ hΦ z₀ hR hR1
   rw [← hT, hcyl1] at h1
   have h2 : ∀ ε : ℝ, 0 < ε → _ := fun ε hε ↦
@@ -440,26 +385,22 @@ theorem exists_kinetic_schauder_estimate (d : ℕ) {α : ℝ} (hα : 0 < α) (h�
   have hlim : ∀ X K : ℝ, (∀ ε, 0 < ε → X ≤ C * (S + (R ^ 2 * Φ + ε)) * K) →
       X ≤ C * (S + R ^ 2 * Φ) * K := fun X K hX ↦ by
     have h3 : Continuous fun ε : ℝ ↦ C * (S + (R ^ 2 * Φ + ε)) * K := by fun_prop
-    refine ge_of_tendsto (x := 𝓝[>] 0)
-      ((h3.tendsto' 0 _ (by rw [add_zero])).mono_left nhdsWithin_le_nhds) ?_
-    filter_upwards [self_mem_nhdsWithin] with ε hε using hX ε hε
-  have hhalf : ∀ {y}, T y ∈ cyl z₀ (R / 2) → y ∈ cyl 0 (1 / 2) := fun {y} hy ↦ by
-    rw [← hcyl]
-    simpa [div_eq_mul_inv] using hy
+    exact ge_of_tendsto' ((h3.tendsto' 0 _ (by rw [add_zero])).comp
+      tendsto_one_div_add_atTop_nhds_zero_nat) fun n ↦ hX _ (by positivity)
   have hR2 : 0 ≤ R ^ 2 := by positivity
   constructor
   · intro z hz
-    obtain ⟨y, rfl⟩ := hsurj z
+    obtain ⟨y, rfl⟩ := (kinetic d).surjective_map z₀ R hR z
     have h3 := fun ε hε ↦ (h2 ε hε).1 y (hhalf hz)
     simp only [vFDeriv_comp_map, vFDeriv_vFDeriv_comp_map, flowDeriv_comp_map, norm_smul, abs_mul,
       Real.norm_of_nonneg hR.le, Real.norm_of_nonneg hR2, abs_of_nonneg hR2] at h3
-    refine ⟨?_, ?_, ?_⟩
-    · simpa using hlim _ 1 fun ε hε ↦ (h3 ε hε).1.trans_eq (mul_one _).symm
-    · simpa using hlim _ 1 fun ε hε ↦ (h3 ε hε).2.1.trans_eq (mul_one _).symm
-    · simpa using hlim _ 1 fun ε hε ↦ (h3 ε hε).2.2.trans_eq (mul_one _).symm
+    rw [← mul_one (C * _)]
+    exact ⟨hlim _ 1 fun ε hε ↦ (h3 ε hε).1.trans_eq (mul_one _).symm,
+      hlim _ 1 fun ε hε ↦ (h3 ε hε).2.1.trans_eq (mul_one _).symm,
+      hlim _ 1 fun ε hε ↦ (h3 ε hε).2.2.trans_eq (mul_one _).symm⟩
   · intro z hz r hr w hw
-    obtain ⟨y, rfl⟩ := hsurj z
-    obtain ⟨x, rfl⟩ := hsurj w
+    obtain ⟨y, rfl⟩ := (kinetic d).surjective_map z₀ R hR z
+    obtain ⟨x, rfl⟩ := (kinetic d).surjective_map z₀ R hR w
     have hx : x ∈ cyl y (r / R) ∩ cyl 0 (1 / 2) := ⟨(kinetic_map_mem_cyl_iff z₀ y x hR).1 (by
       rw [mul_div_cancel₀ _ hR.ne']; exact hw.1), hhalf hw.2⟩
     have h3 := fun ε hε ↦ (h2 ε hε).2.1 y (hhalf hz) (r / R) (by positivity) x hx
